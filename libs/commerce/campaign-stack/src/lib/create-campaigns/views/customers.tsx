@@ -206,15 +206,18 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
         />
       ) : (
+       !_.isUndefined(customersData) && customersData?.length > 0 ? (
         <AllInclusiveTable
-          columns={parsedColumns}
-          data={getCustomerData(customersData ?? []) || []}
-          overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-        />
+        columns={parsedColumns}
+        data={getCustomerData(customersData ?? []) || []}
+        overrideCellWidth={true}
+        customStyles={{
+          borderTop: '1px solid #EEEFF2',
+          borderBottom: '1px solid #EEEFF2',
+        }}
+      />
+       ) : null
+      
       )}
 
       {actionToastData.visibility && (

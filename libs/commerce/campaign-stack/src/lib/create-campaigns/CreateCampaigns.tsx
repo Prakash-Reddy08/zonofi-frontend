@@ -194,6 +194,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
               dispatch(updateSearchActive(false));
               dispatch(updateSearchKey(''));
+              setSuccessModal(true);
             }
           }}
           setShowTemplateSelectWarning={setShowTemplateSelectWarning}

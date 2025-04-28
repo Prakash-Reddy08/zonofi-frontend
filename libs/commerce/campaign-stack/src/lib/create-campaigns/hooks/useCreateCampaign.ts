@@ -758,10 +758,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (
         currentStep === 'Preview'
       ) {
-        setTimeout(() => {
-          setSuccessModal(true);
-        },1200)
-
+        setSuccessModal(true);
         cancelUpload();
         setCampaignData(campaignInitialState);
       }

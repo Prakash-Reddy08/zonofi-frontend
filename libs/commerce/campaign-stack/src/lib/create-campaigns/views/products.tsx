@@ -22,6 +22,7 @@ import {
   ListInputItemOptions,
   dispatch,
   updateActionToastDataVisibility,
+  CampaignActionType,
 } from '@zonofi/seller-rtk-store';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { SearchSelectProductsDrawer } from './search-select-products-drawer';
@@ -37,6 +38,7 @@ interface ProductsListProps {
   openProductUploadDrawer: boolean;
   setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addProductSuccess: () => void;
+  actionType: CampaignActionType;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
@@ -46,6 +48,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   openProductUploadDrawer,
   setOpenProductUploadDrawer,
   addProductSuccess,
+  actionType,
 }) => {
   const { productsIds, assignedProductIds, draftProductIds } = campaignData;
   const {
@@ -125,7 +128,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             : ['search', 'other', 'filter', 'break', 'pagination']
         }
         heading={{
-          text: `${campaignProductsResponse?.data?.data?.total ?? 0} Products Selected`,
+          text: `${
+            campaignProductsResponse?.data?.data?.total ?? 0
+          } Products Selected`,
           fontSize: 14,
         }}
         pagination={{
@@ -170,7 +175,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ]}
       />
       <AppliedSmartFilterView />
-      {campaignProductsResponse.isLoading ? (
+      {campaignProductsResponse.isLoading ||
+      (actionType === CampaignActionType.CREATE_CAMPAIGN &&
+        _.isUndefined(campaignData?.selectedCampaignId)) ? (
         <div style={{ height: '100vh', display: 'flex' }}>
           <TableSkeleton columnCount={2} />
         </div>
