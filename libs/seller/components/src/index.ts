@@ -70,7 +70,6 @@ export * from './lib/SalesTeamScreen/hooks/useGoogleMap';
 export * from './lib/ERP';
 export * from './lib/Chip';
 export * from './lib/CampaignCustomerKebabMenu';
-export * from './lib/BankDetails';
 export * from './lib/MessageBotsList/message-bots-list';
 export * from './lib/MessageBotsDefaultSetting/message-bots-default-setting';
 export * from './lib/MessageBotsWelcomeSetting/message-bots-welcome-setting';

@@ -8,6 +8,7 @@ import {
 import {
   ALL_ROUTES,
   AllInclusiveTable,
+  getHistoryTaskTag,
   TableSkeleton,
   useReactTableCell,
 } from '@zonofi/shared';
@@ -67,7 +68,7 @@ export const ProductsUploadHistoryList: React.FC<{
         processed: item?.processedRecords,
         notProcessed: item?.notProcessedRecords,
         failed: item?.failedRecords,
-        status: item?.status,
+        status: getHistoryTaskTag(item?.status),
       };
     });
   };

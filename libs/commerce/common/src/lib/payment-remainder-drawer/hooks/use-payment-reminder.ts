@@ -13,9 +13,11 @@ import moment from 'moment';
 export const usePaymentReminder = ({
   onClose,
   setToast,
+  open,
 }: {
   onClose: () => void;
   setToast: (val: { toastMessage: string; displayToast: boolean }) => void;
+  open: boolean;
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -48,7 +50,6 @@ export const usePaymentReminder = ({
   );
 
   const handleAddNewReminder = () => {
-    
     const newReminder: PaymentReminderItem = {
       id: '',
       reminderDueOption: reminderDueOptions[0].value,
@@ -108,6 +109,14 @@ export const usePaymentReminder = ({
       displayToast: true,
     });
   };
+  useEffect(() => {
+ if (open){
+  setToast({
+    toastMessage: '',
+    displayToast: false,
+  })
+ }
+  },[open]);
 
   const convertToTimeString = (hour: number, meridian: string): string => {
     const time = moment(`${hour} ${meridian}`, 'h A');

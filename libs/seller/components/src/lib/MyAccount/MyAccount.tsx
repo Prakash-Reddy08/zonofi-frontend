@@ -194,29 +194,32 @@ export const MyAccount: React.FC = () => {
   };
 
   useEffect(() => {
-    const pollApi = async () => {
-      try {
-        await paymentStatusReq({
-          params: {
-            hostedPageId: hostedPageId!,
-            sellerWorkspaceId: workspaceId!,
-          },
-        });
-      } catch (error) {
-        console.error('Polling error:', error);
-      }
-    };
+    if (hostedPageId) {
+      const pollApi = async () => {
+        try {
+          await paymentStatusReq({
+            params: {
+              hostedPageId: hostedPageId!,
+              sellerWorkspaceId: workspaceId!,
+            },
+          });
+        } catch (error) {
+          console.error('Polling error:', error);
+        }
+      };
 
-    pollApi();
-    intervalRef.current = setInterval(pollApi, 3000);
+      pollApi();
+      //@ts-ignore
+      intervalRef.current = setInterval(pollApi, 3000);
 
-    // Set timeout to stop polling after 60 seconds
-    timeoutRef.current = setTimeout(() => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    }, 60000); // 60,000 ms = 60 seconds
-
+      // Set timeout to stop polling after 60 seconds
+      //@ts-ignore
+      timeoutRef.current = setTimeout(() => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+      }, 60000); // 60,000 ms = 60 seconds
+    }
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);

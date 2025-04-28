@@ -35,6 +35,8 @@ interface CustomerFormProps {
   existingCustomer?: Customer;
   isLoadingCustomer: boolean;
   isEdit: boolean;
+  isSwitchOn: boolean;
+  setIsSwitchOn: (value: boolean) => void;
 }
 
 interface DivisionPropsDetails {
@@ -77,6 +79,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   existingCustomer,
   isLoadingCustomer,
   isEdit,
+  isSwitchOn,
+  setIsSwitchOn,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<{
@@ -242,7 +246,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               style={{
                 cursor: 'pointer',
                 color: '#32A7E8',
-                marginRight: '16px'
+                marginRight: '16px',
               }}
             >
               Auto Fill Data
@@ -560,7 +564,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             margin: 0,
             width: '100%',
             boxSizing: 'border-box',
-            backgroundColor: '#132c45'
+            backgroundColor: '#132c45',
           }}
         >
           <ZoButton
@@ -610,6 +614,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       }}
       setSelectedDivisions={setSelectedDivisions}
       selectedDivisions={selectedDivisions}
+      isSwitchOn={isSwitchOn}
+      isLoading={isLoading}
+      setIsSwitchOn={setIsSwitchOn}
     />
   );
 };

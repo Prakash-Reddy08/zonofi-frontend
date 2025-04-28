@@ -36,6 +36,7 @@ import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
 import CloseCrossIcon from './svgs/closeCrossIcon.svg';
+import { ReactComponent as CrossIconComponent }  from './svgs/closeCrossIcon.svg';
 import SuccessTick from './svgs/success-tick.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
 import CheckIconBlue from './svgs/check-blue-icon.svg';
@@ -492,7 +493,7 @@ import ExternalBlack from './svgs/external-link-black.svg';
 import LoadingAnimationGif from './gifs/loading-animation.gif';
 import BookOrderView from './svgs/book-order-view.svg';
 import BookEnquiries from './svgs/book-enquiries-view.svg';
-
+import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -594,6 +595,7 @@ export const SHARED_SVGS = {
   DocumentColor,
   DocIconComp: DocIconComp,
   DownloadComponent,
+  CrossIconComponent,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   KebabMenuComp,
@@ -989,4 +991,5 @@ export const SHARED_SVGS = {
   StartIcon,
   SettingsBlack,
   ExternalBlack,
+  BulkUploadSuccess,
 };

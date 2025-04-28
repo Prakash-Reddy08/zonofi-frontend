@@ -4,6 +4,7 @@ import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoiceDetailsProps {
   invoice: SendInvoice;
+  isLoading: boolean;
 }
 
 export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
@@ -54,7 +55,17 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
         <div className="invoice-details-body-item">
           <span className="invoice-details-body-item-heading">Attachments</span>
           <span className="invoice-details-body-item-text attachments">
-            '-'
+            {invoice?.docs ? (
+              <a
+                href={invoice?.docs[0]}
+                target="_blank"
+                className="primary-font-regular"
+              >
+                Invoice
+              </a>
+            ) : (
+              '-'
+            )}
           </span>
         </div>
       </div>

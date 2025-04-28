@@ -992,9 +992,35 @@ export default class App {
     });
 
     ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
-      console.log('folderPath: ', folderPath);
+      console.log('Original folderPath: ', folderPath);
+      const savedPreferences = loadPreferences();
+      const companyGuid = savedPreferences?.settings?.companyGuid;
+
+      if (!companyGuid) {
+        return {
+          success: false,
+          message: 'Company GUID not found',
+          files: null,
+        };
+      }
+
+      let finalFolderPath = folderPath;
+      if (!folderPath.includes(companyGuid)) {
+        finalFolderPath = path.join(folderPath, companyGuid);
+      }
+
+      console.log('Final folderPath: ', finalFolderPath);
+
+      if (!fs.existsSync(finalFolderPath)) {
+        return {
+          success: false,
+          message: `No invoice files found to sync`,
+          files: null,
+        };
+      }
+
       try {
-        const allFiles = readdirSync(folderPath);
+        const allFiles = readdirSync(finalFolderPath);
         const validFiles = [];
 
         for (const file of allFiles) {
@@ -1009,15 +1035,14 @@ export default class App {
         if (validFiles.length === 0) {
           return {
             success: false,
-            message:
-              'No matching PDF/JPG/PNG files found in the selected folder.',
+            message: 'No invoice files found to sync.',
             files: null,
           };
         }
 
         const processedFiles = await Promise.all(
           validFiles.map(async (file) => {
-            const fullPath = path.join(folderPath, file);
+            const fullPath = path.join(finalFolderPath, file);
             try {
               const blob = await convertToBlob(fullPath);
               const base64Content = await blobToBase64(blob);
@@ -1271,8 +1296,34 @@ export default class App {
 
     ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
       try {
-        const files = readdirSync(folderPath).filter((file) =>
-          ['pdf', 'jpg', 'jpeg', 'png'].some((ext) => file.endsWith(ext))
+        const savedPreferences = loadPreferences();
+        const companyGuid = savedPreferences?.settings?.companyGuid;
+
+        if (!companyGuid) {
+          return {
+            success: false,
+            message: 'Company GUID not found in settings.',
+          };
+        }
+
+        let finalFolderPath = folderPath;
+        if (!folderPath.includes(companyGuid)) {
+          finalFolderPath = path.join(folderPath, companyGuid);
+        }
+
+        console.log('Final folderPath for moving files:', finalFolderPath);
+
+        if (!existsSync(finalFolderPath)) {
+          return {
+            success: false,
+            message: 'Folder path does not exist.',
+          };
+        }
+
+        const files = readdirSync(finalFolderPath).filter((file) =>
+          ['pdf', 'jpg', 'jpeg', 'png'].some((ext) =>
+            file.toLowerCase().endsWith(ext)
+          )
         );
 
         if (files.length === 0) {
@@ -1283,18 +1334,18 @@ export default class App {
           };
         }
 
-        const backupFolder = path.join(folderPath, 'backup');
+        const backupFolder = path.join(finalFolderPath, 'backup');
         if (!existsSync(backupFolder)) {
           mkdirSync(backupFolder);
         }
 
         for (const file of files) {
-          const filePath = path.join(folderPath, file);
+          const filePath = path.join(finalFolderPath, file);
           const newPath = path.join(backupFolder, file);
 
           try {
             renameSync(filePath, newPath);
-            console.log(`Moved file: ${file} → ${file}`);
+            console.log(`Moved file: ${file} → backup folder`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }

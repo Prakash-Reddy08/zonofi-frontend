@@ -18,6 +18,9 @@
     "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
+      "@zonofi/bank-details-stack": [
+        "libs/seller/bank-details-stack/src/index.ts"
+      ],
       "@zonofi/chats-common": ["libs/chats/common/src/index.ts"],
       "@zonofi/chats-native": ["libs/chats/mobile/src/index.ts"],
       "@zonofi/chats-web": ["libs/chats/web/src/index.ts"],
@@ -96,6 +99,9 @@
         "libs/seller/onboarding-stack/src/index.ts"
       ],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
+      "@zonofi/seller-sign-up-stack": [
+        "libs/seller/sign-up-stack/src/index.ts"
+      ],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/super-admin-components": [
@@ -113,8 +119,7 @@
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ],
-      "@zonofi/seller-sign-up-stack": ["libs/seller/sign-up-stack/src/index.ts"]
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]
