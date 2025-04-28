@@ -2,6 +2,7 @@ import React from 'react';
 import {
   CustomSvg,
   globalStyles,
+  Hoverable,
   SHARED_SVGS,
   TexWithTruncate,
 } from '@zonofi/shared';
@@ -39,6 +40,7 @@ interface CampaignHeaderProps {
   onCloseDrawer?: () => void;
   setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
   setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
+  setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -60,6 +62,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   onCloseDrawer,
   setCurrentStep,
   setShowTemplateSelectWarning,
+  setPublishNow,
 }) => {
   const {
     openAddProductDrawer,
@@ -82,21 +85,23 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   };
 
   const renderColseIcon = () => (
-    <div className="create-campaign-header-coin-close-btn">
-      <img
-        onClick={() => {
-          onCloseDrawer && onCloseDrawer();
-          onClose();
-        }}
-        alt="close"
-        src={SHARED_SVGS.CloseIconNew}
-        style={{
-          cursor: 'pointer',
-        }}
-        width={'20px'}
-        height={'20px'}
-      />
-    </div>
+    <Hoverable>
+      {(isHovered) => (
+        <div
+          className="create-campaign-header-coin-close-btn"
+          style={{ backgroundColor: isHovered ? '#ebf6fd' : 'transparent' }}
+          onClick={() => {
+            onCloseDrawer && onCloseDrawer();
+            onClose();
+          }}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.CrossIconComponent}
+            colors={{ fill: isHovered ? '#32A7E8' : '#000000' }}
+          />
+        </div>
+      )}
+    </Hoverable>
   );
   return (
     <div className="create-campaign-header">
@@ -287,6 +292,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onClickPublish(
                         _.isEmpty(campaignData.startDate) ? true : false
                       );
+                      setPublishNow &&
+                        setPublishNow(
+                          _.isEmpty(campaignData.startDate) ? true : false
+                        );
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
@@ -317,6 +326,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   text: 'Save',
                   onClick: () => {
                     onChange('publishNow', false);
+                    setPublishNow(false);
                     onClickPublish(false);
                     onCloseDrawer && onCloseDrawer();
                   },
