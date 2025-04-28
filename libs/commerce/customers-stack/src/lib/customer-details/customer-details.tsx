@@ -714,6 +714,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
 
                         {customerSegments.length > visibleSegments && (
                           <div className="more_segment_wrapper">
+                            <span className="more_segment">
+                              + {customerSegments.length - visibleSegments}
+                            </span>
                             <div className="hover_segments">
                               <ul>
                                 {customerSegments
@@ -721,7 +724,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                   .map((segment, index) => (
                                     <li key={index}>
                                       {segment?.channelName}
-                                      {/* <div
+                                      <div
                                         className="closeIcon"
                                         onClick={() =>
                                           segementOpenPopup(
@@ -733,11 +736,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                         <CloseIcon
                                           style={{ width: 16, height: 16 }}
                                         />
-                                      </div> */}
+                                      </div>
                                     </li>
                                   ))}
                               </ul>
                             </div>
+
                           </div>
                         )}
                       </>
@@ -831,6 +835,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         </ul>
                         {customerRoutes.length > visibleRoutes && (
                           <div className="more_segment_wrapper">
+                            <span className="more_segment">
+                              + {customerRoutes.length - visibleRoutes}
+                            </span>
                             <div className="hover_segments">
                               <ul>
                                 {customerRoutes
@@ -838,7 +845,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                   .map((route, index) => (
                                     <li key={index}>
                                       {route?.channelName}
-                                      {/* <div
+                                      <div
                                         className="closeIcon"
                                         onClick={() =>
                                           routeOpenPopup(index + visibleRoutes)
@@ -848,7 +855,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                         <CloseIcon
                                           style={{ width: 16, height: 16 }}
                                         />
-                                      </div> */}
+                                      </div>
                                     </li>
                                   ))}
                               </ul>
