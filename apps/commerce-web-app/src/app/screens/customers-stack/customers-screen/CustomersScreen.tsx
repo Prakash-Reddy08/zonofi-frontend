@@ -1705,6 +1705,7 @@ const Customers: React.FC = () => {
         setSegmentDrawerType={setSegmentDrawerType}
         setTab={setTab}
         onClickEdit={onClickEdit}
+        assignActionHandler={onPressAssignAction}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
