@@ -63,6 +63,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     useCreateNewCustomerMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
+  const [isSwitchOn, setIsSwitchOn] = useState(true);
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -293,6 +294,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             address2: formData.address2 || '',
           },
         }),
+        ...(isSwitchOn &&{
+          shippingAddress:{
+            shippingAddress1: formData.address1|| '',
+            shippingAddress2: formData.address2|| '',
+            city: formData?.shippingCity || '',
+            state: formData?.stateCode || '',
+            countryCode: 'IN',
+            pincode: formData?.pin,
+          }
+        }),
+        
         ...((formData?.shippingAddress1 || formData?.shippingPin) && {
           shippingAddress: {
             shippingAddress1: formData?.shippingAddress1 || '',
@@ -321,6 +333,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       priceListCriteria: formData?.priceList?.criteria || undefined,
       ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
     };
+ 
 
     if (customerDetails?.id !== '') {
       newCustomer = {
@@ -759,6 +772,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         existingCustomer={customerDetailsResponse?.[0]}
         isLoadingCustomer={getCustomerDetailsIsLoading}
         isEdit={isOpenDrawer?.type === 'edit'}
+        isSwitchOn={isSwitchOn}
+        setIsSwitchOn={setIsSwitchOn}
       />
       <WarningModal
         open={errorModal.show}
