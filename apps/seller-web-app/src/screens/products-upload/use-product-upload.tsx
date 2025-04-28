@@ -17,7 +17,7 @@ import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
 import { bulkOrderUploadConfig } from '@zonofi/seller-erp-stack';
-import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const useProductUpload = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -290,13 +290,13 @@ export const useProductUpload = () => {
 
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
-      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
     }
   }, [updateColumnMappingAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse.isSuccess) {
-      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
     }
   }, [updateRecordAPIResponse]);
 
@@ -316,7 +316,7 @@ export const useProductUpload = () => {
         setSteps((prev) => [...prev, 'Column Mapping']);
         setActiveStep('Column Mapping');
       } else {
-        navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+        navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
       }
     }
   }, [uploadFileResponse]);

@@ -9,13 +9,15 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 
 interface SignUpNowProps {
-  setIsOtpVerified: (val: boolean) => void;
+  isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string) => void;
+  checkingExistingUser: () => void;
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
-  setIsOtpVerified,
+  isWorkspaceApiLoading,
   onUpdateValue,
+  checkingExistingUser,
 }) => {
   const {
     loginVal,
@@ -35,14 +37,17 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     resendEnabled,
     errorMessage,
     resendOTPInput,
-  } = useSignUpNow({ setIsOtpVerified, onUpdateValue });
+  } = useSignUpNow({ checkingExistingUser, onUpdateValue });
 
   return (
-    <SignUpContainer>
+    <SignUpContainer otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-bold seller-font-size-heading">
-            Sign up now
+          <span className="primary-font-bold seller-font-size-heading heading">
+            Get started with your email or phone number
+          </span>
+          <span className="primary-font-regular seller-font-size-medium sub-heading">
+            Try it free for 15 days. Continue for 3 months at ₹20,000
           </span>
         </div>
         <div className="sign-up-now-inputs">
@@ -54,7 +59,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               startAdornment={isEmail ? '' : '+91'}
               value={loginVal}
               onBlur={(val: string) => {}}
-              helperText="A 4 digit code will be sent"
               focusInput={!showOtpInput}
               disabled={showOtpInput}
               inputFieldProps={{
@@ -165,7 +169,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               )}
               <ZoButton
                 onClick={onVerifyOtp}
-                isLoading={verifyOtpAPIResponse?.isLoading}
+                isLoading={
+                  verifyOtpAPIResponse?.isLoading || isWorkspaceApiLoading
+                }
                 label={'Verify OTP'}
                 className="sign-up-now-btn"
                 disabled={

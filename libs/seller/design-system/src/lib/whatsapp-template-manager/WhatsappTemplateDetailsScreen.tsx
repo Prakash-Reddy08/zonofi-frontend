@@ -35,7 +35,6 @@ import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 import { FileUploadOutput } from '@zonofi/common';
 import { CustomDateDropdown } from '../custom-date-dropdown/custom-date-dropdown';
 
-
 export interface TostMsg {
   toast: boolean;
   toastType: ToastType;
@@ -81,6 +80,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     tableData,
     consumptionMetricsResponse,
     metricSummary,
+    consumptionMtricColors,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -88,6 +88,49 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   console.log('Initial Json : ', initialJson);
+
+  const RupeeBar = () => {
+    const values = metricSummary.map((each) => {
+      const cleanCharge = each?.charge.replace(/[^\d.-]/g, '');
+      const rupeeValue = parseFloat(cleanCharge);
+      return rupeeValue;
+    });
+    const updatedValue = values.slice(1);
+    const total = updatedValue.reduce((acc, val) => acc + val, 0);
+    console.log(total, 'return the total');
+
+    const colors = consumptionMtricColors;
+
+    if (total === 0) {
+      return (
+        <div
+          className="rupee-bar-container"
+          style={{
+            backgroundColor: '#DEDCE0',
+          }}
+        />
+      );
+    }
+
+    return (
+      <div className="rupee-bar-container">
+        {updatedValue.map((value, index) => {
+          const percentage = (value / total) * 100;
+          return (
+            <div
+              key={index}
+              className="rupee-segment"
+              style={{
+                width: `${percentage}%`,
+                backgroundColor: colors[index % colors.length],
+              }}
+              title={`₹${value.toFixed(2)} (${percentage.toFixed(1)}%)`}
+            />
+          );
+        })}
+      </div>
+    );
+  };
 
   // useEffect(() => {
   //   const timer = setTimeout(() => {
@@ -172,6 +215,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           ).fontColor
         }
         enableDivider={true}
+        pageNo={pageNo.toString()}
+        pageSize={pageSize.toString()}
+        id={id || ''}
       />
     );
   };
@@ -375,7 +421,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     return (
       <div className="consumption-metric-each-container">
         <p className="consumption-metric-each-container-charge">₹{charge}</p>
-        <p className="consumption-metric-each-container-count">Messages {count}</p>
+        <p className="consumption-metric-each-container-count">
+          Messages {count}
+        </p>
       </div>
     );
   };
@@ -524,10 +572,24 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               </div>
               <div className="consumption-metrics-container-summery">
                 <div className="consumption-metrics-container-summery-credits">
-                  {metricSummary.map((eachCredit) => (
-                    <div className="consumption-metrics-container-summery-credits-each">
+                  {metricSummary.map((eachCredit, index) => (
+                    <div
+                      className="consumption-metrics-container-summery-credits-each"
+                      key={index}
+                    >
                       <p className="consumption-metrics-container-summery-credits-each-text">
-                        {eachCredit.label}
+                        {eachCredit.label}{' '}
+                        <span
+                          className="consumption-metrics-container-summery-credits-each-text-color"
+                          style={
+                            eachCredit.label !== 'Total Messages'
+                              ? {
+                                  backgroundColor:
+                                    consumptionMtricColors[index - 1],
+                                }
+                              : {}
+                          }
+                        ></span>
                       </p>
                       <p className="consumption-metrics-container-summery-credits-each-rupee">
                         {eachCredit?.charge}
@@ -535,13 +597,15 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                       <p className="consumption-metrics-container-summery-credits-each-msg">
                         {eachCredit.label === 'Total Credits'
                           ? 'Total Messages'
-                          : 'Messages'}
-                         {eachCredit.value}
+                          : 'Messages'}{' '}
+                        {eachCredit.value}
                       </p>
                     </div>
                   ))}
                 </div>
-                {/* <div>Bar</div> */}
+                {consumptionMetricsResponse?.data?.data && (
+                  <div className="bar-container">{RupeeBar()}</div>
+                )}
                 <div className="consumption-metrics-container-Info">
                   <img
                     alt=""

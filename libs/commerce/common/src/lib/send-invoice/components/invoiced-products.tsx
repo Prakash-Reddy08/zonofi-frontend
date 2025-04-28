@@ -1,13 +1,18 @@
 import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable } from '@zonofi/shared';
+import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
+import { LineItems } from '../common/interface';
 
 interface InvoicedProducts {
-  data: any;
+  data: LineItems[];
+  isLoading: boolean;
 }
 
-export const InvoicedProducts: React.FC<InvoicedProducts> = ({ data }) => {
+export const InvoicedProducts: React.FC<InvoicedProducts> = ({
+  data,
+  isLoading,
+}) => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('sendInvoicedProducts')
   );
@@ -18,14 +23,26 @@ export const InvoicedProducts: React.FC<InvoicedProducts> = ({ data }) => {
       <span className="invoiced-products-header primary-font-semibold">
         Invoiced Products
       </span>
-      <div className="invoiced-products-body">
-        <AllInclusiveTable
-          data={data}
-          columns={columns}
-          wrapperClassName="fixActionColumn"
-          overrideCellWidth={true}
-        />
-      </div>
+      {isLoading || data.length !== 0 ? (
+        <div className="invoiced-products-body">
+          {isLoading ? (
+            <div className="invoiced-products-body-skeletonn">
+              <TableSkeleton columnCount={3} />
+            </div>
+          ) : (
+            <AllInclusiveTable
+              data={data}
+              columns={columns}
+              wrapperClassName="fixActionColumn"
+              overrideCellWidth={true}
+            />
+          )}
+        </div>
+      ) : (
+        <div className="invoiced-products-text">
+          <span className="primary-font-regular">No invoiced products</span>
+        </div>
+      )}
     </div>
   );
 };

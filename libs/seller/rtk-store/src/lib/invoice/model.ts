@@ -1010,7 +1010,7 @@ export interface SendInvoiceRequest {
         invoiceAmount: number;
         docs: string[];
         invoiceDate: string;
-      };
+      }[];
     };
   };
   params: {
