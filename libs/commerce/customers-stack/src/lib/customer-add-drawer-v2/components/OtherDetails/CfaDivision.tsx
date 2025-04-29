@@ -733,10 +733,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           <IconButton onClick={() => handleToggle(supplier.id)}>
                             {expandedSupplier === supplier.id ? (
                               // <ExpandLessIcon />
-                              <img src={SHARED_SVGS.SelectArrowDown} width={16} height={16} alt="" />
+                              <img src={SHARED_SVGS.SelectArrowUp} width={16} height={16} alt="" />
+
                             ) : (
                               // <ExpandMoreIcon />
-                              <img src={SHARED_SVGS.SelectArrowUp} width={16} height={16} alt="" />
+                              <img src={SHARED_SVGS.SelectArrowDown} width={16} height={16} alt="" />
                             )}
                           </IconButton>
                         </ListItemSecondaryAction>
