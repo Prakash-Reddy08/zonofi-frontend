@@ -136,6 +136,22 @@ export const useHome = () => {
                 JSON.stringify(cachedItems)
               );
 
+              const stepState = checklistData.data?.items?.map((item) => {
+                const isCompleted = checklistData?.events
+                  ?.map((e) => e.data?.checklist_task_id)
+                  .includes(item?.id);
+
+                return {
+                  id: item.id,
+                  isCompleted,
+                };
+              });
+
+              localStorage.setItem(
+                'cachedStepState',
+                JSON.stringify(stepState)
+              );
+
               // Create a session once
               socketRef.current?.emit(
                 'create-session',

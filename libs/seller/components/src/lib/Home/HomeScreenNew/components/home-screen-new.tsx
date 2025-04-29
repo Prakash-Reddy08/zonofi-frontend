@@ -49,6 +49,11 @@ export const RedirectChecklistRoutes = {
   },
 };
 
+interface StepState {
+  id: string;
+  isCompleted: boolean;
+}
+
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   onClick,
   checklistItem,
@@ -67,14 +72,56 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 
   const navigate = useNavigate();
 
-  const [cachedChecklistItems, setCachedChecklistItems] = useState([]);
+  const [cachedChecklistItems, setCachedChecklistItems] = useState<any[]>([]);
+  const [stepStates, setStepStates] = useState<StepState[]>([]);
 
   const localData = localStorage.getItem('cachedChecklistItems');
+  const savedStates = localStorage.getItem('stepStates');
+
   useEffect(() => {
     if (localData) {
       setCachedChecklistItems(JSON.parse(localData));
     }
   }, [localData]);
+
+  useEffect(() => {
+    if (savedStates) {
+      setStepStates(JSON.parse(savedStates));
+    }
+  }, [savedStates]);
+
+  const markStepCompleted = (id: string) => {
+    setStepStates((prev) => {
+      const updated = prev.map((s) =>
+        s.id === id ? { ...s, isCompleted: true } : s
+      );
+      return updated;
+    });
+  };
+
+  const getIsCompleted = (id: string) => {
+    const step = stepStates.find((s) => s.id === id);
+    return step?.isCompleted || false;
+  };
+
+  const getIsActive = (index: number) => {
+    if (index === 0) return true; // First step is always initially active
+    // All previous steps must be completed
+    for (let i = 0; i < index; i++) {
+      const step = cachedChecklistItems[i];
+      if (!getIsCompleted(step.id)) return false;
+    }
+    return true;
+  };
+
+  const handleStepClick = (item: any) => {
+    onClick(item);
+    navigate(RedirectChecklistRoutes[item?.startCaseName]?.route, {
+      state: {
+        action: RedirectChecklistRoutes[item?.startCaseName]?.action,
+      },
+    });
+  };
 
   return (
     <div className="home-screen-new primary-font-regular">
@@ -86,6 +133,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           Welcome to Zotok
         </span>
       </div>
+
       <div className="home-screen-new-container">
         <div className="home-screen-new-container-bar"></div>
         <div className="home-screen-new-container-body">
@@ -101,80 +149,67 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               action, and track your progress with the indicator.
             </span>
           </div>
-          <div className="home-screen-new-container-body-completion">
-            <div className="home-screen-new-container-body-completion-bar"></div>
-            <div className="home-screen-new-container-body-completion-percent">
-              <span className="home-screen-new-container-body-completion-percent-icon"></span>
-              <span className="home-screen-new-container-body-completion-percent-text">
-                {'0% complete'}
-              </span>
-            </div>
-          </div>
 
           <div className="home-screen-new-container-body-steps">
-            {cachedChecklistItems?.map((item, idx) => (
-              <div
-                className={`home-screen-new-container-body-steps-item ${
-                  isStep1Selected ? 'item-selected' : ''
-                } ${isStep1Completed ? 'item-completed' : ''}`}
-                key={item?.id}
-              >
-                <span className="home-screen-new-container-body-steps-item-label">
-                  Step {idx + 1}
-                </span>
+            {cachedChecklistItems?.map((item, idx) => {
+              const isCompleted = getIsCompleted(item.id);
+              const isActive = getIsActive(idx);
 
-                <div className="home-screen-new-container-body-steps-item-container">
-                  <img
-                    src={SHARED_PNGS[item?.imageKey]}
-                    alt=""
-                    className="home-screen-new-container-body-steps-item-container-image"
-                  />
-                  <div className="home-screen-new-container-body-steps-item-container-text">
-                    <span className="home-screen-new-container-body-steps-item-container-text-heading primary-font-semibold">
-                      {item?.name}
-                    </span>
-                    <span className="home-screen-new-container-body-steps-item-container-text-subheading">
-                      {item?.description}
-                    </span>
+              return (
+                <div
+                  key={item.id}
+                  className={`${
+                    isActive ? 'border-container-selected' : 'border-container'
+                  }`}
+                >
+                  <div className={`home-screen-new-container-body-steps-item`}>
+                    <div className="home-screen-new-container-body-steps-item-body">
+                      <span className="home-screen-new-container-body-steps-item-body-label">
+                        Step {idx + 1}
+                      </span>
+
+                      <div className="home-screen-new-container-body-steps-item-body-container">
+                        <img
+                          src={SHARED_PNGS[item?.imageKey]}
+                          alt=""
+                          className="home-screen-new-container-body-steps-item-body-container-image"
+                        />
+                        <div className="home-screen-new-container-body-steps-item-body-container-text">
+                          <span className="home-screen-new-container-body-steps-item-body-container-text-heading primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <span className="home-screen-new-container-body-steps-item-body-container-text-subheading">
+                            {item?.description}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <ZoButton
+                      label={item?.buttonName}
+                      disabled={!isActive || isCompleted}
+                      onClick={() => {
+                        handleStepClick(item);
+                        markStepCompleted(item.id);
+                      }}
+                      className={`home-screen-new-container-body-steps-item-button ${
+                        isActive ? 'button-selected' : ''
+                      } ${isCompleted ? 'button-completed' : ''}`}
+                      startIcon={
+                        isCompleted && (
+                          <img
+                            src={SHARED_PNGS.CheckoutPng}
+                            width={20}
+                            height={20}
+                            alt="completed-icon"
+                          />
+                        )
+                      }
+                    />
                   </div>
                 </div>
-
-                <ZoButton
-                  label={item?.buttonName}
-                  disabled={item?.isCompleted}
-                  onClick={() => {
-                    onClick(item);
-                    console.log(
-                      'redirect enum : ',
-                      item?.startCaseName,
-                      ' redirect enum value : ',
-                      RedirectChecklistRoutes[item?.startCaseName]
-                    );
-                    navigate(
-                      RedirectChecklistRoutes[item?.startCaseName]?.route,
-                      {
-                        state: {
-                          action:
-                            RedirectChecklistRoutes[item?.startCaseName]
-                              ?.action,
-                        },
-                      }
-                    );
-                  }}
-                  style={{
-                    background: item?.isCompleted
-                      ? '#2ABB7F'
-                      : 'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
-                  }}
-                  className={`home-screen-new-container-body-steps-item-button ${
-                    isStep1Selected ? 'button-selected' : ''
-                  } ${item?.isCompleted ? 'button-completed' : ''}`}
-                  startIcon={
-                    <img src={SHARED_PNGS.CheckoutPng} width={20} height={20} />
-                  }
-                />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
