@@ -45,6 +45,7 @@ import {
   useLazyGetConfigDetailsQuery,
   CatalogueView,
   getUserId,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
@@ -84,6 +85,7 @@ export const useProductScreen = ({ extraComponents }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
+  const searchActive = useAppSelector(getSearchActive);
 
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
     useState(false);
@@ -474,7 +476,7 @@ export const useProductScreen = ({ extraComponents }) => {
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
-    dispatch(updateSearchActive(false));
+    // dispatch(updateSearchActive(false));
     getProductSearch('keyEnter');
   };
 
@@ -825,6 +827,14 @@ export const useProductScreen = ({ extraComponents }) => {
     setSelectedRows([]);
   }, [pageNo]);
 
+  useEffect(() => {
+    if (selectedTab === 0 && !_.isEmpty(searchKey) && !showSearchCard) {
+      getProducts();
+    }
+  }, [searchKey, pageNo, showSearchCard, pageSize]);
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchActive]);
   useEffect(() => {
     setResponse(productsResponse);
 
