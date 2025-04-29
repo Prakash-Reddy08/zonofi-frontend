@@ -9,11 +9,11 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export const useSignUpNow = ({
-  setIsOtpVerified,
+  checkingExistingUser,
   onUpdateValue,
 }: {
-  setIsOtpVerified: any;
-  onUpdateValue: (key: string, value: string) => void;
+  checkingExistingUser: () => void;
+  onUpdateValue: (key: string, value: string | boolean) => void;
 }) => {
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
@@ -45,7 +45,7 @@ export const useSignUpNow = ({
   const onGenerateOtp = useCallback(() => {
     let payload = {};
     if (isEmail) {
-      payload = { authChannel: 'email', mobile: loginVal };
+      payload = { authChannel: 'email', email: loginVal };
     } else {
       payload = { authChannel: 'mobile', mobile: `091${loginVal}` };
     }
@@ -77,6 +77,9 @@ export const useSignUpNow = ({
     setErrorMessage('');
   };
   useEffect(() => {
+    onUpdateValue('isEmail', isEmail);
+  });
+  useEffect(() => {
     if (sendOtpAPIResponse.isSuccess) {
       if (isEmail) {
         if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
@@ -102,9 +105,16 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
+      if (verifyOtpAPIResponse?.data?.alertMessage) {
+        setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
+      }
       console.log(verifyOtpAPIResponse?.data);
-      onUpdateValue('phoneNumber', loginVal || '');
-      setIsOtpVerified(true);
+      if (!isEmail) {
+        onUpdateValue('phoneNumber', loginVal || '');
+      } else {
+        onUpdateValue('email', loginVal || '');
+      }
+      checkingExistingUser();
     }
   }, [verifyOtpAPIResponse]);
 
@@ -205,5 +215,6 @@ export const useSignUpNow = ({
     resendEnabled,
     errorMessage,
     resendOTPInput,
+    setErrorMessage,
   };
 };

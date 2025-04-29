@@ -12,6 +12,7 @@ import {
 import { handleCustomerCreation } from '../helper';
 import { ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import { ImportSourceEnum } from '../../types';
 
 export const useAddCustomer = () => {
   const navigation = useNavigation();
@@ -66,6 +67,7 @@ export const useAddCustomer = () => {
           companyName: newCustomerInfo?.firmName,
           telephone: '091' + newCustomerInfo?.mobile,
           customerCode: newCustomerInfo?.customerCode,
+          importSource: ImportSourceEnum.MANUAL,
         },
       };
 

@@ -19,6 +19,7 @@ import { ReactComponent as DropDown } from './svgs/Dropdown.svg';
 import Filter from './svgs/filterGrey.svg';
 import Sort from './svgs/sortbyIcons.svg';
 import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
+import { ReactComponent as LeftArrowComp } from './svgs/arrow_left.svg';
 import rightArrowCircleIconActive from './svgs/rightArrowCircleIconActive.svg';
 import sortbyIcon from './svgs/sortbyIcon.svg';
 import emptyStateIcon from './svgs/emptyStateIcon.svg';
@@ -89,6 +90,7 @@ import ThreeDotsHorizontalPath from './svgs/three-dot-horizontal.svg';
 import BotLarge from './svgs/bot_large.svg';
 import { ReactComponent as BotLargeComponent } from './svgs/bot_large.svg';
 import Info from './svgs/info.svg';
+import NoProductImage from './pngs/NoProductImage.png';
 import { ReactComponent as InfoComponent } from './svgs/info.svg';
 import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_large.svg';
 import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
@@ -169,8 +171,11 @@ import CheckboxDisabled from './svgs/checkbox-disabled.svg';
 import CheckboxDisabledNew from './svgs/checkbox-disabledNew.svg';
 import { ReactComponent as TickDoneCheck } from './svgs/tick-done-check.svg';
 import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
+import { ReactComponent as UploadHistory } from './svgs/upload-history.svg';
 import Invoice from './svgs/invoice.svg';
 import RemoveIcon from './svgs/remove-icon.svg';
+import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
+import NoProductSVG from './svgs/NoproductSVG.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -179,6 +184,7 @@ export const SVGS = {
   CheckBoxGreen: CheckBoxGreen,
   CheckBox: CheckBox,
   CloseIcon: CloseIcon,
+  RupeeComp,
   CloseIconComponent,
   CalendarIcon: CalendarIcon,
   CreateIcon: CreateIcon,
@@ -204,6 +210,7 @@ export const SVGS = {
   CheckCircleIcon: CheckCircleIcon,
   Delete: Delete,
   DeleteNewIcon: DeleteNewIcon,
+  LeftArrowComp,
   Customer: Customer,
   CloseDrawer: CloseDrawer,
   AtSign: AtSign,
@@ -338,6 +345,8 @@ export const SVGS = {
   CloseIconBlack,
   Invoice,
   RemoveIcon,
+  UploadHistory,
+  NoProductSVG,
 };
 
 export const PNGS = {
@@ -349,4 +358,5 @@ export const PNGS = {
   Upload2X: Upload2X,
   LeftArrow,
   SelectCustomersImage,
+  NoProductImage,
 };

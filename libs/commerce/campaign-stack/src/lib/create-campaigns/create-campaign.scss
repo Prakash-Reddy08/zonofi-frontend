@@ -18,6 +18,7 @@
     margin-right: 10px;
     &-product {
       display: flex;
+      height: 82vh;
     }
   }
   &-title {
@@ -59,6 +60,9 @@
       align-items: center;
       gap: 24px;
       margin-right: 8px !important;
+      padding: 8px;
+      cursor: pointer;
+      border-radius: 4px;
     }
 
     &-coin {
@@ -88,7 +92,7 @@
     flex-direction: column;
     gap: 8px;
     flex: 0.5;
-    height: 80vh;
+    height: 85vh;
     min-width: 64%;
     margin-right: 20px;
     overflow: scroll;
@@ -98,7 +102,7 @@
   flex-direction: column;
   gap: 8px;
   overflow-y: scroll;
-  max-height: 750px;
+  padding-bottom: 60px;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -110,6 +114,7 @@
     padding: 16px;
     background-color: white;
     display: flex;
+    gap: 8px;
     &-title {
       font-family: 'Segoe-UI';
       font-size: 14px;
@@ -120,18 +125,6 @@
 
     border-radius: 12px;
     border: 1px solid #d9d9d9;
-
-    &:nth-child(1) {
-      gap: 8px;
-      padding: 16px;
-    }
-    &:nth-child(2) {
-      gap: 4px;
-    }
-
-    &:nth-child(3) {
-      gap: 16px;
-    }
   }
 
   &-card-content {
@@ -146,19 +139,22 @@
 
   &-radio-btn {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
     gap: 8px;
     margin-top: 10px;
     padding: 12px;
-    border-radius: 4px;
+    border-radius: 8px;
     border: 1px solid #32a7e8;
-    background-color: #ebf6fd;
+    width: 43%;
   }
 
   &-radio-text {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    margin-left: 12px;
+    cursor: pointer;
   }
 }
 
@@ -220,7 +216,6 @@
   margin-right: 20px;
   border-radius: 8px;
   width: 100%;
-  height: 700px;
   min-width: 68%;
   
   &-categories {
@@ -534,6 +529,13 @@
   color: var(--primary-cyan-prim-p-c6);
 }
 
+.input_label_text_focused {
+  color: #0049B5;
+  background-color: #E6F0FF;
+  padding-top: 4;
+  padding-bottom: 4;
+}
+
 .input_text__asterisk {
   color: var(--secondary-red-p-r6);
 }
@@ -621,4 +623,13 @@
     border-left-color: #fff;
     border-left-style: solid;
   }
+}
+
+.scheduler-tool-tip-info {
+  background-color: #E6F0FF;
+  border-radius: 8px;
+  width: auto;
+  padding: 12px;
+  display: flex;
+  align-items: center;
 }

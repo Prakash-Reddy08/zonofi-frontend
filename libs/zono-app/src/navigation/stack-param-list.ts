@@ -391,6 +391,7 @@ export type OrderStackParamList = {
   OrderTagAssignScreen: {
     dateRange: DateRangeInString;
   };
+  CreateOrderFromThreadScreen: undefined;
 };
 
 /**
@@ -678,6 +679,7 @@ export type SellerActionStackParamList = {
     paymentId?: string;
     customerId?: string;
   };
+  SendOrderReceiptScreen: undefined
 };
 
 /**

@@ -14,6 +14,7 @@ import {
   SHARED_SVGS,
   CustomSvg,
   globalStyles,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -676,9 +677,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               },
               textOverflowLimit: 50,
             }
-          : product.sku,
+          : product?.sku,
         skuCodeSelection: {
-          title: product.sku,
+          title: product?.sku,
           image: (
             <ProtectedTouchableOpacity
               permissions={['order_write']}
@@ -746,7 +747,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
             product?.name?.length < 30 ? (
-              getProductTitle(product?.name, isActiveForOrder, product?.id)
+              getProductTitle(
+                _.startCase(product?.name.toLowerCase()),
+                isActiveForOrder,
+                product?.id
+              )
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <CustomPopUp
@@ -769,7 +774,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       }}
                       id="generic-table-cell-text"
                     >
-                      {titleTruncate(product.name ?? '-', 20)}
+                      {titleTruncate(
+                        _.startCase(product.name.toLowerCase()) ?? '-',
+                        20
+                      )}
                     </p>
                   }
                   arrow={true}
@@ -784,7 +792,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       }}
                       nativeID="generic-table-cell-text"
                     >
-                      {product?.name}
+                      {_.startCase(product?.name.toLowerCase())}
                     </Text>
                   }
                   padding={'10px'}
@@ -1083,10 +1091,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               justifyContent: 'center',
             }}
           >
-            <KebabMenu
-              options={getProductListActions(product)}
-              CamId={product?.id.toString()}
-            />
+            <Hoverable>
+              {({ hovered }) => (
+                <KebabMenu
+                  options={getProductListActions(product)}
+                  CamId={product?.id.toString()}
+                  hovered={hovered}
+                  kebabMenuCustomStyles={{
+                    justifyContent: 'center !important',
+                    alignItems: 'center !important',
+                  }}
+                />
+              )}
+            </Hoverable>
           </div>
         ),
       };

@@ -45,17 +45,7 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
           />
           <span className="payment-reminders-header-left-icon"></span>
         </div>
-        <div
-          className="payment-reminders-header-right"
-          onClick={handleAddNewReminder}
-        >
-          <img
-            src={SHARED_SVGS.AddBlueIcon}
-            alt=""
-            className="payment-reminders-header-right-icon"
-          />
-          <span className="payment-reminders-header-right-text">Add new</span>
-        </div>
+      
       </div>
       <div className="set-payment-reminder-drawer-seperator"></div>
       {isPaymentReminderFetching ? (
@@ -66,11 +56,11 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
         <div className="payment-reminders-body">
           {paymentReminderItems?.length === 0 && (
             <div className="payment-reminders-body-empty">
-              <img
+              {/* <img
                 src={SHARED_PNGS.InfoBlue3d}
                 alt=""
                 className="payment-reminders-body-empty-icon"
-              />
+              /> */}
               <span className="payment-reminders-body-empty-text">
                 No Reminders Added
               </span>
@@ -199,6 +189,17 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
           })}
         </div>
       )}
+        <div
+          className="payment-reminders-header-right"
+          onClick={handleAddNewReminder}
+        >
+          <img
+            src={SHARED_SVGS.AddBlueIcon}
+            alt=""
+            className="payment-reminders-header-right-icon"
+          />
+          <span className="payment-reminders-header-right-text">Add new</span>
+        </div>
     </div>
   );
 };

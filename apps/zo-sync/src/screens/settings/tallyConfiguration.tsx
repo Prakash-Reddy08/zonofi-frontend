@@ -192,7 +192,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChangeVal('isProductMaster', e.target.checked)
                     }
                   />
-                  Product
+                  Products
                 </label>
               </div>
               <div className="startDateGap">
@@ -289,7 +289,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       }
                       disabled={!config?.isProductMaster}
                     />
-                    <span>Voucher Products Data</span>{' '}
+                    <span>Voucher Products</span>{' '}
                   </label>
                 </div>
               </div>
@@ -370,7 +370,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChangeVal('isCustomerMaster', isChecked);
                     }}
                   />
-                  Customer
+                  Customers
                 </label>
               </div>
 
@@ -470,7 +470,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       }
                       disabled={!config.isCustomerMaster}
                     />
-                    <span>Voucher Customers Data</span>{' '}
+                    <span>Voucher Customers</span>{' '}
                   </label>
                 </div>
               </div>
@@ -540,7 +540,7 @@ const TallyConfiguration: React.FC<Props> = ({
               className="line"
               style={{ marginTop: '30px', marginBottom: '25px' }}
             ></div>
-            <div className="form-group">
+            <div className="form-group" style={{ marginBottom: '3px' }}>
               <div
                 className="checkbox-container"
                 style={{ alignItems: 'center', marginLeft: 0 }}
@@ -554,7 +554,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChangeVal('isSyncVoucher', e.target.checked)
                     }
                   />
-                  Voucher Data
+                  Vouchers Data
                 </label>
               </div>
 
@@ -623,16 +623,17 @@ const TallyConfiguration: React.FC<Props> = ({
               </div>
             </div>
           </div>
-          <div
-            className="line"
-            style={{ marginTop: '10px', marginBottom: '10px' }}
-          ></div>
+
           <div className="invoiceBlock">
             <div
               className="checkbox-container"
               style={{ alignItems: 'center', marginLeft: 0 }}
             >
-              <label className="checkBoxSettings">
+              <label
+                className={`checkBoxSettings ${
+                  !config?.isSyncVoucher ? 'disabled-field' : ''
+                }`}
+              >
                 <input
                   className="checkBoxInput"
                   type="checkbox"
@@ -640,14 +641,17 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(e) =>
                     onChangeVal('isInvoicedDocuments', e.target.checked)
                   }
+                  disabled={!config.isSyncVoucher}
                 />
-                Invoice Documents
+                Sales voucher document
               </label>
             </div>
+
             <div
               className={`form-group folderPath tally ${
                 !config?.isInvoicedDocuments ? 'disabled-field' : ''
               }`}
+              style={{ marginTop: '0', marginBottom: '0' }}
             >
               <label htmlFor="invoicedFolderPath">Folder Path:</label>
               <div className="inputButtonBlock">
@@ -679,12 +683,7 @@ const TallyConfiguration: React.FC<Props> = ({
               </div>
             </div>
           </div>
-          <div></div>
-          <div
-            className="line"
-            style={{ marginTop: '5px', marginBottom: '10px' }}
-          ></div>
-          <div className="form-group batchSize" style={{ marginTop: '30px' }}>
+          <div className="form-group batchSize" style={{ marginTop: '15px' }}>
             <label htmlFor="batchSize">Batch Size:</label>
             {/* <span className="semiCol">:</span> */}
             <div>
@@ -731,8 +730,6 @@ const TallyConfiguration: React.FC<Props> = ({
         <div className="tallyDetails">
           <div className="form-group Export">
             <div className="salesOrder">
-              {/* <label htmlFor="isSalesOrder">Data:</label> */}
-              {/* <span className="semiCol">:</span> */}
               <input
                 style={{ width: '14px' }}
                 type="checkbox"
@@ -744,7 +741,6 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
             <div className="datePicker">
               <label htmlFor="salesOrderDate">Order Date:</label>
-              {/* <span className="semiCol">:</span> */}
               <DatePicker
                 selected={salesOrderDate}
                 onChange={(date: Date | null) => {

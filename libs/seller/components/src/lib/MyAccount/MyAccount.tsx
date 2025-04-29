@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   useAppSelector,
@@ -11,6 +11,7 @@ import {
   dispatch,
   showToast,
   ErrorVariants,
+  useLazyGetPaymentStatusQuery,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Text, View, ScrollView, Dimensions } from 'react-native';
@@ -39,6 +40,9 @@ import { ContactDetails } from './components/contact-details';
 import { ContactEditModal } from './components/contact-edit-modal';
 import { OtherDetailsEditModal } from './components/other-details-edit-modal';
 import { OtherDetails } from './components/other-details';
+import { TopUpPaymentLoader } from './components/top-up-payment-loader';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { TopUpStatusModal } from './components/top-up-status-modal';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -101,7 +105,8 @@ export const MyAccount: React.FC = () => {
     showHierarchy: false,
     showRoutesHierarchy: false,
   });
-
+  const [paymentProcessing, setPaymentProcessing] = useState<boolean>(false);
+  const [paymentSuccess, setPaymentSuccess] = useState<boolean>(false);
   const [details, setDetails] = useState({
     timeZone: '',
     currency: '',
@@ -479,14 +484,13 @@ export const MyAccount: React.FC = () => {
               companyName={workspaceData?.businessDetails?.legalName}
               tradeName={workspaceData?.spaceName}
               gstin={workspaceData?.businessDetails?.gstin}
-              validTill={'01/12/2026'}
+              validTill={workspaceData?.gstValidityEndDate ?? '-'}
               address={
-                workspaceData?.businessDetails?.physicalAddress?.formatted
+                workspaceData?.businessDetails?.physicalAddress?.formatted ??
+                '-'
               }
-              email={workspaceData?.businessDetails?.companyEmail}
-              referenceCode={
-                workspaceData?.businessDetails?.companyRefCode || '-'
-              }
+              email={workspaceData?.businessDetails.companyEmail || '-'}
+              referenceCode={workspaceData?.code || '-'}
               onEdit={openCompanyEdit}
             />
           </div>

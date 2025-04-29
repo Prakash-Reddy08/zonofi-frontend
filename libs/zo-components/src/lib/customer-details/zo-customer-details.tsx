@@ -235,7 +235,8 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
             )}
 
             <div className="icon_section">
-              <span title={customer.isLocked ? 'Locked' : 'Unlocked'}>
+              <span title={customer.isLocked ? 'Locked' : 'Unlocked'}
+                className={`status-wrapper ${customer.isLocked ? 'locked' : 'unlocked'}`}>
                 <span className="icon">
                   <img
                     src={
@@ -247,7 +248,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                   />
                 </span>
               </span>
-              {customer.invitationNotSent && (
+              {/* {customer.invitationNotSent && (
                 <span title={'WhatsApp Disabled'}>
                   <span className="icon">
                     <img
@@ -256,7 +257,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                     />
                   </span>
                 </span>
-              )}
+              )} */}
               {/* {customer.invitationNotSent && (
                 <span className="notsent">Not Sent</span>
               )}

@@ -117,7 +117,7 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   };
 };
 
-const buildCustomerThreadFilter = (
+export const buildCustomerThreadFilter = (
   appliedFilters: AppliedFiltersData
 ): FiltersPayload => {
   const teamMember = getSelectedFilterIds(

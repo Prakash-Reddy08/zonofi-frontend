@@ -119,10 +119,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     useLazyGetUserPermissionsQuery();
   const [getAllAssignedCustomers, getAllAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
-  const [getCatalogueConfigDetails] =
-    useLazyGetConfigDetailsQuery();
-  const [getOrderConfigDetails] =
-    useLazyGetConfigDetailsQuery();
+  const [getCatalogueConfigDetails] = useLazyGetConfigDetailsQuery();
+  const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const loggedInUserType = useGetLoggedInUserType();
 
   const numberRegexCheck = (otpCode: string) => {
@@ -405,11 +403,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           console.log('number: ', value);
           if (TourEnabledLogins.includes(value)) {
             console.log('run tour');
-            navigateFunction(ALL_ROUTES.THREAD_BASE_ROUTE.path, {
+            navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
               state: { runTour: true },
             });
           } else {
-            navigateFunction(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+            navigateFunction(ALL_ROUTES.HOME_PAGE.path);
           }
         }
       } else {

@@ -133,7 +133,10 @@ export const ConversationScreen: React.FC<
       if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
         dispatch(updateCurrentChannel(''));
       }
-      navigation.canGoBack() && navigation.goBack();
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.THREAD_SCREEN,
+      });
       return true;
     }
   }, [
@@ -314,6 +317,18 @@ export const ConversationScreen: React.FC<
             customerId: customerId,
             invoiceIds: suggestions,
           },
+        });
+        break;
+      case ChatActionType.SEND_ORDER_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+        });
+        break;
+      case ChatActionType.SEND_PAYMENT_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
         });
         break;
       default:

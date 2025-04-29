@@ -393,7 +393,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
               onKeyUp={updateHeights}
               value={markdownValue}
               onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
+              //   onBlur={() => setIsFocused(false)}
               disabled={isEditorDisabled}
               placeholder={`Enter text in English`}
             />

@@ -25,6 +25,8 @@ import {
   updateSearchKey,
   dispatch,
 } from '@zonofi/seller-rtk-store';
+
+
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaigns';
 import { debounce } from 'lodash';
@@ -117,7 +119,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        customersIds?.includes(id)
+        draftCustomerIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {

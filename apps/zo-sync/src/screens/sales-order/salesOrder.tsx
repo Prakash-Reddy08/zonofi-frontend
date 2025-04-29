@@ -124,14 +124,24 @@ export const SalesOrder: React.FC = () => {
             <div className="tallyconnect_online">
               <ul>
                 <li>
-                  <a href="#">
-                    <span className="connecticon">connect icon</span> Tally
-                    Connected
+                  <a>
+                    <span
+                      className={
+                        config?.isTallyConnected
+                          ? 'connecticon'
+                          : 'offconnection'
+                      }
+                    ></span>
+                    <span>
+                      {config?.isTallyConnected
+                        ? 'Tally Connected'
+                        : 'Tally Disconnected'}
+                    </span>
                   </a>
                   <span className="pipeline">|</span>
                 </li>
                 <li>
-                  <a href="#">
+                  <a>
                     <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                       <img
                         src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -174,14 +184,18 @@ export const SalesOrder: React.FC = () => {
           <div className="right">
             <select
               id="fileSelector"
-              value={selectedTimestamp || ''}
+              value={selectedTimestamp}
               onChange={handleDropdownChange}
             >
-              {timestamps.map((timestamp) => (
-                <option key={timestamp} value={timestamp}>
-                  {timestamp}
-                </option>
-              ))}
+              {timestamps.length > 0 ? (
+                timestamps.map((timestamp) => (
+                  <option key={timestamp} value={timestamp}>
+                    {timestamp}
+                  </option>
+                ))
+              ) : (
+                <option>No files found</option>
+              )}
             </select>
           </div>
         </div>

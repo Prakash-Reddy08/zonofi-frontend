@@ -11,13 +11,18 @@ import React, { useContext, useEffect } from 'react';
 import _ from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  getSearchActive,
+  getSearchKey,
   ListInputItemOptions,
+  SiftScreenEnum,
   StringInputItemOptions,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  BulkUploadSuccessModal,
   CustomHeader,
   SegmentActionsFooter,
   Toast,
@@ -112,11 +117,17 @@ export const ProductsScreen: React.FC = () => {
     showToastMessage,
     getProductStatus,
     setSelectedProductId,
+    goToUploadProductHistory,
+    showBulkUploadSuccessModal,
+    setShowBulkUploadSuccessModal,
+    onViewUploadStatus,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
     ),
   });
+
+  const searchActive = useAppSelector(getSearchActive);
 
   const renderSearchCard = (
     item: any,
@@ -172,9 +183,8 @@ export const ProductsScreen: React.FC = () => {
                     paddingHorizontal: 12,
                   }
                 : {
-                    paddingLeft: 0,
+                    paddingLeft: searchActive ? 12 : 0,
                     paddingVertical: 8,
-                    paddingBottom: 0,
                     paddingRight: 12,
                   }),
               // paddingLeft: userType === 'distributor' ? 12 : 0,
@@ -231,6 +241,7 @@ export const ProductsScreen: React.FC = () => {
                 },
                 tabButtonStyle: {},
               }}
+              SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
               filter={{
                 stringInputItemOptions: [
                   StringInputItemOptions.skuCode,
@@ -286,6 +297,7 @@ export const ProductsScreen: React.FC = () => {
                         downloadProductList={downloadProductList}
                         setEnableProducts={setEnableProducts}
                         setDisableProducts={setDisableProducts}
+                        goToUploadProductHistory={goToUploadProductHistory}
                       />,
                     ]
                   : []
@@ -327,6 +339,7 @@ export const ProductsScreen: React.FC = () => {
               flex: 1,
               overflow: 'auto',
               position: 'relative',
+              flexDirection: 'column',
               zIndex: -1,
               display: 'flex',
             }}
@@ -519,6 +532,18 @@ export const ProductsScreen: React.FC = () => {
         type="success"
         startAdornment={<SVGS.TickDoneCheck />}
       />
+      {showBulkUploadSuccessModal && (
+        <BulkUploadSuccessModal
+          entityType="products"
+          path="Products"
+          actionMenuText="action menu"
+          uploadHistoryText="View Upload History"
+          onClose={() => {
+            setShowBulkUploadSuccessModal(false);
+          }}
+          onViewStatus={onViewUploadStatus}
+        />
+      )}
     </>
   );
 };

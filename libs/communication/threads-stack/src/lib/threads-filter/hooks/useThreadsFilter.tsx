@@ -438,12 +438,15 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar size={24} title={member?.employeeName || ''} />
+              <Avatar
+                size={24}
+                title={member?.employeeName || member?.employeeCode || ''}
+              />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"
               >
-                {member?.employeeName}
+                {member?.employeeName || member?.employeeCode || ''}
               </span>
             </div>
           );
