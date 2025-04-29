@@ -92,7 +92,11 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
   // Recursive function to render a category node (and its children).
   const renderCategoryNode = (node: CategoryNode, level: number = 0) => {
     return (
-      <div key={node.id} style={{ paddingLeft: `${level * 20}px` }}>
+      <div
+        key={node.id}
+        className="category-dropdown-item"
+        style={{ paddingLeft: `${level * 20}px` }}
+      >
         <button
           type="button"
           className={`category-option ${
@@ -151,7 +155,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
 
   return (
     <div className="form-field category-selector" ref={dropdownRef}>
-      <label>Choose a Category</label>
+      <span>Choose a Category</span>
       <div
         className={`category-select ${isOpen ? 'open' : ''}`}
         onClick={() => setIsOpen(!isOpen)}

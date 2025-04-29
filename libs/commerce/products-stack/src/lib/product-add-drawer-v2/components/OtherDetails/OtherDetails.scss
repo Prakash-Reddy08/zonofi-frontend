@@ -103,6 +103,16 @@ $font-family: 'Segoe-UI', sans-serif;
       right: 12px;
     }
 
+    span {
+      font-size: 14px;
+      line-height: 20px;
+
+      @media screen and (max-width: 1440px) {
+        font-size: 12px;
+        line-height: 16px;
+      }
+    }
+
     label {
       display: block;
       font-size: 12px;
@@ -573,8 +583,13 @@ $font-family: 'Segoe-UI', sans-serif;
         }
 
         span {
-          font-size: 12px;
-          line-height: 16px;
+          font-size: 14px;
+          line-height: 20px;
+
+          @media screen and (max-width: 1440px) {
+            font-size: 12px;
+            line-height: 16px;
+          }
         }
 
         .input-wrapper {
