@@ -69,6 +69,7 @@ const nonDistrubutorRoutes = [
     permissions: ALL_ROUTES.ORDER_UPLOAD.permissions,
   },
   {
+<<<<<<< HEAD
     value: ALL_ROUTES.PRODUCTS_UPLOAD.path,
     element: ProductsUpload,
     permissions: ALL_ROUTES.PRODUCTS_UPLOAD.permissions,
@@ -79,10 +80,13 @@ const nonDistrubutorRoutes = [
     permissions: ALL_ROUTES.CUSTOMERS_UPLOAD.permissions,
   },
   {
+=======
+>>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
     value: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path,
     element: ErpOrderUploadBatchDetails,
     permissions: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.permissions,
   },
+<<<<<<< HEAD
   {
     value: ALL_ROUTES.ERP_PRODUCT_UPLOAD_BATCH_DETAILS.path,
     element: ErpProductsUploadBatchDetails,
@@ -93,6 +97,8 @@ const nonDistrubutorRoutes = [
     element: ErpCustomersUploadBatchDetails,
     permissions: ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.permissions,
   },
+=======
+>>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
 ];
 
 export default nonDistrubutorRoutes;

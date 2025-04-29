@@ -1527,12 +1527,22 @@ export interface PaymentFilterRequest {
 }
 
 export interface PaymentFilterResponse {
+<<<<<<< HEAD
   status: string[];
   docType: string[];
   paymentMode: string[];
   statusCode: number;
   responseStatus: string;
 }
+=======
+  status: string[]
+  docType: string[]
+  paymentMode: string[]
+  statusCode: number
+  responseStatus: string
+}
+
+>>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
 
 export interface ConfirmPaymentTransactionRequest {
   sellerWorkspaceId: string;

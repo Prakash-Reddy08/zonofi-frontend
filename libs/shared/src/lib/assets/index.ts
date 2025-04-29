@@ -977,6 +977,7 @@ export const SHARED_SVGS = {
   MinusIconBlack,
   UploadBlueIcon,
   AddIcon,
+<<<<<<< HEAD
   AddBlueIcon,
   ReminderIcon,
   languageIcon,
@@ -997,4 +998,9 @@ export const SHARED_SVGS = {
   SettingsBlack,
   ExternalBlack,
   BulkUploadSuccess,
+=======
+  languageIcon,
+  UploadFileBlack,
+  RefreshIcon,
+>>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
 };
