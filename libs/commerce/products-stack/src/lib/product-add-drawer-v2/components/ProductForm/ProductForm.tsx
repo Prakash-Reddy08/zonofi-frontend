@@ -24,10 +24,12 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
 import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { Spinner } from '@zonofi/seller-design-system';
+import { Hoverable } from 'react-native-web-hover';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -119,8 +121,21 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
-  if (isLoadingProduct) {
-    return <div>Loading...</div>;
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+        }}
+      >
+        <Spinner color="var(--secondary-green-p-g6)" size="medium" />
+      </div>
+    );
   }
 
   return !isOtherDetailsOpen ? (
@@ -140,22 +155,40 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           }}
         >
           {!isEdit ? (
-            <div
-              className="create-product-auto-fill-data semi-bold-14"
-              style={{
-                cursor: 'pointer',
-                color: '#32A7E8',
-                ...globalStyles.mR10,
-              }}
-            >
-              Auto Fill Data
-            </div>
+            <Tooltip title="Auto Fill Data" arrow>
+              <Hoverable>
+                {({ hovered }) => (
+                  <div
+                    className="create-product-auto-fill-data semi-bold-14"
+                    style={{
+                      cursor: 'pointer',
+                      color: '#32A7E8',
+                      ...globalStyles.mR10,
+                      background: hovered
+                        ? 'var(--primary-cyan-prim-c1);'
+                        : 'transparent',
+                    }}
+                  >
+                    Auto Fill Data
+                  </div>
+                )}
+              </Hoverable>
+            </Tooltip>
           ) : null}
-          <img
-            src={SHARED_SVGS.CloseIconNew}
-            className="close-button"
-            onClick={onCancel}
-          />
+          <Tooltip title="Close" arrow>
+            {/* <img
+                        src={SHARED_SVGS.CloseIconNew}
+                        alt=""
+                        onClick={onClose}
+                        className="product-details-header-close-icon"
+                      /> */}
+            <div
+              className="product-details-header-right-close-icon"
+              onClick={onCancel}
+            >
+              <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
+            </div>
+          </Tooltip>
         </div>
       </div>
 

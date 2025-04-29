@@ -5,6 +5,7 @@ import {
   useLazySearchCustomerQuery,
   getWorkspaceId,
   AssignedTeamMemberAction,
+  useAddCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -75,6 +76,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const [isHovered, setIsHovered] = useState(false);
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useAddCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
@@ -122,7 +125,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         dlNumber: data?.dlNumber,
         dlExpiryDate: data?.dlExpiry,
         name: data?.name,
-        inviteId:data?.inviteId,
+        inviteId: data?.inviteId,
         group:
           data?.['customerGroups']?.length !== 0
             ? data?.['customerGroups']
@@ -145,10 +148,41 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         segments: data?.segments,
         routes: data?.routes,
         teamMembers: data?.teamMembers,
+        shippingAddress: data?.shippingAddress?.shippingAddress1,
+        shippingCityName: data?.cityName,
+        ShippingState: data?.stateDetails?.name,
+        shippingPincode: data?.shippingAddress?.pincode,
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);
     }
+  };
+
+  const updateSelectedCfaDivisionDetails = async (updatedCfaDivision: any) => {
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      customers: [
+        {
+          senderWorkspaceId: workspaceId,
+          phone: customerDetails?.phoneNumber,
+          customerDetails: {
+            name: customerDetails?.name,
+            companyName: customerDetails?.companyName,
+            telephone: customerDetails?.phoneNumber,
+            customerCode: customerDetails?.customerCode,
+            importSource: 'manual',
+          },
+          cfa: updatedCfaDivision,
+        },
+      ],
+    };
+
+    try {
+      await createCustomersAPI(payload);
+    } catch (error) {
+      console.error('Failed to create customer:', error);
+    }
+    handleGetCustomerDetails();
   };
 
   const tabs = [
@@ -182,6 +216,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           assignActionHandler={assignActionHandler}
           handleGetCustomerDetails={handleGetCustomerDetails}
           // enableIcon={enableIcon}
+          // enableIcon={enableIcon}
         />
         /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
       ),
@@ -210,12 +245,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           data={customerDetails?.cfaDetails}
           isLoading={false}
           type={'Customer'}
+          updateSelectedCfaDivisionDetails={updateSelectedCfaDivisionDetails}
         />
       ),
     },
   ];
-
-
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -300,7 +334,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         style={{
           backgroundColor: theme.drawer.background,
           width: '35%',
-          zIndex: 9999, 
+          zIndex: 9999,
         }}
         className="customer-details-drawer-container"
         overlayOpacity={0.2}
@@ -359,10 +393,18 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       fontSize: 16,
                       textTransform: 'capitalize',
                     }}
-                    title={ellipsisEnabled && customerDetails?.customerName?.length > 15 ? customerDetails?.customerName : undefined}
+                    title={
+                      ellipsisEnabled &&
+                      customerDetails?.customerName?.length > 15
+                        ? customerDetails?.customerName
+                        : undefined
+                    }
                   >
-                    {truncateText(customerDetails?.customerName || '', 15, ellipsisEnabled)}
-
+                    {truncateText(
+                      customerDetails?.customerName || '',
+                      15,
+                      ellipsisEnabled
+                    )}
                   </div>
                   {/* {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>
@@ -456,6 +498,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
 
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { CustomersData } from '../customers-data';
 
 const styles = EStyleSheet.create({
   text: {

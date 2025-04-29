@@ -113,7 +113,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -122,7 +122,7 @@ const commonSelectStyles = {
     borderColor: '#e5e7eb',
   },
   // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI',
+  //   fontFamily: 'Segoe-UI-VF',
   //   fontSize: '10px',
   // },
 };
@@ -520,7 +520,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   className="form-field"
                   style={{
                     marginBottom: 20,
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                   }}
                 >
                   
@@ -579,7 +579,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   className="form-field"
                   style={{
                     marginBottom: 20,
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                   }}
                 >
                  
@@ -649,7 +649,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 className="form-field"
                 style={{
                   marginBottom: 20,
-                  fontFamily: "'Segoe UI', sans-serif",
+                  fontFamily: "'Seogoe-UI-VF', sans-serif",
                 }}
               >
                 <div className="segment_list">

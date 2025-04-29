@@ -422,7 +422,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   style={{
                     marginBottom: 2,
                     fontSize: 14,
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                   }}
                 >
                   GST Document

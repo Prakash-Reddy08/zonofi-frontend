@@ -94,7 +94,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           ) : null}
         </div>
         <span className="product-title-with-image-name primary-font-semibold">
-          {_.startCase(product?.name)}
+          {_.startCase(product?.name?.toLowerCase())}
         </span>
         <span
           className="product-title-with-image-categories  primary-font-regular"

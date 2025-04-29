@@ -92,7 +92,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
             <span
               className="comms-font-size-small"
               style={{
-                fontFamily: ' Segoe-UI',
+                fontFamily: ' Segoe-UI-VF',
                 fontWeight: '500',
                 // borderRadius: 4,
                 // padding: '2px 4px',

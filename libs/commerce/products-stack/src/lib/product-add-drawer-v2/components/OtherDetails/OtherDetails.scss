@@ -3,7 +3,7 @@ $error-color: #ef4444;
 $border-color: #e5e7eb;
 $text-color: #000000;
 $background-color: #f9fafb;
-$font-family: 'Segoe-UI', sans-serif;
+$font-family: 'Segoe-UI-VF', sans-serif;
 
 .section-divider {
   border-top: 1px solid #f0f0f0;
@@ -101,6 +101,16 @@ $font-family: 'Segoe-UI', sans-serif;
       font-family: $font-family;
       position: absolute;
       right: 12px;
+    }
+
+    span {
+      font-size: 14px;
+      line-height: 20px;
+
+      @media screen and (max-width: 1440px) {
+        font-size: 12px;
+        line-height: 16px;
+      }
     }
 
     label {
@@ -350,7 +360,7 @@ $error-color: #ef4444;
 $border-color: #e5e7eb;
 $text-color: #000000;
 $background-color: #f9fafb;
-$font-family: 'Segoe-UI', sans-serif;
+$font-family: 'Segoe-UI-VF', sans-serif;
 
 .section-divider {
   border-top: 1px solid #f0f0f0;
@@ -573,8 +583,13 @@ $font-family: 'Segoe-UI', sans-serif;
         }
 
         span {
-          font-size: 12px;
-          line-height: 16px;
+          font-size: 14px;
+          line-height: 20px;
+
+          @media screen and (max-width: 1440px) {
+            font-size: 12px;
+            line-height: 16px;
+          }
         }
 
         .input-wrapper {
@@ -749,7 +764,7 @@ input[type='number'] {
   background-color: inherit;
   padding: 0;
   font-size: 0;
-  font-family: 'Segoe-UI';
+  font-family: 'Segoe-UI-VF';
 }
 
 .form-content .form-field input:focus,
@@ -785,7 +800,7 @@ input[type='number'] {
   .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root
   .MuiSelect-select {
   color: #454545;
-  font-family: 'Segoe-UI';
+  font-family: 'Segoe-UI-VF';
   padding-top: 10px;
   padding-bottom: 10px;
 }
@@ -820,7 +835,7 @@ input[type='number'] {
 //   .css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input {
 //   color: #000;
 //   font-size: 14px;
-//   font-family: 'Segoe-UI';
+//   font-family: 'Segoe-UI-VF';
 //   font-weight: 400;
 // }
 // .zo-select-container
