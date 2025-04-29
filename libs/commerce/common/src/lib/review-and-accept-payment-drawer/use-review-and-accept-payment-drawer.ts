@@ -154,9 +154,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const convertToUTC = (date: string): string => dayjs(date).format();
 
   const generateDocNumber = () => {
-    const prefix = spaceName.slice(0, 3).toUpperCase();
-    const timestamp = String(Date.now()).slice(0, 10);
-    onUpdateValue('paymentRefCode', `${prefix}${timestamp}`);
+    const timestamp = String(Date.now());
+    onUpdateValue('paymentRefCode', `${timestamp}`);
   };
 
   const onUploadPayment = () => {
