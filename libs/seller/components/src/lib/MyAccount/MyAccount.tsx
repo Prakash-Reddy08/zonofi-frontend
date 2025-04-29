@@ -145,11 +145,12 @@ export const MyAccount: React.FC = () => {
       neighborhood: '',
       formatted: '',
       suburb: '',
+      pinCode: '',
     },
     language: '',
   });
   const [userDetails, setUserDetails] = useState({
-    username: userData?.firstName,
+    username: spaceName,
     emailId: userData?.email,
     contentType: '',
     phone: userData?.mobile,
@@ -195,7 +196,7 @@ export const MyAccount: React.FC = () => {
       firmEmail: workspaceData?.businessDetails?.companyEmail ?? '',
       firmName: workspaceData?.businessDetails?.legalName ?? '',
       spaceName: workspaceData?.spaceName ?? '',
-      companyRefCode: workspaceData?.businessDetails?.companyRefCode ?? '',
+      companyRefCode: workspaceData?.code ?? '',
       physicalAddress: {
         postcode: physicalAddress?.postcode ?? initialAddress?.postcode,
         city: physicalAddress?.city ?? initialAddress?.city ?? '',
@@ -206,6 +207,7 @@ export const MyAccount: React.FC = () => {
           (physicalAddress?.formatted || workspaceData?.address?.address1) ??
           '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
+        pinCode: physicalAddress?.pincode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
     });
