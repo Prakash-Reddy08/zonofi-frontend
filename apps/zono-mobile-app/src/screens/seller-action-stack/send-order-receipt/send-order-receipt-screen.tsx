@@ -115,7 +115,7 @@ export const SendOrderReceiptScreen: FC<
       <DaybookModalGroup
         ref={ref}
         daybookRoute={'orders'}
-        filterScreen={'Orders' as MobileSiftScreen}
+        filterScreen={MobileSiftScreen.ORDERS as MobileSiftScreen}
       />
     </ScreenWrapper>
   );

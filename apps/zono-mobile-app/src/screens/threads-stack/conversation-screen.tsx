@@ -328,7 +328,7 @@ export const ConversationScreen: React.FC<
       case ChatActionType.SEND_PAYMENT_RECEIPT:
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+          screen: ZONOAPPROUTES.SEND_PAYMENT_RECEIPT_SCREEM,
         });
         break;
       default:

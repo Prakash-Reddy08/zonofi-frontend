@@ -14,6 +14,8 @@ import {
   ReviewInvoice,
   SendCampaignListScreen,
   SendLedgerScreen,
+  SendOrderReceiptScreen,
+  SendPaymentReceiptScreen,
   UploadDispatchScreen,
   UploadInvoiceScreen,
 } from '../screens';
@@ -24,7 +26,6 @@ import {
 } from '@zonofi/zono-app';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SellerActionStackParamList } from '@zonofi/zono-app';
-import { SendOrderReceiptScreen } from '../screens/seller-action-stack/send-order-receipt/send-order-receipt-screen';
 
 const Stack = createNativeStackNavigator<SellerActionStackParamList>();
 type SellerActionStackProps = {};
@@ -96,6 +97,10 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
          <Stack.Screen
           name={ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM}
           component={SendOrderReceiptScreen}
+        />
+         <Stack.Screen
+          name={ZONOAPPROUTES.SEND_PAYMENT_RECEIPT_SCREEM}
+          component={SendPaymentReceiptScreen}
         />
       </Stack.Navigator>
     </ErrorBoundary>
