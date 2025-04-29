@@ -298,6 +298,7 @@ export enum MobileSiftScreen {
   INVOICES = 'Invoices',
   PAYMENTS = 'Payments',
   CAMPAIGNS = 'Campaigns',
+  DISPATCH = 'Dispatch',
   LEDGER = 'Ledger',
   PRODUCTS = 'Products',
   SCHEMES = 'Schemes',
