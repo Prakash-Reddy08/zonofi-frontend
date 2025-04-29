@@ -54,12 +54,13 @@ export interface UserAuthState {
     isSyncLedger: boolean;
     isAll: boolean;
     latestAuditLogDate: string | undefined;
-
+    isTallyConnected: boolean;
     customerAlterId: string;
     productAlterId: string;
     voucherProductAlterID: string;
     voucherAlterId: string;
     voucherCustomerAlterId: string;
+    companyName: string;
   };
 }
 
@@ -119,12 +120,13 @@ export const initialUserAuthState: UserAuthState = {
     isAll: false,
     isSalesOrder: false,
     latestAuditLogDate: undefined,
-
+    isTallyConnected: false,
     customerAlterId: '0',
     productAlterId: '0',
     voucherProductAlterID: '0',
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
+    companyName: '',
   },
 };
 

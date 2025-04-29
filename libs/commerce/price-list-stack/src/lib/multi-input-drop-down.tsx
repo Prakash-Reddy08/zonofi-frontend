@@ -93,7 +93,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             border: 'none',
           },
           '& MuiAutocomplete-inputRoot': {
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
             fontSize: '12px',
             fontWeight: '500',
           },
@@ -166,7 +166,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                 )}
                 <span
                   style={{
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                     fontSize: '14px',
                     textTransform: 'capitalize',
                   }}
@@ -227,10 +227,10 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                   color: '#BFC0C2',
                   opacity: 1,
                   fontSize: '14px',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                 },
               },
-              style: { padding: 0, fontFamily: 'Segoe-UI' },
+              style: { padding: 0, fontFamily: 'Segoe-UI-VF' },
             }}
           />
         )}
@@ -254,7 +254,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
               {...getTagProps({ index })}
               style={{
                 fontSize: '12px',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 border: '0.5px solid #CFD3D8',
                 backgroundColor: '#FFFFFF',
                 borderRadius: '4px',

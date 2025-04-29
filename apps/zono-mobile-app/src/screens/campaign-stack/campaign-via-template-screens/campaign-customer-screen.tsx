@@ -10,6 +10,7 @@ import {
   ErrorVariants,
   useRemoveCustomerFromCampaignMutation,
   getWorkspaceId,
+  AllContactsData,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -161,7 +162,7 @@ export const CampaignCustomerScreen: React.FC<
       .then(({ message }) => {
         resetPageNo();
         fetchCampaignCustomerApiCall(campaignId);
-        dispatch(updatedBuyerSelectedIds(id));
+        dispatch(updatedBuyerSelectedIds({ id }));
         onCustomerPressFromModal(id);
         dispatch(
           showToast({
@@ -230,8 +231,8 @@ export const CampaignCustomerScreen: React.FC<
                     item={item}
                     index={index}
                     datalength={customerList?.length}
-                    onCustomerPress={(id: string) =>
-                      dispatch(updatedBuyerSelectedIds(id))
+                    onCustomerPress={(item: AllContactsData) =>
+                      dispatch(updatedBuyerSelectedIds({ id: item?.id }))
                     }
                     showSelection
                     needTopRadius
@@ -301,7 +302,7 @@ export const CampaignCustomerScreen: React.FC<
         onAddCampaignCustomer={(ids) => onAddCampaignCustomerPress(ids)}
         showLoader={addCustomerLaoding}
         selectedCustomerIds={selectedCustomerIds}
-        onCustomerPress={(id) => onCustomerPressFromModal(id)}
+        onCustomerPress={(item) => onCustomerPressFromModal(item?.id)}
         onClearAllPress={() => setSelectedCustomerIds([])}
       />
     </ScreenWrapper>

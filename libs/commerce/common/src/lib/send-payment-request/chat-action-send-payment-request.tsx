@@ -14,7 +14,7 @@ import {
   useSendPaymentRequest,
 } from './hooks/use-send-payment-request';
 
-import { AddBankDetailsDrawer } from '@zonofi/seller-components';
+import { AddBankDetailsDrawer } from '@zonofi/bank-details-stack';
 import { Footer } from './footer';
 import _ from 'lodash';
 import { CustomHeader } from './custom-header';

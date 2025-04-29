@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   AssignSegmentsOrRoutesModal,
   colors,
   CustomerStackNavProps,
+  globalStyles,
   ScreenWrapper,
   SegmentsTagGroup,
   Strings,
@@ -14,11 +17,12 @@ import {
   CustomerSegment,
   getCurrentChannel,
   getWorkspaceId,
-  MobileSiftScreen,
   useAppSelector,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 export type TagGroup = {
   title: string;
@@ -26,15 +30,18 @@ export type TagGroup = {
 };
 
 export const SegmentsScreen: React.FC<
-  CustomerStackNavProps<'SegmentsScreen'>
+  CustomerStackNavProps<'SegementsScreen'>
 > = ({ navigation, route }) => {
   const [backdrop, setBackdrop] = useState(false);
   const [title, setTitle] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { customerId, customerCode, channelName } = channel || {};
 
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const tagGroupsRef = useRef<TagGroup[]>([]);
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
@@ -43,7 +50,7 @@ export const SegmentsScreen: React.FC<
     const result: TagGroup[] = [];
     for (const key in response) {
       const value = response[key];
-      if (key == 'routes' || key == 'segments') {
+      if (key === 'routes' || key === 'segments') {
         result.push({
           title: key.charAt(0).toUpperCase() + key.slice(1),
           data: value,
@@ -55,6 +62,7 @@ export const SegmentsScreen: React.FC<
   };
 
   const fetchData = async () => {
+    setLoading(true);
     const response = await getCustomerDetails({
       workspaceId: workspaceId,
       inviteId: customerId?.toString(),
@@ -65,6 +73,7 @@ export const SegmentsScreen: React.FC<
     tagGroupsRef.current = convertToTagGroups(
       response.data as CustomerSearchResponse
     );
+    setLoading(false);
     forceUpdate();
   };
 
@@ -89,10 +98,12 @@ export const SegmentsScreen: React.FC<
     setBackdrop(true);
   };
 
-  const hideBottomSheetModal = () => {
+  const hideBottomSheetModal = (isReFetch = false) => {
     setBackdrop(false);
     bottomSheetModalRef.current?.close();
-    fetchData();
+    if (isReFetch) {
+      fetchData();
+    }
   };
 
   return (
@@ -104,18 +115,33 @@ export const SegmentsScreen: React.FC<
         onGoBack={onGoBack}
         subHeaderText={channelName || ''}
       />
-      <FlashList
-        data={tagGroupsRef.current}
-        keyExtractor={(item) => item.title}
-        estimatedItemSize={20}
-        renderItem={({ item }) => (
-          <SegmentsTagGroup
-            title={item.title}
-            data={item.data}
-            showBottomSheetModal={showBottomSheetModal}
-          />
-        )}
-      />
+      {loading ? (
+        Array(2)
+          .fill(0)
+          .map((_, index) => (
+            <ShimmerView
+              key={index}
+              height={ACTUAL_HEIGHT * 0.13}
+              width={ACTUAL_WIDTH * 0.92}
+              visible={false}
+              shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10, globalStyles.alignSelfCenter]}
+            />
+          ))
+      ) : (
+        <FlashList
+          data={tagGroupsRef.current}
+          keyExtractor={(item) => item.title}
+          estimatedItemSize={20}
+          renderItem={({ item }) => (
+            <SegmentsTagGroup
+              title={item.title}
+              data={item.data}
+              showBottomSheetModal={showBottomSheetModal}
+            />
+          )}
+        />
+      )}
+
       <AssignSegmentsOrRoutesModal
         ref={bottomSheetModalRef}
         backdrop={backdrop}

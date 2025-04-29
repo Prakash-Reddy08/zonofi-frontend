@@ -4,7 +4,6 @@ import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
-import { TextareaAutosize } from '@mui/material';
 import { useMessageBotWelcomeSetting } from './use-message-bot-welcome-setting';
 import { TailSpin } from 'react-loader-spinner';
 import Popup from 'reactjs-popup';
@@ -26,16 +25,23 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { BotSettingsOptionInfo } from '@zonofi/seller-rtk-store';
-import { MarkdownEditor } from '@zonofi/seller-design-system';
+import { MarkdownEditor } from '../markdown-editor/markdown-editor';
+import { WelcomeBotWhatsappPreviewScreen } from './welcome-bot-whatsapp-preview-screen';
 
 const DraggableMenuItem = ({
   item,
   remainingListOfOptions,
   onRemove,
+  onChangeOption,
+  selectedLanguage,
 }: {
   item: BotSettingsOptionInfo;
   remainingListOfOptions: BotSettingsOptionInfo[];
   onRemove: () => void;
+  onChangeOption: (newId: string) => void;
+  selectedLanguage:
+    | keyof BotSettingsOptionInfo['title']
+    | keyof BotSettingsOptionInfo['description'];
 }) => {
   const {
     attributes,
@@ -44,7 +50,7 @@ const DraggableMenuItem = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({ id: item?.id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -66,13 +72,16 @@ const DraggableMenuItem = ({
       />
       <div className="message-bots-welcome-setting-body-menu-item-inputs">
         <ZoSelect
-          onSelectValue={(val) => {}}
+          onSelectValue={(val) => {
+            console.log(val);
+            onChangeOption(val);
+          }}
           options={remainingListOfOptions?.map((opt) => ({
-            label: opt?.title?.en,
+            label: opt?.title?.[selectedLanguage],
             value: opt?.id,
           }))}
           placeholder=""
-          value={item?.title?.en}
+          value={item?.title?.[selectedLanguage]}
           renderValue={(selected) => (
             <span className="primary-font-regular seller-font-size-medium">
               {selected}
@@ -82,7 +91,7 @@ const DraggableMenuItem = ({
         <ZoInputText
           name="menu-option-description"
           onBlur={(e) => {}}
-          value={item?.description?.en}
+          value={item?.description?.[selectedLanguage]}
         />
       </div>
       <div>
@@ -115,6 +124,10 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     selectedOptions,
     setSelectedOptions,
     variableOptions,
+    updateSelectedOptions,
+    selectedLanguage,
+    setSelectedLanguage,
+    languageOptions,
   } = useMessageBotWelcomeSetting();
 
   const sensors = useSensors(
@@ -182,100 +195,154 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
             <TailSpin height={35} width={35} />
           </div>
         ) : (
-          <div className="message-bots-welcome-setting-body-container">
-            <MessageBotSettingContainer
-              title="Bot Name"
-              description="What will be your bot name"
-            >
-              <ZoInputText
-                name="bot-name"
-                placeholder="Welcome Bot"
-                onBlur={() => {}}
-                value={botDetails?.name}
-                disabled={true}
-                onKeyDown={(e, val) => updateValue('name', val)}
-              />
-            </MessageBotSettingContainer>
-
-            <div className="message-bots-welcome-setting-body-container-message">
-              <MarkdownEditor
-                text={botDetails?.message}
-                setText={(val) => updateValue('message', val)}
-                variableOptions={variableOptions}
-                title="Message"
-                description="Enter the text for your message in the language that you've selected."
-              />
-            </div>
-            <MessageBotSettingContainer
-              title="Menu"
-              description="Create buttons that let customers respond to your message or take action."
-            >
-              <div className="message-bots-welcome-setting-body-menu">
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={handleDragEnd}
+          <>
+            <div className="message-bots-welcome-setting-body-container-wrapper">
+              <div className="message-bots-welcome-setting-body-container-wrapper-content">
+                <MessageBotSettingContainer
+                  title="Bot Name"
+                  description="What will be your bot name?"
                 >
-                  <SortableContext
-                    items={selectedOptions}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    {selectedOptions?.map((item, index) => (
-                      <DraggableMenuItem
-                        key={index}
-                        item={item}
-                        remainingListOfOptions={remainingListOfOptions}
-                        onRemove={() => onDeleteOption(item?.id)}
-                      />
-                    ))}
-                    {remainingListOfOptions?.length !== 0 && (
-                      <div className="message-bots-welcome-setting-body-menu-item">
-                        <Popup
-                          open={openOptionsPopUp}
-                          ref={ref}
-                          trigger={
-                            <div>
-                              <ZoButton
-                                label={'Add Button'}
-                                variant="secondary"
-                                size="small"
-                                onClick={() => {
-                                  setOpenOptionsPopUp(!openOptionsPopUp);
-                                }}
-                              />
-                            </div>
-                          }
-                          on={['click']}
-                          position={'top left'}
-                          arrow={false}
-                          closeOnDocumentClick={true}
-                        >
-                          <div
-                            className="message-bots-welcome-setting-options-menu"
-                            style={{ background: '#fff' }}
-                          >
-                            {remainingListOfOptions?.map((i, index) => {
-                              return (
-                                <div
-                                  className="item"
-                                  key={index}
-                                  onClick={() => onAddItemToList(i)}
-                                >
-                                  <span className="primary-font-regular seller-font-size-medium">
-                                    {i?.title?.en}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </Popup>
+                  <ZoInputText
+                    name="bot-name"
+                    placeholder="Welcome Bot"
+                    onBlur={() => {}}
+                    value={botDetails?.name}
+                    disabled={true}
+                    onKeyDown={(e, val) => updateValue('name', val)}
+                  />
+                  <div className="message-bot-welcome-setting-top-container-language">
+                    <div className="message-bot-welcome-setting-top-container-language-top">
+                      <div className="primary-font-semibold seller-font-size-medium">
+                        Language
                       </div>
-                    )}
-                  </SortableContext>
-                </DndContext>
+                      <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-description">
+                        Choose language for your message template.
+                      </div>
+                    </div>
+                    <ZoSelect
+                      placeholder="Select Language"
+                      onBlur={() => {}}
+                      options={languageOptions}
+                      value={selectedLanguage}
+                      onSelectValue={(val) => {
+                        setSelectedLanguage(val);
+                      }}
+                      renderValue={(selected) => {
+                        const label = languageOptions?.find(
+                          (item) => item?.value === selected
+                        )?.label;
+                        return (
+                          <span className="primary-font-regular seller-font-size-medium">
+                            {label || selected}
+                          </span>
+                        );
+                      }}
+                    />
+                  </div>
+                </MessageBotSettingContainer>
+
+                <div className="message-bots-welcome-setting-body-container-message">
+                  <MarkdownEditor
+                    text={botDetails?.message}
+                    setText={(val) => updateValue('message', val)}
+                    variableOptions={variableOptions}
+                    title="Message"
+                    description="Enter the text for your message in the language that you've selected."
+                  />
+                </div>
+                <MessageBotSettingContainer
+                  title="Menu"
+                  description="Create buttons that let customers respond to your message or take action."
+                >
+                  <div className="message-bots-welcome-setting-body-menu">
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleDragEnd}
+                    >
+                      <SortableContext
+                        items={selectedOptions}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {selectedOptions?.map((item, index) => (
+                          <DraggableMenuItem
+                            key={index}
+                            item={item}
+                            remainingListOfOptions={remainingListOfOptions}
+                            selectedLanguage={selectedLanguage}
+                            onRemove={() => onDeleteOption(item?.id)}
+                            onChangeOption={(newId) => {
+                              updateSelectedOptions(item?.id, newId);
+                            }}
+                          />
+                        ))}
+                        {remainingListOfOptions?.length !== 0 && (
+                          <div className="message-bots-welcome-setting-body-menu-item">
+                            <Popup
+                              open={openOptionsPopUp}
+                              ref={ref}
+                              trigger={
+                                <div>
+                                  <ZoButton
+                                    label={'Add Button'}
+                                    variant="secondary"
+                                    size="small"
+                                    startIcon={
+                                      <img
+                                        src={SHARED_SVGS.AddCircleBlueIcon}
+                                      />
+                                    }
+                                    onClick={() => {
+                                      setOpenOptionsPopUp(!openOptionsPopUp);
+                                    }}
+                                  />
+                                </div>
+                              }
+                              on={['click']}
+                              position={'top left'}
+                              arrow={false}
+                              closeOnDocumentClick={true}
+                            >
+                              <div
+                                className="message-bots-welcome-setting-options-menu"
+                                style={{ background: '#fff' }}
+                              >
+                                {remainingListOfOptions?.map((i, index) => {
+                                  return (
+                                    <div
+                                      className="item"
+                                      key={index}
+                                      onClick={() => onAddItemToList(i)}
+                                    >
+                                      <img
+                                        src={SHARED_SVGS.ExternalBlack}
+                                        alt=""
+                                      />
+                                      <span className="primary-font-regular seller-font-size-medium">
+                                        {i?.title?.[selectedLanguage]}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </Popup>
+                          </div>
+                        )}
+                      </SortableContext>
+                    </DndContext>
+                  </div>
+                </MessageBotSettingContainer>
               </div>
-            </MessageBotSettingContainer>
-          </div>
+            </div>
+            <WelcomeBotWhatsappPreviewScreen
+              menuOptions={selectedOptions?.map((item) => {
+                return {
+                  title: item?.title?.[selectedLanguage] || '',
+                  description: item?.description?.[selectedLanguage],
+                };
+              })}
+            />
+          </>
         )}
       </div>
     </div>

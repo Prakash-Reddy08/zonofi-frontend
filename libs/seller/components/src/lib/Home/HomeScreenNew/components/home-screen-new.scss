@@ -7,6 +7,7 @@
 .home-screen-new {
   @include flexGap(column, 24px);
   padding: 16px 12px;
+  flex: 1;
   background-image: radial-gradient(
       circle 315px at left 280px top 300px,
       rgba(52, 73, 232, 0.46),
@@ -101,84 +102,20 @@
       &-steps {
         @include flexGap(row, 16px);
 
-        &-item {
-          padding: 16px;
-          @include flexGap(column, 32px);
+        .border-container {
+          display: flex;
+          flex-direction: column;
           flex: 1;
+          justify-content: center;
+          align-items: center;
+          padding: 3px;
           border-radius: 8px;
-          border: 1px solid #d9d9d9;
-          width: 260px;
-          background: radial-gradient(
-            98.63% 73.25% at 111.08% -21.04%,
-            #f0f0f0 0%,
-            #ffffff 100%
-          );
-
-          &-label {
-            padding: 2px 8px;
-            border-radius: 50px;
-            background-color: #f0f0f0;
-            color: #000000;
-            text-transform: uppercase;
-            width: fit-content;
-            font-size: 10px;
-          }
-
-          &-container {
-            @include flexGap(column, 16px);
-
-            &-image {
-              width: 50px;
-              height: 50px;
-              border: 1px solid #fcfcfc;
-              border-radius: 6px;
-            }
-
-            &-text {
-              @include flexGap(column, 2px);
-
-              &-heading {
-                font-size: 14px;
-                color: #262626;
-              }
-
-              &-subheading {
-                font-size: 12px;
-                color: #595959;
-              }
-            }
-          }
-
-          &-button {
-            width: 100%;
-            border-radius: 4px;
-            border: 2px solid #d9d9d9;
-            font-size: 14px;
-            background-color: transparent;
-            color: white;
-
-            &:hover {
-              background-color: #f0f0f0;
-            }
-          }
         }
 
-        .item-selected {
-          position: relative;
-          border-radius: 8px;
-          background: radial-gradient(
-            98.63% 73.25% at 111.08% -21.04%,
-            #e6f0ff 0%,
-            #ffffff 100%
-          );
-          z-index: 0;
-        }
-
-        .item-selected::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          padding: 3px; /* border width */
+        .border-container-selected {
+          display: flex;
+          flex-direction: column;
+          padding: 3px;
           border-radius: 8px;
           background: linear-gradient(
             140.86deg,
@@ -188,31 +125,124 @@
             #0067ff 76.72%,
             #000000 103.37%
           );
-          -webkit-mask: linear-gradient(#fff 0 0) content-box,
-            linear-gradient(#fff 0 0);
-          -webkit-mask-composite: xor;
-          mask-composite: exclude;
-          z-index: -1;
         }
 
-        .item-completed {
+        &-item {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 32px;
+          flex: 1;
+          padding: 16px;
+          box-sizing: border-box;
+          border-radius: 8px;
+          border: 1px solid #d9d9d9;
           background: radial-gradient(
             98.63% 73.25% at 111.08% -21.04%,
-            #eaf8f2 0%,
+            #f0f0f0 0%,
             #ffffff 100%
           );
-        }
 
-        .button-selected {
-          background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
-          border: 0px;
-          color: #ffffff;
-        }
+          &-body {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            padding: 0;
 
-        .button-completed {
-          background-color: #2abb7f;
-          border: 0px;
-          color: #ffffff;
+            &-label {
+              padding: 2px 8px;
+              box-sizing: border-box;
+              border-radius: 50px;
+              background-color: #f0f0f0;
+              color: #000000;
+              text-transform: uppercase;
+              width: fit-content;
+              font-size: 10px;
+            }
+
+            &-container {
+              @include flexGap(column, 16px);
+
+              &-image {
+                width: 50px;
+                height: 50px;
+                border: 1px solid #fcfcfc;
+                border-radius: 6px;
+              }
+
+              &-text {
+                @include flexGap(column, 2px);
+
+                &-heading {
+                  font-size: 14px;
+                  color: #262626;
+                }
+
+                &-subheading {
+                  font-size: 12px;
+                  color: #595959;
+                }
+              }
+            }
+          }
+
+          &-button {
+            width: 100%;
+            border-radius: 4px;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            font-size: 14px;
+            line-height: 20px;
+            border: 2px solid #d9d9d9;
+            background-color: white;
+            color: black;
+
+            &:hover {
+              background-color: white;
+              color: black;
+            }
+
+            &:disabled {
+              background: white !important;
+            }
+          }
+
+          .button-selected {
+            background: linear-gradient(
+              93.07deg,
+              #32a7e8 6.97%,
+              #8c3cff 113.11%
+            );
+            color: #ffffff;
+            width: 100%;
+            font-size: 14px;
+            line-height: 20px;
+            border-radius: 4px;
+            border: none !important;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            font-size: 14px;
+            line-height: 20px;
+
+            &:hover {
+              background: #32a7e8;
+              color: white;
+            }
+          }
+
+          .button-completed {
+            background: #2abb7f;
+            color: #ffffff;
+            width: 100%;
+            border: none !important;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 20px;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            font-size: 14px;
+            line-height: 20px;
+          }
         }
       }
     }

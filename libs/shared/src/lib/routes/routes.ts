@@ -198,6 +198,14 @@ export const ALL_ROUTES: any = {
     path: '/admin/erp-order-upload/details',
     permissions: ['order_read'],
   },
+  ERP_PRODUCT_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-product-upload/details',
+    permissions: [],
+  },
+  ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-customer-upload/details',
+    permissions: [],
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
@@ -363,8 +371,16 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   ORDER_UPLOAD: {
-    path: '/order/upload',
+    path: '/admin/order/upload',
     permissions: ['order_write'],
+  },
+  PRODUCTS_UPLOAD: {
+    path: '/admin/products/upload',
+    permissions: [],
+  },
+  CUSTOMERS_UPLOAD: {
+    path: '/admin/customers/upload',
+    permissions: [],
   },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
@@ -416,6 +432,22 @@ export const ALL_ROUTES: any = {
   },
   MESSAGE_BOTS_SETTING: {
     path: '/admin/bots/setting',
+    permissions: [],
+  },
+  CFA_LIST: {
+    path: '/admin/cfa',
+    permissions: ['cfa_read'],
+  },
+  DIVISIONS_LIST: {
+    path: '/admin/divisions',
+    permissions: ['division_read'],
+  },
+  CFA_BULK_FILE_UPLOAD: {
+    path: '/admin/cfa/bulk/upload',
+    permissions: [],
+  },
+  DIVISIONS_BULK_FILE_UPLOAD: {
+    path: '/admin/divisions/bulk/upload',
     permissions: [],
   },
 };

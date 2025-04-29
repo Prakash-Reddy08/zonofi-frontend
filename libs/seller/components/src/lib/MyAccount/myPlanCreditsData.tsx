@@ -1,4 +1,4 @@
-import React, { useState, useContext, useMemo } from 'react';
+import React, { useState, useContext, useMemo, useEffect, useRef } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -8,23 +8,29 @@ import { Tooltip } from '@mui/material';
 import { TopUpModalDetails } from './components/topUpModalDetails';
 import {
   BillingAndPlanDetailsResponse,
+  getWorkspace,
+  useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
+  useLazyGetPaymentStatusQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { TopUpPaymentLoader } from './components/top-up-payment-loader';
+import { TopUpStatusModal } from './components/top-up-status-modal';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
     typeof useLazyGetBillingAndPlanDetailsQuery
   >[1];
+  setIsTopUpModalOpen: (val: boolean) => void;
 }
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
+  setIsTopUpModalOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
-  const [topUpAmount, setTopUpAmount] = useState('');
   const isLoading = useMemo(
     () => getCreditAndBillilngAPIResponse.isLoading,
     [getCreditAndBillilngAPIResponse]
@@ -50,6 +56,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
     messageConsumption,
     orderConsumption
   );
+
   return (
     <div
       className="myPlanAndCredits"
@@ -96,7 +103,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             <span className="content">
               <span>
                 {planAndSubscriptionDetails?.subscription?.amount || '-'}
-                /quarter
+                /Quarter
               </span>
               •
               <span>
@@ -119,10 +126,26 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         <div className="planIncludes_sec">
           <span className="content">Plan Includes</span>
           <ul>
-            <li>
-              <img width={20} height={20} src={SVGS.CheckIcon} />
-              {planAndSubscriptionDetails?.subscription?.description ?? '-'}
-            </li>
+            {(planAndSubscriptionDetails?.subscription?.description ?? '-')
+              .split('\n')
+              .map((line, index) => (
+                <li
+                  key={index}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '8px',
+                  }}
+                >
+                  <img
+                    width={20}
+                    height={20}
+                    src={SVGS.CheckIcon}
+                    alt="Check icon"
+                  />
+                  <span>{line}</span>
+                </li>
+              ))}
           </ul>
         </div>
       </div>
@@ -198,10 +221,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             <span className="right">
               Used{' '}
               {`${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.totalCredit -
-                  accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                    ?.amount
+                Number(messageConsumption?.total_charge)
               )}/${getFormattedAmount(
                 accountBalance?.find((x) => x?.balanceType === 'consumptions')
                   ?.totalCredit
@@ -210,7 +230,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           </span>
           <LinearProgress
             variant="determinate"
-            value={44}
+            value={
+              (Number(messageConsumption?.total_charge) /
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  ?.totalCredit) *
+              100
+            }
             sx={{
               height: '8px',
               borderRadius: '30px',
@@ -227,15 +252,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           <span className="msgDetails">
             <span className="utility">
               <span className="dots">•</span>Utility:{' '}
-              {`${getFormattedAmount(
-                Number(messageConsumption?.total_utility_conversation_charge)
-              )}`}{' '}
-              •{' '}
-              {`${
-                planAndSubscriptionDetails?.addons?.find(
-                  (x) => x?.name === 'Utility'
-                )?.price ?? 0
-              }/message`}{' '}
               <Tooltip
                 title={`Utility: ${getFormattedAmount(
                   Number(messageConsumption?.total_utility_conversation_charge)
@@ -252,15 +268,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             •
             <span className="marketing">
               <span className="dots">•</span>Marketing:{' '}
-              {`${getFormattedAmount(
-                Number(messageConsumption?.total_marketing_conversation_charge)
-              )}`}{' '}
-              •{' '}
-              {`${
-                planAndSubscriptionDetails?.addons?.find(
-                  (x) => x?.name === 'Maketing Messages'
-                )?.price ?? 0
-              }/message`}{' '}
               <Tooltip
                 title={`Marketing: ${getFormattedAmount(
                   Number(
@@ -312,7 +319,15 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           </span>
           <LinearProgress
             variant="determinate"
-            value={44}
+            value={
+              ((accountBalance?.find((x) => x?.balanceType === 'transactions')
+                ?.totalCredit -
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.amount) /
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.totalCredit) *
+              100
+            }
             sx={{
               height: '8px',
               borderRadius: '30px',
@@ -335,25 +350,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             <span className="price">
               <span className="icon"></span>Price per order:{' '}
               {`${getFormattedAmount(
-                planAndSubscriptionDetails?.addons?.find(
-                  (x) => x?.name === 'Order'
-                )?.price ?? 0
+                Number(planAndSubscriptionDetails?.perOrderPrice) ?? 0
               )}/message`}
             </span>
           </span>
         </div>
       </div>
-      <TopUpModalDetails
-        isOpen={isTopUpModalOpen}
-        onClose={() => setIsTopUpModalOpen(false)}
-        onConfirm={(amount) => {
-          console.log('Top up with:', amount);
-          setIsTopUpModalOpen(false);
-          // handle actual top-up logic
-        }}
-        amount={topUpAmount}
-        setAmount={setTopUpAmount}
-      />
     </div>
   );
 };

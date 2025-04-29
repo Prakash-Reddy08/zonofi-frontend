@@ -489,7 +489,7 @@ export const getTagItem = (
                 paddingHorizontal: 3,
                 borderRadius: 2,
                 backgroundColor: bgColor.background,
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
               },
             ]}
           >

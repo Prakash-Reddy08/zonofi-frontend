@@ -31,15 +31,15 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     field: 'component',
     isComponent: true,
   },
-  priceList: {
-    name: 'Price List',
-    field: 'component',
-    isComponent: true,
-  },
+  // priceList: {
+  //   name: 'Price List',
+  //   field: 'component',
+  //   isComponent: true,
+  // },
   // mobileNumber: {
   //   name: 'Mobile Number',
   // },
-  numberOfDivisions: { name: 'No. of divisions', alignment: 'flex-end' },
+  numberOfDivisions: { name: 'No. of Divisions', alignment: 'flex-end' },
   // dlNumber: {
   //   name: 'DL Number',
   // },

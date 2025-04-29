@@ -69,6 +69,7 @@ export const OrderDetailsReportScreen: React.FC<
     isCustomerDetailsDrawerOpen,
     selectedId,
     setSelectedId,
+    handleNavigate,
   } = useOrderDetailsReport();
 
   return (
@@ -172,6 +173,7 @@ export const OrderDetailsReportScreen: React.FC<
                 setSelectedId(id);
                 setIsCustomerDetailsDrawerOpen(true);
               }}
+              handleNavigate={handleNavigate}
             />
           )}
         </div>

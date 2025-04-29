@@ -214,7 +214,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     height: 'auto',
     padding: '10px 0px',
     fontSize: '16px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     outline: 'none',
     zIndex: 99,
     borderRadius: 6,
@@ -300,7 +300,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
             paddingLeft: 12,
             paddingRight: 12,
             fontSize: 16,
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
           },
           startAdornment: startAdornment && (
             <span className="custom-adornment-class">{startAdornment}</span>

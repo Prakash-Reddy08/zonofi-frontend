@@ -130,6 +130,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           //@ts-ignore
           'pagination',
         ]}
+        heading={{ text: 'Products', fontSize: 16 }}
         customHeight={60}
         pagination={{
           startRecord: startRecord,

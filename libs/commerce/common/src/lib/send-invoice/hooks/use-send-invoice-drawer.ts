@@ -1,45 +1,62 @@
 import { usePublishMessage } from '@zonofi/chats-common';
+import { getFormattedAmount, MessageType } from '@zonofi/common';
 import {
-  getFormattedAmount,
-  MessagePayload,
-  MessageType,
-} from '@zonofi/common';
-import {
-  getUserId,
   getWorkspace,
   getWorkspaceId,
-  TrackEventType,
+  SendInvoiceRequest,
   useAppSelector,
+  useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceDetailsQuery,
-  useTrackEventMutation,
+  useSendInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
 import { useEffect, useMemo, useState } from 'react';
 import uuid from 'react-native-uuid';
-import { SendInvoice } from '../common/interface';
+import { LineItems, SendInvoice } from '../common/interface';
+
+enum DownloadType {
+  IL = 'IL',
+  AIOCD = 'AIOCD',
+}
 
 interface useSendInvoiceDrawerProps {
   invoiceId: string;
   drawerOpen: boolean;
+  onClose: () => void;
+  setToast: (val: { toastMessage: string; displayToast: boolean }) => void;
+  toast: { toastMessage: string; displayToast: boolean };
+}
+
+export enum ToastType {
+  ERROR = 'ERROR',
+  SUCCESS = 'SUCCESS',
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+}
+
+interface ToastMsg {
+  toast: boolean;
+  msg: string;
+  title: string;
+  toastType: ToastType;
 }
 
 export const useSendInvoiceDrawer = ({
   invoiceId,
   drawerOpen,
+  onClose,
+  setToast,
+  toast,
 }: useSendInvoiceDrawerProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceData = useAppSelector(getWorkspace);
-  const pubnub = usePubNub();
-  const userId = useAppSelector(getUserId);
-  const { publishMessage, publishBotMessage } = usePublishMessage();
-  const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const [invoice, setInvoice] = useState<SendInvoice>({
     id: '',
     inviteId: '',
-    invoiceAmount: '',
-    receivedAmount: '',
-    balanceAmount: '',
+    invoiceAmount: 0,
+    receivedAmount: 0,
+    balanceAmount: 0,
     invoiceRaisedBy: '',
     lrNumber: '',
     docNumber: '',
@@ -50,86 +67,78 @@ export const useSendInvoiceDrawer = ({
     customerName: '',
     raisedBy: '',
   });
+  const [lineItems, setLineItems] = useState<LineItems[]>([]);
+  const [toastMsg, setToastMsg] = useState<ToastMsg>({
+    toast: false,
+    msg: '',
+    title: '',
+    toastType: ToastType.SUCCESS,
+  });
+  const [downLoadOptions, setDownloadOptions] = useState<any>();
   const [getPaymentInvoiceByIdReq, getPaymentInvoiceByIdRes] =
     useLazyGetInvoiceDetailsQuery();
-  const [trackEventAPI] = useTrackEventMutation();
-
-  const messageData = useMemo(() => {
-    const { id, docNumber, dueDate, invoiceAmount, docs, invoiceDate } =
-      invoice;
-
-    return {
-      id,
-      docNumber,
-      dueDate,
-      invoiceAmount,
-      docs,
-      invoiceDate,
-    };
-  }, [invoice]);
-
-  const onPublishMessage = async (
-    type: MessageType,
-    data: any,
-    text?: string,
-    isBot?: boolean,
-    onSuccess?: () => void
-  ) => {
-    console.log('atleast i am here', type, data, text, isBot, onSuccess);
-
-    try {
-      const messageId = uuid.v4() as string;
-
-      const message = {
-        cId: invoice.inviteId,
-        sId: userId,
-        type,
-        _id: messageId,
-        cAt: moment().valueOf(),
-        user: {},
-        _v: 2,
-        data,
-        text,
-        source: '',
-      };
-      if (!isBot)
-        await publishMessage(invoice.inviteId, message).then(() => {
-          //@ts-ignore
-          const trackEventType = TrackEventType.SEND_INVOICES;
-          if (trackEventType) {
-            trackEventAPI({ eventType: trackEventType });
-          }
-          // if (timetoken)
-          //   pubnub.addMessageAction({
-          //     channel: channelId,
-          //     messageTimetoken: timetoken,
-          //     action: { type: type, value: messageId },
-          //   });
-        });
-      else {
-        const trackEventType = TrackEventType.SEND_INVOICES;
-        if (trackEventType) {
-          trackEventAPI({ eventType: TrackEventType.SEND_INVOICES });
-        }
-        await publishBotMessage(workspaceId, data, onSuccess);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  const [downloadInvoice, downloadInvoiceResponse] =
+    useDownloadOrderInvoiceMutation();
+  const [sendInvoiceReq, sendInvoiceRes] = useSendInvoiceMutation();
 
   const sendInvoiceClick = () => {
-    onPublishMessage(MessageType.INVOICE_LIST, messageData);
+    const messageId = uuid.v4() as string;
+    const inviteIds = [];
+    inviteIds.push(invoice?.inviteId);
+    const newData = [];
+    newData.push({
+      id: invoice.id,
+      docNumber: invoice?.docNumber,
+      dueDate: invoice?.dueDate,
+      invoiceAmount: Number(invoice?.invoiceAmount),
+      docs: [...invoice.docs],
+      invoiceDate: invoice.invoiceDate,
+    });
+    const payload: SendInvoiceRequest = {
+      body: {
+        inviteIds: inviteIds,
+        sellerWorkspaceId: workspaceId,
+        message: {
+          type: MessageType.INVOICE_LIST,
+          _id: messageId,
+          cAt: moment().valueOf().toString(),
+          chnType: 'C',
+          _v: 2,
+          source: 'system',
+          data: newData,
+        },
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    };
+    sendInvoiceReq(payload);
+  };
+
+  const fetchDownload = () => {
+    downLoadOptions &&
+      downloadInvoice({
+        workspaceId: workspaceId,
+        body: {
+          ...downLoadOptions,
+          downloadType: DownloadType.AIOCD,
+          includeHeaders: false,
+        },
+      });
   };
 
   useEffect(() => {
+    setToast({
+      toastMessage: toast.toastMessage,
+      displayToast: false,
+    });
     if (!drawerOpen) {
       setInvoice({
         id: '',
         inviteId: '',
-        invoiceAmount: '',
-        receivedAmount: '',
-        balanceAmount: '',
+        invoiceAmount: 0,
+        receivedAmount: 0,
+        balanceAmount: 0,
         invoiceRaisedBy: '',
         lrNumber: '',
         docNumber: '',
@@ -140,30 +149,41 @@ export const useSendInvoiceDrawer = ({
         customerName: '',
         raisedBy: '',
       });
+      setLineItems([]);
     }
   }, [drawerOpen]);
 
   useEffect(() => {
-    getPaymentInvoiceByIdReq({
-      workspaceId: workspaceId,
-      inviteId: invoiceId,
-    });
-  }, [invoiceId]);
+    if (drawerOpen) {
+      getPaymentInvoiceByIdReq({
+        workspaceId: workspaceId,
+        inviteId: invoiceId,
+      });
+    }
+  }, [drawerOpen, invoiceId, workspaceId]);
 
   useEffect(() => {
     if (getPaymentInvoiceByIdRes?.isSuccess) {
       const data = getPaymentInvoiceByIdRes?.data;
-      setOpenDrawer(true);
+      const downloadOptions = {
+        invoiceIds: [data?.id],
+        downloadType: 'IL',
+        downloadFormat: 'text/csv',
+        includePayment: true,
+        startDate: '',
+        endDate: '',
+      };
+      setDownloadOptions(downloadOptions);
       const invoice = {
         id: data?.id,
         inviteId: data?.inviteId,
-        invoiceAmount: getFormattedAmount(data?.invoiceAmount),
-        receivedAmount: '',
-        balanceAmount: getFormattedAmount(data?.outStandingAmount),
+        invoiceAmount: data?.invoiceAmount,
+        receivedAmount: data?.paidAmount,
+        balanceAmount: data?.outStandingAmount,
         invoiceRaisedBy: '',
-        lrNumber: data?.LRNumber,
-        docNumber: data?.docNumber || '',
-        dueDate: data?.dueDate || '',
+        lrNumber: data?.LRNumber || '-',
+        docNumber: data?.docNumber || '-',
+        dueDate: data?.dueDate || '-',
         docs: data?.docs || '',
         invoiceDate: data?.invoiceDate || '',
         invoiceStatus: data?.invoiceStatus || '',
@@ -171,11 +191,56 @@ export const useSendInvoiceDrawer = ({
         raisedBy: workspaceData?.businessDetails?.legalName || '',
       };
       setInvoice(invoice);
+      const lineItems = data?.lines?.map((item, index) => ({
+        sNo: index + 1,
+        skuCode: item?.sku || '',
+        productTitle: item?.productTitle || '',
+        orderedQty: item?.orderedQuantity || 0,
+        invoiceAmount: item?.InvoiceMRP || 0,
+      }));
+      setLineItems(lineItems);
     }
   }, [getPaymentInvoiceByIdRes]);
+
+  useEffect(() => {
+    if (downloadInvoiceResponse?.isSuccess && downloadInvoiceResponse?.data) {
+      const blob = new Blob([downloadInvoiceResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${invoice.docNumber}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadInvoiceResponse.data]);
+
+  useEffect(() => {
+    if (sendInvoiceRes?.isSuccess) {
+      setToast({
+        toastMessage: `Invoice ${invoice.docNumber} Sent to ${invoice.customerName}`,
+        displayToast: true,
+      });
+      onClose();
+    } else if (sendInvoiceRes?.isError) {
+      setToastMsg({
+        toast: true,
+        msg: 'Failed to send inovoice',
+        title: 'ERROR',
+        toastType: ToastType.ERROR,
+      });
+    }
+  }, [sendInvoiceRes]);
+
   return {
-    openDrawer,
     invoice,
     sendInvoiceClick,
+    fetchDownload,
+    toastMsg,
+    setToastMsg,
+    lineItems,
+    isLoading: getPaymentInvoiceByIdRes?.isFetching,
   };
 };

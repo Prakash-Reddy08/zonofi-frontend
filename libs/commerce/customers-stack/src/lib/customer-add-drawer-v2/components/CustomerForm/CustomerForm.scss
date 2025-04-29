@@ -3,7 +3,7 @@ $error-color: #ef4444;
 $border-color: #e5e7eb;
 $text-color: black;
 $background-color: none;
-$font-family: 'Segoe-UI';
+$font-family: 'Segoe-UI-VF';
 
 .customer-form-overlay {
   position: fixed;
@@ -51,13 +51,16 @@ $font-family: 'Segoe-UI';
     border: none;
     color: #6b7280;
     cursor: pointer;
-    padding: 0.25rem;
+    padding: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 4px;
 
     &:hover {
       color: $text-color;
+      background-color: #EBF6FD;
+      color: $primary-color;
     }
   }
 }

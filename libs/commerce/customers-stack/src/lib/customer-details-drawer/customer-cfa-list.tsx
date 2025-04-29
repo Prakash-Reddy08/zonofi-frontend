@@ -11,12 +11,14 @@ export interface CustomerCfaListProps {
   data: Cfa[];
   isLoading: boolean;
   type: string;
+  updateSelectedCfaDivisionDetails: (updateCfaDivision: any) => void;
 }
 
 export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
   data,
   isLoading,
   type,
+  updateSelectedCfaDivisionDetails,
 }) => {
   const [showDivisions, setShowDivisions] = useState(0);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
@@ -43,6 +45,7 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
                 setShowDivisions={setShowDivisions}
                 expandedIndex={expandedIndex}
                 setExpandedIndex={setExpandedIndex}
+                updateSelectedCfaDivisionDetails={updateSelectedCfaDivisionDetails}
               />
             ))
           ) : (

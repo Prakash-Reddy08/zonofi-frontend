@@ -104,7 +104,9 @@ export const ThreadSearchView: React.FC = () => {
         ),
         descText: thread?.name || thread?.customer?.companyName || '-',
         subDescText: thread?.customer?.phone
-          ? `+91 ${thread?.customer?.phone?.slice(3)}`
+          ? `+91 ${thread?.customer?.phone?.slice(3)} | ${
+              thread?.customer?.name
+            }`
           : '-',
         onPress: () => routeToConversationScreen(thread.id),
         isloading: loader && loadingUserId === thread.id,

@@ -110,6 +110,10 @@ export interface CustomHeaderProps {
     tabHeight?: number;
     selectedDropDown?: string;
     tabStyles?: Record<any, any>;
+    tabButtonStyle?: Record<any, any>;
+    tabButtonContainerStyles?: Record<any, any>;
+    tabTextStyle?: Record<any, any>;
+    changeHoverState?: boolean;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -283,18 +287,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             heading?.styles ? heading?.styles : {},
             subHeaderRight
               ? {
-                gap: 8,
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }
+                  gap: 8,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }
               : {},
           ]}
         >
           <div
-            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'
-              }`}
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -377,7 +382,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
-          tabButtonStyle={{ height: tabs.tabHeight }}
+          tabButtonContainerStyles={tabs.tabButtonContainerStyles}
+          tabTextStyle={tabs.tabTextStyle}
+          tabButtonStyle={{ ...tabs.tabButtonStyle, height: tabs.tabHeight }}
+          changeHoverState={tabs.changeHoverState || null}
         />
       ) : null,
     },
@@ -387,9 +395,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <Tooltip title="Search">
-            <Hoverable>
-              {({ hovered }) => (
+          <Hoverable>
+            {({ hovered }) => (
+              <Tooltip title="Search">
                 <TouchableOpacity
                   style={[
                     {
@@ -423,27 +431,29 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     style={{
                       width: iconSize,
                       height: iconSize,
-                      tintColor: hovered ? '#32A7E8' : 'black',
+                      tintColor: hovered ? '#32A7E8' : '#262626',
                     }}
                   />
                 </TouchableOpacity>
-              )}
-            </Hoverable>
-          </Tooltip>
+              </Tooltip>
+            )}
+          </Hoverable>
         ) : null,
     },
     {
       id: 'filter',
       content: filter ? (
-        <Tooltip title="Filter">
-          <Hoverable>
-            {({ hovered }) => (
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Filter">
               <View
                 style={{
                   paddingHorizontal: 8,
                 }}
               >
-                {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+                {!['CUSTOMER_SCREEN', 'PRODUCTS_SCREEN'].includes(
+                  SiftScreenType!
+                ) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}
                     stringInputItemOptions={filter.stringInputItemOptions}
@@ -470,9 +480,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   />
                 )}
               </View>
-            )}
-          </Hoverable>
-        </Tooltip>
+            </Tooltip>
+          )}
+        </Hoverable>
       ) : null,
     },
     {
@@ -510,7 +520,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 ) : (
                   <CustomSvg
                     svg={Z_SVGS.Refresh}
-                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                     height={24}
                     width={24}
                   />
@@ -574,7 +584,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 >
                   <CustomSvg
                     svg={SHARED_SVGS.SchedulerIcon}
-                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                     height={24}
                     width={24}
                   />
@@ -611,9 +621,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'download',
       content: (
-        <Tooltip title="Download History">
-          <Hoverable>
-            {({ hovered }) => (
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Download History">
               <div
                 onClick={download?.onClick}
                 style={{
@@ -622,18 +632,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
                 }}
               >
                 <CustomSvg
-                  svg={Z_SVGS.DownloadHistory}
-                  colors={{ fill: hovered ? '#32A7E8' : '#000' }}
+                  svg={Z_SVGS.DownloadHistoryIcon}
+                  colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                   height={24}
                   width={24}
                 />
               </div>
-            )}
-          </Hoverable>
-        </Tooltip>
+            </Tooltip>
+          )}
+        </Hoverable>
       ),
     },
     {
@@ -805,17 +816,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         style={{
           ...styles.left,
           ...(search?.width &&
-            isSearchActive &&
-            activeSearchScreen === search.searchActiveScreen
+          isSearchActive &&
+          activeSearchScreen === search.searchActiveScreen
             ? { justifyContent: 'space-between', alignItems: 'center' }
             : {}),
         }}
       >
         {search &&
-          !search.custom &&
-          (activeSearchScreen === search.searchActiveScreen ||
-            activeSearchScreen === '') &&
-          isSearchActive ? (
+        !search.custom &&
+        (activeSearchScreen === search.searchActiveScreen ||
+          activeSearchScreen === '') &&
+        isSearchActive ? (
           <>
             {search?.width &&
               left?.map((x, i) => {

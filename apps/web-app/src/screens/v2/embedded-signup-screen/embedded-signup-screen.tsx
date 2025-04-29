@@ -3,10 +3,12 @@ import React, {  useEffect } from 'react';
 import './embedded-signup-screen.scss';
 import { MessageCircle } from 'lucide-react';
 import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
-
+import { useSearchParams } from 'react-router-dom';
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
   const [embeddedSignupCallback, embeddedSignupCallbackResponse] = useEmbeddedSignupCallbackMutation();
+  const [searchParams] = useSearchParams();
+  const esLinkId = searchParams.get('esLinkId');
   useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
@@ -56,6 +58,33 @@ export const EmbeddedSignupScreen: React.FC = () => {
       js.src = 'https://connect.facebook.net/en_US/sdk.js';
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== "https://www.facebook.com" && event.origin !== "https://web.facebook.com") return;
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'WA_EMBEDDED_SIGNUP') {
+          console.log('message event: ', data); // remove after testing
+          // your code goes here
+          embeddedSignupCallback({
+            event: data.event,
+            esLinkID: esLinkId,
+            data: {
+              phone_number_id: data.phone_number_id,
+              waba_id: data.waba_id,
+            },
+          });
+        }
+      } catch {
+        console.log('message event: ', event.data); // remove after testing
+        // your code goes here
+      }
+    });
+
+    return () => {
+      // Clean up the event listener on component unmount
+      window.removeEventListener('message', () => {});
+    };
   }, []);
 
   const launchWhatsAppSignup = () => {
@@ -66,6 +95,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
       });
       window.FB.login(
         function (response) {
+          console.log(response, 'response ===========>');
           embeddedSignupCallback({
             event: 'START',
             esLinkID: '893559ed-ba53-4d58-b5ae-b3ab56b096a8',
@@ -73,7 +103,6 @@ export const EmbeddedSignupScreen: React.FC = () => {
               phone_number_id: '',
               waba_id: '',
             },
-            sellerWorkspaceId: '1234567890',
           });
           if (response.authResponse) {
 
@@ -88,6 +117,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
           override_default_response_type: true,
           extras: {
             sessionInfoVersion: 2,
+            setup: {solutionId: '973279847657464'}
           },
         }
       );

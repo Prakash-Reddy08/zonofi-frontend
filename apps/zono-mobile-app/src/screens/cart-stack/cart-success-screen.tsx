@@ -90,7 +90,6 @@ export const CartSuccessScreen: React.FC<
     useCallback(() => {
       const backAction = () => {
         navigation.goBack();
-        navigation.goBack();
         return true; // Prevent the default back action
       };
 

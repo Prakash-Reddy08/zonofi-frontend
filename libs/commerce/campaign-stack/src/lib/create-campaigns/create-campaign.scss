@@ -18,6 +18,7 @@
     margin-right: 10px;
     &-product {
       display: flex;
+      height: 82vh;
     }
   }
   &-title {
@@ -59,6 +60,9 @@
       align-items: center;
       gap: 24px;
       margin-right: 8px !important;
+      padding: 8px;
+      cursor: pointer;
+      border-radius: 4px;
     }
 
     &-coin {
@@ -88,7 +92,7 @@
     flex-direction: column;
     gap: 8px;
     flex: 0.5;
-    height: 80vh;
+    height: 85vh;
     min-width: 64%;
     margin-right: 20px;
     overflow: scroll;
@@ -98,7 +102,7 @@
   flex-direction: column;
   gap: 8px;
   overflow-y: scroll;
-  max-height: 750px;
+  padding-bottom: 60px;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -110,8 +114,9 @@
     padding: 16px;
     background-color: white;
     display: flex;
+    gap: 8px;
     &-title {
-      font-family: 'Segoe-UI';
+      font-family: 'Segoe-UI-VF';
       font-size: 14px;
       line-height: 20px;
       color: #8c8c8c;
@@ -120,18 +125,6 @@
 
     border-radius: 12px;
     border: 1px solid #d9d9d9;
-
-    &:nth-child(1) {
-      gap: 8px;
-      padding: 16px;
-    }
-    &:nth-child(2) {
-      gap: 4px;
-    }
-
-    &:nth-child(3) {
-      gap: 16px;
-    }
   }
 
   &-card-content {
@@ -146,19 +139,22 @@
 
   &-radio-btn {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
     gap: 8px;
     margin-top: 10px;
     padding: 12px;
-    border-radius: 4px;
+    border-radius: 8px;
     border: 1px solid #32a7e8;
-    background-color: #ebf6fd;
+    width: 43%;
   }
 
   &-radio-text {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    margin-left: 12px;
+    cursor: pointer;
   }
 }
 
@@ -220,7 +216,6 @@
   margin-right: 20px;
   border-radius: 8px;
   width: 100%;
-  height: 700px;
   min-width: 68%;
   
   &-categories {
@@ -300,28 +295,30 @@
   }
   .campaign-template-list-container {
     overflow-y: scroll;
-
+    height: calc(100vh - 100px);
     margin-top: 0px;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     width: 90%;
     justify-content: space-between;
+    padding-bottom: 24px;
     .campaign-template-list {
-      display: flex;
-      flex-direction: column;
-      height: 85vh;
-      flex: 1 1 calc(30.5% - 20px);
-      max-width: 24%;
+      width: 100%;
+      column-count: 4;
+      column-gap: 16px;
       .campaign-template-list-item {
-        border-radius: 9px;
+        break-inside: avoid;
         margin-bottom: 16px;
+        border-radius: 9px;
+        max-width: 100%;
         height: max-content;
         box-sizing: border-box;
         white-space: pre-wrap;
         cursor: pointer;
         transition: outline 0.2s ease;
-        border: 1.5px solid rgba(201, 204, 214, 0.5019607843);
+        border: 1.5px solid rgba(201, 204, 214, 0.5);
         background-color: #ecf0f5;
+        overflow: hidden;
         .campaign-template-list-item-header-content {
           display: flex;
           justify-content: space-between;
@@ -424,6 +421,21 @@
         border: 1.5px solid #32a7e8;
       }
     }
+    @media (max-width: 1324px) {
+      .campaign-template-list {
+        column-count: 3;
+      }
+    }
+    @media (max-width: 1024px) {
+      .campaign-template-list {
+        column-count: 2;
+      }
+    }
+    @media (max-width: 440px) {
+      .campaign-template-list {
+        column-count: 1;
+      }
+    }
   }
 }
 
@@ -508,13 +520,20 @@
   color: var(--text-black-p-black);
   line-height: 16px;
   height: 16px;
-  font-family: 'Segoe-UI';
+  font-family: 'Segoe-UI-VF';
 }
 .input_text__error {
   color: var(--secondary-red-p-r6);
 }
 .input_text__focused {
   color: var(--primary-cyan-prim-p-c6);
+}
+
+.input_label_text_focused {
+  color: #0049B5;
+  background-color: #E6F0FF;
+  padding-top: 4;
+  padding-bottom: 4;
 }
 
 .input_text__asterisk {
@@ -548,7 +567,7 @@
     line-height: 12px;
     font-weight: 400;
     margin-top: 4px;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
   }
 }
 
@@ -604,4 +623,13 @@
     border-left-color: #fff;
     border-left-style: solid;
   }
+}
+
+.scheduler-tool-tip-info {
+  background-color: #E6F0FF;
+  border-radius: 8px;
+  width: auto;
+  padding: 12px;
+  display: flex;
+  align-items: center;
 }
