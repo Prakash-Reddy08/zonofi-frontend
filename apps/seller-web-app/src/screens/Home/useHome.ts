@@ -18,6 +18,11 @@ export const useHome = () => {
 
   const getCompletedTasks =
     checklistItem?.events?.map((e) => e.data?.checklist_task_id) || [];
+
+  const USERTOUR_ENV_TOKEN =
+    process.env.NX_APP_ENV === 'QA'
+      ? process.env.NX_USERTOUR_ENV_TOKEN_QA
+      : process.env.NX_USERTOUR_ENV_TOKEN_PROD;
   // Emit events for previously completed tasks
   const emitChecklistEvents = ({
     socket,
@@ -48,7 +53,7 @@ export const useHome = () => {
 
         socket.emit('track-event', {
           userID,
-          token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+          token: USERTOUR_ENV_TOKEN,
           sessionId,
           eventData,
           eventName: 'checklist_task_clicked',
@@ -56,7 +61,7 @@ export const useHome = () => {
 
         socket.emit('track-event', {
           userID,
-          token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+          token: USERTOUR_ENV_TOKEN,
           sessionId,
           eventData,
           eventName: 'checklist_task_completed',
@@ -90,7 +95,7 @@ export const useHome = () => {
         socketRef.current?.emit(
           'list-contents',
           {
-            token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+            token: USERTOUR_ENV_TOKEN,
             mode: 'normal',
             userId: userID,
           },
@@ -158,7 +163,7 @@ export const useHome = () => {
                 {
                   userId: userID,
                   contentId: checklistData.contentId,
-                  token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+                  token: USERTOUR_ENV_TOKEN,
                 },
                 (sessionRes) => {
                   const newSessionId = sessionRes?.id;
@@ -169,7 +174,7 @@ export const useHome = () => {
                     'track-event',
                     {
                       userId: userID,
-                      token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+                      token: USERTOUR_ENV_TOKEN,
                       sessionId: newSessionId,
                       eventData: {
                         checklist_id: checklistData?.contentId,
@@ -234,7 +239,7 @@ export const useHome = () => {
       'track-event',
       {
         userId: userID,
-        token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+        token: USERTOUR_ENV_TOKEN,
         sessionId,
         eventData,
         eventName: 'checklist_task_clicked',
@@ -245,7 +250,7 @@ export const useHome = () => {
           'track-event',
           {
             userId: userID,
-            token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+            token: USERTOUR_ENV_TOKEN,
             sessionId,
             eventData,
             eventName: 'checklist_task_completed',
@@ -255,7 +260,7 @@ export const useHome = () => {
             socket.emit(
               'list-contents',
               {
-                token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+                token: USERTOUR_ENV_TOKEN,
                 mode: 'normal',
                 userId: userID,
               },
