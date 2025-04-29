@@ -787,7 +787,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                   .map((segment, index) => (
                                     <li key={index}>
                                       {segment?.channelName}
-                                      <div
+                                      {/* <div
                                         className="closeIcon"
                                         onClick={() =>
                                           segementOpenPopup(
@@ -799,7 +799,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                         <CloseIcon
                                           style={{ width: 16, height: 16 }}
                                         />
-                                      </div>
+                                      </div> */}
                                     </li>
                                   ))}
                               </ul>
@@ -911,7 +911,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                   .map((route, index) => (
                                     <li key={index}>
                                       {route?.channelName}
-                                      <div
+                                      {/* <div
                                         className="closeIcon"
                                         onClick={() =>
                                           routeOpenPopup(index + visibleRoutes)
@@ -921,7 +921,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                         <CloseIcon
                                           style={{ width: 16, height: 16 }}
                                         />
-                                      </div>
+                                      </div> */}
                                     </li>
                                   ))}
                               </ul>
