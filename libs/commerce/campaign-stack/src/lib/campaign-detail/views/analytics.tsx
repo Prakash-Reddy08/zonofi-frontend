@@ -459,7 +459,7 @@ const MobilePreview = ({
               alt="Uploaded"
               style={{
                 width: '100%',
-                borderRadius: 88,
+                borderRadius: 8,
               }}
             />
           </div>
@@ -473,6 +473,7 @@ const MobilePreview = ({
               alt="Uploaded"
               style={{
                 width: 50,
+                maxWidth: 50,
                 height: 50,
               }}
             />
