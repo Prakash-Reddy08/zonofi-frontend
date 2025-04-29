@@ -383,6 +383,7 @@ const Customers: React.FC = () => {
       includeTeamCustomersMapping: true,
       pageNo: pageNo,
       pageSize: pageSize,
+      includeTeamCustomerCount: true,
     };
 
     const selectedCustomers: InputItem[] =
