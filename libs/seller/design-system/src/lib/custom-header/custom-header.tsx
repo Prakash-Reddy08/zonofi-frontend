@@ -113,6 +113,7 @@ export interface CustomHeaderProps {
     tabButtonStyle?: Record<any, any>;
     tabButtonContainerStyles?: Record<any, any>;
     tabTextStyle?: Record<any, any>;
+    changeHoverState?: boolean;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -286,18 +287,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             heading?.styles ? heading?.styles : {},
             subHeaderRight
               ? {
-                gap: 8,
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }
+                  gap: 8,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }
               : {},
           ]}
         >
           <div
-            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'
-              }`}
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -383,6 +385,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabButtonContainerStyles={tabs.tabButtonContainerStyles}
           tabTextStyle={tabs.tabTextStyle}
           tabButtonStyle={{ ...tabs.tabButtonStyle, height: tabs.tabHeight }}
+          changeHoverState={tabs.changeHoverState}
         />
       ) : null,
     },
@@ -790,17 +793,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         style={{
           ...styles.left,
           ...(search?.width &&
-            isSearchActive &&
-            activeSearchScreen === search.searchActiveScreen
+          isSearchActive &&
+          activeSearchScreen === search.searchActiveScreen
             ? { justifyContent: 'space-between', alignItems: 'center' }
             : {}),
         }}
       >
         {search &&
-          !search.custom &&
-          (activeSearchScreen === search.searchActiveScreen ||
-            activeSearchScreen === '') &&
-          isSearchActive ? (
+        !search.custom &&
+        (activeSearchScreen === search.searchActiveScreen ||
+          activeSearchScreen === '') &&
+        isSearchActive ? (
           <>
             {search?.width &&
               left?.map((x, i) => {

@@ -240,6 +240,7 @@ export const ProductsScreen: React.FC = () => {
                   lineHeight: '22px',
                 },
                 tabButtonStyle: {},
+                changeHoverState: true,
               }}
               SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
               filter={{
