@@ -49,7 +49,7 @@ export const useSalesTeamCheckinReport = () => {
 
   const fetchReport = (type?: string) => {
     const customer = appliedSiftFilters?.customer;
-    const teamMemberIds = appliedSiftFilters?.teamMemberIds;
+    const teamMemberIds = appliedSiftFilters?.salesTeamMembers;
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
