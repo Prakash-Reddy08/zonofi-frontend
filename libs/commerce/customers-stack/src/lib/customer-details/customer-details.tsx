@@ -89,7 +89,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
 
   const handleToggleTeams = () => {
     setVisibleTeams(
-      visibleTeams === teamMembers.length ? 3 : teamMembers.length
+      visibleTeams === customerTeamMembers.length ? 3 : customerTeamMembers.length
     );
   };
 
@@ -1070,7 +1070,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                       ))}
                   </ul>
                   <div className="showMore_showLess">
-                    {teamMembers.length > 3 && (
+                    {customerTeamMembers.length > 3 && (
                       <Button
                         variant="text"
                         onClick={handleToggleTeams}
@@ -1081,10 +1081,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                           textTransform: 'capitalize',
                         }}
                       >
-                        {visibleTeams === teamMembers.length
+                        {visibleTeams === customerTeamMembers.length
                           ? 'Show Less'
-                          : `Show More (${teamMembers.length - 3})`}
-                        {visibleTeams === teamMembers.length ? (
+                          : `Show More (${customerTeamMembers.length - 3})`}
+                        {visibleTeams === customerTeamMembers.length ? (
                           <ExpandLessIcon />
                         ) : (
                           <ExpandMoreIcon />
