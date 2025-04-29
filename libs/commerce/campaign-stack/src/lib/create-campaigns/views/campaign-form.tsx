@@ -724,11 +724,30 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
         <div className="campaign-form-card">
           <div className="campaign-form-card-content">
-            <GetString
-              text="Enable Click to WhatsApp Ads(CTWA)"
-              fontSize="14px"
-              fontStyle="semibold"
-            />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text="Enable Click to WhatsApp Ads(CTWA)"
+                fontSize="14px"
+                fontStyle="semibold"
+              />
+              <GetString
+                text="Optional"
+                fontSize="12px"
+                style={{
+                  backgroundColor: '#F0F0F0',
+                  borderRadius: 4,
+                  padding: 4,
+                  ...globalStyles.mT4,
+                  ...globalStyles.mL4,
+                }}
+              />
+            </div>
+
             <Switch
               value={campaignData?.whatsAddEnabled}
               backgroundColor={{ off: '#BFC0C2', on: '#2ABB7F' }}
