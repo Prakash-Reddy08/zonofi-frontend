@@ -182,7 +182,9 @@ export const MyAccount: React.FC = () => {
         state: physicalAddress?.state ?? initialAddress?.state ?? '',
         neighborhood:
           physicalAddress?.neighborhood ?? initialAddress?.neighborhood ?? '',
-        formatted: physicalAddress?.formatted ?? '',
+        formatted:
+          (physicalAddress?.formatted || workspaceData?.address?.address1) ??
+          '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
@@ -540,7 +542,8 @@ export const MyAccount: React.FC = () => {
               gstin={workspaceData?.businessDetails?.gstin}
               validTill={workspaceData?.gstValidityEndDate ?? '-'}
               address={
-                workspaceData?.businessDetails?.physicalAddress?.formatted ??
+                (workspaceData?.businessDetails?.physicalAddress?.formatted ||
+                  workspaceData?.address?.address1) ??
                 '-'
               }
               email={workspaceData?.businessDetails.companyEmail || '-'}

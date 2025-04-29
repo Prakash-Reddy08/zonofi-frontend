@@ -469,6 +469,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     return [
       {
         icon: SHARED_SVGS.EditPencilBlack,
+        size: 24,
         text: 'Edit',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
@@ -478,6 +479,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       {
         icon: SHARED_SVGS.offerIconStr,
         text: 'Create Scheme',
+        size: 24,
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
         },
@@ -488,6 +490,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ? SHARED_SVGS.DisableIcon
           : SHARED_SVGS.EnableIcon,
         text: product?.enabled ? 'Disable' : 'Enable',
+        size: 24,
         onClick: () => {
           onClickDisableEnable &&
             onClickDisableEnable(product?.id, product?.productId);
