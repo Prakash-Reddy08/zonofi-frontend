@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
-import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
   ConfigModule,
@@ -14,6 +14,7 @@ import {
   dispatch,
   updateHasDefaultCfas,
   updateHasDefaultdivision,
+  updateShowRoutes,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -30,6 +31,7 @@ import {
   HomeScreenLoader,
   InviteUserType,
   BottomNavigationStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { DistributorHome } from './distributor-home';
@@ -82,7 +84,7 @@ export const HomeScreen: React.FC<
         ) ?? false;
       dispatch(updateHasDefaultCfas(hasDefaultCfas));
     }
-    
+
     if (
       divisionsAPIResponse.isSuccess &&
       !divisionsAPIResponse.isFetching &&
@@ -157,16 +159,13 @@ export const HomeScreen: React.FC<
     if (userData?.newUser) {
       ref.current?.showTeamInviteModal();
     }
-  }, [userData]);
+    dispatch(updateShowRoutes(loggedInUserType === 'sales'));
+  }, [userData?.newUser, loggedInUserType]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText={headerText}
         subHeaderText={subHeaderText}
@@ -184,7 +183,9 @@ export const HomeScreen: React.FC<
           globalStyles.flex1,
           globalStyles.pV16,
           globalStyles.gap16,
-          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+          {
+            backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
+          },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
         contentInsetAdjustmentBehavior="always"
@@ -210,7 +211,7 @@ export const HomeScreen: React.FC<
           setDateRange={setDateRange}
         />
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };
 

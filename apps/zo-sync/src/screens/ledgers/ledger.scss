@@ -131,7 +131,7 @@
           color: #8c8c8c;
           font-size: 14px;
           line-height: 20px;
-          width: 540px;
+          width: 260px;
           background: #fff;
           position: relative;
           cursor: pointer;
@@ -150,6 +150,12 @@
         width: 20px;
         height: 20px;
       }
+    }
+    
+    .ledger-head-right-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
     }
 
     .ledger_list {
@@ -228,7 +234,6 @@
         }
       }
     }
-  
   }
   .filter {
     width: 100px;
@@ -289,8 +294,8 @@
     background-color: #fff;
     display: flex;
     gap: 57px;
-    label{
-      input{
+    label {
+      input {
         margin-right: 5px;
       }
     }
@@ -313,7 +318,7 @@
   height: 100%;
   h2 {
     font-size: 20px;
-    padding : 12px 24px 12px 24px;
+    padding: 12px 24px 12px 24px;
     margin: 0;
     border-bottom: 1px solid #d9d9d9;
     font-size: 20px;
@@ -324,8 +329,7 @@
     align-items: center;
     height: 100%;
     justify-content: center;
-    .icon_notMapped{
-      
+    .icon_notMapped {
     }
     .notMapped_text {
       padding: 0;

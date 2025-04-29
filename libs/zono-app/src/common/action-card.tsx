@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   StyleProp,
   TextStyle,
@@ -8,7 +7,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { Divider } from 'react-native-paper';
+import { Divider, ActivityIndicator } from 'react-native-paper';
 import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { isString } from 'lodash';

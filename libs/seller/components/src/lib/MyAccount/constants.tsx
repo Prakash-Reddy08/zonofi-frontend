@@ -1,10 +1,10 @@
-import { DocumentMimeTypes } from "@zonofi/seller-rtk-store";
+import { DocumentMimeTypes } from '@zonofi/seller-rtk-store';
 
 export enum FirmDetailsConstants {
   FIRMDETAILS = 'FIRMDETAILS',
   USERPROFILE = 'USERPROFILE',
   GSTPROFILE = 'GSTPROFILE',
-  FIRM_DETAILS = 'Firm Details',
+  FIRM_DETAILS = 'Company Details',
   ADDRESS_DETAILS = 'Firm Address',
   CURRENCY_TIME = 'Currency & Time Zone',
   HIERARCHY = 'Hierarchy',
@@ -77,3 +77,29 @@ export const timeZoneOptions = [
   'America/New_York',
 ];
 
+export const currencyOptionsNew = [
+  {
+    value: 'INR',
+    label: 'Indian Rupees (INR)',
+  },
+  {
+    value: 'USD',
+    label: 'US Dollar (USD)',
+  },
+  {
+    value: 'USN',
+    label: 'US Dollar (USN)',
+  },
+  {
+    value: 'PEN',
+    label: 'Peruvian Sol (PEN)',
+  },
+  {
+    value: 'RSD',
+    label: 'Serbian Dinar (RSD)',
+  },
+  {
+    value: 'Yen',
+    label: 'Japanese Yen (Yen)',
+  },
+];

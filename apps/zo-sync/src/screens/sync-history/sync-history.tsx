@@ -4,19 +4,10 @@ import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { useSyncHistory } from './hooks/useSyncHistory';
 import { AllInclusiveTable } from '@zonofi/sync-components';
+import { useSyncNowCustom } from './sync-data-custom';
 import { DateRange } from 'react-date-range';
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
-import { width } from '@mui/system';
-
-interface History {
-  date: string;
-  company: string;
-  products: string;
-  customers: string;
-  vouchers: string;
-  status: string;
-}
 
 export const Synchistory: React.FC = () => {
   const {
@@ -31,20 +22,19 @@ export const Synchistory: React.FC = () => {
     handleIconClick,
     appliedFilters,
     state,
-    ErpSystemCode,
+    erpSystemCode,
     isOnline,
     selectedErpType,
     calendarRef,
     handleSelect,
     config,
-    isSyncing,
-    syncNow,
-    SyncOrderCustom
   } = useSyncHistory();
+
+  const { syncNow, SyncOrderCustom, isSyncing } = useSyncNowCustom();
 
   return (
     <div className="masters">
-      {ErpSystemCode === 'TALLY' ? (
+      {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
           <div className="tally_logo">
             <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -52,14 +42,22 @@ export const Synchistory: React.FC = () => {
           <div className="tallyconnect_online">
             <ul>
               <li>
-                <a href="/">
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
+                <a>
+                  <span
+                    className={
+                      config?.isTallyConnected ? 'connecticon' : 'offconnection'
+                    }
+                  ></span>
+                  <span>
+                    {config?.isTallyConnected
+                      ? 'Tally Connected'
+                      : 'Tally Disconnected'}
+                  </span>
                 </a>
                 <span className="pipeline">|</span>
               </li>
               <li>
-                <a href="/">
+                <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                     <img
                       src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -80,13 +78,6 @@ export const Synchistory: React.FC = () => {
           </div>
           <div className="tallyconnect_online">
             <ul>
-              <li>
-                <a href="/">
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
-                </a>
-                <span className="pipeline">|</span>
-              </li>
               <li>
                 <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
@@ -112,7 +103,7 @@ export const Synchistory: React.FC = () => {
             {appliedFilters && (
               <div className="applied-filters-container">
                 <span className="applied-filters-text">
-                  Applied Filters:
+                  Applied date range:
                   <span className="filters-spacing"></span>
                   {appliedFilters.startDate} - {appliedFilters.endDate}
                 </span>
@@ -131,6 +122,7 @@ export const Synchistory: React.FC = () => {
                   alt="Calendar Icon"
                   onClick={handleIconClick}
                   style={{ cursor: 'pointer', marginTop: '5px' }}
+                  title={'Select the date for sync history details'}
                 />
               </div>
               {isCalendarOpen && (
@@ -181,13 +173,6 @@ export const Synchistory: React.FC = () => {
                 {isSyncing ? 'Exporting Order...' : 'Export Order'}
               </button>
             )}
-            {/* <button
-                  className="sync-now-btn"
-                  onClick={SyncOrder}
-                  type="button"
-                >
-                  {isSyncing ? 'Syncing...' : 'Sync Order'}
-                </button> */}
 
             <div className="refresh">
               <button

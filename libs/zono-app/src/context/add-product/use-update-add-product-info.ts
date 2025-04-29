@@ -125,20 +125,22 @@ export const useUpdateAddProductInfo = () => {
         const rootCategoryPayload = productsRes?.data?.categoryTree?.find(
           (item) => item.name === '__root_category__'
         );
-        let product: ProductVariants = productsRes?.data?.products?.[0]
+        const product = productsRes?.data?.products?.[0];
+        let productVariant: ProductVariants = product
           ?.productVariants?.[0] as ProductVariants;
         const cfaId =
-          (loggedInUserType === 'cfa' ? product?.cfas?.[0]?.cfaId : '') ||
-          undefined;
-        product = {
-          ...product,
+          (loggedInUserType === 'cfa'
+            ? productVariant?.cfas?.[0]?.cfaId
+            : '') || undefined;
+        productVariant = {
+          ...productVariant,
           isLocked: cfaId
-            ? !product?.isActiveForOrderCfaIds?.includes(cfaId)
+            ? !productVariant?.isActiveForOrderCfaIds?.includes(cfaId)
             : false,
         };
 
         const assets =
-          cloneDeep(product?.assets)
+          cloneDeep(productVariant?.assets)
             ?.sort((img1, img2) => img1?.sequenceNo - img2?.sequenceNo)
             .map((asset) => ({
               type: `image/${asset.filename.split('.')?.[1] ?? 'jpeg'}`,
@@ -161,21 +163,22 @@ export const useUpdateAddProductInfo = () => {
           })) || [];
 
         setProduct({
-          title: product.name || product.shortName || '',
-          description: product.shortDescription || '',
+          title: productVariant.name || productVariant.shortName || '',
+          description: productVariant.shortDescription || '',
           price: formatToIndianCurrency(
-            (product?.price / 100).toString() || ''
+            (productVariant?.price / 100).toString() || ''
           ),
           category: modifiedCategoryPayload(rootCategoryPayload),
-          sku: product.sku,
-          packSize: product.packSize?.toString() || '',
-          minOrderQty: product.minOrderQty?.toString() || '',
-          maxOrderQty: product.maxOrderQty?.toString() || '',
-          qtyMultiplier: product.qtyMultiplier?.toString() || '',
-          expiryDate: product.expiryDate?.toString() || '',
+          sku: productVariant.sku,
+          packSize: productVariant.packSize?.toString() || '',
+          minOrderQty: productVariant.minOrderQty?.toString() || '',
+          maxOrderQty: productVariant.maxOrderQty?.toString() || '',
+          qtyMultiplier: productVariant.qtyMultiplier?.toString() || '',
+          expiryDate: productVariant.expiryDate?.toString() || '',
           currentStock: '',
-          ptr: product?.PTR?.toString() || '',
+          ptr: productVariant?.PTR?.toString() || '',
           id: product?.id?.toString(),
+          pvId: productVariant?.id?.toString(),
         });
         setImages(assets);
         setSelectedCfaWithMOQ(selectedCfa);
@@ -184,7 +187,7 @@ export const useUpdateAddProductInfo = () => {
           name: division?.name,
           code: division?.divisionCode,
         });
-        setProductDetail(product);
+        setProductDetail(productVariant);
         setIsProductDetailLoading(false);
       }
       if (productsRes.isError) {

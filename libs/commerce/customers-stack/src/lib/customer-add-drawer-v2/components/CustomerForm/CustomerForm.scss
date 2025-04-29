@@ -3,7 +3,7 @@ $error-color: #ef4444;
 $border-color: #e5e7eb;
 $text-color: black;
 $background-color: none;
-$font-family: 'Segoe-UI';
+$font-family: 'Segoe-UI-VF';
 
 .customer-form-overlay {
   position: fixed;
@@ -51,13 +51,16 @@ $font-family: 'Segoe-UI';
     border: none;
     color: #6b7280;
     cursor: pointer;
-    padding: 0.25rem;
+    padding: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 4px;
 
     &:hover {
       color: $text-color;
+      background-color: #EBF6FD;
+      color: $primary-color;
     }
   }
 }
@@ -69,11 +72,13 @@ $font-family: 'Segoe-UI';
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+
   .section-description {
     color: #8c8c8c;
     font-size: 0.875rem;
     margin: 0 0 1.5rem 0;
   }
+
   .form-section {
     h3 {
       font-size: 1rem;
@@ -86,7 +91,7 @@ $font-family: 'Segoe-UI';
     .section-description {
       color: #8c8c8c;
       font-size: 0.75rem;
-      margin: 0 0 1.5rem 0;
+      margin: 0 0 16px 0;
     }
   }
 
@@ -302,7 +307,7 @@ $font-family: 'Segoe-UI';
   padding: 1.5rem 1.5rem 0;
   border-top: 1px solid $border-color;
   font-family: $font-family;
-  background: linear-gradient(180deg, #fff 0%, #fff 100%);
+  background: #132c45;
   box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.25);
   padding-bottom: 12px;
 
@@ -333,6 +338,7 @@ $font-family: 'Segoe-UI';
       border: none;
       color: white;
       margin-right: 24px;
+
       &:hover {
         background-color: darken($primary-color, 5%);
       }
@@ -381,5 +387,51 @@ $font-family: 'Segoe-UI';
   svg {
     color: $primary-color;
     flex-shrink: 0;
+  }
+}
+
+// .usertour-widget-popper-block {
+//   background-color: #000;
+//   opacity: 0.5;
+// }
+
+// .bg-sdk-progress {
+//   width: 100% !important;
+//   background: linear-gradient(
+//     to right,
+//     #8c3cff 0%,
+//     #32a7e8 25.16%,
+//     #2abb7f 50.21%,
+//     #0067ff 74.93%,
+//     #262626 100%
+//   )!important;
+// }
+
+
+@media screen and (max-width: 1440px) {
+  .customer-form-header h2 {
+    font-size: 14px;
+  }
+
+  .customer-form .form-section h3 {
+    font-size: 14px;
+  }
+
+  .other-details-button-container h3 {
+    font-size: 14px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .customer-form-header h2 {
+    font-size: 16px;
+  }
+
+  .customer-form .form-section h3 {
+    font-size: 16px;
+  }
+
+  .other-details-button-container h3 {
+    font-size: 16px;
   }
 }

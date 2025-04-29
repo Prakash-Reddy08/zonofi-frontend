@@ -206,6 +206,25 @@ import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg
 import DiscountOfferSVG from './svgs/discount_offer.svg';
 import FreeOfferSVG from './svgs/free_offer.svg';
 import EnterIcon from './svgs/enter_mac_key.svg';
+import { ReactComponent as GeneralIconComponent } from './svgs/general.svg';
+import MyPlanIcon from './svgs/myPlan_Icon.svg';
+import RightArrowIcon from './svgs/right_arrow.svg';
+import CheckIcon from './svgs/CheckIcon.svg';
+import VisaIcon from './svgs/VisaIcon.svg';
+import WalletIcon from './svgs/WalletIcon.svg';
+import LeftUpIcon from './svgs/Left_up.svg';
+import LeftDownIcon from './svgs/left_down.svg';
+import InfoIcon from './svgs/InfoIcon.svg';
+import TopUpIcon from './svgs/TopUpIcon.svg';
+import RadioCheckBoxIcon from './svgs/RadioCheckbox.svg';
+import RadioCheckedIcon from './svgs/tick_done_check.svg';
+
+import CompanyLogo from './svgs/firm-company.svg';
+import Approval from './svgs/success-tick-new.svg';
+import ContactProfile from './svgs/contact-profile.svg';
+import CopyClipBoard from './svgs/copy-clipboard.svg';
+import Contact from './svgs/contact.svg';
+import GSTDoc from './svgs/gst-doc.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -414,4 +433,22 @@ export const SVGS = {
   DiscountOfferSVG,
   FreeOfferSVG,
   EnterIcon,
+  GeneralIconComponent,
+  MyPlanIcon,
+  RightArrowIcon,
+  CheckIcon,
+  VisaIcon,
+  WalletIcon,
+  CompanyLogo,
+  Approval,
+  LeftUpIcon,
+  LeftDownIcon,
+  InfoIcon,
+  TopUpIcon,
+  RadioCheckBoxIcon,
+  RadioCheckedIcon,
+  ContactProfile,
+  CopyClipBoard,
+  Contact,
+  GSTDoc,
 };

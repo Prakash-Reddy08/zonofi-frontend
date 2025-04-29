@@ -9,14 +9,13 @@
     color: var(--text-black-p-black);
     line-height: 16px;
     height: 16px;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
     display: inline-block;
   }
   .MuiFormControl-root {
     width: 100%;
     .MuiOutlinedInput-root {
       padding-right: 10px;
-      height: 42px;
     }
   }
 }
@@ -25,7 +24,7 @@
 }
 // Font Family
 .font-regular {
-  font-family: 'Segoe-UI';
+  font-family: 'Segoe-UI-VF';
   font-weight: 400;
 }
 .font-semiBold {

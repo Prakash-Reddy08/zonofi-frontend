@@ -15,6 +15,7 @@ import {
   useLazySearchCustomerQuery,
   useAddCustomersMutation,
   useCreateNewCustomerMutation,
+  OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
@@ -36,6 +37,9 @@ interface CustomerAddDrawerV2Props {
   editOpenedFromList: boolean;
   setFormEdited?: any;
   eachCustomerCode?: string;
+  setIsCustomerDetailsDrawerOpen?: React.Dispatch<
+    React.SetStateAction<boolean>
+  >;
 }
 
 // Add interface for complete form data
@@ -51,6 +55,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   editOpenedFromList,
   setFormEdited,
   eachCustomerCode,
+  setIsCustomerDetailsDrawerOpen,
 }) => {
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
@@ -59,6 +64,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     useCreateNewCustomerMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
+  const [isSwitchOn, setIsSwitchOn] = useState(true);
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -112,6 +118,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     language: '',
     priceListDisable: false,
   });
+
+  React.useEffect(() => {
+    (window as any).openCustomerAddDrawer = () => {
+      setIsOpenDrawer({ open: true, type: 'new' });
+    };
+    (window as any).closeCustomerAddDrawer = () => {
+      setIsOpenDrawer({ open: false, type: 'new' });
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!isOpenDrawer?.open) {
@@ -280,6 +295,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             address2: formData.address2 || '',
           },
         }),
+        ...(isSwitchOn &&{
+          shippingAddress:{
+            shippingAddress1: formData.address1|| '',
+            shippingAddress2: formData.address2|| '',
+            city: formData?.shippingCity || '',
+            state: formData?.stateCode || '',
+            countryCode: 'IN',
+            pincode: formData?.pin,
+          }
+        }),
+        
         ...((formData?.shippingAddress1 || formData?.shippingPin) && {
           shippingAddress: {
             shippingAddress1: formData?.shippingAddress1 || '',
@@ -308,6 +334,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       priceListCriteria: formData?.priceList?.criteria || undefined,
       ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
     };
+ 
 
     if (customerDetails?.id !== '') {
       newCustomer = {
@@ -316,6 +343,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           ...newCustomer?.customerDetails,
           id: customerDetails?.id,
           inviteId: customerDetails?.inviteId,
+          importSource: OrderImportSourceEnum.MANUAL,
         },
       };
     }
@@ -492,6 +520,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
+        setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
@@ -745,6 +774,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         existingCustomer={customerDetailsResponse?.[0]}
         isLoadingCustomer={getCustomerDetailsIsLoading}
         isEdit={isOpenDrawer?.type === 'edit'}
+        isSwitchOn={isSwitchOn}
+        setIsSwitchOn={setIsSwitchOn}
       />
       <WarningModal
         open={errorModal.show}

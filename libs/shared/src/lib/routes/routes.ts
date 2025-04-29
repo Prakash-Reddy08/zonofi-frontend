@@ -86,6 +86,8 @@ interface routesType {
   method?: (principalName: string) => string;
 }
 export const ALL_ROUTES: any = {
+  BASE_ROUTE: { path: '/checklist-demo', permissions: [] },
+  CHECKLIST_ROUTE: { path: '/checklist-component', permissions: [] },
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
@@ -195,6 +197,14 @@ export const ALL_ROUTES: any = {
   ERP_ORDER_UPLOAD_BATCH_DETAILS: {
     path: '/admin/erp-order-upload/details',
     permissions: ['order_read'],
+  },
+  ERP_PRODUCT_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-product-upload/details',
+    permissions: [],
+  },
+  ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-customer-upload/details',
+    permissions: [],
   },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
@@ -361,8 +371,16 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   ORDER_UPLOAD: {
-    path: '/order/upload',
+    path: '/admin/order/upload',
     permissions: ['order_write'],
+  },
+  PRODUCTS_UPLOAD: {
+    path: '/admin/products/upload',
+    permissions: [],
+  },
+  CUSTOMERS_UPLOAD: {
+    path: '/admin/customers/upload',
+    permissions: [],
   },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
@@ -406,6 +424,30 @@ export const ALL_ROUTES: any = {
   },
   WHATSAPP_TEMPLATE_MANAGER: {
     path: '/admin/whatsapp/template/template-manager', // Relative to parent route
+    permissions: [],
+  },
+  MESSAGE_BOTS: {
+    path: '/admin/bots',
+    permissions: [],
+  },
+  MESSAGE_BOTS_SETTING: {
+    path: '/admin/bots/setting',
+    permissions: [],
+  },
+  CFA_LIST: {
+    path: '/admin/cfa',
+    permissions: ['cfa_read'],
+  },
+  DIVISIONS_LIST: {
+    path: '/admin/divisions',
+    permissions: ['division_read'],
+  },
+  CFA_BULK_FILE_UPLOAD: {
+    path: '/admin/cfa/bulk/upload',
+    permissions: [],
+  },
+  DIVISIONS_BULK_FILE_UPLOAD: {
+    path: '/admin/divisions/bulk/upload',
     permissions: [],
   },
 };

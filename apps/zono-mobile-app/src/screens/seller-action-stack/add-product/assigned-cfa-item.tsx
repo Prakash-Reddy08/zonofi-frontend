@@ -146,7 +146,7 @@ export const AssignCfaItem: React.FC<Props> = ({
           </View>
           {(isEdit || isSelected) && (
             <AnimatedTextInput
-              label=" MOQ "
+              label="MOQ"
               value={moq}
               onChangeText={(text) => {
                 onUpdateMOQ(id, text);

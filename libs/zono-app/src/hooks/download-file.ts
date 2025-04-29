@@ -52,6 +52,7 @@ interface DownloadFileProps {
   onClose: () => void;
   onSuccess?: () => void;
   errorMessage?: string;
+  skipFileCheck?: boolean;
 }
 
 export interface DownloadFileUrlData {
@@ -70,6 +71,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     onClose,
     onSuccess,
     errorMessage = Strings.SOMETHING_WENT_WRONG,
+    skipFileCheck = false,
   } = props;
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isLoading, setLoading] = useState(false);
@@ -98,37 +100,41 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     const { filename, method, url, body, isShare, shareTitle } = props;
     const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
 
-    if (!isShare && isFileExists) {
+    if (!isShare && !skipFileCheck && isFileExists) {
       ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
-    } else {
-      setLoading(true);
-      const hasPermission = await requestPermission();
-      if (!hasPermission) {
-        setLoading(false);
-        onClose();
-        Alert.alert(
-          'Permission denied',
-          'Storage permission is required to download the file.'
-        );
-        return;
-      }
-      const isUrl = url.startsWith('http');
-      const requestEndPoint = isUrl
-        ? url
-        : `${getConfigValue('API_ENDPOINT')}${url}`;
+      return;
+    }
 
-      const headers = isUrl
-        ? {
-            'Content-Type': 'application/json',
-          }
-        : {
-            Accept: '*/*',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          };
-      const requestBody = !isNull(body) ? JSON.stringify(body) : null;
+    setLoading(true);
+    const hasPermission = await requestPermission();
+    if (!hasPermission) {
+      setLoading(false);
+      onClose();
+      Alert.alert(
+        'Permission denied',
+        'Storage permission is required to download the file.'
+      );
+      return;
+    }
 
-      ReactNativeBlobUtil.config({
+    const isUrl = url.startsWith('http');
+    const requestEndPoint = isUrl
+      ? url
+      : `${getConfigValue('API_ENDPOINT')}${url}`;
+
+    const headers: Record<string, string> = isUrl
+      ? {
+          'Content-Type': 'application/json',
+        }
+      : {
+          Accept: '*/*',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        };
+    const requestBody = !isNull(body) ? JSON.stringify(body) : null;
+
+    try {
+      await ReactNativeBlobUtil.config({
         fileCache: true,
         path: filePath,
         appendExt: fileExtention,
@@ -142,49 +148,44 @@ export const useDownloadFile = (props: DownloadFileProps) => {
               },
             }
           : {}),
-      })
-        .fetch(method, requestEndPoint, headers, requestBody)
-        .then(async () => {
-          setLoading(false);
-          setIsSuccess(true);
-          setIsError(false);
-          onSuccess?.();
-          checkFileExists(filename);
+      }).fetch(method, requestEndPoint, headers, requestBody);
 
-          if (isShare) {
-            const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
+      setLoading(false);
+      setIsSuccess(true);
+      setIsError(false);
+      onSuccess?.();
+      checkFileExists(filename);
 
-            const options = {
-              title: shareTitle,
-              url: `file://${filePath}`, // You need to prefix file paths with "file://"
-              type: mimeType, // MIME type for PDFs
-              failOnCancel: false,
-            };
+      if (isShare) {
+        const options = {
+          title: shareTitle,
+          url: `file://${filePath}`, // You need to prefix file paths with "file://"
+          type: mimeType, // MIME type for PDFs
+          failOnCancel: false,
+        };
 
-            try {
-              const shareResponse = await Share.open(options);
-              console.log('Share response:', shareResponse);
-            } catch (error) {
-              console.log('Error sharing file:', error);
-            }
-          }
+        try {
+          await Share.open(options);
+        } catch (error) {
+          console.log('Error sharing file:', error);
+        }
+      }
+    } catch (e) {
+      setLoading(false);
+      setIsSuccess(false);
+      setIsError(true);
+      onClose();
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: errorMessage,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
         })
-        .catch((e) => {
-          setLoading(false);
-          setIsSuccess(false);
-          setIsError(true);
-          onClose();
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: errorMessage,
-              responseStatus: 'Error',
-              type: ErrorVariants.DANGER,
-            })
-          );
-        });
+      );
     }
   };
+
   return {
     downloadFile,
     checkFileExists,

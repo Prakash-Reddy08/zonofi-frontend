@@ -15,7 +15,7 @@ export interface ColumnFilterProps {
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   columns,
   setColumns,
-  iconSize = 30,
+  iconSize = 24,
 }) => {
   const [searchInput, setSearchInput] = useState('');
   const [initialColumns, setInitialColumns] = useState(columns);
@@ -62,7 +62,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
           ]}
         >
           <Image
-            source={{ uri: SHARED_SVGS.CustomColumns }}
+            source={{ uri: SHARED_SVGS.CustomColumnsNew }}
             style={{ width: iconSize, height: iconSize }}
           />
         </View>

@@ -5,3 +5,4 @@ export * from './message-list';
 export * from './message-input';
 export * from './reply-to';
 export * from './chat-action-menu';
+export * from './tag-actions';

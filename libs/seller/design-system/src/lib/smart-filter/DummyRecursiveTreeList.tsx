@@ -159,7 +159,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
               </button>
               <span
                 className="tree-item-text"
-                style={{ fontFamily: 'Segoe-UI', textTransform: 'capitalize' }}
+                style={{ fontFamily: 'Segoe-UI-VF', textTransform: 'capitalize' }}
               >
                 {item?.value}
               </span>
@@ -195,7 +195,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
               />
               <span
                 className="tree-item-text"
-                style={{ padding: 0, fontFamily: 'Segoe-UI', fontSize: 14, textTransform: 'capitalize' }}
+                style={{ padding: 0, fontFamily: 'Segoe-UI-VF', fontSize: 14, textTransform: 'capitalize' }}
               >
                 {item?.value}
               </span>

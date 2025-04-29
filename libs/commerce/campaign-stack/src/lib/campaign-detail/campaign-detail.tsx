@@ -4,7 +4,7 @@ import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
 
 import { useCampaignDetail } from './hooks/useCampaignDetail';
-import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
+import { CreateCampaign } from '../create-campaigns/CreateCampaigns';
 import {
   CampaignActionType,
   PublishStatus,
@@ -145,296 +145,328 @@ export const CampaignDetail = () => {
       : customersData?.activeItem;
 
   return (
-    <div className="campaign-detail">
-      <CampaignDetailHeader
-        campaginDetails={campaginDetails}
-        onPublish={() => {
-          onClickPublish(true);
-        }}
-        onRefresh={handleRefresh}
-      />
-      {recentAddedCustomerIds?.length > 0 && (
-        <CampaignLatestInfoToast
-          message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
-          onClickAction={() => {
-            onClickPublish(false, recentAddedCustomerIds, 'customer');
-          }}
-        />
-      )}
-      {recentAddedProductIds?.length > 0 && (
-        <CampaignLatestInfoToast
-          message={`${recentAddedProductIds?.length} new products have been added to your campaign. Ready to publish the campaign to them?`}
-          onClickAction={() => {
-            onClickPublish(true, [], 'product');
-          }}
-        />
-      )}
+    <div
+      className="campaign-detail"
+      style={{
+        ...(actionType === CampaignActionType.CAMPAIGN_EDIT ||
+        actionType === CampaignActionType.CUSTOMER_EDIT ||
+        actionType === CampaignActionType.PRODUCT_EDIT
+          ? {
+              backgroundImage: `radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%), radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%)`,
+              paddingTop: 0,
+            }
+          : {}),
+      }}
+    >
+      {!openCampaignDrawer ? (
+        <>
+          <CampaignDetailHeader
+            campaginDetails={campaginDetails}
+            onPublish={() => {
+              onClickPublish(true);
+            }}
+            onRefresh={handleRefresh}
+          />
+          {recentAddedCustomerIds?.length > 0 && (
+            <CampaignLatestInfoToast
+              message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
+              onClickAction={() => {
+                onClickPublish(false, recentAddedCustomerIds, 'customer');
+              }}
+            />
+          )}
+          {recentAddedProductIds?.length > 0 && (
+            <CampaignLatestInfoToast
+              message={`${recentAddedProductIds?.length} new products have been added to your campaign. Ready to publish the campaign to them?`}
+              onClickAction={() => {
+                onClickPublish(true, [], 'product');
+              }}
+            />
+          )}
 
-      {isDetailsUpdated && (
-        <CampaignLatestInfoToast
-          message={`You've updated the campaign details!${
-            isScheduled ? '' : 'Ready to publish the changes to everyone?'
-          } `}
-          onClickAction={() => {
-            onClickPublish(true, [], 'details');
-          }}
-          showButton={!isScheduled}
-        />
-      )}
+          {isDetailsUpdated && (
+            <CampaignLatestInfoToast
+              message={`You've updated the campaign details!${
+                isScheduled ? '' : 'Ready to publish the changes to everyone?'
+              } `}
+              onClickAction={() => {
+                onClickPublish(true, [], 'details');
+              }}
+              showButton={!isScheduled}
+            />
+          )}
 
-      <CampaignInformation
-        campaginDetails={campaginDetails}
-        onCampaignEdit={() => {
-          setActionType(CampaignActionType.CAMPAIGN_EDIT);
-          setOpenCampaignDrawer(true);
-        }}
-        isRefreshing={isRefreshing}
-      />
-      <div className="campaign-detail-content">
-        <div className="campaign-analytics">
-          <div className="campaign-analytics-header">
-            <div className="campaign-analytics-top">
-              <div className="campaign-analytics-analytics-ab-test">
-                {tabs.map((tab) => (
+          <CampaignInformation
+            campaginDetails={campaginDetails}
+            onCampaignEdit={() => {
+              setActionType(CampaignActionType.CAMPAIGN_EDIT);
+              setOpenCampaignDrawer(true);
+            }}
+            isRefreshing={isRefreshing}
+          />
+          <div className="campaign-detail-content">
+            <div className="campaign-analytics">
+              <div className="campaign-analytics-header">
+                <div className="campaign-analytics-top">
+                  <div className="campaign-analytics-analytics-ab-test">
+                    {tabs.map((tab) => (
+                      <div
+                        className={`campaign-analytics-tabs-view ${
+                          tab.tabName === selectedTab ? 'selected' : ''
+                        }`}
+                        onClick={() => setSelectedTab(tab.tabName)}
+                      >
+                        <CustomSvg
+                          svg={tab.tabIcon}
+                          height={16}
+                          width={16}
+                          colors={{
+                            fill:
+                              tab?.tabName === selectedTab
+                                ? '#32A7E8'
+                                : '#000000',
+                          }}
+                        />
+                        <div className="campaign-tab-name primary-font-regular">
+                          {tab.tabName}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="campaign-analytics-hr-line" />
+                </div>
+
+                {selectedTab === 'Analytics' && (
+                  <Analytics
+                    data={campaginDetails}
+                    setSelectedTab={setSelectedTab}
+                    setSelectedStatusFilter={setSelectedStatusFilter}
+                  />
+                )}
+                {selectedTab === 'Customers' && (
+                  <CampaignCustomers
+                    selectedTab={selectedTab}
+                    setSelectedTab={setSelectedTab}
+                    tabs={tabs}
+                    {...customersData}
+                    onAddCustomers={() => {
+                      setActionType(CampaignActionType.CUSTOMER_EDIT);
+                      setOpenCampaignDrawer(true);
+                    }}
+                    isRefreshing={isRefreshing}
+                    openCampaignDrawer={openCampaignDrawer}
+                  />
+                )}
+
+                {selectedTab === 'Products' && (
+                  <CampaignProducts
+                    selectedTab={selectedTab}
+                    isRefreshing={isRefreshing}
+                    setSelectedTab={setSelectedTab}
+                    tabs={tabs}
+                    onAddProducts={() => {
+                      setActionType(CampaignActionType.PRODUCT_EDIT);
+                      setOpenCampaignDrawer(true);
+                    }}
+                    {...productsdata}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+          {((selectedTab === 'Customers' &&
+            customersData?.selectedIds?.length > 0) ||
+            (selectedTab === 'Products' &&
+              productsdata?.selectedIds?.length > 0)) && (
+            <CustomFooter
+              customInnerStyles={{
+                paddingLeft: 16,
+                paddingRight: 16,
+                paddingTop: 8,
+                paddingBottom: 8,
+              }}
+              // position=''
+              left={
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <GetString
+                    text={
+                      selectedTab === 'Customers'
+                        ? `${customersData?.selectedIds?.length} Customers Selected`
+                        : `${productsdata?.selectedIds?.length} Products Selected`
+                    }
+                    fontColor="#FFFFFF"
+                    fontSize="14px"
+                    fontStyle="regular"
+                    style={{ marginRight: 6 }}
+                  />
                   <div
-                    className={`campaign-analytics-tabs-view ${
-                      tab.tabName === selectedTab ? 'selected' : ''
-                    }`}
-                    onClick={() => setSelectedTab(tab.tabName)}
+                    onClick={() => {
+                      selectedTab === 'Customers'
+                        ? customersData?.setSelectedIds([])
+                        : productsdata?.setSelectedIds([]);
+                    }}
+                    style={{ cursor: 'ponter' }}
                   >
-                    <CustomSvg
-                      svg={tab.tabIcon}
-                      height={16}
-                      width={16}
-                      colors={{
-                        fill:
-                          tab?.tabName === selectedTab ? '#32A7E8' : '#000000',
+                    <GetString
+                      text={'Clear Selection'}
+                      fontColor="#DD360C"
+                      fontSize="14px"
+                      fontStyle="regular"
+                      style={{
+                        cursor: 'pointer',
                       }}
                     />
-                    <div className="campaign-tab-name primary-font-regular">
-                      {tab.tabName}
-                    </div>
                   </div>
-                ))}
-              </div>
-              <div className="campaign-analytics-hr-line" />
-            </div>
+                </div>
+              }
+              right={
+                <div className="custom-footer-container">
+                  {selectedTab === 'Customers' && (
+                    <button
+                      onClick={handleCustomersObj}
+                      className="custom-footer-assign-button"
+                    >
+                      <img
+                        src={SHARED_SVGS?.AddCircleBlueIcon}
+                        alt="addCircle"
+                      />
+                      <span
+                        className="custom-footer-button-text"
+                        style={{ fontFamily: ' Segoe-UI-VF' }}
+                      >
+                        Assign Segments/Routes
+                      </span>
+                    </button>
+                  )}
 
-            {selectedTab === 'Analytics' && (
-              <Analytics
-                data={campaginDetails}
-                setSelectedTab={setSelectedTab}
-                setSelectedStatusFilter={setSelectedStatusFilter}
-              />
-            )}
-            {selectedTab === 'Customers' && (
-              <CampaignCustomers
-                selectedTab={selectedTab}
-                setSelectedTab={setSelectedTab}
-                tabs={tabs}
-                {...customersData}
-                onAddCustomers={() => {
-                  setActionType(CampaignActionType.CUSTOMER_EDIT);
-                  setOpenCampaignDrawer(true);
-                }}
-                isRefreshing={isRefreshing}
-                openCampaignDrawer={openCampaignDrawer}
-              />
-            )}
-
-            {selectedTab === 'Products' && (
-              <CampaignProducts
-                selectedTab={selectedTab}
-                isRefreshing={isRefreshing}
-                setSelectedTab={setSelectedTab}
-                tabs={tabs}
-                onAddProducts={() => {
-                  setActionType(CampaignActionType.PRODUCT_EDIT);
-                  setOpenCampaignDrawer(true);
-                }}
-                {...productsdata}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-      {((selectedTab === 'Customers' &&
-        customersData?.selectedIds?.length > 0) ||
-        (selectedTab === 'Products' &&
-          productsdata?.selectedIds?.length > 0)) && (
-        <CustomFooter
-          // position=''
-          left={
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <GetString
-                text={
-                  selectedTab === 'Customers'
-                    ? `${customersData?.selectedIds?.length} Customers Selected`
-                    : `${productsdata?.selectedIds?.length} Products Selected`
-                }
-                fontColor="#FFFFFF"
-                fontSize="14px"
-                fontStyle="regular"
-                style={{ marginRight: 6 }}
-              />
-              <div
-                onClick={() => {
-                  selectedTab === 'Customers'
-                    ? customersData?.setSelectedIds([])
-                    : productsdata?.setSelectedIds([]);
-                }}
-                style={{ cursor: 'ponter' }}
-              >
-                <GetString
-                  text={'Clear Selection'}
-                  fontColor="#DD360C"
-                  fontSize="14px"
-                  fontStyle="regular"
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
-              </div>
-            </div>
-          }
-          right={
-            <div className="custom-footer-container">
-              {selectedTab === 'Customers' && (
-                <button
-                  onClick={handleCustomersObj}
-                  className="custom-footer-assign-button"
-                >
-                  <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
-                  <span
-                    className="custom-footer-button-text"
-                    style={{ fontFamily: ' Segoe-UI' }}
-                  >
-                    Assign Segments/Routes
-                  </span>
-                </button>
-              )}
-
-              <DualButton
-                primary={{
-                  text: `${
-                    selectedTab === 'Customers'
-                      ? customersData?.selectedIds?.length ===
-                        customersData?.customerIds?.length
-                        ? 'Remove All'
-                        : 'Remove'
-                      : productsdata?.selectedIds?.length ===
-                        productsdata?.productIds?.length
-                      ? ' Remove All'
-                      : ' Remove'
-                  }`,
-                  styles: { fontWeight: '600' },
-                  onClick: () => {
-                    setWarningModal({
-                      open: true,
-                      heading: `${
+                  <DualButton
+                    primary={{
+                      text: `${
                         selectedTab === 'Customers'
                           ? customersData?.selectedIds?.length ===
                             customersData?.customerIds?.length
-                            ? `“All” Delete ${selectedTab}`
-                            : `Delete ${selectedTab}`
+                            ? 'Remove All'
+                            : 'Remove'
                           : productsdata?.selectedIds?.length ===
                             productsdata?.productIds?.length
-                          ? `“All” Delete ${selectedTab}`
-                          : `Delete ${selectedTab}`
+                          ? ' Remove All'
+                          : ' Remove'
                       }`,
-                      description: `${
-                        selectedTab === 'Customers'
-                          ? customersData?.selectedIds?.every((x) =>
-                              customersData?.customerIds?.includes(x)
-                            )
-                            ? `${customersData?.selectedIds?.length}`
-                            : `${customersData?.selectedIds?.length}`
-                          : productsdata?.selectedIds?.every((x) =>
-                              productsdata?.productIds?.includes(x?.toString())
-                            )
-                          ? `${productsdata?.selectedIds?.length}`
-                          : `${productsdata?.selectedIds?.length}`
-                      }  ${selectedTab} will be removed from the campaign`,
+                      styles: { fontWeight: '600' },
                       onClick: () => {
-                        if (selectedTab === 'Customers') {
-                          customersData?.removeCustomer(
-                            customersData?.selectedIds
-                          );
-                          customersData?.setSelectedIds([]);
-                        } else {
-                          productsdata?.removeProduct(
-                            productsdata?.selectedIds
-                          );
-                          productsdata?.setSelectedIds([]);
-                        }
+                        setWarningModal({
+                          open: true,
+                          heading: `${
+                            selectedTab === 'Customers'
+                              ? customersData?.selectedIds?.length ===
+                                customersData?.customerIds?.length
+                                ? `“All” Delete ${selectedTab}`
+                                : `Delete ${selectedTab}`
+                              : productsdata?.selectedIds?.length ===
+                                productsdata?.productIds?.length
+                              ? `“All” Delete ${selectedTab}`
+                              : `Delete ${selectedTab}`
+                          }`,
+                          description: `${
+                            selectedTab === 'Customers'
+                              ? customersData?.selectedIds?.every((x) =>
+                                  customersData?.customerIds?.includes(x)
+                                )
+                                ? `${customersData?.selectedIds?.length}`
+                                : `${customersData?.selectedIds?.length}`
+                              : productsdata?.selectedIds?.every((x) =>
+                                  productsdata?.productIds?.includes(
+                                    x?.toString()
+                                  )
+                                )
+                              ? `${productsdata?.selectedIds?.length}`
+                              : `${productsdata?.selectedIds?.length}`
+                          }  ${selectedTab} will be removed from the campaign`,
+                          onClick: () => {
+                            if (selectedTab === 'Customers') {
+                              customersData?.removeCustomer(
+                                customersData?.selectedIds
+                              );
+                              customersData?.setSelectedIds([]);
+                            } else {
+                              productsdata?.removeProduct(
+                                productsdata?.selectedIds
+                              );
+                              productsdata?.setSelectedIds([]);
+                            }
+                          },
+                        });
                       },
-                    });
-                  },
-                  disabled: false,
-                  backgroundColor: '#DD360C',
-                  width: '122px',
-                  fontColor: 'white',
-                  border: '1px solid #DD360C',
-                  borderRadius: '4px',
-                  height: '44px',
+                      disabled: false,
+                      backgroundColor: '#DD360C',
+                      width: '122px',
+                      fontColor: 'white',
+                      border: '1px solid #DD360C',
+                      borderRadius: '4px',
+                      height: '44px',
 
-                  icon: (
-                    <CustomSvg
-                      svg={SHARED_SVGS?.minusComponent}
-                      colors={{
-                        fill: 'white',
-                      }}
-                      height={20}
-                      width={20}
-                    />
-                  ),
-                }}
-                secondary={
-                  selectedTab === 'Customers' &&
-                  campaginDetails?.data?.status !== PublishStatus.NOT_PUBLISHED
-                    ? {
-                        text: 'Resend Campaign',
-                        onClick: () => {
-                          onClickPublish(false, customersData?.selectedIds);
-                          customersData?.setSelectedIds([]);
-                        },
-                        disabled: false,
-                        backgroundColor: '#32A7E8',
-                        width: '183px',
-                        height: '44px',
-                        borderRadius: '4px',
-                        icon: (
-                          <img
-                            src={SHARED_SVGS?.VectorIcon}
-                            alt="vectorIcon"
-                            style={{ marginRight: '4px' }}
-                          />
-                        ),
-                      }
-                    : undefined
-                }
-              />
-            </div>
-          }
+                      icon: (
+                        <CustomSvg
+                          svg={SHARED_SVGS?.minusComponent}
+                          colors={{
+                            fill: 'white',
+                          }}
+                          height={20}
+                          width={20}
+                        />
+                      ),
+                    }}
+                    secondary={
+                      selectedTab === 'Customers' &&
+                      campaginDetails?.data?.status !==
+                        PublishStatus.NOT_PUBLISHED
+                        ? {
+                            text: 'Resend Campaign',
+                            onClick: () => {
+                              onClickPublish(false, customersData?.selectedIds);
+                              customersData?.setSelectedIds([]);
+                            },
+                            disabled: false,
+                            backgroundColor: '#32A7E8',
+                            width: '183px',
+                            height: '44px',
+                            borderRadius: '4px',
+                            icon: (
+                              <img
+                                src={SHARED_SVGS?.VectorIcon}
+                                alt="vectorIcon"
+                                style={{ marginRight: '4px' }}
+                              />
+                            ),
+                          }
+                        : undefined
+                    }
+                  />
+                </div>
+              }
+            />
+          )}
+        </>
+      ) : null}
+
+      {openCampaignDrawer && (
+        <CreateCampaign
+          onClose={() => {
+            productsdata?.getProductList();
+            customersData?.getCustomerList();
+            setOpenCampaignDrawer(false);
+            getCampaignDetails();
+          }}
+          customerRefresh={() => customersData?.getCustomerList()}
+          productRefresh={() => productsdata?.getProductList()}
+          actionType={actionType}
+          setRecentAddedCustomerIds={setRecentAddedCustomerIds}
+          setRecentAddedProductIds={setRecentAddedProductIds}
+          setIsDetailsUpdated={setIsDetailsUpdated}
+          setIsScheduled={setIsScheduled}
         />
       )}
 
-      <CreateCampaignDrawer
-        open={openCampaignDrawer}
-        onClose={() => {
-          productsdata?.getProductList();
-          customersData?.getCustomerList();
-          setOpenCampaignDrawer(false);
-          getCampaignDetails();
-        }}
-        customerRefresh={() => customersData?.getCustomerList()}
-        productRefresh={() => productsdata?.getProductList()}
-        actionType={actionType}
-        setRecentAddedCustomerIds={setRecentAddedCustomerIds}
-        setRecentAddedProductIds={setRecentAddedProductIds}
-        setIsDetailsUpdated={setIsDetailsUpdated}
-        setIsScheduled={setIsScheduled}
-      />
       <WarningModal
         open={warningModal?.open}
         onClose={() => setWarningModal({ ...warningModal, open: false })}
@@ -494,7 +526,7 @@ export const CampaignDetail = () => {
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
         imageContent={
-          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess"  />
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       />
       {(customersData?.segmentType || segmentDrawerType) && (

@@ -16,6 +16,7 @@ import {
   CustomerStackNavProps,
   InviteUserType,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   ThreadDetailSection,
@@ -156,9 +157,8 @@ export const SellerCustomerDetailScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -220,6 +220,6 @@ export const SellerCustomerDetailScreen: React.FC<
           </>
         )}
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };

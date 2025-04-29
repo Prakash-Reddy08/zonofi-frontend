@@ -1,5 +1,6 @@
-import { ActivityIndicator, SafeAreaView, View } from 'react-native';
-import { AccountStackNavProps } from '@zonofi/zono-app';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
+import { AccountStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
 import {
   AppId,
   NotificationCard,
@@ -51,11 +52,8 @@ const NotificationSettingView: React.FC<
   }, []);
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].grey97Opacity },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}
     >
       {notificationsResponse.isFetching ||
       notificationsResponse.isUninitialized ? (
@@ -77,7 +75,7 @@ const NotificationSettingView: React.FC<
           />
         ))
       )}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };
 

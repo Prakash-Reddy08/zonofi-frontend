@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
@@ -28,6 +28,7 @@ interface Props {
   voucherCustomerHideAlterId: boolean;
   isChanged: boolean;
   latestAuditLogDate: Date | null;
+  handleInvoicedFolderChange: () => void;
 }
 
 const TallyConfiguration: React.FC<Props> = ({
@@ -54,9 +55,9 @@ const TallyConfiguration: React.FC<Props> = ({
   voucherCustomerHideAlterId,
   isChanged,
   latestAuditLogDate,
+  handleInvoicedFolderChange,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
-  console.log('isChanged', isChanged);
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue, configKey }: any, ref) => (
@@ -90,11 +91,10 @@ const TallyConfiguration: React.FC<Props> = ({
   return (
     <>
       <div className="tallySettingTopSectioon">
-        <h3 className="head">Automation</h3>
+        <h3 className="head">Sync details</h3>
         <div className="tallyDetails">
           <div className="form-group automation">
             <label htmlFor="ipAddress">IP Address:</label>
-            {/* <span className="semiCol">:</span> */}
             <input
               type="text"
               id="ipAddress"
@@ -105,7 +105,6 @@ const TallyConfiguration: React.FC<Props> = ({
           </div>
           <div className="form-group automation">
             <label htmlFor="port">Port:</label>
-            {/* <span className="semiCol">:</span> */}
             <input
               type="text"
               id="port"
@@ -161,17 +160,25 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              <option value="1">Every 1 Hour</option>
-              <option value="3">Every 3 Hours</option>
-              <option value="6">Every 6 Hours</option>
-              <option value="12">Every 12 Hours</option>
-              {/* <option value="12">Every 12 Hours</option> */}
+              {process.env.NX_APP_ENV === 'PROD' ? (
+                <>
+                  <option value="1">Every 1 hour</option>
+                  <option value="3">Every 3 hours</option>
+                  <option value="6">Every 6 hours</option>
+                </>
+              ) : (
+                <>
+                  <option value="5">Every 5 Minutes</option>
+                  <option value="10">Every 10 Minutes</option>
+                  <option value="15">Every 15 Minutes</option>
+                </>
+              )}
             </select>
           </div>
         </div>
       </div>
       <div className="tallySettingTopSectioon">
-        <h3 className="head">Import</h3>
+        <h3 className="head">Import data from Tally</h3>
         <div className="tallyDetails">
           <div className="masterDatesection" style={{ borderBottom: 0 }}>
             <div className="form-group">
@@ -185,14 +192,16 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChangeVal('isProductMaster', e.target.checked)
                     }
                   />
-                  Product Data
+                  Products
                 </label>
               </div>
               <div className="startDateGap">
                 <label
                   htmlFor="startDate"
                   className={`labelStartDate ${
-                    !config.isProductMaster || productHideAlterId
+                    !config.isProductMaster ||
+                    productHideAlterId ||
+                    config?.isVoucherProductMaster
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -201,7 +210,9 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
                 <div
                   className={
-                    !config.isProductMaster || productHideAlterId
+                    !config.isProductMaster ||
+                    productHideAlterId ||
+                    config?.isVoucherProductMaster
                       ? 'disabled-field'
                       : ''
                   }
@@ -233,7 +244,9 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isProductMaster ? 'disabled-field' : ''
+                    !config.isProductMaster || config?.isVoucherProductMaster
+                      ? 'disabled-field'
+                      : ''
                   }`}
                   htmlFor="productAlterId"
                 >
@@ -247,44 +260,52 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(e) =>
                     onChangeVal('productAlterId', e?.target?.value)
                   }
-                  disabled={!config.isProductMaster}
-                  className={!config.isProductMaster ? 'disabled-field' : ''}
+                  disabled={
+                    !config?.isProductMaster || config?.isVoucherProductMaster
+                  }
+                  className={
+                    !config?.isProductMaster || config?.isVoucherProductMaster
+                      ? 'disabled-field'
+                      : ''
+                  }
                 />
               </div>
             </div>
 
-            <div className="form-group" style={{ marginLeft: '50px' }}>
+            <div className="form-group">
               <div className="checkbox-container">
-                <label
-                  className={`checkBoxSettings ${
-                    !config.isProductMaster ? 'disabled-field' : ''
-                  }`}
-                >
-                  <input
-                    className="checkBoxInput"
-                    type="checkbox"
-                    checked={config.isVoucherProductMaster}
-                    onChange={(e) =>
-                      onChangeVal('isVoucherProductMaster', e.target.checked)
-                    }
-                    disabled={!config.isProductMaster}
-                  />
-                  <span>Voucher Products Data</span>{' '}
-                </label>
+                <div className="checkBox">
+                  <label
+                    className={`checkBoxSettings ${
+                      !config?.isProductMaster ? 'disabled-field' : ''
+                    }`}
+                  >
+                    <input
+                      className="checkBoxInput"
+                      type="checkbox"
+                      checked={config?.isVoucherProductMaster}
+                      onChange={(e) =>
+                        onChangeVal('isVoucherProductMaster', e.target.checked)
+                      }
+                      disabled={!config?.isProductMaster}
+                    />
+                    <span>Voucher Products</span>{' '}
+                  </label>
+                </div>
               </div>
 
               <div className="startDateGap">
                 <label
                   htmlFor="startDate"
                   className={`labelStartDate ${
-                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config?.isVoucherProductMaster ? 'disabled-field' : ''
                   }`}
                 >
                   Start Date:
                 </label>
                 <div
                   className={
-                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config?.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 >
                   <DatePicker
@@ -308,7 +329,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* <div className="masterAlter">
+              <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
@@ -330,7 +351,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
-              </div> */}
+              </div>
             </div>
             <div
               className="line"
@@ -349,14 +370,16 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChangeVal('isCustomerMaster', isChecked);
                     }}
                   />
-                  Customer Data
+                  Customers
                 </label>
               </div>
 
               <div className="startDateGap">
                 <label
                   className={`labelStartDate ${
-                    !config.isCustomerMaster || customerHideAlterId
+                    !config.isCustomerMaster ||
+                    customerHideAlterId ||
+                    config?.isVoucherCustomerMaster
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -366,7 +389,9 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
                 <div
                   className={
-                    !config.isCustomerMaster || customerHideAlterId
+                    !config.isCustomerMaster ||
+                    customerHideAlterId ||
+                    config?.isVoucherCustomerMaster
                       ? 'disabled-field'
                       : ''
                   }
@@ -400,7 +425,9 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isCustomerMaster ? 'disabled-field' : ''
+                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                      ? 'disabled-field'
+                      : ''
                   }`}
                   htmlFor="customerAlterId"
                 >
@@ -414,30 +441,38 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(e) =>
                     onChangeVal('customerAlterId', e?.target?.value)
                   }
-                  disabled={!config.isCustomerMaster}
-                  className={!config.isCustomerMaster ? 'disabled-field' : ''}
+                  disabled={
+                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                  }
+                  className={
+                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                      ? 'disabled-field'
+                      : ''
+                  }
                 />
               </div>
             </div>
 
-            <div className="form-group" style={{ marginLeft: '50px' }}>
+            <div className="form-group">
               <div className="checkbox-container">
-                <label
-                  className={`checkBoxSettings ${
-                    !config.isCustomerMaster ? 'disabled-field' : ''
-                  }`}
-                >
-                  <input
-                    className="checkBoxInput"
-                    type="checkbox"
-                    checked={config.isVoucherCustomerMaster}
-                    onChange={(e) =>
-                      onChangeVal('isVoucherCustomerMaster', e.target.checked)
-                    }
-                    disabled={!config.isCustomerMaster}
-                  />
-                  <span>Voucher Customers Data</span>{' '}
-                </label>
+                <div className="checkBox">
+                  <label
+                    className={`checkBoxSettings ${
+                      !config.isCustomerMaster ? 'disabled-field' : ''
+                    }`}
+                  >
+                    <input
+                      className="checkBoxInput"
+                      type="checkbox"
+                      checked={config.isVoucherCustomerMaster}
+                      onChange={(e) =>
+                        onChangeVal('isVoucherCustomerMaster', e.target.checked)
+                      }
+                      disabled={!config.isCustomerMaster}
+                    />
+                    <span>Voucher Customers</span>{' '}
+                  </label>
+                </div>
               </div>
 
               <div className="startDateGap">
@@ -477,7 +512,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* <div className="masterAlter">
+              <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
@@ -499,13 +534,13 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
                   }
                 />
-              </div> */}
+              </div>
             </div>
             <div
               className="line"
-              style={{ marginTop: '30px', marginBottom: '30px' }}
+              style={{ marginTop: '30px', marginBottom: '25px' }}
             ></div>
-            <div className="form-group">
+            <div className="form-group" style={{ marginBottom: '3px' }}>
               <div
                 className="checkbox-container"
                 style={{ alignItems: 'center', marginLeft: 0 }}
@@ -519,7 +554,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChangeVal('isSyncVoucher', e.target.checked)
                     }
                   />
-                  Voucher Data
+                  Vouchers Data
                 </label>
               </div>
 
@@ -587,165 +622,114 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div>
             </div>
+          </div>
 
-            {/* <div className="custom-checkbox-group">
-              <label>Data:</label>
-              <span className="semiCol">:</span>
-              <div className="checkbox-container">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={config.isProductMaster}
-                    onChange={(e) =>
-                      onChangeVal('isProductMaster', e.target.checked)
-                    }
-                  />
-                  Product Data
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={config.isCustomerMaster}
-                    onChange={(e) => {
-                      onChangeVal('isCustomerMaster', e.target.checked);
-                    }}
-                  />
-                  Customer Data
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={config.isVoucherCustomerMaster}
-                    onChange={(e) => {
-                      onChangeVal('isVoucherCustomerMaster', e.target.checked);
-                    }}
-                  />
-                  Voucher Customers Data
-                </label>
-
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={config.isSyncVoucher}
-                    onChange={(e) =>
-                      onChangeVal('isSyncVoucher', e.target.checked)
-                    }
-                  />
-                  Voucher Data
-                </label>
-              </div>
-            </div> */}
-            <div>
-              {/* <div className="form-group">
-                <label htmlFor="masterAlterId">Product Alter ID:</label>
-                <input
-                  type="text"
-                  id="productAlterId"
-                  placeholder="Enter"
-                  value={config?.productAlterId}
-                  onChange={(e) => {
-                    onChangeVal('productAlterId', e?.target?.value);
-                  }}
-                />
-              </div> */}
-              {/* <div className="form-group">
-                <label htmlFor="masterAlterId">Customer Alter ID:</label>
-                <input
-                  type="text"
-                  id="customerAlterId"
-                  placeholder="Enter"
-                  value={config?.customerAlterId}
-                  onChange={(e) => {
-                    onChangeVal('customerAlterId', e?.target?.value);
-                  }}
-                />
-              </div> */}
-
-              {/* <div className="form-group">
-                <label htmlFor="voucherAlterId">Voucher Alter ID:</label>
-                <input
-                  type="text"
-                  id="voucherAlterId"
-                  placeholder="Enter"
-                  value={config?.voucherAlterId}
-                  onChange={(e) => {
-                    onChangeVal('voucherAlterId', e?.target?.value);
-                  }}
-                />
-              </div> */}
-
-              {/* <div className="form-group">
-                <label htmlFor="voucherCustomerAlterId">
-                  Vouchers Customers Alter ID:
-                </label>
-                <input
-                  type="text"
-                  id="voucherCustomerAlterId"
-                  placeholder="Enter"
-                  value={config?.voucherCustomerAlterId}
-                  onChange={(e) => {
-                    onChangeVal('voucherCustomerAlterId', e?.target?.value);
-                  }}
-                />
-              </div> */}
-              <div
-                className="line"
-                style={{ marginTop: '30px', marginBottom: '30px' }}
-              ></div>
-              <div
-                className="form-group batchSize"
-                style={{ marginTop: '30px' }}
+          <div className="invoiceBlock">
+            <div
+              className="checkbox-container"
+              style={{ alignItems: 'center', marginLeft: 0 }}
+            >
+              <label
+                className={`checkBoxSettings ${
+                  !config?.isSyncVoucher ? 'disabled-field' : ''
+                }`}
               >
-                <label htmlFor="batchSize">Batch Size:</label>
-                {/* <span className="semiCol">:</span> */}
-                <div>
-                  <div className="input-container">
-                    <input
-                      type="number"
-                      id="batchSize"
-                      placeholder="Enter batch size"
-                      value={config?.batchSize || ''}
-                      onChange={(e) => {
-                        const numericValue = Math.min(
-                          parseInt(e.target.value) || 0,
-                          5000
-                        );
-                        setBatchSizeError(
-                          numericValue > 5000
-                            ? 'Batch size cannot exceed 5000.'
-                            : ''
-                        );
-                        onChangeVal('batchSize', numericValue);
-                      }}
-                    />
-                  </div>
+                <input
+                  className="checkBoxInput"
+                  type="checkbox"
+                  checked={config.isInvoicedDocuments}
+                  onChange={(e) =>
+                    onChangeVal('isInvoicedDocuments', e.target.checked)
+                  }
+                  disabled={!config.isSyncVoucher}
+                />
+                Sales voucher document
+              </label>
+            </div>
 
-                  {batchSizeError && (
-                    <div
-                      className="batchError"
-                      style={{
-                        color: 'red',
-                        marginLeft: '15px',
-                        fontSize: '12px',
-                      }}
-                    >
-                      {batchSizeError}
-                    </div>
-                  )}
-                </div>
+            <div
+              className={`form-group folderPath tally ${
+                !config?.isInvoicedDocuments ? 'disabled-field' : ''
+              }`}
+              style={{ marginTop: '0', marginBottom: '0' }}
+            >
+              <label htmlFor="invoicedFolderPath">Folder Path:</label>
+              <div className="inputButtonBlock">
+                <input
+                  type="text"
+                  id="invoicedFolderPath"
+                  placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
+                  value={config?.invoicedFolderPath}
+                  onChange={(e) =>
+                    onChangeVal('invoicedFolderPath', e.target.value)
+                  }
+                  disabled={!config?.isInvoicedDocuments}
+                  className={
+                    !config?.isInvoicedDocuments ? 'disabled-field' : ''
+                  }
+                />
+                <button
+                  onClick={handleInvoicedFolderChange}
+                  className="select-folder-btn blue"
+                  type="button"
+                  disabled={!config?.isInvoicedDocuments}
+                >
+                  <span>
+                    {config?.invoicedFolderPath
+                      ? 'Change Folder'
+                      : 'Select Folder'}
+                  </span>
+                </button>
               </div>
+            </div>
+          </div>
+          <div className="form-group batchSize" style={{ marginTop: '15px' }}>
+            <label htmlFor="batchSize">Batch Size:</label>
+            {/* <span className="semiCol">:</span> */}
+            <div>
+              <div className="input-container">
+                <input
+                  type="number"
+                  id="batchSize"
+                  placeholder="Enter batch size"
+                  value={config?.batchSize || ''}
+                  onChange={(e) => {
+                    const numericValue = Math.min(
+                      parseInt(e.target.value) || 0,
+                      5000
+                    );
+                    setBatchSizeError(
+                      numericValue > 5000
+                        ? 'Batch size cannot exceed 5000.'
+                        : ''
+                    );
+                    onChangeVal('batchSize', numericValue);
+                  }}
+                />
+              </div>
+
+              {batchSizeError && (
+                <div
+                  className="batchError"
+                  style={{
+                    color: 'red',
+                    marginLeft: '15px',
+                    fontSize: '12px',
+                  }}
+                >
+                  {batchSizeError}
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
 
       <div className="tallySettingTopSectioon">
-        <h3 className="head">Export</h3>
+        <h3 className="head">Export data to Tally</h3>
         <div className="tallyDetails">
           <div className="form-group Export">
             <div className="salesOrder">
-              {/* <label htmlFor="isSalesOrder">Data:</label> */}
-              {/* <span className="semiCol">:</span> */}
               <input
                 style={{ width: '14px' }}
                 type="checkbox"
@@ -757,7 +741,6 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
             <div className="datePicker">
               <label htmlFor="salesOrderDate">Order Date:</label>
-              {/* <span className="semiCol">:</span> */}
               <DatePicker
                 selected={salesOrderDate}
                 onChange={(date: Date | null) => {
@@ -793,18 +776,6 @@ const TallyConfiguration: React.FC<Props> = ({
               />
             </div>
           </div>
-          {/* <div className="form-group">
-            <label htmlFor="isSalesOrder">Data:</label>
-            <span className="semiCol">:</span>
-            <input
-              style={{ width: '14px' }}
-              type="checkbox"
-              id="isSalesOrder"
-              checked={config?.isSalesOrder}
-              onChange={(e) => onChangeVal('isSalesOrder', e.target.checked)}
-            />
-            <span style={{ fontSize: '14px' }}>Sales Order</span>
-          </div> */}
         </div>
       </div>
       <div className="savebutton">

@@ -1,0 +1,125 @@
+.image-modal-uploaded-container {
+  height: max-content;
+  border: 1px solid #dfe0e0;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  border-radius: 12px;
+  width: auto;
+  height: 100%;
+  background-size: cover;
+  .close-icon {
+    height: 24px;
+    width: 24px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff;
+    border: 1px solid #dfe0e0;
+    margin-bottom: auto;
+    align-self: flex-end;
+    margin-right: 8px;
+    margin-top: 8px;
+  }
+}
+.image-modal-upload-container-commerce {
+  border: 2px dashed rgb(50, 167, 232);
+  background: #ebf6fd 0% 0% no-repeat padding-box;
+  border-radius: 4px;
+  text-align: center;
+  flex-direction: row;
+  cursor: pointer;
+  display: flex;
+  margin-top: 12px;
+  padding: 0px 8px;
+  min-height: 40px;
+}
+
+.transform-component-module_wrapper__SPB86 {
+  height: 100% !important;
+  width: 100% !important;
+}
+.transform-component-module_content__FBWxo {
+  width: 100% !important;
+}
+.cropper {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow: 0 0 0 9999em rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.campaign-resolution-container {
+  position: absolute;
+  z-index: 200;
+  display: flex;
+  top: 30%;
+  left: 3.4%;
+  flex-direction: column;
+}
+
+.campaign-zoom-container {
+  position: absolute;
+  top: 40%;
+  left: 88.5%;
+  width: 48px;
+  height: 24px;
+  transform: rotate(270deg);
+  background-color: #000;
+  border-radius: 4px;
+  display: flex;
+  z-index: 200;
+}
+.campaign-zoom-button {
+  width: 50%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  justify-content: center;
+}
+
+.hr-line {
+  background-color: #0b141a21;
+  height: 1px;
+  width: 100%;
+}
+
+
+
+.campaign-document-preview-box {
+  background: #ebf6fd 0% 0% no-repeat padding-box;
+  border-radius: 8px;
+  display: flex;
+  width: 95%;
+  min-height: 59px;
+  border: 2px dashed rgb(50, 167, 232);
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+
+.campaign-document-preview-box-icon {
+  
+  width: 24.38px;
+  height: 24.53px;
+}
+
+.mobile-preview-container-footer {
+  display: flex;
+  justify-self: flex-end;
+  justify-content: center;
+  padding-block: 12px;
+  align-items: center;
+  width: 100%;
+}

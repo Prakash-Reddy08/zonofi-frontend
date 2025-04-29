@@ -5,15 +5,11 @@ import {
   useAppSelector,
   useListErpUploadsMutation,
   getSettingsPreference,
-  getWorkspace,
   useErpFileUploadMutation,
   getUserData,
-  useGetSalesOrdersMutation,
-  useGetErpColumnMappingMutation,
 } from '@zonofi/sync-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
-import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export const useSyncHistory = () => {
@@ -41,35 +37,20 @@ export const useSyncHistory = () => {
     },
   ]);
 
-  const ErpSystemCode = useAppSelector(getSelectedErpType);
-  const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
   const config = useAppSelector(getSettingsPreference);
-  const [status, setStatus] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isSyncing, setIsSyncing] = useState(false);
   const selectedErpType = useAppSelector(getSelectedErpType);
-  const companyCode = useAppSelector(getWorkspace)?.code;
-  const [isLoading, setIsLoading] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
   const [refreshing, setRefreshing] = useState(false);
-  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
-  const [isProductMapped, setIsProductMapped] = useState(false);
-  const [isLedgerMapped, setIsLedgerMapped] = useState(false);
-  const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
-  const [isPriceListMapped, setIsPriceListMapped] = useState(false);
-  const [isAllMapped, setIsAllMapped] = useState(false);
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  console.log('customerpcode',ErpSystemCode);
-  console.log('customCompanyCode',companyCode);
-
   const [appliedFilters, setAppliedFilters] = useState<{
     startDate: string;
     endDate: string;
@@ -167,30 +148,6 @@ export const useSyncHistory = () => {
     }
   };
 
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available for custom sales order');
-      console.log('electron called ', Math.random());
-
-      // @ts-ignore
-      window.electron.removeSyncDataListenerCustomSalesOrder();
-
-      // @ts-ignore
-      window.electron.onCustomSalesOrderSync(SyncOrderCustom);
-    } else {
-      console.error('window.electron is not available for custom sales order!');
-    }
-
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListenerCustomSalesOrder();
-      }
-    };
-  }, []);
-
   const columns = {
     headerLabels: [
       'Date',
@@ -203,6 +160,7 @@ export const useSyncHistory = () => {
       'Customers',
       'Ledgers',
       'Invoices',
+      'PriceList',
       'Failed',
       'Not Processed',
       'Status',
@@ -278,6 +236,7 @@ export const useSyncHistory = () => {
         const productStats = item?.entityTypeStats?.PRODUCT_MASTER;
         const ledgerStats = item?.entityTypeStats?.LEDGER_DETAILS;
         const invoiceStats = item?.entityTypeStats?.INVOICE_INBOUND;
+        const priceListStats = item?.entityTypeStats?.PRICE_LIST;
         const failed = item?.failedRecords ?? '-';
         const isNew = index === 0;
 
@@ -313,6 +272,9 @@ export const useSyncHistory = () => {
             : '-',
           invoices: invoiceStats
             ? `${invoiceStats.processedRecords}/${invoiceStats.totalRecords}`
+            : '-',
+          priceList: priceListStats
+            ? `${priceListStats.processedRecords}/${priceListStats.totalRecords}`
             : '-',
           failed,
           notProcessed:
@@ -379,28 +341,6 @@ export const useSyncHistory = () => {
   };
 
   useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.removeSyncDataListenerSyncNow();
-      // @ts-ignore
-      window.electron.onSyncNow(syncNow);
-    } else {
-      console.error('window.electron is not available!');
-    }
-
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListenerSyncNow();
-      }
-    };
-  }, []);
-
-  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         calendarRef.current &&
@@ -430,324 +370,6 @@ export const useSyncHistory = () => {
       window.removeEventListener('offline', updateOnlineStatus);
     };
   }, []);
-
-  function base64ToBlob(base64, mimeType = 'application/octet-stream') {
-    const binaryString = atob(base64); // Decode Base64 string
-    const byteArray = new Uint8Array(binaryString.length);
-
-    for (let i = 0; i < binaryString.length; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-
-    return new Blob([byteArray], { type: mimeType });
-  }
-
-  const SyncOrderCustom = async (isManual = false): Promise<void> => {
-    try {
-      if (!config.isSalesOrder) {
-        toast.warning(
-          'Please select a sales order to export data on the settings!',
-          { position: 'top-right' }
-        );
-        return;
-      }
-  
-      console.log('Starting order synchronization...');
-      const salesOrderDate = config.salesOrderDate;
-      const epochTime = new Date(salesOrderDate).getTime() / 1000;
-      console.log('epochDate', epochTime);
-  
-      const response: any = await salesOrderApi({
-        params: {
-          sellerWorkspaceId: SellerworkspaceId,
-          timestamp: epochTime,
-        },
-      }).unwrap();
-  
-      const auditTimestamps = response.map(
-        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
-      );
-  
-      const latestTimestamp = Math.max(...auditTimestamps);
-      console.log('Latest Audit Log Date:', latestTimestamp);
-  
-      // @ts-ignore
-      window.electron?.getPreferences()?.then((pref) => {
-        // @ts-ignore
-        window.electron.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            latestAuditLogDate: latestTimestamp,
-          },
-        });
-      });
-  
-      console.log('Sales order data received:', response);
-  
-      if (
-        Array.isArray(response) &&
-        response.length &&
-        selectedErpType === 'CUSTOM'
-      ) {
-        const formattedData = response.flatMap((order: any) =>
-          order.lines?.map((line: any) => ({
-            OrderNumber: order?.refOrderNumber || '',
-            poNumber: order?.poNumber || '',
-            OrderDate: order?.date || '',
-            Status: order?.state || '',
-            SKUCode: line?.sku || '',
-            OrderSavings: line?.discount || '',
-            GSTAmount: line?.proratedLineTax || '',
-            ProductTitle: line?.name || '',
-            Price: line?.listPrice || '',
-            OrderedQTY: line?.quantity || '',
-            OrderedAMT: line?.proratedLinePriceWithTax || '',
-            cfaName: order?.cfaCode || '',
-            CustomerName: order?.customerFirmName || '',
-            customerCode: order?.customerCode || '',
-            SKUcount: '1',
-            NetOrderValue: order?.subTotalWithTax || '',
-          })) || []
-        );
-  
-        console.log('Formatted Data for Excel:', formattedData);
-  
-        // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
-          formattedData
-        );
-  
-        const updatedResponse = response.map((order: any) => ({
-          ...order,
-          syncType: isManual ? 'Manual' : 'Automatic',
-          ...(isManual && { status: 'Successful' }),
-        }));
-  
-        // @ts-ignore
-        await window.electron.saveSalesOrdersJson({
-          syncType: 'Custom',
-          orders: updatedResponse,
-        });
-  
-        if (success) {
-          toast.success(`Excel file successfully saved at: ${filePath}`);
-        } else {
-          toast.error('Failed to save Excel file');
-          return;
-        }
-      } else {
-        toast.error('No valid orders found in the response.');
-      }
-    } catch (error) {
-      console.error('Error in SyncOrderCustom:', error);
-    }
-  };
-  
-  
-
-  const handleCheckConfiguration = async (): Promise<string[]> => {
-    setIsLoading(true);
-    const masters = [
-      'CUSTOMER_MASTER',
-      'PRODUCT_MASTER',
-      'LEDGER_DETAILS',
-      'INVOICE_INBOUND',
-      'PRICE_LIST',
-    ];
-
-    try {
-      const responses = await Promise.all(
-        masters.map((master) =>
-          erpColumnMapping({
-            params: {
-              master,
-              workspaceId,
-            },
-          }).unwrap()
-        )
-      );
-
-      const notMappedMasters: string[] = [];
-
-      responses.forEach((response, index) => {
-        const master = masters[index];
-        const isMapped = response?.isMapped === true;
-
-        if (!isMapped) {
-          notMappedMasters.push(master);
-        }
-
-        switch (master) {
-          case 'CUSTOMER_MASTER':
-            setIsCustomerMapped(isMapped);
-            break;
-          case 'PRODUCT_MASTER':
-            setIsProductMapped(isMapped);
-            break;
-          case 'LEDGER_DETAILS':
-            setIsLedgerMapped(isMapped);
-            break;
-          case 'INVOICE_INBOUND':
-            setIsInvoiceMapped(isMapped);
-            break;
-          case 'PRICE_LIST':
-            setIsPriceListMapped(isMapped);
-            break;
-          default:
-            break;
-        }
-      });
-
-      const allMapped = responses.every(
-        (response) => response?.isMapped === true
-      );
-      setIsAllMapped(allMapped);
-      setIsLoading(false);
-
-      console.log('Masters not mapped:', notMappedMasters);
-      return notMappedMasters;
-    } catch (error) {
-      console.error('Error fetching column mappings:', error);
-      setIsLoading(false);
-      return [];
-    }
-  };
-
-  const syncNow = async () => {
-    if (
-      !config?.isSyncCustomer &&
-      !config?.isSyncProducts &&
-      !config?.isSyncPriceList &&
-      !config?.isSyncInvoices &&
-      !config?.isSyncLedger
-    ) {
-      toast.warn(
-        'Please select atleast one master for importing the file from configurations'
-      );
-      return;
-    }
-
-    setIsSyncing(true);
-
-    try {
-      const notMappedMasters = await handleCheckConfiguration();
-      const allMasters = [
-        'CUSTOMER_MASTER',
-        'PRODUCT_MASTER',
-        'LEDGER_DETAILS',
-        'INVOICE_INBOUND',
-        'PRICE_LIST',
-      ];
-
-      const mappedMasters = allMasters.filter(
-        (master) => !notMappedMasters.includes(master)
-      );
-
-      console.log('Mapped Masters:', mappedMasters);
-
-      const masterNamesMap: Record<string, string> = {
-        CUSTOMER_MASTER: 'Customer',
-        PRODUCT_MASTER: 'Product',
-        PRICE_LIST: 'Pricelist',
-        INVOICE_INBOUND: 'Invoice',
-        LEDGER_DETAILS: 'Ledger',
-      };
-
-      const missingMasters = [
-        config?.isSyncCustomer &&
-          !mappedMasters.includes('CUSTOMER_MASTER') &&
-          'CUSTOMER_MASTER',
-        config?.isSyncProducts &&
-          !mappedMasters.includes('PRODUCT_MASTER') &&
-          'PRODUCT_MASTER',
-        config?.isSyncPriceList &&
-          !mappedMasters.includes('PRICE_LIST') &&
-          'PRICE_LIST',
-        config?.isSyncInvoices &&
-          !mappedMasters.includes('INVOICE_INBOUND') &&
-          'INVOICE_INBOUND',
-        config?.isSyncLedger &&
-          !mappedMasters.includes('LEDGER_DETAILS') &&
-          'LEDGER_DETAILS',
-      ].filter(Boolean);
-
-      if (mappedMasters.length === 0) {
-        console.warn('No mapped masters available for sync.');
-        setIsSyncing(false);
-        return;
-      }
-
-      // @ts-ignore
-      window.electron
-        .getLocalFiles({
-          folderPath: config?.folderPath,
-        })
-        .then(
-          (response: {
-            success: boolean;
-            message: string;
-            files: {
-              base64Content: string;
-              fileName: string;
-              fileType: string;
-            }[];
-          }) => {
-            console.log('Raw API Response:', response);
-            setStatus(response?.message);
-
-            if (missingMasters.length > 0) {
-              const formattedMissingMasters = missingMasters
-                .map((master) => masterNamesMap[master])
-                .join(', ');
-
-              toast.warn(
-                `Mapping not found for: ${formattedMissingMasters}. Please map them.`
-              );
-            }
-
-            if (
-              (response?.success !== false && response?.files?.length !== 0) ||
-              response?.files !== null
-            ) {
-              const formData = new FormData();
-
-              response?.files?.forEach((file) => {
-                const blobFile = base64ToBlob(
-                  file?.base64Content,
-                  file?.fileType
-                );
-                console.log('blobFile: ', blobFile);
-                formData.append('files', blobFile, `${file?.fileName}`);
-              });
-
-              console.log('formData: ', formData?.getAll('files'));
-
-              erpFileUploadAPI({
-                params: {
-                  syncType: 'Automatic',
-                  erpSystemCode: selectedErpType,
-                  companyCode,
-                },
-                workspaceId,
-                body: formData,
-              });
-            } else {
-              toast.warn(`Sync failed! No files found in the selected folder`);
-              setIsSyncing(false);
-            }
-          }
-        )
-        .catch((error) => {
-          console.error('Error fetching companies:', error);
-          setIsSyncing(false);
-        });
-      fetchData();
-    } catch (error) {
-      console.error('Error checking configuration:', error);
-      setIsSyncing(false);
-    }
-  };
 
   useEffect(() => {
     if (!erpFileUploadAPIResponse?.isLoading) {
@@ -789,14 +411,10 @@ export const useSyncHistory = () => {
     defaultInitialDates,
     state,
     setState,
-    ErpSystemCode,
     isOnline,
     selectedErpType,
     calendarRef,
     handleSelect,
     config,
-    isSyncing,
-    syncNow,
-    SyncOrderCustom,
   };
 };

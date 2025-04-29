@@ -21,7 +21,7 @@ import {
 } from '@zonofi/shared';
 import Parser from 'html-react-parser';
 import _, { isUndefined } from 'lodash';
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
@@ -51,6 +51,8 @@ export interface ProductSearchCardProps {
     updatedLineData: EditLineData
   ) => void;
   isActiveForOrder?: boolean;
+  productId?: number;
+  setSelectedProductId?: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -73,6 +75,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   orderData,
   setOrderData,
   isActiveForOrder,
+  productId,
+  setSelectedProductId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -87,6 +91,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       : selectedPrincipal?.type === 'P';
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
+
+  const [hover, setHover] = useState<number | null>(null);
 
   const productInOrder = orderData?.find(
     (line) => line?.productVariantId === item?.id
@@ -244,17 +250,17 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       left={
         <View>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text
+            <div
+              className="primary-font-semibold"
               style={{
                 fontSize: 16,
                 // paddingBottom: 8,
-                fontWeight: '600',
                 color: theme.text.primary,
                 marginRight: 4,
               }}
             >
               {Parser(name ?? '')}
-            </Text>
+            </div>
             {isActiveForOrder === false && (
               <Icon
                 name="locked"
@@ -428,18 +434,33 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             onPress={() => {
               selectedId && setSelectedId && setSelectedId(selectedId);
               setIsOpen && setIsOpen(true);
+              setSelectedProductId?.(productId ?? 0);
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text
-                style={{
-                  color: colors.steelBlue.color,
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  fontSize: 12,
-                }}
-              >
-                View Details
-              </Text>
+            <div
+              onMouseEnter={() => {
+                setHover(item?.id);
+              }}
+              onMouseLeave={() => {
+                setHover(null);
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                display: 'flex',
+                justifyContent: 'center',
+                padding: '5px 10px',
+                borderRadius: '4px',
+                color: '#32A7E8',
+                cursor: 'pointer',
+                fontSize: 14,
+                background:
+                  hover === item?.id
+                    ? 'var(--primary-cyan-prim-c2)'
+                    : '#EBF6FD',
+              }}
+            >
+              <span className="primary-font-semibold">View Details</span>
               <Icon
                 type={'font-awesome'}
                 name={'arrow-circle-right'}
@@ -447,7 +468,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                 size={12}
                 style={{ marginLeft: 8, marginTop: 3 }}
               />
-            </View>
+            </div>
           </TouchableOpacity>
         )
       }

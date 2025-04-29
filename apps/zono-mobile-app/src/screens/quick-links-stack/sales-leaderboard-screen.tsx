@@ -16,6 +16,7 @@ import {
   EmptyStateView,
   InviteUserType,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -135,10 +136,9 @@ export const SalesLeaderboardScreen: React.FC<
   );
 
   return (
-    <View
-      style={{
+    <ScreenWrapper
+      containerStyle={{
         backgroundColor: colors['lightTheme'].background,
-        flex: 1,
       }}
     >
       <TopHeader
@@ -284,7 +284,7 @@ export const SalesLeaderboardScreen: React.FC<
         saveLabel="apply"
         label="Select Range"
       />
-    </View>
+    </ScreenWrapper>
   );
 };
 

@@ -166,6 +166,13 @@ export const useCustomerPerformanceReport = () => {
     return 0;
   };
 
+  const additionalColumns = Object.keys(reportColumnConfig)
+    .filter((key) => reportColumnConfig[key].isAdditional)
+    .map((filteredKey) => ({
+      ...reportColumnConfig[filteredKey],
+      key: filteredKey,
+    }));
+
   const summaryData = [
     {
       title: 'Total Orders',
@@ -400,5 +407,6 @@ export const useCustomerPerformanceReport = () => {
     isCustomerDetailsDrawerOpen,
     selectedId,
     setSelectedId,
+    additionalColumns,
   };
 };

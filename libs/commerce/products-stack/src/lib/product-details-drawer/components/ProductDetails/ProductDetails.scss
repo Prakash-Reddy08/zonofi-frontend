@@ -1,10 +1,10 @@
 @font-face {
-  font-family: 'Segoe-UI';
-  src: local('Segoe-UI');
+  font-family: 'Segoe-UI-VF';
+  src: local('Segoe-UI-VF');
 }
 
 .product-details {
-  font-family: 'Segoe-UI', sans-serif;
+  font-family: 'Segoe-UI-VF', sans-serif;
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
@@ -12,21 +12,28 @@
   // max-width: 480px;
   // margin: 0 auto;
 
-  header {
+  &-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 16px 20px;
-    
 
-    h1 {
-      font-size: 16px;
-      font-weight: 600;
-      color: #111827;
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-      
+    &-right {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+
+      .icon-button {
+        width: 20px;
+        height: 20px;
+        padding: 8px;
+        cursor: pointer;
+        border-radius: 4px;
+
+        &:hover {
+          background-color: var(--primary-cyan-prim-c1);
+        }
+      }
     }
 
     .close-button {
@@ -35,16 +42,30 @@
       padding: 4px;
       cursor: pointer;
       color: #6b7280;
-      
+
       &:hover {
         color: #374151;
+        background-color: var(--primary-cyan-prim-c1);
       }
     }
   }
 
   .tabs {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    scrollbar-width: none;
+
     .tab-content {
-      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      scrollbar-width: none;
+      overflow-y: scroll;
+      padding: 16px 16px 24px 16px;
+      background-color: #ecf0f4;
     }
   }
 }

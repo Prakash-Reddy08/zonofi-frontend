@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import './customers.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
-import Pagination from '../pagination/pagination';
+import Pagination from '../helper/pagination';
 import { useNavigate } from 'react-router-dom';
 import {
   getSelectedErpType,
+  getSettingsPreference,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
@@ -15,6 +16,7 @@ import {
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import Popup from 'reactjs-popup';
+import { getStatusTag } from '../status-tag/status-tag';
 
 interface Customer {
   customerId: string;
@@ -27,17 +29,18 @@ interface Customer {
 }
 
 export const Customers: React.FC = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
   const [selectedId, setSelectedId] = useState<string>('');
-  const [getUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
+  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
+    useLazyGetUploadBatchUploadQuery();
   const [listErpHistoryAPI] = useListErpUploadsMutation();
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [loading, setLoading] = useState<boolean>(false);
+  const config = useAppSelector(getSettingsPreference);
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const navigate = useNavigate();
@@ -96,195 +99,6 @@ export const Customers: React.FC = () => {
     };
   }, []);
 
-  const getStatusTag = (status: ListErpUploadsStatus) => {
-    switch (status) {
-      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING NOT FOUND
-          </span>
-        );
-      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING FOUND
-          </span>
-        );
-      case ListErpUploadsStatus.ANALYSED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            ANALYSED
-          </span>
-        );
-      case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PREPARING
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.TRANSFORMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            TRANSFORMED
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COMPLETED
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.SENTTOQUEUE:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.SKIPPED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#8A2BE21A',
-              borderRadius: 4,
-              color: '#8A2BE2',
-              fontSize: 10,
-            }}
-          >
-            SKIPPED
-          </span>
-        );
-      case ListErpUploadsStatus.FAILED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#c936311a',
-              borderRadius: 4,
-              color: '#c93631',
-              fontSize: 10,
-            }}
-          >
-            FAILED
-          </span>
-        );
-      case ListErpUploadsStatus.SUCCESSFUL:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            SUCCESSFUL
-          </span>
-        );
-      default:
-        return <>-</>;
-    }
-  };
-
   const fetchCustomerDetails = async () => {
     setLoading(true);
 
@@ -327,47 +141,6 @@ export const Customers: React.FC = () => {
     fetchCustomerDetails();
   }, [currentPage]);
 
-  // useEffect(() => {
-  //   const fetchCustomerDetails = () => {
-  //     setLoading(true);
-
-  //     const params: any = {
-  //       pageNo: currentPage,
-  //       pageSize: 10,
-  //       entity: 'CUSTOMER_MASTER',
-  //       erpSystemCode,
-  //       sellerWorkspaceId,
-  //     };
-
-  //     getUploadBatchDetails({ params })
-  //       .then((response: any) => {
-  //         const customers: Customer[] =
-  //           response?.data?.records?.map((item: any) => {
-  //             const suggestedMapping = item?.mapping_suggested?.[0] || {};
-  //             return {
-  //               customerId: item?.id || '-',
-  //               name: item?.customerDetails_name || '-',
-  //               status: item?.upload_status || '-',
-  //               firmName: item?.customerDetails_companyName || '-',
-  //               gstNumber: suggestedMapping?.gstin || '-',
-  //               mobileNumber: item?.phone || '-',
-  //               customerCode: suggestedMapping?.distributorCode || '-',
-  //             };
-  //           }) || [];
-  //         setCustomerRecords(customers);
-  //       })
-  //       .catch((error) => {
-  //         console.error('Error fetching batch details:', error);
-  //         setCustomerRecords([]);
-  //       })
-  //       .finally(() => {
-  //         setLoading(false);
-  //       });
-  //   };
-
-  //   fetchCustomerDetails();
-  // }, []);
-
   const listCustomerCall = () => {
     listErpHistoryAPI({
       workspaceId,
@@ -381,8 +154,8 @@ export const Customers: React.FC = () => {
       .then((response: any) => {
         const options =
           response?.records?.map((record: any) => ({
-            id: record.id,
-            createdAt: record.createdAt,
+            fileName: record?.fileName,
+            id: record?.id,
           })) || [];
         setDropdownOptions(options);
       })
@@ -426,7 +199,7 @@ export const Customers: React.FC = () => {
           customerCode: item?.mapping_suggested?.distributorCode || '-',
         })) || [];
       setCustomerRecords(customers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10));
+      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
@@ -504,8 +277,16 @@ export const Customers: React.FC = () => {
             <ul>
               <li>
                 <a>
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
+                  <span
+                    className={
+                      config?.isTallyConnected ? 'connecticon' : 'offconnection'
+                    }
+                  ></span>
+                  <span>
+                    {config?.isTallyConnected
+                      ? 'Tally Connected'
+                      : 'Tally Disconnected'}
+                  </span>
                 </a>
                 <span className="pipeline">|</span>
               </li>
@@ -549,96 +330,96 @@ export const Customers: React.FC = () => {
           <div className="left">
             <p>{filteredProductRecords.length} Customers Found</p>
           </div>
-          <div className="filter">
-            <Popup
-              ref={popupRef}
-              trigger={
-                <div className="icons">
-                  <img
-                    width={50}
-                    height={30}
-                    src={ZO_SVGS.FilterNew}
-                    alt="Filter Icon"
-                  />
-                </div>
-              }
-              position="bottom right"
-              closeOnDocumentClick
-              on="click"
-              arrow={false}
-              contentStyle={{
-                borderRadius: '10px',
-                padding: '15px',
-                width: '250px',
-                boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-              }}
-            >
-              <div className="popupfilter">
-                <div className="popup-header">
-                  <span className="filter-title">FILTERS</span>
-                  <span className="clear-filters" onClick={clearFilter}>
-                    Clear Filter
-                  </span>
-                </div>
+          <div className="customer-head-right-section">
+            <div className="filter">
+              <Popup
+                ref={popupRef}
+                trigger={
+                  <div className="icons">
+                    <img
+                      width={50}
+                      height={30}
+                      src={ZO_SVGS.FilterNew}
+                      alt="Filter Icon"
+                    />
+                  </div>
+                }
+                position="bottom right"
+                closeOnDocumentClick
+                on="click"
+                arrow={false}
+                contentStyle={{
+                  borderRadius: '10px',
+                  padding: '15px',
+                  width: '250px',
+                  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+                }}
+              >
+                <div className="popupfilter">
+                  <div className="popup-header">
+                    <span className="filter-title">FILTERS</span>
+                    <span className="clear-filters" onClick={clearFilter}>
+                      Clear Filter
+                    </span>
+                  </div>
 
-                <div className="popup-content">
-                  <label>
-                    <input
-                      type="radio"
-                      value="successful"
-                      checked={tempStatusFilter === 'successful'}
-                      onChange={() => setTempStatusFilter('successful')}
-                    />
-                    Successful
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      value="failed"
-                      checked={tempStatusFilter === 'failed'}
-                      onChange={() => setTempStatusFilter('failed')}
-                    />
-                    Failed
-                  </label>
+                  <div className="popup-content">
+                    <label>
+                      <input
+                        type="radio"
+                        value="successful"
+                        checked={tempStatusFilter === 'successful'}
+                        onChange={() => setTempStatusFilter('successful')}
+                      />
+                      Successful
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        value="failed"
+                        checked={tempStatusFilter === 'failed'}
+                        onChange={() => setTempStatusFilter('failed')}
+                      />
+                      Failed
+                    </label>
+                  </div>
+                  <div className="popup-footer">
+                    <button className="apply-filters-btn" onClick={applyFilter}>
+                      Apply Filter
+                    </button>
+                  </div>
                 </div>
-                <div className="popup-footer">
-                  <button className="apply-filters-btn" onClick={applyFilter}>
-                    Apply Filter
-                  </button>
-                </div>
-              </div>
-            </Popup>
+              </Popup>
+            </div>
+            <div className="right">
+              <select
+                id="syncFrequency"
+                value={selectedId}
+                onClick={onDropdownClick}
+                onChange={handleDropdownChange}
+                style={{
+                  backgroundImage: ZO_SVGS.ArrowDown,
+                }}
+              >
+                {loading ? (
+                  <option value="Loading">Loading...</option>
+                ) : dropdownOptions.length > 0 ? (
+                  dropdownOptions.map((option, index) => (
+                    <option key={index} value={option.id}>
+                      {`${option.fileName}`}
+                    </option>
+                  ))
+                ) : (
+                  <option value="No options">No options available</option>
+                )}
+              </select>
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => setCurrentPage(page)}
+            />
           </div>
-          <div className="right">
-            <select
-              id="syncFrequency"
-              value={selectedId}
-              onClick={onDropdownClick}
-              onChange={handleDropdownChange}
-              style={{
-                backgroundImage: ZO_SVGS.ArrowDown,
-              }}
-            >
-              {loading ? (
-                <option value="Loading">Loading...</option>
-              ) : dropdownOptions.length > 0 ? (
-                dropdownOptions.map((option, index) => (
-                  <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
-                  </option>
-                ))
-              ) : (
-                <option value="No options">No options available</option>
-              )}
-            </select>
-          </div>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={(page) => setCurrentPage(page)}
-          />
         </div>
         <div className="customer_list">
           <table>
@@ -666,17 +447,21 @@ export const Customers: React.FC = () => {
             )}
             {!loading && filteredProductRecords.length > 0 && (
               <tbody>
-                {filteredProductRecords.map((customer, index) => (
-                  <tr key={customer.customerId}>
-                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>{customer.customerId}</td>
-                    <td style={{ fontWeight: 600 }}>{customer.name}</td>
-                    <td>{customer.firmName}</td>
-                    <td>{customer.gstNumber}</td>
-                    <td>{customer.mobileNumber}</td>
-                    <td>{getStatusTag(customer.status)}</td>
-                  </tr>
-                ))}
+                {filteredProductRecords.map((customer, index) => {
+                  let sNo =
+                    getUploadBatchDetailsResponse?.data?.startRecord + index;
+                  return (
+                    <tr key={customer.customerId}>
+                      <td style={{ paddingLeft: '20px' }}>{sNo}</td>
+                      <td>{customer.customerId}</td>
+                      <td style={{ fontWeight: 600 }}>{customer.name}</td>
+                      <td>{customer.firmName}</td>
+                      <td>{customer.gstNumber}</td>
+                      <td>{customer.mobileNumber}</td>
+                      <td>{getStatusTag(customer.status)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             )}
             {!loading && filteredProductRecords.length === 0 && (

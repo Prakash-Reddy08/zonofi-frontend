@@ -1,26 +1,22 @@
 import React, { useContext, useState } from 'react';
-import Popover from '@mui/material/Popover';
-import IconButton from '@mui/material/IconButton';
 import Tabs from '@mui/material/Tabs';
 import './apply-tag-popover.scss';
-import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { Box, Divider, Skeleton, Tab, Radio } from '@mui/material';
-import { isNull } from 'lodash';
-import { truncate } from 'fs';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Tab, Radio } from '@mui/material';
 import {
   dispatch,
   getChatActionDrawer,
-  getCurrentChannel,
-  getWorkspaceId,
   updateChatActionDrawer,
-  useAddMessageReactionMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { Popup } from 'reactjs-popup';
-import { MessageTagKeyProps, useGetMessageData } from '@zonofi/chats-common';
-import { useTagManagement } from '@zonofi/chats-common';
-import { useOuterClick } from '../helpers';
+import {
+  MessageSubTagType,
+  MessageTagData,
+  MessageTagType,
+  useManageTags,
+} from '@zonofi/chats-common';
 const TAG_MAP = {
   order: [
     'create_order',
@@ -38,39 +34,24 @@ const TAG_MAP = {
   support: ['issue', 'support_request', 'query'],
 };
 
-interface Action {
-  uuid: string;
-  actionTimetoken: string;
-}
-
-// type Tags = Record<string, Action[]>;
-
 export const ApplyTagPopover: React.FC<{
-  selectedTag: MessageTagKeyProps | null;
-  setSelectedTag: React.Dispatch<
-    React.SetStateAction<MessageTagKeyProps | null>
-  >;
+  selectedTag: MessageTagData | null;
+  setSelectedTag: React.Dispatch<React.SetStateAction<MessageTagData | null>>;
   envelope: MessageEnvelope;
   trigger: any;
 }> = ({ selectedTag, setSelectedTag, envelope, trigger }) => {
-  // const {
-  //   getLastActionTimetokenForSubTag,
-  //   updateLastActionTimetoken,
-  //   getLatestActionTimetokenForTag,
-  // } = useGetMessageData(envelope);
-  const { getLastActionToken, updateActionToken } = useTagManagement(envelope);
-
   const { theme } = useContext(ThemeContext);
 
   const [anchorEl, setAnchorEl] = useState(null);
-  const [updateTag, updateTagResponse] = useAddMessageReactionMutation();
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
   const handleClose = () => {
     setAnchorEl(null);
   };
+
+  const { handleTagUpdate, isTagLoading } = useManageTags({
+    envelope,
+    onSuccess: handleClose,
+  });
+
   const open = Boolean(anchorEl);
   const tabsData = [
     { label: 'Order', value: 'order' },
@@ -92,11 +73,10 @@ export const ApplyTagPopover: React.FC<{
   };
   const [selectedTab, setSelectedTab] = useState<string>('');
 
-  const [latestSelectedSubTag, setLatestSelectedSubTag] = useState<
-    MessageTagKeyProps['sub_tag']
-  >(selectedTag?.sub_tag);
+  const [latestSelectedSubTag, setLatestSelectedSubTag] =
+    useState<MessageSubTagType>(selectedTag?.sub_tag || '');
 
-  const getParentTab = (tag: MessageTagKeyProps['sub_tag']) => {
+  const getParentTab = (tag: MessageSubTagType) => {
     for (const [category, tags] of Object.entries(TAG_MAP)) {
       if (tags.includes(tag)) {
         return category;
@@ -146,12 +126,6 @@ export const ApplyTagPopover: React.FC<{
   }, [selectedTag]);
 
   React.useEffect(() => {
-    if (updateTagResponse?.isSuccess) {
-      handleClose();
-    }
-  }, [updateTagResponse?.isSuccess]);
-
-  React.useEffect(() => {
     if (selectedTag?.sub_tag === 'unknown') {
       setSelectedTag({
         tag: 'business', // Ensure `tag` is always defined
@@ -174,72 +148,12 @@ export const ApplyTagPopover: React.FC<{
       />
     ));
   }, [commonStyles]);
-  const currentChannel = useAppSelector(getCurrentChannel);
 
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  // function getLatestActionTimetoken(envelope: MessageEnvelope): string {
-  //   return Object.values(envelope?.actions?.tags)
-  //     .flat() // Flatten all tag arrays into a single array
-  //     .reduce(
-  //       (latest, action) =>
-  //         Number(action?.actionTimetoken) > Number(latest)
-  //           ? action?.actionTimetoken.toString()
-  //           : latest,
-  //       '0'
-  //     );
-  // }
-
-  // // Extract latest actionTimeToken
-  // const latestActionToken = getLatestActionTimetoken(envelope);
-
-  const handleTagUpdate = () => {
-    // console.log(envelope);
-    if (!selectedTag?.tag || !selectedTag?.sub_tag) {
-      console.warn('Skipping API call: tag or sub_tag is missing.');
-      return;
-    }
-
-    // Get the last known token for this sub_tag
-    const lastToken = getLastActionToken(selectedTag.sub_tag);
-
-    updateTag({
-      body: {
-        channel: currentChannel?.id || '',
-        messageTimetoken: envelope?.timetoken,
-        type: 'tags',
-        value: `{"tag":"business","sub_tag":"${selectedTag.sub_tag}"}`,
-        messageId: envelope?.message?._id,
-        waConfigId: envelope?.message?.waConfigId || '',
-        actionTimeTokenForLastAction: lastToken,
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    }).then(() => {
-      // Only update our token history if the API call succeeds
-      if (lastToken) {
-        updateActionToken(selectedTag.sub_tag, lastToken);
-      }
-    });
-
-    handleClose();
-  };
-
-  const handleSubTagChange = (tag: MessageTagKeyProps['sub_tag']) => {
+  const handleSubTagChange = (tag: MessageTagData['sub_tag']) => {
     setLatestSelectedSubTag(tag); // Store only the latest sub_tag
   };
 
-  // console.log(
-  //   TAG_MAP[selectedTab as keyof typeof TAG_MAP],
-  //   selectedTab,
-  //   selectedTag,
-  //   latestSelectedSubTag,
-  //   'this is the tag map data we needz'
-  // );
-
   return (
-    // <div>
     <Popup
       trigger={trigger}
       open={open}
@@ -247,10 +161,6 @@ export const ApplyTagPopover: React.FC<{
       position={['bottom right']}
       closeOnDocumentClick
       lockScroll={true}
-      // className="apply-tag-popup-container"
-      // mouseEnterDelay={0}
-      // mouseLeaveDelay={0}
-      // on={['click']}
     >
       <div style={{ background: 'white' }}>
         <div
@@ -310,9 +220,7 @@ export const ApplyTagPopover: React.FC<{
                   onChange={() => {
                     handleSubTagChange(tag);
                     setSelectedTag({
-                      tag:
-                        (getParentTab(tag) as MessageTagKeyProps['tag']) ||
-                        'business', // Ensure `tag` is always defined
+                      tag: (getParentTab(tag) as MessageTagType) || 'business', // Ensure `tag` is always defined
                       sub_tag: tag, // Update `sub_tag`
                     });
                   }}
@@ -342,32 +250,23 @@ export const ApplyTagPopover: React.FC<{
         </div>
 
         <div className="apply-tag-footer">
-          {/* <span
-              className="apply-tag-clear-filter-container-text"
-              onClick={() => {
-                setSelectedTag({ tag: '', sub_tag: '' });
-              }}
-            ></span> */}
           {tabs?.length !== 0 && (
             <div
               className={`apply-tag-apply-btn ${
-                updateTagResponse?.isLoading
-                  ? 'apply-tag-apply-btn-loading'
-                  : ''
+                isTagLoading ? 'apply-tag-apply-btn-loading' : ''
               } `}
-              onClick={handleTagUpdate}
+              onClick={() => handleTagUpdate(selectedTag)}
             >
               <span
                 className="comms-font-size-regular"
                 style={theme.fontConfig.semiBold}
               >
-                {updateTagResponse?.isLoading ? 'Applying...' : 'Save'}
+                {isTagLoading ? 'Applying...' : 'Save'}
               </span>
             </div>
           )}
         </div>
       </div>
     </Popup>
-    // </div>
   );
 };

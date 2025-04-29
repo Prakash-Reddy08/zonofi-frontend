@@ -145,7 +145,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
     const actions = [
       {
         name: 'Photo camera',
-        icon: <SVGS.CameraBlack />,
+        icon: <SVGS.CameraBlack fill={colors['lightTheme'].black} />,
         onPress: onCameraOpen,
       },
       // {

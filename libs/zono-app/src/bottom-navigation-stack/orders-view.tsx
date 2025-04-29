@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import {
   useFocusEffect,
   useNavigation,
@@ -27,7 +27,12 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import { SVGS } from '../assets';
-import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
+import {
+  EmptyStateView,
+  GradientButton,
+  ListShimmerLoader,
+  Toast,
+} from '../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -44,12 +49,16 @@ interface OrdersViewProps {
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
+  isSelectable?: boolean;
+  onSelectionChange?: (selectedIds: string[], ordersData: OrderData[]) => void;
 }
 
 export const OrdersView: React.FC<OrdersViewProps> = ({
   datesChanged,
   setDatesChanged,
   paddingTop = 0,
+  isSelectable = false,
+  onSelectionChange
 }) => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -88,6 +97,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const routes = useRoute();
 
   const customerId = React.useMemo(
@@ -111,7 +121,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const status =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
-
   const customerIds =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
   const importSource = getSelectedFilterIds(
@@ -122,6 +131,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
       Number
     ) || [];
+  const sourceFilter = getSelectedFilterIds(
+    appliedFilters,
+    ListFilterKeys.OrderSource
+  )[0];
 
   const getOrders = React.useCallback(
     (searchKeyword?: string) => {
@@ -162,6 +175,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             customerIds,
             importSource,
             tagIds,
+            sourceFilter,
           },
           ...(searchKeyword ? { searchKeyword } : {}),
         },
@@ -249,18 +263,35 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const navigateToOrderDetails = useCallback(
     (orderId: string, customerId?: string) => {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-        params: {
-          orderId,
-          customerId,
-          fromDaybook: true,
-        },
-      });
+      if (routes.name === ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM) {
+        setSelectedIds((prev) => {
+          if (prev.includes(orderId)) {
+            return prev.filter((id) => id !== orderId);
+          } else {
+            return [...prev, orderId];
+          }
+        });
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+          params: {
+            orderId,
+            customerId,
+            fromDaybook: true,
+          },
+        });
+      }
     },
     [navigation]
   );
+
+  useEffect(() => {
+    if (isSelectable && onSelectionChange && ordersData) {
+      onSelectionChange(selectedIds, ordersData);
+    }
+  }, [selectedIds, ordersData]);
+  
 
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
@@ -269,10 +300,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           orderItem={item}
           onPress={navigateToOrderDetails}
           isLatest={false}
+          isSelectable={isSelectable}
+          selectedIds={selectedIds}
         />
       );
     },
-    [navigateToOrderDetails]
+    [navigateToOrderDetails, selectedIds]
   );
 
   return pageNo === 1 && config?.loading ? (
@@ -309,6 +342,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
+        extraData={selectedIds}
       />
       <Toast />
     </React.Fragment>

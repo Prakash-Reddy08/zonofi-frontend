@@ -146,7 +146,7 @@ export const useSegmentAnalysisCard = ({
         {
           source:
             segmentData?.map((data, index) => ({
-              value: data?.currPercent ? Number(data?.currPercent) : 0,
+              value: data?.currPercent ?? '0',
               name: data?.name,
               itemId: data?.id,
               groupId: data?.name,
@@ -167,7 +167,7 @@ export const useSegmentAnalysisCard = ({
           radius: window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
           label: {
             fontSize: window.innerWidth < 768 ? 10 : 14,
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
           },
           universalTransition: {
             enabled: true,
@@ -259,7 +259,7 @@ export const useSegmentAnalysisCard = ({
                     window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
                   label: {
                     fontSize: window.innerWidth < 768 ? 10 : 14,
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                   },
                   universalTransition: {
                     enabled: true,
@@ -314,7 +314,7 @@ export const useSegmentAnalysisCard = ({
           radius: window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
           label: {
             fontSize: window.innerWidth < 768 ? 10 : 14,
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
           },
           universalTransition: {
             enabled: true,

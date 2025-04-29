@@ -1,0 +1,33 @@
+.registredScreen {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  text-align: center;
+  max-width: 450px;
+  width: 450px;
+
+  h2 {
+    padding: 0;
+    margin: 0;
+    font-size: 24px;
+  }
+
+  p {
+    padding: 0;
+    margin: 0;
+    color: #595959;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .sign-up-now-btn.register {
+    width: 100%;
+    background: linear-gradient(
+      93.07deg,
+      #32a7e8 6.97%,
+      #8c3cff 113.11%
+    ) !important;
+  }
+}

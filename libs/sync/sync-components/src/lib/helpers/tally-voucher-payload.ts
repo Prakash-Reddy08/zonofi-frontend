@@ -16,7 +16,6 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
                   <STATICVARIABLES>
                       <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                       <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                      <SVTODATE Type="DATE">${toDate}</SVTODATE>
                   </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>
@@ -150,7 +149,6 @@ export const getTallyVouchersWithDateRange = (
                   <STATICVARIABLES>
                       <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                       <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                      <SVTODATE Type="DATE">${toDate}</SVTODATE>
                   </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>

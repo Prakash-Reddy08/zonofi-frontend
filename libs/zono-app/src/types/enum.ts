@@ -345,3 +345,50 @@ export enum PaymentTabOptions {
   REQUEST = 0,
   INVOICE = 1,
 }
+
+export enum CampaignTabOptions {
+  CUSTOMERS = 0,
+  PRODUCTS = 1,
+  DETAILS = 2,
+}
+
+export enum PaymentModeType {
+  CHQ = 'Cheque',
+  DD = 'Demand Draft',
+  BNTR = 'Bank Transfer',
+  CASH = 'Cash',
+  UPI = 'UPI',
+  CREDIT_CARD = 'Credit/Debit Card',
+}
+
+export enum PaymentFieldKeys {
+  PAYMENT_MODE = 'paymentMode',
+  PAYMENT_DATE = 'paymentDate',
+  AMOUNT_PAID = 'amountPaid',
+  PAYMENT_TIME = 'paymentTime',
+  PAYMENT_REFERENCE_CODE = 'paymentRefCode',
+  BANK_NAME = 'bankName',
+  BANK_ACCOUNT_NUMBER = 'bankAccountNumber',
+  NARRATION = 'narration',
+  UPI_ID = 'upiId',
+  INSTRUMENT_NUMBER = 'instrumentNumber',
+  PAYMENT_TYPE = 'paymentType',
+  BANK_REFERENCE = 'bankReference',
+  CARD_NUMBER = 'cardNumber',
+  CARD_TYPE = 'cardType',
+  PAYMENT_PROVIDER = 'paymentProvider',
+}
+
+export enum CampaignActionsKeys {
+  EDIT_TEMPLATE = 'Edit Template',
+  CAMPAIGN = 'Campaign',
+  PRODUCTS = 'Products',
+  CUSTOMERS = 'Customers',
+  REVIEW = 'Review',
+}
+
+export enum MediaReferenceType {
+  DOC = 'doc',
+  WHATSAPP = 'whatsapp',
+  IMAGE = 'image',
+}

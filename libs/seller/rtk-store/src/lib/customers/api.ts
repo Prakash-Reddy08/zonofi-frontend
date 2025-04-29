@@ -68,7 +68,7 @@ import {
   mapDataToInputItems,
 } from '../filter';
 import { handleConvertToTreeInput } from '../thread/helper';
-import { CustomerThreadTreeTypeFilter } from '../thread';
+import { ThreadFilterChannels } from '../thread';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -145,7 +145,7 @@ export const customersApi = Api.injectEndpoints({
           .then((response) => {
             const { data } = response;
             const routesData = handleConvertToTreeInput(
-              data?.routes as CustomerThreadTreeTypeFilter
+              data?.routes as ThreadFilterChannels
             );
 
             dispatch(
@@ -155,7 +155,7 @@ export const customersApi = Api.injectEndpoints({
               })
             );
             const segmentData = handleConvertToTreeInput(
-              data?.customerSegment as CustomerThreadTreeTypeFilter
+              data?.customerSegment as ThreadFilterChannels
             );
             dispatch(
               addTreeInputItems({
@@ -421,6 +421,7 @@ export const customersApi = Api.injectEndpoints({
     searchCustomer: builder.query<
       CustomerSearchResponse,
       {
+        includeTeamMembers?: string;
         workspaceId: string;
         inviteId: string;
         includeInactive: boolean;
@@ -437,6 +438,7 @@ export const customersApi = Api.injectEndpoints({
             includeInactive: arg.includeInactive,
             includeCFA: arg.includeCFA,
             customerCode: arg?.customerCode,
+            includeTeamMembers: arg?.includeTeamMembers,
           },
           method: 'GET',
           ...(arg.isNoCache

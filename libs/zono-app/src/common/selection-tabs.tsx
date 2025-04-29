@@ -1,16 +1,11 @@
 import React from 'react';
-import {
-  View,
-  StyleProp,
-  TextStyle,
-  ViewStyle,
-} from 'react-native';
+import { View, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { Text, TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 
-interface SelectedTabData {
-  id: number;
+export interface SelectedTabData {
+  id: number | string;
   title: string;
   isSelected: boolean;
   eventType?: TrackEventType;

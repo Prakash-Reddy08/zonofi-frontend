@@ -177,7 +177,7 @@ export const DashboardAppliedFilters: React.FC<
               setSegmentInput(e.target.value);
             }}
             style={theme.fontConfig.regular}
-            placeholder={`Search Filter...`}
+            placeholder={`Add Filter...`}
             className="top-container-input"
           />
         </div>
@@ -288,9 +288,9 @@ export const DashboardAppliedFilters: React.FC<
           >
             {toTitleCase(item?.name)}
           </div>
+          <div className="dashboard-applied-filter-vr-line" />
           {item?.options?.map((x) => (
             <>
-              <div className="dashboard-applied-filter-vr-line" />
               <div
                 className="dashboard-applied-filter-content-item"
                 style={{ gap: 3 }}
@@ -356,7 +356,7 @@ export const DashboardAppliedFilters: React.FC<
               {appliedFiltersData.length > 0 && (
                 <button
                   style={{
-                    color: 'rgb(107, 190, 77)',
+                    color: '#DD360C',
                     fontSize: '12px',
                     fontFamily: 'Segoe-UI-SemiBold',
                   }}

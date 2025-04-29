@@ -13,6 +13,7 @@ import {
   MessageEnvelope,
 } from '@zonofi/common';
 import { GetWaGroupMessagesResponse } from '../waha/model';
+import { ChannelTypeEnum } from '../channel';
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {
@@ -382,13 +383,13 @@ export const getTotalUnreadCountByType = createSelector(
   (state) => {
     const unreadCounts = Object.values(state.unreadMessageCount);
     const customerThreadUnreadCount = unreadCounts.filter(
-      (x) => x.type === 'customerthread' && x.count > 0
+      (x) => x.type === ChannelTypeEnum.CUSTOMERTHREAD && x.count > 0
     ).length;
     const issueThreadUnreadCount = unreadCounts.filter(
-      (x) => x.type === 'issuethread' && x.count > 0
+      (x) => x.type === ChannelTypeEnum.ISSUETHREAD && x.count > 0
     ).length;
     const groupThreadUnreadCount = unreadCounts.filter(
-      (x) => x.type === 'groupthread' && x.count > 0
+      (x) => x.type === ChannelTypeEnum.GROUPTHREAD && x.count > 0
     ).length;
     return {
       customerThreadUnreadCount,

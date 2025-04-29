@@ -4,6 +4,8 @@ import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
 import PaginationDropDown from '../pagination-drop-down/pagination-drop-down';
+import { Tooltip } from '../tool-tip/tool-tip';
+import { Hoverable } from 'react-native-web-hover';
 
 /* eslint-disable-next-line */
 export interface PaginationProps {
@@ -87,44 +89,62 @@ export const Pagination: React.FC<PaginationProps> = ({
           alignItems: 'center',
         }}
       >
-        <TouchableOpacity
-          onPress={() => setPageNo && setPageNo(pageNo - 1)}
-          disabled={pageNo === 1}
-        >
-          <Icon
-            type="entypo"
-            name="chevron-thin-left"
-            color={
-              pageNo === 1
-                ? theme.enableEdit
-                  ? theme.input.placeHolder
-                  : colors.gray.primary
-                : theme.enableEdit
-                ? colors.white.color
-                : colors.eerieBlack.teritiary
-            }
-            size={16}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setPageNo && setPageNo(pageNo + 1)}
-          disabled={pageNo === lastPage}
-        >
-          <Icon
-            type="entypo"
-            name="chevron-thin-right"
-            color={
-              pageNo === lastPage
-                ? theme.enableEdit
-                  ? theme.input.placeHolder
-                  : colors.gray.primary
-                : theme.enableEdit
-                ? colors.white.color
-                : colors.eerieBlack.teritiary
-            }
-            size={16}
-          />
-        </TouchableOpacity>
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Previous Page">
+              <TouchableOpacity
+                onPress={() => setPageNo && setPageNo(pageNo - 1)}
+                disabled={pageNo === 1}
+              >
+                <Icon
+                  type="entypo"
+                  name="chevron-thin-left"
+                  color={
+                    pageNo === 1
+                      ? theme.enableEdit
+                        ? theme.input.placeHolder
+                        : colors.gray.primary
+                      : theme.enableEdit
+                      ? colors.white.color
+                      : colors.eerieBlack.teritiary
+                  }
+                  style={{
+                    backgroundColor: hovered ? '#EBF6FD' : '',
+                  }}
+                  size={16}
+                />
+              </TouchableOpacity>
+            </Tooltip>
+          )}
+        </Hoverable>
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Next Page">
+              <TouchableOpacity
+                onPress={() => setPageNo && setPageNo(pageNo + 1)}
+                disabled={pageNo === lastPage}
+              >
+                <Icon
+                  type="entypo"
+                  name="chevron-thin-right"
+                  color={
+                    pageNo === lastPage
+                      ? theme.enableEdit
+                        ? theme.input.placeHolder
+                        : colors.gray.primary
+                      : theme.enableEdit
+                      ? colors.white.color
+                      : colors.eerieBlack.teritiary
+                  }
+                  style={{
+                    backgroundColor: hovered ? '#EBF6FD' : '',
+                  }}
+                  size={16}
+                />
+              </TouchableOpacity>
+            </Tooltip>
+          )}
+        </Hoverable>
         <View style={styles.pageOfPages}>
           <Text
             style={[
@@ -142,19 +162,26 @@ export const Pagination: React.FC<PaginationProps> = ({
         </View>
       </View>
       {enable && (
-        <View
-          style={{
-            justifyContent: 'center',
-            marginLeft: 'auto',
-          }}
-        >
-          <PaginationDropDown
-            optionList={perPage}
-            onSelect={onSelectPage}
-            initialValue={[value]}
-            totalRecords={totalRecords}
-          />
-        </View>
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Select Page Size">
+              <View
+                style={{
+                  justifyContent: 'center',
+                  marginLeft: 'auto',
+                  backgroundColor: hovered ? '#EBF6FD' : '',
+                }}
+              >
+                <PaginationDropDown
+                  optionList={perPage}
+                  onSelect={onSelectPage}
+                  initialValue={[value]}
+                  totalRecords={totalRecords}
+                />
+              </View>
+            </Tooltip>
+          )}
+        </Hoverable>
       )}
     </View>
   );
@@ -164,7 +191,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    minWidth: 270,
+    minWidth: 250,
   },
   enable: {
     justifyContent: 'space-around',

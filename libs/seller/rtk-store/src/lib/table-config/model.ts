@@ -34,7 +34,8 @@ export type ColumnKey =
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
-  | CfaReportsColumnKey;
+  | CfaReportsColumnKey
+  | SendInvoicedProductsColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -516,7 +517,7 @@ export type CustomersColumnKey =
   // | 'groups'
   | 'teamMember'
   | 'action'
-  | 'priceList';
+// | 'priceList';
 // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
@@ -889,6 +890,7 @@ export type CustomerProductColumnKey =
   | 'scheme'
   | 'currentStock'
   | 'margin'
+  | 'marginPrice'
   | 'cfaInventory'
   | 'packSize'
   | 'addToCart';
@@ -920,6 +922,8 @@ export type CfaProductColumnKey =
   | 'margin'
   | 'taxCategory'
   | 'packSize';
+
+export type ProductCFATabTabelKey = 'cfaWithImage' | 'moq' | 'stock' | 'action';
 
 export type CfaReportsColumnKey =
   | 'sNo'
@@ -954,7 +958,8 @@ export type CustomerCfaReportColumnKey =
   | 'cfaName'
   | 'customerName'
   | 'totalOrderValue'
-  | 'totalSku';
+  | 'totalSku'
+  | 'noOfOrders';
 // | 'totalOrders'
 
 export type CustomerPerformanceReportColumnKey =
@@ -977,7 +982,6 @@ export type ProductPerformanceReportColumnKey =
   | 'sku'
   | 'productName'
   | 'category'
-  | 'division'
   | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
@@ -987,6 +991,7 @@ export type OrderDetailsReportsColumnKey =
   | 'sNo'
   | 'orderNumber'
   | 'orderDate'
+  | 'orderStatus'
   | 'cfaName'
   | 'customerName'
   | 'salesrepName'
@@ -1049,9 +1054,9 @@ export type InvoiceReportColumnKey =
   | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
-  | 'dispacthDate'
-  | 'paymentID'
-  | 'amountPaid';
+  | 'dispacthDate';
+// | 'paymentID'
+// | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1076,6 +1081,7 @@ export type PrincipalProductColumnKey =
   | 'scheme'
   // | 'margin'
   | 'taxCategory'
+  | 'marginPrice'
   | 'packSize'
   | 'action';
 
@@ -1141,21 +1147,28 @@ export type LedgerOutstandingKey =
   | 'balance';
 
 export type CustomerInvoiceColumnKey =
-  | 'invoiceNumber'
-  | 'invoiceDate'
-  | 'status'
+  | 'invoiceNumberDate'
   | 'dueDate'
   | 'invoiceAmount'
-  | 'amountPaid'
-  | 'paymentId'
-  | 'action'
-  | 'orderNumber'
-  | 'coNumber'
-  | 'docType';
+  | 'status'
+  | 'action';
+// | 'invoiceNumber'
+// | 'invoiceDate'
+// | 'status'
+// | 'dueDate'
+// | 'invoiceAmount'
+// | 'amountPaid'
+// | 'paymentId'
+// | 'action'
+// | 'orderNumber'
+// | 'coNumber'
+// | 'docType';
 
 export type PrincipalInvoiceColumnKey =
   | CustomerInvoiceColumnKey
-  | 'customerName';
+  | 'customerName'
+  | 'reminders'
+  | 'engaged';
 
 export type CFAInvoiceColumnKey = PrincipalInvoiceColumnKey;
 
@@ -1176,6 +1189,13 @@ export type InvoiceDetailsColumnKey =
   | 'freeQuantity'
   | 'bouncedQuantity'
   | 'ptr';
+
+export type SendInvoicedProductsColumnKey =
+  | 'sNo'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'invoiceAmount';
 
 export type TableKey =
   | 'priceProductListConfig'
@@ -1295,7 +1315,9 @@ export type TableKey =
   | 'salesTeamCheckInReport'
   | 'paymentReport'
   | 'wabaUser'
-  | 'principalSellerPayments';
+  | 'principalSellerPayments'
+  | 'sendInvoicedProducts'
+  | 'productCFATableKey';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1393,12 +1415,12 @@ export interface ColumnConfig {
   isActionable?: boolean;
   icon?: any;
   alignment?:
-    | 'flex-start'
-    | 'flex-end'
-    | 'center'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly';
+  | 'flex-start'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
