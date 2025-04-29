@@ -26,6 +26,7 @@ export interface FirmDetails_ {
     neighborhood: string;
     formatted: string;
     suburb: string;
+    pinCode: string;
   };
   language: string;
   validTill?: string;
