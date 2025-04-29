@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import {
   useFocusEffect,
   useNavigation,
@@ -27,7 +27,12 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import { SVGS } from '../assets';
-import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
+import {
+  EmptyStateView,
+  GradientButton,
+  ListShimmerLoader,
+  Toast,
+} from '../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -44,15 +49,20 @@ interface OrdersViewProps {
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
+  isSelectable?: boolean;
+  sendOrderReceipt?: (selectedIds: string[], ordersData: OrderData[]) => void;
 }
 
 export const OrdersView: React.FC<OrdersViewProps> = ({
   datesChanged,
   setDatesChanged,
   paddingTop = 0,
+  isSelectable = false,
+  sendOrderReceipt = (selectedIds: string[], ordersData: OrderData[]) => {},
 }) => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -88,6 +98,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const routes = useRoute();
 
   const customerId = React.useMemo(
@@ -253,15 +264,25 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const navigateToOrderDetails = useCallback(
     (orderId: string, customerId?: string) => {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-        params: {
-          orderId,
-          customerId,
-          fromDaybook: true,
-        },
-      });
+      if (routes.name === ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM) {
+        setSelectedIds((prev) => {
+          if (prev.includes(orderId)) {
+            return prev.filter((id) => id !== orderId);
+          } else {
+            return [...prev, orderId];
+          }
+        });
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+          params: {
+            orderId,
+            customerId,
+            fromDaybook: true,
+          },
+        });
+      }
     },
     [navigation]
   );
@@ -273,10 +294,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           orderItem={item}
           onPress={navigateToOrderDetails}
           isLatest={false}
+          isSelectable={isSelectable}
+          selectedIds={selectedIds}
         />
       );
     },
-    [navigateToOrderDetails]
+    [navigateToOrderDetails, selectedIds]
   );
 
   return pageNo === 1 && config?.loading ? (
@@ -313,7 +336,29 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
+        extraData={selectedIds}
       />
+      {routes.name === ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+            globalStyles.posBottom20,
+          ]}
+        >
+          <GradientButton
+            onPress={() => {
+              setLoading(true);
+              sendOrderReceipt(selectedIds, ordersData ?? []);
+            }}
+            text={`${Strings.SEND_ORDER_RECEIPT}s`}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            disabled={selectedIds?.length === 0}
+            isLoading={loading}
+          />
+        </View>
+      )}
       <Toast />
     </React.Fragment>
   );
