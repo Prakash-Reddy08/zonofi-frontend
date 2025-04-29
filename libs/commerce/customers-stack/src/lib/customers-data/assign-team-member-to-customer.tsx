@@ -55,6 +55,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   handlePostAction,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  console.log(customerId, 'return the customerId');
   // @ts-ignore
   const addActionTableConfig = useReactTableCell(teamMemberColumnConfig);
   const workspaceId = useAppSelector(getWorkspaceId);

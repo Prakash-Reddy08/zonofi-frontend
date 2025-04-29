@@ -32,7 +32,7 @@ import {
 } from '@zonofi/zo-components';
 import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign';
 import Switch from 'react-js-switch';
-import { Templates } from '@zonofi/commerce-campaign-stack';
+import { Templates, useTemplates } from '@zonofi/commerce-campaign-stack';
 import {
   convertCamelCaseToRegularCase,
   getFileNameFromUrl,
@@ -135,6 +135,18 @@ export const ChatDrawerForCreateCampaign: React.FC<
     scheduleEnable,
     setScheduleEnable,
   } = useChatActionCreateCampaign();
+
+  const {
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
+  } = useTemplates();
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -487,10 +499,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       {_.isUndefined(selectedCampaignId) ? (
-        <ChatDetailsHeader onClose={onCloseActionDrawer} onGoBack={ () => {
-          onGoBack()
-          cancelUpload()
-        }} />
+        <ChatDetailsHeader
+          onClose={onCloseActionDrawer}
+          onGoBack={() => {
+            onGoBack();
+            cancelUpload();
+          }}
+        />
       ) : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
         <ChatDetailsHeader
           onClose={onCloseActionDrawer}
@@ -578,32 +593,32 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       style={globalStyles.mT20}
                     />
 
-                    {selectedProductView === 'LIST' ||
-                      (selectedProductView === 'CUSTOM' &&
-                        activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
-                          <>
-                            <GetString
-                              text={renderUploadText()}
-                              fontStyle="regular"
-                              style={{
-                                ...globalStyles.font12,
-                                lineHeight: '17px',
-                                ...globalStyles.mT2,
-                              }}
-                            />
-                            {renderUploadButton()}
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...(campaignEdit ? { color: '#8C8C8C' } : {}),
-                                ...globalStyles.font12,
-                                ...globalStyles.mT2_5,
-                              }}
-                            >
-                              {renderUploadFormats()}
-                            </div>
-                          </>
-                        ))}
+                    {(selectedProductView === 'LIST' ||
+                      selectedProductView === 'CUSTOM') &&
+                    activeScreen !== ActiveCampaignView.PREVIEW_VIEW ? (
+                      <>
+                        <GetString
+                          text={renderUploadText()}
+                          fontStyle="regular"
+                          style={{
+                            ...globalStyles.font12,
+                            lineHeight: '17px',
+                            ...globalStyles.mT2,
+                          }}
+                        />
+                        {renderUploadButton()}
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...(campaignEdit ? { color: '#8C8C8C' } : {}),
+                            ...globalStyles.font12,
+                            ...globalStyles.mT2_5,
+                          }}
+                        >
+                          {renderUploadFormats()}
+                        </div>
+                      </>
+                    ) : null}
 
                     {selectedTemplate?.messages &&
                       selectedTemplate?.messages?.length > 0 && (
@@ -635,7 +650,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               >
                                 <span
                                   className={`input_text__title ${
-                                    item?.isActive ? 'input_text__focused' : ''
+                                    item?.isActive
+                                      ? 'input_label_text_focused'
+                                      : ''
                                   }`}
                                   style={{ ...globalStyles.mR8, minWidth: 32 }}
                                 >
@@ -808,6 +825,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       fontColor={'#8C8C8C'}
                       style={{ ...globalStyles.mT20 }}
                     />
+                    <div style={{ ...globalStyles.mB10 }}>
+                      {renderPreview()}
+                    </div>
+
                     {processText(
                       {
                         messages: selectedTemplate?.messages,
@@ -880,51 +901,49 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           </div>
                         }
                       />
-                      {selectedProductView === 'LIST' && (
-                        <FormControlLabel
-                          value="ENQUIRY"
-                          style={{ alignItems: 'flex-start' }}
-                          control={
-                            <Radio
-                              style={{
-                                zIndex: 20,
-                                fontSize: 20,
-                                color: '#32A7E8',
-                              }}
-                              checked={selectedCampaignType === 'ENQUIRY'}
-                            />
-                          }
-                          label={
+                      <FormControlLabel
+                        value="ENQUIRY"
+                        style={{ alignItems: 'flex-start' }}
+                        control={
+                          <Radio
+                            style={{
+                              zIndex: 20,
+                              fontSize: 20,
+                              color: '#32A7E8',
+                            }}
+                            checked={selectedCampaignType === 'ENQUIRY'}
+                          />
+                        }
+                        label={
+                          <div
+                            style={{
+                              ...globalStyles.flexColumn,
+                              marginTop: 8,
+                            }}
+                          >
                             <div
                               style={{
-                                ...globalStyles.flexColumn,
-                                marginTop: 8,
+                                ...theme.fontConfig.semiBold,
+                                ...globalStyles.font14,
+
+                                lineHeight: '19px',
                               }}
                             >
-                              <div
-                                style={{
-                                  ...theme.fontConfig.semiBold,
-                                  ...globalStyles.font14,
-
-                                  lineHeight: '19px',
-                                }}
-                              >
-                                Book Enquires
-                              </div>
-                              <div
-                                style={{
-                                  ...theme.fontConfig.regular,
-                                  ...globalStyles.font12,
-                                  color: '#8C8C8C',
-                                }}
-                              >
-                                Display products without prices for your buyers
-                                to enquire about prices
-                              </div>
+                              Book Enquires
                             </div>
-                          }
-                        />
-                      )}
+                            <div
+                              style={{
+                                ...theme.fontConfig.regular,
+                                ...globalStyles.font12,
+                                color: '#8C8C8C',
+                              }}
+                            >
+                              Display products without prices for your buyers to
+                              enquire about prices
+                            </div>
+                          </div>
+                        }
+                      />
                     </RadioGroup>
                   </>
                 ) : (
@@ -1435,7 +1454,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     </main>
   );
 
-
   const renderPreview = () => {
     switch (
       selectedTemplate?.headerDetails?.campaignHeaderFormat ||
@@ -1672,6 +1690,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
         goBack={() => {
           setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
         }}
+        templateData={templateData}
+        selectedTemplate={selectedTemplate_}
+        setSelectedTemplate={setSelectedTemplate_}
+        templates={templates}
+        isTemplatesLoading={isTemplatesLoading}
+        languagePopup={languagePopup}
+        setLanguagePopup={setLanguagePopup}
+        selectedLanguage={selectedLanguage}
+        setSelectedLanguage={setSelectedLanguage}
       />
     </main>
   );
@@ -1695,7 +1722,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
             fileData={fileData}
             selectedCampaignId={selectedCampaignId}
           />
-        )
+        );
       case ActiveCampaignView.Campaign_List_View:
         return (
           <ChatDrawerForViewCampaign

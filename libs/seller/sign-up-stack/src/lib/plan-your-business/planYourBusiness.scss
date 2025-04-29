@@ -1,0 +1,201 @@
+.planYourBusiness {
+  margin: 0 auto;
+  width: 88%;
+  max-width: 1300px;
+
+  .business_sec {
+    text-align: center;
+    padding: 0 0 24px;
+
+    h2 {
+      padding: 0 0 12px;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    p {
+      padding: 0;
+      margin: 0;
+      color: #bfbfbf;
+    }
+  }
+
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+
+    .plan_card {
+      border: 1px solid #e0e0e0;
+      border-radius: 16px;
+      padding: 4px;
+      background-color: #fff;
+      transition: all 0.3s ease;
+      border-width: 8px 4px 4px;
+      border-style: solid;
+      border-color: transparent;
+
+      .planList {
+        padding: 32px 20px;
+        height: 100%;
+        box-sizing: border-box;
+
+        .titlePlan {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          h3 {
+            padding: 0;
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 20px;
+            color: #595959;
+          }
+
+          h4 {
+            padding: 4px 8px;
+            margin: 0;
+          }
+        }
+
+        .priceSection {
+          min-height: 56px;
+
+          .price {
+            font-weight: 600;
+            margin: 0;
+            padding: 4px 0;
+            font-size: 24px;
+            color: #000;
+
+            span {
+              font-size: 14px;
+              line-height: 16px;
+              color: #8c8c8c;
+              font-weight: 400;
+            }
+          }
+
+          .mrp {
+            font-size: 14px;
+            line-height: 16px;
+            color: #8c8c8c;
+            text-decoration: line-through;
+            padding: 0;
+            margin: 0;
+          }
+        }
+
+        .desc {
+          font-size: 14px;
+          line-height: 20px;
+          padding: 0;
+          margin: 40px 0 40px;
+          color: #8c8c8c;
+          min-height: 80px;
+
+          strong {
+            color: #595959;
+            font-weight: 600;
+          }
+        }
+
+        .sign-up-now-btn.planBusiness {
+          width: 100%;
+          font-weight: 600;
+        }
+
+        .planInclude {
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 20px;
+          color: #595959;
+          padding: 40px 0 12px;
+          margin: 0;
+        }
+
+        ul {
+          padding: 0;
+          margin: 0;
+          list-style: none;
+          color: #595959;
+          font-size: 14px;
+          line-height: 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+
+          li {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+          }
+        }
+      }
+    }
+
+    // .plan_card:nth-child(2) {
+    //   border-width: 8px 4px 4px;
+    //   border-style: solid;
+    //   border-color: transparent;
+    //   background-clip: padding-box, border-box;
+    //   background-origin: border-box;
+    //   position: relative;
+    //   background-image: linear-gradient(#fff, #fff),
+    //     linear-gradient(
+    //       140.86deg,
+    //       #8c3cff -1.16%,
+    //       #32a7e8 27.59%,
+    //       #2abb7f 50.59%,
+    //       #0067ff 76.72%,
+    //       #8c3cff 103.37%
+    //     );
+    // }
+
+    .plan_card:nth-child(2) .planList {
+      background-color: #fff;
+      border-radius: 8px;
+    }
+
+    .plan_card:nth-child(2) .titlePlan h4 {
+      background: #e3d0ff;
+      border-radius: 4px;
+      color: #3f1b73;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    // .plan_card:nth-child(2) .sign-up-now-btn.planBusiness {
+    //   color: #fff;
+    //   background: linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%);
+    // }
+
+    .plan_card.active {
+      border: 4px solid #8c3cff;
+      //   background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+      color: #fff;
+    }
+  }
+
+  .bottom_content {
+    font-family: 'Segoe-UI-VF';
+    padding: 24px 0 0;
+    text-align: center;
+    color: #bfbfbf;
+
+    p {
+      margin: 0;
+      padding: 0 0 4px;
+    }
+  }
+}
+.plans-footer {
+  display: flex;
+  justify-content: flex-end;
+  background: transparent;
+  .plan-continue-btn {
+    max-width: max-content;
+  }
+}

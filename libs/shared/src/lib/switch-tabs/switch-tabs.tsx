@@ -1,4 +1,3 @@
-import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import {
   TouchableOpacity,
@@ -10,14 +9,26 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useNavigate } from 'react-router-dom';
-import { ListItemsDropDown } from '../custom-header/custom-header';
+
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import { textInputValidate } from '@zonofi/common';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 
-/* eslint-disable-next-line */
+interface ListItem {
+  id: string;
+  name: string;
+}
+export interface ListItemsDropDown {
+  listItems: ListItem[];
+  selectedId: string;
+  setSelectedId: (id: string) => void;
+}
+
 export interface SwitchTabsProps {
   setSelectedTab: (id: number) => void;
   selectedTab: number;

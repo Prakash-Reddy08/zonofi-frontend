@@ -1,4 +1,4 @@
-import { StyleProp, TextStyle } from 'react-native';
+import { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 import {
   BooleanFilterKeys,
@@ -10,8 +10,9 @@ import {
   SectionFilterKeys,
   TreeFilterKeys,
   TrackEventType,
+  Invoice,
 } from '@zonofi/seller-rtk-store';
-import { UploadActionType } from './enum';
+import { InputKeyboardType, PaymentModeType, UploadActionType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -97,6 +98,7 @@ export interface MoreOptionToolTipItem {
   text: string;
   extraText?: string;
   extraTextStyle?: StyleProp<TextStyle>;
+  viewStyle?: StyleProp<ViewStyle>;
   eventType?: TrackEventType;
   onPress: () => void;
 }
@@ -137,13 +139,17 @@ export interface ConversationModalRef {
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
   onCheckInOrOut: (onBackPress?: boolean, isDirect?: boolean) => void;
-  onCollectPayment: () => void;
+  onModifyTags: () => void;
+}
+
+
+export interface AssignSegmentsOrRoutesModalRef {
+  onShowSegmentsOrRoutesModal: () => void;
 }
 
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
-  onOpenAddCustomerModal: () => void;
   onOpenActiveCheckInModal: () => void;
 }
 export interface ThreadDetailsModalRef {
@@ -336,4 +342,62 @@ export interface UploadDispatchError {
   dispatchDate: string;
   numOfBoxes: string;
   totalWeightINKg: string;
+}
+
+export interface CollectMediaItem {
+  id: number;
+  path: string;
+  name: string;
+  mime: string;
+  date?: string;
+  time?: string;
+}
+
+export interface CollectPaymentModalRef {
+  uploadFilesModal: () => void;
+  closeUploadModal: () => void;
+  filesThreeDotModal: () => void;
+  closeThreeDotModal: () => void;
+  deleteActionModal: () => void;
+  closeDeleteActionModal: () => void;
+  viewImageModal: (item: CollectMediaItem) => void;
+  viewSuccessModal: () => void;
+}
+
+export type PaymentDetailValue = string | number | undefined;
+export type PaymentDetailsState = Record<string, PaymentDetailValue>;
+
+export interface MediaState {
+  files: CollectMediaItem[];
+  error: string;
+}
+
+export interface MediaFileState {
+  selectedFile: CollectMediaItem | null;
+  isParse: boolean;
+  isParsingLoader: boolean;
+  isMenuSelection: boolean;
+  parseId?: string;
+}
+
+export interface PaymentFieldState {
+  key: string;
+  label: string;
+  type?: string;
+  prefix?: string;
+  keyboardType?: InputKeyboardType;
+  value?: string;
+  required?: boolean;
+}
+
+export interface PaymentDataState {
+  selectedPaymentMode: PaymentModeType | null;
+  paymentType: string;
+  uploadPaymentLoader: boolean;
+}
+
+export interface MappedPaymentDetailsState {
+  mappedPaymentDetails: PaymentFieldState[];
+  paymentMediaFiles: CollectMediaItem[];
+  mappedPaymentInvoice: Invoice[];
 }

@@ -2,12 +2,8 @@ import React from 'react';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, TouchableOpacity } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   dispatch,
   ErrorVariants,
@@ -27,6 +23,7 @@ import {
   Encoding,
   globalStyles,
   ListShimmerLoader,
+  ScreenWrapper,
   SellerActionStackNavProps,
   Strings,
   Text,
@@ -366,12 +363,8 @@ export const UploadDispatchScreen: React.FC<
   ]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        // globalStyles.mB80,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.UPLOAD_DISPATCH}
@@ -475,6 +468,6 @@ export const UploadDispatchScreen: React.FC<
         saveLabel="apply"
         label="Select Dispatch Date"
       />
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -232,7 +232,7 @@ export function ZoSelect(props: SingleSelectProps) {
   return (
     <div
       className="zo-select-container font-regular"
-      style={{ ...customZoContainerStyle }}
+      style={{ ...customZoContainerStyle, width: '100%' }}
     >
       {title && (
         <span
@@ -271,19 +271,19 @@ export function ZoSelect(props: SingleSelectProps) {
           renderValue
             ? renderValue
             : (selected) => {
-                if (!selected) {
-                  return (
-                    <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
-                      {placeholder}
-                    </span>
-                  );
-                }
+              if (!selected) {
                 return (
-                  <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
-                    {selected}
+                  <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                    {placeholder}
                   </span>
                 );
               }
+              return (
+                <span style={{ color: '#000', fontSize: '16px' }}>
+                  {selected}
+                </span>
+              );
+            }
         }
         displayEmpty
         onOpen={handleOpen} // Trigger open state
@@ -318,9 +318,13 @@ export function ZoSelect(props: SingleSelectProps) {
                   justifyContent: 'space-between',
                   gap: '12px',
                   boxSizing: 'border-box',
+                  fontFamily: 'Segoe-UI-VF',
                 },
                 ...customMenuItemStyles,
-                // '&.Mui-selected': { backgroundColor: '#EBF6FD' },
+                '&.Mui-selected': { backgroundColor: '#ebf6fd' },
+                '&:hover': {
+                  backgroundColor: '#ebf6fd', // Replace with your desired hover color
+                },
               }}
             >
               <div className="option-container">
@@ -328,11 +332,11 @@ export function ZoSelect(props: SingleSelectProps) {
                   style={
                     option?.icon
                       ? {
-                          display: 'flex',
-                          justifyContent: 'center',
-                          width: '28px',
-                          alignItems: 'flex-start',
-                        }
+                        display: 'flex',
+                        justifyContent: 'center',
+                        width: '28px',
+                        alignItems: 'flex-start',
+                      }
                       : {}
                   }
                 >

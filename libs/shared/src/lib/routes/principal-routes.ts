@@ -21,7 +21,11 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   PRODUCT_PERFORMACE_REPORTS: '/admin/product-performance-reports',
   INVOICE_REPORTS: '/admin/invoice-reports',
   SALES_TEAM_CHECKIN_REPORTS: '/admin/sales-team-checkin-reports',
-  PAYMENT_SCREEN:'/admin/payments',
+  PAYMENT_SCREEN: '/admin/payments',
+  CFA_LIST: '/admin/cfa',
+  DIVISIONS_LIST: '/admin/divisions',
+  CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
+  DIVISIONS_BULK_FILE_UPLOAD: '/admin/divisions/bulk/upload',
 
   PAYMENT_REPORTS: '/admin/payment-reports',
   // INVOICES_LIST: '/admin/sales/invoices',
@@ -37,6 +41,9 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   WORKSPACE_SETTINGS: '/admin/workspace-config',
   DIVISION_CONFIGURATION_SETTINGS: '/admin/division-config',
   CUSTOMER_GROUP_SETTINGS: '/admin/customer-group-config',
+  PRODUCTS_UPLOAD_HISTORY: '/admin/products/history',
+  CUSTOMERS_UPLOAD_HISTORY: '/admin/customers/history',
+  //   CUSTOMERS_UPLOAD: '/admin/customers/upload',
 };
 
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {

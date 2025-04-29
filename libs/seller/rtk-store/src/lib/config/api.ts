@@ -9,6 +9,8 @@ import {
   ConfigSchemaRequest,
   ConfigSchema,
   TemplateFilterRequest,
+  consumptionReportRequest,
+  ConsumptionMetricResponse,
 } from './model';
 
 export const configApi = Api.injectEndpoints({
@@ -151,6 +153,16 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
+    getConsumptionReport: builder.query<ConsumptionMetricResponse, consumptionReportRequest>({
+      query(arg) {
+       
+        return {
+          url: `hub/reports/api/v1/consumption-report/${arg?.sellerWorkspaceId}`,
+          params: arg,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -165,4 +177,5 @@ export const {
   useSearchTemplateMutation,
   useLazyTemplateRefreshQuery,
   useLazyGetTemplateWithIdQuery,
+  useLazyGetConsumptionReportQuery,
 } = configApi;

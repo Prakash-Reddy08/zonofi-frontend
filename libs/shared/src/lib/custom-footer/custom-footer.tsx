@@ -36,8 +36,8 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
       style={{
         zIndex: 999999,
         top,
-       ...( position ?  {position} : {position: 'absolute'}),
-        bottom: 8,
+       ...( position ?  {position} : {position: 'static'}),
+        bottom: 0,
         width: width ? width : '100%',
         justifyContent: 'center',
         alignItems: 'center',

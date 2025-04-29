@@ -802,6 +802,7 @@ export interface ListOrderRequest {
       importSource?: string;
       tagIds?: any[];
       sourceFilter?: string;
+      usertype?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -1119,15 +1120,19 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
-  orderSourceFiles?: {
-    url?: string;
-    filename: string;
-    uploadeddate: string;
-    uploadedby: string;
-    'content-disposition': string;
-    parsedOutput?: string;
-  }[];
+  orderSourceFiles?: OrderSourceFiles[];
   // orderLines?: POLineData[];
+}
+
+export interface OrderSourceFiles {
+  id?: number;
+  url?: string;
+  filename: string;
+  uploadeddate: string;
+  uploadedby: string;
+  'content-disposition': string;
+  parsedOutput?: string;
+  mediaType?: string;
 }
 
 export interface InvoiceData {
@@ -2137,6 +2142,9 @@ export interface OrderFilterResponse {
     campaign: string;
     sales: string;
     [key: string]: string; // allows extra properties of string type
+  };
+  userType: {
+    [key: string]: string;
   };
 }
 

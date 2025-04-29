@@ -199,17 +199,19 @@ export const RootNavigator = () => {
       >
         <PubNubProvider client={pubnub}>
           <BottomSheetModalProvider>
-            <RootStack.Navigator>
-              <RootStack.Group
-                screenOptions={{ presentation: 'modal', headerShown: false }}
-              >
-                <RootStack.Screen
-                  name={ZONOAPPROUTES.SPLASH_SCREEN}
-                  component={SplashScreen}
-                />
-              </RootStack.Group>
-              {isAuthenticated ? AppNavigator() : AuthNavigator()}
-            </RootStack.Navigator>
+            <ErrorBoundary>
+              <RootStack.Navigator>
+                <RootStack.Group
+                  screenOptions={{ presentation: 'modal', headerShown: false }}
+                >
+                  <RootStack.Screen
+                    name={ZONOAPPROUTES.SPLASH_SCREEN}
+                    component={SplashScreen}
+                  />
+                </RootStack.Group>
+                {isAuthenticated ? AppNavigator() : AuthNavigator()}
+              </RootStack.Navigator>
+            </ErrorBoundary>
             <ConnectivityComponent />
             <SharedIntentModal ref={shareFileRef} />
           </BottomSheetModalProvider>

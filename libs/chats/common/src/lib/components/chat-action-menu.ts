@@ -5,11 +5,11 @@ import {
   store,
   dispatch,
   updateChatActionDrawer,
-  getAllChannelsAndThreads,
   ChannelTypeEnum,
   TrackEventType,
   updateActionToastData,
   MultiToastType,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -27,7 +27,6 @@ export type ChatActions =
   | 'campaign'
   | 'priceList'
   | 'dispatch'
-  | 'collectPayment'
   | 'sendDispatch'
   | 'sendOrderReceipt'
   | 'sendPaymentReceipt'
@@ -67,7 +66,7 @@ export const useGetChatActions = (
   const loggedInUser = useGetLoggedInUserType();
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
-  const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
+  const currentChannel = getChannelById(channelId)(store.getState());
   const {
     type,
     customerId = '',
@@ -191,7 +190,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: true,
+      hideInMobile: false,
       hideInWeb: false,
     },
     template: {
@@ -242,22 +241,12 @@ export const useGetChatActions = (
       eventType: TrackEventType.CLICKS_CAMPAIGN,
     },
     uploadPayment: {
-      title: 'Upload Payment',
-      icon: 'Payment',
+      title: isWeb() ? 'Upload Payment' : 'Collect Payment',
+      icon: isWeb() ? 'Payment' : 'CollectPayment',
       onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
-      color: colors.lemonChiffon,
-      disabled: isMember,
-      eventType: TrackEventType.UPLOAD_PAYMENT,
-      hideInMobile: true,
-    },
-    collectPayment: {
-      title: 'Collect Payment',
-      icon: 'CollectPayment',
-      onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
       color: colors.sereneBlue,
       disabled: isMember,
-      hideInMobile: loggedInUser !== 'sales',
-      hideInWeb: true,
+      eventType: TrackEventType.UPLOAD_PAYMENT,
     },
   };
 

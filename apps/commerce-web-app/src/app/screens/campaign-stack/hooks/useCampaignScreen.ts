@@ -50,6 +50,7 @@ export const useCampaingScreen = () => {
   );
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
+  const [publishNow, setPublishNow] = useState(false)
   const [overAllCampaignReport, overAllCampaignReportResponse] =
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
@@ -80,7 +81,7 @@ export const useCampaingScreen = () => {
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
-  const [openDrawer, setOpenDrawer] = useState(false);
+  const [openCreateCampaign, setOpenCreateCampaign] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
@@ -377,7 +378,8 @@ export const useCampaingScreen = () => {
   const revenueBreakdownData = {
     isLoading: overAllCampaignReportResponse?.isLoading,
     totalOrderValue:
-      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ?? 0,
+      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ??
+      0,
     data: [
       {
         name: 'Self Service',
@@ -442,7 +444,6 @@ export const useCampaingScreen = () => {
 
   return {
     columns,
-    openDrawer,
     kebabMenuOptions,
     campaignListResponse,
     pageSize,
@@ -453,7 +454,8 @@ export const useCampaingScreen = () => {
     getAllCampaignList,
     setPageNo,
     setPageSize,
-    setOpenDrawer,
+    openCreateCampaign, 
+    setOpenCreateCampaign,
     getColor,
     isUserPermittedToCreateCampaign,
     successModal,
@@ -464,5 +466,7 @@ export const useCampaingScreen = () => {
     revenueReportData,
     revenueBreakdownData,
     campaignDayWiseReport,
+    publishNow, 
+    setPublishNow
   };
 };

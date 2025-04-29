@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   dispatch,
   useAppSelector,
@@ -9,6 +10,7 @@ import {
   ErrorVariants,
   useRemoveCustomerFromCampaignMutation,
   getWorkspaceId,
+  AllContactsData,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -30,6 +32,7 @@ import {
   AddCampaignCustomerModal,
   useNewCreateCampaignApi,
   GradientButton,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -159,7 +162,7 @@ export const CampaignCustomerScreen: React.FC<
       .then(({ message }) => {
         resetPageNo();
         fetchCampaignCustomerApiCall(campaignId);
-        dispatch(updatedBuyerSelectedIds(id));
+        dispatch(updatedBuyerSelectedIds({ id }));
         onCustomerPressFromModal(id);
         dispatch(
           showToast({
@@ -176,11 +179,8 @@ export const CampaignCustomerScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
@@ -231,8 +231,8 @@ export const CampaignCustomerScreen: React.FC<
                     item={item}
                     index={index}
                     datalength={customerList?.length}
-                    onCustomerPress={(id: string) =>
-                      dispatch(updatedBuyerSelectedIds(id))
+                    onCustomerPress={(item: AllContactsData) =>
+                      dispatch(updatedBuyerSelectedIds({ id: item?.id }))
                     }
                     showSelection
                     needTopRadius
@@ -302,9 +302,9 @@ export const CampaignCustomerScreen: React.FC<
         onAddCampaignCustomer={(ids) => onAddCampaignCustomerPress(ids)}
         showLoader={addCustomerLaoding}
         selectedCustomerIds={selectedCustomerIds}
-        onCustomerPress={(id) => onCustomerPressFromModal(id)}
+        onCustomerPress={(item) => onCustomerPressFromModal(item?.id)}
         onClearAllPress={() => setSelectedCustomerIds([])}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

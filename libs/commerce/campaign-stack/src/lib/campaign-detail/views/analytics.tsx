@@ -8,9 +8,9 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   CampaignMobilePreview,
   processText,
-} from '../../create-campaigns-drawer/views';
+} from '../../create-campaigns/views';
 import dayjs from 'dayjs';
-import { CampaignDataProps } from '../../create-campaigns-drawer/CreateCampaignsDrawer';
+import { CampaignDataProps } from '../../create-campaigns/CreateCampaigns';
 import _ from 'lodash';
 import {
   globalStyles,
@@ -146,10 +146,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({
 
       const footerText =
         campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
-      
+
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
-  
 
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
@@ -232,7 +231,13 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
-          <GetString text={`${data?.data?.customerCount} Total Customers`} />
+          <div className="campaign-analytics-card-header-customers-count">
+            <GetString
+              text={`${data?.data?.customerCount ?? '0'}`}
+              fontStyle="bold"
+            />
+            <GetString text="Total Customers" />
+          </div>
         </div>
         <CampaignFunnel
           data={[
@@ -270,9 +275,16 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 ? data?.data?.productView === 'LIST'
                   ? '#8C3CFF'
                   : data?.data?.productView === 'CUSTOM'
-                  ? '#0067FF'
+                  ? '#d9d9d9'
                   : '#D99100'
                 : '-',
+              color: data?.data?.productView
+                ? data?.data?.productView === 'LIST'
+                  ? '#fff'
+                  : data?.data?.productView === 'CUSTOM'
+                  ? '#000'
+                  : '#fff'
+                : '#fff',
             }}
           >
             {data?.data?.productView
@@ -388,17 +400,16 @@ const MobilePreview = ({
             alt="Uploaded"
             style={{
               width: '100%',
-              borderRadius: 16,
+              borderRadius: 8,
             }}
           />
         ) : (
           <img
-            src={SHARED_SVGS.Image}
+            src={SHARED_SVGS.PhotoIcon}
             alt="Uploaded"
             style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 16,
+              width: 50,
+              height: 50,
             }}
           />
         )}
@@ -455,7 +466,7 @@ const MobilePreview = ({
               alt="Uploaded"
               style={{
                 width: '100%',
-                borderRadius: 16,
+                borderRadius: 8,
               }}
             />
           </div>
@@ -465,11 +476,12 @@ const MobilePreview = ({
             style={{ padding: campaignData.uploadFile ? '0px' : '' }}
           >
             <img
-              src={SHARED_SVGS.Image}
+              src={SHARED_SVGS.PhotoIcon}
               alt="Uploaded"
               style={{
-                width: '100%',
-                borderRadius: 16,
+                width: 50,
+                maxWidth: 50,
+                height: 50,
               }}
             />
           </div>

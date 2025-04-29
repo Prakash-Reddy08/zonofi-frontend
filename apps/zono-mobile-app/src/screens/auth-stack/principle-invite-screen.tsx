@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { StatusBar, View, FlatList, TouchableOpacity } from 'react-native';
+import { View, FlatList, TouchableOpacity } from 'react-native';
 import {
   PrincipalDetailsBottomSheetModal,
   PrincipleInviteModal,
@@ -10,6 +10,7 @@ import {
   Text,
   AuthStackNavProps,
   Toast,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -213,67 +214,61 @@ export const PrincipleInviteScreen: React.FC<
   };
 
   return (
-    <>
-      <StatusBar
-        backgroundColor={colors['lightTheme'].header}
-        barStyle="dark-content"
-      />
+    <ScreenWrapper containerStyle={{ marginTop: insets.top }}>
       <Toast />
-      <View style={[globalStyles.flex1, { marginTop: insets.top }]}>
-        <View style={[globalStyles.mT46, globalStyles.pH32, globalStyles.mB20]}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold24,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {Strings.SELLER_INVITE}
+      <View style={[globalStyles.mT46, globalStyles.pH32, globalStyles.mB20]}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold24,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {Strings.SELLER_INVITE}
+        </Text>
+        <Text
+          style={[
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+        >
+          {Strings.YOU_HAVE}
+          <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
+            {`${principalInvites?.length} ${Strings.INVITES.replace(
+              's',
+              principalInvites?.length < 2 ? '' : 's'
+            ).toLocaleLowerCase()},`}
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium14,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {Strings.YOU_HAVE}
-            <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
-              {`${principalInvites?.length} ${Strings.INVITES.replace(
-                's',
-                principalInvites?.length < 2 ? '' : 's'
-              ).toLocaleLowerCase()},`}
-            </Text>
-            {Strings.CONNECT_MSG}
-          </Text>
-        </View>
-        <FlatList
-          data={principalInvites}
-          renderItem={({ item, index }) => (
-            <PrincipalInviteCard
-              item={item}
-              index={index}
-              onConnectNow={(item) => {
-                setCustomerDetails(item);
-                principleInviteRef.current?.present();
-              }}
-              onViewDetailsPress={(item) => toggleBottomSheetModal(item)}
-            />
-          )}
-        />
-        <TouchableOpacity activeOpacity={0.7} style={[globalStyles.mB20]}>
-          <Text
-            style={[
-              globalStyles.ttHovesRegular16,
-              {
-                color: colors['lightTheme'].brandiesBlue,
-                textAlign: 'center',
-                textDecorationLine: 'underline',
-              },
-            ]}
-          >
-            {Strings.LET_ME}
-          </Text>
-        </TouchableOpacity>
+          {Strings.CONNECT_MSG}
+        </Text>
       </View>
+      <FlatList
+        data={principalInvites}
+        renderItem={({ item, index }) => (
+          <PrincipalInviteCard
+            item={item}
+            index={index}
+            onConnectNow={(item) => {
+              setCustomerDetails(item);
+              principleInviteRef.current?.present();
+            }}
+            onViewDetailsPress={(item) => toggleBottomSheetModal(item)}
+          />
+        )}
+      />
+      <TouchableOpacity activeOpacity={0.7} style={[globalStyles.mB20]}>
+        <Text
+          style={[
+            globalStyles.ttHovesRegular16,
+            {
+              color: colors['lightTheme'].brandiesBlue,
+              textAlign: 'center',
+              textDecorationLine: 'underline',
+            },
+          ]}
+        >
+          {Strings.LET_ME}
+        </Text>
+      </TouchableOpacity>
       <PrincipleInviteModal
         ref={principleInviteRef}
         data={customerDetails}
@@ -298,6 +293,6 @@ export const PrincipleInviteScreen: React.FC<
         backdrop={backdrop}
         onBackDropClick={hideBottomSheetModal}
       />
-    </>
+    </ScreenWrapper>
   );
 };

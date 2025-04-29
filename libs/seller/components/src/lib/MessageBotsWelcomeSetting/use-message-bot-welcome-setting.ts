@@ -1,0 +1,310 @@
+import {
+  BotSettingsOptionInfo,
+  dispatch,
+  ErrorVariants,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useLazyListMessageBotsQuery,
+  useUpdateMessageBotSettingMutation,
+} from '@zonofi/seller-rtk-store';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
+export const useMessageBotWelcomeSetting = () => {
+  const [params] = useSearchParams();
+  const botId = params.get('id');
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const variableOptions = useMemo(
+    () => [
+      {
+        name: 'customer_contact_name',
+        value: 'customer_contact_name',
+      },
+      { name: 'customer_firm_name', value: 'customer_firm_name' },
+      { name: 'seller_firm_name', value: 'seller_firm_name' },
+    ],
+    []
+  );
+  const languageOptions = useMemo(
+    () => [
+      { label: 'English', value: 'en' },
+      { label: 'Hindi', value: 'hi' },
+    ],
+    []
+  );
+  const [openOptionsPopUp, setOpenOptionsPopUp] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState<
+    | keyof BotSettingsOptionInfo['title']
+    | keyof BotSettingsOptionInfo['description']
+  >('en');
+  const [botDetails, setBotDetails] = useState<{
+    name: string;
+    message: string;
+  }>({
+    name: '',
+    message: '',
+  });
+
+  const [selectedOptions, setSelectedOptions] = useState<
+    BotSettingsOptionInfo[]
+  >([]);
+
+  const remainingListOfOptions: BotSettingsOptionInfo[] = useMemo(() => {
+    const options = [
+      {
+        id: 'view_catalogue',
+        title: {
+          en: 'View catalogue',
+          hi: 'कैटलॉग देखें',
+        },
+        description: {
+          en: 'Our latest product catalogue & offers',
+          hi: 'हमारा नवीनतम उत्पाद कैटलॉग और ऑफ़र',
+        },
+      },
+      {
+        id: 'get_quote',
+        title: {
+          en: 'Get instant quote',
+          hi: 'तुरंत कोट प्राप्त करें',
+        },
+        description: {
+          en: 'Get quotation for your requirements',
+          hi: 'अपनी आवश्यकताओं के लिए कोटेशन प्राप्त करें',
+        },
+      },
+      {
+        id: 'view_outstanding',
+        title: {
+          en: 'View outstanding',
+          hi: 'बकाया राशि देखें',
+        },
+        description: {
+          en: 'The outstanding amount as per our records',
+          hi: 'हमारे रिकॉर्ड के अनुसार बकाया राशि',
+        },
+      },
+      {
+        id: 'latest_invoice',
+        title: {
+          en: 'Get latest invoice',
+          hi: 'नवीनतम चालान प्राप्त करें',
+        },
+        description: {
+          en: 'View your most recent invoice',
+          hi: 'अपना नवीनतम चालान देखें',
+        },
+      },
+      {
+        id: 'latest_campaign',
+        title: {
+          en: 'Latest campaign',
+          hi: 'नवीनतम अभियान',
+        },
+        description: {
+          en: 'Use this option to view latest campaign',
+          hi: 'नवीनतम अभियान देखने के लिए इस विकल्प का उपयोग करें',
+        },
+      },
+      {
+        id: 'repeat_order',
+        title: {
+          en: 'Repeat my last order',
+          hi: 'मेरा पिछला ऑर्डर दोहराएं',
+        },
+        description: {
+          en: 'Reorder last order or get order history',
+          hi: 'पिछला ऑर्डर फिर से ऑर्डर करें या ऑर्डर इतिहास देखें',
+        },
+      },
+      {
+        id: 'raise_query',
+        title: {
+          en: 'Raise a query',
+          hi: 'एक प्रश्न पूछें',
+        },
+        description: {
+          en: "Submit a query and we'll get back to you",
+          hi: 'प्रश्न पूछें और हम आपको उत्तर देंगे',
+        },
+      },
+      {
+        id: 'ledger_balance',
+        title: {
+          en: 'Get ledger balance',
+          hi: 'लेजर बैलेंस प्राप्त करें',
+        },
+        description: {
+          en: 'Use this option to get the ledger statement',
+          hi: 'लेजर विवरण प्राप्त करने के लिए इस विकल्प का उपयोग करें',
+        },
+      },
+      {
+        id: 'switch_language',
+        title: {
+          en: 'Switch Language',
+          hi: 'भाषा बदलें',
+        },
+        description: {
+          en: "Choose how you'd like me to talk",
+          hi: 'चुनें कि आप मुझसे किस भाषा में बात करना चाहेंगे।',
+        },
+      },
+    ];
+    const idsToRemove = selectedOptions?.map((item) => item?.id);
+    return options?.filter((i) => !idsToRemove?.includes(i?.id));
+  }, [selectedOptions]);
+
+  const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
+    useLazyListMessageBotsQuery();
+  const [updateBotDetailsAPI, updateBotDetailsAPIResponse] =
+    useUpdateMessageBotSettingMutation();
+
+  const onDeleteOption = (id: string) => {
+    console.log('onDelete');
+    let temp = [...selectedOptions];
+    temp = temp?.filter((i) => {
+      return i?.id !== id;
+    });
+    console.log('temp: ', temp);
+    setSelectedOptions(temp);
+  };
+
+  const updateValue = (key: string, value: string) => {
+    setBotDetails((prev) => {
+      return { ...prev, [key]: value };
+    });
+  };
+
+  const onSaveChanges = () => {
+    updateBotDetailsAPI({
+      id: botId,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        additionalSettings: [
+          {
+            ...fetchBotDetailsAPIResponse?.data?.data?.[0]
+              ?.additionalSettings?.[0],
+            type: 'welcome',
+            settings: {
+              ...fetchBotDetailsAPIResponse?.data?.data?.[0]
+                ?.additionalSettings?.[0]?.settings,
+              welcomeMessage: {
+                [selectedLanguage]: botDetails?.message,
+                ...(selectedLanguage === 'en'
+                  ? {
+                      hi:
+                        fetchBotDetailsAPIResponse?.data?.data?.[0]
+                          ?.additionalSettings?.[0]?.settings?.welcomeMessage
+                          ?.hi || '',
+                    }
+                  : {
+                      en:
+                        fetchBotDetailsAPIResponse?.data?.data?.[0]
+                          ?.additionalSettings?.[0]?.settings?.welcomeMessage
+                          ?.en || '',
+                    }),
+              },
+              menuOptions: [...selectedOptions],
+            },
+          },
+        ],
+      },
+    });
+  };
+
+  const onAddItemToList = (item: BotSettingsOptionInfo) => {
+    let temp = [...selectedOptions];
+    temp.push(item);
+    setSelectedOptions(temp);
+    setOpenOptionsPopUp(!openOptionsPopUp);
+  };
+
+  const updateSelectedOptions = (oldId: string, newId: string) => {
+    const temp = [...selectedOptions];
+    const oldIndex = temp?.findIndex((item) => item?.id === oldId);
+
+    const newData =
+      fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]?.settings?.menuOptions?.find(
+        (item) => item?.id === newId
+      );
+    temp[oldIndex] = newData;
+    if (newData) {
+      setSelectedOptions(temp);
+    }
+  };
+  useEffect(() => {
+    fetchBotDetailsAPI({
+      sellerWorkspaceId: workspaceId,
+      id: botId || 'welcome',
+      includeAdditionalSettings: true,
+    });
+  }, [botId]);
+
+  useEffect(() => {
+    if (fetchBotDetailsAPIResponse?.isSuccess) {
+      setSelectedOptions(
+        fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+          ?.settings?.menuOptions ?? []
+      );
+    }
+  }, [fetchBotDetailsAPIResponse]);
+
+  useEffect(() => {
+    if (fetchBotDetailsAPIResponse?.isSuccess) {
+      setBotDetails({
+        name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
+        message:
+          fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+            ?.settings?.welcomeMessage?.[selectedLanguage] ?? '',
+      });
+    }
+  }, [fetchBotDetailsAPIResponse, selectedLanguage]);
+
+  useEffect(() => {
+    if (updateBotDetailsAPIResponse?.isSuccess) {
+      //   triggerToast({
+      //     title: 'Updated Successfully',
+      //     body: 'Bot settings are updated successfully',
+      //     orderId: undefined,
+      //     inviteId: undefined,
+      //     notificationType: NotificationTypeEnum?.TEXT,
+      //     channelId: undefined,
+      //     poFileId: undefined,
+      //     orderType: undefined,
+      //   });
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: updateBotDetailsAPIResponse?.data?.message,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }
+  }, [updateBotDetailsAPIResponse]);
+
+  console.log(botDetails);
+
+  return {
+    botDetails,
+    updateValue,
+    openOptionsPopUp,
+    setOpenOptionsPopUp,
+    fetchBotDetailsAPIResponse,
+    onDeleteOption,
+    onSaveChanges,
+    remainingListOfOptions,
+    onAddItemToList,
+    selectedOptions,
+    setSelectedOptions,
+    variableOptions,
+    updateSelectedOptions,
+    selectedLanguage,
+    setSelectedLanguage,
+    languageOptions,
+  };
+};

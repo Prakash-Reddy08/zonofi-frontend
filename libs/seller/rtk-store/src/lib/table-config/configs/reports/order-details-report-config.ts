@@ -4,36 +4,40 @@ export const orderDetailsReportConfig: Record<
   OrderDetailsReportsColumnKey,
   ColumnConfig
 > = {
-    sNo: {
-      name: 'S.No',
-    },
-    orderNumber: {
-        name: 'Order Number',
-        // sortField: 'orderdate',
-    },
-    orderDate: {
-        name: 'Ordered Date',
-        sortField: 'orderdate',
-    },
-    cfaName: {
-        name: 'CFA Name',
-        sortField: 'cfaname',
-    },
-    customerName: {
-        name: 'Customer Name',
-        sortField: 'customername',
-    },
-    salesrepName: {
-        name: 'Salesrep Name',
-    },
-    totalSku: {
-        name: 'Total SKU',
-        sortField: 'skucount',
-        alignment: 'flex-end',
-    },
-    totalOrderValue: {
-       name: 'Total Order Value',
-       sortField: 'netordervalue',
-       alignment: 'flex-end',
-    }
+  sNo: {
+    name: 'S.No',
+  },
+  orderDate: {
+    name: 'Ordered Date',
+    sortField: 'orderdate',
+  },
+  orderNumber: {
+    name: 'Order Number',
+    // sortField: 'orderdate',
+  },
+  orderStatus: {
+    name: 'Order Status',
+    isComponent: true,
+  },
+  customerName: {
+    name: 'Customer Name',
+    sortField: 'customername',
+  },
+  totalSku: {
+    name: 'Total SKU',
+    sortField: 'skucount',
+    alignment: 'flex-end',
+  },
+  totalOrderValue: {
+    name: 'Total Order Value',
+    sortField: 'netordervalue',
+    alignment: 'flex-end',
+  },
+  cfaName: {
+    name: 'CFA Name',
+    sortField: 'cfaname',
+  },
+  salesrepName: {
+    name: 'Salesman Name',
+  },
 };

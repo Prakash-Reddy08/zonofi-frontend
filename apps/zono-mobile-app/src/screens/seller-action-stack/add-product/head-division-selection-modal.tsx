@@ -23,12 +23,8 @@ import {
 } from '@zonofi/zono-app';
 import { cloneDeep, groupBy, isEmpty } from 'lodash';
 import React from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { FlatList, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Checkbox } from './check-box';
 

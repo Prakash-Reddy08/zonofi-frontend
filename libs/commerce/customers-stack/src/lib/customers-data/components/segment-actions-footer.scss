@@ -4,7 +4,7 @@
   justify-content: space-between;
   padding: 12px 16px;
   color: #fff;
-  font-family: 'Segoe-UI';
+  font-family: 'Segoe-UI-VF';
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
   border-radius: 8px;
@@ -15,8 +15,12 @@
     align-items: center;
     gap: 16px;
     font-size: 14px;
-    .close-btn {
-      background-color: #f7cfc5;
+
+    // .close-btn {
+    //   background-color: #f7cfc5;
+    // }
+    .select-segments-btn {
+      font-family: "Segoe-UI-VF";
     }
   }
 
@@ -35,26 +39,30 @@
   }
 
   .clear-selection {
-    background: #f7cfc5;
-    border-radius: 0.375rem;
+    background: none;
     color: #dd360c;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
-    padding: 0.625rem 1.25rem;
-    border: 1px solid #dd360c;
+    padding: 0;
+    border: none;
+    font-family: "Segoe-UI-VF";
   }
 
   .close-btn {
     background-color: transparent;
-    border: 1px solid #dd360c;
-    color: #dd360c;
-    border-radius: 5px;
-    padding: 5px 10px;
+    border: 0px;
+    color: #fff;
+    border-radius: 4px;
+    padding: 0px;
     display: flex;
     align-items: center;
     cursor: pointer;
-    min-width: 120px;
+    min-width: 44px;
     min-height: 44px;
+  }
+
+  .close-btn:hover {
+    background-color: #EBF6FD;
   }
 
   .select-segments-btn {
@@ -70,11 +78,13 @@
     padding: 8px 15px;
     cursor: pointer;
     width: auto !important;
+    min-width: 120px;
   }
 
   .btn-disable {
-    background-color: #d9d9d9;
-    color: #454545;
+    background-color: #999;
+    color: #fff;
     width: auto !important;
+    min-width: 120px;
   }
 }

@@ -19,7 +19,7 @@ const StyledAvatar = styled(Avatar)(({ shape }: { shape: 'round' | 'square' }) =
 }));
 
 export const ZoAvatar: React.FC<ZoAvatarProps> = ({
-  title,
+  title = 'Unknown',
   variant = AvatarSizeVariants.LARGE,
   source,
   shape = 'round',
@@ -36,10 +36,16 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
   ];
 
   // Generate a background color based on the title
-  const getBackgroundColor = (str: string): string => {
+  // const getBackgroundColor = (str: string): string => {
+  //   const hash = Array.from(str).reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  //   return backgroundColors[hash % backgroundColors.length];
+  // };
+  const getBackgroundColor = (str?: string): string => {
+    if (!str) return backgroundColors[0]; // Default color if `str` is empty
     const hash = Array.from(str).reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return backgroundColors[hash % backgroundColors.length];
   };
+  
 
   const bgColor = getBackgroundColor(title);
 
@@ -79,7 +85,7 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily:'Segoe-UI',
+        fontFamily:'Segoe-UI-VF',
       }}
     >
       {initials}

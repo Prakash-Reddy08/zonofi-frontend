@@ -7,6 +7,10 @@ export const InvoiceReportConfig: Record<
   sNo: {
     name: 'S.No',
   },
+  invoiceDate: {
+    name: 'Invoice Date',
+    sortField: 'invoiceDate',
+  },
   customerName: {
     name: 'Customer Name',
     sortField: 'customerName',
@@ -18,10 +22,6 @@ export const InvoiceReportConfig: Record<
   },
   status: {
     name: 'Status',
-  },
-  invoiceDate: {
-    name: 'Invoice Date',
-    sortField: 'invoiceDate',
   },
   invoiceValue: {
     name: 'Invoice Value',
@@ -50,12 +50,12 @@ export const InvoiceReportConfig: Record<
   dispacthDate: {
     name: 'Dispacth Date',
   },
-  paymentID: {
-    name: 'Payment ID',
-  },
-  amountPaid: {
-    name: 'Amount Paid',
-    sortField: 'amountPaid',
-    alignment: 'flex-end',
-  },
+  // paymentID: {
+  //   name: 'Payment ID',
+  // },
+  // amountPaid: {
+  //   name: 'Amount Paid',
+  //   sortField: 'amountPaid',
+  //   alignment: 'flex-end',
+  // },
 };

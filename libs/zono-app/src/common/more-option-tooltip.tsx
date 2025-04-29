@@ -37,33 +37,24 @@ export const MoreOptionTootlip: React.FC<Props> = ({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable
-        style={[
-          {
-            height: ACTUAL_HEIGHT,
-          },
-        ]}
-        onPressOut={onClose}
-      >
+      <Pressable style={[{ height: ACTUAL_HEIGHT }]} onPressOut={onClose}>
         <View
           style={[
-            globalStyles.borderRd16,
-            globalStyles.pV4,
-            globalStyles.shadowGrey90Effect,
+            globalStyles.borderRd8,
+            globalStyles.pV10,
             globalStyles.posAbsolute,
             {
               backgroundColor: colors['lightTheme'].white,
               top: top || 60,
               right: right || 10,
               maxWidth: ACTUAL_WIDTH * 0.8,
+              borderWidth: 1.5,
+              borderColor: colors['lightTheme'].chineseWhite,
+              elevation: 10,
             },
           ]}
         >
           <FlatList
-            contentContainerStyle={{
-              borderRadius: 16,
-              paddingVertical: 8,
-            }}
             directionalLockEnabled={true}
             data={tooltipItems}
             renderItem={({ item }) => {
@@ -89,11 +80,13 @@ export const MoreOptionTootlip: React.FC<Props> = ({
                         {item.extraText}
                       </Text>
                     )}
-                    <View style={[globalStyles.flexRowAlCenter]}>
+                    <View
+                      style={[globalStyles.flexRowAlCenter, item?.viewStyle]}
+                    >
                       {item.icon}
                       <Text
                         style={[
-                          globalStyles.mL16,
+                          globalStyles.mL14,
                           globalStyles.ttHovesMedium16,
                           { color: colors['lightTheme'].primaryTextBlack },
                         ]}
@@ -107,7 +100,7 @@ export const MoreOptionTootlip: React.FC<Props> = ({
             }}
             keyExtractor={(_, index) => index.toString()}
             ItemSeparatorComponent={() => (
-              <Divider style={[globalStyles.divider, globalStyles.mV16]} />
+              <Divider style={[globalStyles.divider, globalStyles.mV8]} />
             )}
             scrollEnabled={false}
           />

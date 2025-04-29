@@ -1,19 +1,18 @@
-import React from 'react';
-import { InteractionManager, StatusBar, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { InteractionManager, View } from 'react-native';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
-  ErrorBoundary,
-  LOTTIE,
   PoweredBy,
+  SVGS,
+  ScreenWrapper,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
   globalStyles,
 } from '@zonofi/zono-app';
-import LottieView from 'lottie-react-native';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '@zonofi/zono-app';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
@@ -25,7 +24,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
-  const [animationFinished, setAnimationFinished] = React.useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -62,26 +60,20 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
     }
   };
 
-  React.useEffect(() => {
-    if (animationFinished) {
-      setTimeout(() => {
-        if (isAuthenticated) {
-          checkNotificationPermission();
-        } else {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-            screen: showIntroScreens
-              ? ZONOAPPROUTES.ONBOARDING_SCREEN
-              : ZONOAPPROUTES.LOGIN_SCREEN,
-          });
-        }
-      }, 300); // Small delay prevents blocking
-    }
-  }, [animationFinished, showIntroScreens]);
-
-  const onAnimationFinish = () => {
-    setAnimationFinished(!animationFinished);
-  };
+  useEffect(() => {
+    setTimeout(() => {
+      if (isAuthenticated) {
+        checkNotificationPermission();
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+          screen: showIntroScreens
+            ? ZONOAPPROUTES.ONBOARDING_SCREEN
+            : ZONOAPPROUTES.LOGIN_SCREEN,
+        });
+      }
+    }, 300);
+  }, [isAuthenticated, showIntroScreens]);
 
   const getData = async () => {
     try {
@@ -106,61 +98,43 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   return (
-    <ErrorBoundary>
+    <ScreenWrapper containerStyle={[globalStyles.alignItemsCenter]}>
       <View
         style={[
-          globalStyles.flex1,
-          globalStyles.alignItemsCenter,
-          { backgroundColor: colors['lightTheme'].white },
+          globalStyles.posAbsolute,
+          globalStyles.posLeft0,
+          globalStyles.posRight0,
+          globalStyles.posTop0,
+          globalStyles.width100,
+          globalStyles.height100,
         ]}
-      >
-        <StatusBar translucent backgroundColor={'transparent'} />
-        <View
+      ></View>
+      <View style={[globalStyles.flex50Percent]} />
+      <View style={[globalStyles.flex1]}>
+        <SVGS.Logo
           style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft0,
-            globalStyles.posRight0,
-            globalStyles.posTop0,
-            globalStyles.width100,
-            globalStyles.height100,
-          ]}
-        ></View>
-        <View style={[globalStyles.flex50Percent]} />
-        <View style={[globalStyles.flex1]}>
-          <LottieView
-            source={LOTTIE.Logo}
-            loop={false}
-            autoPlay
-            speed={0.6}
-            duration={1000}
-            onAnimationFinish={onAnimationFinish}
-            key={`${Math.random() * 123}`}
-            style={[
-              {
-                height: ACTUAL_HEIGHT * 0.2,
-                width: ACTUAL_WIDTH * 0.6,
-              },
-              globalStyles.alignSelfCenter,
-            ]}
-            useNativeLooping
-            renderMode="HARDWARE"
-          />
-          <View style={[globalStyles.mH24, globalStyles.mT40]}>
-            <ProgressBar
-              progress={0.5}
-              indeterminate
-              color={colors['lightTheme'].black}
-              style={[globalStyles.borderRd8]}
-            />
-          </View>
-        </View>
-        <PoweredBy
-          containerStyle={[
-            globalStyles.flexRowAlCenter,
+            {
+              height: ACTUAL_HEIGHT * 0.2,
+              width: ACTUAL_WIDTH * 0.6,
+            },
             globalStyles.alignSelfCenter,
           ]}
         />
+        <View style={[globalStyles.mH24, globalStyles.mT40]}>
+          <ProgressBar
+            progress={0.5}
+            indeterminate
+            color={colors['lightTheme'].black}
+            style={[globalStyles.borderRd8]}
+          />
+        </View>
       </View>
-    </ErrorBoundary>
+      <PoweredBy
+        containerStyle={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.alignSelfCenter,
+        ]}
+      />
+    </ScreenWrapper>
   );
 };

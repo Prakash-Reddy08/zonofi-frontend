@@ -86,7 +86,8 @@ export enum ListInputItemOptions {
   TemplateStatus = 'Template Status',
   Language = 'Language',
   TemplateCategory = 'Template Category',
-  sourceFilter ="Order Source"
+  sourceFilter = 'Order Source',
+  userType = 'User Type',
 }
 
 export enum TreeInputItemOptions {
@@ -114,41 +115,7 @@ export enum ArithmeticOperatorInputOptions {
   paidAmount = 'paidAmount',
   receivedAmount = 'receivedAmount',
 }
-export enum PaymentStatus {
-  PAID = 'P',
-  FAILED = 'F',
-  CREATED = 'C',
-  CONFIRMED = 'CNF',
-  CANCELLED = 'N',
-  SETTLED = 'SS',
-  SETTLEMENT_INITIATED = 'SSI'
-}
-export enum PaymentTransactionStatusEnum {
-  SENT = 'SNT',
-  CONFIRMED = 'CNF',
-  PAID = 'P',
-  FAILED = 'F',
-  CANCELLED = 'N',
-}
- 
-export enum PaymentTransactionDoctype {
-  PAYMENT = 'PYMNT',
-  CREDIT_NOTE = 'CN',
-}
- 
-export enum PaymentScreenModeEnum {
-  CHEQUE = 'CHQ',
-  DEMAND_DRAFT = 'DD',
-  BANK_TRANSFER = 'BNTR',
-  ONLINE = 'ONLINE',
-  CASH = 'CASH',
-  UPI = 'UPI',
-  WALLET = 'WALLET',
-  NET_BANKING = 'NET_BANKING',
-  CREDIT_CARD = 'CREDIT_CARD',
-  TRANSFER = 'TF',
-  CREDIT_NOTE = 'CN',
-}
+
 
 
 export enum Operator {
@@ -268,6 +235,7 @@ export enum EpochScreenType {
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
+  CONSUMPTION_METRICS='CONSUMPTION_METRICS'
 }
 
 export interface Epoch {
@@ -291,6 +259,7 @@ export enum SiftScreenEnum {
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  PRODUCTS_SCREEN = 'PRODUCTS_SCREEN',
   ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
@@ -354,6 +323,7 @@ export enum ListFilterKeys {
   OrderStatus = 'Order Status',
   OrderTags = 'Order Tags',
   ImportSource = 'Import Source',
+  OrderSource = 'Order Source',
   InvoiceStatus = 'Invoice Status',
   PaymentStatus = 'Payment Status',
   CampaignStatus = 'By Status',
@@ -368,10 +338,13 @@ export enum ListFilterKeys {
   SchemeStatus = 'Scheme Status',
   CampaignProductCategories = 'Campaign Product Categories',
   Status = 'Status',
+  PaymentMode = 'Payment Mode',
+  PaymentType = 'Payment Type',
 }
 
 export enum SectionFilterKeys {
   Status = 'Status',
+  Other = 'Other',
 }
 
 export enum TreeFilterKeys {

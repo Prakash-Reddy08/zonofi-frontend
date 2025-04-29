@@ -206,24 +206,24 @@ export const useAcceptPayment = () => {
         { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
         { fieldName: 'Narration', fieldKey: 'narration' },
       ],
-      [PaymentModeEnum.ONLINE]: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
-      ],
-      [PaymentModeEnum.WALLET]: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
-      ],
-      [PaymentModeEnum.NET_BANKING]: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
-      ],
+      // [PaymentModeEnum.ONLINE]: [
+      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      //   { fieldName: 'Narration', fieldKey: 'narration' },
+      // ],
+      // [PaymentModeEnum.WALLET]: [
+      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      //   { fieldName: 'Narration', fieldKey: 'narration' },
+      // ],
+      // [PaymentModeEnum.NET_BANKING]: [
+      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      //   { fieldName: 'Narration', fieldKey: 'narration' },
+      // ],
       [PaymentModeEnum.CREDIT_CARD]: [
         { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
         { fieldName: 'Bank Name', fieldKey: 'bankName' },
@@ -242,12 +242,12 @@ export const useAcceptPayment = () => {
         { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
         { fieldName: 'Narration', fieldKey: 'narration' },
       ],
-      CREDIT_NOTE: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
-      ],
+      // CREDIT_NOTE: [
+      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      //   { fieldName: 'Narration', fieldKey: 'narration' },
+      // ],
     }),
     []
   );

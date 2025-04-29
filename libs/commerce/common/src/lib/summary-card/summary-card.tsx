@@ -84,6 +84,11 @@ const styles = EStyleSheet.create({
     borderRadius: 4,
     height: 80,
     paddingHorizontal: 15,
+    shadowColor: '#ccc', 
+    shadowOffset: { width: 0, height: 2 }, 
+    shadowOpacity: 1, 
+    shadowRadius: 2, 
+    elevation: 3,
   },
   heading: {
     color: '#808285',

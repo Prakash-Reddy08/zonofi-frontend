@@ -1244,7 +1244,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   }, [listHeadDivisionAPIResponse]);
 
   return (
-    <div>
+    <>
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddProductDrawer}
@@ -1294,6 +1294,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             }),
         }}
       />
-    </div>
+    </>
   );
 };

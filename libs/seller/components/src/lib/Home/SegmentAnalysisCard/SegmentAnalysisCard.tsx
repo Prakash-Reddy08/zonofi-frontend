@@ -100,27 +100,35 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   }
 
   return (
-    <div className="segment-analysis-card-root">
+    <div
+      className="segment-analysis-card-root"
+      style={{ height: '400px' }}
+    >
       <div
-        className="segment-analysis-card-header seller-font-size-sub-heading"
-        style={theme.fontConfig.semiBold}
+        className="segment-analysis-card-header-container"
+        style={{ height: '60px' }}
       >
-        {headerText}
-      </div>
-      {drilldown && (
         <div
-          className="segment-analysis-card-sub-header seller-font-size-medium"
+          className="segment-analysis-card-header seller-font-size-sub-heading"
           style={theme.fontConfig.semiBold}
-          onClick={() => {
-            drilldownRef.current = false;
-            setDrillDown(false);
-            updateChartToDefaultData();
-          }}
         >
-          <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
-          {subHeaderText}
+          {headerText}
         </div>
-      )}
+        {drilldown && (
+          <div
+            className="segment-analysis-card-sub-header seller-font-size-medium"
+            style={theme.fontConfig.semiBold}
+            onClick={() => {
+              drilldownRef.current = false;
+              setDrillDown(false);
+              updateChartToDefaultData();
+            }}
+          >
+            <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
+            {subHeaderText}
+          </div>
+        )}
+      </div>
 
       <ReactECharts
         option={chartOptions}
@@ -134,9 +142,12 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           style={{
             textAlign: 'center',
             marginTop: -64,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
           }}
         >
-          <p
+          <span
             style={{
               ...theme.fontConfig.regular,
               fontSize: 16,
@@ -144,8 +155,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             }}
           >
             No Data Found
-          </p>
-          <p
+          </span>
+          <span
             style={{
               ...theme.fontConfig.regular,
               fontSize: 16,
@@ -153,7 +164,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             }}
           >
             You don't have any data at the moment
-          </p>
+          </span>
         </div>
       )}
       {hoveredLabel.show &&

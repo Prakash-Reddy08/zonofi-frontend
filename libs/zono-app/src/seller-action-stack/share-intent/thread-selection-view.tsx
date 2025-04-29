@@ -3,10 +3,9 @@ import { colors, globalStyles } from '../../styles';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { AnimatedSearchBar, Text } from '../../common';
 import { Strings } from '../../constants';
-import { Divider } from 'react-native-paper';
 
 interface ThreadSelectionViewProps {
   title: string;

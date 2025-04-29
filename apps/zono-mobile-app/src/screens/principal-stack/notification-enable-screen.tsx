@@ -1,5 +1,5 @@
 import React from 'react';
-import { PrincipalStackNavProps } from '@zonofi/zono-app';
+import { PrincipalStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
 import { View, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
   ACTUAL_HEIGHT,
@@ -84,11 +84,9 @@ export const NotificationEnableScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        { backgroundColor: colors['lightTheme'].white },
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.pH40,
-        globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceBetn,
       ]}
     >
@@ -166,6 +164,6 @@ export const NotificationEnableScreen: React.FC<
         </TouchableOpacity>
         <PoweredBy />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };
