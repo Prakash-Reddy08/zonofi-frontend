@@ -22,11 +22,11 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  AccountStackNavProps,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import { AccountStackNavProps } from '@zonofi/zono-app';
 import { alphaNumericValidate, valueRequired } from '@zonofi/common';
 
 export const PersonalDetailsScreen: React.FC<
@@ -72,7 +72,7 @@ export const PersonalDetailsScreen: React.FC<
   };
 
   useEffect(() => {
-    setName(userDetails.data?.firstName);
+    setName(String(userDetails.data?.firstName));
     if (updateUserResponse?.isSuccess && userDetails?.isSuccess) {
       const tempUserData = {
         ...user,

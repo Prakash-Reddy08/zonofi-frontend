@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, Platform } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
@@ -42,16 +42,16 @@ export interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({
   position = {
-    top: 90,
+    top: Platform.OS === 'ios' ? 60 : 90,
   },
 }) => {
   const toast = useAppSelector(getToast);
   const { canDisplay, message } = toast;
-  const { backgroundColor, icon } = ToastVariantConfig[toast.type];
+  const { backgroundColor, icon } = ToastVariantConfig[toast?.type];
   const viewStyle = useAnimatedStyle(() => {
     return {
       opacity: withSpring(canDisplay ? 1 : 0),
-      zIndex: withSpring(canDisplay ? 9999 : 0),
+      zIndex: withSpring(canDisplay ? 999 : 0),
       pointerEvents: canDisplay ? 'auto' : 'none', // Disable touch interaction when hidden
     };
   });

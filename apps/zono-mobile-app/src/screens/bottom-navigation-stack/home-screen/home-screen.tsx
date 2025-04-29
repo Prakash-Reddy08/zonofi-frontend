@@ -42,7 +42,7 @@ const SellerHome = React.lazy(() => import('./seller-home'));
 const SalesHome = React.lazy(() => import('./sales-home'));
 
 const INITIAL_DATERANGE: DateRangeInDate = {
-  startDate: moment().subtract(7, 'days').toDate(),
+  startDate: moment().subtract(7, 'days').startOf('day').toDate(),
   endDate: moment().endOf('day').toDate(),
 };
 
