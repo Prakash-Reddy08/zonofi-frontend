@@ -586,7 +586,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
           {!cfaSearchAPIResponse.isUninitialized && !cfaSearchAPIResponse.isFetching && filteredSuppliers.length === 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '70vh' }}>
               <img src={SHARED_SVGS.NoDivisionsIcon} width={120} alt="No CFA's found" />
-              <h4 style={{ fontSize: '14px', color: '#454545', fontFamily: "'Segoe UI', sans-serif", padding: 0, margin: 0, fontWeight: 400, }}>No CFA's found</h4>
+              <h4 style={{ fontSize: '14px', color: '#454545', fontFamily: "'Seogoe-UI-VF', sans-serif", padding: 0, margin: 0, fontWeight: 400, }}>No CFA's found</h4>
             </div>
           ) : (
             <>
@@ -610,7 +610,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     height: '36px',
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                     fontSize: '14px',
                     borderColor: '#d9d9d9',
                     borderRadius: '6px',
@@ -862,7 +862,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
           >
             <Typography
               variant="subtitle1"
-              sx={{ fontWeight: 'bold', fontFamily: "'Segoe UI', sans-serif" }}
+              sx={{ fontWeight: 'bold', fontFamily: "'Seogoe-UI-VF', sans-serif" }}
             >
               Selected Suppliers:
             </Typography>

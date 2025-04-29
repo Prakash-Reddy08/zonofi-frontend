@@ -758,7 +758,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 //   fontSize: '14px',
                 //   paddingTop: '10px',
                 //   paddingBottom: '10px',
-                //   fontFamily: 'Segoe UI',
+                //   fontFamily: 'Seogoe-UI-VF',
                 // }}
               />
             </div>

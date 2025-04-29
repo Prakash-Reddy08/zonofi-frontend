@@ -34,7 +34,7 @@
   color: black;
   text-align: center;
   font-variant-numeric: lining-nums proportional-nums;
-  font-family: 'Segoe UI';
+  font-family: 'Seogoe-UI-VF';
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
@@ -119,7 +119,7 @@
   font-variant-numeric: lining-nums proportional-nums;
 
   /* Body/Semibold/Body 1 */
-  font-family: var(--Typeface-Family-Body-1, 'Segoe UI');
+  font-family: var(--Typeface-Family-Body-1, 'Seogoe-UI-VF');
   font-size: var(--Typeface-Size-Body, 14px);
   font-style: normal;
   font-weight: 600;
@@ -145,7 +145,7 @@
   cursor: pointer;
 
   /* Body/Semibold/Body 1 */
-  font-family: var(--Typeface-Family-Body-1, 'Segoe UI');
+  font-family: var(--Typeface-Family-Body-1, 'Seogoe-UI-VF');
   font-size: var(--Typeface-Size-Body, 14px);
   font-style: normal;
   font-weight: 600;
@@ -167,7 +167,7 @@
   font-variant-numeric: lining-nums proportional-nums;
 
   /* Body/Semibold/Body 1 */
-  font-family: var(--Typeface-Family-Body-1, 'Segoe UI');
+  font-family: var(--Typeface-Family-Body-1, 'Seogoe-UI-VF');
   font-size: var(--Typeface-Size-Body, 14px);
   font-style: normal;
   font-weight: 600;
@@ -223,7 +223,7 @@
   height: auto;
   gap: 4px;
   color: #fff;
-  font-family: 'Segoe UI';
+  font-family: 'Seogoe-UI-VF';
   border-radius: var(--Radious-round, 50px);
   background: #dd360c;
 }

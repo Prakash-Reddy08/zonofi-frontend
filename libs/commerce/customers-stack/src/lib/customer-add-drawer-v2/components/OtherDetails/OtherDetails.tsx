@@ -520,7 +520,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   className="form-field"
                   style={{
                     marginBottom: 20,
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                   }}
                 >
                   
@@ -579,7 +579,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   className="form-field"
                   style={{
                     marginBottom: 20,
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                   }}
                 >
                  
@@ -649,7 +649,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 className="form-field"
                 style={{
                   marginBottom: 20,
-                  fontFamily: "'Segoe UI', sans-serif",
+                  fontFamily: "'Seogoe-UI-VF', sans-serif",
                 }}
               >
                 <div className="segment_list">
