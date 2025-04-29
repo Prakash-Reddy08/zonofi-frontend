@@ -683,14 +683,10 @@ export const PrincipalOrderScreen: React.FC = () => {
               isUserPermittedToCreateOrder
                 ? [
                     ...(selectedTab === 3 ? [<ReloadBtn />] : []),
-<<<<<<< HEAD
                     <CreateOrderDropdown
                       setHandleCheckBox={setHandleCheckBox}
                       showCheckbox={handleCheckBox}
                     />,
-=======
-                    <CreateOrderDropdown />,
->>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
                   ]
                 : null
             }
@@ -718,10 +714,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                 onNavigate(poFileId, customerId, id, importSource);
               }}
               selectedTab={selectedTab}
-<<<<<<< HEAD
               handleCheckBox={handleCheckBox}
-=======
->>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
               bulkImportsResponse={importsResponse?.data}
             />
           ) : (
