@@ -692,14 +692,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerGroups: item.customerGroups,
         teamMember: {
           text: 'Assign',
-          value: item?.teamCustomers?.length,
+          value: item?.teamMemberCount ?? 0,
           onPress: () => {
             assignActionHandler &&
               assignActionHandler({
                 customerId: item.id,
-                actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+                actionType: item?.teamMemberCount ? 'Remove' : 'Assign',
                 name: item?.companyName,
-                memberList: item?.teamCustomers ?? [],
+                memberList: [],
               });
           },
           alignment: 'flex-end',
