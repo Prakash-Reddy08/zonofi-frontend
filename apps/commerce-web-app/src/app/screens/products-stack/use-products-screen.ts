@@ -833,7 +833,9 @@ export const useProductScreen = ({ extraComponents }) => {
     }
   }, [searchKey, pageNo, showSearchCard, pageSize]);
   useEffect(() => {
-    setPageNo(1);
+    if (!searchActive) {
+      setPageNo(1);
+    }
   }, [searchActive]);
   useEffect(() => {
     setResponse(productsResponse);
