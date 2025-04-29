@@ -179,30 +179,34 @@ const TabBar: React.FC<TabBarProps> = (props) => {
   ];
 
   return (
-    <View
-      style={[
-        globalStyles.flexRowAlCenterJcFlexStart,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
-      ]}
-    >
+    <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
       {tabBarData.map((item, index) => (
-        <Text
+        <View
           key={item.route}
           style={[
-            globalStyles.ttHovesMedium14,
-            globalStyles.textAlignCenter,
             index === 0 && styles.borderLeftRadius,
             index === 2 && styles.borderRightRadius,
             props.navigationState.index === index
               ? styles.selectedTab
               : styles.tab,
           ]}
-          onPress={() => props.jumpTo(item.route)}
         >
-          {item.headerText}
-        </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              globalStyles.textAlignCenter,
+              {
+                color:
+                  props.navigationState.index === index
+                    ? colors['lightTheme'].white
+                    : colors['lightTheme'].textPrimaryGrey,
+              },
+            ]}
+            onPress={() => props.jumpTo(item.route)}
+          >
+            {item.headerText}
+          </Text>
+        </View>
       ))}
     </View>
   );
@@ -215,12 +219,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'green',
   },
-  labels: {
-    color: '#8590A2',
-  },
   selectedTab: {
-    backgroundColor: '#000000',
-    color: '#FFFFFF',
+    backgroundColor: colors['lightTheme'].black,
     paddingHorizontal: 16,
     paddingVertical: 4,
     borderRadius: 6,
@@ -228,7 +228,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   tab: {
-    color: colors['lightTheme'].textPrimaryGrey,
     paddingHorizontal: 16,
     paddingVertical: 4,
     backgroundColor: colors['lightTheme'].background,
