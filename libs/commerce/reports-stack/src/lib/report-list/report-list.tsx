@@ -155,14 +155,14 @@ export const ReportList: React.FC<ReportListProps> = ({
         <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
       ),
       customerName:
-        typeof item?.customerfirmname === 'string' ||
+        typeof item?.customerFirmName === 'string' ||
         typeof item?.companyName === 'string' ||
         typeof item?.customername === 'string' ||
         typeof item?.customerName === 'string' ? (
           <div>
             <TexWithTruncate
               title={
-                item?.customerfirmname ||
+                item?.customerFirmName ||
                 item?.companyName ||
                 item?.customername ||
                 item?.customerName
@@ -177,7 +177,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             />
           </div>
         ) : (
-          item?.customerfirmname ||
+          item?.customerFirmName ||
           item?.companyName ||
           item?.customername ||
           item?.customerName

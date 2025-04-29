@@ -134,7 +134,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                   placeholder="Placeholder"
                   name="phoneNumber"
                   startAdornment={
-                    sellerDetails.isEmail ? (
+                    !sellerDetails.isEmail ? (
                       <span className="icon">
                         <img
                           src={SVGS.EmailIcon}
@@ -151,8 +151,12 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                   onBlur={() => {}}
                   inputFieldProps={{
                     value: sellerDetails?.phoneNumber,
-                    onChange: (e: { target: { value: string } }) =>
-                      onUpdateValue('phoneNumber', e.target.value),
+                    onChange: (e: { target: { value: string } }) => {
+                      const value = e.target.value.replace(/[^0-9\s]/g, '');
+                      if (value.length <= 10) {
+                        onUpdateValue('phoneNumber', value);
+                      }
+                    },
                   }}
                 />
               ) : (

@@ -19,11 +19,12 @@
     font-weight: 400;
 
     &:hover {
-      color: #32A7E8;
+      color: #32a7e8;
+      background-color: #ebf6fd;
     }
 
     &.active {
-      color: #32A7E8;
+      color: #32a7e8;
       font-weight: 600;
 
       &::after {
