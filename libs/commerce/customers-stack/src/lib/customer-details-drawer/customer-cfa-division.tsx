@@ -50,7 +50,6 @@ const DivisionComponent = (props: {
   // const [divisions, setDivisions] = useState(props.data.divisions);
   const [viewMore, setViewMore] = useState(false);
   const { index, expandedIndex, setExpandedIndex, data,updateSelectedCfaDivisionDetails } = props;
-  console.log(data?.divisions, 'return the division response ');
   const isExpanded = expandedIndex === index; // Check if this is the open accordion
   const [divisions, setDivisions] = useState(data.divisions);
   const [isDeleted, setIsDeleted] = useState(false);
