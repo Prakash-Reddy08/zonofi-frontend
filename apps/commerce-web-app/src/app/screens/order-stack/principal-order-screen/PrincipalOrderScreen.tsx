@@ -334,13 +334,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
             Number(tagId)
           ),
-<<<<<<< HEAD
-          sourceFilter:
-            getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
-=======
           sourceFilter: getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
-
->>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
+ 
         },
         skip: pageNo,
       },
