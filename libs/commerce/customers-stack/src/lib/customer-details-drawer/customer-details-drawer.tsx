@@ -122,7 +122,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         dlNumber: data?.dlNumber,
         dlExpiryDate: data?.dlExpiry,
         name: data?.name,
-        inviteId:data?.inviteId,
+        inviteId: data?.inviteId,
         group:
           data?.['customerGroups']?.length !== 0
             ? data?.['customerGroups']
@@ -145,6 +145,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         segments: data?.segments,
         routes: data?.routes,
         teamMembers: data?.teamMembers,
+        shippingAddress: data?.shippingAddress?.shippingAddress1,
+        shippingCityName: data?.cityName,
+        ShippingState: data?.stateDetails?.name,
+        shippingPincode: data?.shippingAddress?.pincode,
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);
@@ -158,17 +162,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           focused={focus}
           text="Details"
           icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.DetailsGreen} />
-          //     ) : (
-          //       <img src={SVGS.DetailsBlue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.Details} />
-          //   )
-          // }
+        // icon={
+        //   focus ? (
+        //     isPharmConnect ? (
+        //       <img src={SVGS.DetailsGreen} />
+        //     ) : (
+        //       <img src={SVGS.DetailsBlue} />
+        //     )
+        //   ) : (
+        //     <img src={SVGS.Details} />
+        //   )
+        // }
         />
       ),
       tabView: (
@@ -181,7 +185,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           closeDrawer={closeDrawer}
           assignActionHandler={assignActionHandler}
           handleGetCustomerDetails={handleGetCustomerDetails}
-          // enableIcon={enableIcon}
+        // enableIcon={enableIcon}
+        // enableIcon={enableIcon}
         />
         /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
       ),
@@ -192,17 +197,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           focused={focus}
           text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
           icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.CFAGreen} />
-          //     ) : (
-          //       <img src={SVGS.CFAblue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.CFA} />
-          //   )
-          // }
+        // icon={
+        //   focus ? (
+        //     isPharmConnect ? (
+        //       <img src={SVGS.CFAGreen} />
+        //     ) : (
+        //       <img src={SVGS.CFAblue} />
+        //     )
+        //   ) : (
+        //     <img src={SVGS.CFA} />
+        //   )
+        // }
         />
       ),
       tabView: (
@@ -214,7 +219,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       ),
     },
   ];
-
 
 
   const handlePressIn = () => {
@@ -300,7 +304,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         style={{
           backgroundColor: theme.drawer.background,
           width: '35%',
-          zIndex: 9999, 
+          zIndex: 9999,
         }}
         className="customer-details-drawer-container"
         overlayOpacity={0.2}

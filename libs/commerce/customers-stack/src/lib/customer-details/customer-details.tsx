@@ -529,7 +529,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       divider: true,
     },
     {
-      heading: 'Address Details',
+      heading: 'Address',
       value: (
         // <div>
         //   <DetailsItem heading={'Address'} value={customerDetails?.address} />
@@ -552,32 +552,66 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
         //     />
         //   </div>
         // </div>
-        <div className="otherDetails_address">
-          <div className="address_sec">
-            <span>
-              <DetailsItem heading="" value={customerDetails?.address} />,
-            </span>
-            <span>
-              <DetailsItem heading="" value={customerDetails?.cityName} />,
-            </span>
-            <span>
-              <DetailsItem heading="" value={customerDetails?.state} />,
-            </span>
-            <span>
-              <DetailsItem heading="" value={customerDetails?.pincode} />.
-            </span>
-            <div>
-              <DetailsItem
-                heading=""
-                value={`+91 ${customerDetails?.telephone?.substring(3)}`}
-              />
-            </div>
+        // <div className="otherDetails_address">
+        //   <div className="address_sec">
+        //     <span>
+        //       <DetailsItem heading="" value={customerDetails?.address} />,
+        //     </span>
+        //     <span>
+        //       <DetailsItem heading="" value={customerDetails?.cityName} />,
+        //     </span>
+        //     <span>
+        //       <DetailsItem heading="" value={customerDetails?.state} />,
+        //     </span>
+        //     <span>
+        //       <DetailsItem heading="" value={customerDetails?.pincode} />.
+        //     </span>
+        //     <div>
+        //       <DetailsItem
+        //         heading=""
+        //         value={`+91 ${customerDetails?.telephone?.substring(3)}`}
+        //       />
+        //     </div>
+        //   </div>
+        //   <div className="addressSame">
+        //     <img src={SHARED_SVGS.InfoIconBlack} alt="" />
+        //     <span style={{ fontFamily: "'Segoe-UI', sans-serif" }}>
+        //       Shipping address is same as physical address
+        //     </span>
+        <div className='otherDetails_address' style={{ paddingTop: '8px' }}>
+          <h3 style={{ fontFamily: 'Segoe-UI' }}>Physical Address</h3>
+          <div className='address_sec'>
+            {customerDetails?.address && (
+              <span><DetailsItem heading='' value={customerDetails.address} />,</span>
+            )}
+            {customerDetails?.cityName && (
+              <span><DetailsItem heading='' value={customerDetails.cityName} />,</span>
+            )}
+            {customerDetails?.state && (
+              <span><DetailsItem heading='' value={customerDetails.state} />,</span>
+            )}
+            {customerDetails?.pincode && (
+              <span><DetailsItem heading='' value={customerDetails.pincode} />.</span>
+            )}
           </div>
-          <div className="addressSame">
+          {/* <div className='addressSame'>
             <img src={SHARED_SVGS.InfoIconBlack} alt="" />
-            <span style={{ fontFamily: "'Segoe-UI', sans-serif" }}>
-              Shipping address is same as physical address
-            </span>
+            <span style={{ fontFamily: "'Segoe-UI', sans-serif", }}>Shipping address is same as physical address</span>
+          </div> */}
+          <h3 style={{ fontFamily: 'Segoe-UI', paddingTop: '12px' }}>Shipping Address</h3>
+          <div className='shippingAddress'>
+            {customerDetails?.shippingAddress && (
+              <span><DetailsItem heading='' value={customerDetails.shippingAddress} />,</span>
+            )}
+            {customerDetails?.shippingCityName && (
+              <span><DetailsItem heading='' value={customerDetails.shippingCityName} />,</span>
+            )}
+            {customerDetails?.ShippingState && (
+              <span><DetailsItem heading='' value={customerDetails.ShippingState} />,</span>
+            )}
+            {customerDetails?.shippingPincode && (
+              <span><DetailsItem heading='' value={customerDetails.shippingPincode as string | number} />.</span>
+            )}
           </div>
         </div>
       ),
@@ -710,10 +744,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                   onClick={() => segementOpenPopup(index)}
                                   style={{ cursor: 'pointer' }}
                                 > */}
-                                  {/* <CloseIcon
+                                {/* <CloseIcon
                                     style={{ width: 16, height: 16 }}
                                   /> */}
-                                  {/* <img
+                                {/* <img
                                     src={SHARED_SVGS.CloseIconNew}
                                     width={14}
                                     height={14}
