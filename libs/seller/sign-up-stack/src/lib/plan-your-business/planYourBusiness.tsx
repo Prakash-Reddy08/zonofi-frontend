@@ -12,6 +12,7 @@ interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
   onError: () => void;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
 const plans = [
@@ -85,6 +86,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
   setSellerDetails,
   onError,
+  onUpdateValue,
 }) => {
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
@@ -144,11 +146,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                   {plan.zoButton && (
                     <ZoButton
                       label={plan.zoButton}
-                      onClick={() => {
+                      onClick={(e) => {
+                        onUpdateValue('selectedPlan', plan.title);
+                        localStorage.setItem('selectedPlan', plan.title);
                         const planCode =
                           getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-                            (plan) =>
-                              plan?.name?.trim() === selectedPlanBusiness
+                            (item) => item?.name?.trim() === plan.id
                           )?.plan_code;
                         if (planCode) {
                           setSellerDetails((prev) => {

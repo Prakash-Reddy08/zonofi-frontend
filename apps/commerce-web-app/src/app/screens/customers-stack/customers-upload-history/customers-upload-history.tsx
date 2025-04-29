@@ -12,9 +12,14 @@ import {
   useAppSelector,
   useLazyGetBulkImportsListQuery,
 } from '@zonofi/seller-rtk-store';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { CustomersUploadHistoryList } from '@zonofi/commerce-customers-stack';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const CustomersUploadHistory: React.FC = () => {
   const navigate = useNavigate();
@@ -55,7 +60,7 @@ export const CustomersUploadHistory: React.FC = () => {
       <div className="customers-upload-history-header">
         <CustomHeader
           left={['action', 'heading']}
-          right={['pagination']}
+          right={['other', 'pagination']}
           actionJsxElement={
             <img
               src={SHARED_SVGS.LeftArrow}
@@ -70,6 +75,17 @@ export const CustomersUploadHistory: React.FC = () => {
           headingStyle={{
             fontSize: 16,
           }}
+          extraJSXElements={[
+            <ZoButton
+              variant="secondary"
+              label={'New Upload'}
+              onClick={() => {
+                navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
+              }}
+              className="customers-upload-history-new-upload-btn"
+              startIcon={<img src={SHARED_SVGS.FileUploadBlue} alt="" />}
+            />,
+          ]}
           pagination={{
             startRecord:
               getCustomersBulkUploadAPIResponse?.data?.startRecord ?? 0,

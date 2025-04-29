@@ -42,6 +42,7 @@ export const AssignSegmentsAndRoutes: React.FC<
     selectedCustomers,
     refreshCustomerScreen,
     tab,
+    onClose
   });
   return (
     <SegmentsAndRoutes

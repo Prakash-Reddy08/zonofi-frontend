@@ -37,7 +37,6 @@ export const useSyncHistory = () => {
     },
   ]);
 
-  const ErpSystemCode = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
@@ -412,11 +411,10 @@ export const useSyncHistory = () => {
     defaultInitialDates,
     state,
     setState,
-    ErpSystemCode,
     isOnline,
     selectedErpType,
     calendarRef,
     handleSelect,
-    config
+    config,
   };
 };

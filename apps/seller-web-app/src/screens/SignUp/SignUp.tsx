@@ -73,6 +73,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     industry: undefined,
     gstValidTill: '',
     planCode: '',
+    isEmail: false,
+    selectedPlan: '',
   });
 
   const [registerSellerAPI, registerSellerAPIResponse] =
@@ -252,6 +254,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
             onError={() => {
               setStep(SignUpStep.ERROR);
             }}
+            onUpdateValue={onUpdateValue}
           />
         );
       case SignUpStep.LOADING:
@@ -339,6 +342,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
         dispatch(authenticate());
         navigate(ALL_ROUTES.HOME_PAGE.path);
+        localStorage.removeItem('selectedPlan');
       } else {
         setStep(SignUpStep.GST_DETAILS);
       }

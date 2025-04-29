@@ -119,6 +119,7 @@ export const Campaign: React.FC<CampaignProps> = ({
             openProductUploadDrawer={openProductUploadDrawer}
             setOpenProductUploadDrawer={setOpenProductUploadDrawer}
             addProductSuccess={addProductSuccess}
+            actionType={actionType}
           />
           <CampaignMobilePreview
             campaignData={campaignData}

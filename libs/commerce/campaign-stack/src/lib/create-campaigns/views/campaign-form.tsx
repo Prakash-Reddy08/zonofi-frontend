@@ -20,6 +20,7 @@ import { CampaignDataProps } from '../CreateCampaigns';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
 import './image-upload-modal-content.scss';
+import '../create-campaign.scss';
 import Switch from 'react-js-switch';
 import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
@@ -118,12 +119,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       case 'IMAGE':
       case 'LIST':
         return (
-          <div className="image-modal-uploaded-container">
-            <img
-              src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
-              alt=""
-              style={{ width: '100%', height: '100%', borderRadius: 12 }}
-            />
+          <div
+            className="image-modal-uploaded-container"
+            style={{
+              backgroundImage: `url(${
+                fileData?.uri ? fileData?.uri : campaignData.imageUri
+              })`,
+            }}
+          >
             <div className="close-icon">
               <img
                 src={SHARED_SVGS.CloseCrossIcon}
@@ -344,7 +347,12 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         {(campaignData.productView === 'LIST' ||
           (campaignData.productView === 'CUSTOM' &&
             campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE')) && (
-          <div className="campaign-form-card">
+          <div
+            className="campaign-form-card"
+            style={{
+              ...(fileUploaded ? { flex: '0 0 auto', height: 400 } : {}),
+            }}
+          >
             <div>
               <GetString text="Header" fontStyle="semibold" />
               <GetString
@@ -439,15 +447,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         ) : null}
 
         <div className="campaign-form-card">
-          <GetString text="Campaign Type" fontStyle="semibold" />
-          <GetString
-            text="Add a short line of text"
-            fontStyle="regular"
-            fontSize="12px"
-            fontColor="#8C8C8C"
-            style={{lineHeight: '0px'}}
-          />
-
+          <div>
+            <GetString text="Campaign Type" fontStyle="semibold" />
+            <GetString
+              text="Choose how you want to showcase your products to customers"
+              fontStyle="regular"
+              style={{ color: '#8C8C8C' }}
+            />
+          </div>
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -556,15 +563,34 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div className="campaign-preview-card">
             <div className="campaign-form-card-content">
-              <GetString
-                text="Schedule Campaign"
-                fontSize="14px"
-                fontStyle="semibold"
-              />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <GetString
+                  text="Schedule Campaign"
+                  fontSize="14px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Optional"
+                  fontSize="12px"
+                  style={{
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: 4,
+                    padding: 4,
+                    ...globalStyles.mT4,
+                    ...globalStyles.mL4,
+                  }}
+                />
+              </div>
+
               <Switch
                 value={campaignData?.scheduleEnable}
-                backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
-                borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+                backgroundColor={{ off: '#BFC0C2', on: '#2ABB7F' }}
+                borderColor={{ off: '#BFC0C2', on: '#2ABB7F' }}
                 size={30}
                 onChange={() => {
                   onChange('scheduleEnable', !campaignData?.scheduleEnable);
@@ -573,23 +599,85 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </div>
             {campaignData?.scheduleEnable && (
               <>
+                <div className="scheduler-tool-tip-info">
+                  <img src={SHARED_SVGS.InfoIcon} />
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexColumn,
+                      ...globalStyles.mL12,
+                    }}
+                  >
+                    <GetString
+                      text={'Tip'}
+                      fontStyle="semibold"
+                      fontSize="12px"
+                    />
+                    <GetString
+                      text={
+                        'Always schedule campaign for 10:00 AM to reach early morning buyers and boost visibility.'
+                      }
+                      fontSize="12px"
+                    />
+                  </div>
+                </div>
                 <div
                   style={{
                     ...globalStyles.displayFlex,
-                    ...globalStyles.alignItemsCenter,
-                    ...globalStyles.mT8,
+                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                    width: '100%',
+                    gap: 8,
                   }}
                 >
-                  <div style={{ ...globalStyles.mR16, width: '50%' }}>
+                  <div style={{ width: '30%' }}>
                     <ZoDatePicker
-                      label={'Start Date'}
+                      label={''}
                       disablePast
                       error={false}
                       onChange={(val) => {
                         onChange('startDate', val);
                       }}
+                      isRequired={true}
+                      title={'Activating on'}
                       value={campaignData?.startDate ?? ''}
-                      placeholder="Select"
+                      placeholder="DD/MM/YYYY"
+                      endAdornment={getImageIcon(
+                        SHARED_SVGS.CalendarIcon,
+                        '0px',
+                        '15px'
+                      )}
+                      height={38}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                      dateFeildStyleProps={{ padding: '8px 10px' }}
+                    />
+                  </div>
+                  <div style={{ width: '20%', ...globalStyles.mT20 }}>
+                    <ZoTimePicker
+                      label=""
+                      placeholder="HH:MM"
+                      value={campaignData?.startTime ?? ''}
+                      onChange={(newValue) => {
+                        onChange('startTime', newValue);
+                      }}
+                      endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                      error={false}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                    />
+                  </div>
+
+                  <div style={{ width: '30%' }}>
+                    <ZoDatePicker
+                      title={'Expiring on'}
+                      label={''}
+                      disablePast
+                      error={false}
+                      onChange={(val) => {
+                        onChange('endDate', val);
+                      }}
+                      height={38}
+                      isRequired={true}
+                      value={campaignData?.endDate ?? ''}
+                      placeholder="DD/MM/YYYY"
                       endAdornment={getImageIcon(
                         SHARED_SVGS.CalendarIcon,
                         '0px',
@@ -599,13 +687,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       dateFeildStyleProps={{ padding: '8px 10px' }}
                     />
                   </div>
-                  <div>
+
+                  <div style={{ width: '20%', ...globalStyles.mT20 }}>
                     <ZoTimePicker
-                      label="Start Time"
-                      placeholder="HH:MM AM/PM"
-                      value={campaignData?.startTime ?? ''}
+                      label=""
+                      placeholder="HH:MM"
+                      value={campaignData?.endTime ?? ''}
                       onChange={(newValue) => {
-                        onChange('startTime', newValue);
+                        onChange('endTime', newValue);
                       }}
                       endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
                       error={false}
@@ -620,40 +709,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     ...globalStyles.alignItemsCenter,
                     ...globalStyles.mT8,
                   }}
-                >
-                  <div style={{ ...globalStyles.mR16, width: '50%' }}>
-                    <ZoDatePicker
-                      label={'End Date'}
-                      disablePast
-                      error={false}
-                      onChange={(val) => {
-                        onChange('endDate', val);
-                      }}
-                      value={campaignData?.endDate ?? ''}
-                      placeholder="Select"
-                      endAdornment={getImageIcon(
-                        SHARED_SVGS.CalendarIcon,
-                        '0px',
-                        '15px'
-                      )}
-                      inputFieldProps={{ padding: '8px 10px' }}
-                      dateFeildStyleProps={{ padding: '8px 10px' }}
-                    />
-                  </div>
-                  <div>
-                    <ZoTimePicker
-                      label="End Time"
-                      placeholder="HH:MM AM/PM"
-                      value={campaignData?.endTime ?? ''}
-                      onChange={(newValue) => {
-                        onChange('endTime', newValue);
-                      }}
-                      endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-                      error={false}
-                      inputFieldProps={{ padding: '8px 10px' }}
-                    />
-                  </div>
-                </div>
+                ></div>
               </>
             )}
           </div>
@@ -668,8 +724,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             />
             <Switch
               value={campaignData?.whatsAddEnabled}
-              backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
-              borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+              backgroundColor={{ off: '#BFC0C2', on: '#2ABB7F' }}
+              borderColor={{ off: '#BFC0C2', on: '#2ABB7F' }}
               size={30}
               onChange={() => {
                 onChange('whatsAddEnabled', !campaignData?.whatsAddEnabled);

@@ -77,12 +77,12 @@ export const ProductSearchWithImageModal = React.forwardRef<
   const actions = React.useMemo(
     () => [
       {
-        icon: <SVGS.CameraBlack />,
+        icon: <SVGS.CameraBlack fill={colors['lightTheme'].black} />,
         text: Strings.SEARCH_WITH_CAMERA,
         onPress: onCameraOpen,
       },
       {
-        icon: <SVGS.PhotoBlack />,
+        icon: <SVGS.PhotoBlack fill={colors['lightTheme'].black} />,
         text: Strings.SEARCH_WITH_PHOTO,
         onPress: onGalleryOpen,
       },

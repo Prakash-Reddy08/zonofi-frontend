@@ -638,6 +638,7 @@ export interface MenuOption {
 
 export interface WelcomeMessage {
   en: string;
+  hi: string;
 }
 
 export interface UpdateMessageBotSettingRequest {

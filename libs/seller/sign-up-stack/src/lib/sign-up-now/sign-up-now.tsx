@@ -10,7 +10,7 @@ import { Button } from '@mui/material';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
-  onUpdateValue: (key: string, value: string) => void;
+  onUpdateValue: (key: string, value: string | boolean) => void;
   checkingExistingUser: () => void;
 }
 
@@ -37,6 +37,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     resendEnabled,
     errorMessage,
     resendOTPInput,
+    setErrorMessage,
   } = useSignUpNow({ checkingExistingUser, onUpdateValue });
 
   return (
@@ -65,7 +66,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 name: 'loginVal',
                 value: loginVal,
                 onChange: (e: { target: { value: string } }) => {
-                  const value = e.target.value;
+                  let value;
+                  if (!isEmail) {
+                    value = e.target.value.replace(/[^0-9\s]/g, '');
+                  } else {
+                    value = e.target.value;
+                  }
                   // const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
                   if (!isEmail && value.length <= 10) {
                     // Allow only up to 10 digits
@@ -84,11 +90,16 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 Mobile Number / Email Id<span>*</span>
               </span>
               <div className="sign-up-now-inputs-change-number">
-                <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`+91 ${loginVal}`}</span>
+                <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`${
+                  !isEmail && '+91 '
+                }${loginVal}`}</span>
                 <Button
                   className="sign-up-now-inputs-change-number-button primary-font-regular"
                   variant="text"
-                  onClick={() => setShowOtpInput(false)}
+                  onClick={() => {
+                    setShowOtpInput(false);
+                    setErrorMessage('');
+                  }}
                 >
                   Change
                 </Button>
@@ -164,7 +175,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </div>
               {errorMessage && (
                 <span className="error-message primary-font-semibold">
-                  {errorMessage}
+                  {showOtpInput && errorMessage}
                 </span>
               )}
               <ZoButton

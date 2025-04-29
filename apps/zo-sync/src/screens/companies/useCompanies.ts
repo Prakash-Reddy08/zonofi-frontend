@@ -5,9 +5,11 @@ import {
   tallyActiveCompanyRequestPayload,
 } from '@zonofi/sync-components';
 import {
+  dispatch,
   getSelectedErpType,
   getSettingsPreference,
   getWorkspaceId,
+  updatePreferences,
   useAppSelector,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
@@ -21,6 +23,7 @@ export const useCompanies = () => {
   const config = useAppSelector(getSettingsPreference);
   const [Refreshing, setRefreshing] = useState(false);
   const [companyInfo, setCompanyInfo] = useState(false);
+  const [previousGuid, setPreviuiosGuid] = useState('');
   const [showSyncConfirmation, setShowSyncConfirmation] = useState({
     open: false,
     type: 'order',
@@ -42,8 +45,10 @@ export const useCompanies = () => {
   }, []);
 
   useEffect(() => {
-    fetchCompaniesData();
-  }, [config]);
+    if (config?.port && !loading && !Refreshing) {
+      fetchCompaniesData();
+    }
+  }, [config?.port]);
 
   const fetchCompaniesData = async () => {
     setRefreshing(true);
@@ -66,6 +71,10 @@ export const useCompanies = () => {
             xmlReqData: tallyActiveCompanyRequestPayload,
           }),
         ]);
+        if (process.env.NX_APP_ENV === 'QA') {
+          console.log('companiesResponse', companiesResponse);
+          console.log('activeCompaniesResponse', activeCompaniesResponse);
+        }
 
         const parser = new DOMParser();
         const companiesXml = parser.parseFromString(
@@ -84,9 +93,11 @@ export const useCompanies = () => {
 
         const fetchedCompanies = Array.from(companies).map((company, index) => {
           const nameElement = company.querySelector('NAME');
+          const guidElement = company.querySelector('GUID');
           return {
             id: `${index + 1}`,
             name: nameElement?.textContent || 'Unknown Company',
+            guid: guidElement?.innerHTML || '',
             status: 'Disconnected',
           };
         });
@@ -94,9 +105,11 @@ export const useCompanies = () => {
         const fetchedActiveCompanies = Array.from(activeCompanies).map(
           (company, index) => {
             const nameElement = company.querySelector('NAME');
+            const guidElement = company.querySelector('GUID');
             return {
               id: `${index + 1}`,
               name: nameElement?.textContent || 'Unknown Company',
+              guid: guidElement?.innerHTML || '',
               status: 'Connected',
             };
           }
@@ -109,11 +122,12 @@ export const useCompanies = () => {
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
         const previousCompanyGuid = pref?.settings?.companyGuid || '';
+        setPreviuiosGuid(previousCompanyGuid);
         const activeCompanyGUID =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
             ?.textContent || '';
 
-        if (previousCompanyGuid && previousCompanyGuid !== activeCompanyGUID) {
+        if (previousCompanyGuid !== activeCompanyGUID) {
           console.log('Different company');
           setCompanyInfo(true);
         } else {
@@ -129,7 +143,6 @@ export const useCompanies = () => {
           }
           return company;
         });
-
         // @ts-ignore
         await window.electron?.setPreferences({
           ...pref,
@@ -138,6 +151,13 @@ export const useCompanies = () => {
             isTallyConnected: true,
           },
         });
+        dispatch(
+          updatePreferences({
+            ...pref?.settings,
+            isTallyConnected: true,
+          })
+        );
+
         setCompaniesList(updatedCompanies);
         setRefreshing(false);
       } catch (error) {
@@ -151,6 +171,13 @@ export const useCompanies = () => {
             isTallyConnected: false,
           },
         });
+        dispatch(
+          updatePreferences({
+            ...pref?.settings,
+            isTallyConnected: false,
+          })
+        );
+        setLoading(false);
         console.error('Error fetching companies:', error);
       } finally {
         setLoading(false);
@@ -158,6 +185,11 @@ export const useCompanies = () => {
       }
     }
   };
+
+  const matchedCompany = companiesList.find(
+    (company) => company.guid === previousGuid
+  );
+  const matchedCompanyName = matchedCompany?.name || null;
 
   return {
     fetchCompaniesData,
@@ -168,5 +200,8 @@ export const useCompanies = () => {
     showSyncConfirmation,
     setShowSyncConfirmation,
     companyInfo,
+    previousGuid,
+    config,
+    matchedCompanyName,
   };
 };
