@@ -20,6 +20,7 @@ import { ERPDataSyncCustomerConfig } from '../customers-upload-batch-details-tab
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { MappingStatusTag } from '@zonofi/seller-components';
 import {
+  getHistoryTaskTag,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   ThemeContext,
@@ -60,7 +61,7 @@ export const useErpCustomersUploadBatchDetails = () => {
       status !== BulkImportStatus.CONFIRMED &&
       status !== BulkImportStatus.PROCESSING
     ) {
-      const { taskStatus, reason, ...rest } = temp;
+      const { reason, ...rest } = temp;
       if (status === BulkImportStatus.ANALYSED) {
         rest['update'] = {
           ...temp.update,
@@ -291,7 +292,9 @@ export const useErpCustomersUploadBatchDetails = () => {
         shippingPinCode: item?.customerDetails?.pincode ?? '',
         shippingCity: item?.customerDetails?.city ?? '',
         shippingState: item?.customerDetails?.state ?? '',
-        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
+        taskStatus: item?.upload_status
+          ? getHistoryTaskTag(item?.upload_status)
+          : '',
       };
     });
   }, [getCustomersPreviewAPIResponse, selectedRowIds]);

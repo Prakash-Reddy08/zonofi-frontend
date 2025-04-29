@@ -4,6 +4,7 @@ import {
   useAppSelector,
   useLazySearchCustomerQuery,
   getWorkspaceId,
+  AssignedTeamMemberAction,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -25,9 +26,9 @@ import Icon from 'react-native-easy-icon';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './customer-details-drawer.scss';
 
-
 export interface CustomerDetailsDrawer {
   open: boolean;
+  assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
   closeDrawer: () => void;
   editableView?: boolean;
   selectedId: string;
@@ -56,7 +57,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   setIsCustomerDetailsDrawerOpen,
   setSegmentDrawerType,
   setTab,
-  ellipsisEnabled = false,
+  ellipsisEnabled = true,
+  assignActionHandler,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -95,6 +97,60 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   }, [open]);
 
+  const handleGetCustomerDetails = async () => {
+    setIsLoading(true);
+    let requestObject: any = {
+      workspaceId: workspaceId,
+      inviteId: selectedId,
+      includeInactive: true,
+      includeCFA: true,
+      customerCode,
+      includeTeamMembers: true,
+    };
+    const response = await getCustomerDetails(requestObject);
+    if (response && response.isSuccess && response.data) {
+      let data = response.data;
+      setCustomerDetails({
+        customerCode: data?.distributorCode,
+        companyName: data?.companyName,
+        phoneNumber: data?.invite?.phone,
+        phoneNumber2: data?.invite?.phone2,
+        telephone: data?.telephone,
+        emailId: data?.email,
+        gstNumber: data?.gstin,
+        cstNumber: data?.CSTNumber,
+        dlNumber: data?.dlNumber,
+        dlExpiryDate: data?.dlExpiry,
+        name: data?.name,
+        inviteId:data?.inviteId,
+        group:
+          data?.['customerGroups']?.length !== 0
+            ? data?.['customerGroups']
+            : '-',
+        address: data?.physicalAddress?.address1,
+        pincode: data?.postalCode,
+        cityName: data?.cityName,
+        state: data?.stateDetails?.name,
+        customerName: data?.companyName,
+        isActive: data?.invite?.isActive,
+        status: data?.invite?.status,
+        cfaDetails: data?.cfa,
+        creditLimitPeriod: data?.creditLimitPeriod,
+        language: data?.languageCode
+          ? data.languageCode === 'en'
+            ? 'English'
+            : 'Hindi'
+          : '-',
+        priceLists: data?.priceLists,
+        segments: data?.segments,
+        routes: data?.routes,
+        teamMembers: data?.teamMembers,
+      });
+      // setCustomerName(data.companyName);
+      setIsLoading(false);
+    }
+  };
+
   const tabs = [
     {
       tabOption: (focus: boolean) => (
@@ -123,6 +179,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
+          assignActionHandler={assignActionHandler}
+          handleGetCustomerDetails={handleGetCustomerDetails}
           // enableIcon={enableIcon}
         />
         /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
@@ -157,57 +215,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     },
   ];
 
-  const handleGetCustomerDetails = async () => {
-    setIsLoading(true);
-    let requestObject: any = {
-      workspaceId: workspaceId,
-      inviteId: selectedId,
-      includeInactive: true,
-      includeCFA: true,
-      customerCode,
-    };
-    const response = await getCustomerDetails(requestObject);
-    if (response && response.isSuccess && response.data) {
-      let data = response.data;
-      setCustomerDetails({
-        customerCode: data?.distributorCode,
-        companyName: data?.companyName,
-        phoneNumber: data?.invite?.phone,
-        phoneNumber2: data?.invite?.phone2,
-        telephone: data?.telephone,
-        emailId: data?.email,
-        gstNumber: data?.gstin,
-        cstNumber: data?.CSTNumber,
-        dlNumber: data?.dlNumber,
-        dlExpiryDate: data?.dlExpiry,
-        name: data?.name,
-        group:
-          data?.['customerGroups']?.length !== 0
-            ? data?.['customerGroups']
-            : '-',
-        address: data?.physicalAddress?.address1,
-        pincode: data?.postalCode,
-        cityName: data?.cityName,
-        state: data?.stateDetails?.name,
-        customerName: data?.companyName,
-        isActive: data?.invite?.isActive,
-        status: data?.invite?.status,
-        cfaDetails: data?.cfa,
-        creditLimitPeriod: data?.creditLimitPeriod,
-        language: data?.languageCode
-          ? data.languageCode === 'en'
-            ? 'English'
-            : 'Hindi'
-          : '-',
-        priceLists: data?.priceLists,
-        segments: data?.segments,
-        routes: data?.routes,
-        teamMembers: data?.teamMembers,
-      });
-      // setCustomerName(data.companyName);
-      setIsLoading(false);
-    }
-  };
+
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -268,7 +276,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
-  const truncateText = (text: string, maxLength: number, ellipsisEnabled: boolean) => {
+  const truncateText = (
+    text: string,
+    maxLength: number,
+    ellipsisEnabled: boolean
+  ) => {
     if (ellipsisEnabled && text.length > maxLength) {
       return text.substring(0, maxLength) + '...';
     }
@@ -288,7 +300,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         style={{
           backgroundColor: theme.drawer.background,
           width: '35%',
-          zIndex: 999999,
+          zIndex: 9999, 
         }}
         className="customer-details-drawer-container"
         overlayOpacity={0.2}
@@ -347,9 +359,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       fontSize: 16,
                       textTransform: 'capitalize',
                     }}
-                    title={ellipsisEnabled && customerDetails.customerName.length > 15 ? customerDetails.customerName : undefined}
+                    title={ellipsisEnabled && customerDetails?.customerName?.length > 15 ? customerDetails?.customerName : undefined}
                   >
-                    {truncateText(customerDetails.customerName || '', 15, ellipsisEnabled)}
+                    {truncateText(customerDetails?.customerName || '', 15, ellipsisEnabled)}
+
                   </div>
                   {/* {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>

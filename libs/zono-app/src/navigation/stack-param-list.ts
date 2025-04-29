@@ -679,6 +679,7 @@ export type SellerActionStackParamList = {
     paymentId?: string;
     customerId?: string;
   };
+  SendOrderReceiptScreen: undefined
 };
 
 /**

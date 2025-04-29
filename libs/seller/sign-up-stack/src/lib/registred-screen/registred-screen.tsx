@@ -27,9 +27,9 @@ export const RegistredScreen: React.FC<RegistredScreenProps> = ({
           <h2 className="primary-font-semibold">
             Welcome{sellerDetails?.companyName || ''}. 🙏
           </h2>
-          <p className="primary-font-regular">{`You are now subscribed to ${localStorage.getItem(
+          <p className="primary-font-regular">{`You're now subscribed to ${localStorage.getItem(
             'selectedPlan'
-          )}`}</p>
+          )} plan`}</p>
           {/* <p className="primary-font-regular">
             {`You signed up as a ${}`}
           </p> */}
