@@ -705,20 +705,20 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                 {segment?.channelName.length > 15
                                   ? `${segment?.channelName.slice(0, 15)}...`
                                   : segment?.channelName}
-                                <div
+                                {/* <div
                                   className="closeIcon"
                                   onClick={() => segementOpenPopup(index)}
                                   style={{ cursor: 'pointer' }}
-                                >
+                                > */}
                                   {/* <CloseIcon
                                     style={{ width: 16, height: 16 }}
                                   /> */}
-                                  <img
+                                  {/* <img
                                     src={SHARED_SVGS.CloseIconNew}
                                     width={14}
                                     height={14}
                                   />
-                                </div>
+                                </div> */}
                               </li>
                             ))}
                         </ul>
@@ -851,7 +851,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                 {route?.channelName.length > 15
                                   ? `${route?.channelName.slice(0, 15)}...`
                                   : route?.channelName}
-                                <div
+                                {/* <div
                                   className="closeIcon"
                                   onClick={() => routeOpenPopup(index)}
                                   style={{ cursor: 'pointer' }}
@@ -861,7 +861,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                     width={14}
                                     height={14}
                                   />
-                                </div>
+                                </div> */}
                               </li>
                             ))}
                         </ul>
