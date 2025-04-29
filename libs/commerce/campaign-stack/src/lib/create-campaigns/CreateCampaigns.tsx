@@ -39,8 +39,9 @@ interface CreateCampaignProps {
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
   customerRefresh?: () => void;
   productRefresh?: () => void;
-  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
-  successModal: boolean;
+  setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  successModal?: boolean;
+  setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -101,7 +102,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   customerRefresh,
   productRefresh,
   setSuccessModal,
-  successModal
+  successModal,
+  setPublishNow
 }) => {
   const {
     currentStep,
@@ -164,6 +166,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     successModal
   });
 
+
   return (
     <>
       <div className="create-campaign">
@@ -184,6 +187,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           campaignData={campaignData}
           error={error}
           fileData={fileData}
+          setPublishNow={setPublishNow}
           setCurrentStep={setCurrentStep}
           onButtonClick={() => {
             dispatch(updateSearchKey(''));
@@ -198,7 +202,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
               dispatch(updateSearchActive(false));
               dispatch(updateSearchKey(''));
-              setSuccessModal(true);
+              setSuccessModal && setSuccessModal(true);
             }
           }}
           setShowTemplateSelectWarning={setShowTemplateSelectWarning}
@@ -385,8 +389,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           onPress: () => setWarningModal(false),
         }}
       />
-      <SuccessModal
-        open={successModal}
+      {/* <SuccessModal
+        open={successModal ?? false}
         onClose={() => {
           setSuccessModal(false);
           setWarningModal(false);
@@ -450,7 +454,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
         imageContent={
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
-      />
+      /> */}
       <CampaignCustomerUploadDrawer
         open={openCustomerUploadDrawer}
         onClose={() => {
