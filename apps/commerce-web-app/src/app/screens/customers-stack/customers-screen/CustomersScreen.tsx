@@ -1674,7 +1674,15 @@ const Customers: React.FC = () => {
         isOpen={openAddActionModal}
         headerText={'Assign team members'}
         subHeader={<AddActionSubHeader />}
-        onClose={() => setOpenAddActionModal(false)}
+        onClose={() => {
+          setOpenAddActionModal(false);
+          setAssignedTeamMembers({
+            customerId: '',
+            actionType: 'Remove',
+            name: '',
+            memberList: [],
+          });
+        }}
       >
         <AssignTeamMemberToCustomer
           customerId={assignedTeamMembers.customerId}
@@ -1705,6 +1713,7 @@ const Customers: React.FC = () => {
         setSegmentDrawerType={setSegmentDrawerType}
         setTab={setTab}
         onClickEdit={onClickEdit}
+        assignActionHandler={onPressAssignAction}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
