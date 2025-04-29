@@ -352,7 +352,7 @@ export function MultiSelect(props: MultiSelectProps) {
               {...getTagProps({ index })}
               style={{
                 fontSize: '12px',
-                fontFamily: 'Segoe-UI-VF-VF',
+                fontFamily: 'Segoe-UI-VF',
                 border: '0.5px solid #D9D9D9',
                 backgroundColor: '#FFFFFF',
                 borderRadius: '20px',

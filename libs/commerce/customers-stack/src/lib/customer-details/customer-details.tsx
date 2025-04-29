@@ -781,7 +781,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 {openDialog && (
                   <div className="popup_dialog">
                     <div className="popup_content">
-                      <h3 style={{ fontFamily: 'Segoe-UI-VF-semiBold' }}>
+                      <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>
                         Delete Segment
                       </h3>
                       <p>
@@ -792,14 +792,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         <button
                           onClick={segementCloseDialog}
                           className="cancel_button"
-                          style={{ fontFamily: 'Segoe-UI-VF-semiBold' }}
+                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
                         >
                           Cancel
                         </button>
                         <button
                           onClick={handleDeleteSegment}
                           className="delete_button"
-                          style={{ fontFamily: 'Segoe-UI-VF-semiBold' }}
+                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
                         >
                           Delete
                         </button>
@@ -903,7 +903,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 {openDialogRoute && (
                   <div className="popup_dialog">
                     <div className="popup_content">
-                      <h3 style={{ fontFamily: 'Segoe-UI-VF-semiBold' }}>
+                      <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>
                         Delete Route
                       </h3>
                       <p>
@@ -914,14 +914,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         <button
                           onClick={routeCloseDialog}
                           className="cancel_button"
-                          style={{ fontFamily: 'Segoe-UI-VF-semiBold' }}
+                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
                         >
                           Cancel
                         </button>
                         <button
                           onClick={handleDeleteRoute}
                           className="delete_button"
-                          style={{ fontFamily: 'Segoe-UI-VF-semiBold' }}
+                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
                         >
                           Delete
                         </button>
