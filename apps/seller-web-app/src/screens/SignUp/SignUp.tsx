@@ -73,6 +73,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     industry: undefined,
     gstValidTill: '',
     planCode: '',
+    isEmail: false,
+    selectedPlan: '',
   });
 
   const [registerSellerAPI, registerSellerAPIResponse] =
@@ -167,6 +169,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     });
   };
   const handleLaunchApp = () => {
+    localStorage.removeItem('selectedPlan');
     regenerateTokenAPI({ token, refreshToken });
   };
 
@@ -252,6 +255,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
             onError={() => {
               setStep(SignUpStep.ERROR);
             }}
+            onUpdateValue={onUpdateValue}
           />
         );
       case SignUpStep.LOADING:
