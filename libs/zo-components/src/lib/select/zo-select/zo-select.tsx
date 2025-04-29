@@ -318,7 +318,7 @@ export function ZoSelect(props: SingleSelectProps) {
                   justifyContent: 'space-between',
                   gap: '12px',
                   boxSizing: 'border-box',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                 },
                 ...customMenuItemStyles,
                 '&.Mui-selected': { backgroundColor: '#ebf6fd' },

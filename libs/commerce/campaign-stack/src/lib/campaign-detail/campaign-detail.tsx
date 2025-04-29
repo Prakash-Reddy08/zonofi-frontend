@@ -129,6 +129,7 @@ export const CampaignDetail = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
+
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, [selectedTab]);
@@ -331,7 +332,7 @@ export const CampaignDetail = () => {
                       />
                       <span
                         className="custom-footer-button-text"
-                        style={{ fontFamily: ' Segoe-UI' }}
+                        style={{ fontFamily: ' Segoe-UI-VF' }}
                       >
                         Assign Segments/Routes
                       </span>

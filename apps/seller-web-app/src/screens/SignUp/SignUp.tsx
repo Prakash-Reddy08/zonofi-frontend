@@ -355,12 +355,22 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     <div
       className="sign-up"
       style={{
-        backgroundImage: `url(${SHARED_PNGS.SignUpBg})`,
-        backgroundSize: 'cover',
-        backgroundRepeat: 'no-repeat',
         flex: 1,
       }}
     >
+      <img
+        src={SHARED_PNGS.SignUpBg}
+        alt=""
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          zIndex: -1,
+        }}
+      />
       {renderStep()}
     </div>
   );

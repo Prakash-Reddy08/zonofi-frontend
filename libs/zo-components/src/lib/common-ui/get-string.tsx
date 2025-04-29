@@ -12,6 +12,7 @@ interface getStringProps {
   className?: string;
   icon?: string;
   isTextCentered?: boolean;
+  size?: number;
 }
 export const GetString: React.FC<getStringProps> = ({
   text,
@@ -20,6 +21,7 @@ export const GetString: React.FC<getStringProps> = ({
   fontColor,
   onClick,
   style,
+  size,
   isTextCentered,
   showAvatar = false,
   showTextUnderLine = false,
@@ -45,7 +47,7 @@ export const GetString: React.FC<getStringProps> = ({
       onClick={() => onClick && onClick()}
     >
       {showAvatar && <Avatar size={24} cfa={true} title={text} />}
-      {icon && <img alt="img" src={icon} width={'20px'} height={'20px'} />}
+      {icon && <img alt="img" src={icon} width={size} height={size} />}
       <span
         style={{
           ...fontConfig,

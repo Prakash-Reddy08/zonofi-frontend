@@ -875,7 +875,7 @@ const appTheme: AppTheme = {
         fontWeight: '500' as const,
       },
       regular: {
-        fontFamily: 'Segoe-UI',
+        fontFamily: 'Segoe-UI-VF',
         fontWeight: '500' as const,
       },
       medium: {
@@ -883,7 +883,7 @@ const appTheme: AppTheme = {
         fontWeight: '400' as const,
       },
       light: {
-        fontFamily: 'Segoe-UI',
+        fontFamily: 'Segoe-UI-VF',
         fontWeight: '300' as const,
       },
       italic: {
@@ -1497,7 +1497,7 @@ const appTheme: AppTheme = {
           fontWeight: '500' as const,
         },
         regular: {
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: '500' as const,
         },
         medium: {
@@ -1505,7 +1505,7 @@ const appTheme: AppTheme = {
           fontWeight: '400' as const,
         },
         light: {
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: '300' as const,
         },
         italic: {
