@@ -177,9 +177,11 @@ export const CatalogScreen: React.FC = () => {
           )}
         </>
       ) : (
-        <div className="catalog-screen-v2-loading">
-          <LoadingSpinner />
-        </div>
+        !error?.show && (
+          <div className="catalog-screen-v2-loading">
+            <LoadingSpinner />
+          </div>
+        )
       )}
       {/* main section end  */}
       {/* footer section start */}
