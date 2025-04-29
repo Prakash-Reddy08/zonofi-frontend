@@ -1459,7 +1459,7 @@ const Customers: React.FC = () => {
         }}
       >
         <div
-          style={{ padding: '4px 16px 4px 18px' }}
+          style={{ padding: '8px 12px', boxSizing: 'border-box' }}
           className="customers-screen-header-component"
         >
           <CustomHeader
