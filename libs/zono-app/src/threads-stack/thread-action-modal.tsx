@@ -22,7 +22,7 @@ interface ThreadActionModalProps {
     icon: React.ReactNode;
     text: string;
     onPress: () => void;
-    evenType?: TrackEventType;
+    eventType?: TrackEventType;
     titleColor?: ColorValue;
   }[];
 }
@@ -121,8 +121,9 @@ export const ThreadActionModal = React.forwardRef(
                   </View>
                 ) : (
                   <TouchableEvent
+                    activeOpacity={0.7}
                     onPress={item?.onPress}
-                    eventType={item?.evenType}
+                    eventType={item?.eventType}
                     style={[
                       globalStyles.p16,
                       globalStyles.flexRow,

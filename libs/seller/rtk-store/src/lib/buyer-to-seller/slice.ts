@@ -37,16 +37,36 @@ export const buyerToSellerSlice = createSlice({
   reducers: {
     updatedBuyerSelectedIds(
       state,
-      action: PayloadAction<string | number | (string | number)[] | null>
+      action: PayloadAction<null | {
+        id: string | number | (string | number)[];
+        isSingleSelection?: boolean;
+      }>
     ) {
-      if (Array.isArray(action.payload)) {
-        state.buyerSelectedIds = action.payload.filter((id) => id != null);
-      } else if (action.payload !== null) {
-        const idIndex = state.buyerSelectedIds.indexOf(action.payload);
-        if (idIndex > -1) {
-          state.buyerSelectedIds.splice(idIndex, 1);
+      const payload = action.payload;
+
+      if (payload === null) {
+        state.buyerSelectedIds = [];
+        return;
+      }
+
+      const { id, isSingleSelection = false } = payload;
+
+      if (Array.isArray(id)) {
+        state.buyerSelectedIds = id.filter((item) => item != null);
+      } else if (id !== null) {
+        if (isSingleSelection) {
+          if (state.buyerSelectedIds.includes(id)) {
+            state.buyerSelectedIds = [];
+          } else {
+            state.buyerSelectedIds = [id];
+          }
         } else {
-          state.buyerSelectedIds.push(action.payload);
+          const idIndex = state.buyerSelectedIds.indexOf(id);
+          if (idIndex > -1) {
+            state.buyerSelectedIds.splice(idIndex, 1);
+          } else {
+            state.buyerSelectedIds.push(id);
+          }
         }
       } else {
         state.buyerSelectedIds = [];

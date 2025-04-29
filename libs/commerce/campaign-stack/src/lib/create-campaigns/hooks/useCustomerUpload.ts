@@ -201,7 +201,9 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
         updateActionToastData({
           visibility: true,
           title: 'SUCCESS',
-          description: `${mapCustomerResponse?.data?.previewData?.length} customers added to campaign successfully`,
+          description: `${
+            mapCustomerResponse?.data?.stats?.addedToCampaign ?? 0
+          } customers added to campaign successfully`,
           type: MultiToastType.SUCCESS,
         })
       );

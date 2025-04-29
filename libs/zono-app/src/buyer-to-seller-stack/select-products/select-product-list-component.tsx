@@ -63,7 +63,6 @@ export const SelectProductListComponent: React.FC<
   useEffect(() => {
     resetPageNo();
     return () => {
-      // dispatch(updatedBuyerSelectedIds(null));
       dispatch(updateHasFetchedEmptyProducts(false));
       dispatch(updateNeedToReloadApi(false));
     };
@@ -177,7 +176,7 @@ export const SelectProductListComponent: React.FC<
   };
 
   const onProductSelectedPress = (id: number) => {
-    dispatch(updatedBuyerSelectedIds(id));
+    dispatch(updatedBuyerSelectedIds({ id }));
   };
 
   const handlePriceChange = (productVariantId: number, newPrice: number) => {

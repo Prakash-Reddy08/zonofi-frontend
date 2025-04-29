@@ -214,7 +214,7 @@ export const campaginsApi = Api.injectEndpoints({
           url: `/hub/commerce-v2/campaigns/customers`,
           method: 'DELETE',
           params: { ...params, random: Math.random() },
-          body: { customerIds },
+          body: { customerIds, workspaceId: params.sellerWorkspaceId },
         };
       },
     }),

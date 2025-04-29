@@ -29,7 +29,7 @@ export type TagGroup = {
 
 interface AssignSegmentsOrRoutesModalProps {
   backdrop: boolean;
-  onBackDropClick: () => void;
+  onBackDropClick: (isReFetch?: boolean) => void;
   customerId: string;
   title: string;
   addedChannelData: TagGroup[];
@@ -209,7 +209,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           })
         );
         setAlreadySelectedChannelIds((prev) => [...prev, ...newChannelIds]);
-        onBackDropClick();
+        onBackDropClick(true);
         setLoading(false);
       }
     }, [addChannelMembersResponse]);
@@ -230,7 +230,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         setAlreadySelectedChannelIds((prev) =>
           prev.filter((id) => !unselectedChannelIds.includes(id))
         );
-        onBackDropClick();
+        onBackDropClick(true);
         setLoading(false);
       }
     }, [removeChannelMembersResponse]);
@@ -285,6 +285,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         enableOverDrag={false}
         enableContentPanningGesture={false}
         onBackdropPress={() => {
+          onSearchTextChange('', true);
           setSelectedChannelIds(
             addedChannelData
               .filter((section) => section.title === title)
@@ -296,9 +297,13 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               .flatMap((section) => section.data.map((item) => item.id))
           );
           onBackDropClick();
+          
         }}
         enablePanDownToClose={false}
-        onBackAction={onBackDropClick}
+        onBackAction={()=>{
+          onSearchTextChange('', true);
+          onBackDropClick();
+        }}
         handleIndicatorStyle={[
           globalStyles.mB12,
           {
@@ -317,6 +322,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             isContainerFlex={false}
             onClose={() => {
               onBackDropClick();
+              onSearchTextChange('', true)
               setSelectedChannelIds(
                 addedChannelData
                   .filter((section) => section.title === title)

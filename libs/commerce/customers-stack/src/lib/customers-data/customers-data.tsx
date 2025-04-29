@@ -684,7 +684,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
-        priceList: <div>-</div>,
+        // priceList: <div>-</div>,
         mobileNumber: item?.phone,
         numberOfDivisions: item?.divisionCount,
         dlNumber: item.dlNumber,

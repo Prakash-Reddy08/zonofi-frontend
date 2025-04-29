@@ -10,14 +10,18 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { EmptyStateView, ModalWrapper } from '../../common';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  AllContactsData,
+  dispatch,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 
 interface AddCampaignCustomerModalProps {
   closeModal: () => void;
   onAddCampaignCustomer: (ids: string[]) => void;
   showLoader: boolean;
   selectedCustomerIds: string[];
-  onCustomerPress: (id: string) => void;
+  onCustomerPress: (item: AllContactsData) => void;
   onClearAllPress: () => void;
 }
 export const AddCampaignCustomerModal = forwardRef(

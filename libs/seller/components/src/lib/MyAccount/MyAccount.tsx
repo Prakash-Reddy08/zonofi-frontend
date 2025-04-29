@@ -42,11 +42,9 @@ import { OtherDetailsEditModal } from './components/other-details-edit-modal';
 import { OtherDetails } from './components/other-details';
 import { TopUpPaymentLoader } from './components/top-up-payment-loader';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { TopUpStatusModal } from './components/top-up-status-modal';
 
 export const MyAccount: React.FC = () => {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const sellerWorkspaceId = searchParams.get('workspaceId');
   const workspaceData = useAppSelector(getWorkspace);
   const [isSaveActive, setIsSaveActive] = useState(false);
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
@@ -55,13 +53,9 @@ export const MyAccount: React.FC = () => {
   const userData = useAppSelector(getUserData);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const hostedPageId = searchParams.get('hostedpage_id');
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [modal, setModal] = useState<boolean>(false);
   const [showState, setShowState] = useState(false);
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
-  const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
   const [isUserUpdated, setIsUserUpdated] = useState(false);
   const [isworkspaceUpdated, setIsworkspaceUpdated] = useState(false);
   const [screenWidth, setScreenWidth] = useState(
@@ -182,7 +176,9 @@ export const MyAccount: React.FC = () => {
         state: physicalAddress?.state ?? initialAddress?.state ?? '',
         neighborhood:
           physicalAddress?.neighborhood ?? initialAddress?.neighborhood ?? '',
-        formatted: physicalAddress?.formatted ?? '',
+        formatted:
+          (physicalAddress?.formatted || workspaceData?.address?.address1) ??
+          '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
@@ -192,47 +188,6 @@ export const MyAccount: React.FC = () => {
       currency: workspaceData?.defaultCurrencyCode ?? undefined,
     });
   };
-
-  useEffect(() => {
-    const pollApi = async () => {
-      try {
-        await paymentStatusReq({
-          params: {
-            hostedPageId: hostedPageId!,
-            sellerWorkspaceId: workspaceId!,
-          },
-        });
-      } catch (error) {
-        console.error('Polling error:', error);
-      }
-    };
-
-    pollApi();
-    //@ts-ignore
-    intervalRef.current = setInterval(pollApi, 3000);
-
-    // Set timeout to stop polling after 60 seconds
-    //@ts-ignore
-    timeoutRef.current = setTimeout(() => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    }, 60000); // 60,000 ms = 60 seconds
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, [hostedPageId, workspaceId]);
-
-  useEffect(() => {
-    if (paymentStatusRes?.data?.status === 'paid') {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      setPaymentProcessing(false);
-      setPaymentSuccess(true);
-    }
-  }, [paymentStatusRes]);
 
   useEffect(() => {
     const firmDetaisLanguageConfig =
@@ -270,12 +225,6 @@ export const MyAccount: React.FC = () => {
   useEffect(() => {
     setFirmDetailsValues();
     setIsSaveActive(false);
-  }, []);
-
-  useEffect(() => {
-    if (sellerWorkspaceId) {
-      setPaymentProcessing(true);
-    }
   }, []);
 
   const setErrorMessage = (key: string, msg: string) => {
@@ -539,7 +488,8 @@ export const MyAccount: React.FC = () => {
               gstin={workspaceData?.businessDetails?.gstin}
               validTill={workspaceData?.gstValidityEndDate ?? '-'}
               address={
-                workspaceData?.businessDetails?.physicalAddress?.formatted ??
+                (workspaceData?.businessDetails?.physicalAddress?.formatted ||
+                  workspaceData?.address?.address1) ??
                 '-'
               }
               email={workspaceData?.businessDetails.companyEmail || '-'}
@@ -633,7 +583,6 @@ export const MyAccount: React.FC = () => {
             isSaving={updateWorkspaceDetailsResponse?.isLoading}
           />
         ) : null)}
-      {paymentProcessing && <TopUpPaymentLoader />}
     </div>
   );
 };

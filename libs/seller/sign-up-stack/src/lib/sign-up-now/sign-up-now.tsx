@@ -10,7 +10,7 @@ import { Button } from '@mui/material';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
-  onUpdateValue: (key: string, value: string) => void;
+  onUpdateValue: (key: string, value: string | boolean) => void;
   checkingExistingUser: () => void;
 }
 
@@ -37,14 +37,18 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     resendEnabled,
     errorMessage,
     resendOTPInput,
+    setErrorMessage,
   } = useSignUpNow({ checkingExistingUser, onUpdateValue });
 
   return (
-    <SignUpContainer>
+    <SignUpContainer otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-bold seller-font-size-heading">
-            Sign up now
+          <span className="primary-font-bold seller-font-size-heading heading">
+            Get started with your email or phone number
+          </span>
+          <span className="primary-font-regular seller-font-size-medium sub-heading">
+            Try it free for 15 days. Continue for 3 months at ₹20,000
           </span>
         </div>
         <div className="sign-up-now-inputs">
@@ -56,14 +60,18 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               startAdornment={isEmail ? '' : '+91'}
               value={loginVal}
               onBlur={(val: string) => {}}
-              helperText="A 4 digit code will be sent"
               focusInput={!showOtpInput}
               disabled={showOtpInput}
               inputFieldProps={{
                 name: 'loginVal',
                 value: loginVal,
                 onChange: (e: { target: { value: string } }) => {
-                  const value = e.target.value;
+                  let value;
+                  if (!isEmail) {
+                    value = e.target.value.replace(/[^0-9\s]/g, '');
+                  } else {
+                    value = e.target.value;
+                  }
                   // const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
                   if (!isEmail && value.length <= 10) {
                     // Allow only up to 10 digits
@@ -82,11 +90,16 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 Mobile Number / Email Id<span>*</span>
               </span>
               <div className="sign-up-now-inputs-change-number">
-                <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`+91 ${loginVal}`}</span>
+                <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`${
+                  !isEmail ? '+91 ' : ''
+                }${loginVal}`}</span>
                 <Button
                   className="sign-up-now-inputs-change-number-button primary-font-regular"
                   variant="text"
-                  onClick={() => setShowOtpInput(false)}
+                  onClick={() => {
+                    setShowOtpInput(false);
+                    setErrorMessage('');
+                  }}
                 >
                   Change
                 </Button>
@@ -162,7 +175,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </div>
               {errorMessage && (
                 <span className="error-message primary-font-semibold">
-                  {errorMessage}
+                  {showOtpInput && errorMessage}
                 </span>
               )}
               <ZoButton

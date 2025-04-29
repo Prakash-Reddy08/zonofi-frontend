@@ -306,7 +306,10 @@ const CustomConfiguration: React.FC<Props> = ({
                     onChangeVal('isInvoicedDocumentCustom', e.target.checked)
                   }
                 />
-                <label className="checkBoxSettings">Files</label>
+                <label className="checkBoxSettings">
+                  {' '}
+                  Sales voucher document
+                </label>
               </div>
               <div
                 className={`form-group folderPath custom ${

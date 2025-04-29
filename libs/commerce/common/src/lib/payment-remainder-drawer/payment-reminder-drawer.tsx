@@ -17,7 +17,7 @@ interface PaymentReminderDrawerProps {
 export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
   open,
   onClose,
-  setToast
+  setToast,
 }) => {
   const {
     toastMsg,
@@ -34,10 +34,10 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
     createPaymentReminder,
     isPaymentReminderFetching,
     isPaymentReminderUploading,
-    
   } = usePaymentReminder({
     onClose,
-    setToast
+    setToast,
+    open,
   });
   return (
     <Drawer

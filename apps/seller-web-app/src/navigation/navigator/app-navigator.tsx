@@ -146,11 +146,11 @@ const AppNavigator: React.FC = () => {
     determineShouldSettingsHeaderBeRendered(location);
 
   if (location.pathname === '/') {
-    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    navigate(ALL_ROUTES.HOME_PAGE.path);
   }
 
   if (isLoggedInOnBehalf) {
-    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    navigate(ALL_ROUTES.HOME_PAGE.path);
   }
 
   useEffect(() => {

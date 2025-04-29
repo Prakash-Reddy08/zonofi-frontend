@@ -86,9 +86,9 @@ const CampaignCustomerViewComponent: React.FC<
 
   const onSearchPress = () => setShowSearch(!showSearch);
 
-  const onCustomerPress = (id: string) => {
-    setSelectedCustomer(id);
-    getChannelDetailsByCustomer(id, 'C');
+  const onCustomerPress = (item: AllContactsData) => {
+    setSelectedCustomer(item?.id);
+    getChannelDetailsByCustomer(item?.id, 'C');
   };
 
   const appliedFilters = useAppSelector(
@@ -157,7 +157,9 @@ const CampaignCustomerViewComponent: React.FC<
                 datalength={campaignCustomerData?.length}
                 showStatus
                 onCustomerPress={
-                  isEdit ? (id) => onCustomerEditPress?.(id) : onCustomerPress
+                  isEdit
+                    ? (item: AllContactsData) => onCustomerEditPress?.(item?.id)
+                    : onCustomerPress
                 }
                 loading={channelDetailsIsLoading}
                 selectedCustomer={selectedCustomer}

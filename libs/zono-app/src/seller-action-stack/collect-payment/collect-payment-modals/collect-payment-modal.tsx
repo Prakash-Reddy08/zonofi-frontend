@@ -7,6 +7,7 @@ import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
 import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CollectMediaItem } from '../../../types';
+import { colors } from '../../../styles';
 
 interface CollectPaymentModalProps {
   onClose: () => void;
@@ -101,13 +102,13 @@ export const CollectPaymentModal = React.forwardRef(
 
     const collectPaymentActions = [
       {
-        icon: <SVGS.PhotoBlack />,
+        icon: <SVGS.PhotoBlack fill={colors['lightTheme'].black} />,
         text: Strings.CHOOSE_FROM_PHOTOS,
         onPress: onChooseFromPhotos,
         showLoader: false,
       },
       {
-        icon: <SVGS.CameraBlack />,
+        icon: <SVGS.CameraBlack fill={colors['lightTheme'].black} />,
         text: Strings.TAKE_PHOTO,
         onPress: onTakePhoto,
         showLoader: false,

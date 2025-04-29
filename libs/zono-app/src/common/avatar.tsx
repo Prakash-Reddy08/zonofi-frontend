@@ -48,7 +48,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       label={getNameInitials(title || '') || '#'}
       size={size}
       labelStyle={[
-        globalStyles.ttHovesMedium16,
+        globalStyles.ttHovesMedium14,
         { color: colors['lightTheme'].avatarText },
         labelStyles,
       ]}

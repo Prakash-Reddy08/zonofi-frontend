@@ -4,6 +4,7 @@ import {
   useAppSelector,
   useLazySearchCustomerQuery,
   getWorkspaceId,
+  AssignedTeamMemberAction,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -27,6 +28,7 @@ import './customer-details-drawer.scss';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
+  assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
   closeDrawer: () => void;
   editableView?: boolean;
   selectedId: string;
@@ -41,6 +43,7 @@ export interface CustomerDetailsDrawer {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  ellipsisEnabled?: boolean;
 }
 
 export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
@@ -54,6 +57,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   setIsCustomerDetailsDrawerOpen,
   setSegmentDrawerType,
   setTab,
+  ellipsisEnabled = true,
+  assignActionHandler,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -92,68 +97,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   }, [open]);
 
-  const tabs = [
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Details"
-          icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.DetailsGreen} />
-          //     ) : (
-          //       <img src={SVGS.DetailsBlue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.Details} />
-          //   )
-          // }
-        />
-      ),
-      tabView: (
-        <CustomerDetails
-          customerDetails={customerDetails}
-          setSegmentDrawerType={setSegmentDrawerType}
-          setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
-          setOpenDrawer={setOpenDrawer}
-          setTab={setTab}
-          closeDrawer={closeDrawer}
-          // enableIcon={enableIcon}
-        />
-        /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
-      ),
-    },
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
-          icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.CFAGreen} />
-          //     ) : (
-          //       <img src={SVGS.CFAblue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.CFA} />
-          //   )
-          // }
-        />
-      ),
-      tabView: (
-        <CustomerCfaList
-          data={customerDetails?.cfaDetails}
-          isLoading={false}
-          type={'Customer'}
-        />
-      ),
-    },
-  ];
-
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
     let requestObject: any = {
@@ -162,6 +105,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       includeInactive: true,
       includeCFA: true,
       customerCode,
+      includeTeamMembers: true,
     };
     const response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
@@ -178,6 +122,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         dlNumber: data?.dlNumber,
         dlExpiryDate: data?.dlExpiry,
         name: data?.name,
+        inviteId: data?.inviteId,
         group:
           data?.['customerGroups']?.length !== 0
             ? data?.['customerGroups']
@@ -200,11 +145,81 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         segments: data?.segments,
         routes: data?.routes,
         teamMembers: data?.teamMembers,
+        shippingAddress: data?.shippingAddress?.shippingAddress1,
+        shippingCityName: data?.cityName,
+        ShippingState: data?.stateDetails?.name,
+        shippingPincode: data?.shippingAddress?.pincode,
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);
     }
   };
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          icon={<></>}
+        // icon={
+        //   focus ? (
+        //     isPharmConnect ? (
+        //       <img src={SVGS.DetailsGreen} />
+        //     ) : (
+        //       <img src={SVGS.DetailsBlue} />
+        //     )
+        //   ) : (
+        //     <img src={SVGS.Details} />
+        //   )
+        // }
+        />
+      ),
+      tabView: (
+        <CustomerDetails
+          customerDetails={customerDetails}
+          setSegmentDrawerType={setSegmentDrawerType}
+          setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+          setOpenDrawer={setOpenDrawer}
+          setTab={setTab}
+          closeDrawer={closeDrawer}
+          assignActionHandler={assignActionHandler}
+          handleGetCustomerDetails={handleGetCustomerDetails}
+        // enableIcon={enableIcon}
+        // enableIcon={enableIcon}
+        />
+        /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
+          icon={<></>}
+        // icon={
+        //   focus ? (
+        //     isPharmConnect ? (
+        //       <img src={SVGS.CFAGreen} />
+        //     ) : (
+        //       <img src={SVGS.CFAblue} />
+        //     )
+        //   ) : (
+        //     <img src={SVGS.CFA} />
+        //   )
+        // }
+        />
+      ),
+      tabView: (
+        <CustomerCfaList
+          data={customerDetails?.cfaDetails}
+          isLoading={false}
+          type={'Customer'}
+        />
+      ),
+    },
+  ];
+
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -265,6 +280,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
+  const truncateText = (
+    text: string,
+    maxLength: number,
+    ellipsisEnabled: boolean
+  ) => {
+    if (ellipsisEnabled && text.length > maxLength) {
+      return text.substring(0, maxLength) + '...';
+    }
+    return text;
+  };
+
   return (
     <Modal visible={openDrawer} transparent animationType="fade">
       <Drawer
@@ -278,7 +304,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         style={{
           backgroundColor: theme.drawer.background,
           width: '35%',
-          zIndex: 999999,
+          zIndex: 9999,
         }}
         className="customer-details-drawer-container"
         overlayOpacity={0.2}
@@ -330,17 +356,19 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     )}
                   </span> */}
 
-                  <Text
+                  <div
                     style={{
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                       fontSize: 16,
                       textTransform: 'capitalize',
                     }}
+                    title={ellipsisEnabled && customerDetails?.customerName?.length > 15 ? customerDetails?.customerName : undefined}
                   >
-                    {customerDetails.customerName}
-                  </Text>
-                  {customerDetails?.status === 'N' && (
+                    {truncateText(customerDetails?.customerName || '', 15, ellipsisEnabled)}
+
+                  </div>
+                  {/* {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>
                       <span
                         className="icon"
@@ -353,7 +381,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         />
                       </span>
                     </span>
-                  )}
+                  )} */}
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                   {/* <span className='headStatus'>
                     {customerDetails.invitationNotSent && (

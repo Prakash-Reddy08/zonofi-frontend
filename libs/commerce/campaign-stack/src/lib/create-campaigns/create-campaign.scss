@@ -60,6 +60,9 @@
       align-items: center;
       gap: 24px;
       margin-right: 8px !important;
+      padding: 8px;
+      cursor: pointer;
+      border-radius: 4px;
     }
 
     &-coin {
@@ -99,6 +102,7 @@
   flex-direction: column;
   gap: 8px;
   overflow-y: scroll;
+  padding-bottom: 60px;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -110,6 +114,7 @@
     padding: 16px;
     background-color: white;
     display: flex;
+    gap: 8px;
     &-title {
       font-family: 'Segoe-UI';
       font-size: 14px;
@@ -120,18 +125,6 @@
 
     border-radius: 12px;
     border: 1px solid #d9d9d9;
-
-    &:nth-child(1) {
-      gap: 8px;
-      padding: 16px;
-    }
-    &:nth-child(2) {
-      gap: 4px;
-    }
-
-    &:nth-child(3) {
-      gap: 16px;
-    }
   }
 
   &-card-content {
@@ -630,4 +623,13 @@
     border-left-color: #fff;
     border-left-style: solid;
   }
+}
+
+.scheduler-tool-tip-info {
+  background-color: #E6F0FF;
+  border-radius: 8px;
+  width: auto;
+  padding: 12px;
+  display: flex;
+  align-items: center;
 }

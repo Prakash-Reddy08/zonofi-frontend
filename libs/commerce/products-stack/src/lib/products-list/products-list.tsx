@@ -469,6 +469,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     return [
       {
         icon: SHARED_SVGS.EditPencilBlack,
+        size: 24,
         text: 'Edit',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
@@ -478,6 +479,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       {
         icon: SHARED_SVGS.offerIconStr,
         text: 'Create Scheme',
+        size: 24,
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
         },
@@ -488,6 +490,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ? SHARED_SVGS.DisableIcon
           : SHARED_SVGS.EnableIcon,
         text: product?.enabled ? 'Disable' : 'Enable',
+        size: 24,
         onClick: () => {
           onClickDisableEnable &&
             onClickDisableEnable(product?.id, product?.productId);
@@ -677,9 +680,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               },
               textOverflowLimit: 50,
             }
-          : product.sku,
+          : product?.sku,
         skuCodeSelection: {
-          title: product.sku,
+          title: product?.sku,
           image: (
             <ProtectedTouchableOpacity
               permissions={['order_write']}
@@ -747,7 +750,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
             product?.name?.length < 30 ? (
-              getProductTitle(product?.name, isActiveForOrder, product?.id)
+              getProductTitle(
+                _.startCase(product?.name.toLowerCase()),
+                isActiveForOrder,
+                product?.id
+              )
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <CustomPopUp
@@ -770,7 +777,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       }}
                       id="generic-table-cell-text"
                     >
-                      {titleTruncate(product.name ?? '-', 20)}
+                      {titleTruncate(
+                        _.startCase(product.name.toLowerCase()) ?? '-',
+                        20
+                      )}
                     </p>
                   }
                   arrow={true}
@@ -785,7 +795,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       }}
                       nativeID="generic-table-cell-text"
                     >
-                      {product?.name}
+                      {_.startCase(product?.name.toLowerCase())}
                     </Text>
                   }
                   padding={'10px'}

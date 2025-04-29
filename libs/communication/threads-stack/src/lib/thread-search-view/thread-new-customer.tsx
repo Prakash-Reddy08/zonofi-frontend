@@ -2,6 +2,7 @@ import { triggerToast } from '@zonofi/seller-design-system';
 import {
   ChannelTypeEnum,
   NotificationTypeEnum,
+  OrderImportSourceEnum,
   dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
@@ -110,6 +111,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         name: newMemberDetails.customerName,
         companyName: newMemberDetails.firmName,
         customerCode: newMemberDetails.customerCode,
+        importSource: OrderImportSourceEnum.MANUAL,
       },
     });
   };
