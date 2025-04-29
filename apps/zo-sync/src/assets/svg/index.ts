@@ -61,6 +61,7 @@ import settingsOnTab from './Settings_onTab.svg';
 import custom_column_onTab from './custom_column_onTab.svg';
 import warning from './Warning.svg';
 import infoCompanies from './Info2.svg';
+import warningVector from './warningVector .svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -126,4 +127,5 @@ export const ZO_SVGS = {
   custom_column_onTab: custom_column_onTab,
   warning: warning,
   infoCompanies: infoCompanies,
+  warningVector: warningVector,
 };

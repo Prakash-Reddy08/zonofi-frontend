@@ -190,7 +190,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     return fileUploaded && !openUploadModal ? (
       <>
         {!_.isEmpty(error) ? (
-          <div className="image-modal-uploaded-container">
+          <div
+            className="image-modal-uploaded-container"
+            style={{
+              minHeight: 200,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <div
               style={{
                 ...theme.fontConfig.semiBold,
@@ -447,14 +454,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         ) : null}
 
         <div className="campaign-form-card">
-          <GetString text="Campaign Type" fontStyle="semibold" />
-          <GetString
-            text="Add a short line of text"
-            fontStyle="regular"
-            fontSize="12px"
-            fontColor="#8C8C8C"
-          />
-
+          <div>
+            <GetString text="Campaign Type" fontStyle="semibold" />
+            <GetString
+              text="Choose how you want to showcase your products to customers"
+              fontStyle="regular"
+              style={{ color: '#8C8C8C' }}
+            />
+          </div>
           <div
             style={{
               ...globalStyles.displayFlex,
