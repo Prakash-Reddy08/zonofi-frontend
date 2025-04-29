@@ -54,7 +54,10 @@ export const PaymentLoader: React.FC = () => {
   }, [hostedPageId, workspaceId]);
 
   useEffect(() => {
-    if (paymentStatusRes?.data?.status === 'paid') {
+    if (
+      paymentStatusRes?.data?.status === 'paid' ||
+      paymentStatusRes?.data?.status === 'redirectLink'
+    ) {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       setInitialStep(SignUpStep.LAUNCH);
