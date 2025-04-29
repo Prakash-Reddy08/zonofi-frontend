@@ -450,7 +450,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           <div>
             <GetString text="Campaign Type" fontStyle="semibold" />
             <GetString
-              text="Choose how you want to showcase your products to buyers."
+              text="Choose how you want to showcase your products to customers"
               fontStyle="regular"
               style={{ color: '#8C8C8C' }}
             />
