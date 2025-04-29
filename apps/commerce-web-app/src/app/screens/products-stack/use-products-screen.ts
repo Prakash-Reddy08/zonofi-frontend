@@ -586,10 +586,7 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickDisableEnable = (
-    selectedProductVariantId: number,
-    selectedProductId?: number
-  ) => {
+  const onClickDisableEnable = (selectedProductVariantId: number, selectedProductId?: number) => {
     const selectedProduct = productsResponse?.data?.products?.find(
       (product) => {
         return (

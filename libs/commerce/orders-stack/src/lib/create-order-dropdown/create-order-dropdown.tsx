@@ -24,6 +24,8 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Hoverable } from 'react-native-web-hover';
 import { IoSearchOutline } from 'react-icons/io5';
 import { BsUpload } from 'react-icons/bs';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+
 
 export interface CreateOrderDropdownProps {
   isCfa?: boolean;
@@ -325,9 +327,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue } from '@zonofi/common';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+
 
 const styles = EStyleSheet.create({
   listItem: {
