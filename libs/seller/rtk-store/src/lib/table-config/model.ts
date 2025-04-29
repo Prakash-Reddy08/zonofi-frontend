@@ -517,7 +517,7 @@ export type CustomersColumnKey =
   // | 'groups'
   | 'teamMember'
   | 'action'
-  | 'priceList';
+// | 'priceList';
 // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
@@ -1415,12 +1415,12 @@ export interface ColumnConfig {
   isActionable?: boolean;
   icon?: any;
   alignment?:
-    | 'flex-start'
-    | 'flex-end'
-    | 'center'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly';
+  | 'flex-start'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;

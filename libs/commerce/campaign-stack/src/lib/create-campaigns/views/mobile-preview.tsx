@@ -330,7 +330,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                       style={{
                         width: '100%',
                         height: '100%',
-                        borderRadius: 16,
+                        borderRadius: 8,
                       }}
                     />
                   </div>

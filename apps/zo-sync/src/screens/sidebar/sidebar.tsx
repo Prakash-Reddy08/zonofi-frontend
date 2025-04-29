@@ -41,19 +41,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   };
 
   const onLogout = () => {
-     // @ts-ignore
+    // @ts-ignore
     if (!window.electron) {
       console.warn('Electron not available, skipping preference update.');
       dispatch(logOut());
       navigate('/');
       return;
     }
-   // @ts-ignore
+    // @ts-ignore
     window.electron
       .getPreferences()
       .then((pref) => {
         console.log('Preferences Response:', pref);
-         // @ts-ignore
+        // @ts-ignore
         return window.electron.setPreferences({
           ...pref,
           userData: undefined,
@@ -70,8 +70,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         navigate('/');
       });
   };
-  
-  
 
   useEffect(() => {}, []);
 
@@ -168,18 +166,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </a>
             </li>
             <li
-                className={`pricelist ${
-                  isActive('/home?screen=pricelist') ? 'active' : ''
-                }`}
+              className={`pricelist ${
+                isActive('/home?screen=pricelist') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('pricelist', '/home?screen=pricelist')
+                }
               >
-                <a
-                  onClick={() =>
-                    handleNavigation('pricelist', '/home?screen=pricelist')
-                  }
-                >
-                  Price List
-                </a>
-              </li>
+                Price List
+              </a>
+            </li>
             <li
               className={`invoices ${
                 isActive('/home?screen=invoices') ? 'active' : ''
@@ -245,7 +243,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         </div>
       </div>
       <div className="sidebar_bottomsection">
-        <p>© 2025 Zono Tradetech</p>
+        <p>© {new Date().getFullYear()} Zono Tradetech</p>
       </div>
     </div>
   );

@@ -393,17 +393,16 @@ const MobilePreview = ({
             alt="Uploaded"
             style={{
               width: '100%',
-              borderRadius: 16,
+              borderRadius: 8,
             }}
           />
         ) : (
           <img
-            src={SHARED_SVGS.Image}
+            src={SHARED_SVGS.PhotoIcon}
             alt="Uploaded"
             style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 16,
+              width: 50,
+              height: 50,
             }}
           />
         )}
@@ -460,7 +459,7 @@ const MobilePreview = ({
               alt="Uploaded"
               style={{
                 width: '100%',
-                borderRadius: 16,
+                borderRadius: 8,
               }}
             />
           </div>
@@ -470,11 +469,12 @@ const MobilePreview = ({
             style={{ padding: campaignData.uploadFile ? '0px' : '' }}
           >
             <img
-              src={SHARED_SVGS.Image}
+              src={SHARED_SVGS.PhotoIcon}
               alt="Uploaded"
               style={{
-                width: '100%',
-                borderRadius: 16,
+                width: 50,
+                maxWidth: 50,
+                height: 50,
               }}
             />
           </div>

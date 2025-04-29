@@ -183,6 +183,7 @@ interface OtherDetailsProps {
   listDivisionAPIResponse: any;
   onBack: () => void;
   onContinue: () => void;
+  isLoading: boolean;
   selectedDivisions: SelectedDivisions;
   setSelectedDivisions: (value: any) => void;
   isSwitchOn: boolean;
@@ -221,6 +222,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   listDivisionAPIResponse,
   onBack,
   onContinue,
+  isLoading,
   selectedDivisions,
   setSelectedDivisions,
   isSwitchOn,
@@ -249,6 +251,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     setIsSwitchOn(event.target.checked);
     console.log('Switch toggled:', event.target.checked);
   };
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   useEffect(() => {
     getStatesAPI();
@@ -479,14 +485,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <button
           className="close-button"
           onClick={onClose}
-          // style={{
-          //   backgroundColor: '#d9d9d9',
-          //   borderRadius: '50%',
-          //   padding: '4px',
-          //   display: 'flex',
-          //   alignItems: 'center',
-          //   justifyContent: 'center',
-          // }}
+        // style={{
+        //   backgroundColor: '#d9d9d9',
+        //   borderRadius: '50%',
+        //   padding: '4px',
+        //   display: 'flex',
+        //   alignItems: 'center',
+        //   justifyContent: 'center',
+        // }}
         >
           <img src={SHARED_SVGS.CloseIconNew} />
         </button>
@@ -1104,12 +1110,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '48%' }}
-          label="Add Customer"
+          // label="Add Customer"
+          label={
+            isLoading
+              ? 'Adding...'
+              : isEdit
+                ? 'Update Customer'
+                : 'Add Customer'
+          }
           variant="primary"
           size="medium"
           shape="squared"
           startIcon={<Check size={20} />}
-          // isLoading={isLoading}
+          isLoading={isLoading}
           // disabled={isLoading || isLoadingCustomer}
           onClick={onContinue}
         />

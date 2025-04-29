@@ -291,16 +291,22 @@ export const useCustomersUpload = () => {
       },
     });
   };
-
+  const navigateToCustomersPage = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
+      state: {
+        showBulkUploadSuccessModal: true,
+      },
+    });
+  };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
-      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
+      navigateToCustomersPage();
     }
   }, [updateColumnMappingAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse.isSuccess) {
-      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
+      navigateToCustomersPage();
     }
   }, [updateRecordAPIResponse]);
 
@@ -320,7 +326,7 @@ export const useCustomersUpload = () => {
         setSteps((prev) => [...prev, 'Column Mapping']);
         setActiveStep('Column Mapping');
       } else {
-        navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
+        navigateToCustomersPage();
       }
     }
   }, [uploadFileResponse]);

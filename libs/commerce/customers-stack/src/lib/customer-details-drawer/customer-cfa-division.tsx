@@ -47,6 +47,10 @@ const DivisionComponent = (props: {
   const [divisions, setDivisions] = useState(data.divisions);
   const [isDeleted, setIsDeleted] = useState(false);
 
+  const [isEditing, setIsEditing] = useState(false);
+  const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
+  const [originalDivisions, setOriginalDivisions] = useState<string[]>([]);
+
   // Menu state
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -165,7 +169,12 @@ const DivisionComponent = (props: {
                 transition: 'background-color 0.2s ease-in-out',
               }}
             >
-              {isExpanded ? <ExpandLess /> : <ExpandMore />}
+              {/* {isExpanded ? <ExpandLess /> : <ExpandMore />} */}
+              {isExpanded ? (
+                <img src={SHARED_SVGS.SelectArrowUp} width={16} height={16} alt="Expand Less" />
+              ) : (
+                <img src={SHARED_SVGS.SelectArrowDown} width={16} height={16} alt="Expand More" />
+              )}
             </IconButton>
             <IconButton
               onClick={(event) => {
@@ -182,6 +191,7 @@ const DivisionComponent = (props: {
                 borderRadius: 2,
                 backgroundColor: open ? '#ebf6fd' : 'transparent', // Change background color when open
                 transition: 'background-color 0.2s ease-in-out',
+                display: 'none'
               }}
             >
               <MoreVert />
@@ -190,9 +200,37 @@ const DivisionComponent = (props: {
         </AccordionSummary>
 
         <AccordionDetails className='accDetails'>
-          <span className='divisionCount'>
+          {/* <span className='divisionCount'>
             Divisions ({props.data.divisions.length})
-          </span>
+          </span> */}
+          {isEditing ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className='divisionCount'>
+                Edit Division ({selectedDivisions.length}/{divisions.length})
+              </span>
+              {selectedDivisions.length > 0 && (
+                <button
+                  style={{
+                    padding: '4px 8px',
+                    color: '#DD360C',
+                    border: 'none',
+                    borderRadius: 4,
+                    cursor: 'pointer',
+                    fontWeight: '600',
+                  }}
+                  onClick={() => {
+                    setSelectedDivisions([]);
+                  }}
+                >
+                  Clear Selection
+                </button>
+              )}
+            </div>
+          ) : (
+            <span className='divisionCount'>
+              Divisions ({divisions.length})
+            </span>
+          )}
           <div className='accDetails_Sec'
             style={{ overflow: 'scroll', maxHeight: '370px' }}
           >
@@ -202,13 +240,38 @@ const DivisionComponent = (props: {
                 code: string | null | undefined;
                 isActive: boolean | null | undefined;
               }) => {
+                const isSelected = selectedDivisions.includes(i.name || "");
                 return (
-                  <div className='detailsSec'>
-                    <span className='name'>{i?.name}</span>
-                    {/* <span className='code'>{i?.code}</span> */}
-                    {/* <span className='status'>
-                      {<CustomerCfaDivisionTag isActive={i.isActive} />}
-                    </span> */}
+                  // <div className='detailsSec'>
+                  //   <span className='name'>{i?.name}</span>
+                  //   {/* <span className='code'>{i?.code}</span> */}
+                  //   {/* <span className='status'>
+                  //     {<CustomerCfaDivisionTag isActive={i.isActive} />}
+                  //   </span> */}
+                  // </div>
+                  <div
+                    className='detailsSec'
+                    key={i.name}
+                    onClick={() => {
+                      if (isEditing) {
+                        if (isSelected) {
+                          setSelectedDivisions(selectedDivisions.filter(name => name !== i.name));
+                        } else {
+                          setSelectedDivisions([...selectedDivisions, i.name || ""]);
+                        }
+                      }
+                    }}
+                    style={{
+                      border: isSelected ? '1px solid #32A7E8' : '1px solid #d9d9d9',
+                      backgroundColor: isSelected ? '#CEEAF9' : '#fff',
+                      // borderRadius: 6,
+                      // marginBottom: 8,
+                      // padding: 8,
+                      cursor: isEditing ? 'pointer' : 'default',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    <span className='name'>{i.name}</span>
                   </div>
                 );
               }
@@ -216,6 +279,47 @@ const DivisionComponent = (props: {
           </div>
 
         </AccordionDetails>
+        {isEditing && (
+          <div className="edit-buttons" style={{ display: 'flex', gap: 12, marginBottom: 16, justifyContent: 'end' }}>
+            <button
+              style={{
+                padding: '8px',
+                backgroundColor: '#fff',
+                color: '#32A7E8',
+                border: 'none',
+                borderRadius: 4,
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: '600',
+              }}
+              onClick={() => {
+                setSelectedDivisions(originalDivisions);
+                setIsEditing(false);
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              style={{
+                padding: '8px',
+                backgroundColor: '#32A7E8',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 4,
+                cursor: 'pointer',
+                fontSize: '14px',
+                minWidth: '100px',
+                fontWeight: '600',
+              }}
+              onClick={() => {
+                console.log('Saved Divisions:', selectedDivisions);
+                setIsEditing(false);
+              }}
+            >
+              Save
+            </button>
+          </div>
+        )}
       </Accordion>
       <div className='moreVert_icon'>
         <div ref={menuRef}>
@@ -242,11 +346,22 @@ const DivisionComponent = (props: {
             <MenuItem
               onClick={() => {
                 setAnchorEl(null);
-                console.log("Edit clicked");
+                setIsEditing(true);      // ✅ Start editing mode
+                setExpandedIndex(index); // ✅ Force open AccordionDetails
+                setOriginalDivisions(divisions.map((div: any) => div.name || ""));
+                setSelectedDivisions(divisions.map((div: any) => div.name)); // Default select all or you can empty []
+              }}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                '&:hover': {
+                  backgroundColor: '#EBF6FD',
+                },
               }}
             >
-              <span className="edit-icon">
-                <img src={SHARED_SVGS?.EditPencilIcon} alt="EditIcon" />
+              <span className="edit-icon" style={{ display: 'flex' }}>
+                <img width={20} src={SHARED_SVGS?.EditPencilBlack} alt="EditIcon" />
               </span>
               Edit
             </MenuItem>
@@ -258,6 +373,14 @@ const DivisionComponent = (props: {
               onClick={() => {
                 handleDeleteCfaDivision();
                 handleMenuClose(); // ⬅ Close menu after deleting
+              }}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                '&:hover': {
+                  backgroundColor: '#FCEBE7',
+                },
               }}
               className='delete'
             >

@@ -89,7 +89,7 @@ import {
   cfaCustomerWiseProductReportFilterRequest,
   CampaignCustomersReportResponse,
   CampaignCustomersReportRequest,
-  salesmenReportDownloadRequest
+  salesmenReportDownloadRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -335,7 +335,10 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
-    downloadSalesmenReport:builder.mutation<string, salesmenReportDownloadRequest>({
+    downloadSalesmenReport: builder.mutation<
+      string,
+      salesmenReportDownloadRequest
+    >({
       query(arg) {
         return {
           url: `/hub/reports/api/v1/salesmen-detail-report/download`,
@@ -344,7 +347,7 @@ export const reportsApi = Api.injectEndpoints({
           responseHandler: (response) => response.blob(),
         };
       },
-    }), 
+    }),
 
     cfaCustomerWiseProductReport: builder.mutation<
       cfaCustomerWiseProductReportResponse,
@@ -821,11 +824,19 @@ export const reportsApi = Api.injectEndpoints({
               ListInputItemOptions.customers
             )?.filter((x: any) => x.value);
 
+            const salesTeamMembers = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.salesTeamMembers,
+              'salesTeamMemberId',
+              'salesTeamMemberName',
+              ListInputItemOptions.salesCfa
+            )?.filter((x: any) => x.value);
+
             dispatch(
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
                   customer: customerInputItems ?? [],
+                  salesTeamMembers: salesTeamMembers ?? [],
                 },
               })
             );
@@ -1223,5 +1234,5 @@ export const {
   useCfaCustomerWiseProductReportMutation,
   useCfaCustomerWiseProductReportFilterMutation,
   useCampaignCustomersReportMutation,
-  useDownloadSalesmenReportMutation
+  useDownloadSalesmenReportMutation,
 } = reportsApi;

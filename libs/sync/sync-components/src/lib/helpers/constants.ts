@@ -218,6 +218,7 @@ export const tallyCompaniesRequestPayload = `
                     <COLLECTION NAME="List of Companies" ISMODIFY="No" ISFIXED="No" ISINITIALIZE="Yes" ISOPTION="No" ISINTERNAL="No">
                         <TYPE>Company</TYPE>
                         <NATIVEMETHOD>Name</NATIVEMETHOD>
+                        <NATIVEMETHOD>GUID</NATIVEMETHOD>
                     </COLLECTION>
                 </TDLMESSAGE>
             </TDL>

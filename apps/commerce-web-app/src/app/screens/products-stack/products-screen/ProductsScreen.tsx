@@ -22,6 +22,7 @@ import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  BulkUploadSuccessModal,
   CustomHeader,
   SegmentActionsFooter,
   Toast,
@@ -117,6 +118,9 @@ export const ProductsScreen: React.FC = () => {
     getProductStatus,
     setSelectedProductId,
     goToUploadProductHistory,
+    showBulkUploadSuccessModal,
+    setShowBulkUploadSuccessModal,
+    onViewUploadStatus,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -528,6 +532,18 @@ export const ProductsScreen: React.FC = () => {
         type="success"
         startAdornment={<SVGS.TickDoneCheck />}
       />
+      {showBulkUploadSuccessModal && (
+        <BulkUploadSuccessModal
+          entityType="products"
+          path="Products"
+          actionMenuText="action menu"
+          uploadHistoryText="View Upload History"
+          onClose={() => {
+            setShowBulkUploadSuccessModal(false);
+          }}
+          onViewStatus={onViewUploadStatus}
+        />
+      )}
     </>
   );
 };

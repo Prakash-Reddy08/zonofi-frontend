@@ -51,7 +51,7 @@ export const useSettings = () => {
     productStartDate: '',
     voucherProductStartDate: '',
     voucherStartDate: '',
-    voucherCustomerStartDate:  '',
+    voucherCustomerStartDate: '',
     salesOrderDate: '',
     batchSize: '5000',
     isProductMaster: false,
@@ -74,6 +74,8 @@ export const useSettings = () => {
     customerAlterId: '0',
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
+    isTallyConnected: false,
+    companyName: '',
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
@@ -163,7 +165,8 @@ export const useSettings = () => {
           isSyncInvoices: pref?.settings?.isSyncInvoices,
           isSyncLedger: pref?.settings?.isSyncLedger,
           isAll: pref?.settings?.isAll,
-
+          companyName: pref?.settings?.companyName,
+          isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId: pref?.CUSTOMER_ALTERID?.[workspaceId],
           productAlterId: pref?.PRODUCT_ALTERID?.[workspaceId],
           voucherProductAlterID: pref?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId],
@@ -277,6 +280,8 @@ export const useSettings = () => {
             isSyncInvoices: config?.isSyncInvoices,
             isSyncLedger: config?.isSyncLedger,
             isAll: config?.isAll,
+            isTallyConnected: config?.isTallyConnected,
+            companyName: config?.companyName,
           },
         });
       }
@@ -359,7 +364,10 @@ export const useSettings = () => {
       .then((response) => {
         console.log('Raw API Response3:', response);
         if (response?.success) {
-          onChangeVal('invoicedFolderPathCustom', response?.invoicedFolderPathCustom);
+          onChangeVal(
+            'invoicedFolderPathCustom',
+            response?.invoicedFolderPathCustom
+          );
         } else {
           console.log('Folder selection was canceled.');
         }
@@ -494,6 +502,8 @@ export const useSettings = () => {
       voucherProductAlterID: getSettingsConfig?.voucherProductAlterID,
       voucherAlterId: getSettingsConfig?.voucherAlterId,
       voucherCustomerAlterId: getSettingsConfig?.voucherCustomerAlterId,
+      isTallyConnected: getSettingsConfig?.isTallyConnected,
+      companyName: getSettingsConfig?.companyName,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -578,19 +588,37 @@ export const useSettings = () => {
 
   useEffect(() => {
     if (!config.isCustomerMaster) {
-      onChangeVal('isVoucherCustomerMaster', false);
+      setConfig((prev) => ({
+        ...prev,
+        isVoucherCustomerMaster: false,
+      }));
     }
   }, [config.isCustomerMaster]);
 
   useEffect(() => {
     if (!config.isProductMaster) {
-      onChangeVal('isVoucherProductMaster', false);
+      setConfig((prev) => ({
+        ...prev,
+        isVoucherProductMaster: false,
+      }));
     }
   }, [config.isProductMaster]);
 
   useEffect(() => {
     if (!config?.voucherCustomerStartDate) {
-      onChangeVal('voucherCustomerStartDate', moment().format('YYYYMMDD'));
+      setConfig((prev) => ({
+        ...prev,
+        voucherCustomerStartDate: moment().format('YYYYMMDD'),
+      }));
+    }
+  }, [config]);
+
+  useEffect(() => {
+    if (!config?.isSyncVoucher) {
+      setConfig((prev) => ({
+        ...prev,
+        isInvoicedDocuments: false,
+      }));
     }
   }, [config]);
 
