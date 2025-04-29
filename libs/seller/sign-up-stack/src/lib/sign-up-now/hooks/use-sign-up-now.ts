@@ -78,7 +78,8 @@ export const useSignUpNow = ({
   };
   useEffect(() => {
     onUpdateValue('isEmail', isEmail);
-  });
+  }, [isEmail]);
+
   useEffect(() => {
     if (sendOtpAPIResponse.isSuccess) {
       if (isEmail) {
