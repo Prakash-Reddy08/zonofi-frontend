@@ -190,7 +190,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: false,
+      hideInMobile: true,
       hideInWeb: false,
     },
     template: {
