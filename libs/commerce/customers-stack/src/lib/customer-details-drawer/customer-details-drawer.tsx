@@ -56,7 +56,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   setIsCustomerDetailsDrawerOpen,
   setSegmentDrawerType,
   setTab,
-  ellipsisEnabled = false,
+  ellipsisEnabled = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
