@@ -452,7 +452,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         fontColor: 'black',
       },
       {
-        icon: SHARED_SVGS.DeleteIcon,
+        icon: SHARED_SVGS.DeleteIconRed,
         text: 'Delete',
         onClick: () => {
           onUploadFile({
@@ -472,7 +472,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
     const images = data?.products?.[0]?.productVariants?.[0]?.assets;
 
     const [kebabMenuOpen, setKebabMenuOpen] = useState<boolean>(false);
-    const [kebabMenuHovered, setKebabMenuHovered] = useState<boolean>(false);
+    const [kebabMenuHovered, setKebabMenuHovered] = useState<string | null>(
+      null
+    );
     const [hoveredItemIndex, setHoveredItemIndex] = useState<number | null>(
       null
     );
@@ -577,18 +579,21 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        padding: 8,
+                        padding: '4px',
                         borderRadius: '2px',
-                        backgroundColor: kebabMenuHovered
-                          ? '#ceeaf9'
-                          : 'transparent',
+                        backgroundColor:
+                          kebabMenuHovered === `images${idx}`
+                            ? '#ceeaf9'
+                            : 'transparent',
                         cursor: 'pointer',
                       }}
                       onClick={handleKebabClick}
                       onMouseEnter={() => {
+                        setKebabMenuHovered(`images${idx}`);
                         setHoveredItemIndex(idx);
                       }}
                       onMouseLeave={() => {
+                        setKebabMenuHovered(null);
                         setHoveredItemIndex(null);
                       }}
                     >
@@ -596,7 +601,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                         svg={SHARED_SVGS.KebabMenuComp}
                         colors={{
                           fill:
-                            hoveredItemIndex === idx ? '#32A7E8' : '#000000',
+                            kebabMenuHovered === `images${idx}`
+                              ? '#32A7E8'
+                              : '#000000',
                         }}
                         width={20}
                         height={20}
