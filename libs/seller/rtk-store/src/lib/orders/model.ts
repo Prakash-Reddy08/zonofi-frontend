@@ -2143,12 +2143,9 @@ export interface OrderFilterResponse {
     sales: string;
     [key: string]: string; // allows extra properties of string type
   };
-<<<<<<< HEAD
   userType: {
     [key: string]: string;
   };
-=======
->>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
 }
 
 // common order res from order and po

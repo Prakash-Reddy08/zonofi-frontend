@@ -25,6 +25,8 @@ import { Hoverable } from 'react-native-web-hover';
 import { IoSearchOutline } from 'react-icons/io5';
 import { BsUpload } from 'react-icons/bs';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/common';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 
 export interface CreateOrderDropdownProps {
