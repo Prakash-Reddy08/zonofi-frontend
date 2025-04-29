@@ -30,7 +30,7 @@ export const RowRadioButtonsGroup: React.FC<{
     '&.MuiTypography-root': {
       font: 'Segoe UI',
       margin: 0,
-      fontFamily: 'Segoe-UI',
+      fontFamily: 'Segoe-UI-VF',
       fontSize: '14px',
       fontWeight: 500,
       lineHeight: '20px',

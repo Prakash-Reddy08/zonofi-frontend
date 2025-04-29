@@ -1411,11 +1411,11 @@ const styles = StyleSheet.create({
   },
   lightText: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   lightTextGrey: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     color: colors.manatee.color,
   },
   container: {
@@ -1436,7 +1436,7 @@ const styles = StyleSheet.create({
   },
   paymentIncludeText: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     color: colors.manatee.color,
     fontWeight: '300',
     paddingTop: 10,

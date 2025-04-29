@@ -44,7 +44,7 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
     return (
       <div
         style={{
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontSize: '14px',
           display: 'flex',
           gap: '15px',
@@ -121,14 +121,14 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis
           tickLine={false}
-          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
+          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI-VF' }}
           dataKey="date"
           interval={0}
           tickFormatter={(val: string) => `${moment(val).format('D MMM')}`}
         />
         <YAxis
           tickLine={false}
-          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
+          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI-VF' }}
           tickFormatter={renderYAxisTick}
         />
         <Tooltip
@@ -139,7 +139,7 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
           verticalAlign="bottom"
           align="center"
           fontSize={14}
-          fontFamily="Segoe-UI"
+          fontFamily="Segoe-UI-VF"
         />
         <Bar dataKey="fieldTeam" stackId="a" fill="#1E90FF" name="Field Team" />
         <Bar
@@ -162,7 +162,7 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
             dataKey="totalRevenue"
             position="top"
             fontSize={12}
-            fontFamily="Segoe-UI"
+            fontFamily="Segoe-UI-VF"
             formatter={(value: number) =>
               getCalculatedAmount(value?.toString())
             }

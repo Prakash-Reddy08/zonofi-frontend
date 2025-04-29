@@ -181,7 +181,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span
               style={{
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 whiteSpace: 'nowrap',
                 display: 'flex',
                 alignItems: 'center',
@@ -193,7 +193,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
             <span
               style={{
                 color: 'rgb(117, 129, 149)',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: '500',
                 fontSize: 12,
                 margin: 1,

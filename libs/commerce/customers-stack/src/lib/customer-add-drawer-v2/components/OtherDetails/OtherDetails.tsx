@@ -113,7 +113,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -122,7 +122,7 @@ const commonSelectStyles = {
     borderColor: '#e5e7eb',
   },
   // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI',
+  //   fontFamily: 'Segoe-UI-VF',
   //   fontSize: '10px',
   // },
 };

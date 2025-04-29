@@ -331,7 +331,7 @@ export const CampaignDetail = () => {
                       />
                       <span
                         className="custom-footer-button-text"
-                        style={{ fontFamily: ' Segoe-UI' }}
+                        style={{ fontFamily: ' Segoe-UI-VF' }}
                       >
                         Assign Segments/Routes
                       </span>

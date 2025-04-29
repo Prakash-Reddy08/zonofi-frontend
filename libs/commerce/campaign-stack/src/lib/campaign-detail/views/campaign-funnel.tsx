@@ -61,7 +61,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
               style={{
                 fontSize: '14px',
                 color: '#333',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               {entry.value}
@@ -97,7 +97,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
         fill={filteredColors[index % filteredColors.length]}
         textAnchor={x > cx ? 'start' : 'end'}
         fontSize={14}
-        fontFamily={'Segoe-UI'}
+        fontFamily={'Segoe-UI-VF'}
       >
         {`${filteredData[index].value}`}
       </text>
@@ -168,7 +168,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
           dy={18}
           textAnchor={textAnchor}
           fill="#333"
-          fontFamily={'Segoe-UI'}
+          fontFamily={'Segoe-UI-VF'}
         >
           {payload.name}
         </text>
