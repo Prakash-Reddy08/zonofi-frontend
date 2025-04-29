@@ -5,6 +5,7 @@ import {
   useLazySearchCustomerQuery,
   getWorkspaceId,
   AssignedTeamMemberAction,
+  useAddCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -75,6 +76,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const [isHovered, setIsHovered] = useState(false);
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useAddCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
@@ -155,6 +158,30 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
+  const updateSelectedCfaDivisionDetails = async (updatedCfaDivision:any) => {
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      customers: [{
+        senderWorkspaceId: workspaceId,
+        phone: customerDetails?.phoneNumber,
+        customerDetails: {
+          name:customerDetails?.name,
+          companyName:customerDetails?.companyName,
+          telephone:customerDetails?.phoneNumber,
+          customerCode: customerDetails?.distributorCode,
+          importSource: "manual"
+        },
+        cfa:updatedCfaDivision
+      }]
+    };
+  
+    try {
+      await createCustomersAPI(payload);
+    } catch (error) {
+      console.error("Failed to create customer:", error);
+    }
+  };
+  
   const tabs = [
     {
       tabOption: (focus: boolean) => (
@@ -215,6 +242,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           data={customerDetails?.cfaDetails}
           isLoading={false}
           type={'Customer'}
+          updateSelectedCfaDivisionDetails={updateSelectedCfaDivisionDetails}
         />
       ),
     },
@@ -460,6 +488,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
 
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { CustomersData } from '../customers-data';
 
 const styles = EStyleSheet.create({
   text: {
