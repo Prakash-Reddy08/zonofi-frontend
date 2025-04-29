@@ -359,7 +359,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       fontSize: 16,
                       textTransform: 'capitalize',
                     }}
-                    title={ellipsisEnabled && customerDetails? .customerName?.length > 15 ? customerDetails?.customerName : undefined}
+                    title={ellipsisEnabled && customerDetails?.customerName?.length > 15 ? customerDetails?.customerName : undefined}
                   >
                     {truncateText(customerDetails?.customerName || '', 15, ellipsisEnabled)}
 
