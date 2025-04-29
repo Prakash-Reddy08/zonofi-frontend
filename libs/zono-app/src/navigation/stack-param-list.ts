@@ -1,4 +1,3 @@
-import { SendOrderReceiptScreen } from './../../../../apps/zono-mobile-app/src/screens/seller-action-stack/send-order-receipt/send-order-receipt-screen';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {

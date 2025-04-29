@@ -1,9 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native';
-import React, { FC, useCallback, useRef } from 'react';
+import React, { FC, useCallback, useRef, useState } from 'react';
 import {
+  colors,
   DaybookModalGroup,
   DaybookScreenModalRef,
   FilterSelectionItemOptions,
+  globalStyles,
+  GradientButton,
   OrdersView,
   ScreenWrapper,
   SearchFilterHeader,
@@ -33,6 +36,9 @@ export const SendOrderReceiptScreen: FC<
   const { publishMessage } = usePublishMessage();
   const userId = userDetails?.id;
   const ref = useRef<DaybookScreenModalRef>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [ordersData, setOrdersData] = useState<OrderData[]>([]);
+  const [loading, setLoading] = useState<boolean>(false)
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -49,12 +55,9 @@ export const SendOrderReceiptScreen: FC<
     []
   );
 
-  const sendOrderReceipt = async (
-    selectedIds: string[],
-    ordersData: OrderData[]
-  ) => {
+  const sendOrderReceipt = async () => {
+    setLoading(true)
     const messageId = uuid.v4() as string;
-    const text = '';
     const selectedIdSet = new Set(selectedIds);
     const data = (ordersData ?? [])
       .filter((item) => selectedIdSet.has(item.id.toString()))
@@ -110,8 +113,27 @@ export const SendOrderReceiptScreen: FC<
         setDatesChanged={() => {}}
         datesChanged={true}
         isSelectable={true}
-        sendOrderReceipt={sendOrderReceipt}
+        onSelectionChange={(ids, data) => {
+          setSelectedIds(ids);
+          setOrdersData(data);
+        }}
       />
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posLeft16,
+          globalStyles.posRight16,
+          globalStyles.posBottom20,
+        ]}
+      >
+        <GradientButton
+          onPress={sendOrderReceipt}
+          text={`${Strings.SEND_ORDER_RECEIPT}s`}
+          gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+          disabled={selectedIds?.length === 0}
+          isLoading={loading}
+        />
+      </View>
       <DaybookModalGroup
         ref={ref}
         daybookRoute={'orders'}
