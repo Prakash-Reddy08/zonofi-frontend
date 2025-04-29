@@ -70,6 +70,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
             borderRadius: 6,
             borderStyle: 'solid',
             height: 'auto',
+            paddingBottom: 4,
           }}
         >
           <div
