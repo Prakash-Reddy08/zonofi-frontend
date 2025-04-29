@@ -147,12 +147,7 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
         renderScene={renderScene}
         onIndexChange={setIndex}
         // onLayout={onLayoutChange}
-        style={[
-          globalStyles.flex1,
-          {
-            height: ACTUAL_HEIGHT * 0.5,
-          },
-        ]}
+        style={[globalStyles.flex1, { height: ACTUAL_HEIGHT * 0.5 }]}
       />
     </View>
   );

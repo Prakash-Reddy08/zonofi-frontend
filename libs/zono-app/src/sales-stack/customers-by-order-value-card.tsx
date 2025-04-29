@@ -348,7 +348,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium14,
-              { color: colors['lightTheme'].primary },
+              { color: colors['lightTheme'].brandiesBlue },
             ]}
           >
             {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
@@ -356,8 +356,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           <Icon
             type="entypo"
             name={`chevron-${isViewAll ? 'up' : 'down'}`}
-            size={18}
-            color={colors['lightTheme'].primary}
+            size={20}
+            color={colors['lightTheme'].brandiesBlue}
             style={[isViewAll && globalStyles.mT4]}
           />
         </TouchableOpacity>
