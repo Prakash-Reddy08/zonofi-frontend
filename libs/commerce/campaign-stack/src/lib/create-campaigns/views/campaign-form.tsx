@@ -447,14 +447,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         ) : null}
 
         <div className="campaign-form-card">
-          <GetString text="Campaign Type" fontStyle="semibold" />
-          <GetString
-            text="Add a short line of text"
-            fontStyle="regular"
-            fontSize="12px"
-            fontColor="#8C8C8C"
-          />
-
+          <div>
+            <GetString text="Campaign Type" fontStyle="semibold" />
+            <GetString
+              text="Choose how you want to showcase your products to buyers."
+              fontStyle="regular"
+              style={{ color: '#8C8C8C' }}
+            />
+          </div>
           <div
             style={{
               ...globalStyles.displayFlex,
