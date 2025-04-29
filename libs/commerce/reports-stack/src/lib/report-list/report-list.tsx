@@ -11,6 +11,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   DrillDownText,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -41,6 +42,11 @@ interface ReportListProps {
   startRecord: number;
   reportType?: ReportType;
   setSelectedId?: React.Dispatch<React.SetStateAction<string>>;
+  handleNavigate?: (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => void;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -87,6 +93,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   startRecord,
   reportType,
   setSelectedId,
+  handleNavigate,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -168,9 +175,6 @@ export const ReportList: React.FC<ReportListProps> = ({
               }}
               truncateValue={20}
             />
-            <p style={{ margin: 0, fontFamily: 'Segoe-UI' }}>
-              {item?.customerName || item?.customername}
-            </p>
           </div>
         ) : (
           item?.customerfirmname ||
@@ -192,7 +196,9 @@ export const ReportList: React.FC<ReportListProps> = ({
             setSelectedId && setSelectedId(item?.productvariantid);
           }}
         >
-          {item?.sku}
+          <Tooltip title={item?.sku}>
+            {item?.sku?.toString().substring(0, 10)}
+          </Tooltip>
         </div>
       ),
       productTitle: (
@@ -266,7 +272,21 @@ export const ReportList: React.FC<ReportListProps> = ({
             }}
           />
         ) : (
-          item?.salesPersonsName ?? '-'
+          <TexWithTruncate
+            title={item?.salesPersonsName?.toString()}
+            truncateValue={20}
+            textWithHyperLink={!item?.isFooter && true}
+            color={colors.vividSkyBlue.color}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+                );
+
+              // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+              // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+            }}
+          />
         ),
       customers:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
@@ -636,7 +656,23 @@ export const ReportList: React.FC<ReportListProps> = ({
         ),
       collectedBy: item?.collectedBy ?? '-',
       noOfCheckins: item?.checkins ?? '-',
-      salesPersonName: item?.salesPersonsName ?? '-',
+      salesPersonName: (
+        <TexWithTruncate
+          title={item?.salesPersonsName?.toString()}
+          truncateValue={20}
+          textWithHyperLink={!item?.isFooter && true}
+          color={colors.vividSkyBlue.color}
+          onClickAction={() => {
+            index - 1 !== reportsData.length &&
+              navigate(
+                `${ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+              );
+
+            // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+            // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+          }}
+        />
+      ),
       style: {
         ...(item?.isFooter
           ? {

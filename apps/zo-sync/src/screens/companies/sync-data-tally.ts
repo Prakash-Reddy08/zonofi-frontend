@@ -40,7 +40,6 @@ export const useSyncData = () => {
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [orderLoading, setOrderLoading] = useState(false);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
-  // const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
@@ -109,9 +108,7 @@ export const useSyncData = () => {
       if (pref?.settings?.isInvoicedDocuments) {
         await fetchAndUploadLocalFiles('INVOICE_INBOUND');
       } else {
-        toast.warning('Please select invoice document from settings!', {
-          position: 'top-right',
-        });
+        console.log('invoice document not selected');
       }
       const { combinedXmlDataProductsCustomers, validDataMap } =
         await TallyAPIProductsCustomers({
@@ -183,7 +180,7 @@ export const useSyncData = () => {
           ?.unwrap()
           ?.then((res) => {
             console.log('voucher upload file response: ', res);
-            // toast.success('Successfully synced Invoices');
+            toast.success('Successfully synced Invoices');
 
             // @ts-ignore
             window.electron.setAlterId1({
@@ -200,11 +197,6 @@ export const useSyncData = () => {
           });
       };
 
-      const combinedXmlDataVouchers = await TallyAPIVouchers({
-        workspaceId: pref?.userData?.workspaceId,
-        config,
-        uploadVoucherDataCallback,
-      });
       const { combinedXmlDataVouchersProductsCustomers, validDataMaps } =
         await TallyVouchersProductsCustomersAPI({
           workspaceId: pref?.userData?.workspaceId,
@@ -258,6 +250,12 @@ export const useSyncData = () => {
             window.electron.setDateVoucherProduct();
           });
       }
+
+      const combinedXmlDataVouchers = await TallyAPIVouchers({
+        workspaceId: pref?.userData?.workspaceId,
+        config,
+        uploadVoucherDataCallback,
+      });
 
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');
@@ -489,6 +487,7 @@ export const useSyncData = () => {
       settings: {
         ...pref?.settings,
         companyGuid: activeCompanyGUID,
+        companyName: checkCompanyName,
       },
       TEMP_PRODUCT_ALTERID: {
         ...pref?.TEMP_PRODUCT_ALTERID,

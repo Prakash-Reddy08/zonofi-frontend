@@ -30,9 +30,6 @@ export const ERPDataSyncCustomerConfig: Record<any, ColumnConfig> = {
   priceList: {
     name: 'Price List',
   },
-  mappingStatus: {
-    name: 'Mapping Status',
-  },
   reason: {
     name: 'Reason',
     field: 'component',
@@ -100,6 +97,9 @@ export const ERPDataSyncCustomerConfig: Record<any, ColumnConfig> = {
   },
   shippingState: {
     name: 'Shipping State',
+  },
+  mappingStatus: {
+    name: 'Mapping Status',
   },
   taskStatus: {
     name: 'Task Status',
