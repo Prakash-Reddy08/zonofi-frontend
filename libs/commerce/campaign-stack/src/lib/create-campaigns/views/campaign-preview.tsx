@@ -197,65 +197,83 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
         </div>
 
         <div className="campaign-preview-card">
-          <GetString text="Template Details" fontStyle="semibold" />
-          <div>
-            {processText(
-              {
-                messages: campaignData?.messages,
-                templateDescription: campaignData?.templateDescription ?? '',
-              },
-              theme
-            )}
+          <GetString text="Details" fontStyle="semibold" />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <div style={{width: '50%'}}>
+              <GetString
+                text={'Campaign Name'}
+                fontColor="#8C8C8C"
+                fontSize="12px"
+                style={{ ...globalStyles.mT12 }}
+              />
+
+              <GetString
+                text={campaignData?.campaignName}
+                fontSize="12px"
+                fontStyle="regular"
+              />
+            </div>
+
+            <div style={{width: '50%'}}>
+              <GetString
+                text={'Campaign Type'}
+                fontColor="#8C8C8C"
+                fontSize="12px"
+                style={{ ...globalStyles.mT12 }}
+              />
+
+              <GetString
+                text={
+                  campaignData?.campaignType === 'ORDER'
+                    ? 'Book Order'
+                    : 'ENQUIRY'
+                }
+                fontSize="12px"
+                fontStyle="regular"
+              />
+            </div>
           </div>
 
-          <GetString
-            text={'Total Products'}
-            fontColor="#8C8C8C"
-            fontSize="12px"
-            style={{ ...globalStyles.mT12 }}
-          />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <div style={{width: '50%'}}>
+              <GetString
+                text={'Total Products'}
+                fontColor="#8C8C8C"
+                fontSize="12px"
+                style={{ ...globalStyles.mT12 }}
+              />
 
-          <GetString
-            text={campaignData?.productsIds?.length?.toString() ?? ''}
-            fontSize="12px"
-            fontStyle="regular"
-          />
+              <GetString
+                text={campaignData?.productsIds?.length?.toString() ?? ''}
+                fontSize="12px"
+                fontStyle="regular"
+              />
+            </div>
 
-          <GetString
-            text={'Total Customers'}
-            fontColor="#8C8C8C"
-            fontSize="12px"
-            style={{ ...globalStyles.mT12 }}
-          />
+            <div style={{width: '50%'}}>
+              <GetString
+                text={'Total Customers'}
+                fontColor="#8C8C8C"
+                fontSize="12px"
+                style={{ ...globalStyles.mT12 }}
+              />
 
-          <GetString
-            text={campaignData?.totalCustomers?.toString() ?? ''}
-            fontSize="12px"
-            fontStyle="regular"
-          />
-        </div>
-
-        <div className="campaign-preview-card">
-          <GetString text="Campaign Type" fontStyle="semibold" />
-          <div className="campaign-preview-card-content">
-            <GetString
-              text={
-                campaignData?.campaignType === 'ORDER'
-                  ? 'Book Order'
-                  : 'ENQUIRY'
-              }
-              fontStyle="semibold"
-            />
-            <GetString
-              text={
-                campaignData?.campaignType === 'ORDER'
-                  ? 'Display products with prices for buyer to place Order'
-                  : 'Display products without prices for your buyers to enquire about prices'
-              }
-              fontColor="#454545"
-              fontSize="12px"
-              style={{ ...globalStyles.mT6 }}
-            />
+              <GetString
+                text={campaignData?.totalCustomers?.toString() ?? ''}
+                fontSize="12px"
+                fontStyle="regular"
+              />
+            </div>
           </div>
         </div>
 

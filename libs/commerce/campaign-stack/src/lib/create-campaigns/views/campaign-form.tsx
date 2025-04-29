@@ -190,7 +190,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     return fileUploaded && !openUploadModal ? (
       <>
         {!_.isEmpty(error) ? (
-          <div className="image-modal-uploaded-container">
+          <div
+            className="image-modal-uploaded-container"
+            style={{
+              minHeight: 200,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <div
               style={{
                 ...theme.fontConfig.semiBold,
