@@ -1157,6 +1157,7 @@ const Customers: React.FC = () => {
       includeInactive: true,
       includeCFA: true,
     });
+    setSelectedId(selectedCustomerId?.toString());
   };
 
   const AddActionSubHeader = () => {
