@@ -98,6 +98,11 @@
   src: url('../assets/fonts/Segoe-UI-SemiLight.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'Seogoe-UI-VF';
+  src: url('../assets/fonts/Seogoe-UI-VF.ttf') format('truetype');
+}
+
 .font-primary {
   font-family: Segoe-UI;
 }
