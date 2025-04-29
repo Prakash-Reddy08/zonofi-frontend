@@ -9,22 +9,24 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface PlanYourBusinessProps {
-  onSelect: (planCode:string) => void;
+  onSelect: (planCode: string) => void;
   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
+  onError: () => void;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
 const plans = [
   {
-    id: 'ON_DEMAND',
+    id: 'On_Demand',
     title: 'On Demand',
-    titlePlan: 'Current Plan',
+    titlePlan: '',
     price: '₹0',
     priceText: '/quarter',
     mrp: '₹10,000',
     contentBold: 'You only pay when you receive an order.',
     content:
       ' Ideal for businesses just starting out or with unpredictable sales volume.',
-    zoButton: 'Active Now',
+    zoButton: 'Activate Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹25 / Order received',
     planTextTwo: 'Buy your WhatsApp Credits',
@@ -42,7 +44,7 @@ const plans = [
     contentBold: 'Includes 1000 orders per quarter.',
     content:
       ' Perfect for growing businesses. Prepay and enjoy reduced per-order rates with added credit benefits.',
-    zoButton: 'Choose This Plan',
+    zoButton: 'Buy Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹20 / Order received',
     planTextTwo: 'Includes ₹1000 WhatsApp Credits',
@@ -59,7 +61,7 @@ const plans = [
     contentBold: 'Includes 6600 orders per quarter.',
     content:
       ' Ideal for high-volume businesses. Get the best value with bulk order handling and high credit inclusion.',
-    zoButton: 'Go Pro Now',
+    zoButton: 'Buy Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹15 / Order received',
     planTextTwo: 'Includes ₹2000 WhatsApp Credits',
@@ -83,6 +85,8 @@ const plans = [
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
   setSellerDetails,
+  onError,
+  onUpdateValue,
 }) => {
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
@@ -92,6 +96,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   useEffect(() => {
     getBusinessPlanDetailsAPI();
   }, []);
+
+  useEffect(() => {
+    if (getBusinessPlanDetailsAPIResponse?.isError) {
+      onError();
+    }
+  }, [getBusinessPlanDetailsAPIResponse]);
   return (
     <div className="planYourBusiness">
       <div className="business_sec">
@@ -115,6 +125,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                 className={`plan_card ${
                   selectedPlanBusiness === plan.id ? 'active' : ''
                 }`}
+                onClick={() => setselectedPlanBusiness(plan.id)}
               >
                 <div className="planList">
                   <div className="titlePlan">
@@ -135,7 +146,23 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                   {plan.zoButton && (
                     <ZoButton
                       label={plan.zoButton}
-                      onClick={() => setselectedPlanBusiness(plan.id)}
+                      onClick={(e) => {
+                        onUpdateValue('selectedPlan', plan.title);
+                        localStorage.setItem('selectedPlan', plan.title);
+                        const planCode =
+                          getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+                            (item) => item?.name?.trim() === plan.id
+                          )?.plan_code;
+                        if (planCode) {
+                          setSellerDetails((prev) => {
+                            return {
+                              ...prev,
+                              planCode,
+                            };
+                          });
+                          onSelect(planCode);
+                        }
+                      }}
                       className="sign-up-now-btn planBusiness"
                     />
                   )}
@@ -189,28 +216,6 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
           Workflows, Product Features etc.: ₹10,000/ manday online from
           API@ZöTok.
         </p>
-      </div>
-      <div className="plans-footer">
-        <ZoButton
-          label={'Continue'}
-          onClick={() => {
-            const planCode =
-              getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-                (plan) => plan?.name?.trim() === selectedPlanBusiness
-              )?.plan_code;
-            if (planCode) {
-              setSellerDetails((prev) => {
-                return {
-                  ...prev,
-                  planCode,
-                };
-              });
-              onSelect(planCode);
-            }
-          }}
-          disabled={!selectedPlanBusiness}
-          className="plan-continue-btn"
-        />
       </div>
     </div>
   );

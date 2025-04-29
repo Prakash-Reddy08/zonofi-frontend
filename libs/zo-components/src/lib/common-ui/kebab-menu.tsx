@@ -11,16 +11,21 @@ export interface KebabMenuProps {
     text: string;
     icon?: string;
     fontColor?: string;
+    size?: number;
     onClick: () => void;
   }[];
   CamId?: string;
   payload?: any;
+  styles?: React.CSSProperties;
+  hovered?: boolean;
+  kebabMenuCustomStyles?: Record<any, any>;
 }
 
 export interface KebabMenuCampaignProps {
   options: {
     text: string;
     icon?: string;
+    size?: number;
     fontColor?: string;
     onClick: ([campaignId]?: string, name?: string) => void;
   }[];
@@ -31,11 +36,15 @@ export interface KebabMenuCampaignProps {
   }[];
   CamId?: string;
   payload?: any;
+  hovered?: boolean;
+  kebabMenuCustomStyles?: Record<any, any>;
+  styles?: React.CSSProperties;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
   options: {
     text: string;
+    size?: number;
     icon?:
       | string
       | React.FunctionComponent<
@@ -49,6 +58,9 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
   payload,
+  styles,
+  hovered,
+  kebabMenuCustomStyles,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
@@ -71,13 +83,20 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
       className={`kebab-menu ${open ? 'menu-open' : ''}`}
       onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
       onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
+      style={{
+        background: hovered ? '#CEEAF9' : 'transparent',
+        ...kebabMenuCustomStyles,
+      }}
     >
       <img
         alt="kebab"
         src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
+        onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
+        onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
         onClick={handleClick}
         width={20}
         height={20}
+        className={`kebab-menu-icon ${open ? 'menu-open' : ''}`}
       />
       <Menu
         id="long-menu"
@@ -101,7 +120,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               width: '100%',
               backgroundColor: 'transparent',
               '&:hover': {
-                backgroundColor: 'transparent',
+                backgroundColor: '#EBF6FD',
               },
             }}
             key={option.text}
@@ -122,6 +141,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               text={option.text}
               fontColor={option.fontColor}
               icon={option.icon}
+              size={option.size || 20}
             />
           </MenuItem>
         ))}

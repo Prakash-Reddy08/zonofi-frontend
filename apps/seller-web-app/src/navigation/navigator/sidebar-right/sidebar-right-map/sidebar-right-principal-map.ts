@@ -97,7 +97,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
   // },
 
   // {
-  //   path: CFA_COMMERCE_APP_ROUTES.CFA_LIST,
+  //   path: ALLROUTES.CFA_LIST.path,
   //   displayText: 'CFA',
   //   permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
   //   icon: SVGS.Cfa,
@@ -201,13 +201,13 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.BULK_IMPORTS.path,
     },
     {
-      path: CFA_COMMERCE_APP_ROUTES.CFA_LIST,
+      path: ALL_ROUTES.CFA_LIST.path,
       displayText: 'CFA',
       permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
       icon: SVGS.Cfa,
     },
     {
-      path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
+      path: ALL_ROUTES.DIVISIONS_LIST.path,
       permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
       displayText: 'Divisions',
       icon: SVGS.DivisionsTabIcon,

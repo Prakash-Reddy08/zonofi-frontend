@@ -232,7 +232,7 @@ export function ZoSelect(props: SingleSelectProps) {
   return (
     <div
       className="zo-select-container font-regular"
-      style={{ ...customZoContainerStyle }}
+      style={{ ...customZoContainerStyle, width: '100%' }}
     >
       {title && (
         <span
@@ -280,6 +280,7 @@ export function ZoSelect(props: SingleSelectProps) {
               }
               return (
                 <span style={{ color: '#000', fontSize: '16px' }}>
+                <span style={{ color: '#000', fontSize: '16px' }}>
                   {selected}
                 </span>
               );
@@ -318,7 +319,7 @@ export function ZoSelect(props: SingleSelectProps) {
                   justifyContent: 'space-between',
                   gap: '12px',
                   boxSizing: 'border-box',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                 },
                 ...customMenuItemStyles,
                 '&.Mui-selected': { backgroundColor: '#ebf6fd' },

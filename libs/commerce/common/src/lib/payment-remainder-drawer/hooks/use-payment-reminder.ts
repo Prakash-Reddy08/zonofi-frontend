@@ -10,7 +10,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { PaymentReminderItem, ToastMsg, ToastType } from './interface';
 import moment from 'moment';
 
-export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
+export const usePaymentReminder = ({
+  onClose,
+  setToast,
+  open,
+}: {
+  onClose: () => void;
+  setToast: (val: { toastMessage: string; displayToast: boolean }) => void;
+  open: boolean;
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [paymentReminderItems, setPaymentReminderItems] = useState<
@@ -72,17 +80,18 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
   const createPaymentReminder = () => {
     console.log('createpaymentreminder called');
     paymentReminderItems?.map((item) => {
+      const body: any = {
+        scheduledTime: convertToTimeString(
+          Number(item?.reminderDueTime),
+          item?.timeMeridian
+        ),
+        triggerDays: Number(item?.noOfDays),
+        triggerCondition: item?.reminderDueOption,
+        customerSegmentChannelId: '',
+        ...(item?.id ? { id: item.id } : {}),
+      };
       schedulePaymentReminderReq({
-        body: {
-          id: item?.id || '',
-          scheduledTime: convertToTimeString(
-            Number(item?.reminderDueTime),
-            item?.timeMeridian
-          ),
-          triggerDays: Number(item?.noOfDays),
-          triggerCondition: item?.reminderDueOption,
-          customerSegmentChannelId: '',
-        },
+        body: body,
         params: { sellerWorkspaceId: workspaceId },
       });
     });
@@ -95,7 +104,19 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
         },
       });
     });
+    setToast({
+      toastMessage: 'Payment Reminder Scheduled',
+      displayToast: true,
+    });
   };
+  useEffect(() => {
+ if (open){
+  setToast({
+    toastMessage: '',
+    displayToast: false,
+  })
+ }
+  },[open]);
 
   const convertToTimeString = (hour: number, meridian: string): string => {
     const time = moment(`${hour} ${meridian}`, 'h A');

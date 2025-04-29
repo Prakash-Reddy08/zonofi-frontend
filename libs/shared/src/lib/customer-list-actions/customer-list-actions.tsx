@@ -128,59 +128,59 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     );
   };
 
-  const renderInviteOptions = (inviteId: string, senderWorkspaceId: string) => {
-    return (
-      <Popup
-        trigger={
-          <View>
-            <Hoverable>
-              {({ hovered }) => (
-                <View
-                  style={[
-                    {
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      padding: '8px, 0px',
-                      zIndex: 2,
-                      //@ts-ignore
-                      cursor: 'pointer',
-                      backgroundColor: hovered ? '#EBF6FD' : 'white',
-                    },
-                    styles.paddingRow,
-                  ]}
-                >
-                  <Image
-                    resizeMode="contain"
-                    source={{ uri: SHARED_SVGS.InviteIcon }}
-                    style={{
-                      height: 20,
-                      width: 20,
-                      marginRight: 12,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    Invite
-                  </Text>
-                </View>
-              )}
-            </Hoverable>
-          </View>
-        }
-        position={['bottom right']}
-        on={['click']}
-        arrow={false}
-        closeOnDocumentClick
-      >
-        {inviteOptions(inviteId, senderWorkspaceId)}
-      </Popup>
-    );
-  };
+  // const renderInviteOptions = (inviteId: string, senderWorkspaceId: string) => {
+  //   return (
+  //     <Popup
+  //       trigger={
+  //         <View>
+  //           <Hoverable>
+  //             {({ hovered }) => (
+  //               <View
+  //                 style={[
+  //                   {
+  //                     flexDirection: 'row',
+  //                     alignItems: 'center',
+  //                     padding: '8px, 0px',
+  //                     zIndex: 2,
+  //                     //@ts-ignore
+  //                     cursor: 'pointer',
+  //                     backgroundColor: hovered ? '#EBF6FD' : 'white',
+  //                   },
+  //                   styles.paddingRow,
+  //                 ]}
+  //               >
+  //                 <Image
+  //                   resizeMode="contain"
+  //                   source={{ uri: SHARED_SVGS.InviteIcon }}
+  //                   style={{
+  //                     height: 20,
+  //                     width: 20,
+  //                     marginRight: 12,
+  //                   }}
+  //                 />
+  //                 <Text
+  //                   style={{
+  //                     fontSize: 16,
+  //                     color: theme.text.primary,
+  //                     ...theme.fontConfig.regular,
+  //                   }}
+  //                 >
+  //                   Invite
+  //                 </Text>
+  //               </View>
+  //             )}
+  //           </Hoverable>
+  //         </View>
+  //       }
+  //       position={['bottom right']}
+  //       on={['click']}
+  //       arrow={false}
+  //       closeOnDocumentClick
+  //     >
+  //       {inviteOptions(inviteId, senderWorkspaceId)}
+  //     </Popup>
+  //   );
+  // };
 
   const renderReInviteOptions = (
     inviteId: string,
@@ -258,7 +258,11 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               fontSize: 24,
               fontWeight: 500,
               cursor: 'pointer',
-              minWidth: '36px',
+              width: '36px',
+              height: '36px',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
               textAlign: 'center',
               borderRadius: '4px',
               backgroundColor: isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
@@ -336,8 +340,8 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             </Hoverable>
           )}
 
-          {item.status === 'N' &&
-            renderInviteOptions(inviteId, senderWorkspaceId)}
+          {/* {item.status === 'N' &&
+            renderInviteOptions(inviteId, senderWorkspaceId)} */}
 
           {item.status === 'P' &&
             renderReInviteOptions(inviteId, senderWorkspaceId)}

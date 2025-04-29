@@ -84,14 +84,6 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product }) => {
           </div>
         </div>
       </div>
-
-      <section className="description ">
-        <h3>Description</h3>
-        <p style={{ marginTop: '12px' }}>{product.description}</p>
-
-        <h3>HSN Code</h3>
-        <p>{product.hsnCode}</p>
-      </section>
     </div>
   );
 };

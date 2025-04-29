@@ -638,6 +638,7 @@ export interface MenuOption {
 
 export interface WelcomeMessage {
   en: string;
+  hi: string;
 }
 
 export interface UpdateMessageBotSettingRequest {
@@ -718,4 +719,9 @@ export interface DefaultBotSettingsOptionInfo {
   id: string;
   comparisonOperator: ComparisonOperators;
   value: string;
+}
+
+export interface DeleteMessageBotRequest {
+  id: string;
+  sellerWorkspaceId: string;
 }

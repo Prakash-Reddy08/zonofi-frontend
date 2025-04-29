@@ -1,3 +1,6 @@
+import React from 'react';
+import { BackHandler } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   getActivePOOrderLines,
@@ -32,12 +35,13 @@ import {
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
-import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
+  route,
 }) => {
+  const { isNewOrder } = route?.params || {};
   // api
   const [updatePriceOrDiscount, updatePriceOrDiscountRes] =
     useUpdateDiscountAndPriceOrderMutation();
@@ -69,8 +73,30 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     [currentChannel, selectedPrincipal]
   );
 
-  // handler
-  const handleGoBack = () => navigation.goBack();
+  const handleGoBack = () => {
+    if (isNewOrder) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+      return true;
+    } else {
+      navigation.goBack();
+      return true;
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => handleGoBack();
+      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+      return () => {
+        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+      };
+    }, [isNewOrder])
+  );
+
   const handleSearch = () =>
     cartScreenModalGroupRef?.current?.showSearchModal();
   const onCheckoutPress = () => {

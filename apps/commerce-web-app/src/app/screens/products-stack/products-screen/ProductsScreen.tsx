@@ -11,13 +11,18 @@ import React, { useContext, useEffect } from 'react';
 import _ from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  getSearchActive,
+  getSearchKey,
   ListInputItemOptions,
+  SiftScreenEnum,
   StringInputItemOptions,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  BulkUploadSuccessModal,
   CustomHeader,
   SegmentActionsFooter,
   Toast,
@@ -36,6 +41,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
 import { ZoToast } from '@zonofi/zo-components';
+import LinearGradient from 'react-native-linear-gradient';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -112,11 +118,17 @@ export const ProductsScreen: React.FC = () => {
     showToastMessage,
     getProductStatus,
     setSelectedProductId,
+    goToUploadProductHistory,
+    showBulkUploadSuccessModal,
+    setShowBulkUploadSuccessModal,
+    onViewUploadStatus,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
     ),
   });
+
+  const searchActive = useAppSelector(getSearchActive);
 
   const renderSearchCard = (
     item: any,
@@ -150,24 +162,40 @@ export const ProductsScreen: React.FC = () => {
 
   return (
     <>
-      <LinearGradientCard
-        colors={Object.values(theme.table.linearGradient)}
-        cardStyle={{
+      <LinearGradient
+        colors={[
+          theme.table.linearGradient.primary,
+          theme.table.linearGradient.secondary,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={{
           flex: 1,
-          borderRadius: 4,
           overflow: 'hidden',
+          borderRadius: 6,
           margin: 8,
           borderColor: '#D9D9D9',
-          borderStyle: 'solid',
           height: '100%',
           justifyContent: 'space-between',
+          borderWidth: 1,
+          borderStyle: 'solid',
         }}
       >
         {selectedTab === 0 && (
-          <View
+          <div
             style={{
-              paddingVertical: 8,
-              paddingHorizontal: 12,
+              ...(getProductStatus && getProductStatus.length > 0
+                ? {
+                    paddingBlock: '8px',
+                    paddingInline: '12px',
+                    boxSizing: 'border-box',
+                  }
+                : {
+                    paddingLeft: searchActive ? 12 : 0,
+                    paddingBlock: '8px',
+                    paddingRight: '12px',
+                    boxSizing: 'border-box',
+                  }),
               // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
           >
@@ -188,6 +216,10 @@ export const ProductsScreen: React.FC = () => {
               heading={{
                 text:
                   userType === 'distributor' ? 'Products' : getProductStatus,
+                styles: {
+                  ...(getProductStatus &&
+                    getProductStatus.length > 0 && { paddingLeft: '8px' }),
+                },
               }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
@@ -207,7 +239,19 @@ export const ProductsScreen: React.FC = () => {
                 },
                 selectedTab: selectedTab,
                 tabContent: tabs,
+                tabButtonContainerStyles: {
+                  paddingLeft: 0,
+                  marginLeft: 0,
+                  paddingBottom: 0,
+                },
+                tabTextStyle: {
+                  fontSize: '16px',
+                  lineHeight: '22px',
+                },
+                tabButtonStyle: {},
+                changeHoverState: true,
               }}
+              SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
               filter={{
                 stringInputItemOptions: [
                   StringInputItemOptions.skuCode,
@@ -263,6 +307,7 @@ export const ProductsScreen: React.FC = () => {
                         downloadProductList={downloadProductList}
                         setEnableProducts={setEnableProducts}
                         setDisableProducts={setDisableProducts}
+                        goToUploadProductHistory={goToUploadProductHistory}
                       />,
                     ]
                   : []
@@ -289,7 +334,7 @@ export const ProductsScreen: React.FC = () => {
                       ],
               }}
             />
-          </View>
+          </div>
         )}
 
         <LinearGradientCard
@@ -304,6 +349,7 @@ export const ProductsScreen: React.FC = () => {
               flex: 1,
               overflow: 'auto',
               position: 'relative',
+              flexDirection: 'column',
               zIndex: -1,
               display: 'flex',
             }}
@@ -443,7 +489,7 @@ export const ProductsScreen: React.FC = () => {
             )}
           </div>
         </LinearGradientCard>
-      </LinearGradientCard>
+      </LinearGradient>
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
@@ -496,6 +542,18 @@ export const ProductsScreen: React.FC = () => {
         type="success"
         startAdornment={<SVGS.TickDoneCheck />}
       />
+      {showBulkUploadSuccessModal && (
+        <BulkUploadSuccessModal
+          entityType="products"
+          path="Products"
+          actionMenuText="action menu"
+          uploadHistoryText="View Upload History"
+          onClose={() => {
+            setShowBulkUploadSuccessModal(false);
+          }}
+          onViewStatus={onViewUploadStatus}
+        />
+      )}
     </>
   );
 };

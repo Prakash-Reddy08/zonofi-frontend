@@ -142,7 +142,7 @@ export const erpApi = Api.injectEndpoints({
       query(arg) {
         const { params, body } = arg;
         const { workspaceId } = params;
-        const url = `mdm-integration/erp-sync/documents/${workspaceId}`;
+        const url = `mdm-integration/erp-sync/presignedurls/${workspaceId}`;
         return {
           url,
           method: 'POST',

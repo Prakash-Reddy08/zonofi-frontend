@@ -339,7 +339,7 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
  * @docsCategory StackParamList
  */
 export type CartStackParamList = {
-  CartScreen: undefined;
+  CartScreen: { isNewOrder?: boolean };
   CartSuccessScreen: { data: { order: CheckoutOrder; skuCount: number } };
   MediaReferenceScreen: {
     data?: OrderSourceFiles;
@@ -391,6 +391,7 @@ export type OrderStackParamList = {
   OrderTagAssignScreen: {
     dateRange: DateRangeInString;
   };
+  CreateOrderFromThreadScreen: undefined;
 };
 
 /**
@@ -583,7 +584,7 @@ export type CustomerStackParamList = {
   AssignCfaScreen: undefined;
   AssignDivisionScreen: { data: any };
   AssignTeamMemberScreen: { inviteId: string };
-  SegementsScreen: {screen: String}
+  SegementsScreen: { screen: string };
 };
 
 /**
@@ -678,6 +679,7 @@ export type SellerActionStackParamList = {
     paymentId?: string;
     customerId?: string;
   };
+  SendOrderReceiptScreen: undefined
 };
 
 /**

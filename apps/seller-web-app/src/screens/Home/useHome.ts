@@ -1,4 +1,5 @@
 import { getUserId, useAppSelector } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { io, Socket } from 'socket.io-client';
@@ -100,6 +101,56 @@ export const useHome = () => {
 
             if (checklistData) {
               setChecklistItem(checklistData);
+
+              // Cache checklist data in localStorage
+              const cachedItems = checklistData.data?.items?.map((item) => {
+                const isCompleted = checklistData?.events
+                  ?.map((e) => e.data?.checklist_task_id)
+                  .includes(item?.id);
+
+                const buttonName = checklistData?.events?.find(
+                  (event) => event?.data?.checklist_task_id === item?.id
+                )
+                  ? 'Completed'
+                  : item?.name?.split(' ')?.slice(0, 2)?.join(' ');
+
+                const startCaseName = _.startCase(item.name);
+                const imageKey = startCaseName
+                  ?.split(' ')
+                  ?.slice(0, 2)
+                  ?.join('');
+
+                return {
+                  id: item.id,
+                  name: item.name,
+                  description: item.description,
+                  isCompleted,
+                  buttonName,
+                  startCaseName,
+                  imageKey,
+                };
+              });
+
+              localStorage.setItem(
+                'cachedChecklistItems',
+                JSON.stringify(cachedItems)
+              );
+
+              const stepState = checklistData.data?.items?.map((item) => {
+                const isCompleted = checklistData?.events
+                  ?.map((e) => e.data?.checklist_task_id)
+                  .includes(item?.id);
+
+                return {
+                  id: item.id,
+                  isCompleted,
+                };
+              });
+
+              localStorage.setItem(
+                'cachedStepState',
+                JSON.stringify(stepState)
+              );
 
               // Create a session once
               socketRef.current?.emit(

@@ -27,8 +27,8 @@ export type TagGroup = {
 };
 
 interface AssignSegmentsOrRoutesModalProps {
-  backdrop: Boolean;
-  onBackDropClick: () => void;
+  backdrop: boolean;
+  onBackDropClick: (isReFetch?: boolean) => void;
   customerId: string;
   title: string;
   addedChannelData: TagGroup[];
@@ -47,7 +47,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     const [alreadySelectedChannelIds, setAlreadySelectedChannelIds] = useState<
       string[]
     >([]);
-    const [loading, setLoading] = useState<Boolean>(false);
+    const [loading, setLoading] = useState<boolean>(false);
     const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
     const [addChannelMembers, addChannelMembersResponse] =
       useAddChannelMemberMutation();
@@ -208,7 +208,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           })
         );
         setAlreadySelectedChannelIds((prev) => [...prev, ...newChannelIds]);
-        onBackDropClick();
+        onBackDropClick(true);
         setLoading(false);
       }
     }, [addChannelMembersResponse]);
@@ -229,7 +229,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         setAlreadySelectedChannelIds((prev) =>
           prev.filter((id) => !unselectedChannelIds.includes(id))
         );
-        onBackDropClick();
+        onBackDropClick(true);
         setLoading(false);
       }
     }, [removeChannelMembersResponse]);
@@ -242,7 +242,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         );
         const unselectedChannelIds = alreadySelectedChannelIds.filter(
           (id) => !selectedChannelIds.includes(id)
-        );    
+        );
         const addMemberPayload = newChannelIds.map((channelId) => ({
           channelId,
           workspaceId,
@@ -252,7 +252,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           members: [],
           userId: id,
         }));
-    
+
         const removeMemberPayload = unselectedChannelIds.map((channelId) => ({
           channelId,
           workspaceId,
@@ -261,9 +261,9 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           sellerWorkspaceId: workspaceId,
           memberIds: [],
           userId: id,
-          showToast: false
+          showToast: false,
         }));
-    
+
         await Promise.all([
           ...addMemberPayload.map(addChannelMembers),
           ...removeMemberPayload.map(removeChannelMembers),
@@ -275,7 +275,6 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         setLoading(false);
       }
     };
-    
 
     return (
       <BottomSheetModalWrapper
@@ -284,7 +283,8 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         snapPoints={snapPoints}
         enableOverDrag={false}
         enableContentPanningGesture={false}
-        onBackdropPress={()=>{
+        onBackdropPress={() => {
+          onSearchTextChange('', true);
           setSelectedChannelIds(
             addedChannelData
               .filter((section) => section.title === title)
@@ -295,10 +295,14 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               .filter((section) => section.title === title)
               .flatMap((section) => section.data.map((item) => item.id))
           );
-          onBackDropClick()
+          onBackDropClick();
+          
         }}
         enablePanDownToClose={false}
-        onBackAction={onBackDropClick}
+        onBackAction={()=>{
+          onSearchTextChange('', true);
+          onBackDropClick();
+        }}
         handleIndicatorStyle={[
           globalStyles.mB12,
           {
@@ -315,8 +319,9 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         >
           <AssignSegmentsModalHeader
             isContainerFlex={false}
-            onClose={()=>{
-              onBackDropClick()
+            onClose={() => {
+              onBackDropClick();
+              onSearchTextChange('', true)
               setSelectedChannelIds(
                 addedChannelData
                   .filter((section) => section.title === title)
@@ -341,7 +346,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               },
             ]}
             isRightBtn={true}
-            rightBtnText={Strings.ASSIGN}
+            rightBtnText={Strings.SAVE}
             subHeaderText={`${selectedChannelIds.length} selected`}
             onSearchTextChange={onSearchTextChange}
             searchText={searchText}
@@ -390,10 +395,13 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         </BottomSheetView>
         {loading && (
           <View
-            style={[{
-              ...StyleSheet.absoluteFillObject,
-              zIndex: 999, // ensure it sits on top
-            }, globalStyles.alCentJcCenter]}
+            style={[
+              {
+                ...StyleSheet.absoluteFillObject,
+                zIndex: 999, // ensure it sits on top
+              },
+              globalStyles.alCentJcCenter,
+            ]}
             pointerEvents="auto" // ensures touches don’t pass through
           >
             <ActivityIndicator
@@ -408,5 +416,3 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     );
   }
 );
-
-const styles = StyleSheet.create({});

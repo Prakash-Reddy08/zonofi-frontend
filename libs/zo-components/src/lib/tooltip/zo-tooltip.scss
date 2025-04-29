@@ -14,7 +14,7 @@
     color: var(--text-black-grey6);
     line-height: 16px;
     font-size: 12px;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
     border: 1px solid var(--text-black-grey6);
     box-shadow: none;
     width: 16px;
@@ -44,7 +44,7 @@
   line-height: 20px;
   padding: 12px !important;
   border-radius: 4px;
-  font-family: 'Segoe-UI' !important;
+  font-family: 'Segoe-UI-VF' !important;
 }
 
 .zo-tooltip__tooltip--dark {
@@ -83,7 +83,7 @@
 
 // Font Family
 .font-regular {
-  font-family: 'Segoe-UI';
+  font-family: 'Segoe-UI-VF';
   font-weight: 400;
 }
 .font-semiBold {

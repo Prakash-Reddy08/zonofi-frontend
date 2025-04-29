@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
@@ -41,13 +41,13 @@ export const BulkUploadScreen: React.FC<any> = () => {
     if (screen === 'Products') {
       navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
     } else if (screen === 'Head Divisions') {
-      navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST);
+      navigate(ALL_ROUTES.DIVISIONS_LIST.path);
     } else if (screen === 'Divisions') {
-      navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST);
+      navigate(ALL_ROUTES.DIVISIONS_LIST.path);
     } else if (screen === 'Schemes') {
       navigate(CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST);
     } else if (screen === 'Cfas') {
-      navigate(CFA_COMMERCE_APP_ROUTES.CFA_LIST);
+      navigate(ALL_ROUTES.CFA_LIST.path);
     } else if (screen === 'Customers') {
       navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
     } else if (screen === 'Ledger') {

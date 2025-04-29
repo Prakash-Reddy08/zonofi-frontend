@@ -67,7 +67,6 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
     (payload: ThreadsPayload) => {
       fetchThreads(payload).then((data) => {
         const filtered = filterUnreadThreads(data);
-        console.log('useGetThreadsList line:68', data.length);
         setThreads(filtered);
       });
     },
@@ -117,7 +116,7 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   };
 };
 
-const buildCustomerThreadFilter = (
+export const buildCustomerThreadFilter = (
   appliedFilters: AppliedFiltersData
 ): FiltersPayload => {
   const teamMember = getSelectedFilterIds(

@@ -1,10 +1,10 @@
 @font-face {
-  font-family: 'Segoe-UI';
-  src: local('Segoe-UI');
+  font-family: 'Segoe-UI-VF';
+  src: local('Segoe-UI-VF');
 }
 
 .product-details {
-  font-family: 'Segoe-UI', sans-serif;
+  font-family: 'Segoe-UI-VF', sans-serif;
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
@@ -31,7 +31,7 @@
         border-radius: 4px;
 
         &:hover {
-          background-color: azure;
+          background-color: var(--primary-cyan-prim-c1);
         }
       }
     }
@@ -45,6 +45,7 @@
 
       &:hover {
         color: #374151;
+        background-color: var(--primary-cyan-prim-c1);
       }
     }
   }
@@ -54,13 +55,16 @@
     flex-direction: column;
     flex: 1;
     overflow-y: scroll;
+    overflow-x: hidden;
+    scrollbar-width: none;
 
     .tab-content {
       display: flex;
       flex-direction: column;
       flex: 1;
+      scrollbar-width: none;
       overflow-y: scroll;
-      padding: 16px 10px 24px 16px;
+      padding: 16px 16px 24px 16px;
       background-color: #ecf0f4;
     }
   }

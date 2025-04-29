@@ -11,3 +11,4 @@ export * from './reorder-quantity-button';
 export * from './reorder-modal';
 export * from './order-details';
 export * from './tagged-order-view';
+export * from './create-order-hook';

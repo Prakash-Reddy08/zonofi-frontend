@@ -69,7 +69,7 @@ export const UploadOrderFlow = () => {
               columns={columns}
               listData={listData}
               onSelectValue={onSelectValue}
-              activeMaster={activeStep}
+              activeMaster={'Order'}
               options={options}
               headerColumnData={headerColumnData}
               columnData={columnData}

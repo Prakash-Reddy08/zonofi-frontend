@@ -248,7 +248,7 @@ const SearchAndProductsDrawerTableHeader = ({
             display: 'flex',
             gap: 8,
             alignItems: 'center',
-            fontFamily: 'Segoe UI, sans-serif',
+            fontFamily: 'Seogoe-UI-VF, sans-serif',
             fontSize: 14,
             marginTop: 16,
           }}
