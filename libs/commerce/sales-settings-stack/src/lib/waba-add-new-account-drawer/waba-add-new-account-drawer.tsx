@@ -50,13 +50,13 @@ export const WabaAddNewAccountDrawer: React.FC<
             height={16}
           />
         </div>
-        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400',marginRight: '4px', color: '#000000' , fontFamily: 'Segoe-UI'}}>
+        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400',marginRight: '4px', color: '#000000' , fontFamily: 'Segoe-UI-VF'}}>
           {entityLabel}
         </div>
-        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '600',marginRight: '4px', color: '#000000' , fontFamily: 'Segoe-UI'}}>
+        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '600',marginRight: '4px', color: '#000000' , fontFamily: 'Segoe-UI-VF'}}>
           {entityValue}
         </div>
-        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI'}}>
+        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI-VF'}}>
           is avaialable
         </div>
       </>
@@ -97,7 +97,7 @@ export const WabaAddNewAccountDrawer: React.FC<
               fontWeight: '600',
               color: '#000000',
               marginBottom: '10px',
-              fontFamily: 'Segoe-UI',
+              fontFamily: 'Segoe-UI-VF',
             }}
             className="font-primary-regular"
           >
@@ -106,7 +106,7 @@ export const WabaAddNewAccountDrawer: React.FC<
           <div
                       className="font-primary-regular"
 
-            style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI'}}
+            style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI-VF'}}
           >
             Please provie your business details, we will create your account
           </div>
@@ -116,7 +116,7 @@ export const WabaAddNewAccountDrawer: React.FC<
               fontWeight: '400',
               color: '#000000',
               marginBottom: '8px',
-              fontFamily: 'Segoe-UI',
+              fontFamily: 'Segoe-UI-VF',
             }}
             className="font-primary-regular"
 

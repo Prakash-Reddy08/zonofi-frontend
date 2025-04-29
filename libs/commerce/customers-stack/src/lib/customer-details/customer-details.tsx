@@ -598,7 +598,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             <img src={SHARED_SVGS.InfoIconBlack} alt="" />
             <span style={{ fontFamily: "'Segoe-UI', sans-serif", }}>Shipping address is same as physical address</span>
           </div> */}
-          <h3 style={{ fontFamily: 'Segoe-UI', paddingTop: '12px' }}>Shipping Address</h3>
+          <h3 style={{ fontFamily: 'Segoe-UI-VF', paddingTop: '12px' }}>Shipping Address</h3>
           <div className='shippingAddress'>
             {customerDetails?.shippingAddress && (
               <span><DetailsItem heading='' value={customerDetails.shippingAddress} />,</span>
@@ -699,7 +699,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 style={{
                   marginBottom: 16,
                   paddingBottom: 16,
-                  fontFamily: "'Segoe-UI', sans-serif",
+                  fontFamily: "'Segoe-UI-VF', sans-serif",
                   borderBottom: '1px solid #d9d9d9',
                 }}
               >
@@ -846,7 +846,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 className="form-field"
                 style={{
                   marginBottom: 0,
-                  fontFamily: "'Segoe-UI', sans-serif",
+                  fontFamily: "'Segoe-UI-VF', sans-serif",
                 }}
               >
                 <div className="head_sec">

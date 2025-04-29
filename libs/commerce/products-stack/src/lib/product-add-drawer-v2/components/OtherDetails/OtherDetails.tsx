@@ -61,7 +61,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -70,7 +70,7 @@ const commonSelectStyles = {
     borderColor: '#e5e7eb',
   },
   // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI',
+  //   fontFamily: 'Segoe-UI-VF',
   //   fontSize: '10px',
   // },
 };
@@ -346,7 +346,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   style={{
                     //@ts-ignore
                     '&::placeholder': {
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                       fontSize: '14px',
                     },
                   }}
@@ -439,7 +439,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                         style={{
                           color: 'rgba(0, 0, 0, 0.38)',
                           fontSize: '14px',
-                          fontFamily: 'Segoe-UI',
+                          fontFamily: 'Segoe-UI-VF',
                         }}
                       >
                         Select Head Division and Division
@@ -658,7 +658,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                         color: '#DD360C',
                         fontSize: '12px',
                         marginTop: '4px',
-                        fontFamily: 'Segoe-UI',
+                        fontFamily: 'Segoe-UI-VF',
                       }}
                     >
                       Please select at least one CFA
@@ -758,7 +758,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 //   fontSize: '14px',
                 //   paddingTop: '10px',
                 //   paddingBottom: '10px',
-                //   fontFamily: 'Segoe UI',
+                //   fontFamily: 'Seogoe-UI-VF',
                 // }}
               />
             </div>
@@ -788,7 +788,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                           style={{
                             color: 'rgba(0, 0, 0, 0.38)',
                             fontSize: '14px',
-                            fontFamily: 'Segoe-UI',
+                            fontFamily: 'Segoe-UI-VF',
                           }}
                         >
                           Select UoM

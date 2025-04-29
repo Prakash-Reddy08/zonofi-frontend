@@ -58,7 +58,7 @@ const Textarea = styled(BaseTextareaAutosize)(
       color: #BFC0C2;
       opacity: 1;
       fontSize: 14px;
-      fontFamily: Segoe-UI;
+      fontFamily: Segoe-UI-VF;
       fontWeight: 400;
     }
     &:hover {

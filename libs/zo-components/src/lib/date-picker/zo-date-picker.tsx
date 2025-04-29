@@ -273,7 +273,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                     color: `${open ? '#091E42' : '#BFC0C2'}`,
                     opacity: 1,
                     fontSize: '14px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                     display: 'block !important',
                   },
                 },

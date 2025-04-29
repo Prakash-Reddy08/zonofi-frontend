@@ -650,7 +650,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
                 color: '#454545',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               {item?.distributorCode}
@@ -671,7 +671,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   zIndex: 1,
                   whiteSpace: 'nowrap',
                   fontSize: '14px',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                   boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional for subtle shadow
                 }}
                 className="tooltip-text"
