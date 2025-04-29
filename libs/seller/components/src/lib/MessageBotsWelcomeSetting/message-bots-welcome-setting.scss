@@ -116,3 +116,18 @@
     }
   }
 }
+
+.message-bot-welcome-setting-top-container-language {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  &-top {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    &-description {
+      color: #8c8c8c;
+    }
+  }
+}
