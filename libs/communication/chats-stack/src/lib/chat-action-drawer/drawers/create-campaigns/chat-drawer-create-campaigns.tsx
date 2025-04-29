@@ -593,32 +593,32 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       style={globalStyles.mT20}
                     />
 
-                    {selectedProductView === 'LIST' ||
-                      (selectedProductView === 'CUSTOM' &&
-                        activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
-                          <>
-                            <GetString
-                              text={renderUploadText()}
-                              fontStyle="regular"
-                              style={{
-                                ...globalStyles.font12,
-                                lineHeight: '17px',
-                                ...globalStyles.mT2,
-                              }}
-                            />
-                            {renderUploadButton()}
-                            <div
-                              style={{
-                                ...theme.fontConfig.regular,
-                                ...(campaignEdit ? { color: '#8C8C8C' } : {}),
-                                ...globalStyles.font12,
-                                ...globalStyles.mT2_5,
-                              }}
-                            >
-                              {renderUploadFormats()}
-                            </div>
-                          </>
-                        ))}
+                    {(selectedProductView === 'LIST' ||
+                      selectedProductView === 'CUSTOM') &&
+                    activeScreen !== ActiveCampaignView.PREVIEW_VIEW ? (
+                      <>
+                        <GetString
+                          text={renderUploadText()}
+                          fontStyle="regular"
+                          style={{
+                            ...globalStyles.font12,
+                            lineHeight: '17px',
+                            ...globalStyles.mT2,
+                          }}
+                        />
+                        {renderUploadButton()}
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...(campaignEdit ? { color: '#8C8C8C' } : {}),
+                            ...globalStyles.font12,
+                            ...globalStyles.mT2_5,
+                          }}
+                        >
+                          {renderUploadFormats()}
+                        </div>
+                      </>
+                    ) : null}
 
                     {selectedTemplate?.messages &&
                       selectedTemplate?.messages?.length > 0 && (
