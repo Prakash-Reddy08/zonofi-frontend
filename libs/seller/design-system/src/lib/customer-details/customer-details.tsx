@@ -52,6 +52,7 @@ export interface CustomerDetailsProps {
     React.SetStateAction<boolean>
   >;
   setOpenDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  
 }
 
 export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
@@ -255,15 +256,15 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
         else return [...prev];
       });
     }
-    if (customerDetails?.teamMembers && customerDetails?.teamMembers?.length) {
-      setCustomerTeamMembers((prev) => {
-        const teamMembers = customerDetails?.teamMembers?.filter(
-          (teamMember) => !prev.includes(teamMember)
-        );
-        if (teamMembers) return [...prev, ...teamMembers];
-        else return [...prev];
-      });
-    }
+    // if (customerDetails?.teamMembers && customerDetails?.teamMembers?.length) {
+    //   setCustomerTeamMembers((prev) => {
+    //     const teamMembers = customerDetails?.teamMembers?.filter(
+    //       (teamMember) => !prev.includes(teamMember)
+    //     );
+    //     if (teamMembers) return [...prev, ...teamMembers];
+    //     else return [...prev];
+    //   });
+    // }
   }, [customerDetails]);
 
   const [copied, setCopied] = useState(false);
