@@ -402,8 +402,6 @@ PODS:
   - react-native-cameraroll (7.8.3):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
-  - react-native-color-matrix-image-filters (7.0.1):
-    - React-Core
   - react-native-contacts (8.0.4):
     - React-Core
   - react-native-document-picker (9.3.1):
@@ -560,7 +558,7 @@ PODS:
     - FirebaseCoreExtension
     - React-Core
     - RNFBApp
-  - RNFlashList (1.7.3):
+  - RNFlashList (1.7.2):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - RNGestureHandler (2.9.0):
@@ -655,7 +653,6 @@ DEPENDENCIES:
   - react-native-blob-util (from `../node_modules/react-native-blob-util`)
   - "react-native-blur (from `../node_modules/@react-native-community/blur`)"
   - "react-native-cameraroll (from `../node_modules/@react-native-camera-roll/camera-roll`)"
-  - react-native-color-matrix-image-filters (from `../node_modules/react-native-color-matrix-image-filters`)
   - react-native-contacts (from `../node_modules/react-native-contacts`)
   - react-native-document-picker (from `../node_modules/react-native-document-picker`)
   - react-native-flipper-performance-plugin (from `../node_modules/react-native-flipper-performance-plugin`)
@@ -783,8 +780,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-community/blur"
   react-native-cameraroll:
     :path: "../node_modules/@react-native-camera-roll/camera-roll"
-  react-native-color-matrix-image-filters:
-    :path: "../node_modules/react-native-color-matrix-image-filters"
   react-native-contacts:
     :path: "../node_modules/react-native-contacts"
   react-native-document-picker:
@@ -877,7 +872,7 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  boost: 64032b9e9b938fda23325e68a3771f0fabf414dc
+  boost: 57d2868c099736d80fcd648bf211b4431e51a558
   BugsnagReactNative: 45ae52262509d22f3f75bc3eaa837778131bf2cf
   BVLinearGradient: 880f91a7854faff2df62518f0281afb1c60d49a3
   DoubleConversion: 5189b271737e1565bdce30deb4a08d647e3f5f54
@@ -911,7 +906,7 @@ SPEC CHECKSUMS:
   React-Core: 56221b0ea21a0934aa1fbc4aef924e9007d60f26
   React-CoreModules: 9748a6fe4404323a3280ad3c5311d28d6f4f813b
   React-cxxreact: 44a3560510ead6633b6e02f9fbbdd1772fb40f92
-  React-debug: d059680ca42e4239ad25e7ec4edc6bd96eb300fd
+  React-debug: 84720c41fd0663225922168e9ebac8c26b89d14f
   React-hermes: 46e66dc854124d7645c20bfec0a6be9542826ecd
   React-jsi: fbdaf4166bae60524b591b18c851b530c8cdb90c
   React-jsiexecutor: 3bf18ff7cb03cd8dfdce08fbbc0d15058c1d71ae
@@ -921,7 +916,6 @@ SPEC CHECKSUMS:
   react-native-blob-util: 39a20f2ef11556d958dc4beb0aa07d1ef2690745
   react-native-blur: db09583409bd872539bf6e915df484d792373810
   react-native-cameraroll: f067fd2a6b8e80b31307d145a118d4324a264c8a
-  react-native-color-matrix-image-filters: 3947fbb896d337f5c461ac540b8d2f47f66b474a
   react-native-contacts: cdeb7709dcc626e5fd7ee3d3e3685357e877cbd5
   react-native-document-picker: 844beb44fa84b8a8e173a01344dd072c05124ba2
   react-native-flipper-performance-plugin: 42ec5017abd26e7c5a1f527f2db92c14a90cabdb
@@ -932,7 +926,7 @@ SPEC CHECKSUMS:
   react-native-pager-view: e1fd63f4913a3408d1a1d135700ebb0025877bf4
   react-native-safe-area-context: 2cd91d532de12acdb0a9cbc8d43ac72a8e4c897c
   react-native-ultimate-config: bc816775e31bb2056ccfe18b49e76a5ba2d39b6c
-  React-NativeModulesApple: 2eb9fd9f1785e8bb0d8080c16c2f2d772942f078
+  React-NativeModulesApple: 42f6c7fd45f67900f856ca92d0400ed495b7d3f6
   React-perflogger: e3596db7e753f51766bceadc061936ef1472edc3
   React-RCTActionSheet: 17ab132c748b4471012abbcdcf5befe860660485
   React-RCTAnimation: 3fe720d2c172de51de8dc19ba091c559d22ebd9b
@@ -946,9 +940,9 @@ SPEC CHECKSUMS:
   React-RCTVibration: 1c047e1d9b21992f91c21f221f360640a4a288ec
   React-rncore: b1b4043ef4450811add03ecff56ccd4aca5b874e
   React-runtimeexecutor: 57d85d942862b08f6d15441a0badff2542fd233c
-  React-runtimescheduler: d6b325fc8d57bcccfec78b3c1f263752b240c94b
-  React-utils: d4732b567f17f79c83f7d1afc78be8ff08c0290e
-  ReactCommon: 18891cf77d5eb55c76207a5833b2f2a3f2cb7bc3
+  React-runtimescheduler: d8bc1655084ce41c007c33d0aa09c9bc91c616d4
+  React-utils: fe165d2504a54c03a3bb733699ee30d1eb02f6c0
+  ReactCommon: 731d18a4618d9ef9efa1f274c5e6ff2c7d2c53b0
   ReactNativeLocalization: fb171138cdc80d5d0d4f20243d2fc82c2b3cc48f
   RNCAsyncStorage: 687bb9e85dd3d45b966662440dcfc0cd962347e6
   RNCClipboard: 5e503962f0719ace8f7fdfe9c60282b526305c85
@@ -957,7 +951,7 @@ SPEC CHECKSUMS:
   RNExitApp: 00036cabe7bacbb413d276d5520bf74ba39afa6a
   RNFBApp: 26b5fb8854eca5d0b119e3986ffa7ada5e3602be
   RNFBMessaging: a729700fff604a6b0fbc7b64210d2d2b648ad813
-  RNFlashList: c391b49b936d5cfde8e4c88bc5903dbf3583692f
+  RNFlashList: 7439b00b191bc778269019677e40be48ab8d0a1f
   RNGestureHandler: 071d7a9ad81e8b83fe7663b303d132406a7d8f39
   RNImageCropPicker: 648356d68fbf9911a1016b3e3723885d28373eda
   RNNotifee: 935f3ea8c134c88cbf8b13ea0c97c72c09ad2116
@@ -972,4 +966,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: a28c2b44a11336a6ee2026a1be980ff2bc49e8d0
 
-COCOAPODS: 1.14.2
+COCOAPODS: 1.15.2
