@@ -1,4 +1,4 @@
-import React, { useState, useContext, useMemo } from 'react';
+import React, { useState, useContext, useMemo, useEffect, useRef } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -8,10 +8,16 @@ import { Tooltip } from '@mui/material';
 import { TopUpModalDetails } from './components/topUpModalDetails';
 import {
   BillingAndPlanDetailsResponse,
+  getWorkspace,
+  useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
+  useLazyGetPaymentStatusQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { TopUpPaymentLoader } from './components/top-up-payment-loader';
+import { TopUpStatusModal } from './components/top-up-status-modal';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
@@ -21,10 +27,28 @@ interface MyPlanCreditsDataProps {
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
 }) => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const sellerWorkspaceId = searchParams.get('workspaceId');
+  const hostedPageId = searchParams.get('hostedpage_id');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = workspaceData.id;
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
   const [topUpAmount, setTopUpAmount] = useState('');
+  const [paymentProcessing, setPaymentProcessing] = useState<boolean>(false);
+  const [paymentSuccess, setPaymentSuccess] = useState<boolean>(false);
+  const [paymentStatusModal, setPaymentStatusModal] = useState<boolean>(false);
+  const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
+    null
+  );
+  const [selectedMessageAmount, setSelectedMessageAmount] = useState<
+    string | null
+  >(null);
+  const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
   const isLoading = useMemo(
     () => getCreditAndBillilngAPIResponse.isLoading,
     [getCreditAndBillilngAPIResponse]
@@ -50,6 +74,50 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
     messageConsumption,
     orderConsumption
   );
+
+  useEffect(() => {
+    if (hostedPageId) {
+      const pollApi = async () => {
+        try {
+          await paymentStatusReq({
+            params: {
+              hostedPageId: hostedPageId!,
+              sellerWorkspaceId: workspaceId!,
+            },
+          });
+        } catch (error) {
+          console.error('Polling error:', error);
+        }
+      };
+
+      pollApi();
+      //@ts-ignore
+      intervalRef.current = setInterval(pollApi, 3000);
+
+      // Set timeout to stop polling after 60 seconds
+      //@ts-ignore
+      timeoutRef.current = setTimeout(() => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+      }, 60000); // 60,000 ms = 60 seconds
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [hostedPageId, workspaceId]);
+
+  useEffect(() => {
+    if (paymentStatusRes?.data?.status === 'paid') {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setPaymentProcessing(false);
+      setPaymentSuccess(true);
+      setPaymentStatusModal(true);
+    }
+  }, [paymentStatusRes]);
+
   return (
     <div
       className="myPlanAndCredits"
@@ -365,7 +433,23 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         availableOrderCredits={getFormattedAmount(
           accountBalance?.find((x) => x?.balanceType === 'transactions')?.amount
         )}
+        selectedOrderAmount={selectedOrderAmount}
+        setSelectedOrderAmount={setSelectedOrderAmount}
+        selectedMessageAmount={selectedMessageAmount}
+        setSelectedMessageAmount={setSelectedMessageAmount}
       />
+      {paymentProcessing && <TopUpPaymentLoader />}
+      {paymentStatusModal && (
+        <TopUpStatusModal
+          paymentSuccess={paymentSuccess}
+          closeModal={() => {
+            setPaymentStatusModal(false);
+            navigate('/admin/myAccount/firmDetails', { replace: true });
+          }}
+          selectedMessageAmount={selectedMessageAmount}
+          selectedOrderAmount={selectedOrderAmount}
+        />
+      )}
     </div>
   );
 };
