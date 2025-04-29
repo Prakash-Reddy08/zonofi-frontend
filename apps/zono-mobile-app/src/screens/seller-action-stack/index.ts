@@ -8,3 +8,4 @@ export * from './price-list';
 export * from './collect-payment';
 export * from './add-product';
 export * from './dispatch';
+export * from './send-order-receipt';

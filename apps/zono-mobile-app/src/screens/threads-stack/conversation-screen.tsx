@@ -319,6 +319,18 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
+      case ChatActionType.SEND_ORDER_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+        });
+        break;
+      case ChatActionType.SEND_PAYMENT_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+        });
+        break;
       default:
         break;
     }
