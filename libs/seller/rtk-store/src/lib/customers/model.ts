@@ -793,7 +793,7 @@ export interface DownloadLedgerRequest {
   downloadContentType?: string;
 }
 
-export interface customerDetailTeamMemberResponse{
+export interface customerDetailTeamMemberResponse {
   id: string;
   name: string;
   customerId: string;
@@ -961,6 +961,7 @@ export interface InActiveCustomerRequest {
 export interface CustomerDetailsData {
   inviteId: string;
   id?: string;
+  shippingPincode: string | number | Element | undefined;
   customerCode: string;
   phoneNumber: string;
   phoneNumber2: string;
@@ -971,6 +972,9 @@ export interface CustomerDetailsData {
   dlExpiryDate: string;
   group: string;
   address: string;
+  shippingAddress: string;
+  shippingCityName: string;
+  ShippingState: string;
   companyName?: string;
   pincode: string;
   cityName: string;

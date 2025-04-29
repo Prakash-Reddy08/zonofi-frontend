@@ -250,10 +250,34 @@
 
   .otherDetails_address {
     display: flex;
-    gap: 12px;
+    gap: 4px;
     flex-direction: column;
 
+    h3 {
+      font-size: 12px;
+      color: #8C8C8C;
+      padding: 0 0 0px;
+      margin: 0;
+    }
+
     .address_sec {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+
+      span {
+        display: flex;
+        align-items: center;
+        margin-right: 5px;
+
+        div {
+          margin: 0 !important;
+        }
+      }
+    }
+
+    .shippingAddress {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
