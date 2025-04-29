@@ -38,7 +38,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
         textAnchor="middle"
         fontSize={12}
         fill="#8C8C8C"
-        fontFamily="Segoe-UI"
+        fontFamily="Segoe-UI-VF"
       >
         Total Revenue
       </text>
@@ -169,7 +169,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
           dy={18}
           textAnchor={textAnchor}
           fill="#333"
-          fontFamily="Segoe-UI"
+          fontFamily="Segoe-UI-VF"
         >
           {payload.name}
         </text>

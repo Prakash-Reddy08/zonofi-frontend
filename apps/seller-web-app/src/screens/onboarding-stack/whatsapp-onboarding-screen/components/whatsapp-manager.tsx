@@ -400,7 +400,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         variant="h5"
         className="whatsapp-manager__title primary-font-semibold"
         sx={{
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: 600,
           marginLeft: '8px',
           fontSize: '20px',

@@ -169,7 +169,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     });
   };
   const handleLaunchApp = () => {
-    localStorage.removeItem('selectedPlan');
     regenerateTokenAPI({ token, refreshToken });
   };
 
@@ -343,6 +342,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
         dispatch(authenticate());
         navigate(ALL_ROUTES.HOME_PAGE.path);
+        localStorage.removeItem('selectedPlan');
       } else {
         setStep(SignUpStep.GST_DETAILS);
       }

@@ -65,7 +65,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',

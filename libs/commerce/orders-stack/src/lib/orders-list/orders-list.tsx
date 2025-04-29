@@ -281,7 +281,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0px',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               <div className="companyname" style={{ fontSize: '14px' }}>

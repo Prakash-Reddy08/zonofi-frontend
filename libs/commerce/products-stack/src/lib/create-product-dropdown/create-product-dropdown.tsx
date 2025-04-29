@@ -174,34 +174,34 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       }}
                       style={{
                         flexDirection: 'row',
-                        paddingHorizontal: 15,
+                        paddingHorizontal: 14,
                         paddingVertical: 10,
                         backgroundColor: hovered ? '#e8f4fb' : 'transparent',
                         borderColor: hovered ? '#78c4ef' : 'transparent',
                         alignItems: 'center',
                       }}
                     >
-                      <Icon
-                        type={'feather'}
-                        name={'plus-circle'}
-                        size={18}
-                        color={
-                          hovered ? theme.text.primary : theme.text.primary
-                        }
-                        style={{
-                          marginTop: 2,
-                          fontWeight: 'bold',
-                        }}
-                      />
-                      <Text
-                        style={{
-                          fontSize: 16,
-                          paddingLeft: 12,
-                          color: hovered
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: hovered
                             ? theme.text.primary
                             : theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
                         }}
+                        width={18}
+                        height={18}
+                      />
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
+                          },
+                        ]}
                       >
                         Add Product
                       </Text>
@@ -213,6 +213,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                     <Pressable
                       onPress={goToUploadProduct}
                       style={{
+                        paddingHorizontal: 14,
+                        paddingVertical: 10,
                         backgroundColor: hovered ? '#e8f4fb' : 'transparent',
                         borderColor: hovered ? '#78c4ef' : 'transparent',
                       }}
@@ -251,6 +253,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                   <Pressable
                     onPress={goToUploadProductHistory}
                     style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
                       backgroundColor: hovered ? '#e8f4fb' : 'transparent',
                       borderColor: hovered ? '#78c4ef' : 'transparent',
                     }}
@@ -286,6 +290,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 {({ hovered }) => (
                   <Pressable
                     style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
                       backgroundColor: hovered ? '#e8f4fb' : 'transparent',
                       borderColor: hovered ? '#78c4ef' : 'transparent',
                     }}
@@ -313,11 +319,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         style={[
                           styles.listText,
                           {
-                            paddingLeft: 3,
                             color: hovered
                               ? theme.text.primary
                               : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -332,6 +338,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                   <Pressable
                     onPress={downloadProductList}
                     style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
                       backgroundColor: hovered ? '#e8f4fb' : 'transparent',
                       borderColor: hovered ? '#78c4ef' : 'transparent',
                     }}
@@ -355,7 +363,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                               ? theme.text.primary
                               : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 6,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -369,6 +377,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 {({ hovered }) => (
                   <Pressable
                     style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
                       backgroundColor: hovered ? '#e8f4fb' : 'transparent',
                       borderColor: hovered ? '#78c4ef' : 'transparent',
                     }}
@@ -396,11 +406,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         style={[
                           styles.listText,
                           {
-                            paddingLeft: 3,
                             color: hovered
                               ? theme.text.primary
                               : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -422,6 +432,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 {({ hovered }) => (
                   <Pressable
                     style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
                       backgroundColor: hovered ? '#fcebe7' : 'transparent',
                     }}
                     onPress={() => {
@@ -445,9 +457,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         style={[
                           styles.listText,
                           {
-                            paddingLeft: 6,
-                            color: '#DD360C',
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -461,6 +475,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 {({ hovered }) => (
                   <Pressable
                     style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
                       backgroundColor: hovered ? '#fcebe7' : 'transparent',
                       borderColor: hovered ? '#78c4ef' : 'transparent',
                     }}
@@ -487,9 +503,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         style={[
                           styles.listText,
                           {
-                            paddingLeft: 6,
-                            color: '#DD360C',
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >

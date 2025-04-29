@@ -78,7 +78,8 @@ export const useSignUpNow = ({
   };
   useEffect(() => {
     onUpdateValue('isEmail', isEmail);
-  });
+  }, [isEmail]);
+
   useEffect(() => {
     if (sendOtpAPIResponse.isSuccess) {
       if (isEmail) {
@@ -112,7 +113,7 @@ export const useSignUpNow = ({
       if (!isEmail) {
         onUpdateValue('phoneNumber', loginVal || '');
       } else {
-        onUpdateValue('email', loginVal || '');
+        onUpdateValue('emailId', loginVal || '');
       }
       checkingExistingUser();
     }

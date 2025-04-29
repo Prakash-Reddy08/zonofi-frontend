@@ -12,7 +12,7 @@
     color: var(--text-black-p-black);
     line-height: 16px;
     height: 16px;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
   }
   .input_text__error {
     color: var(--secondary-red-p-r6);
@@ -31,7 +31,7 @@
     opacity: 1;
     text-transform: capitalize;
     font-size: 16px;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
     font-weight: 400;
   }
   .MuiOutlinedInput-root fieldset {
@@ -48,7 +48,7 @@
     color: var(--text-black-grey6);
     margin: 4px 0 0;
     font-size: 14px;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
   }
   .input_text__helper--error {
     color: var(--secondary-red-p-r6);
@@ -68,7 +68,7 @@
   }
   .input_text__label {
     font-size: 16px;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
     color: var(--secondary-blue-b9);
   }
   .css-1q6at85-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled {
@@ -108,7 +108,7 @@
 
 // Font Family
 .font-regular {
-  font-family: 'Segoe-UI';
+  font-family: 'Segoe-UI-VF';
   font-weight: 400;
 }
 .font-semiBold {

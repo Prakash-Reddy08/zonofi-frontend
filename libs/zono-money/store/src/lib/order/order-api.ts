@@ -277,7 +277,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       EmbeddedSignupCallbackRequest
     >({
       query: (args) => ({
-        url: `hub/orgs/api/whatsapp-config/embedded-signup-webhook`,
+        url: `orgs/api/whatsapp-config/embedded-signup-webhook`,
         method: 'POST',
         body: args,
       }),

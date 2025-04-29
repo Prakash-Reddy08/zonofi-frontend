@@ -246,16 +246,21 @@ export const useMessageBotWelcomeSetting = () => {
 
   useEffect(() => {
     if (fetchBotDetailsAPIResponse?.isSuccess) {
+      setSelectedOptions(
+        fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+          ?.settings?.menuOptions ?? []
+      );
+    }
+  }, [fetchBotDetailsAPIResponse]);
+
+  useEffect(() => {
+    if (fetchBotDetailsAPIResponse?.isSuccess) {
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
         message:
           fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
             ?.settings?.welcomeMessage?.[selectedLanguage] ?? '',
       });
-      setSelectedOptions(
-        fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
-          ?.settings?.menuOptions ?? []
-      );
     }
   }, [fetchBotDetailsAPIResponse, selectedLanguage]);
 
