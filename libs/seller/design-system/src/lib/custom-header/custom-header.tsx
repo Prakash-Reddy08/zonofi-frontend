@@ -385,7 +385,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabButtonContainerStyles={tabs.tabButtonContainerStyles}
           tabTextStyle={tabs.tabTextStyle}
           tabButtonStyle={{ ...tabs.tabButtonStyle, height: tabs.tabHeight }}
-          changeHoverState={tabs.changeHoverState}
+          changeHoverState={tabs.changeHoverState || null}
         />
       ) : null,
     },

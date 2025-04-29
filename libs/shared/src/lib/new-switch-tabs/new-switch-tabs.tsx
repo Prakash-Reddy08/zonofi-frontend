@@ -16,7 +16,7 @@ export interface NewSwitchTabsProps {
   tabButtonContainerStyles?: any;
   tabButtonStyle?: any;
   tabTextStyle?: any;
-  chageHoverState?: boolean;
+  changeHoverState?: boolean | null;
 }
 
 export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
@@ -26,7 +26,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   tabButtonContainerStyles,
   tabButtonStyle,
   tabTextStyle,
-  chageHoverState,
+  changeHoverState = null,
 }) => {
   const theme = useContext(ThemeContext).theme;
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
@@ -63,10 +63,10 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
             selectedTab === index ? 'swicth-active-tab-button' : ''
           }`}
           onMouseEnter={() => {
-            chageHoverState && setSelectedTabHovered(index);
+            changeHoverState && setSelectedTabHovered(index);
           }}
           onMouseLeave={() => {
-            chageHoverState && setSelectedTabHovered(null);
+            changeHoverState && setSelectedTabHovered(null);
           }}
           style={{
             ...tabButtonStyle,
