@@ -40,7 +40,6 @@ export interface Address {
   country?: string;
   postcode?: string;
   formatted?: string;
-  address1?: string;
 }
 
 export interface WorkSpaceBusinessDetails {
