@@ -402,17 +402,10 @@ export const PrincipalOrderScreen: React.FC = () => {
   }, [selectedTab]);
 
   const tabs = [
-<<<<<<< HEAD
     { tabName: 'All', tabIcon: '' },
     { tabName: `Waiting For Approval (${wfcCount})`, tabIcon: '' },
     { tabName: 'Drafts', tabIcon: '' },
     { tabName: 'Imported', tabIcon: '' },
-=======
-    'All',
-    `Waiting For Approval (${wfcCount})`,
-    'Drafts',
-    'Imported',
->>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
   ];
 
   const additionalColumns = Object.keys(columnConfig)
@@ -600,11 +593,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
           <CustomHeader
             heading={{ text: 'Orders' }}
-<<<<<<< HEAD
             left={['newTabs']}
-=======
-            left={['tabs']}
->>>>>>> 5c3cca6ba8878441400b64069e41d77a964f6f66
             right={
               selectedTab === 3
                 ? ['other', 'break', 'pagination']
