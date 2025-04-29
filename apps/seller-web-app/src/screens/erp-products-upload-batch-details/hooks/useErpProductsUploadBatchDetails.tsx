@@ -228,7 +228,7 @@ export const useErpProductsUploadBatchDetails = () => {
         let cfaCodes = '-';
         try {
           if (item?.divisionCFACodes) {
-            const parsed = Array.isArray(item?.divisionCode)
+            const parsed = Array.isArray(item?.divisionCFACodes)
               ? item?.divisionCFACodes
               : JSON.parse(item?.divisionCFACodes);
             if (Array.isArray(parsed)) {
