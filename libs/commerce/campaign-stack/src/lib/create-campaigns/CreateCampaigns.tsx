@@ -52,6 +52,7 @@ export interface CampaignDataProps {
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
   assignedParsedCustomerIds?: string[];
+  assignedParsedProductIds?: number[];
   selectedCampaignId?: string;
   customersIds?: string[];
   draftCustomerIds?: string[];

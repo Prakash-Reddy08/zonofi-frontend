@@ -397,6 +397,7 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
+import { ReactComponent as SendArrowComponent }  from './svgs/sendArrowBlack.svg';
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
@@ -496,6 +497,7 @@ import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
+import SignUpBgWebp from './webps/sign-up-bg.webp';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -506,6 +508,10 @@ export const SHARED_LOTTIES = {
 
 export const SHARED_GIFS = {
   LoadingAnimationGif,
+};
+
+export const SHARED_WEBPS = {
+  SignUpBgWebp,
 };
 
 export const SHARED_PNGS = {
@@ -958,6 +964,7 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  SendArrowComponent: SendArrowComponent,
   upgradeIcon,
   compairIcon,
   CloseBlack,

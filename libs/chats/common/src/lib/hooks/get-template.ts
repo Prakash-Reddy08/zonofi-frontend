@@ -43,7 +43,7 @@ import {
   TemplateParameters,
 } from '@zonofi/common';
 import moment from 'moment';
-import { isArray, isEmpty, isUndefined } from 'lodash';
+import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
 import { TemplateButtonKeys, TemplateKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
@@ -879,7 +879,9 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  const msgType = !isUndefined(msgData)
+  const hasMsgData = !isUndefined(msgData) && !isNull(msgData);
+
+  const msgType = hasMsgData
     ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
       : msgData.status === 'sendPaymentRequest'
@@ -896,7 +898,7 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  // console.log('templateName', templateName, envelope?.timetoken, type, tmpName, originalTemplate);
+  // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
@@ -951,7 +953,7 @@ export const useGetTemplateFromData = (
       };
     }
   }
-  if (!isUndefined(msgData)) {
+  if (hasMsgData) {
     const orderTemplates = getOrderTemplateParams(
       data as OrderMessage,
       sellerName
