@@ -42,7 +42,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentStep =
-    (searchParams.get('step') as SignUpStepEnum) || SignUpStepEnum.OTP;
+    (searchParams.get('step') as SignUpStepEnum) || initialStep;
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
