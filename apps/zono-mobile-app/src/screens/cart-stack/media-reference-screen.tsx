@@ -40,7 +40,9 @@ export const MediaReferenceScreen: React.FC<
 > = ({ navigation, route }) => {
   const { data } = route?.params || {};
   const defaultOrderSourceFiles = useAppSelector(getDefaultOrderSourceFiles);
-  const { channelName } = useAppSelector(getCurrentChannel) as ChannelDetails;
+  const { channelName = '' } = useAppSelector(
+    getCurrentChannel
+  ) as ChannelDetails;
   const insets = useSafeAreaInsets();
   const [sourceFileState, setSourceFileState] = useState<
     OrderSourceFiles | undefined
@@ -172,9 +174,9 @@ export const MediaReferenceScreen: React.FC<
               { color: colors['lightTheme'].dimGray },
             ]}
           >
-            {`${channelName} ${Strings.DOT_SEPERATOR_M} ${startCase(
-              camelCase(sourceFileState?.mediaType)
-            )}`}
+            {`${channelName}${
+              channelName ? ` ${Strings.DOT_SEPERATOR_M} ` : ''
+            }${startCase(camelCase(sourceFileState?.mediaType))}`}
           </Text>
         </View>
       </View>
