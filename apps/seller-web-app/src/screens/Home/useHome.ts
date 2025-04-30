@@ -390,12 +390,12 @@ export const useHome = () => {
                   cacheChecklistLocally(updated);
                   setChecklistItem(updated);
                 }
-                // navigate(RedirectChecklistRoutes[item?.startCaseName]?.route, {
-                //   state: {
-                //     action:
-                //       RedirectChecklistRoutes[item?.startCaseName]?.action,
-                //   },
-                // });
+                navigate(RedirectChecklistRoutes[item?.startCaseName]?.route, {
+                  state: {
+                    action:
+                      RedirectChecklistRoutes[item?.startCaseName]?.action,
+                  },
+                });
               }
             );
           }
