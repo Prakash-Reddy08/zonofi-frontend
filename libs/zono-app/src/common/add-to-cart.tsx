@@ -211,7 +211,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         text={
           remapLine
             ? remapType?.toUpperCase() || ''
-            : selectedOrder?.productVariantId
+            : selectedOrder?.productVariantId || selectedOrder?.id
             ? Strings.ADD_TO_CART
             : Strings.MAP_PRODUCT
         }

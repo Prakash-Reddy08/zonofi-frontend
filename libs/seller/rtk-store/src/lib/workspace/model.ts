@@ -74,6 +74,9 @@ export interface PhysicalAddress {
   country: string;
   postcode: string;
   formatted?: string;
+  address1?: string;
+  address2?: string;
+  pincode?: string;
 }
 
 export interface WorkspaceMember {
