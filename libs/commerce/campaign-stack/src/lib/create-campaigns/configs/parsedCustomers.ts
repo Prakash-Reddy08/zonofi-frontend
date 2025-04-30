@@ -3,7 +3,8 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 export const parsedCustomersList: Record<any, ColumnConfig> = {
   firmName: {
     name: 'Firm Name',
-    isComponent: true,
+    isCheckboxField: true,
+    field: 'checkboxText',
   },
   segment: {
     name: 'Segments',
