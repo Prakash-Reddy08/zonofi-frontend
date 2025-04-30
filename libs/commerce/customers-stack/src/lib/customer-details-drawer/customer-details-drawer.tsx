@@ -158,7 +158,43 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
-  const updateSelectedCfaDivisionDetails = async (updatedCfaDivision: any) => {
+  const updateSelectedCfaDivisionDetails = async (
+    updatedCfaDivision: any,
+    cfaCode: string
+  ) => {
+    const formatDivisionCodes = (divisions) =>
+      divisions?.map((div) => ({ code: div?.code })) || [];
+
+    let remainingCfaCode = customerDetails?.cfaDetails;
+
+    if (!remainingCfaCode) {
+      remainingCfaCode = [];
+    } else if (cfaCode) {
+      remainingCfaCode = remainingCfaCode
+        .filter((cfa) => cfa?.cfaCode !== cfaCode)
+        .map((cfa) => ({
+          divisionCodes: formatDivisionCodes(cfa?.divisions),
+          cfaCode: cfa?.cfaCode,
+          salesOrg: '',
+        }));
+    } else {
+      const updatedCfa = updatedCfaDivision?.[0];
+
+      remainingCfaCode = remainingCfaCode.map((cfa) =>
+        cfa?.cfaCode === updatedCfa?.cfaCode
+          ? {
+              divisionCodes: updatedCfa?.divisionCodes,
+              cfaCode: updatedCfa?.cfaCode,
+              salesOrg: '',
+            }
+          : {
+              divisionCodes: formatDivisionCodes(cfa?.divisions),
+              cfaCode: cfa?.cfaCode,
+              salesOrg: '',
+            }
+      );
+    }
+
     const payload = {
       sellerWorkspaceId: workspaceId,
       customers: [
@@ -172,7 +208,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             customerCode: customerDetails?.customerCode,
             importSource: 'manual',
           },
-          cfa: updatedCfaDivision,
+          cfa: remainingCfaCode,
         },
       ],
     };
