@@ -403,7 +403,6 @@ export const useProductsList = (props: ProductListHookProps) => {
     pageSize,
     openProductUploadDrawer,
     campaignData?.selectedCampaignId,
-    Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
   useEffect(() => {

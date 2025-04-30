@@ -62,6 +62,13 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
 
+  const onWorkspaceSwitch = (workspace: Workspace) => {
+    dispatch(selectWorkspace(workspace));
+    dispatch(clearSession());
+    dispatch(removeEvents());
+    navigate(ALL_ROUTES.HOME_PAGE.path);
+  };
+
   useEffect(() => {
     if (
       !['support', 'super-admin'].includes(loggedInUserType) &&
@@ -74,12 +81,10 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
       });
     }
   }, [workspaceId]);
-
   useEffect(() => {
     if (regenerateTokenResponse && regenerateTokenResponse?.isSuccess) {
       getUserPermissions();
       clearDataOnWorkspaceSwitch();
-      // navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, [regenerateTokenResponse]);
 
@@ -282,11 +287,7 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
             style={{
               justifyContent: 'center',
             }}
-            onPress={() => {
-              dispatch(selectWorkspace(workspace));
-              dispatch(clearSession());
-              dispatch(removeEvents());
-            }}
+            onPress={() => onWorkspaceSwitch(workspace)}
             disabled={workspaces.length < 2}
           >
             <Avatar
