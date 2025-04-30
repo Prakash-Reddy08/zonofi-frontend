@@ -188,7 +188,7 @@ export const SchemeDetailsScreen: React.FC<
             )}
             <PromotionTag
               promotionType={schemeDetails?.promotionType}
-              baseQty={Number(schemeDetails?.minimumQty)}
+              baseQty={Number(schemeDetails?.minimumQty || 0)}
               freeQty={Number(schemeDetails?.qtyY)}
               discount={Number(schemeDetails?.discountPercentage)}
               containerStyle={[globalStyles.borderRd4]}
