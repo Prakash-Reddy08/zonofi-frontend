@@ -436,6 +436,7 @@ input[type='number'] {
     display: flex;
     align-items: center;
     font-weight: 600;
+    margin-top: 6px;
     .checkBoxInput {
       max-width: inherit;
       width: 14px;
@@ -746,7 +747,7 @@ input[type='number'] {
 }
 
 .general-configuration.custom {
-  padding: 0;
+  padding: 8px 8px 8px 8px;
   margin: 0;
   .form-groupTop .form-group {
     gap: 45px;
