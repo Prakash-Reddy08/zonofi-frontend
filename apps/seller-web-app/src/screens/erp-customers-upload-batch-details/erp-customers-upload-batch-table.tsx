@@ -39,13 +39,8 @@ export const ErpCustomersUploadBatchTable: React.FC<
   return (
     <>
       <ErpCustomHeader
-        heading={{
-          text: 'Orders',
-          styles: { marginLeft: '10px', fontSize: '14px' },
-        }}
         left={['newTabs']}
         right={['pagination']}
-        filter={{}}
         pagination={{
           startRecord: response?.data?.startRecord ?? 0,
           endRecord: response?.data?.endRecord ?? 0,
