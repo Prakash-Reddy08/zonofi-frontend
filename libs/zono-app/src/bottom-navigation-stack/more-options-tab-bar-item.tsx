@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../assets';
@@ -21,7 +21,7 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
       style={[
         globalStyles.flexColumnAlCenter,
         globalStyles.flex1,
-        { marginTop: -27 },
+        { marginTop: Platform.OS === 'ios' ? -36 : -27 },
       ]}
     >
       <View

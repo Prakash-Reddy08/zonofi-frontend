@@ -1,5 +1,5 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
@@ -72,7 +72,14 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
       onLongPress={onLongPress}
       style={[globalStyles.flex1]}
     >
-      <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
+      <View
+        style={[
+          Platform.OS === 'android' && globalStyles.pV10,
+          Platform.OS === 'ios' && globalStyles.pT10,
+          Platform.OS === 'ios' && globalStyles.pB20,
+          globalStyles.flexColumnAlCenter,
+        ]}
+      >
         <SVG
           fill={
             !isFocused
