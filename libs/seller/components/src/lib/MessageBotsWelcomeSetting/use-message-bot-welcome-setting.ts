@@ -41,10 +41,16 @@ export const useMessageBotWelcomeSetting = () => {
   >('en');
   const [botDetails, setBotDetails] = useState<{
     name: string;
-    message: string;
+    message: {
+      en: string;
+      hi: string;
+    };
   }>({
     name: '',
-    message: '',
+    message: {
+      en: '',
+      hi: '',
+    },
   });
 
   const [selectedOptions, setSelectedOptions] = useState<
@@ -181,6 +187,12 @@ export const useMessageBotWelcomeSetting = () => {
 
   const updateValue = (key: string, value: string) => {
     setBotDetails((prev) => {
+      if (key === 'message') {
+        return {
+          ...prev,
+          message: { ...prev.message, [selectedLanguage]: value },
+        };
+      }
       return { ...prev, [key]: value };
     });
   };
@@ -202,20 +214,8 @@ export const useMessageBotWelcomeSetting = () => {
               ...fetchBotDetailsAPIResponse?.data?.data?.[0]
                 ?.additionalSettings?.[0]?.settings,
               welcomeMessage: {
-                [selectedLanguage]: botDetails?.message,
-                ...(selectedLanguage === 'en'
-                  ? {
-                      hi:
-                        fetchBotDetailsAPIResponse?.data?.data?.[0]
-                          ?.additionalSettings?.[0]?.settings?.welcomeMessage
-                          ?.hi || '',
-                    }
-                  : {
-                      en:
-                        fetchBotDetailsAPIResponse?.data?.data?.[0]
-                          ?.additionalSettings?.[0]?.settings?.welcomeMessage
-                          ?.en || '',
-                    }),
+                en: botDetails?.message?.en,
+                hi: botDetails?.message?.hi,
               },
               menuOptions: [...selectedOptions],
             },
@@ -264,19 +264,19 @@ export const useMessageBotWelcomeSetting = () => {
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
           ?.settings?.menuOptions ?? []
       );
-    }
-  }, [fetchBotDetailsAPIResponse]);
-
-  useEffect(() => {
-    if (fetchBotDetailsAPIResponse?.isSuccess) {
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
-        message:
-          fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
-            ?.settings?.welcomeMessage?.[selectedLanguage] ?? '',
+        message: {
+          en:
+            fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+              ?.settings?.welcomeMessage?.en || '',
+          hi:
+            fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+              ?.settings?.welcomeMessage?.hi || '',
+        },
       });
     }
-  }, [fetchBotDetailsAPIResponse, selectedLanguage]);
+  }, [fetchBotDetailsAPIResponse]);
 
   useEffect(() => {
     if (updateBotDetailsAPIResponse?.isSuccess) {

@@ -243,7 +243,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
 
                 <div className="message-bots-welcome-setting-body-container-message">
                   <MarkdownEditor
-                    text={botDetails?.message}
+                    text={botDetails?.message?.[selectedLanguage]}
                     setText={(val) => updateValue('message', val)}
                     variableOptions={variableOptions}
                     title="Message"
