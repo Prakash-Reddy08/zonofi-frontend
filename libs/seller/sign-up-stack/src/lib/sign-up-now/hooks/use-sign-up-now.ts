@@ -1,12 +1,14 @@
 import {
   getEmailOtp,
   getOtp,
+  SignUpStepEnum,
   useAppSelector,
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const useSignUpNow = ({
   checkingExistingUser,
@@ -15,6 +17,9 @@ export const useSignUpNow = ({
   checkingExistingUser: () => void;
   onUpdateValue: (key: string, value: string | boolean) => void;
 }) => {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const step = searchParams.get('step');
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
 
@@ -49,6 +54,9 @@ export const useSignUpNow = ({
     } else {
       payload = { authChannel: 'mobile', mobile: `091${loginVal}` };
     }
+    navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
+      replace: false,
+    });
     sendOtpAPI({ ...payload });
   }, [isEmail, loginVal]);
 
@@ -76,6 +84,14 @@ export const useSignUpNow = ({
     setOtpToLogin('');
     setErrorMessage('');
   };
+
+  useEffect(() => {
+    if (step === SignUpStepEnum.OTP) {
+      setShowOtpInput(true);
+    } else {
+      setShowOtpInput(false);
+    }
+  }, [step]);
   useEffect(() => {
     onUpdateValue('isEmail', isEmail);
   }, [isEmail]);
