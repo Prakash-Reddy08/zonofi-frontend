@@ -3,12 +3,16 @@ import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  dispatch,
   getActivePOOrderLines,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   OrderSourceFiles,
   POLineData,
   TrackEventType,
+  updateIsDistributorFlow,
+  updateSelectedPrincipal,
   useAppSelector,
   useUpdateDiscountAndPriceOrderMutation,
 } from '@zonofi/seller-rtk-store';
@@ -50,6 +54,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const cartData: POLineData[] = useAppSelector(getActivePOOrderLines);
   const [checkoutSkuCount, setCheckouSkuCount] = React.useState(0);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const productList = React.useMemo(
     () =>
@@ -164,6 +169,29 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     }
   }, [totalSkuCounts]);
 
+  // modal handler
+  const onOpenAddProductModal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: String(currentChannel?.customerName),
+        id: String(currentChannel?.id),
+        inviteId: currentChannel?.customerId,
+        principalWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+        spaceName: currentChannel?.companyName,
+        workspaceId: String(currentChannel?.workspaceId),
+        profilePic: currentChannel?.customerInfo?.profilePic,
+        customerCode: currentChannel?.customerInfo?.customerCode,
+      })
+    );
+    dispatch(updateIsDistributorFlow(true));
+    setTimeout(() => {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+      });
+    }, 200);
+  };
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
@@ -173,6 +201,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+        onAddIconClick={onOpenAddProductModal}
         onSearchClick={handleSearch}
       />
       {orderSourceFiles.length > 0 && (
