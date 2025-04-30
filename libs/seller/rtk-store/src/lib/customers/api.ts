@@ -421,7 +421,7 @@ export const customersApi = Api.injectEndpoints({
     searchCustomer: builder.query<
       CustomerSearchResponse,
       {
-        includeTeamMembers?: string;
+        includeTeamMembers?: boolean;
         workspaceId: string;
         inviteId: string;
         includeInactive: boolean;
