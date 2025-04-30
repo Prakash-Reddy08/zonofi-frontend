@@ -54,6 +54,7 @@ export const useErpProductsUploadBatchDetails = () => {
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
+
   const tempConfig = useMemo(() => {
     const temp: Record<any, ColumnConfig> = {
       ...ERPDataSyncProductConfig,
@@ -75,6 +76,7 @@ export const useErpProductsUploadBatchDetails = () => {
     }
     return temp;
   }, [status]);
+
   const defaultItemsToBeProcessedIds = useMemo(() => {
     return (
       getProductsPreviewAPIResponse?.data?.records
@@ -82,6 +84,7 @@ export const useErpProductsUploadBatchDetails = () => {
         ?.map((item) => item?.id) ?? []
     );
   }, [getProductsPreviewAPIResponse?.data?.records]);
+
   const columns = useReactTableCell(
     tempConfig,
     undefined,
@@ -111,16 +114,20 @@ export const useErpProductsUploadBatchDetails = () => {
           : SHARED_SVGS.CheckBoxDefault,
     }
   );
+
   const onSetPageNo = (pageNumber: number) => {
     setPageNo(pageNumber);
   };
+
   const onSetPageSize = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
+
   const onClickBack = () => {
     navigate(-1);
   };
+
   const onDownload = () => {
     getUploadedFileData({
       uploadBatchId: batchId,
