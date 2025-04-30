@@ -171,11 +171,11 @@ export const ProductUploadFooter: React.FC<ProductUploadFooterProps> = ({
           height: '43px',
           isLoading: isMappingLoading,
           loadingText: 'Mapping Products...',
+          showArrow: true
         }}
         buttonStyles={{
           ...globalStyles.mT30,
         }}
-        showArrow={true}
       />
     </div>
   );
