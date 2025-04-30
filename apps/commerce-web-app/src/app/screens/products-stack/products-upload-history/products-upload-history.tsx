@@ -41,8 +41,7 @@ export const ProductsUploadHistory: React.FC = () => {
   const onClickBack = () => {
     navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
   };
-
-  useEffect(() => {
+  const getProductBulkUploads = () => {
     getProductBulkUploadsAPI({
       companyCode: companyCode,
       pageNo: pageNo,
@@ -52,6 +51,9 @@ export const ProductsUploadHistory: React.FC = () => {
         includeCustomerCount: true,
       },
     });
+  };
+  useEffect(() => {
+    getProductBulkUploads();
   }, [pageNo, pageSize]);
 
   return (
@@ -84,6 +86,14 @@ export const ProductsUploadHistory: React.FC = () => {
               }}
               className="products-upload-history-new-upload-btn"
               startIcon={<img src={SHARED_SVGS.FileUploadBlue} alt="" />}
+            />,
+            <ZoButton
+              variant="secondary"
+              label={'Reload'}
+              onClick={() => {
+                getProductBulkUploads();
+              }}
+              className="products-upload-history-new-upload-btn"
             />,
           ]}
           pagination={{
