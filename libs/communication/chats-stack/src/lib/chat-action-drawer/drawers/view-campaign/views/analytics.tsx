@@ -322,8 +322,30 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           <div className="view-campaign-analytics-mobile-preview-header-title primary-font-semibold">
             Template Preview
           </div>
-          <div className="view-campaign-analytics-mobile-preview-header-chip primary-font-regular">
-            One Frame
+          <div className="view-campaign-analytics-mobile-preview-header-chip primary-font-regular"   style={{
+              backgroundColor: data?.data?.productView
+                ? data?.data?.productView === 'LIST'
+                  ? '#8C3CFF'
+                  : data?.data?.productView === 'CUSTOM'
+                  ? '#d9d9d9'
+                  : '#D99100'
+                : '-',
+              color: data?.data?.productView
+                ? data?.data?.productView === 'LIST'
+                  ? '#fff'
+                  : data?.data?.productView === 'CUSTOM'
+                  ? '#000'
+                  : '#fff'
+                : '#fff',
+            }}>
+             
+            {data?.data?.productView
+              ? data?.data?.productView === 'LIST'
+                ? 'One Frame'
+                : data?.data?.productView === 'CUSTOM'
+                ? 'Custom'
+                : 'Carousel'
+              : '-'}
           </div>
         </div>
         <MobilePreview campaignData={campaignData} />

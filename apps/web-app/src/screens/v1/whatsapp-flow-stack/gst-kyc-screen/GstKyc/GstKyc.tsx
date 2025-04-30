@@ -148,7 +148,7 @@ export const GstKyc = ({
                       fontSize: '12px',
 
                       marginBottom: '4px',
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                     }}
                   >
                     {kycError?.FirmName}
@@ -167,7 +167,7 @@ export const GstKyc = ({
                     padding: '8px',
                     alignItems: 'center',
                     gap: '8px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                     fontWeight: 400,
                     lineHeight: '1',
                     borderRadius: '6px',
@@ -350,7 +350,7 @@ export const GstKyc = ({
                       fontSize: '12px',
 
                       marginBottom: '4px',
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                     }}
                   >
                     {kycError?.FirmName}
@@ -572,7 +572,7 @@ export const GstKyc = ({
                     fontSize: '12px',
 
                     marginBottom: '4px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                   }}
                 >
                   {kycError?.AadharNo}
@@ -645,7 +645,7 @@ export const GstKyc = ({
                     fontSize: '12px',
 
                     marginBottom: '4px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                   }}
                 >
                   {kycError?.PanNo}
@@ -710,7 +710,7 @@ export const GstKyc = ({
                       fontSize: '12px',
 
                       marginBottom: '4px',
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                     }}
                   >
                     {errorMsg}

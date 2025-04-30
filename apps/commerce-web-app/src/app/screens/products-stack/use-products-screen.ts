@@ -1,4 +1,8 @@
-import { ALL_ROUTES, Environment } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Environment,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
@@ -41,6 +45,7 @@ import {
   useLazyGetConfigDetailsQuery,
   CatalogueView,
   getUserId,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
@@ -80,6 +85,10 @@ export const useProductScreen = ({ extraComponents }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
+  const searchActive = useAppSelector(getSearchActive);
+
+  const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
+    useState(false);
   const salesView = selectedPrincipal?.type === 'S';
   const userType = useGetLoggedInUserType();
   const cfaView = selectedPrincipal.isCfa || userType === 'sales';
@@ -467,7 +476,7 @@ export const useProductScreen = ({ extraComponents }) => {
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
-    dispatch(updateSearchActive(false));
+    // dispatch(updateSearchActive(false));
     getProductSearch('keyEnter');
   };
 
@@ -579,10 +588,7 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickDisableEnable = (
-    selectedProductVariantId: number,
-    selectedProductId?: number
-  ) => {
+  const onClickDisableEnable = (selectedProductVariantId: number, selectedProductId?: number) => {
     const selectedProduct = productsResponse?.data?.products?.find(
       (product) => {
         return (
@@ -663,7 +669,9 @@ export const useProductScreen = ({ extraComponents }) => {
           'break',
           'pagination',
         ];
-
+  const onViewUploadStatus = () => {
+    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
+  };
   // on component unmount
   useEffect(() => {
     return () => {
@@ -820,6 +828,16 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [pageNo]);
 
   useEffect(() => {
+    if (selectedTab === 0 && !_.isEmpty(searchKey) && !showSearchCard) {
+      getProducts();
+    }
+  }, [searchKey, pageNo, showSearchCard, pageSize]);
+  useEffect(() => {
+    if (!searchActive) {
+      setPageNo(1);
+    }
+  }, [searchActive]);
+  useEffect(() => {
     setResponse(productsResponse);
 
     const tempSelectedIds = selectedIds.filter((productVariantId) => {
@@ -918,6 +936,11 @@ export const useProductScreen = ({ extraComponents }) => {
     if (isNumber(location.state?.selectedTab)) {
       setSelectedTab(location.state?.selectedTab);
     }
+    if (location.state) {
+      setShowBulkUploadSuccessModal(
+        location.state.showBulkUploadSuccessModal || false
+      );
+    }
   }, [location.state]);
 
   useEffect(() => {
@@ -1011,5 +1034,8 @@ export const useProductScreen = ({ extraComponents }) => {
     getProductStatus,
     setSelectedProductId,
     goToUploadProductHistory,
+    showBulkUploadSuccessModal,
+    setShowBulkUploadSuccessModal,
+    onViewUploadStatus,
   };
 };

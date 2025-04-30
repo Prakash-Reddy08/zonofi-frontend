@@ -76,7 +76,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   );
   const tickStyles = {
     fill: '#6A6A6A',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     fontWeight: '400',
     fontSize: 14,
     dy: 8,
@@ -90,7 +90,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         x={x}
         y={y + 10}
         fontWeight={'400'}
-        fontFamily="Segoe-UI"
+        fontFamily="Segoe-UI-VF"
         fontSize={12}
         fill="#6A6A6A"
         dy={8}
@@ -269,7 +269,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 stroke="#C9CCD680"
                 tick={{
                   fill: '#6A6A6A',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                   fontWeight: '400',
                   fontSize: 14,
                   dy: 8,
@@ -285,7 +285,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                   yAxisId="left"
                   dataKey="prevValue"
                   fill="#92BEFF"
-                  fontFamily="Segoe-UI"
+                  fontFamily="Segoe-UI-VF"
                   cursor="pointer"
                 />
               )}
@@ -293,7 +293,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 yAxisId="right"
                 dataKey="currValue"
                 fill="#0067FF"
-                fontFamily="Segoe-UI"
+                fontFamily="Segoe-UI-VF"
                 cursor="pointer"
               />
               <ReferenceLine

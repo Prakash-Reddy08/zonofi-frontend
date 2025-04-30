@@ -71,7 +71,7 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
         label: {
           show: true,
           position: 'right',
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontSize: 12,
           formatter: ({ name, value }) =>
             name.length > 16

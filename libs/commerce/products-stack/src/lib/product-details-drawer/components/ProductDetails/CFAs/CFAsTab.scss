@@ -1,8 +1,11 @@
 .cfas-tab {
-  font-family: 'Segoe-UI', sans-serif;
+  font-family: 'Segoe-UI-VF', sans-serif;
   display: flex;
+  padding-left: 16px;
+  padding-right: 16px;
+  box-sizing: border-box;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 
   .cfas-header {
     h3 {

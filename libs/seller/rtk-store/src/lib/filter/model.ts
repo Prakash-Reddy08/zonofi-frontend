@@ -116,6 +116,8 @@ export enum ArithmeticOperatorInputOptions {
   receivedAmount = 'receivedAmount',
 }
 
+
+
 export enum Operator {
   less_than = 'lt',
   equal_to = 'eq',

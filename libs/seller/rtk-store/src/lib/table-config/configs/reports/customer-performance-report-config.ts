@@ -9,7 +9,7 @@ export const CustomerPerformanceReportConfig: Record<
   },
   customerName: {
     name: 'Customer Name',
-    sortField: 'companyName'
+    sortField: 'companyName',
   },
   noOfOrders: {
     name: 'Total Orders',
@@ -52,11 +52,17 @@ export const CustomerPerformanceReportConfig: Record<
   },
   state: {
     name: 'State',
+    isVisible: false,
+    isAdditional: true,
   },
   district: {
     name: 'District',
+    isVisible: false,
+    isAdditional: true,
   },
   pincode: {
     name: 'Pincode',
+    isVisible: false,
+    isAdditional: true,
   },
 };

@@ -83,16 +83,19 @@ export const useProductsList = (props: ProductListHookProps) => {
   const getCampaignProduct = (searchKey?: string) => {
     const categoryCodes = getSelectedIds(ListInputItemOptions.categories) ?? [];
     const divisionIds = getSelectedIds(ListInputItemOptions.divisions) ?? [];
-    fetchCampaignProduct({
-      campaignId: campaignData?.selectedCampaignId || campaignId,
-      ...(searchKey ? { searchKey } : {}),
-      workspaceId: workspace.id,
-      ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
-      pageSize,
-      ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-      ...(divisionIds?.length > 0 ? { divisionIds } : {}),
-      sellerWorkspaceId: workspace.id,
-    });
+    if (campaignData?.selectedCampaignId || campaignId) {
+      fetchCampaignProduct({
+        campaignId: campaignData?.selectedCampaignId || campaignId,
+        ...(searchKey ? { searchKey } : {}),
+        workspaceId: workspace.id,
+        ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
+        pageSize,
+        ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
+        ...(divisionIds?.length > 0 ? { divisionIds } : {}),
+        sellerWorkspaceId: workspace.id,
+      });
+    }
+ 
   };
 
   useEffect(() => {
@@ -340,7 +343,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   }, [campaignProductsResponse]);
 
   useEffect(() => {
-    getCampaignProduct();
+      getCampaignProduct();
   }, [
     selectedPrincipal.sellerId,
     skuCode,

@@ -44,13 +44,20 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   handleView,
   listView,
   isCatalogueViewToggleDisabled,
-  showCategory
+  showCategory,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
+
+  console.log('inviteData: ', inviteData);
+
   if (showSearch) {
     return (
-      <div className={`catalog-header-search font-primary${!showCategory ? ' catalog-header-category-not-visible' : ''}`}>
+      <div
+        className={`catalog-header-search font-primary${
+          !showCategory ? ' catalog-header-category-not-visible' : ''
+        }`}
+      >
         <div className="catalog-header-search-root">
           <img
             height={15}
@@ -90,7 +97,11 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   }
 
   return (
-    <div className={`catalog-header font-primary${!showCategory ? ' catalog-header-category-not-visible' : ''}`}>
+    <div
+      className={`catalog-header font-primary${
+        !showCategory ? ' catalog-header-category-not-visible' : ''
+      }`}
+    >
       <div className="catalog-header-contents">
         {fromSource ? (
           <div className="catalog-header-back" onClick={backToCart}>
@@ -101,19 +112,29 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
           </div>
         ) : (
           <div className="catalog-header-seller">
-            <div className="catalog-header-seller-logo font-primary-semibold">
-              {getName(inviteData?.buyer?.name)}
+            <div className="catalog-header-seller-logo-container">
+              {inviteData?.seller?.profileImg ? (
+                <img
+                  src={inviteData?.seller?.profileImg}
+                  className="catalog-header-seller-logo-container-img"
+                />
+              ) : (
+                <img src={SVGS.UserProfileIcon} />
+              )}
             </div>
+            {/* <div className="catalog-header-seller-logo font-primary-semibold">
+              {getName(inviteData?.buyer?.name)}
+            </div> */}
             <div className="catalog-header-seller-info">
               <span className="catalog-header-seller-info-name font-primary-semibold">
-                {inviteData?.buyer?.name}
+                {inviteData?.seller?.name}
               </span>
               <span className="catalog-header-seller-info-subtitle font-primary">
                 {isCatalogue
                   ? 'Catalogue'
                   : isPriceList
                   ? 'Price List'
-                  : "Campaign : " + campaignName
+                  : 'Campaign : ' + campaignName
                   ? campaignName
                   : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
                   ? 'Campaign: Book Order'

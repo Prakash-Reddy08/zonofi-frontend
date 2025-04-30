@@ -3,7 +3,6 @@ import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 import { Home, Syncfiles, Login } from '../screens';
 import './app.scss';
 import 'react-toastify/dist/ReactToastify.css';
-import { ToastContainer } from 'react-toastify';
 import CustomInstruction from '../screens/settings/customInstruction';
 import { useSyncData } from '../screens/companies/sync-data-tally';
 import { useSyncNowCustom } from '../screens/sync-history/sync-data-custom';
@@ -110,7 +109,6 @@ const App: React.FC = () => {
 
   return (
     <>
-      <ToastContainer />
       <Routes>
         <Route path="/syncfile" element={<Syncfiles />} />
         <Route path="/home" element={<Home />} />

@@ -9,6 +9,7 @@ import {
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  BulkUploadSuccessModal,
   CustomerSegmentDrawer,
   CustomHeader,
   HeaderFeatures,
@@ -69,6 +70,7 @@ import {
   CustomPopUp,
   CustomSvg,
   Environment,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -115,6 +117,8 @@ const Customers: React.FC = () => {
 
   const location = useLocation();
   const parentPath = location.state && location.state.parentPath;
+  const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
+    useState(false);
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const actionToastData = useAppSelector(getActionToastData);
@@ -236,6 +240,14 @@ const Customers: React.FC = () => {
     (window as any).setIsCustomerDetailsDrawerOpen =
       setIsCustomerDetailsDrawerOpen;
   }, []);
+
+  useEffect(() => {
+    if (location.state) {
+      setShowBulkUploadSuccessModal(
+        location?.state?.showBulkUploadSuccessModal || false
+      );
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -396,6 +408,7 @@ const Customers: React.FC = () => {
       includeTeamCustomersMapping: true,
       pageNo: pageNo,
       pageSize: pageSize,
+      includeTeamCustomerCount: true,
     };
 
     const selectedCustomers: InputItem[] =
@@ -1145,6 +1158,7 @@ const Customers: React.FC = () => {
       includeInactive: true,
       includeCFA: true,
     });
+    setSelectedId(selectedCustomerId?.toString());
   };
 
   const AddActionSubHeader = () => {
@@ -1447,7 +1461,7 @@ const Customers: React.FC = () => {
         }}
       >
         <div
-          style={{ padding: '4px 16px 4px 18px' }}
+          style={{ padding: '8px 12px', boxSizing: 'border-box' }}
           className="customers-screen-header-component"
         >
           <CustomHeader
@@ -1662,7 +1676,15 @@ const Customers: React.FC = () => {
         isOpen={openAddActionModal}
         headerText={'Assign team members'}
         subHeader={<AddActionSubHeader />}
-        onClose={() => setOpenAddActionModal(false)}
+        onClose={() => {
+          setOpenAddActionModal(false);
+          setAssignedTeamMembers({
+            customerId: '',
+            actionType: 'Remove',
+            name: '',
+            memberList: [],
+          });
+        }}
       >
         <AssignTeamMemberToCustomer
           customerId={assignedTeamMembers.customerId}
@@ -1693,6 +1715,7 @@ const Customers: React.FC = () => {
         setSegmentDrawerType={setSegmentDrawerType}
         setTab={setTab}
         onClickEdit={onClickEdit}
+        assignActionHandler={onPressAssignAction}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
@@ -1752,6 +1775,20 @@ const Customers: React.FC = () => {
               showButton: false,
             },
           ]}
+        />
+      )}
+      {showBulkUploadSuccessModal && (
+        <BulkUploadSuccessModal
+          entityType="customers"
+          path="Customers"
+          actionMenuText="action menu"
+          uploadHistoryText="View Upload History"
+          onClose={() => {
+            setShowBulkUploadSuccessModal(false);
+          }}
+          onViewStatus={() => {
+            navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
+          }}
         />
       )}
     </>

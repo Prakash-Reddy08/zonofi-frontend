@@ -13,7 +13,7 @@ export const useSignUpNow = ({
   onUpdateValue,
 }: {
   checkingExistingUser: () => void;
-  onUpdateValue: (key: string, value: string) => void;
+  onUpdateValue: (key: string, value: string | boolean) => void;
 }) => {
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
@@ -77,6 +77,10 @@ export const useSignUpNow = ({
     setErrorMessage('');
   };
   useEffect(() => {
+    onUpdateValue('isEmail', isEmail);
+  }, [isEmail]);
+
+  useEffect(() => {
     if (sendOtpAPIResponse.isSuccess) {
       if (isEmail) {
         if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
@@ -102,8 +106,15 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
+      if (verifyOtpAPIResponse?.data?.alertMessage) {
+        setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
+      }
       console.log(verifyOtpAPIResponse?.data);
-      onUpdateValue('phoneNumber', loginVal || '');
+      if (!isEmail) {
+        onUpdateValue('phoneNumber', loginVal || '');
+      } else {
+        onUpdateValue('emailId', loginVal || '');
+      }
       checkingExistingUser();
     }
   }, [verifyOtpAPIResponse]);
@@ -205,5 +216,6 @@ export const useSignUpNow = ({
     resendEnabled,
     errorMessage,
     resendOTPInput,
+    setErrorMessage,
   };
 };

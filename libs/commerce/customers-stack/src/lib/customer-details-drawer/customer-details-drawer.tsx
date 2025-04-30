@@ -4,6 +4,8 @@ import {
   useAppSelector,
   useLazySearchCustomerQuery,
   getWorkspaceId,
+  AssignedTeamMemberAction,
+  useAddCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -27,6 +29,7 @@ import './customer-details-drawer.scss';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
+  assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
   closeDrawer: () => void;
   editableView?: boolean;
   selectedId: string;
@@ -41,6 +44,7 @@ export interface CustomerDetailsDrawer {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  ellipsisEnabled?: boolean;
 }
 
 export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
@@ -54,6 +58,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   setIsCustomerDetailsDrawerOpen,
   setSegmentDrawerType,
   setTab,
+  ellipsisEnabled = true,
+  assignActionHandler,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -70,6 +76,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const [isHovered, setIsHovered] = useState(false);
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useAddCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
@@ -91,6 +99,127 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       setOpenDrawer(open);
     }
   }, [open]);
+
+  const handleGetCustomerDetails = async () => {
+    setIsLoading(true);
+    let requestObject: any = {
+      workspaceId: workspaceId,
+      inviteId: selectedId,
+      includeInactive: true,
+      includeCFA: true,
+      customerCode,
+      includeTeamMembers: true,
+    };
+    const response = await getCustomerDetails(requestObject);
+    if (response && response.isSuccess && response.data) {
+      let data = response.data;
+      setCustomerDetails({
+        customerCode: data?.distributorCode,
+        companyName: data?.companyName,
+        phoneNumber: data?.invite?.phone,
+        phoneNumber2: data?.invite?.phone2,
+        telephone: data?.telephone,
+        emailId: data?.email,
+        gstNumber: data?.gstin,
+        cstNumber: data?.CSTNumber,
+        dlNumber: data?.dlNumber,
+        dlExpiryDate: data?.dlExpiry,
+        name: data?.name,
+        inviteId: data?.inviteId,
+        group:
+          data?.['customerGroups']?.length !== 0
+            ? data?.['customerGroups']
+            : '-',
+        address: data?.physicalAddress?.address1,
+        pincode: data?.postalCode,
+        cityName: data?.cityName,
+        state: data?.stateDetails?.name,
+        customerName: data?.companyName,
+        isActive: data?.invite?.isActive,
+        status: data?.invite?.status,
+        cfaDetails: data?.cfa,
+        creditLimitPeriod: data?.creditLimitPeriod,
+        language: data?.languageCode
+          ? data.languageCode === 'en'
+            ? 'English'
+            : 'Hindi'
+          : '-',
+        priceLists: data?.priceLists,
+        segments: data?.segments,
+        routes: data?.routes,
+        teamMembers: data?.teamMembers,
+        shippingAddress: data?.shippingAddress?.shippingAddress1,
+        shippingCityName: data?.cityName,
+        ShippingState: data?.stateDetails?.name,
+        shippingPincode: data?.shippingAddress?.pincode,
+      });
+      // setCustomerName(data.companyName);
+      setIsLoading(false);
+    }
+  };
+
+  const updateSelectedCfaDivisionDetails = async (
+    updatedCfaDivision: any,
+    cfaCode: string
+  ) => {
+    const formatDivisionCodes = (divisions) =>
+      divisions?.map((div) => ({ code: div?.code })) || [];
+
+    let remainingCfaCode = customerDetails?.cfaDetails;
+
+    if (!remainingCfaCode) {
+      remainingCfaCode = [];
+    } else if (cfaCode) {
+      remainingCfaCode = remainingCfaCode
+        .filter((cfa) => cfa?.cfaCode !== cfaCode)
+        .map((cfa) => ({
+          divisionCodes: formatDivisionCodes(cfa?.divisions),
+          cfaCode: cfa?.cfaCode,
+          salesOrg: '',
+        }));
+    } else {
+      const updatedCfa = updatedCfaDivision?.[0];
+
+      remainingCfaCode = remainingCfaCode.map((cfa) =>
+        cfa?.cfaCode === updatedCfa?.cfaCode
+          ? {
+              divisionCodes: updatedCfa?.divisionCodes,
+              cfaCode: updatedCfa?.cfaCode,
+              salesOrg: '',
+            }
+          : {
+              divisionCodes: formatDivisionCodes(cfa?.divisions),
+              cfaCode: cfa?.cfaCode,
+              salesOrg: '',
+            }
+      );
+    }
+
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      customers: [
+        {
+          senderWorkspaceId: workspaceId,
+          phone: customerDetails?.phoneNumber,
+          customerDetails: {
+            name: customerDetails?.name,
+            companyName: customerDetails?.companyName,
+            telephone: customerDetails?.phoneNumber,
+            customerCode: customerDetails?.customerCode,
+            importSource: 'manual',
+          },
+          cfa: remainingCfaCode,
+        },
+      ],
+    };
+
+    try {
+      await createCustomersAPI(payload);
+    } catch (error) {
+      console.error('Failed to create customer:', error);
+    }
+    handleGetCustomerDetails();
+  };
 
   const tabs = [
     {
@@ -120,6 +249,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
+          assignActionHandler={assignActionHandler}
+          handleGetCustomerDetails={handleGetCustomerDetails}
+          // enableIcon={enableIcon}
           // enableIcon={enableIcon}
         />
         /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
@@ -149,62 +281,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           data={customerDetails?.cfaDetails}
           isLoading={false}
           type={'Customer'}
+          updateSelectedCfaDivisionDetails={updateSelectedCfaDivisionDetails}
         />
       ),
     },
   ];
-
-  const handleGetCustomerDetails = async () => {
-    setIsLoading(true);
-    let requestObject: any = {
-      workspaceId: workspaceId,
-      inviteId: selectedId,
-      includeInactive: true,
-      includeCFA: true,
-      customerCode,
-    };
-    const response = await getCustomerDetails(requestObject);
-    if (response && response.isSuccess && response.data) {
-      let data = response.data;
-      setCustomerDetails({
-        customerCode: data?.distributorCode,
-        companyName: data?.companyName,
-        phoneNumber: data?.invite?.phone,
-        phoneNumber2: data?.invite?.phone2,
-        telephone: data?.telephone,
-        emailId: data?.email,
-        gstNumber: data?.gstin,
-        cstNumber: data?.CSTNumber,
-        dlNumber: data?.dlNumber,
-        dlExpiryDate: data?.dlExpiry,
-        name: data?.name,
-        group:
-          data?.['customerGroups']?.length !== 0
-            ? data?.['customerGroups']
-            : '-',
-        address: data?.physicalAddress?.address1,
-        pincode: data?.postalCode,
-        cityName: data?.cityName,
-        state: data?.stateDetails?.name,
-        customerName: data?.companyName,
-        isActive: data?.invite?.isActive,
-        status: data?.invite?.status,
-        cfaDetails: data?.cfa,
-        creditLimitPeriod: data?.creditLimitPeriod,
-        language: data?.languageCode
-          ? data.languageCode === 'en'
-            ? 'English'
-            : 'Hindi'
-          : '-',
-        priceLists: data?.priceLists,
-        segments: data?.segments,
-        routes: data?.routes,
-        teamMembers: data?.teamMembers,
-      });
-      // setCustomerName(data.companyName);
-      setIsLoading(false);
-    }
-  };
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -265,6 +346,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
+  const truncateText = (
+    text: string,
+    maxLength: number,
+    ellipsisEnabled: boolean
+  ) => {
+    if (ellipsisEnabled && text.length > maxLength) {
+      return text.substring(0, maxLength) + '...';
+    }
+    return text;
+  };
+
   return (
     <Modal visible={openDrawer} transparent animationType="fade">
       <Drawer
@@ -278,7 +370,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         style={{
           backgroundColor: theme.drawer.background,
           width: '35%',
-          zIndex: 999999,
+          zIndex: 9999,
         }}
         className="customer-details-drawer-container"
         overlayOpacity={0.2}
@@ -330,17 +422,27 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     )}
                   </span> */}
 
-                  <Text
+                  <div
                     style={{
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                       fontSize: 16,
                       textTransform: 'capitalize',
                     }}
+                    title={
+                      ellipsisEnabled &&
+                      customerDetails?.customerName?.length > 15
+                        ? customerDetails?.customerName
+                        : undefined
+                    }
                   >
-                    {customerDetails.customerName}
-                  </Text>
-                  {customerDetails?.status === 'N' && (
+                    {truncateText(
+                      customerDetails?.customerName || '',
+                      15,
+                      ellipsisEnabled
+                    )}
+                  </div>
+                  {/* {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>
                       <span
                         className="icon"
@@ -353,7 +455,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         />
                       </span>
                     </span>
-                  )}
+                  )} */}
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                   {/* <span className='headStatus'>
                     {customerDetails.invitationNotSent && (
@@ -386,22 +488,24 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 }}
               >
                 {onClickEdit ? (
-                  <img
-                    src={SHARED_SVGS.EditPencilBlack}
-                    alt="edit-icon"
-                    className="customer-details-drawer-edit-icon"
-                    style={{
-                      height: 20,
-                      cursor: 'pointer',
-                      padding: 8,
-                    }}
-                    onClick={() => {
-                      setOpenDrawer(false);
-                      closeDrawer();
-                      onClickEdit &&
-                        onClickEdit(selectedId, customerCode ?? '');
-                    }}
-                  />
+                  <div className="customer-details-drawer-edit-icon">
+                    <img
+                      src={SHARED_SVGS.EditPencilBlack}
+                      alt="edit-icon"
+                      className="edit-button"
+                      style={{
+                        height: 20,
+                        cursor: 'pointer',
+                        padding: 8,
+                      }}
+                      onClick={() => {
+                        setOpenDrawer(false);
+                        closeDrawer();
+                        onClickEdit &&
+                          onClickEdit(selectedId, customerCode ?? '');
+                      }}
+                    />
+                  </div>
                 ) : null}
 
                 <div className="customer-details-drawer-close-icon">
@@ -432,6 +536,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
 
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { CustomersData } from '../customers-data';
 
 const styles = EStyleSheet.create({
   text: {

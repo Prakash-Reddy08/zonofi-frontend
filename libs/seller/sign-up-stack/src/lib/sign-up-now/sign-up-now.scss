@@ -6,7 +6,15 @@
   &-heading {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 2px;
+
+    .heading {
+      color: #262626;
+    }
+
+    .sub-heading {
+      color: #595959;
+    }
   }
 
   &-inputs {

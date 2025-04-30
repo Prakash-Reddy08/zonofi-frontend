@@ -257,7 +257,7 @@ export const AppNavigator = () => {
           element: permissionWrapper([], ProductsUploadHistory),
         }))
       )}
-      ,
+      
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY].map(
           (path) => ({

@@ -4,7 +4,11 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  SiftScreenEnum,
+  updateColumnToggleState,
+} from '@zonofi/seller-rtk-store';
 import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
@@ -68,6 +72,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     isCustomerDetailsDrawerOpen,
     selectedId,
     setSelectedId,
+    additionalColumns,
   } = useCustomerPerformanceReport();
 
   console.log(reportData, 'debugging report data');
@@ -118,7 +123,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         <div className="customer-performance-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'break', 'pagination']}
+            right={['columns', 'filter', 'break', 'pagination']}
             pagination={{
               startRecord: showSearchedResults
                 ? onEnterPagination?.startRecord
@@ -139,6 +144,17 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
                 ) ?? 20,
               pageSize: pageSize ?? 20,
               setPageSize: onSelectPage,
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'customerPerformanceReport',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
             }}
             onScheduleOpen={() => {
               setSelectedSchedule(undefined);

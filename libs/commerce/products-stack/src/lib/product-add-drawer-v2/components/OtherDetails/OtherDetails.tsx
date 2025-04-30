@@ -61,7 +61,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -70,7 +70,7 @@ const commonSelectStyles = {
     borderColor: '#e5e7eb',
   },
   // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI',
+  //   fontFamily: 'Segoe-UI-VF',
   //   fontSize: '10px',
   // },
 };
@@ -346,7 +346,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   style={{
                     //@ts-ignore
                     '&::placeholder': {
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                       fontSize: '14px',
                     },
                   }}
@@ -420,9 +420,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
 
-          <div className="form-field">
-            <div className="form-row">
-              <span>Head Division and Division</span>
+          <div className="form-row">
+            <div className="form-field">
+              <span className="primary-font-regular">
+                Head Division and Division
+              </span>
               <Select
                 value={formData.division || ''}
                 onChange={(e) => handleDivisionChange(e)}
@@ -439,7 +441,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                         style={{
                           color: 'rgba(0, 0, 0, 0.38)',
                           fontSize: '14px',
-                          fontFamily: 'Segoe-UI',
+                          fontFamily: 'Segoe-UI-VF',
                         }}
                       >
                         Select Head Division and Division
@@ -519,10 +521,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
           {formData.division && (
             <div className="form-field">
-              <label>
+              <span>
                 Select CFAs
                 <span style={{ color: '#DD360C', marginLeft: '2px' }}>*</span>
-              </label>
+              </span>
               <FormControl
                 fullWidth
                 error={
@@ -658,7 +660,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                         color: '#DD360C',
                         fontSize: '12px',
                         marginTop: '4px',
-                        fontFamily: 'Segoe-UI',
+                        fontFamily: 'Segoe-UI-VF',
                       }}
                     >
                       Please select at least one CFA
@@ -719,7 +721,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   style={{ width: '100%', boxSizing: 'border-box' }}
                 />
               </div> */}
-              <span>MRP</span>
+              <span className="primary-font-regular">MRP</span>
               <ZoInputText
                 placeholder="200"
                 onFocus={() => setIsFocused(true)}
@@ -737,7 +739,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              <span>Tax Category</span>
+              <span className="primary-font-regular">Tax Category</span>
               <ZoSelect
                 value={formData?.taxCategory || 'Select Tax Category'}
                 options={taxOptions?.map((option) => ({
@@ -758,7 +760,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 //   fontSize: '14px',
                 //   paddingTop: '10px',
                 //   paddingBottom: '10px',
-                //   fontFamily: 'Segoe UI',
+                //   fontFamily: 'Seogoe-UI-VF',
                 // }}
               />
             </div>
@@ -772,7 +774,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             product.
           </p>
 
-          <div className="form-row ">
+          <div className="form-row">
             <div className="form-field">
               {/* <label>Base UoM</label> */}
               {/* <Select
@@ -788,7 +790,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                           style={{
                             color: 'rgba(0, 0, 0, 0.38)',
                             fontSize: '14px',
-                            fontFamily: 'Segoe-UI',
+                            fontFamily: 'Segoe-UI-VF',
                           }}
                         >
                           Select UoM
@@ -816,7 +818,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     </MenuItem>
                   ))}
                 </Select> */}
-              <span>Base UoM</span>
+              <span className="primary-font-regular">Base UoM</span>
               <ZoSelect
                 value={formData.baseUom || 'Select UoM'}
                 options={uomOptions.map((option) => ({
@@ -861,7 +863,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('packSize', e.target.value)
                   }
                 /> */}
-                <span>Pack Size</span>
+                <span className="primary-font-regular">Pack Size</span>
                 <ZoInputText
                   placeholder="10"
                   onFocus={() => setIsFocused(true)}
@@ -900,7 +902,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   value={formData.boxQty || ''}
                   onChange={(e) => handleInputChange('boxQty', e.target.value)}
                 /> */}
-                <span>Box Quantity</span>
+                <span className="primary-font-regular">Box Quantity</span>
                 <ZoInputText
                   placeholder="1"
                   onFocus={() => setIsFocused(true)}
@@ -952,7 +954,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('sortOrder', e.target.value)
                   }
                 /> */}
-                <span>Sort Order</span>
+                <span className="primary-font-regular">Sort Order</span>
                 <ZoInputText
                   placeholder="Ex: 1"
                   onFocus={() => setIsFocused(true)}
@@ -996,7 +998,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('shelfLife', e.target.value)
                   }
                 /> */}
-                <span>Remaining Shelf Life</span>
+                <span className="primary-font-regular">
+                  Remaining Shelf Life
+                </span>
                 <ZoInputText
                   placeholder="Enter remaining shelf life"
                   onFocus={() => setIsFocused(true)}
@@ -1031,7 +1035,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('maxOrderQty', e.target.value)
                   }
                 /> */}
-                <span>Max Order Qty</span>
+                <span className="primary-font-regular">Max Order Qty</span>
                 <ZoInputText
                   placeholder="Enter Max Order Qty"
                   onFocus={() => setIsFocused(true)}
@@ -1075,7 +1079,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('qtyMultiplier', e.target.value)
                   }
                 /> */}
-                <span>Qty Multiplier</span>
+                <span className="primary-font-regular">Qty Multiplier</span>
                 <ZoInputText
                   placeholder="Ex: 10"
                   onFocus={() => setIsFocused(true)}
@@ -1132,7 +1136,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     i
                   </button>
                 </Tooltip> */}
-                <span>Product Expiry</span>
+                <span className="primary-font-regular">Product Expiry</span>
                 <ZoDatePicker
                   label=""
                   placeholder="DD-MM-YYYY"
@@ -1176,7 +1180,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   required={false} // Adjust based on requirements
                   name={''}
                 /> */}
-              <span>Conditions</span>
+              <span className="primary-font-regular">Conditions</span>
               <ZoSelect
                 placeholder="Select a Condition"
                 options={[
@@ -1216,8 +1220,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('grossWeight', e.target.value)
                   }
                 /> */}
+                <span className="primary-font-regular">Gross Weight</span>
                 <ZoInputText
-                  title="Gross Weight"
                   placeholder="Ex: 1.2 kg"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
@@ -1260,7 +1264,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('netWeight', e.target.value)
                   }
                 /> */}
-                <span>Net Weight</span>
+                <span className="primary-font-regular">Net Weight</span>
                 <ZoInputText
                   placeholder="Ex: 1.0 kg"
                   onFocus={() => setIsFocused(true)}
@@ -1303,7 +1307,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   value={formData.volume || ''}
                   onChange={(e) => handleInputChange('volume', e.target.value)}
                 /> */}
-                <span>Volume</span>
+                <span className="primary-font-regular">Volume</span>
                 <ZoInputText
                   placeholder="Ex: 500 ml"
                   onFocus={() => setIsFocused(true)}
@@ -1394,7 +1398,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '40%', marginRight: 24 }}
-          label="Add Product"
+          label={isEdit ? 'Edit Product' : 'Add Product'}
           variant="primary"
           size="medium"
           shape="squared"

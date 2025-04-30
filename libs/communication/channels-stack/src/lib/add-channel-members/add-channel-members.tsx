@@ -18,6 +18,7 @@ import {
   ThemeContext,
   globalStyles,
   WarningModal,
+  colors,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Modal } from 'react-bootstrap';
@@ -235,8 +236,17 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
       show={open}
       fullscreen
       centered
+      className="modal-add-channel-members"
       style={{
-        ...globalStyles.modalBackdrop,
+          display: 'flex',
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      zIndex: 99,
+      backdropFilter: 'blur(10px)',
+      backgroundColor: colors.eerieBlack.opacity40,
       }}
     >
       <div

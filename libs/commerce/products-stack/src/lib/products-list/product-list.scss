@@ -28,8 +28,8 @@
   > div {
   justify-content: center !important;
 }
-.fixActionColumn.product-data-table .generic-table.table tr:hover {
-  background-color: #ebf6fd !important;
+.fixActionColumn.product-data-table .generic-table.table tr:hover td {
+  background: #ebf6fd !important;
 }
 .fixActionColumn.product-data-table
   #generic-table-cell-text

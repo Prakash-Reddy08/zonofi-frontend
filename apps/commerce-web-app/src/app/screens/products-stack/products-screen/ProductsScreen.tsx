@@ -22,6 +22,7 @@ import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  BulkUploadSuccessModal,
   CustomHeader,
   SegmentActionsFooter,
   Toast,
@@ -40,6 +41,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
 import { ZoToast } from '@zonofi/zo-components';
+import LinearGradient from 'react-native-linear-gradient';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -117,6 +119,9 @@ export const ProductsScreen: React.FC = () => {
     getProductStatus,
     setSelectedProductId,
     goToUploadProductHistory,
+    showBulkUploadSuccessModal,
+    setShowBulkUploadSuccessModal,
+    onViewUploadStatus,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -157,31 +162,39 @@ export const ProductsScreen: React.FC = () => {
 
   return (
     <>
-      <LinearGradientCard
-        colors={Object.values(theme.table.linearGradient)}
-        cardStyle={{
+      <LinearGradient
+        colors={[
+          theme.table.linearGradient.primary,
+          theme.table.linearGradient.secondary,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={{
           flex: 1,
-          borderRadius: 4,
           overflow: 'hidden',
+          borderRadius: 6,
           margin: 8,
           borderColor: '#D9D9D9',
-          borderStyle: 'solid',
           height: '100%',
           justifyContent: 'space-between',
+          borderWidth: 1,
+          borderStyle: 'solid',
         }}
       >
         {selectedTab === 0 && (
-          <View
+          <div
             style={{
               ...(getProductStatus && getProductStatus.length > 0
                 ? {
-                    paddingVertical: 8,
-                    paddingHorizontal: 12,
+                    paddingBlock: '8px',
+                    paddingInline: '12px',
+                    boxSizing: 'border-box',
                   }
                 : {
                     paddingLeft: searchActive ? 12 : 0,
-                    paddingVertical: 8,
-                    paddingRight: 12,
+                    paddingBlock: '8px',
+                    paddingRight: '12px',
+                    boxSizing: 'border-box',
                   }),
               // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
@@ -236,6 +249,7 @@ export const ProductsScreen: React.FC = () => {
                   lineHeight: '22px',
                 },
                 tabButtonStyle: {},
+                changeHoverState: true,
               }}
               SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
               filter={{
@@ -320,7 +334,7 @@ export const ProductsScreen: React.FC = () => {
                       ],
               }}
             />
-          </View>
+          </div>
         )}
 
         <LinearGradientCard
@@ -335,6 +349,7 @@ export const ProductsScreen: React.FC = () => {
               flex: 1,
               overflow: 'auto',
               position: 'relative',
+              flexDirection: 'column',
               zIndex: -1,
               display: 'flex',
             }}
@@ -474,7 +489,7 @@ export const ProductsScreen: React.FC = () => {
             )}
           </div>
         </LinearGradientCard>
-      </LinearGradientCard>
+      </LinearGradient>
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
@@ -506,7 +521,7 @@ export const ProductsScreen: React.FC = () => {
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}
       />
-      <Toast
+      {/* <Toast
         open={toastMsg.toast}
         setToast={() =>
           setToastMsg({
@@ -520,13 +535,25 @@ export const ProductsScreen: React.FC = () => {
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
-      />
+      /> */}
       <ZoToast
         displayToast={showToastMessage !== null}
         toastMessage={showToastMessage}
         type="success"
         startAdornment={<SVGS.TickDoneCheck />}
       />
+      {showBulkUploadSuccessModal && (
+        <BulkUploadSuccessModal
+          entityType="products"
+          path="Products"
+          actionMenuText="action menu"
+          uploadHistoryText="View Upload History"
+          onClose={() => {
+            setShowBulkUploadSuccessModal(false);
+          }}
+          onViewStatus={onViewUploadStatus}
+        />
+      )}
     </>
   );
 };

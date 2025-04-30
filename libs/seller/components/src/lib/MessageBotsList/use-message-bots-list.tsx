@@ -87,8 +87,8 @@ export const useMessageBotsList = ({
 
   const onClickBotEdit = (id: string) => {
     window.open(
-      `https://botbuilder-${
-        getConfigValue('APP_ENV') === 'PROD' ? 'prod' : 'qa'
+      `https://botbuilder${
+        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
       }.zotok.ai/typebots/${id}/edit?token=${token}`
     );
   };

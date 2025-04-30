@@ -575,7 +575,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
                   <div>
                     <div
                       style={{
-                        fontFamily: 'Segoe-UI',
+                        fontFamily: 'Segoe-UI-VF',
                         fontWeight: 600,
                         fontSize: '12px',
                         lineHeight: '12px',
@@ -586,7 +586,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
                     </div>
                     <p
                       style={{
-                        fontFamily: 'Segoe-UI',
+                        fontFamily: 'Segoe-UI-VF',
                         fontWeight: 400,
                         fontSize: 12,
                         marginTop: 10,
