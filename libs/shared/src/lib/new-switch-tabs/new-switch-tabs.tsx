@@ -16,6 +16,7 @@ export interface NewSwitchTabsProps {
   tabButtonContainerStyles?: any;
   tabButtonStyle?: any;
   tabTextStyle?: any;
+  changeHoverState?: boolean | null;
 }
 
 export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
@@ -25,10 +26,15 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   tabButtonContainerStyles,
   tabButtonStyle,
   tabTextStyle,
+  changeHoverState = null,
 }) => {
   const theme = useContext(ThemeContext).theme;
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
   console.log(tabs, 'retrutn the tabs');
+
+  const [selectedTabHovered, setSelectedTabHovered] = React.useState<
+    number | null
+  >(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -56,12 +62,19 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
           className={`swicth-tab-button ${
             selectedTab === index ? 'swicth-active-tab-button' : ''
           }`}
+          onMouseEnter={() => {
+            changeHoverState && setSelectedTabHovered(index);
+          }}
+          onMouseLeave={() => {
+            changeHoverState && setSelectedTabHovered(null);
+          }}
           style={{
             ...tabButtonStyle,
             marginRight: viewportWidth > 600 ? tabButtonStyle?.marginRight : 0,
             display: 'flex',
             justifyContent: 'center',
             alignContent: 'center',
+            backgroundColor: selectedTabHovered === index ? '#EBF6FD' : '',
           }}
           onClick={() => {
             setSelectedTab(index);

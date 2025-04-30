@@ -14,6 +14,7 @@ import {
   ReviewInvoice,
   SendCampaignListScreen,
   SendLedgerScreen,
+  SendOrderReceiptScreen,
   UploadDispatchScreen,
   UploadInvoiceScreen,
 } from '../screens';
@@ -24,7 +25,6 @@ import {
 } from '@zonofi/zono-app';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SellerActionStackParamList } from '@zonofi/zono-app';
-import { SendOrderReceiptScreen } from '../screens/seller-action-stack/send-order-receipt/send-order-receipt-screen';
 
 const Stack = createNativeStackNavigator<SellerActionStackParamList>();
 type SellerActionStackProps = {};

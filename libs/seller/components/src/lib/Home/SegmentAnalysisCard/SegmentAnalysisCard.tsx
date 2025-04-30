@@ -100,27 +100,35 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   }
 
   return (
-    <div className="segment-analysis-card-root">
+    <div
+      className="segment-analysis-card-root"
+      style={{ height: '400px' }}
+    >
       <div
-        className="segment-analysis-card-header seller-font-size-sub-heading"
-        style={theme.fontConfig.semiBold}
+        className="segment-analysis-card-header-container"
+        style={{ height: '60px' }}
       >
-        {headerText}
-      </div>
-      {drilldown && (
         <div
-          className="segment-analysis-card-sub-header seller-font-size-medium"
+          className="segment-analysis-card-header seller-font-size-sub-heading"
           style={theme.fontConfig.semiBold}
-          onClick={() => {
-            drilldownRef.current = false;
-            setDrillDown(false);
-            updateChartToDefaultData();
-          }}
         >
-          <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
-          {subHeaderText}
+          {headerText}
         </div>
-      )}
+        {drilldown && (
+          <div
+            className="segment-analysis-card-sub-header seller-font-size-medium"
+            style={theme.fontConfig.semiBold}
+            onClick={() => {
+              drilldownRef.current = false;
+              setDrillDown(false);
+              updateChartToDefaultData();
+            }}
+          >
+            <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
+            {subHeaderText}
+          </div>
+        )}
+      </div>
 
       <ReactECharts
         option={chartOptions}

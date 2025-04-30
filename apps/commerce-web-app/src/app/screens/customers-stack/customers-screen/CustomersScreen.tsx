@@ -408,6 +408,7 @@ const Customers: React.FC = () => {
       includeTeamCustomersMapping: true,
       pageNo: pageNo,
       pageSize: pageSize,
+      includeTeamCustomerCount: true,
     };
 
     const selectedCustomers: InputItem[] =
@@ -1157,6 +1158,7 @@ const Customers: React.FC = () => {
       includeInactive: true,
       includeCFA: true,
     });
+    setSelectedId(selectedCustomerId?.toString());
   };
 
   const AddActionSubHeader = () => {
@@ -1459,7 +1461,7 @@ const Customers: React.FC = () => {
         }}
       >
         <div
-          style={{ padding: '4px 16px 4px 18px' }}
+          style={{ padding: '8px 12px', boxSizing: 'border-box' }}
           className="customers-screen-header-component"
         >
           <CustomHeader
@@ -1674,7 +1676,15 @@ const Customers: React.FC = () => {
         isOpen={openAddActionModal}
         headerText={'Assign team members'}
         subHeader={<AddActionSubHeader />}
-        onClose={() => setOpenAddActionModal(false)}
+        onClose={() => {
+          setOpenAddActionModal(false);
+          setAssignedTeamMembers({
+            customerId: '',
+            actionType: 'Remove',
+            name: '',
+            memberList: [],
+          });
+        }}
       >
         <AssignTeamMemberToCustomer
           customerId={assignedTeamMembers.customerId}
@@ -1705,6 +1715,7 @@ const Customers: React.FC = () => {
         setSegmentDrawerType={setSegmentDrawerType}
         setTab={setTab}
         onClickEdit={onClickEdit}
+        assignActionHandler={onPressAssignAction}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}

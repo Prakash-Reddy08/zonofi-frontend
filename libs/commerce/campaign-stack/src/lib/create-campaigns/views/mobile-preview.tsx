@@ -266,6 +266,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     style={{
                       width: 50,
                       height: 50,
+                      maxHeight: 50,
+                      maxWidth: 50,
                     }}
                   />
                 )}
@@ -348,6 +350,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                       style={{
                         width: 50,
                         height: 50,
+                        maxHeight: 50,
+                        maxWidth: 50,
                       }}
                     />
                   </div>

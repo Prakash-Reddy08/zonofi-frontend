@@ -7,12 +7,18 @@ import {
   SellerDetails,
   useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import { ErrorToast } from '../components';
 
 interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
   onError: () => void;
   onUpdateValue: (key: string, value: string) => void;
+  errorObj: {
+    isError: boolean;
+    errorMsg: string;
+  };
+  closeErrorToast: () => void;
 }
 
 const plans = [
@@ -87,6 +93,8 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   setSellerDetails,
   onError,
   onUpdateValue,
+  errorObj,
+  closeErrorToast,
 }) => {
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
@@ -102,6 +110,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
       onError();
     }
   }, [getBusinessPlanDetailsAPIResponse]);
+  console.log('errorObj: ', errorObj);
   return (
     <div className="planYourBusiness">
       <div className="business_sec">
@@ -217,6 +226,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
           API@ZöTok.
         </p>
       </div>
+
+      <ErrorToast
+        isError={errorObj.isError}
+        errorMsg={errorObj.errorMsg}
+        onClose={closeErrorToast}
+      />
     </div>
   );
 };

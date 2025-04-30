@@ -11,6 +11,7 @@ export interface KebabMenuProps {
     text: string;
     icon?: string;
     fontColor?: string;
+    size?: number;
     onClick: () => void;
   }[];
   CamId?: string;
@@ -24,6 +25,7 @@ export interface KebabMenuCampaignProps {
   options: {
     text: string;
     icon?: string;
+    size?: number;
     fontColor?: string;
     onClick: ([campaignId]?: string, name?: string) => void;
   }[];
@@ -42,6 +44,7 @@ export interface KebabMenuCampaignProps {
 export interface KebabMenuCamapaignDetailsProps {
   options: {
     text: string;
+    size?: number;
     icon?:
       | string
       | React.FunctionComponent<
@@ -138,6 +141,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               text={option.text}
               fontColor={option.fontColor}
               icon={option.icon}
+              size={option.size || 20}
             />
           </MenuItem>
         ))}

@@ -461,8 +461,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 uri: !notInvited
                   ? SVGS.CheckBoxGrey
                   : isChecked
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck,
               }}
               style={[
                 {
@@ -532,8 +532,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 id: item?.id,
                 companyName:
                   !_.isUndefined(item?.companyName) &&
-                    !_.isEmpty(item?.companyName) &&
-                    !_.isNull(item?.companyName)
+                  !_.isEmpty(item?.companyName) &&
+                  !_.isNull(item?.companyName)
                     ? item?.companyName
                     : renderAddFirmName(item?.id, item?.distributorCode),
                 customerName: item?.name || 'N/A',
@@ -650,7 +650,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
                 color: '#454545',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               {item?.distributorCode}
@@ -671,7 +671,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   zIndex: 1,
                   whiteSpace: 'nowrap',
                   fontSize: '14px',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                   boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional for subtle shadow
                 }}
                 className="tooltip-text"
@@ -692,14 +692,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerGroups: item.customerGroups,
         teamMember: {
           text: 'Assign',
-          value: item?.teamCustomers?.length,
+          value: item?.teamMemberCount ?? 0,
           onPress: () => {
             assignActionHandler &&
               assignActionHandler({
                 customerId: item.id,
-                actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+                actionType: item?.teamMemberCount ? 'Remove' : 'Assign',
                 name: item?.companyName,
-                memberList: item?.teamCustomers ?? [],
+                memberList: [],
               });
           },
           alignment: 'flex-end',
@@ -748,7 +748,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             />
           ),
           isHyperLink: true,
-          navigate: () => { },
+          navigate: () => {},
         },
         action: {
           rowData: item,
@@ -849,8 +849,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           title: isLedgerFlow
             ? 'Go to Ledger'
             : isCfaReturnsToManualOrUploadReturnFlow
-              ? 'Place Return'
-              : 'Place Order',
+            ? 'Place Return'
+            : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -903,8 +903,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const shareInviteUrllink = React.useMemo(() => {
     const protocol =
       window.location.hostname === 'localhost' ? 'http' : 'https';
-    return `${protocol}://${window.location.host}/onboarding?inviteId=${shareInviteResponse?.data?.inviteId ?? ''
-      }`;
+    return `${protocol}://${window.location.host}/onboarding?inviteId=${
+      shareInviteResponse?.data?.inviteId ?? ''
+    }`;
   }, [shareInviteResponse]);
 
   const shareLinkedInputStyle = {
@@ -1038,8 +1039,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       selectedRows?.length === customersList?.length
         ? SVGS.Checked
         : selectedRows?.length > 0
-          ? SVGS.Neutral
-          : SVGS.DefaultCheck,
+        ? SVGS.Neutral
+        : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedRows?.length > 0) {
         setSelectedRows([]);
@@ -1062,7 +1063,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.sortbyIcon,
-    () => { },
+    () => {},
     bulkInvite || assignSegments || removeSegments ? checkboxData : undefined
   );
 

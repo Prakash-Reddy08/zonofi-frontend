@@ -85,7 +85,7 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily:'Segoe-UI',
+        fontFamily:'Segoe-UI-VF',
       }}
     >
       {initials}

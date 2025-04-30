@@ -275,9 +275,16 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 ? data?.data?.productView === 'LIST'
                   ? '#8C3CFF'
                   : data?.data?.productView === 'CUSTOM'
-                  ? '#0067FF'
+                  ? '#d9d9d9'
                   : '#D99100'
                 : '-',
+              color: data?.data?.productView
+                ? data?.data?.productView === 'LIST'
+                  ? '#fff'
+                  : data?.data?.productView === 'CUSTOM'
+                  ? '#000'
+                  : '#fff'
+                : '#fff',
             }}
           >
             {data?.data?.productView

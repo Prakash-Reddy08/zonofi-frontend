@@ -23,3 +23,26 @@ $text-color: black;
     }
   }
 }
+
+.customer-details-drawer-edit-icon {
+  padding: 0;
+  margin: 0;
+
+  .edit-button {
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+
+    &:hover {
+      color: $text-color;
+      background-color: #EBF6FD;
+      color: $primary-color;
+    }
+  }
+}

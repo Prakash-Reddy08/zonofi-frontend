@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_WEBPS } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -31,7 +31,7 @@ import {
   useLazyValidateGSTDetailsQuery,
   useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 
@@ -75,6 +75,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     planCode: '',
     isEmail: false,
     selectedPlan: '',
+  });
+  const [errorObj, setErrorObj] = useState<{
+    isError: boolean;
+    errorMsg: string;
+  }>({
+    isError: false,
+    errorMsg: '',
   });
 
   const [registerSellerAPI, registerSellerAPIResponse] =
@@ -169,12 +176,18 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     });
   };
   const handleLaunchApp = () => {
-    localStorage.removeItem('selectedPlan');
     regenerateTokenAPI({ token, refreshToken });
   };
 
   const checkingExistingUser = () => {
     fetchWorkspacesAPI();
+  };
+
+  const closeErrorToast = () => {
+    setErrorObj({
+      isError: false,
+      errorMsg: '',
+    });
   };
 
   const renderStep = () => {
@@ -256,6 +269,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
               setStep(SignUpStep.ERROR);
             }}
             onUpdateValue={onUpdateValue}
+            errorObj={errorObj}
+            closeErrorToast={closeErrorToast}
           />
         );
       case SignUpStep.LOADING:
@@ -332,6 +347,18 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
       }
+    } else if (registerSellerAPIResponse.isError) {
+      const fullMessage = (registerSellerAPIResponse?.error as any)?.data
+        ?.message;
+      const match = fullMessage.match(
+        /(?:Error while creating workspace:\s*)+(.*)/
+      );
+      const finalMessage = match ? match[1] : fullMessage;
+      setErrorObj({
+        isError: true,
+        errorMsg: finalMessage,
+      });
+      setStep(SignUpStep.PLAN_BUSINESS);
     }
   }, [registerSellerAPIResponse]);
 
@@ -343,6 +370,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
         dispatch(authenticate());
         navigate(ALL_ROUTES.HOME_PAGE.path);
+        localStorage.removeItem('selectedPlan');
       } else {
         setStep(SignUpStep.GST_DETAILS);
       }
@@ -355,12 +383,22 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     <div
       className="sign-up"
       style={{
-        backgroundImage: `url(${SHARED_PNGS.SignUpBg})`,
-        backgroundSize: 'cover',
-        backgroundRepeat: 'no-repeat',
         flex: 1,
       }}
     >
+      <img
+        src={SHARED_WEBPS.SignUpBgWebp}
+        alt=""
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          zIndex: -1,
+        }}
+      />
       {renderStep()}
     </div>
   );

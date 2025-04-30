@@ -50,7 +50,7 @@ interface OrdersViewProps {
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
   isSelectable?: boolean;
-  sendOrderReceipt?: (selectedIds: string[], ordersData: OrderData[]) => void;
+  onSelectionChange?: (selectedIds: string[], ordersData: OrderData[]) => void;
 }
 
 export const OrdersView: React.FC<OrdersViewProps> = ({
@@ -58,11 +58,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   setDatesChanged,
   paddingTop = 0,
   isSelectable = false,
-  sendOrderReceipt = (selectedIds: string[], ordersData: OrderData[]) => {},
+  onSelectionChange
 }) => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -287,6 +286,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     [navigation]
   );
 
+  useEffect(() => {
+    if (isSelectable && onSelectionChange && ordersData) {
+      onSelectionChange(selectedIds, ordersData);
+    }
+  }, [selectedIds, ordersData]);
+  
+
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
       return (
@@ -338,27 +344,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         }
         extraData={selectedIds}
       />
-      {routes.name === ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-            globalStyles.posBottom20,
-          ]}
-        >
-          <GradientButton
-            onPress={() => {
-              setLoading(true);
-              sendOrderReceipt(selectedIds, ordersData ?? []);
-            }}
-            text={`${Strings.SEND_ORDER_RECEIPT}s`}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={selectedIds?.length === 0}
-            isLoading={loading}
-          />
-        </View>
-      )}
       <Toast />
     </React.Fragment>
   );

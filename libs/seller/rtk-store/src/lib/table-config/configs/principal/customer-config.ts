@@ -39,7 +39,7 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   // mobileNumber: {
   //   name: 'Mobile Number',
   // },
-  numberOfDivisions: { name: 'No. of divisions', alignment: 'flex-end' },
+  numberOfDivisions: { name: 'No. of Divisions', alignment: 'flex-end' },
   // dlNumber: {
   //   name: 'DL Number',
   // },

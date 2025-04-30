@@ -280,8 +280,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       : currentStep === 'Customers'
                       ? 'Next'
                       : currentStep === 'Preview'
-                      ? !_.isEmpty(campaignData.startDate)
-                        ? 'Save & Schedule'
+                      ? campaignData.scheduleEnable
+                        ? 'Schedule Campaign'
                         : 'Publish Campaign'
                       : 'Publish Campaign',
                   onClick: () => {
@@ -305,9 +305,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   },
                   styles: {
                     ...(currentStep === 'Preview'
-                      ? { padding: '8px 16px' }
+                      ? { padding: '2px 16px' }
                       : { padding: '0px 16px' }),
                   },
+                  showArrow: currentStep === 'Preview' ? false : true,
+                  isSendButton: currentStep === 'Preview' ? true : false,
                   font: 'semibold',
                   borderRadius: '4px',
                   disabled: !getPrimaryButtonStatus(),
@@ -315,7 +317,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     ? '#7EC8F1'
                     : '#32A7E8',
                 }}
-                showArrow={currentStep === 'Preview' ? false : true}
                 secondary={undefined}
               />
             </div>
@@ -326,7 +327,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   text: 'Save',
                   onClick: () => {
                     onChange('publishNow', false);
-                    setPublishNow(false);
+                    setPublishNow && setPublishNow(false);
                     onClickPublish(false);
                     onCloseDrawer && onCloseDrawer();
                   },

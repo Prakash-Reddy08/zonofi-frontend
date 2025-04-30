@@ -20,6 +20,7 @@ import { ERPDataSyncProductConfig } from '../products-upload-batch-details-table
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { MappingStatusTag } from '@zonofi/seller-components';
 import {
+  getHistoryTaskTag,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   ThemeContext,
@@ -63,7 +64,7 @@ export const useErpProductsUploadBatchDetails = () => {
       status !== BulkImportStatus.CONFIRMED &&
       status !== BulkImportStatus.PROCESSING
     ) {
-      const { taskStatus, reason, ...rest } = temp;
+      const { reason, ...rest } = temp;
       if (status === BulkImportStatus.ANALYSED) {
         rest['update'] = {
           ...temp.update,
@@ -223,6 +224,21 @@ export const useErpProductsUploadBatchDetails = () => {
   const getColumnData = useCallback(() => {
     return getProductsPreviewAPIResponse?.data?.records?.map(
       (item: any, index) => {
+        let divisionCode = '-';
+        let cfaCodes = '-';
+        try {
+          if (item?.divisionCFACodes) {
+            const parsed = Array.isArray(item?.divisionCFACodes)
+              ? item?.divisionCFACodes
+              : JSON.parse(item?.divisionCFACodes);
+            if (Array.isArray(parsed)) {
+              divisionCode = parsed?.map(() => item?.divisionCode)?.join(',');
+              cfaCodes = parsed?.map(() => item?.cfaCode)?.join(',');
+            }
+          }
+        } catch (error) {
+          console.log(error);
+        }
         return {
           update: (
             <img
@@ -269,9 +285,7 @@ export const useErpProductsUploadBatchDetails = () => {
           upcCode: item?.upcCode ?? '',
           hsnCode: item?.hsnCode ?? '',
           headDivisionCode: '',
-          divisionCode:
-            item?.divisionCFACodes?.map(() => item?.divisionCode)?.join(',') ||
-            '',
+          divisionCode: divisionCode || '',
           manufacturingDate: item?.manufacturingDate
             ? moment(item?.manufacturingDate).format('DD-MM-YYYY')
             : '',
@@ -301,10 +315,9 @@ export const useErpProductsUploadBatchDetails = () => {
           grossWeight: item?.grossWeight ?? '',
           netWeight: item?.grossWeight ?? '',
           volume: item?.volume ?? '',
-          cfa:
-            item?.divisionCFACodes?.map((i) => item?.cfaCode)?.join(',') || '',
+          cfa: cfaCodes || '',
           taskStatus: item?.upload_status
-            ? getTaskTag(item?.upload_status)
+            ? getHistoryTaskTag(item?.upload_status)
             : '',
         };
       }

@@ -47,7 +47,7 @@ export const ExtendIcon = (props) => {
               transform="translate(-12398 -14813)"
               fill="#fff"
               font-size="12"
-              font-family="SegoeUI-Bold, Segoe UI"
+              font-family="SegoeUI-Bold, Seogoe-UI-VF"
               font-weight="700"
               letter-spacing="0.12em"
             >

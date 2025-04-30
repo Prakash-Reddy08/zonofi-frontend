@@ -36,7 +36,7 @@ import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
 import CloseCrossIcon from './svgs/closeCrossIcon.svg';
-import { ReactComponent as CrossIconComponent }  from './svgs/closeCrossIcon.svg';
+import { ReactComponent as CrossIconComponent } from './svgs/closeCrossIcon.svg';
 import SuccessTick from './svgs/success-tick.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
 import CheckIconBlue from './svgs/check-blue-icon.svg';
@@ -397,6 +397,7 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
+import { ReactComponent as SendArrowComponent }  from './svgs/sendArrowBlack.svg';
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
@@ -494,13 +495,23 @@ import LoadingAnimationGif from './gifs/loading-animation.gif';
 import BookOrderView from './svgs/book-order-view.svg';
 import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
+import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
+import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
+import SignUpBgWebp from './webps/sign-up-bg.webp';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
+  TopUpSuccessLottie,
+  TopUpFailureLottie,
 };
 
 export const SHARED_GIFS = {
   LoadingAnimationGif,
+};
+
+export const SHARED_WEBPS = {
+  SignUpBgWebp,
 };
 
 export const SHARED_PNGS = {
@@ -953,6 +964,7 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  SendArrowComponent: SendArrowComponent,
   upgradeIcon,
   compairIcon,
   CloseBlack,
