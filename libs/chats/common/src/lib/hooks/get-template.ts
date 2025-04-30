@@ -41,6 +41,7 @@ import {
   WhatsAppInteractive,
   TemplateComponent,
   TemplateParameters,
+  Strings,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
@@ -107,7 +108,7 @@ const TemplateButtonsMap = (
   buttonText?: string
 ): Record<TemplateButtonKeys, TemplateButtons> => ({
   view_order: {
-    text: buttonText || 'View Order',
+    text: buttonText || Strings.VIEW_ORDER,
     onPress: () => {
       if (isWeb()) {
         onButtonPress('view_order', props);
@@ -119,38 +120,38 @@ const TemplateButtonsMap = (
     permissions: [],
   },
   upload_invoice: {
-    text: 'Upload Invoice',
+    text: Strings.UPLOAD_INVOICE,
     onPress: () => onButtonPress(ChatActionType.CREATE_INVOICE, props),
     condition: !isDistrbutor,
     permissions: [],
   },
   view_campaign: {
-    text: 'View Campaign',
+    text: Strings.VIEW_CAMPAIGN,
     onPress: () => onButtonPress(ChatActionType.VIEW_CAMPAIGN, props),
     condition: !isDistrbutor,
     permissions: [],
   },
   create_order: {
-    text: buttonText || 'Create Order',
+    text: buttonText || Strings.CREATE_ORDER,
     onPress: () => onButtonPress(ChatActionType.CREATE_ORDER, props),
     condition: !isDistrbutor,
     permissions: [],
   },
   view_invoice: {
-    text: 'View Invoice',
+    text: Strings.VIEW_INVOICE,
     onPress: () => onButtonPress(ChatActionType.VIEW_INVOICE, props),
     condition: true,
     permissions: [],
   },
   download_invoice: {
-    text: 'Download Invoice',
+    text: Strings.DOWNLOAD_INVOICE,
     onPress: () => onButtonPress('download_invoice', props),
     condition: true,
     isLoading: isLoading,
     permissions: [],
   },
   accept_payment: {
-    text: 'Review & Confirm Payment',
+    text: Strings.REVIEW_CONFIRM_PAYMENT,
     onPress: () =>
       onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
@@ -160,7 +161,7 @@ const TemplateButtonsMap = (
     permissions: ['payments_write'],
   },
   reject_payment: {
-    text: 'Payment Not Received',
+    text: Strings.PAYMENT_NOT_RECEIVED,
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: !isDistrbutor,
@@ -170,13 +171,13 @@ const TemplateButtonsMap = (
     permissions: ['payments_write'],
   },
   review_invoice: {
-    text: 'Review Invoices',
+    text: Strings.REVIEW_INVOICES,
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
     condition: true,
     permissions: [],
   },
   view_dispatch: {
-    text: 'View Dispatch',
+    text: Strings.VIEW_DISPATCH,
     onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
     condition: true,
     permissions: [],

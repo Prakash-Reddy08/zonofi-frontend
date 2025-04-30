@@ -1,4 +1,4 @@
-import { isWeb } from '@zonofi/common';
+import { isWeb, Strings } from '@zonofi/common';
 import {
   ChatActionItems,
   ChatActions,
@@ -14,7 +14,7 @@ interface TagsActionsProps {
 const OrderTagActions: TagsActionsProps[] = [
   { icon: 'EditOutline', chatActionId: 'createOrder' },
   {
-    title: 'Send Order',
+    title: Strings.SEND_ORDERS,
     icon: 'Send',
     chatActionId: 'sendOrderReceipt',
   },
@@ -29,7 +29,7 @@ const OrderTagActions: TagsActionsProps[] = [
 
 const PaymentTagActions: TagsActionsProps[] = [
   {
-    title: 'Upload Payment',
+    title: Strings.UPLOAD_PAYMENT,
     icon: 'FileUpload',
     chatActionId: 'uploadPayment',
   },

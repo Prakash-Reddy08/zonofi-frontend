@@ -9,13 +9,8 @@ import {
   getSelectedPrincipalAccount,
   IssueStatus,
 } from '@zonofi/seller-rtk-store';
-import { titleTruncate } from '@zonofi/common';
+import { Strings, titleTruncate } from '@zonofi/common';
 import { isEmpty, isNull } from 'lodash';
-import {
-  EMPTY_CHANNEL_MESSAGE,
-  EMPTY_CUSTOMER_THREAD_MESSAGE,
-  EMPTY_THREAD_MESSAGE,
-} from '../constants';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
@@ -42,7 +37,7 @@ export const useGetCurrentChannelData = () => {
     marketingMessageLimitExhausted,
     customerInfo,
     customerName,
-    customerCode
+    customerCode,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -108,16 +103,19 @@ export const useGetCurrentChannelData = () => {
     locked: isLockedCustomer,
     isCustomerThread,
     emptyChannelMessage: isChannel
-      ? EMPTY_CHANNEL_MESSAGE
+      ? Strings.EMPTY_CHANNEL_MESSAGE
       : isCustomerThread
-      ? EMPTY_CUSTOMER_THREAD_MESSAGE
-      : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
+      ? Strings.EMPTY_CUSTOMER_THREAD_MESSAGE
+      : Strings.EMPTY_THREAD_MESSAGE.replace(
+          'X',
+          channelMembersCount.toString()
+        ),
     issueStatus,
     transactionType,
     optedOut,
     marketingMessageLimitExhausted,
     customerDetails: customerInfo,
     customerName,
-    customerCode
+    customerCode,
   };
 };

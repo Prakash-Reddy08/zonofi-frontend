@@ -1,4 +1,4 @@
-import { ChatActionType, colors, isWeb } from '@zonofi/common';
+import { ChatActionType, colors, isWeb, Strings } from '@zonofi/common';
 import {
   useGetLoggedInUserType,
   getUserData,
@@ -99,34 +99,34 @@ export const useGetChatActions = (
 
   const CHAT_ACTION_BUTTONS: Partial<Record<ChatActions, ChatActionOptions>> = {
     media: {
-      title: 'Upload Media',
+      title: Strings.UPLOAD_MEDIA,
       icon: 'UploadArrow',
       onPress: actionEvents?.media || (() => {}),
       color: colors.gainsboro,
     },
     image: {
-      title: 'Photos',
+      title: Strings.PHOTOS,
       icon: 'Photos',
       onPress: actionEvents?.image || (() => {}),
       color: colors.aquaMist,
       eventType: TrackEventType.ADD_PHOTO,
     },
     camera: {
-      title: 'Camera',
+      title: Strings.CAMERA,
       icon: 'Camera',
       onPress: actionEvents?.camera || (() => {}),
       color: colors.cloudedPearl,
       eventType: TrackEventType.ADD_CAMERA,
     },
     file: {
-      title: 'Files',
+      title: Strings.FILES,
       icon: 'Files',
       onPress: actionEvents?.file || (() => {}),
       color: colors.cerulean,
       eventType: TrackEventType.ADD_FILES,
     },
     checkout: {
-      title: 'Check Out',
+      title: Strings.CHECK_OUT,
       icon: 'GreenTickCheckIn',
       onPress: actionEvents?.checkout || (() => {}),
       color: colors.lavender,
@@ -134,7 +134,7 @@ export const useGetChatActions = (
       hideInMobile: loggedInUser !== 'sales',
     },
     createOrder: {
-      title: 'Create Order',
+      title: Strings.CREATE_ORDER,
       icon: 'CreateOrder',
       onPress: () =>
         actionPress(
@@ -145,7 +145,7 @@ export const useGetChatActions = (
       eventType: TrackEventType.CLICKS_CREATE_ORDER,
     },
     uploadInvoice: {
-      title: 'Upload Invoice',
+      title: Strings.UPLOAD_INVOICE,
       icon: 'UploadInvoice',
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
       color: colors.sereneBlue,
@@ -153,14 +153,14 @@ export const useGetChatActions = (
       disabled: isMember,
     },
     dispatch: {
-      title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
+      title: isWeb() ? Strings.UPLOAD_DISPATCH_NOTE : Strings.UPLOAD_DISPATCH,
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.veryPaleOrange,
       disabled: isMember,
     },
     sendDispatch: {
-      title: 'Send Dispatch Note',
+      title: Strings.SEND_DISPATCH_NOTE,
       icon: 'DispatchNote',
       onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
       color: colors.lavender,
@@ -168,24 +168,15 @@ export const useGetChatActions = (
       hideInMobile: true,
       hideInWeb: false,
     },
-    // priceList: {
-    //   title: 'Send Price List',
-    //   icon: 'Prices',
-    //   onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
-    //   color: colors.lavender,
-    //   disabled: isMember,
-    //   hideInMobile: true,
-    //   hideInWeb: false,
-    // },
     invoice: {
-      title: 'Send Invoices',
+      title: Strings.SEND_INVOICES,
       icon: 'Invoice',
       onPress: () => actionPress(ChatActionType.SEND_INVOICES),
       color: colors.pinkLace,
       disabled: isMember,
     },
     sendOrderReceipt: {
-      title: 'Send Order Receipt',
+      title: Strings.SEND_ORDER_RECEIPT,
       icon: 'OrderReceipt',
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
@@ -194,7 +185,7 @@ export const useGetChatActions = (
       hideInWeb: false,
     },
     template: {
-      title: 'Send Template',
+      title: Strings.SEND_TEMPLATE,
       icon: 'Template',
       onPress: () => actionPress(ChatActionType.SEND_TEMPLATE),
       color: colors.paleSpringBud,
@@ -202,7 +193,7 @@ export const useGetChatActions = (
       hideInMobile: true,
     },
     ledger: {
-      title: 'Send Ledger',
+      title: Strings.SEND_LEDGER,
       icon: 'Ledger',
       onPress: () => {
         if (isLockedCustomer) {
@@ -216,7 +207,7 @@ export const useGetChatActions = (
       eventType: TrackEventType.SEND_LEDGER,
     },
     paymentRequest: {
-      title: 'Send Payment Request',
+      title: Strings.SEND_PAYMENT_REQUEST,
       icon: 'Payment',
       onPress: () => actionPress(ChatActionType.SEND_PAYMENT_REQUEST),
       color: colors.lemonChiffon,
@@ -224,7 +215,7 @@ export const useGetChatActions = (
       eventType: TrackEventType.SEND_PAYMENT_REQUEST,
     },
     sendPaymentReceipt: {
-      title: 'Send Payment Receipt',
+      title: Strings.SEND_PAYMENT_RECEIPT,
       icon: 'PaymentReceipt',
       onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
       color: colors.lavender,
@@ -233,7 +224,7 @@ export const useGetChatActions = (
       hideInWeb: false,
     },
     campaign: {
-      title: 'Send Campaign',
+      title: Strings.SEND_CAMPAIGN,
       icon: 'Campaign',
       onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
       color: colors.azureishWhite,
@@ -241,7 +232,7 @@ export const useGetChatActions = (
       eventType: TrackEventType.CLICKS_CAMPAIGN,
     },
     uploadPayment: {
-      title: isWeb() ? 'Upload Payment' : 'Collect Payment',
+      title: isWeb() ? Strings.UPLOAD_PAYMENT : Strings.COLLECT_PAYMENT,
       icon: isWeb() ? 'Payment' : 'CollectPayment',
       onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
       color: colors.sereneBlue,

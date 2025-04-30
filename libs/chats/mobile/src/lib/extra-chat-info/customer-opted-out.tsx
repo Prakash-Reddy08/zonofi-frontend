@@ -1,10 +1,11 @@
-import { ChatSVGS, CUSTOMER_OPTED_OUT_MESSAGE } from '@zonofi/chats-common';
+import { ChatSVGS } from '@zonofi/chats-common';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { extraInfoStyles } from './styles';
+import { Strings } from '@zonofi/common';
 
 export const CustomerOptedOut: React.FC = () => {
-  const parts = CUSTOMER_OPTED_OUT_MESSAGE.split(/(\*.*?\*)/g) || [];
+  const parts = Strings.CUSTOMER_OPTED_OUT_MESSAGE.split(/(\*.*?\*)/g) || [];
 
   return (
     <View style={[extraInfoStyles.extraChatInfo, extraInfoStyles.optedOut]}>

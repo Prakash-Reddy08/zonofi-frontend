@@ -215,8 +215,6 @@ export const useMessageListCore = ({
         sellerWorkspaceId: workspaceId,
       };
 
-      console.log('params', params);
-
       const response = await getWaGroupMessages(params).unwrap();
 
       if (response?.messages?.length) {
@@ -237,19 +235,6 @@ export const useMessageListCore = ({
       setFetchingGroupMessages(false);
     }
   };
-
-  useEffect(() => {
-    getWaGroupMessagesResponse &&
-      getWaGroupMessagesResponse?.isSuccess &&
-      getWaGroupMessagesResponse?.data &&
-      console.log(
-        'Api called with new-timestamp and data :',
-        { messageId, sessionId, bottomMessageTimestamp, topMessageTimestamp },
-        `with new response result : ${JSON.stringify(
-          getWaGroupMessagesResponse?.data
-        )}`
-      );
-  }, [getWaGroupMessagesResponse]);
 
   useEffect(() => {
     if (!pubnub || !channelId) return;

@@ -7,6 +7,7 @@ import {
   transformSchemaV2toV1,
   transformSchemaV3toV1,
 } from '@zonofi/common';
+import Strings from '@zonofi/locales/en.json'; // Adjust the import path if necessary
 import {
   BannerTypeKeys,
   OrderSubTag,
@@ -99,35 +100,35 @@ export const getCampaignStatus = (
       return {
         type: 'order_approved',
         timetoken: actions['Approved'],
-        text: 'View Order',
+        text: Strings.VIEW_ORDER,
       };
     }
     if ('SubmittedByCustomer' in actions) {
       return {
         type: 'order_submitted',
         timetoken: actions['SubmittedByCustomer'],
-        text: 'Accept Order',
+        text: Strings.ACCEPT_ORDER,
       };
     }
     if ('AddingItems' in actions) {
       return {
         type: 'order_draft',
         timetoken: actions['AddingItems'],
-        text: 'Checkout Order',
+        text: Strings.CHECKOUT_ORDER,
       };
     }
     if ('EX_MESSAGE_ENGAGED' in actions || 'MESSAGE_ENGAGED' in actions) {
       return {
         type: 'engaged',
         timetoken: actions['EX_MESSAGE_ENGAGED'] || actions['MESSAGE_ENGAGED'],
-        text: 'Convert & Create Order',
+        text: Strings.CONVERT_CREATE_ORDER,
       };
     }
     if ('EX_MESSAGE_SEEN' in actions || 'MESSAGE_SEEN' in actions) {
       return {
         type: 'impression',
         timetoken: actions['EX_MESSAGE_SEEN'] || actions['MESSAGE_SEEN'],
-        text: 'Engage & Create Order',
+        text: Strings.ENGAGE_CREATE_ORDER,
       };
     }
   }
