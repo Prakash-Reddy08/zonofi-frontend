@@ -496,6 +496,7 @@ import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
+import SignUpBgWebp from './webps/sign-up-bg.webp';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -506,6 +507,10 @@ export const SHARED_LOTTIES = {
 
 export const SHARED_GIFS = {
   LoadingAnimationGif,
+};
+
+export const SHARED_WEBPS = {
+  SignUpBgWebp,
 };
 
 export const SHARED_PNGS = {
