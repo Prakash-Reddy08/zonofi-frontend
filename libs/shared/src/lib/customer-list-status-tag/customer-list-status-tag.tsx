@@ -16,16 +16,21 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
   const getStatusTag = (isActive: boolean) => {
     const color = isActive ? '#00C17F' : '#DD360C';
     // const iconName = isActive ? 'unlock' : 'lock';
+    // const iconName = isActive
+    //   ? SHARED_SVGS?.UnLockIconNew
+    //   : SHARED_SVGS?.LockIconNew;
+    // const text = isActive ? 'Unlocked' : 'Locked';
     const iconName = isActive
-      ? SHARED_SVGS?.UnLockIconNew
+      ? ''
       : SHARED_SVGS?.LockIconNew;
-    const text = isActive ? 'Unlocked' : 'Locked';
+    const text = isActive ? '' : 'Locked';
     return (
       <View
         style={{
           width: 'auto',
           height: 24,
-          backgroundColor: isActive ? '#EAF8F2' : '#E85B491A',
+          // backgroundColor: isActive ? '#EAF8F2' : '#E85B491A',
+          backgroundColor: isActive ? '' : '#E85B491A',
           borderRadius: 4,
           flexDirection: 'row',
           justifyContent: 'space-between',

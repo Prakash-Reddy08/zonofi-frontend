@@ -623,7 +623,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 style={{
                   marginBottom: 16,
                   paddingBottom: 16,
-                  fontFamily: "'Segoe-UI', sans-serif",
+                  fontFamily: "'Segoe-UI-VF', sans-serif",
                   borderBottom: '1px solid #d9d9d9',
                 }}
               >
@@ -758,7 +758,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 className="form-field"
                 style={{
                   marginBottom: 20,
-                  fontFamily: "'Segoe-UI', sans-serif",
+                  fontFamily: "'Segoe-UI-VF', sans-serif",
                 }}
               >
                 <div className="head_sec">
@@ -882,7 +882,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             <div
               className="form-field"
               style={{
-                fontFamily: "'Segoe-UI', sans-serif",
+                fontFamily: "'Segoe-UI-VF', sans-serif",
               }}
             >
               <div className="teamMember_list">

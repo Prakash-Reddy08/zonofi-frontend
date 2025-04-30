@@ -116,7 +116,7 @@
     display: flex;
     gap: 8px;
     &-title {
-      font-family: 'Segoe-UI';
+      font-family: 'Segoe-UI-VF';
       font-size: 14px;
       line-height: 20px;
       color: #8c8c8c;
@@ -475,10 +475,10 @@
   }
 
   &-img {
-    border-radius: 16px;
+    border-radius: 8px;
     margin-left: 8px;
     margin-right: 8px;
-    margin-top: 16px;
+    margin-top: 10px;
     background-color: #ebf6fd;
     display: flex;
     align-items: center;
@@ -520,7 +520,7 @@
   color: var(--text-black-p-black);
   line-height: 16px;
   height: 16px;
-  font-family: 'Segoe-UI';
+  font-family: 'Segoe-UI-VF';
 }
 .input_text__error {
   color: var(--secondary-red-p-r6);
@@ -567,7 +567,7 @@
     line-height: 12px;
     font-weight: 400;
     margin-top: 4px;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
   }
 }
 

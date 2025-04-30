@@ -433,6 +433,7 @@ export interface CustomerData {
   shippingAddress: string;
   customer_segment?: CustomerSegment[];
   routes?: Route[];
+  teamMemberCount?: number;
 }
 
 export interface Route {

@@ -144,7 +144,7 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
         //         style: {
         //           paddingLeft: 0,
         //           fontSize: 16,
-        //           fontFamily: 'Segoe-UI',
+        //           fontFamily: 'Segoe-UI-VF',
         //         },
         //       }}
         //     />

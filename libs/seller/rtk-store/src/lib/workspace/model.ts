@@ -32,6 +32,8 @@ export interface Workspace {
 }
 
 export interface Address {
+  address1?: string;
+  address2?: string;
   neighborhood?: string;
   suburb?: string;
   city?: string;
@@ -72,6 +74,9 @@ export interface PhysicalAddress {
   country: string;
   postcode: string;
   formatted?: string;
+  address1?: string;
+  address2?: string;
+  pincode?: string;
 }
 
 export interface WorkspaceMember {

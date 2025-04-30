@@ -57,7 +57,7 @@ const sansSerif = [
   'Franklin Gothic',
   'Myriad Pro',
   'Futura',
-  'Segoe UI',
+  'Seogoe-UI-VF',
   'Optima',
   'Century Gothic',
   'Avenir',
