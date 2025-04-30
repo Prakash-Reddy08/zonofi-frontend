@@ -347,6 +347,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
+      } else {
+        checkingExistingUser();
       }
     } else if (registerSellerAPIResponse.isError) {
       const fullMessage = (registerSellerAPIResponse?.error as any)?.data
