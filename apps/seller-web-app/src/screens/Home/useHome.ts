@@ -350,6 +350,13 @@ export const useHome = () => {
       viewport_height: 596,
     };
 
+    emitChecklistEvents({
+      socket: socketRef.current,
+      sessionId: sessionId,
+      checklistItem: checklistItem,
+      userID,
+      path,
+    });
     // Emit checklist_task_clicked for new task
     socket.emit(
       'track-event',

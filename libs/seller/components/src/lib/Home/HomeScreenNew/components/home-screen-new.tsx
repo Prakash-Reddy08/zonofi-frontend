@@ -38,8 +38,15 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   setStepStates,
   userId,
 }) => {
-  const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
-    0
+  const [activeChecklistItem, setActiveChecklistItem] = useState<string | null>(
+    () => {
+      try {
+        return cachedChecklistItems[0]?.id;
+      } catch (e) {
+        console.error('cached checklist items not found : ', e);
+        return null;
+      }
+    }
   );
 
   const getIsCompleted = (id: string) => {
@@ -52,22 +59,19 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   };
 
   useEffect(() => {
-    usertour.identify(userId);
-  }, [userId]);
-
-  useEffect(() => {
-    if (activeChecklistItem && cachedChecklistItems[activeChecklistItem]) {
-      const currentItemId = cachedChecklistItems[activeChecklistItem].id;
-      const isCurrentItemCompleted = getIsCompleted(currentItemId);
-
-      if (isCurrentItemCompleted) {
-        const nextIndex = activeChecklistItem + 1;
-        if (nextIndex < cachedChecklistItems.length) {
-          setActiveChecklistItem(nextIndex);
-        } else setActiveChecklistItem(null);
+    if (activeChecklistItem && cachedChecklistItems) {
+      console.log('testing checklist items : ', cachedChecklistItems);
+      const index = cachedChecklistItems.findIndex(
+        (item) => item.id === activeChecklistItem
+      );
+      if (getIsCompleted(activeChecklistItem)) {
+        if (index < cachedChecklistItems.length - 1) {
+          const newIndex = index + 1;
+          setActiveChecklistItem(cachedChecklistItems[newIndex]?.id);
+        }
       }
     }
-  }, [stepStates]); // Re-run when stepStates change
+  }, [stepStates, cachedChecklistItems]); // Re-run when stepStates change
 
   return (
     <div className="home-screen-new primary-font-regular">
@@ -88,7 +92,10 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               Explore ZöTok
             </span>
             <span className="home-screen-new-container-body-header-heading">
-              Grow revenue by WhatsApp campaigns! 🚀
+              Grow revenue by WhatsApp campaigns!{' '}
+              <span role="img" aria-label="rocket">
+                🚀
+              </span>
             </span>
             <span className="home-screen-new-container-body-header-subheading">
               Follow the steps in sequence, clicking Create to complete each
@@ -98,13 +105,14 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 
           <div className="home-screen-new-container-body-steps">
             {cachedChecklistItems?.map((item, idx) => {
+              console.log('testing checklist-items from map : ', item);
               const isCompleted = getIsCompleted(item.id);
 
               return (
                 <div
                   key={item.id}
                   className={`${
-                    activeChecklistItem === idx
+                    activeChecklistItem === item?.id
                       ? 'border-container-selected'
                       : 'border-container'
                   }`}
@@ -113,7 +121,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                     className={`home-screen-new-container-body-steps-item`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setActiveChecklistItem(idx);
+                      setActiveChecklistItem(item?.id);
                     }}
                   >
                     <div className="home-screen-new-container-body-steps-item-body">
@@ -140,13 +148,17 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 
                     <ZoButton
                       label={item?.buttonName}
-                      disabled={!(activeChecklistItem === idx) || isCompleted}
+                      disabled={
+                        !(activeChecklistItem === item?.id) || isCompleted
+                      }
                       onClick={async (e) => {
                         e.stopPropagation();
                         await handleStepClick(item);
                       }}
                       className={`home-screen-new-container-body-steps-item-button ${
-                        activeChecklistItem === idx ? 'button-selected' : ''
+                        activeChecklistItem === item?.id
+                          ? 'button-selected'
+                          : ''
                       } ${isCompleted ? 'button-completed' : ''}`}
                     />
                   </div>
