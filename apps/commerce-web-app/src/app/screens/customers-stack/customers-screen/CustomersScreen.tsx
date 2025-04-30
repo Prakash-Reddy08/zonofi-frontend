@@ -798,7 +798,7 @@ const Customers: React.FC = () => {
                       }}
                     >
                       <div
-                        style={{ ...styles.listItem, padding: '10px 14px' }}
+                        style={{ ...styles.listItem, padding: '10px 16px' }}
                         className="customer-list-add-customer-button-text"
                       >
                         {/* <Icon
@@ -890,7 +890,7 @@ const Customers: React.FC = () => {
                                   ? theme.text.primary
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 10,
+                              paddingLeft: 8,
                             },
                           ]}
                         >
@@ -1110,7 +1110,7 @@ const Customers: React.FC = () => {
                                   ? theme.text.primary
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 5.9,
+                              paddingLeft: 8,
                             },
                           ]}
                         >
@@ -1167,7 +1167,7 @@ const Customers: React.FC = () => {
                             {
                               color: '#DD360C',
                               fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 5.9,
+                              paddingLeft: 8,
                             },
                           ]}
                         >
@@ -1500,7 +1500,7 @@ const Customers: React.FC = () => {
         }}
       >
         <div
-          style={{ padding: '3px 12px', boxSizing: 'border-box' }}
+          style={{ padding: '3px 12px 3px 18px', boxSizing: 'border-box' }}
           className="customers-screen-header-component"
         >
           <CustomHeader
