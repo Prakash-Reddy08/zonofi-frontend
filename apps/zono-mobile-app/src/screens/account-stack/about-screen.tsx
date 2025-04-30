@@ -4,15 +4,16 @@ import {
   ScreenWrapper,
   Strings,
   Text,
+  TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import { Linking, TouchableOpacity, View } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
 
-export const AboutScreen: React.FC<
-  AccountStackNavProps<'AboutScreen'>
-> = () => {
+export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
+  navigation,
+}) => {
   const legalOptions = [
     {
       text: Strings.TERMS_AND_CONDITIONS,
@@ -49,6 +50,12 @@ export const AboutScreen: React.FC<
       ]}
     >
       <View>
+        <TopHeader
+          headerText={Strings.ABOUT}
+          onGoBack={() => {
+            navigation.canGoBack() && navigation.goBack();
+          }}
+        />
         <View
           style={[
             globalStyles.mV12,

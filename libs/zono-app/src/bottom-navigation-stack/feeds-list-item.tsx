@@ -31,7 +31,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
   markEventAsRead,
 }) => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
- 
+
   const onPress = () => {
     markEventAsRead(item.id);
     if (item.entity === 'order') {
@@ -62,6 +62,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
         globalStyles.p12,
         globalStyles.mH10,
         globalStyles.borderRd10,
+        globalStyles.shadowEffect,
         { backgroundColor: colors['lightTheme'].white },
       ]}
       activeOpacity={0.7}

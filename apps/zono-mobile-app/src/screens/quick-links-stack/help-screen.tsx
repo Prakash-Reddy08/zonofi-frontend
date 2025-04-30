@@ -4,6 +4,7 @@ import {
   ScreenWrapper,
   Strings,
   Text,
+  TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -63,6 +64,12 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].tertiary }]}
     >
+      <TopHeader
+        headerText={Strings.HELP}
+        onGoBack={() => {
+          navigation.canGoBack() && navigation.goBack();
+        }}
+      />
       <View
         style={[
           globalStyles.m16,

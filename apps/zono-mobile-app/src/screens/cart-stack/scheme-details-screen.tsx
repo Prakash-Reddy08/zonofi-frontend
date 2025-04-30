@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { QuickLinksStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
+import {
+  QuickLinksStackNavProps,
+  ScreenWrapper,
+  TopHeader,
+} from '@zonofi/zono-app';
 import { ScrollView, View } from 'react-native';
 import {
   colors,
@@ -35,7 +39,7 @@ import { getFormattedAmount } from '@zonofi/common';
 
 export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>
-> = ({ route }) => {
+> = ({ navigation, route }) => {
   const schemeId = route?.params?.id;
   const isHideAddToCartOrOrder = route?.params?.isHideAddToCartOrOrder;
 
@@ -128,6 +132,12 @@ export const SchemeDetailsScreen: React.FC<
         },
       ]}
     >
+      <TopHeader
+        headerText={Strings.SCHEME_DETAILS}
+        onGoBack={() => {
+          navigation.canGoBack() && navigation.goBack();
+        }}
+      />
       <ScrollView style={[globalStyles.pH12]}>
         <View
           style={[

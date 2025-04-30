@@ -1,6 +1,11 @@
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AccountStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
+import {
+  ACTUAL_WIDTH,
+  AccountStackNavProps,
+  ScreenWrapper,
+  TopHeader,
+} from '@zonofi/zono-app';
 import {
   AppId,
   NotificationCard,
@@ -20,7 +25,7 @@ import {
 
 const NotificationSettingView: React.FC<
   AccountStackNavProps<'NotificationSettingScreen'>
-> = () => {
+> = ({ navigation }) => {
   const [getNotifications, notificationsResponse] =
     useLazyGetNotificationsQuery();
   const [updateNotifications] = useUpdateNotificationsMutation();
@@ -55,6 +60,14 @@ const NotificationSettingView: React.FC<
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}
     >
+      <TopHeader
+        headerText={Strings.NOTIFICATION_SETTINGS}
+        onGoBack={() => {
+          navigation.canGoBack() && navigation.goBack();
+        }}
+        headerTextWidth={ACTUAL_WIDTH * 0.8}
+        truncateText={false}
+      />
       {notificationsResponse.isFetching ||
       notificationsResponse.isUninitialized ? (
         <View style={[globalStyles.flex1, globalStyles.justifyContentCenter]}>
@@ -71,7 +84,7 @@ const NotificationSettingView: React.FC<
               notificationsResponse.data?.NotificationPreferences ?? []
             }
             onUpdateNotification={onUpdateNotification}
-            isSeller={workspace.isSeller}
+            isSeller={workspace?.isSeller}
           />
         ))
       )}
