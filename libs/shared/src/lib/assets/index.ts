@@ -397,6 +397,7 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
+import { ReactComponent as SendArrowComponent }  from './svgs/sendArrowBlack.svg';
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
@@ -963,6 +964,7 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  SendArrowComponent: SendArrowComponent,
   upgradeIcon,
   compairIcon,
   CloseBlack,

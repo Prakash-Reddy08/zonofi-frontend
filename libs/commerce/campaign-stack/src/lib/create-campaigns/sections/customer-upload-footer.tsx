@@ -171,11 +171,11 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
           height: '43px',
           isLoading: isMappingLoading,
           loadingText: 'Mapping Customers...',
+          showArrow: true
         }}
         buttonStyles={{
           ...globalStyles.mT30,
         }}
-        showArrow={true}
       />
     </div>
   );
