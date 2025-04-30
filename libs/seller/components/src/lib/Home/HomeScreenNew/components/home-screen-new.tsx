@@ -49,7 +49,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 
   const handleStepClick = async (item: any) => {
     await onClick(item);
-    setIsLoading(false);
   };
 
   useEffect(() => {
