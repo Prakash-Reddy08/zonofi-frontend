@@ -162,7 +162,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         right={
           productsData?.length === 0 || _.isUndefined(productsData)
             ? []
-            : ['search', 'other', 'filter', 'break', 'pagination']
+            : ['search', 'other', 'break', 'pagination']
         }
         heading={{
           text: `${
@@ -211,7 +211,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           />,
         ]}
       />
-      <AppliedSmartFilterView />
+      {/* <AppliedSmartFilterView /> */}
       {campaignProductsResponse.isLoading ||
       (actionType === CampaignActionType.CREATE_CAMPAIGN &&
         _.isUndefined(campaignData?.selectedCampaignId)) ? (
