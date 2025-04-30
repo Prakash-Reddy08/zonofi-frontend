@@ -41,7 +41,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
     0
   );
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const getIsCompleted = (id: string) => {
     const step = stepStates.find((s) => s.id === id);
@@ -143,10 +142,8 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                     <ZoButton
                       label={item?.buttonName}
                       disabled={!(activeChecklistItem === idx) || isCompleted}
-                      isLoading={activeChecklistItem === idx && isLoading}
                       onClick={async (e) => {
                         e.stopPropagation();
-                        setIsLoading(true);
                         await handleStepClick(item);
                       }}
                       className={`home-screen-new-container-body-steps-item-button ${
