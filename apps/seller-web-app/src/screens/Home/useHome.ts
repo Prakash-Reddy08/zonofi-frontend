@@ -1,18 +1,39 @@
 import { getUserId, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
 import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { io, Socket } from 'socket.io-client';
+import hash from 'object-hash';
 
 const USERTOUR_SOCKET_URL = 'https://api.usertour.io';
+
+interface StepState {
+  id: string;
+  isCompleted: boolean;
+}
 
 export const useHome = () => {
   const userID = useAppSelector(getUserId);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [checklistItem, setChecklistItem] = useState<any>({});
 
+  const [cachedChecklistItems, setCachedChecklistItems] = useState<any[]>(
+    () => {
+      try {
+        return JSON.parse(localStorage.getItem('cachedChecklistItems'));
+      } catch (e) {
+        console.error('error setting the local state : ', e);
+        return [];
+      }
+    }
+  );
+  const [stepStates, setStepStates] = useState<StepState[]>([]);
+
   const path = useLocation().pathname;
   const socketRef = useRef<Socket | null>(null);
+
+  const navigate = useNavigate();
 
   const [completedTasks, setCompletedTasks] = useState<any[]>([]);
 
@@ -23,6 +44,29 @@ export const useHome = () => {
     process.env.NX_APP_ENV === 'QA'
       ? process.env.NX_USERTOUR_ENV_TOKEN_QA
       : process.env.NX_USERTOUR_ENV_TOKEN_PROD;
+
+  const RedirectChecklistRoutes = {
+    'Build Customer List': {
+      route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+      action: false,
+    },
+    'Manage Catalogue Listing': {
+      route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+      action: false,
+    },
+    'Setup WABA': {
+      route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+      action: false,
+    },
+    'Publish Campaign': {
+      route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+      action: true,
+    },
+  };
+
+  const getChecklistHash = (data: any) => {
+    return hash(data);
+  };
   // Emit events for previously completed tasks
   const emitChecklistEvents = ({
     socket,
@@ -71,13 +115,7 @@ export const useHome = () => {
   };
 
   useEffect(() => {
-    setCompletedTasks((prev) => {
-      if (prev !== getCompletedTasks) {
-        return getCompletedTasks;
-      } else {
-        return prev;
-      }
-    });
+    setCompletedTasks(getCompletedTasks);
   }, [checklistItem]);
 
   // Initialize socket and create session when component mounts
@@ -90,6 +128,29 @@ export const useHome = () => {
           'Socket /checklist-component connected:',
           socketRef.current?.id
         );
+
+        const cachedChecklistItems = localStorage.getItem(
+          'cachedChecklistItems'
+        );
+        const cachedStepState = localStorage.getItem('cachedStepState');
+
+        const hasCachedChecklist = cachedChecklistItems && cachedStepState;
+
+        if (hasCachedChecklist) {
+          // Use cached data immediately
+          try {
+            const cachedData = JSON.parse(cachedChecklistItems);
+            const checklist = {
+              data: {
+                items: cachedData,
+              },
+              events: [], // Optionally parse and load from other cached data if needed
+            };
+            setChecklistItem(checklist);
+          } catch (err) {
+            console.error('Failed to parse cached checklist data:', err);
+          }
+        }
 
         // Get initial checklist data
         socketRef.current?.emit(
@@ -105,106 +166,115 @@ export const useHome = () => {
             );
 
             if (checklistData) {
-              setChecklistItem(checklistData);
+              const newItems = checklistData.data?.items || [];
+              const newHash = getChecklistHash(newItems);
+              const cachedHash = localStorage.getItem('cachedChecklistHash');
+              if (newHash !== cachedHash) {
+                console.log('[Checklist] Updating cache due to hash mismatch.');
+                cacheChecklistLocally(checklistData);
+                setChecklistItem(checklistData);
 
-              // Cache checklist data in localStorage
-              const cachedItems = checklistData.data?.items?.map((item) => {
-                const isCompleted = checklistData?.events
-                  ?.map((e) => e.data?.checklist_task_id)
-                  .includes(item?.id);
+                // Cache checklist data in localStorage
+                const cachedItems = checklistData.data?.items?.map((item) => {
+                  const isCompleted = checklistData?.events
+                    ?.map((e) => e.data?.checklist_task_id)
+                    .includes(item?.id);
 
-                const buttonName = checklistData?.events?.find(
-                  (event) => event?.data?.checklist_task_id === item?.id
-                )
-                  ? 'Completed'
-                  : item?.name?.split(' ')?.slice(0, 2)?.join(' ');
+                  const buttonName = checklistData?.events?.find(
+                    (event) => event?.data?.checklist_task_id === item?.id
+                  )
+                    ? 'Completed'
+                    : item?.name?.split(' ')?.slice(0, 2)?.join(' ');
 
-                const startCaseName = _.startCase(item.name);
-                const imageKey = startCaseName
-                  ?.split(' ')
-                  ?.slice(0, 2)
-                  ?.join('');
+                  const startCaseName = _.startCase(item.name);
+                  const imageKey = startCaseName
+                    ?.split(' ')
+                    ?.slice(0, 2)
+                    ?.join('');
 
-                return {
-                  id: item.id,
-                  name: item.name,
-                  description: item.description,
-                  isCompleted,
-                  buttonName,
-                  startCaseName,
-                  imageKey,
-                };
-              });
+                  return {
+                    id: item.id,
+                    name: item.name,
+                    description: item.description,
+                    isCompleted,
+                    buttonName,
+                    startCaseName,
+                    imageKey,
+                  };
+                });
 
-              localStorage.setItem(
-                'cachedChecklistItems',
-                JSON.stringify(cachedItems)
-              );
+                localStorage.setItem(
+                  'cachedChecklistItems',
+                  JSON.stringify(cachedItems)
+                );
 
-              const stepState = checklistData.data?.items?.map((item) => {
-                const isCompleted = checklistData?.events
-                  ?.map((e) => e.data?.checklist_task_id)
-                  .includes(item?.id);
+                const stepState = checklistData.data?.items?.map((item) => {
+                  const isCompleted = checklistData?.events
+                    ?.map((e) => e.data?.checklist_task_id)
+                    .includes(item?.id);
 
-                return {
-                  id: item.id,
-                  isCompleted,
-                };
-              });
+                  return {
+                    id: item.id,
+                    isCompleted,
+                  };
+                });
 
-              localStorage.setItem(
-                'cachedStepState',
-                JSON.stringify(stepState)
-              );
+                localStorage.setItem(
+                  'cachedStepState',
+                  JSON.stringify(stepState)
+                );
 
-              // Create a session once
-              socketRef.current?.emit(
-                'create-session',
-                {
-                  userId: userID,
-                  contentId: checklistData.contentId,
-                  token: USERTOUR_ENV_TOKEN,
-                },
-                (sessionRes) => {
-                  const newSessionId = sessionRes?.id;
-                  setSessionId(newSessionId);
+                // Create a session once
+                socketRef.current?.emit(
+                  'create-session',
+                  {
+                    userId: userID,
+                    contentId: checklistData.contentId,
+                    token: USERTOUR_ENV_TOKEN,
+                  },
+                  (sessionRes) => {
+                    const newSessionId = sessionRes?.id;
+                    setSessionId(newSessionId);
 
-                  // Emit checklist_started
-                  socketRef.current?.emit(
-                    'track-event',
-                    {
-                      userId: userID,
-                      token: USERTOUR_ENV_TOKEN,
-                      sessionId: newSessionId,
-                      eventData: {
-                        checklist_id: checklistData?.contentId,
-                        checklist_name: checklistData?.name,
+                    // Emit checklist_started
+                    socketRef.current?.emit(
+                      'track-event',
+                      {
+                        userId: userID,
+                        token: USERTOUR_ENV_TOKEN,
+                        sessionId: newSessionId,
+                        eventData: {
+                          checklist_id: checklistData?.contentId,
+                          checklist_name: checklistData?.name,
+                        },
+                        eventName: 'checklist_started',
                       },
-                      eventName: 'checklist_started',
-                    },
-                    (eventRes) => {
-                      console.log('checklist-started log : ', eventRes);
+                      (eventRes) => {
+                        console.log('checklist-started log : ', eventRes);
 
-                      // Emit events for previously completed tasks
-                      if (
-                        checklistData.events &&
-                        checklistData.events.length > 0
-                      ) {
-                        emitChecklistEvents({
-                          socket: socketRef.current,
-                          sessionId: newSessionId,
-                          checklistItem: checklistData,
-                          userID,
-                          path,
-                        });
+                        // Emit events for previously completed tasks
+                        if (
+                          checklistData.events &&
+                          checklistData.events.length > 0
+                        ) {
+                          emitChecklistEvents({
+                            socket: socketRef.current,
+                            sessionId: newSessionId,
+                            checklistItem: checklistData,
+                            userID,
+                            path,
+                          });
+                        }
                       }
-                    }
-                  );
-                }
-              );
+                    );
+                  }
+                );
+              }
+              console.log('socket list-contents for new checklist: ', res);
+              console.log('initial completed task items :', completedTasks);
+            } else {
+              console.log('[Checklist] Skipping update – data unchanged.');
             }
-            console.log('socket list-contents for new checklist: ', res);
-            console.log('initial completed task items :', completedTasks);
           }
         );
       });
@@ -216,8 +286,54 @@ export const useHome = () => {
     };
   }, [userID, path]);
 
+  const cacheChecklistLocally = (checklistData: any) => {
+    const cachedItems = checklistData.data?.items?.map((item) => {
+      const isCompleted = checklistData?.events
+        ?.map((e) => e.data?.checklist_task_id)
+        .includes(item?.id);
+
+      const buttonName = checklistData?.events?.find(
+        (event) => event?.data?.checklist_task_id === item?.id
+      )
+        ? 'Completed'
+        : item?.name?.split(' ')?.slice(0, 2)?.join(' ');
+
+      const startCaseName = _.startCase(item.name);
+      const imageKey = startCaseName?.split(' ')?.slice(0, 2)?.join('');
+
+      return {
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        isCompleted,
+        buttonName,
+        startCaseName,
+        imageKey,
+      };
+    });
+    const hashValue = getChecklistHash(cachedItems);
+
+    localStorage.setItem('cachedChecklistItems', JSON.stringify(cachedItems));
+    setCachedChecklistItems(cachedItems);
+    localStorage.setItem('cachedChecklistHash', hashValue);
+
+    const stepState = checklistData.data?.items?.map((item) => {
+      const isCompleted = checklistData?.events
+        ?.map((e) => e.data?.checklist_task_id)
+        .includes(item?.id);
+
+      return {
+        id: item.id,
+        isCompleted,
+      };
+    });
+
+    localStorage.setItem('cachedStepState', JSON.stringify(stepState));
+    setStepStates(stepState);
+  };
+
   // Handle task click/completion
-  const handleUpdate = (item: any) => {
+  const handleUpdate = async (item: any) => {
     const socket = socketRef.current;
     if (!socket || !sessionId) return;
 
@@ -265,9 +381,21 @@ export const useHome = () => {
                 userId: userID,
               },
               (res) => {
-                console.log('Latest Updated List-Contents : ', res);
+                console.log(
+                  `Latest Updated List-Contents after task completed: ${item?.name}`,
+                  res
+                );
                 const updated = res?.find((item) => item?.type === 'checklist');
-                if (updated) setChecklistItem(updated);
+                if (updated) {
+                  cacheChecklistLocally(updated);
+                  setChecklistItem(updated);
+                }
+                // navigate(RedirectChecklistRoutes[item?.startCaseName]?.route, {
+                //   state: {
+                //     action:
+                //       RedirectChecklistRoutes[item?.startCaseName]?.action,
+                //   },
+                // });
               }
             );
           }
@@ -281,5 +409,10 @@ export const useHome = () => {
     checklistItem,
     sessionId,
     emitChecklistEvents,
+    cachedChecklistItems,
+    setCachedChecklistItems,
+    stepStates,
+    setStepStates,
+    userID,
   };
 };
