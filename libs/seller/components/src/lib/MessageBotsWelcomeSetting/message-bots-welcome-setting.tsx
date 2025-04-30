@@ -248,6 +248,11 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     variableOptions={variableOptions}
                     title="Message"
                     description="Enter the text for your message in the language that you've selected."
+                    placeholder={
+                      selectedLanguage === 'en'
+                        ? 'Enter text in English'
+                        : 'Enter text in Hindi'
+                    }
                   />
                 </div>
                 <MessageBotSettingContainer
