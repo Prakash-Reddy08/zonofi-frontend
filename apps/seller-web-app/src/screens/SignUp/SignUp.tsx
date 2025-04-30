@@ -304,10 +304,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   };
 
   useEffect(() => {
-    if (
-      !validateGSTAPIResponse.isFetching &&
-      validateGSTAPIResponse?.isSuccess
-    ) {
+    if (validateGSTAPIResponse?.isSuccess) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
       if (validateGSTAPIResponse?.data) {
         setSellerDetails((prev) => {
@@ -325,10 +322,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         });
       }
       goToStep(SignUpStepEnum.COMPANY_DETAILS);
-    } else if (
-      !validateGSTAPIResponse.isFetching &&
-      validateGSTAPIResponse?.isError
-    ) {
+    } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
       dispatch(
         showToast({
@@ -416,8 +410,4 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       {renderStep()}
     </div>
   );
-};
-
-export const SignUpOnboard = () => {
-  return <SignUp initialStep={SignUpStepEnum.LAUNCH} />;
 };
