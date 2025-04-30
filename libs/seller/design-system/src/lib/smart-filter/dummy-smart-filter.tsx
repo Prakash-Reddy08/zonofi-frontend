@@ -1124,14 +1124,31 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   onChange={(e) => {
                     setLocalSearchkey(e.target.value);
                   }}
+                  placeholder={`Search ${key}`}
                   style={{
                     display: 'flex',
                     justifyContent: 'center',
                     flex: 1,
-                    margin: '10px 12px 10px 4px',
+                    margin: '4px 12px 0px 4px',
                     width: '230px',
                     border: '1px solid #D9D9D9',
                     borderRadius: 6,
+                  }}
+                  inputProps={{
+                    style: {
+                      fontSize: '14px',
+                      color: '#000', // Actual input text color
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF'
+                    },
+                  }}
+                  sx={{
+                    '& input::placeholder': {
+                      color: '#595959',
+                      fontSize: '14px',
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF'
+                    },
                   }}
                   disableUnderline={true}
                   startAdornment={

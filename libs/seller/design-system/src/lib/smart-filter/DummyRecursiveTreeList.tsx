@@ -110,7 +110,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   const [openTreeRoute, setOpenTreeRoute] = useState<{
     [key: string]: boolean;
   }>({});
- 
+
   const dispatch = useDispatch();
   const filterInputs = useSelector(getFilters);
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
@@ -119,7 +119,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   if (localSearchKey) {
     dataToRender = filterTreeBySearchKey(dataToRender, localSearchKey);
   }
-  
+
 
   const onTreeItemPress = (id: string) => {
     setOpenTreeRoute((prev) => ({
@@ -146,10 +146,10 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap:'4px',
-            marginTop:'4px',
+            gap: '4px',
+            marginTop: '4px',
             marginBottom: '4px',
-            height:'32px',
+            height: '32px',
           }}
         >
           {item?.TreeData?.length > 0 ? (
@@ -165,10 +165,10 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
               </span>
             </>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap:'8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div
                 className="checkbox-icon"
-                style={{ marginTop: 5, paddingRight: 0, cursor:'pointer' }}
+                style={{ marginTop: 5, paddingRight: 0, cursor: 'pointer' }}
               >
                 {item?.selected ? (
                   <span className="checkbox-selected">
@@ -215,7 +215,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   return (
     <div>
       <ul
-        style={{ display: 'flex', flexDirection: 'column', paddingLeft: '4px' }}
+        style={{ display: 'flex', flexDirection: 'column', paddingLeft: '4px', marginTop: '4px' }}
       >
         {dataToRender &&
           dataToRender.map((item: TreeInput) => renderRecursiveItem(item, 0))}
