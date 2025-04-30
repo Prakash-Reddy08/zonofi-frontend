@@ -4,6 +4,7 @@ import { getHistoryTaskTag, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import './erp-products-upload-batch-details.scss';
 import { BulkImportStatus } from '@zonofi/seller-rtk-store';
 import { ErpProductUploadBatchTable } from './erp-products-upload-batch-table';
+
 export const ErpProductsUploadBatchDetails: React.FC = () => {
   const {
     onClickBack,
@@ -22,6 +23,7 @@ export const ErpProductsUploadBatchDetails: React.FC = () => {
     selectedTab,
     setSelectedTab,
   } = useErpProductsUploadBatchDetails();
+
   return (
     <div className="erp-product-upload-batch-details">
       <div className="erp-product-upload-navigation-header">
