@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useLazyGetConnectedUsersDataApiQuery,
   useLazyListMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
 } from '@zonofi/seller-rtk-store';
@@ -40,10 +41,16 @@ export const useMessageBotWelcomeSetting = () => {
   >('en');
   const [botDetails, setBotDetails] = useState<{
     name: string;
-    message: string;
+    message: {
+      en: string;
+      hi: string;
+    };
   }>({
     name: '',
-    message: '',
+    message: {
+      en: '',
+      hi: '',
+    },
   });
 
   const [selectedOptions, setSelectedOptions] = useState<
@@ -111,7 +118,7 @@ export const useMessageBotWelcomeSetting = () => {
         id: 'repeat_order',
         title: {
           en: 'Repeat my last order',
-          hi: 'मेरा पिछला ऑर्डर दोहराएं',
+          hi: 'दोबारा आदेश करें',
         },
         description: {
           en: 'Reorder last order or get order history',
@@ -144,7 +151,7 @@ export const useMessageBotWelcomeSetting = () => {
         id: 'switch_language',
         title: {
           en: 'Switch Language',
-          hi: 'भाषा बदलें',
+          hi: 'स्विच लैंग्वेज',
         },
         description: {
           en: "Choose how you'd like me to talk",
@@ -155,12 +162,19 @@ export const useMessageBotWelcomeSetting = () => {
     const idsToRemove = selectedOptions?.map((item) => item?.id);
     return options?.filter((i) => !idsToRemove?.includes(i?.id));
   }, [selectedOptions]);
-
+  const [getConnectedUsersData, getConnectedUsersDataResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
     useLazyListMessageBotsQuery();
   const [updateBotDetailsAPI, updateBotDetailsAPIResponse] =
     useUpdateMessageBotSettingMutation();
 
+  const configId = useMemo(() => {
+    return (
+      getConnectedUsersDataResponse?.data?.find((item) => item?.isDefault)
+        ?.id || ''
+    );
+  }, [getConnectedUsersDataResponse]);
   const onDeleteOption = (id: string) => {
     console.log('onDelete');
     let temp = [...selectedOptions];
@@ -173,6 +187,12 @@ export const useMessageBotWelcomeSetting = () => {
 
   const updateValue = (key: string, value: string) => {
     setBotDetails((prev) => {
+      if (key === 'message') {
+        return {
+          ...prev,
+          message: { ...prev.message, [selectedLanguage]: value },
+        };
+      }
       return { ...prev, [key]: value };
     });
   };
@@ -189,24 +209,13 @@ export const useMessageBotWelcomeSetting = () => {
             ...fetchBotDetailsAPIResponse?.data?.data?.[0]
               ?.additionalSettings?.[0],
             type: 'welcome',
+            waConfigId: configId,
             settings: {
               ...fetchBotDetailsAPIResponse?.data?.data?.[0]
                 ?.additionalSettings?.[0]?.settings,
               welcomeMessage: {
-                [selectedLanguage]: botDetails?.message,
-                ...(selectedLanguage === 'en'
-                  ? {
-                      hi:
-                        fetchBotDetailsAPIResponse?.data?.data?.[0]
-                          ?.additionalSettings?.[0]?.settings?.welcomeMessage
-                          ?.hi || '',
-                    }
-                  : {
-                      en:
-                        fetchBotDetailsAPIResponse?.data?.data?.[0]
-                          ?.additionalSettings?.[0]?.settings?.welcomeMessage
-                          ?.en || '',
-                    }),
+                en: botDetails?.message?.en,
+                hi: botDetails?.message?.hi,
               },
               menuOptions: [...selectedOptions],
             },
@@ -245,24 +254,29 @@ export const useMessageBotWelcomeSetting = () => {
   }, [botId]);
 
   useEffect(() => {
+    getConnectedUsersData({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
+  useEffect(() => {
     if (fetchBotDetailsAPIResponse?.isSuccess) {
       setSelectedOptions(
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
           ?.settings?.menuOptions ?? []
       );
-    }
-  }, [fetchBotDetailsAPIResponse]);
-
-  useEffect(() => {
-    if (fetchBotDetailsAPIResponse?.isSuccess) {
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
-        message:
-          fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
-            ?.settings?.welcomeMessage?.[selectedLanguage] ?? '',
+        message: {
+          en:
+            fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+              ?.settings?.welcomeMessage?.en || '',
+          hi:
+            fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
+              ?.settings?.welcomeMessage?.hi || '',
+        },
       });
     }
-  }, [fetchBotDetailsAPIResponse, selectedLanguage]);
+  }, [fetchBotDetailsAPIResponse]);
 
   useEffect(() => {
     if (updateBotDetailsAPIResponse?.isSuccess) {
