@@ -79,7 +79,7 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
     if (regenerateTokenResponse && regenerateTokenResponse?.isSuccess) {
       getUserPermissions();
       clearDataOnWorkspaceSwitch();
-      navigate(ALL_ROUTES.HOME_PAGE.path);
+      // navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, [regenerateTokenResponse]);
 
