@@ -38,6 +38,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     errorMessage,
     resendOTPInput,
     setErrorMessage,
+    inputErrors,
+    validateInput,
   } = useSignUpNow({ checkingExistingUser, onUpdateValue });
 
   return (
@@ -62,6 +64,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               onBlur={(val: string) => {}}
               focusInput={!showOtpInput}
               disabled={showOtpInput}
+              error={inputErrors?.isError}
+              helperText={inputErrors?.errorMsg}
+              showIcon={inputErrors?.isError}
               inputFieldProps={{
                 name: 'loginVal',
                 value: loginVal,
@@ -72,13 +77,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   } else {
                     value = e.target.value;
                   }
-                  // const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                  if (!isEmail && value.length <= 10) {
-                    // Allow only up to 10 digits
-                    setLoginVal(value);
-                  } else {
-                    setLoginVal(value);
-                  }
+                  setLoginVal(value);
+                  validateInput(value);
                 },
                 maxLength: !isEmail ? 10 : undefined,
               }}
