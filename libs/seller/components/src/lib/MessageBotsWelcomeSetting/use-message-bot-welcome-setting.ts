@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useLazyGetConnectedUsersDataApiQuery,
   useLazyListMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
 } from '@zonofi/seller-rtk-store';
@@ -111,7 +112,7 @@ export const useMessageBotWelcomeSetting = () => {
         id: 'repeat_order',
         title: {
           en: 'Repeat my last order',
-          hi: 'मेरा पिछला ऑर्डर दोहराएं',
+          hi: 'दोबारा आदेश करें',
         },
         description: {
           en: 'Reorder last order or get order history',
@@ -144,7 +145,7 @@ export const useMessageBotWelcomeSetting = () => {
         id: 'switch_language',
         title: {
           en: 'Switch Language',
-          hi: 'भाषा बदलें',
+          hi: 'स्विच लैंग्वेज',
         },
         description: {
           en: "Choose how you'd like me to talk",
@@ -155,12 +156,19 @@ export const useMessageBotWelcomeSetting = () => {
     const idsToRemove = selectedOptions?.map((item) => item?.id);
     return options?.filter((i) => !idsToRemove?.includes(i?.id));
   }, [selectedOptions]);
-
+  const [getConnectedUsersData, getConnectedUsersDataResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
     useLazyListMessageBotsQuery();
   const [updateBotDetailsAPI, updateBotDetailsAPIResponse] =
     useUpdateMessageBotSettingMutation();
 
+  const configId = useMemo(() => {
+    return (
+      getConnectedUsersDataResponse?.data?.find((item) => item?.isDefault)
+        ?.id || ''
+    );
+  }, [getConnectedUsersDataResponse]);
   const onDeleteOption = (id: string) => {
     console.log('onDelete');
     let temp = [...selectedOptions];
@@ -189,6 +197,7 @@ export const useMessageBotWelcomeSetting = () => {
             ...fetchBotDetailsAPIResponse?.data?.data?.[0]
               ?.additionalSettings?.[0],
             type: 'welcome',
+            waConfigId: configId,
             settings: {
               ...fetchBotDetailsAPIResponse?.data?.data?.[0]
                 ?.additionalSettings?.[0]?.settings,
@@ -244,6 +253,11 @@ export const useMessageBotWelcomeSetting = () => {
     });
   }, [botId]);
 
+  useEffect(() => {
+    getConnectedUsersData({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
   useEffect(() => {
     if (fetchBotDetailsAPIResponse?.isSuccess) {
       setSelectedOptions(
