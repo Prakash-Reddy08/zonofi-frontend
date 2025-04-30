@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext, useRef } from 'react';
+import React, { useState, useEffect, useContext, useRef, useMemo } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   useAppSelector,
@@ -12,6 +12,7 @@ import {
   showToast,
   ErrorVariants,
   useLazyGetPaymentStatusQuery,
+  BillingAndPlanDetailsResponse,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Text, View, ScrollView, Dimensions } from 'react-native';
@@ -43,9 +44,15 @@ import { OtherDetails } from './components/other-details';
 import { TopUpPaymentLoader } from './components/top-up-payment-loader';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TopUpStatusModal } from './components/top-up-status-modal';
+import { TopUpModalDetails } from './components/topUpModalDetails';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const sellerWorkspaceId = searchParams.get('workspaceId');
+  const hostedPageId = searchParams.get('hostedpage_id');
   const [isSaveActive, setIsSaveActive] = useState(false);
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const workspaceId = workspaceData.id;
@@ -71,6 +78,7 @@ export const MyAccount: React.FC = () => {
     openCompanyEdit,
     openContactEdit,
     openOtherDetailsEdit,
+    getCreditAndBillilngAPICall,
     getCreditAndBillilngAPIResponse,
   } = useMyAccount();
   useEffect(() => {
@@ -92,6 +100,21 @@ export const MyAccount: React.FC = () => {
     firmName: { isShow: false, msg: '' },
   });
 
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
+  const [topUpAmount, setTopUpAmount] = useState('');
+  const [paymentProcessing, setPaymentProcessing] = useState<boolean>(false);
+  const [paymentSuccess, setPaymentSuccess] = useState<boolean>(false);
+  const [paymentStatusModal, setPaymentStatusModal] = useState<boolean>(false);
+  const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
+    null
+  );
+  const [selectedMessageAmount, setSelectedMessageAmount] = useState<
+    string | null
+  >(null);
+  const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
+
   const [updateWorkspaceDetails, updateWorkspaceDetailsResponse] =
     useUpdateWorkspaceDetailsMutation();
   const [updateUserToServer, updateUserResponse] = useUpdateUserMutation();
@@ -105,8 +128,6 @@ export const MyAccount: React.FC = () => {
     showHierarchy: false,
     showRoutesHierarchy: false,
   });
-  const [paymentProcessing, setPaymentProcessing] = useState<boolean>(false);
-  const [paymentSuccess, setPaymentSuccess] = useState<boolean>(false);
   const [details, setDetails] = useState({
     timeZone: '',
     currency: '',
@@ -124,11 +145,12 @@ export const MyAccount: React.FC = () => {
       neighborhood: '',
       formatted: '',
       suburb: '',
+      pinCode: '',
     },
     language: '',
   });
   const [userDetails, setUserDetails] = useState({
-    username: userData?.firstName,
+    username: spaceName,
     emailId: userData?.email,
     contentType: '',
     phone: userData?.mobile,
@@ -150,6 +172,11 @@ export const MyAccount: React.FC = () => {
     }
   };
 
+  const retryPayment = () => {
+    setPaymentStatusModal(false);
+    setIsTopUpModalOpen(true);
+  };
+
   const isGstinDisabled =
     (_.isEmpty(workspaceData?.businessDetails?.gstin) ||
       _.isUndefined(workspaceData?.businessDetails?.gstin) ||
@@ -169,7 +196,7 @@ export const MyAccount: React.FC = () => {
       firmEmail: workspaceData?.businessDetails?.companyEmail ?? '',
       firmName: workspaceData?.businessDetails?.legalName ?? '',
       spaceName: workspaceData?.spaceName ?? '',
-      companyRefCode: workspaceData?.businessDetails?.companyRefCode ?? '',
+      companyRefCode: workspaceData?.code ?? '',
       physicalAddress: {
         postcode: physicalAddress?.postcode ?? initialAddress?.postcode,
         city: physicalAddress?.city ?? initialAddress?.city ?? '',
@@ -180,6 +207,7 @@ export const MyAccount: React.FC = () => {
           (physicalAddress?.formatted || workspaceData?.address?.address1) ??
           '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
+        pinCode: physicalAddress?.pincode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
     });
@@ -188,6 +216,53 @@ export const MyAccount: React.FC = () => {
       currency: workspaceData?.defaultCurrencyCode ?? undefined,
     });
   };
+
+  useEffect(() => {
+    if (hostedPageId) {
+      setPaymentProcessing(true);
+      const pollApi = async () => {
+        try {
+          await paymentStatusReq({
+            params: {
+              hostedPageId: hostedPageId!,
+              sellerWorkspaceId: workspaceId!,
+            },
+          });
+        } catch (error) {
+          console.error('Polling error:', error);
+        }
+      };
+
+      pollApi();
+      //@ts-ignore
+      intervalRef.current = setInterval(pollApi, 3000);
+
+      // Set timeout to stop polling after 60 seconds
+      //@ts-ignore
+      timeoutRef.current = setTimeout(() => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+        setPaymentProcessing(false);
+        setPaymentSuccess(false);
+        setPaymentStatusModal(true);
+      }, 60000);
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [hostedPageId, workspaceId]);
+
+  useEffect(() => {
+    if (paymentStatusRes?.data?.status === 'paid') {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setPaymentProcessing(false);
+      setPaymentSuccess(true);
+      setPaymentStatusModal(true);
+    }
+  }, [paymentStatusRes]);
 
   useEffect(() => {
     const firmDetaisLanguageConfig =
@@ -319,6 +394,28 @@ export const MyAccount: React.FC = () => {
       timeZone: details.timeZone,
     });
   };
+  console.log('workspaceData: ', workspaceData);
+  const {
+    planAndSubscriptionDetails,
+    accountBalance,
+    messageConsumption,
+    orderConsumption,
+  } = useMemo(() => {
+    const data =
+      getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
+    return {
+      ...data,
+    };
+  }, [getCreditAndBillilngAPIResponse.data]);
+
+  const address = useMemo(() => {
+    const addressObj = workspaceData?.businessDetails?.physicalAddress;
+    const address = `${addressObj.address1}, ${addressObj.address2 ?? ''}, ${
+      addressObj.city
+    }, ${addressObj.state} - ${addressObj.pincode}`;
+    return address;
+  }, [workspaceData?.businessDetails?.physicalAddress]);
+
   useEffect(() => {
     if (
       updateWorkspaceDetailsResponse?.data &&
@@ -415,6 +512,11 @@ export const MyAccount: React.FC = () => {
     getHierarchyList({ workspaceId: workspaceId });
   }, []);
 
+  useEffect(() => {
+    console.log('paymentProcessing: ', paymentProcessing);
+    console.log('paymentSuccess: ', paymentSuccess);
+  }, [paymentProcessing, paymentSuccess]);
+
   return (
     <div className="myAccountSection">
       <div className="tabs-wrapper">
@@ -487,11 +589,7 @@ export const MyAccount: React.FC = () => {
               tradeName={workspaceData?.spaceName}
               gstin={workspaceData?.businessDetails?.gstin}
               validTill={workspaceData?.gstValidityEndDate ?? '-'}
-              address={
-                (workspaceData?.businessDetails?.physicalAddress?.formatted ||
-                  workspaceData?.address?.address1) ??
-                '-'
-              }
+              address={address}
               email={workspaceData?.businessDetails.companyEmail || '-'}
               referenceCode={workspaceData?.code || '-'}
               onEdit={openCompanyEdit}
@@ -542,6 +640,7 @@ export const MyAccount: React.FC = () => {
         <div className="myPlanCredit_sec">
           <MyPlanCreditsData
             getCreditAndBillilngAPIResponse={getCreditAndBillilngAPIResponse}
+            setIsTopUpModalOpen={setIsTopUpModalOpen}
           />
         </div>
       </div>
@@ -583,6 +682,46 @@ export const MyAccount: React.FC = () => {
             isSaving={updateWorkspaceDetailsResponse?.isLoading}
           />
         ) : null)}
+
+      <TopUpModalDetails
+        isOpen={isTopUpModalOpen}
+        onClose={() => setIsTopUpModalOpen(false)}
+        onConfirm={(amount) => {
+          console.log('Top up with:', amount);
+          setIsTopUpModalOpen(false);
+          // handle actual top-up logic
+        }}
+        amount={topUpAmount}
+        setAmount={setTopUpAmount}
+        availableMessageCredits={getFormattedAmount(
+          accountBalance?.find((x) => x?.balanceType === 'consumptions')?.amount
+        )}
+        availableOrderCredits={getFormattedAmount(
+          accountBalance?.find((x) => x?.balanceType === 'transactions')?.amount
+        )}
+        selectedOrderAmount={selectedOrderAmount}
+        setSelectedOrderAmount={setSelectedOrderAmount}
+        selectedMessageAmount={selectedMessageAmount}
+        setSelectedMessageAmount={setSelectedMessageAmount}
+      />
+      {paymentProcessing && <TopUpPaymentLoader />}
+      {paymentStatusModal && (
+        <TopUpStatusModal
+          paymentSuccess={paymentSuccess}
+          closeModal={() => {
+            setPaymentStatusModal(false);
+            navigate('/admin/myAccount/firmDetails', { replace: true });
+          }}
+          onClickSuccess={() => {
+            setPaymentStatusModal(false);
+            navigate('/admin/myAccount/firmDetails', { replace: true });
+            getCreditAndBillilngAPICall();
+          }}
+          retryPayment={retryPayment}
+          selectedMessageAmount={selectedMessageAmount}
+          selectedOrderAmount={selectedOrderAmount}
+        />
+      )}
     </div>
   );
 };

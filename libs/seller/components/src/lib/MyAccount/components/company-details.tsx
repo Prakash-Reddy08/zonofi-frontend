@@ -15,7 +15,11 @@ interface CompanyDetailsProps {
   ellipsisEnabled?: boolean;
 }
 
-const truncateText = (text: string, maxLength: number, ellipsisEnabled: boolean) => {
+const truncateText = (
+  text: string,
+  maxLength: number,
+  ellipsisEnabled: boolean
+) => {
   if (ellipsisEnabled && text.length > maxLength) {
     return text.substring(0, maxLength) + '...';
   }
@@ -54,7 +58,11 @@ const CompanyDetails: React.FC<CompanyDetailsProps> = ({
             <span className="label primary-font-regular">Company Name</span>
             <span
               className="value primary-font-regular"
-              title={ellipsisEnabled && companyName.length > 15 ? companyName : undefined}
+              title={
+                ellipsisEnabled && companyName.length > 15
+                  ? companyName
+                  : undefined
+              }
             >
               {truncateText(companyName || '', 15, ellipsisEnabled)}
             </span>
@@ -75,7 +83,9 @@ const CompanyDetails: React.FC<CompanyDetailsProps> = ({
           </div>
           <div className="detail-item">
             <span className="label primary-font-regular">Valid Till</span>
-            <span className="value primary-font-regular">{validTill}</span>
+            <span className="value primary-font-regular">
+              {validTill.slice(0, 10)}
+            </span>
           </div>
         </div>
 
