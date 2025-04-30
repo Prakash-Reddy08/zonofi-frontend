@@ -80,7 +80,7 @@ export const Toast: React.FC<ToastProps> = ({
     <Animated.View
       style={[
         viewStyle,
-        globalStyles.shadowGreylightEffect,
+        globalStyles.shadowEffect,
         globalStyles.width100,
         globalStyles.p14,
         globalStyles.flexRowAlCenterJcSpaceBetn,

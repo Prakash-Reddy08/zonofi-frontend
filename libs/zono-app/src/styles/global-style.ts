@@ -1584,56 +1584,15 @@ export const globalStyles = StyleSheet.create({
     shadowRadius: 20,
     backgroundColor: '#fff',
   },
-  shadowGreylightEffect: {
-    shadowColor: colors['lightTheme'].grey90Opacity,
-    shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 10.19,
-    elevation: 3,
-  },
   shadowEffect: {
-    shadowColor: colors['lightTheme'].black,
-    shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowGrey90Effect: {
-    shadowColor: colors['lightTheme'].grey90Opacity,
-    shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowGrey90EffectY2: {
-    shadowColor: colors['lightTheme'].grey90Opacity,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowLight: {
-    shadowColor: colors['lightTheme'].grey50Opacity,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 15,
     elevation: 5,
-    zIndex: 999,
+    shadowColor: colors['lightTheme'].grey90Opacity,
+    shadowOffset: {
+      width: 2,
+      height: 2,
+    },
+    shadowOpacity: 0.5,
+    shadowRadius: 5,
   },
   tooltip: {
     borderRadius: 12,
@@ -1759,6 +1718,6 @@ export const globalStyles = StyleSheet.create({
     marginTop: 1,
   },
   mtactualWidthHalf: {
-    marginTop: ACTUAL_WIDTH * 0.5
-  }
+    marginTop: ACTUAL_WIDTH * 0.5,
+  },
 });

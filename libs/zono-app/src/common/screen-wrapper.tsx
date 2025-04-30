@@ -19,7 +19,12 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
 }) => {
   return (
     <ErrorBoundary>
-      <SafeAreaView style={[globalStyles.flex1]}>
+      <SafeAreaView
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].white },
+        ]}
+      >
         <View
           style={[
             globalStyles.flex1,

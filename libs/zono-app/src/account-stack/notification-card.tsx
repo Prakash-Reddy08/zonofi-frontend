@@ -137,7 +137,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
         globalStyles.mT14,
         globalStyles.mH16,
         globalStyles.borderRd8,
-        globalStyles.shadowLight,
+        globalStyles.shadowEffect,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
@@ -153,7 +153,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
         <Switch
           trackColor={{
             false: colors['lightTheme'].grey,
-            true: colors['lightTheme'].primary,
+            true: colors['lightTheme'].brandiesBlue,
           }}
           thumbColor={colors['lightTheme'].white}
           onValueChange={(value) => {
@@ -161,6 +161,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
             setIsSwitchOn(value);
           }}
           value={isSwitchOn}
+          style={{ transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }] }}
         />
       </View>
       <Text

@@ -100,7 +100,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
           { backgroundColor: colors['lightTheme'].white },
           globalStyles.mH16,
           globalStyles.borderRd8,
-          globalStyles.shadowLight,
+          globalStyles.shadowEffect,
         ]}
       >
         {requireCheck && editMode && (

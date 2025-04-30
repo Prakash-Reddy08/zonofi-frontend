@@ -69,7 +69,7 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
           globalStyles.p16,
           globalStyles.borderRd6,
           { backgroundColor: colors['lightTheme'].secondary },
-          globalStyles.shadowGrey90Effect,
+          globalStyles.shadowEffect,
         ]}
       >
         <Text

@@ -142,13 +142,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <>
-      {/* StatusBar component */}
-      <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle={'dark-content'}
-      />
-
       {/* Header content */}
       <View
         style={[

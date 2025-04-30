@@ -174,7 +174,6 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         showsHorizontalScrollIndicator={false}
         scrollEnabled={true}
         style={[
-          globalStyles.pV10,
           globalStyles.flexRow,
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}

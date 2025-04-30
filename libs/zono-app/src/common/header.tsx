@@ -30,14 +30,14 @@ export const Header: React.FC<HeaderProps> = ({
     >
       <TouchableOpacity
         onPress={onPress}
-        style={[globalStyles.mH4, globalStyles.pB4]}
+        style={[globalStyles.mH10]}
       >
         <SVGS.BackIcon />
       </TouchableOpacity>
       <Text
         style={[
-          globalStyles.ttHovesDemiBold18,
-          { color: textColor ?? colors['lightTheme'].textFive },
+          globalStyles.ttHovesDemiBold16,
+          { color: textColor ?? colors['lightTheme'].primaryTextBlack },
         ]}
       >
         {title}

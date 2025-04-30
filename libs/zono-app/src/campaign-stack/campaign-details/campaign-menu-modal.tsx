@@ -40,7 +40,7 @@ export const CampaignMenuModal: React.FC<CampaignMenuModalProps> = ({
           style={[
             globalStyles.borderRd16,
             globalStyles.pV4,
-            globalStyles.shadowGrey90Effect,
+            globalStyles.shadowEffect,
             globalStyles.posAbsolute,
             {
               backgroundColor: colors['lightTheme'].white,

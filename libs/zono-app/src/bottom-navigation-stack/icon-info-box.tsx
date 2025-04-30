@@ -56,8 +56,9 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
       style={[
         globalStyles.flexColumn,
         styles.container,
-        globalStyles.shadowLight,
         containerStyles,
+        globalStyles.mV10,
+        globalStyles.shadowEffect,
       ]}
     >
       <View

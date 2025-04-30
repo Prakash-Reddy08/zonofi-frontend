@@ -137,7 +137,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.borderRd8,
             globalStyles.mT12,
             globalStyles.mH2,
-            globalStyles.shadowGreylightEffect,
+            globalStyles.shadowEffect,
             {
               backgroundColor: colors['lightTheme'].secondary,
             },
@@ -235,7 +235,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mT10,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            globalStyles.shadowGreylightEffect,
+            globalStyles.shadowEffect,
           ]}
         >
           <Text
@@ -295,7 +295,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mT10,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            globalStyles.shadowGreylightEffect,
+            globalStyles.shadowEffect,
           ]}
         >
           <Text
@@ -379,7 +379,7 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.mB12,
             globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
-            globalStyles.shadowGreylightEffect,
+            globalStyles.shadowEffect,
           ]}
         >
           <Text

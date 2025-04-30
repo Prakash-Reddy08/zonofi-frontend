@@ -274,11 +274,11 @@ export const globalStyles = StyleSheet.create({
     margin: 16,
   },
   mL0: {
-   marginLeft: 0,
+    marginLeft: 0,
   },
   mR0: {
     marginRight: 0,
-   }, 
+  },
   mL3: {
     marginLeft: 3,
   },
@@ -287,7 +287,7 @@ export const globalStyles = StyleSheet.create({
   },
   mL6: {
     marginLeft: 6,
-  }, 
+  },
   mL8: {
     marginLeft: 4,
   },
@@ -781,7 +781,6 @@ export const globalStyles = StyleSheet.create({
     maxWidth: 205,
   },
 
-
   /* --- font ---- */
   font10: {
     fontSize: 10,
@@ -805,7 +804,6 @@ export const globalStyles = StyleSheet.create({
     fontSize: 20,
   },
 
-
   /* --- Background --- */
   transparentBG: {
     backgroundColor: 'rgba(0, 0, 0, 0.1)',
@@ -827,24 +825,14 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   shadowEffect: {
+    elevation: 5,
     shadowColor: colors.black.color,
     shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowLight: {
-    shadowColor: colors.eerieBlack.teritiary,
-    shadowOffset: {
-      width: 0,
+      width: 2,
       height: 2,
     },
-    shadowOpacity: 0.4,
-    shadowRadius: 15,
-    elevation: 1,
+    shadowOpacity: 0.5,
+    shadowRadius: 5,
   },
   tooltip: {
     borderRadius: 12,

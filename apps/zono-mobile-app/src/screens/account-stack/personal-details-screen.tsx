@@ -131,7 +131,7 @@ export const PersonalDetailsScreen: React.FC<
           globalStyles.mT20,
           globalStyles.pB10,
           globalStyles.borderRd8,
-          globalStyles.shadowLight,
+          globalStyles.shadowEffect,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >

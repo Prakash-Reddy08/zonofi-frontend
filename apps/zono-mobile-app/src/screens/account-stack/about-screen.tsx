@@ -55,7 +55,7 @@ export const AboutScreen: React.FC<
             globalStyles.p16,
             globalStyles.mH16,
             globalStyles.borderRd8,
-            globalStyles.shadowLight,
+            globalStyles.shadowEffect,
             globalStyles.flexColAlCenterJcCenter,
             { backgroundColor: colors['lightTheme'].white },
           ]}
@@ -78,7 +78,7 @@ export const AboutScreen: React.FC<
             globalStyles.p16,
             globalStyles.mH16,
             globalStyles.borderRd8,
-            globalStyles.shadowLight,
+            globalStyles.shadowEffect,
             { backgroundColor: colors['lightTheme'].white },
           ]}
         >
