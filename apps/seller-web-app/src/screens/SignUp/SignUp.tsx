@@ -31,7 +31,7 @@ import {
   useLazyValidateGSTDetailsQuery,
   useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 
@@ -75,6 +75,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     planCode: '',
     isEmail: false,
     selectedPlan: '',
+  });
+  const [errorObj, setErrorObj] = useState<{
+    isError: boolean;
+    errorMsg: string;
+  }>({
+    isError: false,
+    errorMsg: '',
   });
 
   const [registerSellerAPI, registerSellerAPIResponse] =
@@ -176,6 +183,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     fetchWorkspacesAPI();
   };
 
+  const closeErrorToast = () => {
+    setErrorObj({
+      isError: false,
+      errorMsg: '',
+    });
+  };
+
   const renderStep = () => {
     switch (step) {
       case SignUpStep.OTP:
@@ -255,6 +269,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
               setStep(SignUpStep.ERROR);
             }}
             onUpdateValue={onUpdateValue}
+            errorObj={errorObj}
+            closeErrorToast={closeErrorToast}
           />
         );
       case SignUpStep.LOADING:
@@ -331,6 +347,18 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
       }
+    } else if (registerSellerAPIResponse.isError) {
+      const fullMessage = (registerSellerAPIResponse?.error as any)?.data
+        ?.message;
+      const match = fullMessage.match(
+        /(?:Error while creating workspace:\s*)+(.*)/
+      );
+      const finalMessage = match ? match[1] : fullMessage;
+      setErrorObj({
+        isError: true,
+        errorMsg: finalMessage,
+      });
+      setStep(SignUpStep.PLAN_BUSINESS);
     }
   }, [registerSellerAPIResponse]);
 
