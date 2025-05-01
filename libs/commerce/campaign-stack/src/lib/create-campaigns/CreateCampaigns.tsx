@@ -104,7 +104,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   productRefresh,
   setSuccessModal,
   successModal,
-  setPublishNow
+  setPublishNow,
 }) => {
   const {
     currentStep,
@@ -143,7 +143,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     openProductUploadDrawer,
     setOpenProductUploadDrawer,
     templateData,
-    showTemplateSelectWarning, 
+    showTemplateSelectWarning,
     setShowTemplateSelectWarning,
     selectedTemplate_,
     setSelectedTemplate_,
@@ -153,6 +153,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -164,9 +166,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     productRefresh,
     setActionType,
     setSuccessModal,
-    successModal
+    successModal,
   });
-
 
   return (
     <>
@@ -233,6 +234,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             setSelectedLanguage={setSelectedLanguage}
             showTemplateSelectWarning={showTemplateSelectWarning}
             setShowTemplateSelectWarning={setShowTemplateSelectWarning}
+            handleKeyEnter={handleKeyEnter}
+            isNoRecords={isNoRecords}
           />
         ) : (
           <>

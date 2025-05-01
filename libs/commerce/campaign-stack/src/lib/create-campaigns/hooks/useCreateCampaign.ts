@@ -148,6 +148,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
   } = useTemplates();
 
   const cancelUpload = () => {
@@ -769,5 +771,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
   };
 };
