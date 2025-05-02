@@ -149,9 +149,9 @@ export const useSyncNowCustom = () => {
     if (configData?.settings?.isInvoicedDocumentCustom) {
       await fetchAndUploadLocalFiles('INVOICE_INBOUND');
     } else {
-      toast.warning('Please select invoice document from settings!', {
-        position: 'top-right',
-      });
+      // toast.warning('Please select invoice document from settings!', {
+      //   position: 'top-right',
+      // });
     }
     if (
       !configData?.settings?.isSyncCustomer &&
@@ -210,12 +210,6 @@ export const useSyncNowCustom = () => {
           'LEDGER_DETAILS',
       ].filter(Boolean);
 
-      if (mappedMasters.length === 0) {
-        console.warn('No mapped masters available for sync.');
-        setIsSyncing(false);
-        return;
-      }
-
       // @ts-ignore
       window.electron
         .getLocalFiles({
@@ -258,12 +252,14 @@ export const useSyncNowCustom = () => {
               });
 
               console.log('formData: ', formData?.getAll('files'));
+              const selectedErpTypePref = configData?.userData?.selectedErpType;
+              const companyCodePref = configData?.userData?.code;
 
               erpFileUploadAPI({
                 params: {
                   syncType: 'Automatic',
-                  erpSystemCode: selectedErpType,
-                  companyCode,
+                  erpSystemCode: selectedErpTypePref,
+                  companyCode: companyCodePref,
                 },
                 workspaceId,
                 body: formData,

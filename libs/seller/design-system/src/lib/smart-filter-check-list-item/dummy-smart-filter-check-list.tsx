@@ -68,7 +68,7 @@ export const DummySmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
           flexDirection: 'row',
           padding: 4,
           gap: 8,
-          height:32,
+          height: 32,
           alignItems: 'center',
 
           // paddingLeft: eitherOr ? 9 : 7,
@@ -81,13 +81,13 @@ export const DummySmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
       }}
     >
       {renderIcon(select, eitherOr)}
-      {!eitherOr &&
+      {/* {!eitherOr &&
         // <Avatar size={24} cfa={true} title={listItem.value} 
         <ZoAvatar
           title={listItem.value}
           shape="round"
           variant={AvatarSizeVariants.LARGE}
-        />}
+        />} */}
 
       {/* {select ? (
         {eitherOr? <img src={SHARED_SVGS?.CheckBoxBlueSVG} alt="checkBoxSelect" />: <Icon
@@ -114,7 +114,7 @@ export const DummySmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
             color: theme.text.primary,
             fontFamily: theme.fontConfig.regular.fontFamily,
             fontSize: 14,
-            textTransform:'capitalize',
+            textTransform: 'capitalize',
           },
         ]}
       >

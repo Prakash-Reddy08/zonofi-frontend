@@ -1,12 +1,14 @@
 import {
   getEmailOtp,
   getOtp,
+  SignUpStepEnum,
   useAppSelector,
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const useSignUpNow = ({
   checkingExistingUser,
@@ -15,12 +17,22 @@ export const useSignUpNow = ({
   checkingExistingUser: () => void;
   onUpdateValue: (key: string, value: string | boolean) => void;
 }) => {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const step = searchParams.get('step');
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
 
   const [loginVal, setLoginVal] = useState<string>();
   const [otpToLogin, setOtpToLogin] = useState<string>('');
   const [showOtpInput, setShowOtpInput] = useState<boolean>(false);
+  const [inputErrors, setInputErrors] = useState<{
+    isError: boolean;
+    errorMsg: string;
+  }>({
+    isError: false,
+    errorMsg: '',
+  });
 
   const [sendOtpAPI, sendOtpAPIResponse] = useSendOTPMutation();
   const [verifyOtpAPI, verifyOtpAPIResponse] = useVerifyOTPMutation();
@@ -42,6 +54,39 @@ export const useSignUpNow = ({
       remainingSeconds
     ).padStart(2, '0')}`;
   };
+  const validateInput = (val: string) => {
+    const isValidEmail = (email: string): boolean => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    };
+
+    if (isEmail) {
+      if (isValidEmail(val || '')) {
+        setInputErrors({
+          isError: false,
+          errorMsg: '',
+        });
+      } else {
+        setInputErrors({
+          isError: true,
+          errorMsg: 'Invalid Email Id',
+        });
+      }
+    } else {
+      if (val?.length === 10) {
+        setInputErrors({
+          isError: false,
+          errorMsg: '',
+        });
+      } else {
+        setInputErrors({
+          isError: true,
+          errorMsg: 'Invalid Mobile Number',
+        });
+      }
+    }
+  };
+
   const onGenerateOtp = useCallback(() => {
     let payload = {};
     if (isEmail) {
@@ -49,7 +94,12 @@ export const useSignUpNow = ({
     } else {
       payload = { authChannel: 'mobile', mobile: `091${loginVal}` };
     }
-    sendOtpAPI({ ...payload });
+    if (!inputErrors.isError) {
+      navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
+        replace: false,
+      });
+      sendOtpAPI({ ...payload });
+    }
   }, [isEmail, loginVal]);
 
   const onVerifyOtp = useCallback(() => {
@@ -76,6 +126,14 @@ export const useSignUpNow = ({
     setOtpToLogin('');
     setErrorMessage('');
   };
+
+  useEffect(() => {
+    if (step === SignUpStepEnum.OTP) {
+      setShowOtpInput(true);
+    } else {
+      setShowOtpInput(false);
+    }
+  }, [step]);
   useEffect(() => {
     onUpdateValue('isEmail', isEmail);
   }, [isEmail]);
@@ -217,5 +275,7 @@ export const useSignUpNow = ({
     errorMessage,
     resendOTPInput,
     setErrorMessage,
+    inputErrors,
+    validateInput,
   };
 };

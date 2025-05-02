@@ -1,0 +1,45 @@
+.custom-search-component {
+    display: flex;
+    align-items: center;
+    border: 1px solid #32a7e8;
+    border-radius: 8px;
+    padding: 6px 10px;
+    background-color: #fff;
+  
+    input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 16px;
+      margin: 0 8px;
+      color: #444;
+      font-family: 'Segoe-UI-VF';
+      font-size: 14px;
+      width: 180px;
+      &::placeholder {
+        color: #7a7a7a;
+      }
+    }
+  
+    .icon {
+      font-size: 20px;
+      cursor: pointer;
+    }
+  
+    .search-icon {
+      color: #7a7a7a;
+    }
+  
+    .clear-icon {
+      color: #e44f2d;
+    }
+  
+    .enter-hint {
+      background: #f0f0f0;
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: #666;
+      margin-right: 8px;
+    }
+  }
+  
