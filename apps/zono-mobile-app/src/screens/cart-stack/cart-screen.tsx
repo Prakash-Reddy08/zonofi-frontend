@@ -173,7 +173,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const onOpenAddProductModal = () => {
     dispatch(
       updateSelectedPrincipal({
-        customerName: String(currentChannel?.customerName),
+        customerName: currentChannel?.companyName || '',
         id: String(currentChannel?.id),
         inviteId: currentChannel?.customerId,
         principalWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
