@@ -109,7 +109,7 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   return {
     threads,
     fetchThreadsList,
-    isLoadingThreads,
+    isLoadingThreads: isLoadingThreads || routesResponse.isLoading,
     getRoutes,
     routes,
     isFilterApplied,
