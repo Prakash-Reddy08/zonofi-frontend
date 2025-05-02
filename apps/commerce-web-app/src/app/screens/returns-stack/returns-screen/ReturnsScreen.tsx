@@ -17,6 +17,8 @@ import {
   TableSkeleton,
   ComingSoon,
   Environment,
+  EmptyViewNew,
+  SHARED_PNGS,
 } from '@zonofi/shared';
 import {
   getSelectedFilterIds,
@@ -634,17 +636,15 @@ export const ReturnsScreen: React.FC = () => {
                   handleNavigate={handleNavigate}
                 />
               ) : (
-                <EmptyView
-                  image={SVGS.NoProducts}
-                  minHeight={'75vh'}
-                  header={
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoReturnsImage}
+                  text={
                     isSearchShow
                       ? 'No matching Returns for the applied filter.'
                       : !filterEmpty
                       ? 'You are yet to submit any returns, to file returns please click on return order.'
                       : 'No matching returns for the applied filter.'
                   }
-                  subHeader={''}
                 />
               )}
             </View>
