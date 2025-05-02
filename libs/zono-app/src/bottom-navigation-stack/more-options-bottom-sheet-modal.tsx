@@ -69,18 +69,18 @@ export const MoreOptionBottomSheetModal = forwardRef(
         },
         permission: isUserAllowedToAddCustomer,
       },
-      {
-        key: ['sales', 'distributor'],
-        name: Strings.CREATE_ORDER,
-        icon: <SVGS.CreateOrder />,
-        onPress: () => {
-          onBackDropClick?.();
-          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-            screen: ZONOAPPROUTES.CREATE_ORDER_FROM_THREAD_SCREEN,
-          });
-        },
-        permission: true,
-      },
+      // {
+      //   key: ['sales', 'distributor'],
+      //   name: Strings.CREATE_ORDER,
+      //   icon: <SVGS.CreateOrder />,
+      //   onPress: () => {
+      //     onBackDropClick?.();
+      //     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+      //       screen: ZONOAPPROUTES.CREATE_ORDER_FROM_THREAD_SCREEN,
+      //     });
+      //   },
+      //   permission: true,
+      // },
       {
         key: ['sales'],
         name: Strings.VIEW_PENDING_INVOICES,

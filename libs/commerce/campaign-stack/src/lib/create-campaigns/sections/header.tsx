@@ -7,7 +7,7 @@ import {
   TexWithTruncate,
 } from '@zonofi/shared';
 import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
-import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, dispatch, PublishStatus, updateSearchActive, updateSearchKey } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
 import { CampaignDataProps } from '../CreateCampaigns';
@@ -93,6 +93,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           onClick={() => {
             onCloseDrawer && onCloseDrawer();
             onClose();
+            dispatch(updateSearchActive(false));
+            dispatch(updateSearchKey(''));
           }}
         >
           <CustomSvg
@@ -299,6 +301,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
+                        dispatch(updateSearchActive(false));
+                        dispatch(updateSearchKey('')); 
                     } else {
                       onButtonClick();
                     }

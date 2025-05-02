@@ -363,7 +363,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               )}
               {isAddToOrder && (
                 <AddToOrder
-                  data={orderLine}
+                  data={orderLine as ComOrderDataLine}
                   product={item}
                   isRemap={isRemap}
                   onSave={onSave}

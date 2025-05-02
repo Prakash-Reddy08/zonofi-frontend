@@ -17,7 +17,7 @@ import {
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../../../constants';
-import { convertToUTC, sanitizeValue } from '../../../helpers';
+import { convertToISTDateTime, sanitizeValue } from '../../../helpers';
 import {
   Encoding,
   MediaState,
@@ -218,20 +218,10 @@ export const useUploadPayment = ({
       String(paymentDetails?.amountPaid).replace(/[^0-9.]/g, '')
     );
 
-    let paymentDate = '';
-    if (paymentDetails?.paymentDate) {
-      if (paymentDetails?.paymentTime && paymentDetails.paymentTime !== 'N/A') {
-        paymentDate = convertToUTC(
-          String(paymentDetails.paymentDate),
-          String(paymentDetails.paymentTime)
-        );
-      } else {
-        const [day, month, year] = String(paymentDetails.paymentDate).split(
-          '/'
-        );
-        paymentDate = `${year}-${month}-${day}T00:00:00Z`;
-      }
-    }
+    const paymentDate = convertToISTDateTime(
+      String(paymentDetails?.paymentDate),
+      String(paymentDetails?.paymentTime)
+    );
 
     const getPaymentModeKey = (value: string) => {
       const entry = Object.entries(PaymentModeType).find(

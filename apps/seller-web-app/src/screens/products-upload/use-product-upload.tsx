@@ -24,7 +24,7 @@ export const useProductUpload = () => {
   const workspaceCode = useAppSelector(getWorkspace)?.code;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [steps, setSteps] = useState(['Upload File']);
+  const [steps, setSteps] = useState(['Upload File', 'Column Mapping']);
   const [activeStep, setActiveStep] = useState<
     'Products Mapping' | 'Column Mapping' | 'Upload File' | 'ERROR'
   >('Upload File');
@@ -81,7 +81,7 @@ export const useProductUpload = () => {
   };
 
   const onClickBack = () => {
-    navigate(-1);
+    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
   };
   const isScreenLoading = useMemo(() => {
     return getErpColumnMappingResponse?.isLoading;
@@ -314,16 +314,17 @@ export const useProductUpload = () => {
           return prev;
         });
       }
-      if (
-        uploadFileResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping?.includes(
-          MasterEnum.PRODUCT_MASTER
-        )
-      ) {
-        setSteps((prev) => [...prev, 'Column Mapping']);
-        setActiveStep('Column Mapping');
-      } else {
-        navigateToCustomersPage();
-      }
+
+      setActiveStep('Column Mapping');
+      // if (
+      //   uploadFileResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping?.includes(
+      //     MasterEnum.PRODUCT_MASTER
+      //   )
+      // ) {
+      //   setActiveStep('Column Mapping');
+      // } else {
+      //   navigateToCustomersPage();
+      // }
     }
   }, [uploadFileResponse]);
 
@@ -397,7 +398,17 @@ export const useProductUpload = () => {
                 id: index,
                 masterColumn: i,
                 masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: null,
+                selectedFileColumn: getErpColumnMappingResponse?.data
+                  ?.columnMapping[i]
+                  ? {
+                      label:
+                        getErpColumnMappingResponse?.data?.columnMapping[i] ||
+                        '',
+                      value:
+                        getErpColumnMappingResponse?.data?.columnMapping[i] ||
+                        '',
+                    }
+                  : null,
                 // type: 'Type: Value - 13 Char',
                 type: '',
                 required: requiredColumns?.includes(i),

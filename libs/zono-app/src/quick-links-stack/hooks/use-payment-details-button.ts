@@ -22,7 +22,7 @@ import {
   PaymentFieldState,
   PaymentModeType,
 } from '../../types';
-import { convertToUTC, sanitizeValue } from '../../helpers';
+import { convertToISTDateTime, sanitizeValue } from '../../helpers';
 import { ZONOAPPROUTES } from '../../constants';
 import { Strings } from '../../locales';
 
@@ -91,8 +91,7 @@ export const usePaymentDetailsButton = ({
     const paymentModeKey = getPaymentModeKey(
       String(paymentDetails?.paymentMode)
     );
-
-    const paymentDate = convertToUTC(
+    const paymentDate = convertToISTDateTime(
       String(paymentDetails?.paymentDate),
       String(paymentDetails?.paymentTime)
     );
