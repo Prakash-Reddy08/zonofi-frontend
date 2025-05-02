@@ -42,7 +42,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentStep =
-    (searchParams.get('step') as SignUpStepEnum) || SignUpStepEnum.OTP;
+    (searchParams.get('step') as SignUpStepEnum) || initialStep;
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
@@ -182,7 +182,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
 
   const goToStep = (step: SignUpStepEnum) => {
     setStep(step);
-    onUpdateValue('progress', step);
     setSearchParams({ step });
   };
 
@@ -293,10 +292,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   };
 
   useEffect(() => {
-    if (
-      !validateGSTAPIResponse.isFetching &&
-      validateGSTAPIResponse?.isSuccess
-    ) {
+    if (validateGSTAPIResponse?.isSuccess) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
       if (validateGSTAPIResponse?.data) {
         setSellerDetails((prev) => {
@@ -314,10 +310,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         });
       }
       goToStep(SignUpStepEnum.COMPANY_DETAILS);
-    } else if (
-      !validateGSTAPIResponse.isFetching &&
-      validateGSTAPIResponse?.isError
-    ) {
+    } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
       dispatch(
         showToast({
@@ -347,6 +340,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
+      } else {
+        checkingExistingUser();
       }
     } else if (registerSellerAPIResponse.isError) {
       const fullMessage = (registerSellerAPIResponse?.error as any)?.data
@@ -403,8 +398,4 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       {renderStep()}
     </div>
   );
-};
-
-export const SignUpOnboard = () => {
-  return <SignUp initialStep={SignUpStepEnum.LAUNCH} />;
 };

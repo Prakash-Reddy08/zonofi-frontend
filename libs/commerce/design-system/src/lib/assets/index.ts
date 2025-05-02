@@ -8,6 +8,7 @@ import LeftArrow from './pngs/icon-left-back-grey.png';
 import SelectCustomersImage from './pngs/select-customers-image.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
+import EscIcon from './svgs/EscIcon.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CloseIcon from './svgs/closeIcon.svg';
@@ -182,6 +183,7 @@ import NoProductSVG from './svgs/NoproductSVG.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
+  EscIcon: EscIcon,
   DownloadBlue: DownloadBlue,
   DownloadGrey: DownloadGrey,
   CheckBoxGreen: CheckBoxGreen,

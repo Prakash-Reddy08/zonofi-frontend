@@ -35,8 +35,17 @@ declare global {
 }
 
 export const HomeLayout = () => {
-  const { handleUpdate, checklistItem, sessionId, emitChecklistEvents } =
-    useHome();
+  const {
+    handleUpdate,
+    checklistItem,
+    sessionId,
+    emitChecklistEvents,
+    cachedChecklistItems,
+    setCachedChecklistItems,
+    stepStates,
+    setStepStates,
+    userID,
+  } = useHome();
 
   const userType = useGetLoggedInUserType();
   const USER_ID = useAppSelector(getUserId);
@@ -163,6 +172,11 @@ export const HomeLayout = () => {
           sessionId={sessionId}
           emitChecklistEvents={emitChecklistEvents}
           newSellerName={newSellerName}
+          cachedChecklistItems={cachedChecklistItems}
+          setCachedChecklistItems={setCachedChecklistItems}
+          stepStates={stepStates}
+          setStepStates={setStepStates}
+          userId={userID}
         />
       ) : (
         <CompanyHome />

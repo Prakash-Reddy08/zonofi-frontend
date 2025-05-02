@@ -242,6 +242,7 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
+import  { ReactComponent as searchIconComponent }from './svgs/search-icon.svg';
 import { ReactComponent as detailsBlue } from './svgs/detailsBlue.svg';
 import { ReactComponent as otherInfoBlue } from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
@@ -499,6 +500,7 @@ import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
 import SignUpBgWebp from './webps/sign-up-bg.webp';
+import NoTemplates from './svgs/no-templates.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -577,6 +579,7 @@ export const SHARED_SVGS = {
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
   SearchNew: SearchNew,
+  NoTemplates,
   NotificationThreadIcon,
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
@@ -869,6 +872,7 @@ export const SHARED_SVGS = {
   kebabMenuBlueIcon,
   AcceptTick,
   searchIcon,
+  searchIconComponent,
   InvoiceIcon,
   OrderIcon,
   detailsBlue,
