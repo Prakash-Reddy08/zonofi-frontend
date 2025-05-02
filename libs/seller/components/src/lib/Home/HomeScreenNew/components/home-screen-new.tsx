@@ -1,9 +1,10 @@
 import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useState } from 'react';
 import './home-screen-new.scss';
-import { SHARED_PNGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { Socket } from 'socket.io-client';
 import usertour from 'usertour.js';
+import { LinearProgress } from '@mui/material';
 
 export interface HomeScreenNewProps {
   onClick: (item: any) => void;
@@ -101,6 +102,50 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               Follow the steps in sequence, clicking Create to complete each
               action, and track your progress with the indicator.
             </span>
+          </div>
+
+          <div className="home-screen-new-container-body-progress-bar">
+            <LinearProgress
+              variant="determinate"
+              value={0}
+              sx={{
+                width: '100%',
+                height: '10px',
+                zIndex: 5,
+                borderRadius: '50px',
+                backgroundColor: '#CCEFE0',
+                '& .MuiLinearProgress-bar': {
+                  backgroundColor: '#2ABB7F',
+                  borderRadius: '50px',
+                },
+              }}
+            />
+            <div
+              style={{
+                display: 'flex',
+                gap: '2px',
+                zIndex: 6,
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CheckComp}
+                width={16}
+                height={16}
+                colors={{ fill: '#2ABB7F' }}
+              />
+              <span
+                className="primary-font-semibold"
+                style={{
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  color: 'black',
+                }}
+              >
+                0% complete
+              </span>
+            </div>
           </div>
 
           <div className="home-screen-new-container-body-steps">
