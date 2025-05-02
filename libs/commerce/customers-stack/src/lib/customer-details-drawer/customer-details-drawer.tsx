@@ -212,13 +212,14 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         },
       ],
     };
-
     try {
       await createCustomersAPI(payload);
     } catch (error) {
       console.error('Failed to create customer:', error);
     }
-    handleGetCustomerDetails();
+    setTimeout(() => {
+      handleGetCustomerDetails();
+    }, 500);
   };
 
   const tabs = [
