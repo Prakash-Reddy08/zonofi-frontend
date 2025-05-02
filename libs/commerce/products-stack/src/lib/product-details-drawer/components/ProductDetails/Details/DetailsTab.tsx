@@ -51,7 +51,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
   return (
     <div className="details-tab primary-font-regular">
       <div className="details-tab-item details-tab-item-product">
-        <ProductHeader product={product} />
+        <ProductHeader product={product} imgSize="600" />
         <div className="details-tab-item-product-details">
           <span className="details-tab-item-product-details-heading primary-font-regular">
             Description

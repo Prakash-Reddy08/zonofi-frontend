@@ -13,7 +13,7 @@
   gap: 2px;
   font-weight: 400 !important;
   padding: 4px;
-  background-color: #f0f0f0 !important;
+  background-color: #f0f0f0;
   text-transform: capitalize;
 }
 
@@ -36,9 +36,11 @@
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
+  max-height: 240px;
+  overflow-y: scroll;
 
   .chip-tag {
-    background-color: #f0f0f0 !important;
+    background-color: #f0f0f0;
     padding: 4px 8px;
     margin-bottom: 1px;
   }

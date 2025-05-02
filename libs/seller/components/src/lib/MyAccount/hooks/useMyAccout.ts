@@ -43,11 +43,16 @@ export const useMyAccount = () => {
       modalType: 'OtherEdit',
     });
   };
-  useEffect(() => {
+
+  const getCreditAndBillilngAPICall = () => {
     getCreditAndBillilngAPI({
       sellerWorkspaceId: workspaceData.id,
     });
+  };
+  useEffect(() => {
+    getCreditAndBillilngAPICall();
   }, []);
+
   return {
     tabs,
     selectedTab,
@@ -58,6 +63,7 @@ export const useMyAccount = () => {
     onCloseModal,
     openContactEdit,
     openOtherDetailsEdit,
+    getCreditAndBillilngAPICall,
     getCreditAndBillilngAPIResponse,
   };
 };
