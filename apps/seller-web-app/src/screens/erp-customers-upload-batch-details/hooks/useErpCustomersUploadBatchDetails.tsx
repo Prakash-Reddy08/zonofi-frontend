@@ -168,12 +168,15 @@ export const useErpCustomersUploadBatchDetails = () => {
   const getMappingBasedOnText = (key: string) => {
     const getKey = () => {
       switch (key) {
-        case 'SKU':
-          return 'Sku';
-        case 'PRODUCT_NAME':
-          return 'Product Name';
-        case 'DOC_NUMBER':
-          return 'Doc Number';
+        case 'PHONE_NUMBER':
+        case 'DISTRIBUTOR_PHONE':
+          return 'Phone Number';
+        case 'DISTRIBUTOR_EMAIL':
+          return 'Distributor Email';
+        case 'DISTRIBUTOR_CODE':
+          return 'Distributor Code';
+        case 'FIRM_NAME':
+          return 'Firm Name';
         default:
           return '';
       }
@@ -188,28 +191,30 @@ export const useErpCustomersUploadBatchDetails = () => {
         <span
           style={{
             color: '#414854',
-            fontSize: 12,
-            ...theme.fontConfig.italic,
           }}
+          className="seller-font-size-small primary-font-italic"
         >
-          We will add as new product
+          We will add as new customer
         </span>
       );
     }
 
     return (
       <span
-        style={{
-          color: '#414854',
-          fontSize: 12,
-          ...theme.fontConfig.italic,
-        }}
+        style={{ color: '#414854' }}
+        className="seller-font-size-small primary-font-italic"
       >
         Mapping based on{' '}
-        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
+        <span
+          className="seller-font-size-small primary-font-italic"
+          style={theme.fontConfig.semiBoldItalic}
+        >
+          {getKey()}
+        </span>
       </span>
     );
   };
+
   const onToggle = (id: string) => {
     if (!id) return;
     if (selectedRowIds.includes(id)) {

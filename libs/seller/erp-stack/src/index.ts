@@ -6,3 +6,4 @@ export * from './lib/erp-order-list/erp-order-list';
 export * from './lib/erp-order-list/erp-order-list-column-config';
 export * from './lib/erp-loading/erp-loading';
 export * from './lib/erp-products-preview/erp-products-preview';
+export * from './lib/erp-customers-preview/erp-customers-preview';

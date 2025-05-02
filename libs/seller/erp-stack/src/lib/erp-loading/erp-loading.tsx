@@ -119,7 +119,7 @@ export const ERPLoading: React.FC<ERPLoadingProps> = ({
 
   useEffect(() => {
     if (currentStatus) {
-      setProgress(progress + 20);
+      setProgress(progress + 25);
     }
   }, [currentStatus]);
 
@@ -128,7 +128,9 @@ export const ERPLoading: React.FC<ERPLoadingProps> = ({
       progress === 100 ||
       currentStatus === ListErpUploadsStatus.READY_TO_PROCESS
     ) {
-      onCompleteProcessing();
+      setTimeout(() => {
+        onCompleteProcessing();
+      }, 1000);
     }
   }, [progress]);
 
@@ -143,8 +145,8 @@ export const ERPLoading: React.FC<ERPLoadingProps> = ({
           Please wait while we process your uploaded file.
         </span>
         <span className="erp-loading-description  primary-font-regular seller-font-size-medium">
-          We’re checking if any of the uploaded products already exist in the
-          catalogue. Duplicate products will be flagged automatically.
+          We’re checking if any of the uploaded records already exist in the
+          database. Duplicate records will be flagged automatically.
         </span>
         <LinearProgress
           variant="determinate"
@@ -152,7 +154,7 @@ export const ERPLoading: React.FC<ERPLoadingProps> = ({
           sx={{
             height: '12px',
             borderRadius: '30px',
-            width: '50%',
+            width: '45%',
             [`&.MuiLinearProgress-colorPrimary`]: {
               backgroundColor: '#F1F2F4',
             },
@@ -163,7 +165,7 @@ export const ERPLoading: React.FC<ERPLoadingProps> = ({
           }}
         />
         {currentStatus && (
-          <span className=" primary-font-regular seller-font-size-medium">
+          <span className=" primary-font-semibold seller-font-size-medium">
             Your file is now {_.startCase(_.toLower(currentStatus))}
           </span>
         )}
