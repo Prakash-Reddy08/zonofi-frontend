@@ -5,6 +5,7 @@ import { useCompanies } from './useCompanies';
 import { WarningModal } from '@zonofi/sync-components';
 import { useSyncData } from './sync-data-tally';
 import { LinearProgressWithLabel } from '../helper/statusBar';
+import { ToolTip } from '../helper/toolTip';
 
 export const Companies: React.FC = () => {
   const {
@@ -115,40 +116,42 @@ export const Companies: React.FC = () => {
           <div className="head_right">
             <ul>
               <li className="syncnow">
-                <button
-                  onClick={() => SyncData(true)}
-                  disabled={Syncing}
+                <ToolTip
                   title={
                     Syncing
                       ? 'Syncing in progress, please wait...'
-                      : 'Click to import Ledgers,StockItems,PriceLists,Vouchers'
+                      : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                   }
                 >
-                  {Syncing ? 'Syncing...' : 'Import Data'}
-                </button>
+                  <button onClick={() => SyncData(true)} disabled={Syncing}>
+                    {Syncing ? 'Syncing...' : 'Import Data'}
+                  </button>
+                </ToolTip>
               </li>
               <li className="syncOrders">
-                <button
-                  onClick={() => SyncOrder(true)}
-                  disabled={orderLoading}
+                <ToolTip
                   title={
                     orderLoading
                       ? 'Exporting in progress, please wait...'
                       : 'Click to Export Sales Orders'
                   }
                 >
-                  {orderLoading ? 'Exporting...' : 'Export Orders'}
-                </button>
+                  <button
+                    onClick={() => SyncOrder(true)}
+                    disabled={orderLoading}
+                  >
+                    {orderLoading ? 'Exporting...' : 'Export Orders'}
+                  </button>
+                </ToolTip>
               </li>
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
-                <button
-                  onClick={fetchCompaniesData}
-                  title="Click to get available company"
-                >
-                  {Refreshing ? 'Refreshing...' : 'Refresh'}
-                </button>
+                <ToolTip title="Click to get available company">
+                  <button onClick={fetchCompaniesData}>
+                    {Refreshing ? 'Refreshing...' : 'Refresh'}
+                  </button>
+                </ToolTip>
               </li>
             </ul>
           </div>
@@ -214,8 +217,9 @@ export const Companies: React.FC = () => {
                               current ZoTok dataset.
                             </>
                           )}
+
                           {companyInfo && isActive && (
-                            <div
+                            <ToolTip
                               title={`To connect switch company to ${
                                 matchedCompanyName || config?.companyName
                               } in Tally`}
@@ -223,8 +227,9 @@ export const Companies: React.FC = () => {
                               <img
                                 src={ZO_SVGS.infoCompanies}
                                 alt="Company Info"
+                                style={{ cursor: 'pointer' }}
                               />
-                            </div>
+                            </ToolTip>
                           )}
                         </h3>
                       </div>
