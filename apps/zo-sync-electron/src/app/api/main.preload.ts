@@ -45,6 +45,8 @@ contextBridge.exposeInMainWorld('electron', {
   setAlterId2: async (payload) => ipcRenderer.invoke('setAlterId2', payload),
   setAlterId3: async (payload) => ipcRenderer.invoke('setAlterId3', payload),
   setAlterId4: async (payload) => ipcRenderer.invoke('setAlterId4', payload),
+  initializeAutomaticSync: async () =>
+    ipcRenderer.invoke('initializeAutomaticSync'),
   setDate: async () => ipcRenderer.invoke('setDate'),
   setDateVoucherProduct: async () =>
     ipcRenderer.invoke('setDateVoucherProduct'),
