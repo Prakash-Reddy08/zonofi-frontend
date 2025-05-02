@@ -798,7 +798,7 @@ const Customers: React.FC = () => {
                       }}
                     >
                       <div
-                        style={{ ...styles.listItem, padding: '10px 14px' }}
+                        style={{ ...styles.listItem, padding: '10px 16px' }}
                         className="customer-list-add-customer-button-text"
                       >
                         {/* <Icon
@@ -890,11 +890,57 @@ const Customers: React.FC = () => {
                                   ? theme.text.primary
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 10,
+                              paddingLeft: 8,
                             },
                           ]}
                         >
                           {CustomerActions.BulkUpload}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        goToUploadCustomersHistory();
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction ===
+                            CustomerActions.DownloadCustomers || hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.UploadHistory}
+                          height={18.5}
+                          width={18.5}
+                          colors={{
+                            fill:
+                              selectedAction ===
+                                CustomerActions.DownloadCustomers || hovered
+                                ? '#3E3C3C'
+                                : '#3E3C3C',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.DownloadCustomers || hovered
+                                  ? theme.text.primary
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Bulk Upload History
                         </Text>
                       </View>
                     </Pressable>
@@ -1015,52 +1061,6 @@ const Customers: React.FC = () => {
                   {({ hovered }) => (
                     <Pressable
                       onPress={() => {
-                        goToUploadCustomersHistory();
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction ===
-                            CustomerActions.DownloadCustomers || hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.UploadHistory}
-                          height={18}
-                          width={18}
-                          colors={{
-                            fill:
-                              selectedAction ===
-                                CustomerActions.DownloadCustomers || hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.DownloadCustomers || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          Bulk Upload History
-                        </Text>
-                      </View>
-                    </Pressable>
-                  )}
-                </Hoverable>
-                <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
                         setSelectedAction(
                           selectedAction === CustomerActions.AssignSegments
                             ? ''
@@ -1110,7 +1110,7 @@ const Customers: React.FC = () => {
                                   ? theme.text.primary
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 5.9,
+                              paddingLeft: 8,
                             },
                           ]}
                         >
@@ -1167,7 +1167,7 @@ const Customers: React.FC = () => {
                             {
                               color: '#DD360C',
                               fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 5.9,
+                              paddingLeft: 8,
                             },
                           ]}
                         >
@@ -1500,7 +1500,7 @@ const Customers: React.FC = () => {
         }}
       >
         <div
-          style={{ padding: '3px 12px', boxSizing: 'border-box' }}
+          style={{ padding: '3px 12px 3px 18px', boxSizing: 'border-box' }}
           className="customers-screen-header-component"
         >
           <CustomHeader

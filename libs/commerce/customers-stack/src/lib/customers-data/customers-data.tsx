@@ -447,7 +447,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             {
               backgroundColor: 'transparent',
               color: '#000',
-              text: 'NA',
+              text: 'N.A',
             },
           ];
 
@@ -462,7 +462,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             {
               backgroundColor: 'transparent',
               color: '#000',
-              text: 'NA',
+              text: 'N.A',
             },
           ];
 
@@ -481,7 +481,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }
             }}
             style={{
-              paddingRight: 20,
+              paddingRight: 0,
               paddingLeft: 5,
             }}
             disabled={!notInvited}
@@ -514,7 +514,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }
             }}
             style={{
-              paddingRight: 20,
+              paddingRight: 0,
               paddingLeft: 5,
               cursor: 'pointer',
             }}
@@ -1278,7 +1278,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             width: '120px',
             minHeight: '44px',
           }}
-          bgColor={assignSegments ? '#102a43' : '#451314'}
+          bgColor={assignSegments ? '#102a43' : '#631805'}
         />
       ) : null}
       {segmentDrawerType !== null && (

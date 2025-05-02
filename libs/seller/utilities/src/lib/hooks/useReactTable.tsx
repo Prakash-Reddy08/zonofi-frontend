@@ -267,7 +267,7 @@ export const useReactTableCell = (
               }}
               disabled={disableCheckbox}
               style={{
-                paddingRight: 20,
+                paddingRight: 0,
                 paddingLeft: 5,
               }}
             >
