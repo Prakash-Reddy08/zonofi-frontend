@@ -212,7 +212,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         text={
           remapLine
             ? remapType?.toUpperCase() || ''
-            : selectedOrder?.productVariantId || selectedOrder?.id
+            : selectedOrder?.productVariantId
             ? Strings.ADD_TO_CART
             : Strings.MAP_PRODUCT
         }
@@ -437,7 +437,6 @@ const styles = (variant: AddToCartVariant) =>
         : globalStyles.flexRowAlCenter,
     linePrice: {
       color: colors['lightTheme'].primaryTextBlack,
-      // ...globalStyles.mR2,
       ...globalStyles.ttHovesMedium12,
       ...(variant !== AddToCartVariant.DETAILS
         ? { ...globalStyles.alignSelfFlexEnd, ...globalStyles.mR4 }
