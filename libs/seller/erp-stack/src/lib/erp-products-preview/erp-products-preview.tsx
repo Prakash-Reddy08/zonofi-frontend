@@ -1,18 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ERPLoading } from '../erp-loading/erp-loading';
 import { useERPProductsPreview } from './use-erp-products-preview';
-import { AllInclusiveTable } from '@zonofi/shared';
+import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
 
 interface ERPProductsPreviewProps {
   erpBatchId: string;
-  isCreatingProducts: boolean;
 }
 
 export const ERPProductsPreview: React.FC<ERPProductsPreviewProps> = ({
   erpBatchId,
-  isCreatingProducts,
 }) => {
   const {
     isProcessing,
@@ -27,6 +25,8 @@ export const ERPProductsPreview: React.FC<ERPProductsPreviewProps> = ({
     onSelectPage,
     columns,
     getData,
+    onClickUpdateUploadBatch,
+    updateUploadBatchAPIResponse,
   } = useERPProductsPreview();
 
   if (isProcessing) {
@@ -56,21 +56,44 @@ export const ERPProductsPreview: React.FC<ERPProductsPreviewProps> = ({
           pageSize: pageSize,
         }}
       />
-      <AllInclusiveTable
-        columns={columns}
-        data={getData() || []}
-        wrapperClassName="fixActionColumn"
-        tableContainerStyles={{ flex: 1 }}
-      />
-      <div className="erp-order-list-container-footer">
-        <ZoButton
-          label={'Upload Products'}
-          variant={'primary'}
-          onClick={() => {}}
-          disabled={isCreatingProducts}
-          isLoading={isCreatingProducts}
-        />
-      </div>
+      {uploadBatchDetailsAPIResponse?.isFetching ||
+      uploadBatchDetailsAPIResponse?.isLoading ? (
+        <TableSkeleton columnCount={5} />
+      ) : uploadBatchDetailsAPIResponse?.isSuccess ? (
+        <>
+          {uploadBatchDetailsAPIResponse?.data?.records?.length !== 0 ? (
+            <>
+              <AllInclusiveTable
+                columns={columns}
+                data={getData() || []}
+                wrapperClassName="fixActionColumn"
+                tableContainerStyles={{ flex: 1 }}
+              />
+              <div className="erp-order-list-container-footer">
+                <ZoButton
+                  label={'Upload Products'}
+                  variant={'primary'}
+                  onClick={onClickUpdateUploadBatch}
+                  disabled={updateUploadBatchAPIResponse?.isLoading}
+                  isLoading={updateUploadBatchAPIResponse?.isLoading}
+                />
+              </div>
+            </>
+          ) : (
+            <div className="erp-error-screen">
+              <span className="seller-font-size-regular primary-font-regular">
+                No records found
+              </span>
+            </div>
+          )}
+        </>
+      ) : uploadBatchDetailsAPIResponse?.isError ? (
+        <div className="erp-error-screen">
+          <span className="seller-font-size-regular primary-font-regular">
+            Something went wrong!
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 };

@@ -25,7 +25,6 @@ export const ProductsUpload: React.FC = () => {
     mappedValue,
     totalValue,
     percentage,
-    updateRecordAPIResponse,
   } = useProductUpload();
 
   return (
@@ -66,10 +65,7 @@ export const ProductsUpload: React.FC = () => {
             percentage={percentage}
           />
         ) : activeStep === 'Products' ? (
-          <ERPProductsPreview
-            erpBatchId={uploadFileResponse?.data?.id}
-            isCreatingProducts={updateRecordAPIResponse?.isLoading}
-          />
+          <ERPProductsPreview erpBatchId={uploadFileResponse?.data?.id} />
         ) : isScreenLoading ? (
           <TableSkeleton columnCount={5} />
         ) : null}

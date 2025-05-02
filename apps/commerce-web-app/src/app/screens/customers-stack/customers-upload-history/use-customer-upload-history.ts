@@ -32,7 +32,7 @@ export const useCustomerUploadHistory = () => {
   };
 
   const onClickBack = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
   };
 
   const getCustomersBulkUploads = () => {
