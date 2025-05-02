@@ -1,12 +1,10 @@
 import { DispatchList } from '@zonofi/seller-rtk-store';
-import { getPaymentStatus } from '../helpers';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
 } from '../bottom-navigation-stack';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { PaymentStatusCode, getCalculatedAmount } from '@zonofi/common';
 import { Divider, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import moment from 'moment';
@@ -26,7 +24,6 @@ export const DispatchNoteCard: React.FC<Props> = ({
   isDetail = false,
   containerStyle,
 }) => {
-  console.log(item);
   const dispatchStatusObj = getDispatchStatus(item?.status);
   return (
     <ThreeVerticalSectionsCard
