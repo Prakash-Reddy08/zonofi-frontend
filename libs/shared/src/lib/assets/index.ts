@@ -501,6 +501,7 @@ import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
 import SignUpBgWebp from './webps/sign-up-bg.webp';
 import NoTemplates from './svgs/no-templates.svg';
+import ThankYou from './pngs/thank-you.png';
 import HourGlass from './svgs/hour-glass.svg';
 import NoInvoicesImage from './pngs/no-invoices-image.png';
 import NoCustomersImage from './pngs/no-customers-image.png';
@@ -555,6 +556,7 @@ export const SHARED_PNGS = {
   SetupWABA: Whatsapp,
   PublishCampaign,
   ProductsEmpty,
+  ThankYou,
   NoInvoicesImage,
   NoCustomersImage,
   NoPaymentsImage,
