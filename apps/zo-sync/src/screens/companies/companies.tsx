@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './companies.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { useCompanies } from './useCompanies';
 import { WarningModal } from '@zonofi/sync-components';
 import { useSyncData } from './sync-data-tally';
+import { LinearProgressWithLabel } from '../helper/statusBar';
 
 export const Companies: React.FC = () => {
   const {
@@ -29,6 +30,28 @@ export const Companies: React.FC = () => {
     checkCompanyName,
     orderLoading,
   } = useSyncData();
+
+  const [uploadedBatches, setUploadedBatches] = useState(0);
+  const [totalBatches, setTotalBatches] = useState(0);
+
+  useEffect(() => {
+    const updateBatchCounts = async () => {
+      try {
+        // @ts-ignore
+        const preferences = await window.electron?.getPreferences();
+        if (preferences?.settings) {
+          setUploadedBatches(Number(preferences.settings.uploadedBatches) || 0);
+          setTotalBatches(Number(preferences.settings.totalBatches) || 0);
+        }
+      } catch (error) {
+        console.error('Error fetching preferences:', error);
+      }
+    };
+    updateBatchCounts();
+    const interval = setInterval(updateBatchCounts, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="companies">
@@ -211,6 +234,24 @@ export const Companies: React.FC = () => {
                       <span className="sync-status">
                         {company.name} Syncing...
                       </span>
+                    )}
+
+                    {isActive && uploadedBatches < totalBatches && (
+                      <div className="progress-container">
+                        Importing
+                        <LinearProgressWithLabel
+                          value={
+                            totalBatches
+                              ? Math.round(
+                                  (uploadedBatches / totalBatches) * 100
+                                )
+                              : 0
+                          }
+                        />
+                        <div className="batch-count">
+                          Batch {uploadedBatches} / {totalBatches} Completed
+                        </div>
+                      </div>
                     )}
 
                     <div

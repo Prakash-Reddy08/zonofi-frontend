@@ -1410,6 +1410,10 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+      return true;
+    });
+
+    ipcMain.handle('initializeAutomaticSync', () => {
       initializeSyncJob();
       initializeSyncNowJob();
       initializeTallySalesOrderSync();
@@ -1583,8 +1587,6 @@ export default class App {
     let currentCronJobSyncNow: CronJob | null = null;
     let currentCronJobTallySalesOrder: CronJob | null = null;
     let currentCronJobCustomSalesOrder: CronJob | null = null;
-    let currentCronJobUploadS3: CronJob | null = null;
-    let curretnCronJobUploadS3Custom: CronJob | null = null;
     let executionCount = 0;
     let isCronRunning = false;
 
