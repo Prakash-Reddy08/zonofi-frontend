@@ -97,7 +97,7 @@ export const SchemeDetailsScreen: React.FC<
   const isBuyXGetY = schemeDetails?.promotionType === SchemeTypes.BUYXGETY;
 
   const cartProduct = {
-    id: Number(
+    productVariantId: Number(
       JSON.parse(
         isBuyXGetY
           ? schemeDetails?.variantIdsX ?? '[0]'
@@ -198,7 +198,9 @@ export const SchemeDetailsScreen: React.FC<
             )}
             <PromotionTag
               promotionType={schemeDetails?.promotionType}
-              baseQty={Number(schemeDetails?.minimumQty || 0)}
+              baseQty={Number(
+                schemeDetails?.minimumQty || schemeDetails?.qtyXFrom || 0
+              )}
               freeQty={Number(schemeDetails?.qtyY)}
               discount={Number(schemeDetails?.discountPercentage)}
               containerStyle={[globalStyles.borderRd4]}
