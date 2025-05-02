@@ -113,10 +113,14 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
         ) : (
           <div className="catalog-header-seller">
             <div className="catalog-header-seller-logo-container">
-              <img
-                src={inviteData?.seller?.profileImg}
-                className="catalog-header-seller-logo-container-img"
-              />
+              {inviteData?.seller?.profileImg ? (
+                <img
+                  src={inviteData?.seller?.profileImg}
+                  className="catalog-header-seller-logo-container-img"
+                />
+              ) : (
+                <img src={SVGS.UserProfileIcon} />
+              )}
             </div>
             {/* <div className="catalog-header-seller-logo font-primary-semibold">
               {getName(inviteData?.buyer?.name)}

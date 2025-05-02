@@ -1,14 +1,16 @@
 //@ts-nocheck
-import React, {  useEffect } from 'react';
+import React, { useEffect } from 'react';
 import './embedded-signup-screen.scss';
 import { MessageCircle } from 'lucide-react';
 import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
-  const [embeddedSignupCallback, embeddedSignupCallbackResponse] = useEmbeddedSignupCallbackMutation();
+  const [embeddedSignupCallback, embeddedSignupCallbackResponse] =
+    useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
+  console.log('esLinkId', esLinkId);
   useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
@@ -60,7 +62,11 @@ export const EmbeddedSignupScreen: React.FC = () => {
     })(document, 'script', 'facebook-jssdk');
 
     window.addEventListener('message', (event) => {
-      if (event.origin !== "https://www.facebook.com" && event.origin !== "https://web.facebook.com") return;
+      if (
+        event.origin !== 'https://www.facebook.com' &&
+        event.origin !== 'https://web.facebook.com'
+      )
+        return;
       try {
         const data = JSON.parse(event.data);
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
@@ -98,14 +104,13 @@ export const EmbeddedSignupScreen: React.FC = () => {
           console.log(response, 'response ===========>');
           embeddedSignupCallback({
             event: 'START',
-            esLinkID: '893559ed-ba53-4d58-b5ae-b3ab56b096a8',
+            esLinkID: esLinkId,
             data: {
               phone_number_id: '',
               waba_id: '',
             },
           });
           if (response.authResponse) {
-
             console.log(response, 'response');
           } else {
             console.log('User cancelled login or did not fully authorize.');
@@ -116,8 +121,9 @@ export const EmbeddedSignupScreen: React.FC = () => {
           response_type: 'code',
           override_default_response_type: true,
           extras: {
-            sessionInfoVersion: 2,
-            setup: {solutionId: '973279847657464'}
+            featureType: '',
+            sessionInfoVersion: '3',
+            setup: { solutionID: '973279847657464' },
           },
         }
       );
@@ -128,67 +134,62 @@ export const EmbeddedSignupScreen: React.FC = () => {
 
   return (
     <div className="app-container">
-    {/* Header */}
-    <header className="header">
-      <div className="header__content">
-        <img 
-          src="https://zotok.com/wp-content/uploads/2023/03/zotok-logo.png" 
-          alt="Zotok Logo" 
-          className="header__logo"
-        />
-      </div>
-    </header>
+      {/* Header */}
+      <header className="header">
+        <div className="header__content">
+          <img
+            src="https://zotok.com/wp-content/uploads/2023/03/zotok-logo.png"
+            alt="Zotok Logo"
+            className="header__logo"
+          />
+        </div>
+      </header>
 
-    {/* Main Content */}
-    <div className="main-content">
-      <div className="card">
-        {/* WhatsApp Logo */}
-        <div className="card__logo-container">
-          <div className="card__logo-wrapper">
-            <div className="card__logo-wrapper-inner">
-              <div className="card__logo">
-                <MessageCircle size={40} />
+      {/* Main Content */}
+      <div className="main-content">
+        <div className="card">
+          {/* WhatsApp Logo */}
+          <div className="card__logo-container">
+            <div className="card__logo-wrapper">
+              <div className="card__logo-wrapper-inner">
+                <div className="card__logo">
+                  <MessageCircle size={40} />
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Title and Description */}
-        <div className="card__title">
-          <h1>WhatsApp Account Manager</h1>
-          <p>
-            You can get started to sign up with whatsapp business manager
-          </p>
-        </div>
+          {/* Title and Description */}
+          <div className="card__title">
+            <h1>WhatsApp Account Manager</h1>
+            <p>You can get started to sign up with whatsapp business manager</p>
+          </div>
 
-        {/* Form */}
-        <div className="card__form">
-          <div className="card__form-input">
-            <div className="card__form-input-prefix">
-              <div className="card__form-input-prefix-initials">
-                { 'NH'}
+          {/* Form */}
+          <div className="card__form">
+            <div className="card__form-input">
+              <div className="card__form-input-prefix">
+                <div className="card__form-input-prefix-initials">{'NH'}</div>
+              </div>
+              <div className="card__form-input-content">
+                <div className="card__form-input-content-label">Firm Name</div>
+                <input
+                  type="text"
+                  disabled
+                  value={'FIrm Name'}
+                  onChange={() => {}}
+                  placeholder="Enter your firm name"
+                />
               </div>
             </div>
-            <div className="card__form-input-content">
-              <div className="card__form-input-content-label">Firm Name</div>
-              <input
-                type="text"
-                disabled
-                value={'FIrm Name'}
-                onChange={() => {}}
-                placeholder="Enter your firm name"
-              />
-            </div>
           </div>
-        </div>
 
-        {/* Button */}
-        <button onClick={launchWhatsAppSignup} className="card__button">
-          Get Started
-        </button>
+          {/* Button */}
+          <button onClick={launchWhatsAppSignup} className="card__button">
+            Get Started
+          </button>
+        </div>
       </div>
     </div>
-  </div>
   );
 };
-

@@ -68,6 +68,7 @@ interface AssignedTeamMember {
   actionType: 'Remove' | 'Assign';
   name: string;
   memberList: MemberList[];
+  customerCode?: string;
 }
 
 interface CustomerListProps {
@@ -692,14 +693,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerGroups: item.customerGroups,
         teamMember: {
           text: 'Assign',
-          value: item?.teamCustomers?.length,
+          value: item?.teamMemberCount ?? 0,
           onPress: () => {
             assignActionHandler &&
               assignActionHandler({
                 customerId: item.id,
-                actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+                actionType: item?.teamMemberCount ? 'Remove' : 'Assign',
                 name: item?.companyName,
-                memberList: item?.teamCustomers ?? [],
+                memberList: [],
+                customerCode: item?.distributorCode,
               });
           },
           alignment: 'flex-end',
