@@ -425,6 +425,9 @@ export enum ListErpUploadsStatus {
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
   EMPTY = '',
+  EXTRACTED = 'EXTRACTED',
+  TRANSFORMED = 'TRANSFORMED',
+  ANALYSED = 'ANALYSED',
 }
 
 export interface ErpUploadBatchDetailsRequest {
