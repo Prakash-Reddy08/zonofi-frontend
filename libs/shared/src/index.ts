@@ -125,3 +125,4 @@ export * from './lib/erp-import-status/erp-import-task-status';
 export * from './lib/erp-import-status/erp-upload-history-status';
 export * from './lib/upload-order/upload-order';
 export * from './lib/custom-search-component/custom-search-component';
+export * from './lib/spotlight-card/SpotlightCard';
