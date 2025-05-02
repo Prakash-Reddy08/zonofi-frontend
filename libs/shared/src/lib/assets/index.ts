@@ -218,6 +218,7 @@ import ColumnIcon from './svgs/column-icon.svg';
 import CloseBlueIcon from './svgs/close_blue.svg';
 import CloseWhiteIcon from './svgs/close_white.svg';
 import { ReactComponent as CloseCross } from './svgs/close.svg';
+import { ReactComponent as ChecklistCloseComp } from './svgs/Close.svg';
 import { ReactComponent as AddIconComponent } from './svgs/addIconComponent.svg';
 import { ReactComponent as CloseGrey } from './svgs/closeGrey.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -242,7 +243,7 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
-import  { ReactComponent as searchIconComponent }from './svgs/search-icon.svg';
+import { ReactComponent as searchIconComponent } from './svgs/search-icon.svg';
 import { ReactComponent as detailsBlue } from './svgs/detailsBlue.svg';
 import { ReactComponent as otherInfoBlue } from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
@@ -399,7 +400,7 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
-import { ReactComponent as SendArrowComponent }  from './svgs/sendArrowBlack.svg';
+import { ReactComponent as SendArrowComponent } from './svgs/sendArrowBlack.svg';
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
@@ -501,6 +502,16 @@ import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
 import SignUpBgWebp from './webps/sign-up-bg.webp';
 import NoTemplates from './svgs/no-templates.svg';
+import { ReactComponent as HomeComp } from './svgs/Home.svg';
+import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
+import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
+import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
+import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
+import { ReactComponent as CheckComp } from './svgs/Check.svg';
+import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-list.svg';
+import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDrawerBackground.svg';
+import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
+import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -578,6 +589,17 @@ export const SHARED_SVGS = {
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
+  HomeComp,
+  ManageCatalogueComp,
+  PublishCampaignComp,
+  SetupWABA,
+  Task_Done,
+  CheckComp,
+  BuildCustomerListComp,
+  ChecklistDrawerBackground,
+  ChecklistCloseComp,
+  RightArrowComp,
+  PlaceholderComp,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,
