@@ -2,6 +2,7 @@ import React from 'react';
 import {
   FlatList,
   Modal,
+  Platform,
   Pressable,
   TouchableOpacity,
   View,
@@ -25,9 +26,9 @@ interface Props {
 export const MoreOptionTootlip: React.FC<Props> = ({
   showToolTip,
   onClose,
-  top,
+  top = Platform.OS === 'ios' ? 110 : 60,
   left,
-  right,
+  right = 10,
   tooltipItems,
 }) => {
   return (
@@ -43,14 +44,14 @@ export const MoreOptionTootlip: React.FC<Props> = ({
             globalStyles.borderRd8,
             globalStyles.pV10,
             globalStyles.posAbsolute,
+            globalStyles.shadowEffect,
             {
               backgroundColor: colors['lightTheme'].white,
-              top: top || 60,
-              right: right || 10,
+              top: top,
+              right: right,
               maxWidth: ACTUAL_WIDTH * 0.8,
               borderWidth: 1.5,
               borderColor: colors['lightTheme'].chineseWhite,
-              elevation: 10,
             },
           ]}
         >

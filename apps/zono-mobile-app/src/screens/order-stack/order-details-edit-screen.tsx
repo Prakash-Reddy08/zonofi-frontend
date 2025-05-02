@@ -419,6 +419,7 @@ export const OrderDetailsEditScreen: React.FC<
             <ActivityIndicator size={'small'} style={globalStyles.mT16} />
           ) : null
         }
+        showsVerticalScrollIndicator={false}
       />
       {isRenderFooter && renderFooter()}
       <OrderDetailsEditModalGroup

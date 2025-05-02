@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { Platform, ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   CartStackNavProps,
   ScreenWrapper,
@@ -40,9 +40,8 @@ export const MediaReferenceScreen: React.FC<
 > = ({ navigation, route }) => {
   const { data } = route?.params || {};
   const defaultOrderSourceFiles = useAppSelector(getDefaultOrderSourceFiles);
-  const { channelName = '' } = useAppSelector(
-    getCurrentChannel
-  ) as ChannelDetails;
+  const { channelName = '' } =
+    (useAppSelector(getCurrentChannel) as ChannelDetails) || {};
   const insets = useSafeAreaInsets();
   const [sourceFileState, setSourceFileState] = useState<
     OrderSourceFiles | undefined
@@ -140,7 +139,7 @@ export const MediaReferenceScreen: React.FC<
         globalStyles.justifyContentSpcbtwn,
         {
           backgroundColor: colors['lightTheme'].cloudedPearl,
-          marginTop: insets.top,
+          marginTop: Platform.OS === 'ios' ? 0 : insets.top,
         },
       ]}
     >
@@ -200,12 +199,13 @@ export const MediaReferenceScreen: React.FC<
         style={[
           globalStyles.pT16,
           globalStyles.pH16,
-          globalStyles.pB24,
+          Platform.OS === 'ios' ? globalStyles.pB10 : globalStyles.pB24,
           globalStyles.borderRdTop16,
           globalStyles.borderWidth1,
           {
             backgroundColor: colors['lightTheme'].white,
             borderColor: colors['lightTheme'].mistGray,
+            borderBottomColor: colors['lightTheme'].white,
           },
         ]}
       >

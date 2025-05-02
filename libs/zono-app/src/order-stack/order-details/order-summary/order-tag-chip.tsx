@@ -1,7 +1,6 @@
-import { globalStyles } from '../../../styles';
+import { colors, globalStyles } from '../../../styles';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   tagName: string;
@@ -9,41 +8,72 @@ interface Props {
 
 export const OrderTagChip: React.FC<Props> = ({ tagName }) => {
   return (
-    <View style={styles.container}>
-      <Svg width="80" height="18" viewBox="0 0 80 18">
-        <Path
-          d="
-            M0,1 
-            L9,9 
-            L0,17 
-            L60,17 
-            Q74,17 74,9 
-            Q74,1 60,1 
-            Z
-          "
-          fill="white"
-          stroke="#333"
-          strokeWidth="1"
-        />
-      </Svg>
-      <Text style={[globalStyles.ttHovesMedium10, styles.text]}>{tagName}</Text>
+    <View
+      style={[
+        styles.container,
+        globalStyles.borderWidth1,
+        globalStyles.borderRightRd16,
+        globalStyles.alCentJcCenter,
+        {
+          borderColor: colors['lightTheme'].pineGreen,
+          height: 18,
+        },
+      ]}
+    >
+      <LeftTail position="top" />
+      <LeftTail position="bottom" />
+      <Text
+        style={[
+          styles.textBox,
+          globalStyles.ttHovesMedium10,
+          globalStyles.pH10,
+          globalStyles.pL16,
+        ]}
+      >
+        {tagName}
+      </Text>
     </View>
+  );
+};
+
+const LeftTail = ({ position }: { position: string }) => {
+  return (
+    <View
+      style={[
+        position === 'top' ? styles.leftTailTop : styles.leftTailBottom,
+        styles.leftTail,
+        globalStyles.pH12,
+        globalStyles.pV8,
+        globalStyles.borderWidth1,
+        globalStyles.posAbsolute,
+      ]}
+    />
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    position: 'relative',
-    width: 80,
-    height: 18,
-    marginRight: 4,
-    marginBottom: 4,
-    justifyContent: 'center',
-    alignItems: 'center',
+    overflow: 'hidden',
   },
-  text: {
-    position: 'absolute',
-    color: '#333',
-    fontSize: 10,
+  leftTail: {
+    borderColor: colors['lightTheme'].pineGreen,
+  },
+  leftTailTop: {
+    bottom: Platform.OS === 'ios' ? 14 : 14.5,
+    left: 0,
+    borderBottomWidth: 0,
+    transform: [{ rotate: '-45deg' }],
+  },
+  leftTailBottom: {
+    top: Platform.OS === 'ios' ? 14 : 14.5,
+    left: 0,
+    borderTopWidth: 0,
+    transform: [{ rotate: '45deg' }],
+  },
+  textBox: {
+    borderLeftWidth: -0.6,
+    color: colors['lightTheme'].disabledGrey,
+    borderColor: colors['lightTheme'].pineGreen,
+    borderLeftColor: colors['lightTheme'].white,
   },
 });

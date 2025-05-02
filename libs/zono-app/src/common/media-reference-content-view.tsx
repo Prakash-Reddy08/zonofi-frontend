@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, TouchableOpacity, View } from 'react-native';
+import { Image, Platform, TouchableOpacity, View } from 'react-native';
 import { OrderSourceFiles } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
@@ -39,7 +39,10 @@ export const MediaReferenceContentView: React.FC<
             style={[
               {
                 width: ACTUAL_WIDTH * 0.92,
-                height: ACTUAL_HEIGHT * 0.75,
+                height:
+                  Platform.OS === 'ios'
+                    ? ACTUAL_HEIGHT * 0.7
+                    : ACTUAL_HEIGHT * 0.72,
               },
             ]}
             resizeMode="contain"
@@ -106,10 +109,10 @@ export const MediaReferenceContentView: React.FC<
             globalStyles.mH20,
             globalStyles.mV20,
             globalStyles.borderRd12,
+            globalStyles.shadowEffect,
             {
               backgroundColor: colors['lightTheme'].white,
               alignSelf: 'flex-start',
-              elevation: 10,
             },
           ]}
         >

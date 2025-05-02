@@ -15,6 +15,7 @@ import {
   TextInput as RNTextInput,
   TouchableOpacity,
   View,
+  Platform,
 } from 'react-native';
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
@@ -389,12 +390,11 @@ const styles = StyleSheet.create({
     ...globalStyles.ttHovesDemiBold16,
     paddingVertical: 0,
     color: colors['lightTheme'].textPrimary,
-    maxWidth: 70,
-    minWidth: 70,
-    maxHeight: 35,
+    width: 75,
+    height: 30,
   },
   rupeeIcon: {
-    marginRight: -2,
+    marginRight: Platform.OS === 'ios' ? 2 : 0,
     marginTop: 2,
   },
 });
