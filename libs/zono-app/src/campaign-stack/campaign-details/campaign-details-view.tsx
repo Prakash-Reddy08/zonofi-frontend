@@ -215,7 +215,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             onPress={onCampaignPublishPress}
             text={
               campaignDetails.data?.publishedDate
-                ? `Re-${Strings.PUBLISH_CAMPAIGN}`
+                ? Strings.REPUBLISH_CAMPAIGN
                 : Strings.PUBLISH_CAMPAIGN
             }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
