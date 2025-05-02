@@ -1,0 +1,18 @@
+.erp-loading {
+  display: flex;
+  background-color: #fff;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+
+  &-root {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    width: 80%;
+  }
+}
