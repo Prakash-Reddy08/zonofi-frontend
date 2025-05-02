@@ -1,0 +1,15 @@
+.empty-view-new {
+  display: flex;
+  flex: 1;
+  background-color: #ffffff;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-direction: column;
+
+  &-text {
+    font-size: 14px;
+    line-height: 20px;
+    color: #000000;
+  }
+}

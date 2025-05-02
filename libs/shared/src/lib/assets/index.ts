@@ -502,6 +502,14 @@ import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
 import SignUpBgWebp from './webps/sign-up-bg.webp';
 import NoTemplates from './svgs/no-templates.svg';
 import ThankYou from './pngs/thank-you.png';
+import HourGlass from './svgs/hour-glass.svg';
+import NoInvoicesImage from './pngs/no-invoices-image.png';
+import NoCustomersImage from './pngs/no-customers-image.png';
+import NoPaymentsImage from './pngs/no-payments-image.png';
+import NoPriceListsImage from './pngs/no-pricelist-image.png';
+import NoReturnsImage from './pngs/no-returns-image.png';
+import NoSchemesImage from './pngs/no-schemes-image.png';
+import NoLedgersImage from './pngs/no-ledgers-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -549,6 +557,13 @@ export const SHARED_PNGS = {
   PublishCampaign,
   ProductsEmpty,
   ThankYou,
+  NoInvoicesImage,
+  NoCustomersImage,
+  NoPaymentsImage,
+  NoPriceListsImage,
+  NoReturnsImage,
+  NoSchemesImage,
+  NoLedgersImage,
 };
 
 export const SHARED_SVGS = {
@@ -1012,4 +1027,5 @@ export const SHARED_SVGS = {
   SettingsBlack,
   ExternalBlack,
   BulkUploadSuccess,
+  HourGlass,
 };

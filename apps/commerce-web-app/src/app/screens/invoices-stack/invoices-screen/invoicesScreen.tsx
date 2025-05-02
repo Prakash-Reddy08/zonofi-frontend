@@ -17,6 +17,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
@@ -657,11 +659,9 @@ export const InvoicesScreen: React.FC = () => {
                 setSelectedInvoiceId={setSelectedInvoiceId}
               />
             ) : (
-              <EmptyView
-                image={SVGS.NoSchemeIcon}
-                header={'No invoices available.'}
-                subHeader={''}
-                minHeight={'75vh'}
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoInvoicesImage}
+                text={'No Invoices to show'}
               />
             )}
             {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
