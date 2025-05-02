@@ -5,7 +5,6 @@ import {
   ListData,
   useAppSelector,
   useErpFileUploadMutation,
-  useErpUploadBatchUpdateMutation,
   useGetErpColumnMappingMutation,
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
@@ -35,8 +34,6 @@ export const useProductUpload = () => {
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
-  const [updateRecordAPI, updateRecordAPIResponse] =
-    useErpUploadBatchUpdateMutation();
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
     useUpdateColumnMappingMutation();
 
@@ -108,6 +105,7 @@ export const useProductUpload = () => {
         syncType: 'Manual',
         erpSystemCode: 'CUSTOM',
         companyCode: workspaceCode,
+        isBulkUpload: true,
       },
       body: formData,
     });
@@ -148,13 +146,6 @@ export const useProductUpload = () => {
     });
   };
 
-  const navigateToProductsPage = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST, {
-      state: {
-        showBulkUploadSuccessModal: true,
-      },
-    });
-  };
   const onSubmit = () => {
     // Check all required fields mapped
     let requiredFieldsMapped = true;
@@ -202,12 +193,6 @@ export const useProductUpload = () => {
       setActiveStep('Products');
     }
   }, [updateColumnMappingAPIResponse]);
-
-  useEffect(() => {
-    if (updateRecordAPIResponse.isSuccess) {
-      navigateToProductsPage();
-    }
-  }, [updateRecordAPIResponse]);
 
   useEffect(() => {
     if (uploadFileResponse?.isSuccess) {
@@ -317,6 +302,5 @@ export const useProductUpload = () => {
     mappedValue,
     totalValue,
     percentage,
-    updateRecordAPIResponse,
   };
 };

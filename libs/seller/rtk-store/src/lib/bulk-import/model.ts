@@ -371,6 +371,7 @@ export interface ErpFileUploadRequest {
     syncType: string;
     erpSystemCode: 'CUSTOM' | 'TALLY';
     companyCode: string;
+    isBulkUpload?: boolean;
   };
   body: FormData;
 }
