@@ -187,7 +187,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
 
   const goToStep = (step: SignUpStepEnum) => {
     setStep(step);
-    onUpdateValue('progress', step);
     setSearchParams({ step });
   };
 
