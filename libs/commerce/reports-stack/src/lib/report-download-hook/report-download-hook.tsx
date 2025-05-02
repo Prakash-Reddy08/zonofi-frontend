@@ -19,6 +19,7 @@ import {
   useSupplyTrackerReportDownloadMutation,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ReportType } from '../../model';
@@ -59,6 +60,9 @@ export function useReportDownloadHook({
   pageNo,
   pageSize,
 }: IReportDownloadHookProps): ReportDownloadHookReturnInterface {
+  const customerAnalysisReportColumnConfig = useAppSelector(
+    getConfigByTableKey('customerPerformanceReport')
+  );
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
@@ -308,6 +312,11 @@ export function useReportDownloadHook({
         const pincodes = appliedSiftFilters?.pincode;
         const districts = appliedSiftFilters?.district;
         const states = appliedSiftFilters?.state;
+        const optionalFields = Object.entries(
+          customerAnalysisReportColumnConfig || {}
+        )
+          .filter(([key, value]) => value.isVisible)
+          .map(([key, val]) => val.name);
         customerPerformanceReportDownload({
           ...commomParams,
           filters: {
@@ -316,7 +325,7 @@ export function useReportDownloadHook({
             state: states,
             salesTeamMemberId: salesTeamMemberId,
           },
-          optionalFields: ['state', 'district', 'pincode'],
+          optionalFields: optionalFields,
         });
         break;
       case ReportType.PRODUCT_PERFORMANCE_REPORT:
