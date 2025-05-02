@@ -254,7 +254,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               />
 
               <GetString
-                text={campaignData?.productsIds?.length?.toString() ?? ''}
+                text={campaignData?.totalProducts?.toString() ?? ''}
                 fontSize="12px"
                 fontStyle="regular"
               />

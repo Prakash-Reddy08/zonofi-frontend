@@ -156,8 +156,8 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   }, [refreshing]);
 
   useEffect(() => {
-    fetchData({ refresh: false });
-  }, [isFilterApplied, appliedFilters]);
+    if (type === currentTab) fetchData({ refresh: false });
+  }, [isFilterApplied, appliedFilters, type, currentTab]);
 
   if (isLoadingThreads && threads.length === 0) return <ThreadsListLoader />;
 
