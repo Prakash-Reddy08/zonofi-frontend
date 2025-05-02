@@ -7,6 +7,7 @@ import React, {
   useCallback,
 } from 'react';
 import { Strings } from '../../locales';
+import { Strings as CommonStrings } from '@zonofi/common';
 import { AsyncStorageKeys, LanguageCode } from '../../types';
 import {
   forceAppReload,
@@ -41,6 +42,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
       )) as LanguageCode;
       if (savedLanguage) {
         Strings.setLanguage(savedLanguage);
+        CommonStrings.setLanguage(savedLanguage);
         setLanguage(savedLanguage);
       }
     };

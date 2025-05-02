@@ -72,5 +72,6 @@
   "MESSAGE_COPIED": "Message copied",
   "MESSAGE_COPIED_SUCCESS": "Message has been successfully copied to clipboard",
   "FILE_PARSED": "File parsed",
-  "FILE_PARSED_SUCCESS": "File has been successfully parsed"
+  "FILE_PARSED_SUCCESS": "File has been successfully parsed",
+  "SEND": "SEND"
 }

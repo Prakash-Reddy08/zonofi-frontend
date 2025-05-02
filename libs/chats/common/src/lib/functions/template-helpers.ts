@@ -6,8 +6,8 @@ import {
   templateSchemaV3,
   transformSchemaV2toV1,
   transformSchemaV3toV1,
+  Strings,
 } from '@zonofi/common';
-import Strings from '@zonofi/locales/en.json'; // Adjust the import path if necessary
 import {
   BannerTypeKeys,
   OrderSubTag,

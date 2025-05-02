@@ -8,7 +8,7 @@ import {
   chatStyles,
   useGetChatActions,
 } from '@zonofi/chats-common';
-import { FileUploadOutput, colors } from '@zonofi/common';
+import { FileUploadOutput, Strings, colors } from '@zonofi/common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { useGetMediaActions } from '../hooks';
 import { DocumentPickerResponse } from 'react-native-document-picker';
@@ -125,17 +125,22 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         ({ id }) => !quickActionKeys.includes(id)
       );
       const sendActions = rest
-        .filter(({ title }) => title.includes('Send'))
-        .map((x) => ({ ...x, title: x.title.slice(5) }));
-      const otherActions = rest.filter(({ title }) => !title.includes('Send'));
+        .filter(({ title }) => title.includes(Strings.SEND))
+        .map((x) => ({
+          ...x,
+          title: x.title.replace(Strings.SEND, '').trim(),
+        }));
+      const otherActions = rest.filter(
+        ({ title }) => !title.includes(Strings.SEND)
+      );
       return { quickActions, sendActions, otherActions };
     }
     const sendActions = chatActions
-      .filter(({ title }) => title.includes('Send'))
-      .map((x) => ({ ...x, title: x.title.slice(5) }));
+      .filter(({ title }) => title.includes(Strings.SEND))
+      .map((x) => ({ ...x, title: x.title.replace(Strings.SEND, '').trim() }));
 
     const otherActions = chatActions.filter(
-      ({ title }) => !title.includes('Send')
+      ({ title }) => !title.includes(Strings.SEND)
     );
     return { sendActions, otherActions };
   }, [chatActions, isCustomerCheckedIn, loggedInUser]);

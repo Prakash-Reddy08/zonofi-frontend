@@ -14,7 +14,8 @@ import {
   updatefromSellerAction,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
+import { Strings } from '../../../locales';
 
 const imagePickerConfig = {
   cropping: true,

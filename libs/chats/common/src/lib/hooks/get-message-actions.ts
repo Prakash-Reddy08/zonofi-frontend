@@ -5,6 +5,7 @@ import {
   MessageActionValue,
   MessageEnvelope,
   MessageType,
+  Strings,
 } from '@zonofi/common';
 import {
   ChannelTypeEnum,
@@ -25,7 +26,6 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
 import { MessageTagData } from '../types';
 import { isArray } from 'lodash';
-import Strings from '@zonofi/locales/en.json'; // Adjust the import path if necessary
 
 const handleCopy = async (text: string) => {
   Clipboard.setString(text);
