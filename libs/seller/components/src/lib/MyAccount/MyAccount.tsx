@@ -410,9 +410,9 @@ export const MyAccount: React.FC = () => {
 
   const address = useMemo(() => {
     const addressObj = workspaceData?.businessDetails?.physicalAddress;
-    const address = `${addressObj.address1}, ${addressObj.address2 ?? ''}, ${
-      addressObj.city
-    }, ${addressObj.state} - ${addressObj.pincode}`;
+    const address = `${addressObj?.address1}, ${addressObj?.address2 ?? ''}, ${
+      addressObj?.city
+    }, ${addressObj?.state} - ${addressObj?.pincode}`;
     return address;
   }, [workspaceData?.businessDetails?.physicalAddress]);
 
