@@ -152,10 +152,7 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      downloadXLSX(
-        downloadCfaReportsResponse?.data,
-        `order_Items_report`
-      );
+      downloadXLSX(downloadCfaReportsResponse?.data, `order_Items_report`);
     }
   }, [downloadCfaReportsResponse]);
 
@@ -319,6 +316,7 @@ export function useReportDownloadHook({
             state: states,
             salesTeamMemberId: salesTeamMemberId,
           },
+          optionalFields: ['state', 'district', 'pincode'],
         });
         break;
       case ReportType.PRODUCT_PERFORMANCE_REPORT:
