@@ -61,6 +61,8 @@ export interface UserAuthState {
     voucherAlterId: string;
     voucherCustomerAlterId: string;
     companyName: string;
+    totalBatches: string;
+    uploadedBatches: string;
   };
 }
 
@@ -127,6 +129,8 @@ export const initialUserAuthState: UserAuthState = {
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
     companyName: '',
+    totalBatches: '0',
+    uploadedBatches: '0',
   },
 };
 

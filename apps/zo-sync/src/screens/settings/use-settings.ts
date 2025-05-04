@@ -44,7 +44,7 @@ export const useSettings = () => {
     frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
     folderPath: '',
     salesFolderPath: '',
-    invoicedFolderPath: '',
+    invoicedFolderPath: 'C:/zotok/invoices',
     invoicedFolderPathCustom: '',
     startDate: '',
     customerStartDate: '',
@@ -76,6 +76,8 @@ export const useSettings = () => {
     voucherCustomerAlterId: '0',
     isTallyConnected: false,
     companyName: '',
+    totalBatches: '0',
+    uploadedBatches: '0',
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
@@ -156,8 +158,11 @@ export const useSettings = () => {
           isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
+          totalBatches: pref?.settings?.totalBatches,
+          uploadedBatches: pref?.settings?.uploadedBatches,
           salesFolderPath: pref?.settings?.salesFolderPath,
-          invoicedFolderPath: pref?.settings?.invoicedFolderPath,
+          invoicedFolderPath:
+            pref?.settings?.invoicedFolderPath || 'C:/zotok/invoices',
           invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
           isSyncCustomer: pref?.settings?.isSyncCustomer,
           isSyncProducts: pref?.settings?.isSyncProducts,
@@ -271,6 +276,8 @@ export const useSettings = () => {
             latestAuditLogDate: isSalesDateUpdated
               ? new Date(config?.salesOrderDate).getTime()
               : config?.latestAuditLogDate,
+            totalBatches: config?.totalBatches,
+            uploadedBatches: config?.uploadedBatches,
             salesFolderPath: config?.salesFolderPath,
             invoicedFolderPath: config?.invoicedFolderPath,
             invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
@@ -285,6 +292,9 @@ export const useSettings = () => {
           },
         });
       }
+
+      // @ts-ignore
+      window.electron.initializeAutomaticSync();
 
       getDataFromPrefAndUpdateStore();
       localStorage.setItem('settingsSaved', 'true');
@@ -488,8 +498,11 @@ export const useSettings = () => {
       isInvoicedDocumentCustom: getSettingsConfig?.isInvoicedDocumentCustom,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      totalBatches: getSettingsConfig?.totalBatches,
+      uploadedBatches: getSettingsConfig?.uploadedBatches,
       salesFolderPath: getSettingsConfig?.salesFolderPath,
-      invoicedFolderPath: getSettingsConfig?.invoicedFolderPath,
+      invoicedFolderPath:
+        getSettingsConfig?.invoicedFolderPath || 'C:/zotok/invoices',
       invoicedFolderPathCustom: getSettingsConfig?.invoicedFolderPathCustom,
       isSyncCustomer: getSettingsConfig?.isSyncCustomer,
       isSyncProducts: getSettingsConfig?.isSyncProducts,
@@ -593,7 +606,7 @@ export const useSettings = () => {
         isVoucherCustomerMaster: false,
       }));
     }
-  }, [config.isCustomerMaster]);
+  }, [config?.isCustomerMaster]);
 
   useEffect(() => {
     if (!config.isProductMaster) {
@@ -602,7 +615,7 @@ export const useSettings = () => {
         isVoucherProductMaster: false,
       }));
     }
-  }, [config.isProductMaster]);
+  }, [config?.isProductMaster]);
 
   useEffect(() => {
     if (!config?.voucherCustomerStartDate) {
@@ -611,7 +624,7 @@ export const useSettings = () => {
         voucherCustomerStartDate: moment().format('YYYYMMDD'),
       }));
     }
-  }, [config]);
+  }, [config?.voucherCustomerStartDate]);
 
   useEffect(() => {
     if (!config?.isSyncVoucher) {
@@ -620,7 +633,7 @@ export const useSettings = () => {
         isInvoicedDocuments: false,
       }));
     }
-  }, [config]);
+  }, [config?.isSyncVoucher]);
 
   return {
     getSettingsConfig,

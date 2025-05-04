@@ -76,6 +76,7 @@ const plans = [
     planTextFive: 'Recommended for enterprises with steady volume',
   },
   {
+    id: 'Custom_Pricing',
     title: 'Enterprise',
     price: 'Custom Pricing',
     content:
@@ -158,10 +159,13 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                       onClick={(e) => {
                         onUpdateValue('selectedPlan', plan.title);
                         localStorage.setItem('selectedPlan', plan.title);
-                        const planCode =
+                        let planCode =
                           getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
                             (item) => item?.name?.trim() === plan.id
                           )?.plan_code;
+                        if (plan.id === 'Custom_Pricing') {
+                          planCode = 'Custom_Pricing';
+                        }
                         if (planCode) {
                           setSellerDetails((prev) => {
                             return {

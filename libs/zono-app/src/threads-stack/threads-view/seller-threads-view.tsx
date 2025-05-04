@@ -32,14 +32,6 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   const tabViewRef = React.useRef<ScrollView>(null);
   const loggedInUser = useGetLoggedInUserType();
 
-  const currentTab = useMemo(
-    () =>
-      Object.values(ThreadsScreenTabs).slice(loggedInUser !== 'sales' ? 1 : 0)[
-        selectedTab
-      ],
-    [loggedInUser, selectedTab]
-  );
-
   const showRoutes = useAppSelector(getShowRoutesState);
 
   const threadTypes = useMemo(() => {
@@ -47,6 +39,11 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
     if (loggedInUser !== 'sales' || !showRoutes) return tabs.slice(1);
     return tabs;
   }, [loggedInUser, showRoutes]);
+
+  const currentTab = useMemo(
+    () => threadTypes[selectedTab],
+    [selectedTab, threadTypes]
+  );
 
   const onTabChange = useCallback(
     (tabIndex: number, isUpdateTabIndex = false) => {
