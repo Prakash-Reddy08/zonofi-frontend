@@ -39,11 +39,8 @@ export const HomeLayout = () => {
     handleUpdate,
     checklistItem,
     sessionId,
-    emitChecklistEvents,
     cachedChecklistItems,
-    setCachedChecklistItems,
     stepStates,
-    setStepStates,
     userID,
   } = useHome();
 
@@ -170,12 +167,9 @@ export const HomeLayout = () => {
           onClick={handleUpdate}
           checklistItem={checklistItem}
           sessionId={sessionId}
-          emitChecklistEvents={emitChecklistEvents}
           newSellerName={newSellerName}
           cachedChecklistItems={cachedChecklistItems}
-          setCachedChecklistItems={setCachedChecklistItems}
           stepStates={stepStates}
-          setStepStates={setStepStates}
           userId={userID}
         />
       ) : (

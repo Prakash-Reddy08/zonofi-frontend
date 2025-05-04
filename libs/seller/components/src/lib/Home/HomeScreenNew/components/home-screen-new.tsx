@@ -9,26 +9,24 @@ import { LinearProgress } from '@mui/material';
 export interface HomeScreenNewProps {
   onClick: (item: any) => void;
   userId: string;
-  emitChecklistEvents: ({
-    socket,
-    sessionId,
-    checklistItem,
-    userID,
-    path,
-  }: {
-    socket: Socket;
-    sessionId: string;
-    checklistItem: any;
-    userID: string;
-    path: string;
-  }) => void;
+  // emitChecklistEvents: ({
+  //   socket,
+  //   sessionId,
+  //   checklistItem,
+  //   userID,
+  //   path,
+  // }: {
+  //   socket: Socket;
+  //   sessionId: string;
+  //   checklistItem: any;
+  //   userID: string;
+  //   path: string;
+  // }) => void;
   checklistItem: any;
   sessionId: any;
   newSellerName: string;
   cachedChecklistItems: any[];
-  setCachedChecklistItems: (items: any[]) => void;
   stepStates: any[];
-  setStepStates: (items: any[]) => void;
 }
 
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
@@ -36,7 +34,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   newSellerName,
   cachedChecklistItems,
   stepStates,
-  setStepStates,
   userId,
 }) => {
   const [activeChecklistItem, setActiveChecklistItem] = useState<string | null>(
