@@ -212,7 +212,7 @@ export const useChecklistDrawer = () => {
 
     // Save to localStorage
     localStorage.setItem(
-      'cachedChecklistItems',
+      'cachedChecklistItemsSidebar',
       JSON.stringify(processedItems)
     );
     localStorage.setItem('cachedStepState', JSON.stringify(newStepStates));
