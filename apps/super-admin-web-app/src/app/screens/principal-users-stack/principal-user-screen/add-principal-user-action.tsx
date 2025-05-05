@@ -19,6 +19,7 @@ import {
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/common';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface CreateUser {
   fullName: string;
@@ -43,6 +44,7 @@ interface Company {
 }
 interface Props {
   getUserList: () => void;
+  openAddPrincipalModal?: () => void;
 }
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -119,7 +121,10 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
+export const AddPrincipalUserAction: React.FC<Props> = ({
+  getUserList,
+  openAddPrincipalModal,
+}) => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [createPrincipal, createPrincipalRes] =
@@ -415,10 +420,10 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   return (
     <div>
-      <Popup
+      {/* <Popup
         ref={popupRef}
         trigger={
-          <button style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
+          <ZoButton style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
             <text
               style={{
                 color: '#fff',
@@ -428,7 +433,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
             >
               + Add New Principal
             </text>
-          </button>
+          </ZoButton>
         }
         open={isOpenActionPop}
         // onOpen={() => {
@@ -443,7 +448,15 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
         contentStyle={{ zIndex: 420000 }}
       >
         {showInviteDetails ? inviteDetailsContent() : createUserContent()}
-      </Popup>
+      </Popup> */}
+      <ZoButton
+        label={'Add New Principal'}
+        variant="primary"
+        onClick={() => openAddPrincipalModal?.()}
+        style={{
+          width: 'max-content',
+        }}
+      />
     </div>
   );
 };
