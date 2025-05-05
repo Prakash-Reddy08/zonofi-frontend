@@ -15,7 +15,6 @@ import {
   AllInclusiveTable,
   colors,
   CustomSvg,
-  AvatarNameStatus,
   Button,
   Environment,
 } from '@zonofi/shared';
@@ -44,15 +43,12 @@ import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
-import { Hoverable } from 'react-native-web-hover';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
 import { SegmentActionsFooter } from './components/segment-actions-footer';
 import { CustomerSegmentDrawer } from '../customer-segments-drawer/customer-segments-drawer';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import './customers-data.scss';
-import { CheckBox } from '@zonofi/seller-components';
-import { fontFamily } from '@mui/system';
 
 interface SortBy {
   sortBy: string;

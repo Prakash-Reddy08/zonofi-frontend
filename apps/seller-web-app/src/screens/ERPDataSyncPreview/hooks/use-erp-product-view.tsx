@@ -24,15 +24,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
-import {
-  DropDown,
-  MappingStatusTag,
-  TextPair,
-  confirmModalDataProduct,
-} from '@zonofi/seller-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
+import {
+  confirmModalDataProduct,
+  DropDown,
+  MappingStatusTag,
+  TextPair,
+} from '@zonofi/seller-erp-stack';
 
 export const useErpProductView = (
   onContinue,

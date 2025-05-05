@@ -23,6 +23,7 @@ import {
   colors,
   globalStyles,
   formatPhoneNumber,
+  Chips,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect, useMemo } from 'react';
@@ -48,7 +49,6 @@ import _, { isEmpty } from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
-import { Chips } from '@zonofi/seller-components';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export const ThreadSummary: React.FC = () => {
@@ -370,7 +370,6 @@ export const ThreadSummary: React.FC = () => {
                   ...globalStyles.mB2,
                   fontFamily: 'Segoe-UI-VF',
                   fontWeight: 400,
-
                 }}
                 className="pn-header__left__text thread-summary-text comms-font-size-regular"
               >
@@ -490,7 +489,7 @@ export const ThreadSummary: React.FC = () => {
                 overflow: 'hidden',
               }}
             >
-              <Chips tags={updatedChipSegment} />
+              <Chips tags={updatedChipSegment || []} />
               <button
                 onClick={() => {
                   setSegmentDrawerType('assign');
