@@ -16,7 +16,7 @@ export const BulkUploadSuccessModal: React.FC<BulkCreateSuccessModalProps> = ({
   entityType,
   path,
   actionMenuText = 'action menu',
-  uploadHistoryText = 'View Upload History',
+  uploadHistoryText = 'Bulk Upload History',
   onClose,
   onViewStatus,
 }) => {
