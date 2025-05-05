@@ -18,7 +18,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../products-upload-batch-details-table-config';
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
-import { MappingStatusTag } from '@zonofi/seller-components';
 import {
   getHistoryTaskTag,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -27,8 +26,7 @@ import {
 } from '@zonofi/shared';
 import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/common';
-import { isArray, isString } from 'lodash';
+import { MappingStatusTag } from '@zonofi/seller-erp-stack';
 
 export const useErpProductsUploadBatchDetails = () => {
   const { theme } = useContext(ThemeContext);
