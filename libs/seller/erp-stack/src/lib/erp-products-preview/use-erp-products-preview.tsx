@@ -1,5 +1,4 @@
 import { getFormattedAmount } from '@zonofi/common';
-import { MappingStatusTag } from '@zonofi/seller-components';
 import {
   BulkImportDataRecord,
   ColumnConfig,
@@ -22,6 +21,7 @@ import React, {
   useState,
 } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { MappingStatusTag } from '../helpers';
 
 export const useERPProductsPreview = () => {
   const { theme } = useContext(ThemeContext);

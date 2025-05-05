@@ -1,5 +1,6 @@
 import React from 'react';
-import { Avatar, styled } from '@mui/material';
+import { Avatar } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import './zo-avatar.scss';
 
 export enum AvatarSizeVariants {
@@ -11,12 +12,14 @@ interface ZoAvatarProps {
   title: string;
   variant?: AvatarSizeVariants;
   source?: string;
-  shape?: 'round' | 'square'; 
+  shape?: 'round' | 'square';
 }
 
-const StyledAvatar = styled(Avatar)(({ shape }: { shape: 'round' | 'square' }) => ({
-  borderRadius: shape === 'round' ? '50%' : '8px',
-}));
+const StyledAvatar = styled(Avatar)(
+  ({ shape }: { shape: 'round' | 'square' }) => ({
+    borderRadius: shape === 'round' ? '50%' : '8px',
+  })
+);
 
 export const ZoAvatar: React.FC<ZoAvatarProps> = ({
   title = 'Unknown',
@@ -25,14 +28,38 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
   shape = 'round',
 }) => {
   const backgroundColors = [
-    '#DBDBFA', '#E2F1F8', '#DCEADF', '#DCE1EA',
-    '#FFD1DC', '#CADEE8', '#E2F8F5', '#EADCDC',
-    '#E2E2F8', '#FADBDB', '#EADCDF', '#EBEBFA',
-    '#D1F0FF', '#E9F1EB', '#E2EBF8', '#EEDED8',
-    '#DCE5EA', '#EBFAF6', '#F8E2E2', '#EBF1FA',
-    '#CAE8CF', '#EFE9E6', '#DBE7FA', '#F8E9E2',
-    '#DCDCEA', '#FAEBEB', '#DCEAE8', '#FDEAE3',
-    '#F8E2E7', '#DCEAE8', '#F8E7EB', '#E2F8E7',
+    '#DBDBFA',
+    '#E2F1F8',
+    '#DCEADF',
+    '#DCE1EA',
+    '#FFD1DC',
+    '#CADEE8',
+    '#E2F8F5',
+    '#EADCDC',
+    '#E2E2F8',
+    '#FADBDB',
+    '#EADCDF',
+    '#EBEBFA',
+    '#D1F0FF',
+    '#E9F1EB',
+    '#E2EBF8',
+    '#EEDED8',
+    '#DCE5EA',
+    '#EBFAF6',
+    '#F8E2E2',
+    '#EBF1FA',
+    '#CAE8CF',
+    '#EFE9E6',
+    '#DBE7FA',
+    '#F8E9E2',
+    '#DCDCEA',
+    '#FAEBEB',
+    '#DCEAE8',
+    '#FDEAE3',
+    '#F8E2E7',
+    '#DCEAE8',
+    '#F8E7EB',
+    '#E2F8E7',
   ];
 
   // Generate a background color based on the title
@@ -42,15 +69,17 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
   // };
   const getBackgroundColor = (str?: string): string => {
     if (!str) return backgroundColors[0]; // Default color if `str` is empty
-    const hash = Array.from(str).reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const hash = Array.from(str).reduce(
+      (acc, char) => acc + char.charCodeAt(0),
+      0
+    );
     return backgroundColors[hash % backgroundColors.length];
   };
-  
 
   const bgColor = getBackgroundColor(title);
 
-  const avatarSize = variant === AvatarSizeVariants.SMALL ? 20 : 32; 
-  const fontSize = variant === AvatarSizeVariants.SMALL ? 8 : 12; 
+  const avatarSize = variant === AvatarSizeVariants.SMALL ? 20 : 32;
+  const fontSize = variant === AvatarSizeVariants.SMALL ? 8 : 12;
 
   // Logic to determine the initials
   const getInitials = (name: string): string => {
@@ -73,7 +102,8 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
       }}
     />
   ) : (
-    <StyledAvatar className='font-regular'
+    <StyledAvatar
+      className="font-regular"
       shape={shape}
       sx={{
         width: avatarSize,
@@ -85,7 +115,7 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily:'Segoe-UI-VF',
+        fontFamily: 'Segoe-UI-VF',
       }}
     >
       {initials}
