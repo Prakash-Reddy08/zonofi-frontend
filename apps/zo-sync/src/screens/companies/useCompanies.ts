@@ -127,7 +127,11 @@ export const useCompanies = () => {
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
             ?.textContent || '';
 
-        if (previousCompanyGuid !== activeCompanyGUID) {
+        const activeCompanyName =
+          activeCompaniesXml.querySelector('COLLECTION > COMPANY > NAME')
+            ?.textContent || '';
+
+        if (previousGuid !== activeCompanyGUID) {
           console.log('Different company');
           setCompanyInfo(true);
         } else {
@@ -143,18 +147,21 @@ export const useCompanies = () => {
           }
           return company;
         });
+
         // @ts-ignore
         await window.electron?.setPreferences({
           ...pref,
           settings: {
             ...pref?.settings,
             isTallyConnected: true,
+            companyName: activeCompanyName,
           },
         });
         dispatch(
           updatePreferences({
             ...pref?.settings,
             isTallyConnected: true,
+            companyName: activeCompanyName,
           })
         );
 

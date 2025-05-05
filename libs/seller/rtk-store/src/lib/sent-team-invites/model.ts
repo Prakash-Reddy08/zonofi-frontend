@@ -463,16 +463,16 @@ export interface GetTeamMemberDetailResponse {
 }
 
 export interface visitCfas {
-  id: string
-  isDefault: any
-  createdDate: string
-  updatedDate: string
-  supCode: any
-  isActive: boolean
-  startDate: any
-  endDate: any
-  workspaceId: string
-  fulfillmentLocationId: string
+  id: string;
+  isDefault: any;
+  createdDate: string;
+  updatedDate: string;
+  supCode: any;
+  isActive: boolean;
+  startDate: any;
+  endDate: any;
+  workspaceId: string;
+  fulfillmentLocationId: string;
   fulfillmentLocation: Cfa;
 }
 
@@ -529,3 +529,23 @@ export interface ActivityData {
   transaction_id?: string;
   paymentMode?: string;
 }
+
+export type AddPrincipalUserRequest = {
+  gstin?: string;
+  companyName: string;
+  mobile: string;
+  address?: {
+    address1: string;
+    address2?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  };
+  firstName: string;
+  companyEmail?: string;
+  email: string;
+  businessCategory: string;
+  industry: string;
+  gstValidationEndDate?: string;
+  isTrialDataNeeded?: boolean;
+};

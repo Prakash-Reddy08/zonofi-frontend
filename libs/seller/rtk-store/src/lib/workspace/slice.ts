@@ -10,6 +10,7 @@ export interface workspaceState {
   workspaces: Workspace[];
   userInviteId: string;
   selectedPrincipal: Principal | undefined;
+  showChecklistSidebar: boolean;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -51,6 +52,7 @@ export const initialWorkspaceState: workspaceState = {
     dlNumber: '',
     dlExpiry: '',
   },
+  showChecklistSidebar: false,
 };
 
 export const workspaceSlice = createSlice({
@@ -103,6 +105,9 @@ export const workspaceSlice = createSlice({
       state.workspaces = initialWorkspaceState.workspaces;
       state.selectedPrincipal = initialWorkspaceState.selectedPrincipal;
     },
+    updateShowChecklistSidebar(state, action: PayloadAction<boolean>) {
+      state.showChecklistSidebar = action.payload;
+    },
   },
 });
 
@@ -116,6 +121,7 @@ export const {
   updateSpaceName,
   updateWorkspaceBusinessDetails,
   updateUserInviteId,
+  updateShowChecklistSidebar,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -162,3 +168,8 @@ export const getBuyerOrSeller = createSelector(getWorkspaceState, (state) => {
   if (state.workspace.isSeller) return 'seller';
   return 'buyer';
 });
+
+export const getShowChecklistSidebar = createSelector(
+  getWorkspaceState,
+  (state) => state.showChecklistSidebar
+);

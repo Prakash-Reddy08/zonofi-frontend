@@ -276,7 +276,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         }}
         helperText={
           helperText && (
-            <span className="input_text__helper-text">
+            <span
+              className="input_text__helper-text"
+              style={helperTextProps?.style}
+            >
               {showIcon && (
                 <span className="input_text__helper-icon">
                   <img

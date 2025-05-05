@@ -44,7 +44,7 @@ export const useSettings = () => {
     frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
     folderPath: '',
     salesFolderPath: '',
-    invoicedFolderPath: 'C:/zotok/invoices',
+    invoicedFolderPath: '',
     invoicedFolderPathCustom: '',
     startDate: '',
     customerStartDate: '',
@@ -161,8 +161,7 @@ export const useSettings = () => {
           totalBatches: pref?.settings?.totalBatches,
           uploadedBatches: pref?.settings?.uploadedBatches,
           salesFolderPath: pref?.settings?.salesFolderPath,
-          invoicedFolderPath:
-            pref?.settings?.invoicedFolderPath || 'C:/zotok/invoices',
+          invoicedFolderPath: pref?.settings?.invoicedFolderPath,
           invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
           isSyncCustomer: pref?.settings?.isSyncCustomer,
           isSyncProducts: pref?.settings?.isSyncProducts,
@@ -501,8 +500,7 @@ export const useSettings = () => {
       totalBatches: getSettingsConfig?.totalBatches,
       uploadedBatches: getSettingsConfig?.uploadedBatches,
       salesFolderPath: getSettingsConfig?.salesFolderPath,
-      invoicedFolderPath:
-        getSettingsConfig?.invoicedFolderPath || 'C:/zotok/invoices',
+      invoicedFolderPath: getSettingsConfig?.invoicedFolderPath,
       invoicedFolderPathCustom: getSettingsConfig?.invoicedFolderPathCustom,
       isSyncCustomer: getSettingsConfig?.isSyncCustomer,
       isSyncProducts: getSettingsConfig?.isSyncProducts,
