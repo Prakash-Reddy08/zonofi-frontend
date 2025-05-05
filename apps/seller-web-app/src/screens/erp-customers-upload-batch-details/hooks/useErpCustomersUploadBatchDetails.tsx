@@ -146,11 +146,17 @@ export const useErpCustomersUploadBatchDetails = () => {
     defaultItemsToBeProcessedIds.forEach((id) => {
       if (!selectedRowIds.includes(id)) {
         const item = getCustomersPreviewAPIResponse?.data?.records?.find(
-          (item) => item?.id === id
+          (i) => i?.id === id
         );
         if (item) {
           body.push({
-            ...item,
+            id: item?.id,
+            phone: item?.phone,
+            distributorCode: item?.distributorCode,
+            customerDetails_companyName: item?.customerDetails_companyName,
+            mapping_status: item?.mapping_status,
+            mapping_criteria: item?.mapping_criteria,
+            mapping_selected: item?.mapping_selected,
             toBeProcessed: false,
           });
         }
