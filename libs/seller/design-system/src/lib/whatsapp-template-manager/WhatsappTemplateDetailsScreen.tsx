@@ -646,7 +646,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                     }}
                   />
                 </div>
-                <div>
+                <div style={{height:300,overflow:'scroll'}}>
                   <AllInclusiveTable
                     columns={metricsConfig}
                     data={getConsumptionMetric() || []}
