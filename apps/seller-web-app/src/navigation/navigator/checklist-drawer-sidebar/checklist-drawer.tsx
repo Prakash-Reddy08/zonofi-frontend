@@ -16,17 +16,16 @@ import {
 } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
+import { dispatch, updateShowChecklistSidebar } from '@zonofi/seller-rtk-store';
 // import { styled } from '@mui/material/styles';
 
 interface ChecklistSidebarProps {
-  onClose: (showSidebar: boolean) => void;
   checklistItem?: any;
   cachedChecklistItems?: any[];
   stepStates?: any[];
 }
 
 export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
-  onClose,
   checklistItem,
   cachedChecklistItems,
   stepStates,
@@ -40,7 +39,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   };
 
   const handleClose = () => {
-    onClose(false);
+    dispatch(updateShowChecklistSidebar(false));
   };
 
   return (
