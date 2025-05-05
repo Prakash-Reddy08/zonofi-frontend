@@ -80,7 +80,7 @@ export interface BulkImportDataRecord {
   customFields: string;
   divisionCFACodes: string;
   collections: string;
-  entityObj: string;
+  // entityObj: string;
   createdAt: string;
   updatedAt: string;
   uploadBatchId: string;
@@ -455,7 +455,7 @@ export interface ErpUploadBatchDetailsResponseRecord {
   successfulRecords: number;
   status: string;
   entity: string;
-  entityObj: ErpUploadBatchDetailsEntityObj;
+  // entityObj: ErpUploadBatchDetailsEntityObj;
   companyCode: string;
   workspaceId: string;
   reprocessCount: number;
