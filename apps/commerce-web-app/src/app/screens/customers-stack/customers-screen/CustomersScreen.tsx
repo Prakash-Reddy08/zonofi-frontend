@@ -888,6 +888,52 @@ const Customers: React.FC = () => {
                     </Pressable>
                   )}
                 </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() => {
+                        goToUploadCustomersHistory();
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction ===
+                            CustomerActions.DownloadCustomers || hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.UploadHistory}
+                          height={18.5}
+                          width={18.5}
+                          colors={{
+                            fill:
+                              selectedAction ===
+                                CustomerActions.DownloadCustomers || hovered
+                                ? '#3E3C3C'
+                                : '#3E3C3C',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.DownloadCustomers || hovered
+                                  ? theme.text.primary
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Bulk Upload History
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
                 {/* <Hoverable>
                   {({ hovered }) => (
                     <Pressable
@@ -994,52 +1040,6 @@ const Customers: React.FC = () => {
                           ]}
                         >
                           Download Customers
-                        </Text>
-                      </View>
-                    </Pressable>
-                  )}
-                </Hoverable>
-                <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
-                        goToUploadCustomersHistory();
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction ===
-                            CustomerActions.DownloadCustomers || hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.UploadHistory}
-                          height={18.5}
-                          width={18.5}
-                          colors={{
-                            fill:
-                              selectedAction ===
-                                CustomerActions.DownloadCustomers || hovered
-                                ? '#3E3C3C'
-                                : '#3E3C3C',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.DownloadCustomers || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          Bulk Upload History
                         </Text>
                       </View>
                     </Pressable>
@@ -1793,7 +1793,7 @@ const Customers: React.FC = () => {
           entityType="customers"
           path="Customers"
           actionMenuText="action menu"
-          uploadHistoryText="View Upload History"
+          uploadHistoryText="Bulk Upload History"
           onClose={() => {
             setShowBulkUploadSuccessModal(false);
           }}

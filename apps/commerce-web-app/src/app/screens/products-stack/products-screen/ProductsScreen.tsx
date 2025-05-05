@@ -547,7 +547,7 @@ export const ProductsScreen: React.FC = () => {
           entityType="products"
           path="Products"
           actionMenuText="action menu"
-          uploadHistoryText="View Upload History"
+          uploadHistoryText="Bulk Upload History"
           onClose={() => {
             setShowBulkUploadSuccessModal(false);
           }}

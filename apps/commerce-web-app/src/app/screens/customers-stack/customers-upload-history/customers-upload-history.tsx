@@ -1,59 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './customers-upload-history.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import {
-  BulkImportEntityType,
-  ColumnConfig,
-  dispatch,
-  getPaginationKey,
-  getWorkspace,
-  getWorkspaceId,
-  updatePaginationKey,
-  useAppSelector,
-  useLazyGetBulkImportsListQuery,
-} from '@zonofi/seller-rtk-store';
-import {
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
-  SHARED_SVGS,
-} from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { CustomersUploadHistoryList } from '@zonofi/commerce-customers-stack';
 import { ZoButton } from '@zonofi/zo-components';
+import { useCustomerUploadHistory } from './use-customer-upload-history';
+import { useNavigate } from 'react-router-dom';
 
 export const CustomersUploadHistory: React.FC = () => {
   const navigate = useNavigate();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const pagination = useAppSelector(getPaginationKey);
-  const companyCode = useAppSelector(getWorkspace)?.code;
-
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(pagination);
-
-  const [getCustomersBulkUploadAPI, getCustomersBulkUploadAPIResponse] =
-    useLazyGetBulkImportsListQuery();
-
-  const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
-  const onClickBack = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
-  };
-
-  useEffect(() => {
-    getCustomersBulkUploadAPI({
-      companyCode: companyCode,
-      pageNo: pageNo,
-      pageSize: pageSize,
-      body: {
-        entity: BulkImportEntityType.CUSTOMER_MASTER,
-        includeCustomerCount: true,
-      },
-    });
-  }, [pageNo, pageSize]);
+  const {
+    pagination,
+    pageSize,
+    pageNo,
+    setPageNo,
+    onClickBack,
+    onSelectPage,
+    getCustomersBulkUploads,
+    getCustomersBulkUploadAPIResponse,
+  } = useCustomerUploadHistory();
 
   return (
     <div className="customers-upload-history">

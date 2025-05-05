@@ -125,6 +125,24 @@ export const bulkImportApi = Api.injectEndpoints({
               key: ListInputItemOptions.erpTransactionType,
             })
           );
+
+          const uploadStatus = response?.data?.upload_status?.map((item) => ({
+            id: item,
+            name: item,
+          }));
+
+          const taskStatus = mapDataToInputItems(
+            uploadStatus,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: taskStatus,
+              key: ListInputItemOptions.erpTaskStatus,
+            })
+          );
         });
       },
     }),
