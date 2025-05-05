@@ -512,42 +512,6 @@ export const useHome = () => {
     return hash(data);
   };
 
-  // Initialize socket and create session when component mounts
-  useEffect(() => {
-    // Only initialize socket if not already connected
-    if (!socketRef.current) {
-      socketRef.current = io(USERTOUR_SOCKET_URL, {
-        // Add reconnection options
-        reconnectionAttempts: 5,
-        reconnectionDelay: 1000,
-      });
-
-      socketRef.current.on('connect', () => {
-        console.log('Socket connected:', socketRef.current?.id);
-
-        // Immediately use cached data for UI
-        if (cachedChecklistItems.length > 0) {
-          setChecklistItem({
-            data: { items: cachedChecklistItems },
-            contentId: localStorage.getItem('cachedContentId'),
-          });
-        }
-
-        // Fetch latest data from server
-        fetchChecklistData();
-      });
-
-      socketRef.current.on('disconnect', () => {
-        console.log('Socket disconnected');
-      });
-    }
-
-    return () => {
-      // Don't disconnect the socket when component unmounts
-      // We want to maintain the connection between page navigations
-    };
-  }, [userID]);
-
   const fetchChecklistData = () => {
     if (!socketRef.current) return;
 
@@ -583,6 +547,42 @@ export const useHome = () => {
       }
     );
   };
+
+  // Initialize socket and create session when component mounts
+  useEffect(() => {
+    // Only initialize socket if not already connected
+    if (!socketRef.current) {
+      socketRef.current = io(USERTOUR_SOCKET_URL, {
+        // Add reconnection options
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1000,
+      });
+
+      socketRef.current.on('connect', () => {
+        console.log('Socket connected:', socketRef.current?.id);
+
+        // Immediately use cached data for UI
+        if (cachedChecklistItems.length > 0) {
+          setChecklistItem({
+            data: { items: cachedChecklistItems },
+            contentId: localStorage.getItem('cachedContentId'),
+          });
+        }
+
+        // Fetch latest data from server
+        fetchChecklistData();
+      });
+
+      socketRef.current.on('disconnect', () => {
+        console.log('Socket disconnected');
+      });
+    }
+
+    return () => {
+      // Don't disconnect the socket when component unmounts
+      // We want to maintain the connection between page navigations
+    };
+  }, [userID]);
 
   const createNewSession = (checklistData: any) => {
     if (!socketRef.current) return;
@@ -671,25 +671,51 @@ export const useHome = () => {
     });
   };
 
-  const handleUpdate = async (item: ChecklistItem) => {
+  const handleTaskCompleted = async (item: ChecklistItem) => {
     if (!socketRef.current || !sessionId) return;
 
-    // Update local state immediately for better UX
+    const updatedStepStates = stepStates.map((step) =>
+      step.id === item.id ? { ...step, isCompleted: true } : step
+    );
     const updatedItems = cachedChecklistItems.map((cachedItem) =>
       cachedItem.id === item.id
         ? { ...cachedItem, isCompleted: true, buttonName: 'Completed' }
         : cachedItem
     );
-
-    const updatedStepStates = stepStates.map((step) =>
-      step.id === item.id ? { ...step, isCompleted: true } : step
-    );
-
     setCachedChecklistItems(updatedItems);
     setStepStates(updatedStepStates);
     localStorage.setItem('cachedChecklistItems', JSON.stringify(updatedItems));
     localStorage.setItem('cachedStepState', JSON.stringify(updatedStepStates));
+    const eventData = {
+      checklist_id: checklistItem?.contentId,
+      checklist_version_number: checklistItem?.sequence,
+      checklist_version_id: checklistItem?.id,
+      checklist_task_id: item.id,
+      checklist_task_name: item.name,
+      page_url: `http://localhost:4200${path}`,
+      viewport_width: 1920,
+      viewport_height: 596,
+    };
 
+    socketRef.current.emit(
+      'track-event',
+      {
+        userId: userID,
+        token: USERTOUR_ENV_TOKEN,
+        sessionId,
+        eventData,
+        eventName: 'checklist_task_completed',
+      },
+      () => {
+        fetchChecklistData();
+      }
+    );
+  };
+
+  const handleTaskClicked = async (item: ChecklistItem) => {
+    if (!socketRef.current || !sessionId) return;
+
+    // Update local state immediately for better UX
     // Prepare event data
     const eventData = {
       checklist_id: checklistItem?.contentId,
@@ -703,38 +729,37 @@ export const useHome = () => {
     };
 
     // Emit events
-    socketRef.current.emit('track-event', {
-      userId: userID,
-      token: USERTOUR_ENV_TOKEN,
-      sessionId,
-      eventData,
-      eventName: 'checklist_task_clicked',
-    });
-
-    socketRef.current.emit('track-event', {
-      userId: userID,
-      token: USERTOUR_ENV_TOKEN,
-      sessionId,
-      eventData,
-      eventName: 'checklist_task_completed',
-    });
+    socketRef.current.emit(
+      'track-event',
+      {
+        userId: userID,
+        token: USERTOUR_ENV_TOKEN,
+        sessionId,
+        eventData,
+        eventName: 'checklist_task_clicked',
+      },
+      () => {
+        fetchChecklistData();
+      }
+    );
 
     // Optionally refresh data from server
-    fetchChecklistData();
-
     // Navigate to the appropriate route
     if (item.startCaseName in RedirectChecklistRoutes) {
-      navigate(RedirectChecklistRoutes[item.startCaseName].route, {
-        state: {
-          action: RedirectChecklistRoutes[item.startCaseName].action,
-          socketRef: socketRef,
-        },
-      });
+      navigate(RedirectChecklistRoutes[item.startCaseName].route);
     }
   };
 
+  useEffect(() => {
+    const handleCustomerBuildIsCompleted = () => {
+      handleTaskCompleted(checklistItem?.[0]);
+    };
+    (window as any).handleCustomerBuildIsCompleted =
+      handleCustomerBuildIsCompleted;
+  }, []);
+
   return {
-    handleUpdate,
+    handleUpdate: handleTaskClicked,
     checklistItem: { ...checklistItem, data: { items: cachedChecklistItems } },
     sessionId,
     cachedChecklistItems,
