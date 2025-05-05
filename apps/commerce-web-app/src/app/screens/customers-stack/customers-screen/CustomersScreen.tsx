@@ -104,6 +104,7 @@ interface AssignedTeamMember {
   actionType: 'Remove' | 'Assign';
   name: string;
   memberList: MemberList[];
+  customerCode?: string;
 }
 
 interface TostMsg {
@@ -220,6 +221,14 @@ const Customers: React.FC = () => {
       actionType: assignedMember.actionType,
       name: assignedMember?.name ?? '',
       memberList: assignedMember.memberList,
+    });
+    getCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: assignedMember.customerId?.toString(),
+      customerCode: assignedMember?.customerCode,
+      includeInactive: true,
+      includeCFA: true,
+      includeTeamMembers: true,
     });
 
     setOpenAddActionModal(true);
@@ -2005,6 +2014,8 @@ const Customers: React.FC = () => {
           toggleAssignedTeamMemberToCustomerAction={
             toggleAssignedTeamMemberAction
           }
+          isOpen={openAddActionModal}
+          customerDetailsData={getCustomerDetailsResponse?.data}
           handlePostAction={buildData}
         />
       </AddActionModal>
