@@ -21,6 +21,7 @@ export const ErpCustomersUploadBatchDetails: React.FC = () => {
     tabs,
     selectedTab,
     setSelectedTab,
+    isBatchEditable,
   } = useErpCustomersUploadBatchDetails();
   return (
     <div className="erp-customer-upload-batch-details">
@@ -59,6 +60,7 @@ export const ErpCustomersUploadBatchDetails: React.FC = () => {
             selectedTab={selectedTab}
             tabs={tabs}
             setSelectedTab={setSelectedTab}
+            isBatchEditable={isBatchEditable}
           />
         )}
       </div>
