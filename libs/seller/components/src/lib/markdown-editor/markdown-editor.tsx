@@ -19,6 +19,7 @@ export interface MarkdownEditorProps {
   isComponentDisabled?: boolean;
   title: string;
   description: string;
+  placeholder?: string;
 }
 
 export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
@@ -28,6 +29,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   isComponentDisabled,
   title,
   description,
+  placeholder,
 }) => {
   const [markdownValue, setMarkdownValue] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -395,7 +397,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
               onFocus={() => setIsFocused(true)}
               //   onBlur={() => setIsFocused(false)}
               disabled={isEditorDisabled}
-              placeholder={`Enter text in English`}
+              placeholder={placeholder || `Enter text in English`}
             />
           </div>
           {isTextLimitReached && (

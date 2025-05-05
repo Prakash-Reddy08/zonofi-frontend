@@ -37,6 +37,8 @@ interface TemplatesProps {
   setSelectedLanguage: React.Dispatch<React.SetStateAction<string>>;
   setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
   showTemplateSelectWarning?: boolean;
+  handleKeyEnter: (val: string) => void;
+  isNoRecords?: boolean;
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
@@ -53,10 +55,72 @@ export const Templates: React.FC<TemplatesProps> = ({
   setSelectedLanguage,
   showTemplateSelectWarning,
   setShowTemplateSelectWarning,
+  handleKeyEnter,
+  isNoRecords,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const workspace = useAppSelector(getWorkspace);
+
+  const noTemplateView = () => {
+    return (
+      <div className="campaign-template-empty-state-wrapper">
+        <img
+          src={SHARED_SVGS.NoTemplates}
+          alt="No Templates"
+          className="campaign-template-empty-state-image"
+        />
+        <div className="campaign-template-empty-state-heading">
+          <GetString
+            text="No Templates Available"
+            fontSize="20px"
+            fontStyle="semibold"
+          />
+        </div>
+        <div className="campaign-template-empty-state-description">
+          <GetString
+            text="There are no templates created yet. Please create a new template to get started."
+            fontSize="14px"
+            fontStyle="regular"
+            fontColor="#5F5F6E"
+            style={globalStyles.mL10}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const noSearchResultsView = () => {
+    return (
+      <div className="campaign-template-empty-state-wrapper">
+        <img
+          src={SHARED_SVGS.NoResults}
+          alt="No Search Results"
+          style={{width: '60%'}}
+          className="campaign-template-empty-state-image"
+        />
+        <div
+          className="campaign-template-empty-state-heading"
+          style={{ marginTop: '-36px' }}
+        >
+          <GetString
+            text="No Results Found"
+            fontSize="20px"
+            fontStyle="semibold"
+          />
+        </div>
+        <div className="campaign-template-empty-state-description">
+          <GetString
+            text="We couldn’t find any templates matching your search. Try adjusting your keywords."
+            fontSize="14px"
+            fontStyle="regular"
+            fontColor="#5F5F6E"
+            style={globalStyles.mL10}
+          />
+        </div>
+      </div>
+    );
+  };
 
   const renderTemplate = (template: CampaignTemplate) => {
     return template?.productView === 'LIST' ? (
@@ -101,33 +165,6 @@ export const Templates: React.FC<TemplatesProps> = ({
                     )}
                   </div>
                 </div>
-                {/* <div
-                  className="campaign-mobile-preview-hr-line"
-                  style={globalStyles.mT12}
-                />
-                <div
-                  className="campaign-mobile-preview-bottom-button"
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    ...globalStyles.font14,
-                    height: 42,
-                  }}
-                >
-                  <img src={SHARED_SVGS.ArrowLeftIcon} />
-                  <span style={{ ...globalStyles.mL3 }}>Know More</span>
-                </div> */}
-                {/* <div className="campaign-mobile-preview-hr-line" />
-                <div
-                  className="campaign-mobile-preview-bottom-button"
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    ...globalStyles.font14,
-                    height: 42,
-                  }}
-                >
-                  <img src={SHARED_SVGS.ArrowLeftIcon} />
-                  <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
-                </div> */}
               </div>
             </div>
           </div>
@@ -327,46 +364,52 @@ export const Templates: React.FC<TemplatesProps> = ({
         setSelectedLanguage={setSelectedLanguage}
         showTemplateSelectWarning={showTemplateSelectWarning}
         setShowTemplateSelectWarning={setShowTemplateSelectWarning}
+        handleKeyEnter={handleKeyEnter}
       />
       {isTemplatesLoading ? (
-         <div
-         style={{
-           flex: 1,
-           display: 'flex',
-           width: '90%',
-           minHeight: '77vh',
-         }}
-       >
-         <div
-           style={{
-             columnCount: 4,
-             columnGap: 20,
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            width: '90%',
+            minHeight: '77vh',
+          }}
+        >
+          <div
+            style={{
+              columnCount: 4,
+              columnGap: 20,
 
-             width: '100%',
-           }}
-         >
-           {Array.from({ length: 8 })?.map((item, index) => (
-             <div
-               style={{
-                 height: ((index + 1) % 4 === 1 || (index + 1) % 4 === 0) ? 320 : 280,
-                 width: '100%',
-                 ...globalStyles.mB16,
-               }}
-             >
-               <Skeleton
-                 animation="wave"
-                 variant="text"
-                 sx={{
-                   flex: '1 1 0',
-                   height: '100%',
-                   '-webkit-transform': 'none',
-                   borderRadius: '8px',
-                 }}
-               />
-             </div>
-           ))}
-         </div>
-       </div>
+              width: '100%',
+            }}
+          >
+            {Array.from({ length: 8 })?.map((item, index) => (
+              <div
+                style={{
+                  height:
+                    (index + 1) % 4 === 1 || (index + 1) % 4 === 0 ? 320 : 280,
+                  width: '100%',
+                  ...globalStyles.mB16,
+                }}
+              >
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{
+                    flex: '1 1 0',
+                    height: '100%',
+                    '-webkit-transform': 'none',
+                    borderRadius: '8px',
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : isNoRecords ? (
+        noTemplateView()
+      ) : _.isEmpty(templateData) ? (
+        noSearchResultsView()
       ) : (
         <div className="campaign-template-list-container">
           <div className="campaign-template-list">

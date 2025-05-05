@@ -45,14 +45,24 @@ export const getCleanedFiltersData = (
         !isEmpty(value)
     )
   ) as Partial<ListFilterInput>;
-  const filteredSectionFilters = Object.fromEntries(
-    Object.entries(sectionFilter || {}).filter(
-      ([key, { value }]) =>
-        !hideFilters?.includes(key as FilterSelectionItemOptions) &&
-        !isUndefined(value) &&
-        !isEmpty(value)
-    )
-  ) as Partial<SectionFilterInput>;
+  const filteredSectionFilters = Object.entries(sectionFilter || {}).reduce(
+    (acc, [key, filterItem]) => {
+      // Filter out SectionInputItems with empty data arrays
+      const cleanedValue = filterItem.value.filter(
+        (sectionItem) => sectionItem.data.length > 0
+      );
+
+      if (cleanedValue.length > 0) {
+        acc[key as keyof SectionFilterInput] = {
+          ...filterItem,
+          value: cleanedValue,
+        };
+      }
+
+      return acc;
+    },
+    {} as Partial<SectionFilterInput>
+  );
   const filteredTreeFilters = Object.fromEntries(
     Object.entries(treeFilter || {}).filter(
       ([key, { value }]) =>

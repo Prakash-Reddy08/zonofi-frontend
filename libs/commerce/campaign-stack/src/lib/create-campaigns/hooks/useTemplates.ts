@@ -5,7 +5,12 @@ import {
   getSelectedPrincipalAccount,
   SelectedTemplate,
   CampaignMessage,
+  getSearchKey,
   useGetCampaignCustomTemplatesMutation,
+  updateSearchActive,
+  updateSearchKey,
+  dispatch,
+
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
@@ -14,16 +19,19 @@ export const useTemplates = () => {
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
 
+  const searchText = useAppSelector(getSearchKey);
+
   const [selectedTemplate, setSelectedTemplate] =
     React.useState<SelectedTemplate>(SelectedTemplate.ALL);
+  const [templateData, setTemplateData] = useState<any[]>([]);
 
-  const [selectedLanguage, setSelectedLanguage] = useState('')  
+  const [selectedLanguage, setSelectedLanguage] = useState('');
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
-  const [languagePopup, setLanguagePopup] = useState(false)
+  const [languagePopup, setLanguagePopup] = useState(false);
 
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
@@ -36,17 +44,18 @@ export const useTemplates = () => {
     SelectedTemplate.CAROUSEL,
     SelectedTemplate.CUSTOM,
   ];
-  
 
-
-
-  const getCampaignTemplateResponse = (templateType: SelectedTemplate, selectedLanguage: string) => {
+  const getCampaignTemplateResponse = (
+    templateType: SelectedTemplate,
+    selectedLanguage: string,
+    searchKey: string
+  ) => {
     let dataToUse =
       templateType === SelectedTemplate.CUSTOM
-        ? getCustomTemplatesResponse?.data?.filter(x => x?.isCustomized)
+        ? getCustomTemplatesResponse?.data?.filter((x) => x?.isCustomized)
         : templateType === SelectedTemplate.ALL
         ? getCustomTemplatesResponse?.data
-        : getCustomTemplatesResponse?.data?.filter(x => !x?.isCustomized);
+        : getCustomTemplatesResponse?.data?.filter((x) => !x?.isCustomized);
 
     const data =
       dataToUse?.map((campaign) => {
@@ -59,9 +68,8 @@ export const useTemplates = () => {
         const carouselBody = campaign?.components?.find(
           (x) => x?.type === 'CAROUSEL'
         );
-        const footerText = campaign?.components?.find(
-          (x) => x?.type === 'FOOTER'
-        )?.text ?? '';
+        const footerText =
+          campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
         const isfooterIncludes =
           !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
@@ -100,7 +108,6 @@ export const useTemplates = () => {
             const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
             const productDescription =
               x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
-              
 
             return {
               imgUrl,
@@ -128,7 +135,7 @@ export const useTemplates = () => {
                 value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
               )
                 ? value?.replace('{{', '')?.replace('}}', '')
-                :`customTemplate${index}`,
+                : `customTemplate${index}`,
               isActive: false,
             }))
           : [];
@@ -141,12 +148,7 @@ export const useTemplates = () => {
               ?.replace('zono_digital_qa', '')
               ?.replace('zono_digital_prod', '')
           ),
-          environment: campaign?.name?.includes('prod')
-            ? 'prod'
-            : campaign?.name?.includes('qa')
-            ? 'qa'
-            : 'all',
-
+          environment: 'all',
           campaignName: '',
           campaignDescription,
           templateDescription: campaignBody?.text ?? '',
@@ -161,15 +163,21 @@ export const useTemplates = () => {
           laguage: campaign?.language,
         };
       }) ?? [];
-    let filteredData = isProdEnv
-      ? data?.filter(
-          (x) => x?.environment === 'prod' || x?.environment === 'all'
-        )
-      : data?.filter(
-          (x) => x?.environment === 'qa' || x?.environment === 'all'
-        );
+
+    let filteredData = data;
+
     if (!_.isEmpty(selectedLanguage)) {
-      filteredData = filteredData?.filter((x) => x?.laguage === selectedLanguage)
+      filteredData = filteredData?.filter(
+        (x) => x?.laguage === selectedLanguage
+      );
+    }
+    if (searchKey?.length > 0) {
+      filteredData = filteredData?.filter((x) =>
+        x?.campaignTitle
+          ?.toLowerCase()
+          ?.replace(/\s/g, '')
+          ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, ''))
+      );
     }
 
     if (templateType === SelectedTemplate.CAROUSEL) {
@@ -181,15 +189,38 @@ export const useTemplates = () => {
     }
   };
 
+  useEffect(() => {
+    if (
+      getCustomTemplatesResponse?.isSuccess &&
+      getCustomTemplatesResponse?.data
+    ) {
+      setTemplateData(
+        getCampaignTemplateResponse(selectedTemplate, selectedLanguage, '')
+      );
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+    }
+  }, [getCustomTemplatesResponse, selectedLanguage, selectedTemplate]);
+
+  const handleKeyEnter = (searchKey: string) => {
+    setTemplateData(
+      getCampaignTemplateResponse(selectedTemplate, selectedLanguage, searchKey)
+    );
+  };
+
   return {
-    templateData: getCampaignTemplateResponse(selectedTemplate, selectedLanguage),
-    selectedTemplate_ : selectedTemplate,
+    templateData,
+    selectedTemplate_: selectedTemplate,
     setSelectedTemplate_: setSelectedTemplate,
     isTemplatesLoading: getCustomTemplatesResponse?.isLoading,
+    isNoRecords:
+      getCustomTemplatesResponse?.data?.length === 0 ||
+      _.isUndefined(getCustomTemplatesResponse?.data),
     templates,
-    languagePopup, 
+    languagePopup,
     setLanguagePopup,
-    selectedLanguage, 
-    setSelectedLanguage
+    selectedLanguage,
+    setSelectedLanguage,
+    handleKeyEnter,
   };
 };

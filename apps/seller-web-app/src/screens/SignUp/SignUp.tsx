@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_WEBPS } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
   ContactDetailsScreen,
+  ContactUsScreen,
   ErrorScreen,
   LoadingScreen,
   PlanYourBusiness,
@@ -18,6 +19,7 @@ import './SignUp.scss';
 import {
   ErrorVariants,
   SellerDetails,
+  SignUpStepEnum,
   authenticate,
   dispatch,
   getRefreshToken,
@@ -31,33 +33,22 @@ import {
   useLazyValidateGSTDetailsQuery,
   useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 
-export enum SignUpStep {
-  OTP = 'OTP',
-  GST_DETAILS = 'GST_DETAILS',
-  WITHOUT_GSTIN = 'WITHOUT_GSTIN',
-  COMPANY_DETAILS = 'COMPANY_DETAILS',
-  CONTACT_DETAILS = 'CONTACT_DETAILS',
-  BUSINESS_CATEGORY = 'BUSINESS_CATEGORY',
-  YOUR_INDUSTRY = 'YOUR_INDUSTRY',
-  PLAN_BUSINESS = 'PLAN_BUSINESS',
-  LOADING = 'LOADING',
-  LAUNCH = 'LAUNCH',
-  ERROR = 'ERROR',
-}
-
-export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
-  initialStep = SignUpStep.OTP,
+export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
+  initialStep = SignUpStepEnum.OTP,
 }) => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentStep =
+    (searchParams.get('step') as SignUpStepEnum) || initialStep;
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
 
-  const [step, setStep] = useState<SignUpStep>(initialStep);
+  const [step, setStep] = useState<SignUpStepEnum>(initialStep);
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
     phoneNumber: '',
     gstin: '',
@@ -75,6 +66,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     planCode: '',
     isEmail: false,
     selectedPlan: '',
+  });
+  const [errorObj, setErrorObj] = useState<{
+    isError: boolean;
+    errorMsg: string;
+  }>({
+    isError: false,
+    errorMsg: '',
   });
 
   const [registerSellerAPI, registerSellerAPIResponse] =
@@ -125,35 +123,39 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
   }, [sellerDetails?.gstin]);
 
   const onRegister = (planCode: string) => {
-    registerSellerAPI({
-      ...(sellerDetails?.gstin?.length !== 0
-        ? { gstIn: sellerDetails?.gstin }
-        : {}),
-      ...(sellerDetails?.gstValidTill
-        ? {
-            gstValidityEndDate: moment(
-              sellerDetails?.gstValidTill,
-              'DD/MM/YYYY'
-            ).format('YYYY-MM-DD'),
-          }
-        : {}),
-      companyName: sellerDetails?.companyName,
-      address: {
-        address1: sellerDetails?.address,
-        address2: '',
-        city: sellerDetails?.city,
-        state: sellerDetails?.state,
-        pincode: sellerDetails?.pinCode,
-      },
-      firstName: sellerDetails?.contactName,
-      companyEmail: sellerDetails?.emailId,
-      businessCategory: sellerDetails?.category,
-      industry: sellerDetails?.industry,
-      planCode,
-    });
+    if (planCode === 'Custom_Pricing') {
+      goToStep(SignUpStepEnum.CONTACT_US);
+    } else {
+      registerSellerAPI({
+        ...(sellerDetails?.gstin?.length !== 0
+          ? { gstIn: sellerDetails?.gstin }
+          : {}),
+        ...(sellerDetails?.gstValidTill
+          ? {
+              gstValidityEndDate: moment(
+                sellerDetails?.gstValidTill,
+                'DD/MM/YYYY'
+              ).format('YYYY-MM-DD'),
+            }
+          : {}),
+        companyName: sellerDetails?.companyName,
+        address: {
+          address1: sellerDetails?.address,
+          address2: '',
+          city: sellerDetails?.city,
+          state: sellerDetails?.state,
+          pincode: sellerDetails?.pinCode,
+        },
+        firstName: sellerDetails?.contactName,
+        companyEmail: sellerDetails?.emailId,
+        businessCategory: sellerDetails?.category,
+        industry: sellerDetails?.industry,
+        planCode,
+      });
+    }
   };
   const handleGoBackFromCompanyDetails = () => {
-    setStep(SignUpStep.GST_DETAILS);
+    goToStep(SignUpStepEnum.GST_DETAILS);
     setSellerDetails((prev) => {
       return {
         ...prev,
@@ -176,9 +178,21 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     fetchWorkspacesAPI();
   };
 
+  const closeErrorToast = () => {
+    setErrorObj({
+      isError: false,
+      errorMsg: '',
+    });
+  };
+
+  const goToStep = (step: SignUpStepEnum) => {
+    setStep(step);
+    setSearchParams({ step });
+  };
+
   const renderStep = () => {
-    switch (step) {
-      case SignUpStep.OTP:
+    switch (currentStep) {
+      case SignUpStepEnum.OTP || SignUpStepEnum.PHONE:
         return (
           <SignUpNow
             isWorkspaceApiLoading={fetchWorkspacesAPIResponse?.isLoading}
@@ -186,80 +200,93 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
             checkingExistingUser={checkingExistingUser}
           />
         );
-      case SignUpStep.GST_DETAILS:
+      case SignUpStepEnum.GST_DETAILS:
         return (
           <SignUpGSTDetails
-            setShowWithoutGstin={() => setStep(SignUpStep.WITHOUT_GSTIN)}
+            setShowWithoutGstin={() => goToStep(SignUpStepEnum.WITHOUT_GSTIN)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
             validateGST={validateGST}
             isValidatingGST={validateGSTAPIResponse?.isLoading}
           />
         );
-      case SignUpStep.WITHOUT_GSTIN:
+      case SignUpStepEnum.WITHOUT_GSTIN:
         return (
           <WithoutGstin
-            goBack={() => setStep(SignUpStep.GST_DETAILS)}
-            setShowContactDetails={() => setStep(SignUpStep.CONTACT_DETAILS)}
+            goBack={() => goToStep(SignUpStepEnum.GST_DETAILS)}
+            setShowContactDetails={() =>
+              goToStep(SignUpStepEnum.CONTACT_DETAILS)
+            }
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
         );
-      case SignUpStep.COMPANY_DETAILS:
+      case SignUpStepEnum.COMPANY_DETAILS:
         return (
           <CompanyDetailsScreen
             goBack={handleGoBackFromCompanyDetails}
-            setShowContactDetails={() => setStep(SignUpStep.CONTACT_DETAILS)}
+            setShowContactDetails={() =>
+              goToStep(SignUpStepEnum.CONTACT_DETAILS)
+            }
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
         );
-      case SignUpStep.CONTACT_DETAILS:
+      case SignUpStepEnum.CONTACT_DETAILS:
         return (
           <ContactDetailsScreen
-            goBack={() => setStep(SignUpStep.COMPANY_DETAILS)}
-            setBusinessCategory={() => setStep(SignUpStep.BUSINESS_CATEGORY)}
+            goBack={() => goToStep(SignUpStepEnum.COMPANY_DETAILS)}
+            setBusinessCategory={() =>
+              goToStep(SignUpStepEnum.BUSINESS_CATEGORY)
+            }
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
         );
-      case SignUpStep.BUSINESS_CATEGORY:
+      case SignUpStepEnum.BUSINESS_CATEGORY:
         return (
           <BusinessCategory
-            goBack={() => setStep(SignUpStep.CONTACT_DETAILS)}
-            setYourIndustry={() => setStep(SignUpStep.YOUR_INDUSTRY)}
+            goBack={() => goToStep(SignUpStepEnum.CONTACT_DETAILS)}
+            setYourIndustry={() => goToStep(SignUpStepEnum.YOUR_INDUSTRY)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
         );
-      case SignUpStep.YOUR_INDUSTRY:
+      case SignUpStepEnum.YOUR_INDUSTRY:
         return (
           <YourIndustry
-            goBack={() => setStep(SignUpStep.BUSINESS_CATEGORY)}
-            setPlanBusiness={() => setStep(SignUpStep.PLAN_BUSINESS)}
-            onRegister={() => setStep(SignUpStep.PLAN_BUSINESS)}
+            goBack={() => goToStep(SignUpStepEnum.BUSINESS_CATEGORY)}
+            setPlanBusiness={() => goToStep(SignUpStepEnum.PLAN_BUSINESS)}
+            onRegister={() => goToStep(SignUpStepEnum.PLAN_BUSINESS)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
             isRegistering={isRegistering}
           />
         );
-      case SignUpStep.PLAN_BUSINESS:
+      case SignUpStepEnum.PLAN_BUSINESS:
         return (
           <PlanYourBusiness
             setSellerDetails={setSellerDetails}
             onSelect={(planCode) => {
               onRegister(planCode);
-              setStep(SignUpStep.LOADING);
+              if (planCode === 'Custom_Pricing') {
+                console.log('planCode: ', planCode);
+                goToStep(SignUpStepEnum.CONTACT_US);
+              } else {
+                goToStep(SignUpStepEnum.LOADING);
+              }
             }}
             onError={() => {
-              setStep(SignUpStep.ERROR);
+              goToStep(SignUpStepEnum.ERROR);
             }}
             onUpdateValue={onUpdateValue}
+            errorObj={errorObj}
+            closeErrorToast={closeErrorToast}
           />
         );
-      case SignUpStep.LOADING:
+      case SignUpStepEnum.LOADING:
         return <LoadingScreen />;
-      case SignUpStep.LAUNCH:
+      case SignUpStepEnum.LAUNCH:
         return (
           <RegistredScreen
             sellerDetails={sellerDetails}
@@ -267,18 +294,17 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
             isLoading={isLaunching}
           />
         );
-      case SignUpStep.ERROR:
+      case SignUpStepEnum.ERROR:
         return <ErrorScreen />;
+      case SignUpStepEnum.CONTACT_US:
+        return <ContactUsScreen />;
       default:
         return null;
     }
   };
 
   useEffect(() => {
-    if (
-      !validateGSTAPIResponse.isFetching &&
-      validateGSTAPIResponse?.isSuccess
-    ) {
+    if (validateGSTAPIResponse?.isSuccess) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
       if (validateGSTAPIResponse?.data) {
         setSellerDetails((prev) => {
@@ -295,13 +321,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
           };
         });
       }
-      setStep(SignUpStep.COMPANY_DETAILS);
-    } else if (
-      !validateGSTAPIResponse.isFetching &&
-      validateGSTAPIResponse?.isError
-    ) {
+      goToStep(SignUpStepEnum.COMPANY_DETAILS);
+    } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
-      //   setStep(SignUpStep.COMPANY_DETAILS);
       dispatch(
         showToast({
           message: (validateGSTAPIResponse.error as any)?.data?.message,
@@ -330,7 +352,21 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
+      } else {
+        checkingExistingUser();
       }
+    } else if (registerSellerAPIResponse.isError) {
+      const fullMessage = (registerSellerAPIResponse?.error as any)?.data
+        ?.message;
+      const match = fullMessage.match(
+        /(?:Error while creating workspace:\s*)+(.*)/
+      );
+      const finalMessage = match ? match[1] : fullMessage;
+      setErrorObj({
+        isError: true,
+        errorMsg: finalMessage,
+      });
+      goToStep(SignUpStepEnum.PLAN_BUSINESS);
     }
   }, [registerSellerAPIResponse]);
 
@@ -344,7 +380,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
         navigate(ALL_ROUTES.HOME_PAGE.path);
         localStorage.removeItem('selectedPlan');
       } else {
-        setStep(SignUpStep.GST_DETAILS);
+        goToStep(SignUpStepEnum.GST_DETAILS);
       }
     }
   }, [fetchWorkspacesAPIResponse]);
@@ -355,17 +391,23 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     <div
       className="sign-up"
       style={{
-        backgroundImage: `url(${SHARED_PNGS.SignUpBg})`,
-        backgroundSize: 'cover',
-        backgroundRepeat: 'no-repeat',
         flex: 1,
       }}
     >
+      <img
+        src={SHARED_WEBPS.SignUpBgWebp}
+        alt=""
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          zIndex: -1,
+        }}
+      />
       {renderStep()}
     </div>
   );
-};
-
-export const SignUpOnboard = () => {
-  return <SignUp initialStep={SignUpStep.LAUNCH} />;
 };

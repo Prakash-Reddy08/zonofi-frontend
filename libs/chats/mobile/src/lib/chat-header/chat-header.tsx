@@ -93,7 +93,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
                   },
                 ]}
               >
-                {titleTruncate(startCase(camelCase(title)), 30)}
+                {titleTruncate(title || '', 30)}
               </Text>
               {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}

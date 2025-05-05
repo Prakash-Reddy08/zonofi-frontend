@@ -1,58 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './products-upload-history.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { ProductsUploadHistoryList } from '@zonofi/commerce-products-stack';
-import {
-  BulkImportEntityType,
-  dispatch,
-  getPaginationKey,
-  getWorkspace,
-  getWorkspaceId,
-  updatePaginationKey,
-  useAppSelector,
-  useLazyGetBulkImportsListQuery,
-} from '@zonofi/seller-rtk-store';
-import {
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
-  SHARED_SVGS,
-} from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
+import { useProductsUploadHistory } from './use-products-upload-history';
+import { useNavigate } from 'react-router-dom';
 
 export const ProductsUploadHistory: React.FC = () => {
   const navigate = useNavigate();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const pagination = useAppSelector(getPaginationKey);
-  const companyCode = useAppSelector(getWorkspace)?.code;
-
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(pagination);
-
-  const [getProductBulkUploadsAPI, getProductBulkUploadsAPIResponse] =
-    useLazyGetBulkImportsListQuery();
-
-  const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
-  const onClickBack = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
-  };
-
-  useEffect(() => {
-    getProductBulkUploadsAPI({
-      companyCode: companyCode,
-      pageNo: pageNo,
-      pageSize: pageSize,
-      body: {
-        entity: BulkImportEntityType.PRODUCT_MASTER,
-        includeCustomerCount: true,
-      },
-    });
-  }, [pageNo, pageSize]);
+  const {
+    pagination,
+    pageSize,
+    pageNo,
+    setPageNo,
+    onClickBack,
+    onSelectPage,
+    getProductBulkUploads,
+    getProductBulkUploadsAPIResponse,
+  } = useProductsUploadHistory();
 
   return (
     <div className="products-upload-history">
@@ -84,6 +50,14 @@ export const ProductsUploadHistory: React.FC = () => {
               }}
               className="products-upload-history-new-upload-btn"
               startIcon={<img src={SHARED_SVGS.FileUploadBlue} alt="" />}
+            />,
+            <ZoButton
+              variant="secondary"
+              label={'Reload'}
+              onClick={() => {
+                getProductBulkUploads();
+              }}
+              className="products-upload-history-new-upload-btn"
             />,
           ]}
           pagination={{
