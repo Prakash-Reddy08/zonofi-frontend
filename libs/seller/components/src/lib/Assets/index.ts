@@ -88,6 +88,7 @@ import UserLogo from './svgs/userLogo.svg';
 import User from './svgs/user.svg';
 import UserDark from './svgs/userDark.svg';
 import UserAddIcon from './svgs/userAddIcon.svg';
+import { ReactComponent as UserAddIconComponent } from './svgs/userAddIcon.svg';
 import UserAdd from './svgs/userAddBlack.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
 import Whatsapp from './svgs/whatsapp.svg';
@@ -225,6 +226,19 @@ import ContactProfile from './svgs/contact-profile.svg';
 import CopyClipBoard from './svgs/copy-clipboard.svg';
 import Contact from './svgs/contact.svg';
 import GSTDoc from './svgs/gst-doc.svg';
+import CustomersBlack from './svgs/customers-black.svg';
+import ProductsBlack from './svgs/products-black.svg';
+import Transactions from './svgs/transactions.svg';
+import UserBlack from './svgs/user-black.svg';
+import ArrowDown from './svgs/arrow-down.svg';
+import ArrowUp from './svgs/arrow-up.svg';
+import InfoBlack from './svgs/info-black.svg';
+import UnselectedRadio from './svgs/unselected-radio.svg';
+import SelectedRadio from './svgs/selected-radio.svg';
+import TrashCan from './pngs/trash-can.png';
+import RightArrowBlack from './svgs/right-arrow-black.svg';
+import { ReactComponent as ManageAccount } from './svgs/manage-account.svg';
+
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -268,6 +282,7 @@ export const PNGS = {
   ReportIcon2,
   ReportIcon3,
   ReportIcon4,
+  TrashCan,
 };
 
 export const SVGS = {
@@ -345,6 +360,7 @@ export const SVGS = {
   UserDark: UserDark,
   UserLogo: UserLogo,
   UserAddIcon: UserAddIcon,
+  UserAddIconComponent: UserAddIconComponent,
   UserAdd: UserAdd,
   WarningSymbol: WarningSymbol,
   Whatsapp: Whatsapp,
@@ -451,4 +467,15 @@ export const SVGS = {
   CopyClipBoard,
   Contact,
   GSTDoc,
+  CustomersBlack,
+  ProductsBlack,
+  Transactions,
+  UserBlack,
+  ArrowDown,
+  ArrowUp,
+  InfoBlack,
+  UnselectedRadio,
+  SelectedRadio,
+  RightArrowBlack,
+  ManageAccount,
 };
