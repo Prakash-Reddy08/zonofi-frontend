@@ -15,6 +15,8 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
   TableSkeleton,
   colors,
 } from '@zonofi/shared';
@@ -616,11 +618,9 @@ export const PaymentsScreen: React.FC = () => {
               onOpenDetails={onOpenDetails}
             />
           ) : (
-            <EmptyView
-              image={SVGS.NoSchemeIcon}
-              header={'No Payments available.'}
-              subHeader={''}
-              minHeight={'75vh'}
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoPaymentsImage}
+              text={'No payments to show'}
             />
           )}
         </View>
