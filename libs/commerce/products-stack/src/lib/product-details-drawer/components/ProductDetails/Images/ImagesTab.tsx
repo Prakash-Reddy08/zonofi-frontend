@@ -163,7 +163,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
             : imageFile?.file.type,
-        subType: 'featured',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });

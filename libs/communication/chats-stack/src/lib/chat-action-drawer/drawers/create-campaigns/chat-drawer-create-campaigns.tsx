@@ -146,6 +146,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
   } = useTemplates();
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
@@ -1678,6 +1680,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
+
+
   const renderTemplateView = () => (
     <main className="chat-drawer-main create-campaign-container">
       <ChatDetailsHeader
@@ -1699,6 +1703,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
         setLanguagePopup={setLanguagePopup}
         selectedLanguage={selectedLanguage}
         setSelectedLanguage={setSelectedLanguage}
+        handleKeyEnter={handleKeyEnter}
+        isNoRecords={isNoRecords}
       />
     </main>
   );

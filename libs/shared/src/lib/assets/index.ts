@@ -498,6 +498,7 @@ import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
+import NoTemplates from './svgs/no-templates.svg';
 import SignUpBgWebp from './webps/sign-up-bg.webp';
 import ThankYou from './pngs/thank-you.png';
 
@@ -579,6 +580,7 @@ export const SHARED_SVGS = {
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
   SearchNew: SearchNew,
+  NoTemplates,
   NotificationThreadIcon,
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
@@ -871,6 +873,7 @@ export const SHARED_SVGS = {
   kebabMenuBlueIcon,
   AcceptTick,
   searchIcon,
+  searchIconComponent,
   InvoiceIcon,
   OrderIcon,
   detailsBlue,
