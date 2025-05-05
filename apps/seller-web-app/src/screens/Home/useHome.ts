@@ -523,7 +523,9 @@ export const useHome = () => {
       },
       (res) => {
         const checklistData = res?.find(
-          (item: any) => item?.type === 'checklist'
+          (item: any) =>
+            item?.type === 'checklist' &&
+            item?.name === 'usertour-qa-test-checklist'
         );
 
         if (!checklistData) return;
