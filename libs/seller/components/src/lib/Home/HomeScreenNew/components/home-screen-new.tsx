@@ -1,33 +1,32 @@
 import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useState } from 'react';
 import './home-screen-new.scss';
-import { SHARED_PNGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { Socket } from 'socket.io-client';
 import usertour from 'usertour.js';
+import { LinearProgress } from '@mui/material';
 
 export interface HomeScreenNewProps {
   onClick: (item: any) => void;
   userId: string;
-  emitChecklistEvents: ({
-    socket,
-    sessionId,
-    checklistItem,
-    userID,
-    path,
-  }: {
-    socket: Socket;
-    sessionId: string;
-    checklistItem: any;
-    userID: string;
-    path: string;
-  }) => void;
+  // emitChecklistEvents: ({
+  //   socket,
+  //   sessionId,
+  //   checklistItem,
+  //   userID,
+  //   path,
+  // }: {
+  //   socket: Socket;
+  //   sessionId: string;
+  //   checklistItem: any;
+  //   userID: string;
+  //   path: string;
+  // }) => void;
   checklistItem: any;
   sessionId: any;
   newSellerName: string;
   cachedChecklistItems: any[];
-  setCachedChecklistItems: (items: any[]) => void;
   stepStates: any[];
-  setStepStates: (items: any[]) => void;
 }
 
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
@@ -35,7 +34,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   newSellerName,
   cachedChecklistItems,
   stepStates,
-  setStepStates,
   userId,
 }) => {
   const [activeChecklistItem, setActiveChecklistItem] = useState<string | null>(
@@ -73,6 +71,14 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     }
   }, [stepStates, cachedChecklistItems]); // Re-run when stepStates change
 
+  console.log('cachedChecklistItems', cachedChecklistItems);
+  const toKebabCase = (str) => {
+    return str
+      .replace(/([a-z])([A-Z])/g, '$1-$2') // add dash between camelCase
+      .replace(/\s+|_+/g, '-') // replace spaces and underscores with dash
+      .toLowerCase(); // convert to lowercase
+  };
+
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -101,6 +107,50 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               Follow the steps in sequence, clicking Create to complete each
               action, and track your progress with the indicator.
             </span>
+          </div>
+
+          <div className="home-screen-new-container-body-progress-bar">
+            <LinearProgress
+              variant="determinate"
+              value={0}
+              sx={{
+                width: '100%',
+                height: '10px',
+                zIndex: 5,
+                borderRadius: '50px',
+                backgroundColor: '#CCEFE0',
+                '& .MuiLinearProgress-bar': {
+                  backgroundColor: '#2ABB7F',
+                  borderRadius: '50px',
+                },
+              }}
+            />
+            <div
+              style={{
+                display: 'flex',
+                gap: '2px',
+                zIndex: 6,
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CheckComp}
+                width={16}
+                height={16}
+                colors={{ fill: '#2ABB7F' }}
+              />
+              <span
+                className="primary-font-semibold"
+                style={{
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  color: 'black',
+                }}
+              >
+                0% complete
+              </span>
+            </div>
           </div>
 
           <div className="home-screen-new-container-body-steps">
@@ -155,7 +205,9 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         e.stopPropagation();
                         await handleStepClick(item);
                       }}
-                      className={`home-screen-new-container-body-steps-item-button ${
+                      className={`home-screen-new-container-body-steps-item-button ${toKebabCase(
+                        item?.name
+                      )} ${
                         activeChecklistItem === item?.id
                           ? 'button-selected'
                           : ''
