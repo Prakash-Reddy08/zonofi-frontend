@@ -89,7 +89,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
               <ZoInputText
                 title="Contact Name"
                 required={true}
-                placeholder="Placeholder"
+                placeholder="Enter Contact Name"
                 name="contactName"
                 focusInput={true}
                 startAdornment={
@@ -131,7 +131,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 <ZoInputText
                   title="Phone Number"
                   required={true}
-                  placeholder="Placeholder"
+                  placeholder="Enter Phone Number"
                   name="phoneNumber"
                   startAdornment={
                     !sellerDetails.isEmail ? (
@@ -163,7 +163,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 <ZoInputText
                   title="Email Id"
                   required={true}
-                  placeholder="Placeholder"
+                  placeholder="Enter Email id"
                   name="email"
                   startAdornment={
                     <span className="icon">

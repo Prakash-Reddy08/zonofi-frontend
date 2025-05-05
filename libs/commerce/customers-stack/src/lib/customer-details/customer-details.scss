@@ -160,6 +160,8 @@
           padding: 8px 4px;
           z-index: 100;
           min-width: 110px;
+          max-height: 240px;
+          overflow-y: scroll;
         }
 
         .hover_segments ul {
@@ -375,6 +377,8 @@
   list-style: none;
   padding: 0;
   margin: 0;
+  max-height: 280px;
+  overflow-y: scroll;
 
   .teamMember_item {
     display: flex;

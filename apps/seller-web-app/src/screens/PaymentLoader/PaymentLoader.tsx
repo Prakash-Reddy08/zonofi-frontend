@@ -1,7 +1,10 @@
-import { useLazyGetPaymentStatusQuery } from '@zonofi/seller-rtk-store';
+import {
+  SignUpStepEnum,
+  useLazyGetPaymentStatusQuery,
+} from '@zonofi/seller-rtk-store';
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { SignUp, SignUpStep } from '../SignUp/SignUp';
+import { SignUp } from '../SignUp/SignUp';
 
 export const PaymentLoader: React.FC = () => {
   const navigate = useNavigate();
@@ -11,13 +14,13 @@ export const PaymentLoader: React.FC = () => {
   const workspaceId = searchParams.get('workspaceId');
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const [initialStep, setInitialStep] = useState<SignUpStep>(
-    SignUpStep.LOADING
+  const [initialStep, setInitialStep] = useState<SignUpStepEnum>(
+    SignUpStepEnum.LOADING
   );
   const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
 
   const navigateToPlansPage = () => {
-    navigate(`/signup?step=${SignUpStep.PLAN_BUSINESS}`);
+    navigate(`/signup?step=${SignUpStepEnum.PLAN_BUSINESS}`);
   };
 
   useEffect(() => {
@@ -60,7 +63,7 @@ export const PaymentLoader: React.FC = () => {
     ) {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      setInitialStep(SignUpStep.LAUNCH);
+      setInitialStep(SignUpStepEnum.LAUNCH);
     }
   }, [paymentStatusRes]);
 

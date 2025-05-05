@@ -242,6 +242,7 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
+import { ReactComponent as searchIconComponent } from './svgs/search-icon.svg';
 import { ReactComponent as detailsBlue } from './svgs/detailsBlue.svg';
 import { ReactComponent as otherInfoBlue } from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
@@ -363,6 +364,7 @@ import CloseRed from './svgs/closeRed.svg';
 import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import ArrowDownBlue from './svgs/arrowDownBlue.svg';
+import AddCircleIconBlue from './svgs/AddCircleIconBlue.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video.png';
@@ -397,6 +399,7 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
+import { ReactComponent as SendArrowComponent } from './svgs/sendArrowBlack.svg';
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
@@ -490,12 +493,27 @@ import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
+import SearchIcon from './svgs/searchIcon.svg';
+import EnterIcon from './svgs/enter_mac_key.svg';
+import DiscountOfferSVG from './svgs/discount_offer.svg';
+import FreeOfferSVG from './svgs/free_offer.svg';
 import LoadingAnimationGif from './gifs/loading-animation.gif';
 import BookOrderView from './svgs/book-order-view.svg';
 import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
+import SignUpBgWebp from './webps/sign-up-bg.webp';
+import NoTemplates from './svgs/no-templates.svg';
+import ThankYou from './pngs/thank-you.png';
+import HourGlass from './svgs/hour-glass.svg';
+import NoInvoicesImage from './pngs/no-invoices-image.png';
+import NoCustomersImage from './pngs/no-customers-image.png';
+import NoPaymentsImage from './pngs/no-payments-image.png';
+import NoPriceListsImage from './pngs/no-pricelist-image.png';
+import NoReturnsImage from './pngs/no-returns-image.png';
+import NoSchemesImage from './pngs/no-schemes-image.png';
+import NoLedgersImage from './pngs/no-ledgers-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -506,6 +524,10 @@ export const SHARED_LOTTIES = {
 
 export const SHARED_GIFS = {
   LoadingAnimationGif,
+};
+
+export const SHARED_WEBPS = {
+  SignUpBgWebp,
 };
 
 export const SHARED_PNGS = {
@@ -538,6 +560,14 @@ export const SHARED_PNGS = {
   SetupWABA: Whatsapp,
   PublishCampaign,
   ProductsEmpty,
+  ThankYou,
+  NoInvoicesImage,
+  NoCustomersImage,
+  NoPaymentsImage,
+  NoPriceListsImage,
+  NoReturnsImage,
+  NoSchemesImage,
+  NoLedgersImage,
 };
 
 export const SHARED_SVGS = {
@@ -570,6 +600,7 @@ export const SHARED_SVGS = {
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
   SearchNew: SearchNew,
+  NoTemplates,
   NotificationThreadIcon,
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
@@ -862,6 +893,7 @@ export const SHARED_SVGS = {
   kebabMenuBlueIcon,
   AcceptTick,
   searchIcon,
+  searchIconComponent,
   InvoiceIcon,
   OrderIcon,
   detailsBlue,
@@ -934,6 +966,7 @@ export const SHARED_SVGS = {
   CloseRed,
   ArrowDownDark,
   ArrowDownBlue,
+  AddCircleIconBlue,
   CampaignDefaultTemplate,
   CampaignDefaultTemplateDoc,
   CampaignDefaultTemplateLocation,
@@ -958,6 +991,7 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  SendArrowComponent: SendArrowComponent,
   upgradeIcon,
   compairIcon,
   CloseBlack,
@@ -996,5 +1030,10 @@ export const SHARED_SVGS = {
   StartIcon,
   SettingsBlack,
   ExternalBlack,
+  SearchIcon,
+  EnterIcon,
+  DiscountOfferSVG,
+  FreeOfferSVG,
   BulkUploadSuccess,
+  HourGlass,
 };

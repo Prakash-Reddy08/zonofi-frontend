@@ -282,56 +282,52 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   ];
 
 
-  // const parsedCheckboxData = {
-  //   checkboxIcon: (() => {
-  //     if (!customersIds?.length) {
-  //       return SHARED_SVGS.CheckBoxDefault;
-  //     }
+  const parsedCheckboxData = {
+    checkboxIcon: (() => {
+      if (!assignedParsedCustomerIds?.length) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
 
-  //     const currentPageIds =
-  //       customersData
-  //         ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
-  //         ?.map((item) => item.inviteId) || [];
+      const currentPageIds =
+        customersData
+          ?.map((item) => item.inviteId) || [];
 
-  //     const currentPageSelectedCount = currentPageIds.filter((id) =>
-  //       customersIds.includes(id)
-  //     ).length;
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        assignedParsedCustomerIds.includes(id)
+      ).length;
 
-  //     if (currentPageSelectedCount === 0) {
-  //       return SHARED_SVGS.CheckBoxDefault;
-  //     }
-  //     if (currentPageSelectedCount === currentPageIds.length) {
-  //       return SHARED_SVGS.CheckBoxZonoBlue;
-  //     }
-  //     return SHARED_SVGS.Neutral;
-  //   })(),
-  //   handleCheckboxClick: () => {
-  //     const currentPageIds =
-  //       customersData
-  //         ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
-  //         ?.map((item) => item?.inviteId) || [];
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxZonoBlue;
+      }
+      return SHARED_SVGS.Neutral;
+    })(),
+    handleCheckboxClick: () => {
+      const currentPageIds =
+        customersData
+          ?.map((item) => item?.inviteId) || [];
 
-  //     if (currentPageIds?.every((id) => customersIds?.includes(id))) {
-  //       // Deselect only the customers from current page
-  //       const currentPageIds = customersData
-  //         ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
-  //         ?.map((item) => item.inviteId);
-  //       const newSelectedIds = customersIds?.filter(
-  //         (id) => !currentPageIds?.includes(id)
-  //       );
-  //       onChange('customersIds', newSelectedIds);
-  //     } else {
-  //       // Add current page customers to existing selection
-  //       const currentPageIds =
-  //         customersData
-  //           ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
-  //           ?.map((item) => item.inviteId) ?? [];
-  //       const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
+      if (currentPageIds?.every((id) => assignedParsedCustomerIds?.includes(id))) {
+        // Deselect only the customers from current page
+        const currentPageIds = customersData
+          .map((item) => item.inviteId);
+        const newSelectedIds = assignedParsedCustomerIds?.filter(
+          (id) => !currentPageIds?.includes(id)
+        );
+        onChange('assignedParsedCustomerIds', newSelectedIds);
+      } else {
+        // Add current page customers to existing selection
+        const currentPageIds =
+          customersData
+            ?.map((item) => item.inviteId) ?? [];
+        const newSelectedIds = [...(assignedParsedCustomerIds ?? []), ...currentPageIds];
 
-  //       onChange('customersIds', newSelectedIds);
-  //     }
-  //   },
-  // };
+        onChange('assignedParsedCustomerIds', newSelectedIds);
+      }
+    },
+  };
 
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
@@ -540,7 +536,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     '',
     () => {},
     '',
-    () => {}
+    () => {},
+    parsedCheckboxData
   );
 
   const getCustomerList = () => {
@@ -627,6 +624,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     searchAddPageNo,
     setSearchAddPageNo,
     actionToastData,
+    parsedCheckboxData,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignCustomersResponse?.isLoading,
   };

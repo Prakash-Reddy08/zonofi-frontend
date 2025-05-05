@@ -8,7 +8,10 @@ import {
 
 export const useMyAccount = () => {
   const workspaceData = useAppSelector(getWorkspace);
-  const tabs = [{ tabName: 'General', tabIcon: SVGS.GeneralIconComponent }];
+  const tabs = [
+    { tabName: 'General', tabIcon: SVGS.GeneralIconComponent },
+    { tabName: 'Manage Account', tabIcon: SVGS.ManageAccount },
+  ];
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
   const [selectedTab, setSelectedTab] = useState(0);
@@ -43,11 +46,16 @@ export const useMyAccount = () => {
       modalType: 'OtherEdit',
     });
   };
-  useEffect(() => {
+
+  const getCreditAndBillilngAPICall = () => {
     getCreditAndBillilngAPI({
       sellerWorkspaceId: workspaceData.id,
     });
+  };
+  useEffect(() => {
+    getCreditAndBillilngAPICall();
   }, []);
+
   return {
     tabs,
     selectedTab,
@@ -58,6 +66,7 @@ export const useMyAccount = () => {
     onCloseModal,
     openContactEdit,
     openOtherDetailsEdit,
+    getCreditAndBillilngAPICall,
     getCreditAndBillilngAPIResponse,
   };
 };

@@ -72,6 +72,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   } = useCart({
     onCloseRemapModal,
   });
+
   let orderLines = useAppSelector(getActivePOOrderLines);
   if (selectedOrder?.poFile) {
     orderLines = flatMap(selectedOrder?.poFileRes?.files, 'lines');
@@ -82,13 +83,15 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
-    const filteredProduct = orderLines?.find((line: POLineData) => {
-      const isMatching =
-        line?.productVariantId === selectedOrderId ||
-        line?.product?.sku === selectedOrderId ||
-        line?.product?.productVariantId === selectedOrderId;
-      return isMatching;
-    });
+    const filteredProduct = !isUndefined(selectedOrderId)
+      ? orderLines?.find((line: POLineData) => {
+          const isMatching =
+            line?.productVariantId === selectedOrderId ||
+            line?.product?.sku === selectedOrderId ||
+            line?.product?.productVariantId === selectedOrderId;
+          return isMatching;
+        })
+      : undefined;
 
     if (variant === AddToCartVariant.CART) {
       const {
@@ -436,7 +439,6 @@ const styles = (variant: AddToCartVariant) =>
         : globalStyles.flexRowAlCenter,
     linePrice: {
       color: colors['lightTheme'].primaryTextBlack,
-      // ...globalStyles.mR2,
       ...globalStyles.ttHovesMedium12,
       ...(variant !== AddToCartVariant.DETAILS
         ? { ...globalStyles.alignSelfFlexEnd, ...globalStyles.mR4 }

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { InteractionManager, View } from 'react-native';
+import React, { useCallback, useEffect } from 'react';
+import { View } from 'react-native';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -25,77 +25,67 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      InteractionManager.runAfterInteractions(() => {
-        getData();
-        getMaybeLater();
-      });
-    }, [])
-  );
+  const fetchData = useCallback(async () => {
+    try {
+      const hideIntroScreens = await getDataFromAsyncStorage(
+        AsyncStorageKeys.HIDEINTROSCREENS
+      );
+      setShowIntroScreens(hideIntroScreens === null);
 
+      const maybeLater = await getDataFromAsyncStorage(
+        AsyncStorageKeys.MAYBELATERPRESSED
+      );
+      setMaybeLaterPressed(maybeLater === 'true');
+    } catch (error) {
+      console.error('Error fetching data from AsyncStorage:', error);
+    }
+  }, []);
+
+  // Navigate to the appropriate screen
   const navigateToHomeScreen = () => {
-    //@ts-ignore
+    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
       screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
     });
   };
 
-  const checkNotificationPermission = async () => {
+  const handleNotificationPermission = async () => {
     if (maybeLaterPressed) {
       navigateToHomeScreen();
-    } else {
-      checkNotifications()
-        .then(({ status }) => {
-          switch (status) {
-            case RESULTS.GRANTED:
-              navigateToHomeScreen();
-              break;
-            default:
-              navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
-              break;
-          }
-        })
-        .catch((err) => console.log(err));
+      return;
+    }
+
+    try {
+      const { status } = await checkNotifications();
+      if (status === RESULTS.GRANTED) {
+        navigateToHomeScreen();
+      } else {
+        navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
+      }
+    } catch (error) {
+      console.error('Error checking notification permissions:', error);
+      navigateToHomeScreen();
     }
   };
 
   useEffect(() => {
-    setTimeout(() => {
-      if (isAuthenticated) {
-        checkNotificationPermission();
-      } else {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-          screen: showIntroScreens
-            ? ZONOAPPROUTES.ONBOARDING_SCREEN
-            : ZONOAPPROUTES.LOGIN_SCREEN,
-        });
-      }
-    }, 300);
-  }, [isAuthenticated, showIntroScreens]);
-
-  const getData = async () => {
-    try {
-      const value = await getDataFromAsyncStorage(
-        AsyncStorageKeys.HIDEINTROSCREENS
-      );
-      if (value !== null) {
-        setShowIntroScreens(false);
-      } else {
-        setShowIntroScreens(true);
-      }
-    } catch (e) {
-      //
+    if (isAuthenticated) {
+      handleNotificationPermission();
+    } else {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+        screen: showIntroScreens
+          ? ZONOAPPROUTES.ONBOARDING_SCREEN
+          : ZONOAPPROUTES.LOGIN_SCREEN,
+      });
     }
-  };
+  }, [isAuthenticated, showIntroScreens, maybeLaterPressed]);
 
-  const getMaybeLater = async () => {
-    const myabePressed = await getDataFromAsyncStorage(
-      AsyncStorageKeys.MAYBELATERPRESSED
-    );
-    setMaybeLaterPressed(myabePressed === 'true');
-  };
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [fetchData])
+  );
 
   return (
     <ScreenWrapper containerStyle={[globalStyles.alignItemsCenter]}>

@@ -50,6 +50,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
       style={[globalStyles.alignSelfStretch, { opacity: disabled ? 0.6 : 1 }]}
       activeOpacity={0.7}
       eventType={eventType}
+      hitSlop={globalStyles.hitSlopStyle}
     >
       <LinearGradient
         colors={gradientColor}
