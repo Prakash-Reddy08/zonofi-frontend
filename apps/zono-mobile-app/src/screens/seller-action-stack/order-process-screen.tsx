@@ -1,3 +1,5 @@
+import React from 'react';
+import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ACTUAL_WIDTH,
@@ -11,8 +13,6 @@ import {
   useGetOrderProcessed,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
-import React from 'react';
-import { View } from 'react-native';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { ActivityIndicator } from 'react-native-paper';
 

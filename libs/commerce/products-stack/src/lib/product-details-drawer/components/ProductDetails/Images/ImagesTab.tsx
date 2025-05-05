@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   GripVertical,
   MoreVertical,
@@ -20,7 +20,14 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
-import { getDocumentAsync, getFileInfo, getFileType } from '@zonofi/shared';
+import {
+  CustomSvg,
+  getDocumentAsync,
+  getFileInfo,
+  getFileType,
+  SHARED_SVGS,
+  useOuterClick,
+} from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 
@@ -118,20 +125,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   const [updateProduct, updateProductResponse] =
     usePostProductDetailsMutation();
 
-  const handleMenuClick = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setActiveMenu(activeMenu === id ? null : id);
-  };
-
-  const handleClickOutside = () => {
-    setActiveMenu(null);
-    setShowAddMediaMenu(false);
-  };
-
-  React.useEffect(() => {
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, []);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [getPresignedUrl, getPresignedUrlResponse] =
@@ -163,7 +156,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
             : imageFile?.file.type,
-        subType: 'featured',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
@@ -450,8 +442,71 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
     setPreviewImage(null);
   };
 
-  const renderImages = () => {
+  const getImagesTabListActions = (item: any) => {
+    return [
+      {
+        icon: SHARED_SVGS.EyeSvg,
+        text: 'View Image',
+        onClick: () => handlePreviewImage(item.redirectUrl),
+        fontColor: 'black',
+      },
+      {
+        icon: SHARED_SVGS.DeleteIconRed,
+        text: 'Delete',
+        onClick: () => {
+          onUploadFile({
+            presignedUrl: item?.redirectUrl,
+            uploadType: 'delete_upload',
+            sequenceNo: item?.sequenceNo,
+          });
+        },
+        fontColor: 'black',
+      },
+    ];
+  };
+
+  const RenderImages: React.FC<{ getImagesTabListActions: any }> = ({
+    getImagesTabListActions,
+  }) => {
     const images = data?.products?.[0]?.productVariants?.[0]?.assets;
+
+    const [kebabMenuOpen, setKebabMenuOpen] = useState<boolean>(false);
+    const [kebabMenuHovered, setKebabMenuHovered] = useState<string | null>(
+      null
+    );
+    const [hoveredItemIndex, setHoveredItemIndex] = useState<number | null>(
+      null
+    );
+
+    const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(
+      null
+    );
+
+    const menuRef = useRef<HTMLDivElement>(null);
+    const menuListRef = useOuterClick((event) => {
+      if ((event.target as Element).closest('.kebab-menu-list-ref')) return;
+      setKebabMenuOpen(false);
+    });
+
+    const handleKebabClick = (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setMenuPos({ x: e.clientX, y: e.clientY });
+      setKebabMenuOpen(true);
+    };
+
+    useEffect(() => {
+      console.log(
+        'menuPos',
+        menuPos,
+        ' kebabMenuOpen : ',
+        kebabMenuOpen,
+        ' right : ',
+        window.innerWidth -
+          (menuRef?.current?.getBoundingClientRect()?.left || 0)
+      );
+    }, [menuPos, kebabMenuOpen]);
+
     return (
       <div
         style={{
@@ -467,7 +522,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           </div>
 
           <div className="media-items">
-            {images.map((item) => {
+            {images.map((item, idx) => {
               console.log(
                 'item : ',
                 item,
@@ -510,59 +565,136 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                   )} */}
                     </div>
                   </div>
-
-                  <button
-                    className="media-item-menu"
-                    onClick={(e) => handleMenuClick(item.filename, e)}
-                  >
-                    <MoreVertical size={16} />
-                  </button>
-
-                  {activeMenu === item?.filename && (
-                    <div
-                      className="menu-dropdown"
-                      style={{
-                        position: 'absolute',
-                        top: 'auto',
-
-                        right: 0,
-                        zIndex: 1000,
-                      }}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        className="menu-item"
-                        onClick={() => handlePreviewImage(item.redirectUrl)}
-                      >
-                        <Eye size={16} />
-                        View Image
-                      </button>
-                      {/* <button
-                    onClick={() => {
-                      setReuploading(true);
-                      setReuploadSequenceNo(item.sequenceNo);
-                      handleUploadClick();
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      position: 'relative',
                     }}
-                    className="menu-item"
                   >
-                    <RotateCw size={16} />
-                    Re-upload
-                  </button> */}
-                      <button
-                        onClick={() =>
-                          onUploadFile({
-                            presignedUrl: item?.redirectUrl,
-                            uploadType: 'delete_upload',
-                            sequenceNo: item?.sequenceNo,
-                          })
-                        }
-                        className="menu-item delete"
-                      >
-                        <Trash2 size={16} />
-                        Delete
-                      </button>
+                    <div
+                      ref={menuRef}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '4px',
+                        borderRadius: '2px',
+                        backgroundColor:
+                          kebabMenuHovered === `images${idx}`
+                            ? '#ceeaf9'
+                            : 'transparent',
+                        cursor: 'pointer',
+                      }}
+                      onClick={handleKebabClick}
+                      onMouseEnter={() => {
+                        setKebabMenuHovered(`images${idx}`);
+                        setHoveredItemIndex(idx);
+                      }}
+                      onMouseLeave={() => {
+                        setKebabMenuHovered(null);
+                        setHoveredItemIndex(null);
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SHARED_SVGS.KebabMenuComp}
+                        colors={{
+                          fill:
+                            kebabMenuHovered === `images${idx}`
+                              ? '#32A7E8'
+                              : '#000000',
+                        }}
+                        width={20}
+                        height={20}
+                      />
                     </div>
-                  )}
+                    {menuPos && kebabMenuOpen && (
+                      <div
+                        ref={menuListRef}
+                        className="kebab-menu-list-ref"
+                        style={{
+                          display: 'flex',
+                          position: 'fixed',
+                          top: menuPos.y + 18,
+                          right:
+                            window.innerWidth -
+                            (menuRef?.current?.getBoundingClientRect()?.right ||
+                              0),
+                          flexDirection: 'column',
+                          alignItems: 'flex-start',
+                          background: '#FFFFFF',
+                          borderRadius: '6px',
+                          paddingBlock: '8px',
+                          zIndex: '9999999',
+                          gap: '4px',
+                          boxShadow: '0px 0px 12px 0px rgba(0, 0, 0, 0.25)',
+                        }}
+                      >
+                        {getImagesTabListActions(item)?.map((action, index) => (
+                          <React.Fragment key={index}>
+                            {index > 0 &&
+                              index < getImagesTabListActions(item)?.length && (
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    width: '100%',
+                                    height: '1px',
+                                    background: '#F0F0F0',
+                                  }}
+                                />
+                              )}
+                            <div
+                              onMouseEnter={() => setHoveredItemIndex(index)}
+                              onMouseLeave={() => setHoveredItemIndex(null)}
+                              style={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                padding: '8px 16px',
+                                boxSizing: 'border-box',
+                                gap: '12px',
+                                width: '100%',
+                                cursor: 'pointer',
+                                background:
+                                  hoveredItemIndex === index
+                                    ? '#EBF6FD'
+                                    : 'transparent',
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                action.onClick();
+                                setKebabMenuOpen(false);
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <img
+                                  src={action.icon}
+                                  width={20}
+                                  height={20}
+                                  alt="edit-icon"
+                                />
+                              </div>
+                              <span
+                                className="primary-font-regular"
+                                style={{
+                                  fontSize: '14px',
+                                  lineHeight: '20px',
+                                  color: action.fontColor,
+                                }}
+                              >
+                                {action.text}
+                              </span>
+                            </div>
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -635,9 +767,14 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       </div>
     );
   };
+
   return (
     <div className="product-images">
-      {showEmptyState ? emptyStateRender() : renderImages()}
+      {showEmptyState ? (
+        emptyStateRender()
+      ) : (
+        <RenderImages getImagesTabListActions={getImagesTabListActions} />
+      )}
 
       <Dialog
         open={!!previewImage}

@@ -1,13 +1,13 @@
 import React from 'react';
 import { useErpProductsUploadBatchDetails } from './hooks/useErpProductsUploadBatchDetails';
-import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import { getHistoryTaskTag, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import './erp-products-upload-batch-details.scss';
 import { BulkImportStatus } from '@zonofi/seller-rtk-store';
 import { ErpProductUploadBatchTable } from './erp-products-upload-batch-table';
+
 export const ErpProductsUploadBatchDetails: React.FC = () => {
   const {
     onClickBack,
-    getTaskTag,
     onSetPageSize,
     onSetPageNo,
     pageNo,
@@ -23,6 +23,7 @@ export const ErpProductsUploadBatchDetails: React.FC = () => {
     selectedTab,
     setSelectedTab,
   } = useErpProductsUploadBatchDetails();
+
   return (
     <div className="erp-product-upload-batch-details">
       <div className="erp-product-upload-navigation-header">
@@ -34,7 +35,7 @@ export const ErpProductsUploadBatchDetails: React.FC = () => {
           <div className="erp-product-details">
             <div>{fileName}</div>
           </div>
-          {getTaskTag(status as BulkImportStatus)}
+          {getHistoryTaskTag(status as BulkImportStatus)}
         </div>
         <div className="erp-product-upload-navigation-header-right primary-font-semibold">
           <img src={SHARED_SVGS.DownloadBlue} alt="" /> Download

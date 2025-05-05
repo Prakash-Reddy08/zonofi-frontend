@@ -16,6 +16,10 @@ interface TopUpModalDetailsProps {
   setAmount: (val: string) => void;
   availableOrderCredits: string;
   availableMessageCredits: string;
+  selectedOrderAmount: string;
+  setSelectedOrderAmount: (val: string) => void;
+  selectedMessageAmount: string;
+  setSelectedMessageAmount: (val: string) => void;
 }
 
 const orderamountOptions = ['2000', '4000', '6000', '8000', '10000', '15000'];
@@ -29,14 +33,12 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   setAmount,
   availableMessageCredits,
   availableOrderCredits,
+  selectedMessageAmount,
+  selectedOrderAmount,
+  setSelectedMessageAmount,
+  setSelectedOrderAmount,
 }) => {
   const workspaceData = useAppSelector(getWorkspace);
-  const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
-    null
-  );
-  const [selectedMessageAmount, setSelectedMessageAmount] = useState<
-    string | null
-  >(null);
   const [topUpReq, topUpRes] = useTopUpMutation();
 
   const getTotalAmount = () => {

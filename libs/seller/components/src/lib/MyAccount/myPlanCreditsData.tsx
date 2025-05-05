@@ -1,4 +1,4 @@
-import React, { useState, useContext, useMemo } from 'react';
+import React, { useState, useContext, useMemo, useEffect, useRef } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -8,23 +8,29 @@ import { Tooltip } from '@mui/material';
 import { TopUpModalDetails } from './components/topUpModalDetails';
 import {
   BillingAndPlanDetailsResponse,
+  getWorkspace,
+  useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
+  useLazyGetPaymentStatusQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { TopUpPaymentLoader } from './components/top-up-payment-loader';
+import { TopUpStatusModal } from './components/top-up-status-modal';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
     typeof useLazyGetBillingAndPlanDetailsQuery
   >[1];
+  setIsTopUpModalOpen: (val: boolean) => void;
 }
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
+  setIsTopUpModalOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
-  const [topUpAmount, setTopUpAmount] = useState('');
   const isLoading = useMemo(
     () => getCreditAndBillilngAPIResponse.isLoading,
     [getCreditAndBillilngAPIResponse]
@@ -50,6 +56,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
     messageConsumption,
     orderConsumption
   );
+
   return (
     <div
       className="myPlanAndCredits"
@@ -349,23 +356,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           </span>
         </div>
       </div>
-      <TopUpModalDetails
-        isOpen={isTopUpModalOpen}
-        onClose={() => setIsTopUpModalOpen(false)}
-        onConfirm={(amount) => {
-          console.log('Top up with:', amount);
-          setIsTopUpModalOpen(false);
-          // handle actual top-up logic
-        }}
-        amount={topUpAmount}
-        setAmount={setTopUpAmount}
-        availableMessageCredits={getFormattedAmount(
-          accountBalance?.find((x) => x?.balanceType === 'consumptions')?.amount
-        )}
-        availableOrderCredits={getFormattedAmount(
-          accountBalance?.find((x) => x?.balanceType === 'transactions')?.amount
-        )}
-      />
     </div>
   );
 };

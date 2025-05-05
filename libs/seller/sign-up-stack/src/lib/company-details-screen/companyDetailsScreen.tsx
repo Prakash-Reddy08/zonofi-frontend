@@ -31,13 +31,13 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
   const validateFields = () => {
     const newErrors: { companyName?: string; pinCode?: string } = {};
 
-    if (sellerDetails?.pinCode && sellerDetails.pinCode.length !== 6) {
+    if (sellerDetails?.pinCode && sellerDetails.pinCode?.length !== 6) {
       newErrors.pinCode = 'Pin Code must be 6 digits';
     }
 
     setErrors(newErrors);
 
-    return Object.keys(newErrors).length === 0;
+    return Object.keys(newErrors)?.length === 0;
   };
   useEffect(() => {
     getStatesReq();
@@ -98,7 +98,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </span>
                 <div className="content">
                   <label>Company Name</label>
-                  <span className="primary-font-regular seller-font-size-small company-detail-item-text">
+                  <span className="primary-font-regular seller-font-size-medium company-detail-item-text">
                     {sellerDetails?.companyName}
                   </span>
                 </div>
@@ -115,7 +115,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                   </span>
                   <div className="content">
                     <label>GSTIN</label>
-                    <span className="primary-font-regular seller-font-size-small company-detail-item-text">
+                    <span className="primary-font-regular seller-font-size-medium company-detail-item-text">
                       {sellerDetails?.gstin}{' '}
                       <img
                         src={SVGS.SuccessTick}
@@ -139,7 +139,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                   </span>
                   <div className="content">
                     <label>Valid Till</label>
-                    <span className="primary-font-regular seller-font-size-small company-detail-item-text">
+                    <span className="primary-font-regular seller-font-size-medium company-detail-item-text">
                       {sellerDetails?.gstValidTill}
                     </span>
                   </div>
@@ -284,7 +284,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                       endAdornment={
                         <span className="text-gray-500">
                           {' '}
-                          {sellerDetails?.pinCode.length}/6{' '}
+                          {sellerDetails?.pinCode?.length}/6{' '}
                         </span>
                       }
                       name=""

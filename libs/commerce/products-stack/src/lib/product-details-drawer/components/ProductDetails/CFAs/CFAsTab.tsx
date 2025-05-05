@@ -65,7 +65,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -555,9 +555,12 @@ const CFAsTab: React.FC<{
     <div className="cfas-tab">
       <div className="cfas-header">
         {selectedCFAs.length > 0 && (
-          <>
-            <p>Below are CFAs assigned to this product.</p>
-          </>
+          <p
+            className="primary-font-regular"
+            style={{ fontSize: '12x', lineHeight: '16px' }}
+          >
+            Below are CFAs assigned to this product.
+          </p>
         )}
       </div>
 

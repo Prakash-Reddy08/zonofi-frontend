@@ -33,7 +33,6 @@ import {
   CartSearchModalType,
   DiscountType,
   OrderDiscountLevel,
-  RemapProductType,
 } from '../types';
 import { SearchBottomSheetModal } from './search-modal';
 
@@ -64,6 +63,7 @@ export const CartScreenModalGroup = forwardRef(
     const searchModalRef = React.useRef<BottomSheetModal>(null);
     const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
     const orderDiscountModalRef = React.useRef<BottomSheetModal>(null);
+
     // API hooks
     const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
     const [deleteManualOrder, manualOrderDeleteResponse] =
@@ -100,9 +100,9 @@ export const CartScreenModalGroup = forwardRef(
 
     const showRemapModal = (poLine: POLineData) => {
       if (poLine?.productVariantId) {
-        setCartSearchModalType(RemapProductType.REPLACE);
+        setCartSearchModalType(CartSearchModalType.REPLACE);
       } else {
-        setCartSearchModalType(RemapProductType.REMAP);
+        setCartSearchModalType(CartSearchModalType.REMAP);
       }
       setSelectedPoLine(poLine);
       searchModalRef?.current?.present();
@@ -118,21 +118,21 @@ export const CartScreenModalGroup = forwardRef(
           Number(data?.linePrice || 0) - Number(data?.discountedLinePrice || 0);
         const temp: ComOrderDataLine = {
           sequence: '',
-          skuCode: data.product?.sku,
-          title: data.product?.name,
-          moq: data.product?.MOQ,
-          quantity: data.quantity,
+          skuCode: String(data.product?.sku),
+          title: String(data.product?.name),
+          moq: Number(data.product?.MOQ),
+          quantity: Number(data.quantity),
           price: Number(data?.unitPriceWithTax || data?.unitPrice),
           newPrice: Number(data?.unitPriceWithTax || data?.unitPrice),
           total: Number(data?.linePriceWithTax),
-          newQty: data.quantity,
-          productVariantId: data.productVariantId,
+          newQty: Number(data.quantity),
+          productVariantId: Number(data.productVariantId),
           deleted: false,
           isEdited: false,
           promotionNames: [],
           discountedPrice: Number(data?.discountedUnitPriceWithTax),
           discountedTotal: Number(data?.discountedLinePriceWithTax),
-          promotionIds: [data.promotionId?.toString()],
+          promotionIds: [String(data.promotionId)],
           discount,
           lineTax: (
             Number(data?.linePriceWithTax) - Number(data?.linePrice)
@@ -140,12 +140,13 @@ export const CartScreenModalGroup = forwardRef(
           ...(discount > 0
             ? {
                 lineDiscount: {
-                  discount: discount * 100,
+                  discount: String(discount * 100),
                   discountType: DiscountType.DIRECT,
                 },
               }
             : {}),
         };
+
         setselectedLine(temp);
       } else {
         const selectedLine = extractOrderLineFromPO(data);
@@ -182,8 +183,8 @@ export const CartScreenModalGroup = forwardRef(
 
     const onManualDelete = () => {
       deleteManualOrder({
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: String(selectedPrincipal?.principalWorkspaceId),
+        customerId: String(selectedPrincipal?.inviteId),
         lines: deleteLines?.map((x) => ({
           orderId: x?.orderId,
           orderLineId: x?.orderLineId,
@@ -194,16 +195,16 @@ export const CartScreenModalGroup = forwardRef(
     const onPoFileDelete = () => {
       if (deleteLines.length > 0) {
         deletePo({
-          workspaceId: selectedPrincipal.principalWorkspaceId,
-          poFileLineIds: deleteLines?.map((x) => x.poFileLineId || x.id),
+          workspaceId: String(selectedPrincipal.principalWorkspaceId),
+          poFileLineIds: deleteLines?.map((x) => x?.poFileLineId || x.id),
           poFileId: deletePoId,
-          customerId: selectedPrincipal?.inviteId,
+          customerId: String(selectedPrincipal?.inviteId),
         });
       } else {
         deletePo({
-          workspaceId: selectedPrincipal.principalWorkspaceId,
+          workspaceId: String(selectedPrincipal.principalWorkspaceId),
           poFileId: deletePoId,
-          customerId: selectedPrincipal.inviteId,
+          customerId: String(selectedPrincipal?.inviteId),
         });
       }
     };
@@ -215,7 +216,7 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     function deletePoFileLineIdsInThePoFile<T>(data: T[], poFileId: string) {
-      setDeleteLines(data);
+      setDeleteLines(data as POLineData[]);
       setDeletePoId(poFileId);
       showCheckOutModal();
       setIsDeleteModal(true);
@@ -230,8 +231,8 @@ export const CartScreenModalGroup = forwardRef(
     const onCheckout = () => {
       if (selectedPrincipal) {
         checkout({
-          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-          customerId: selectedPrincipal?.inviteId,
+          sellerWorkspaceId: String(selectedPrincipal.principalWorkspaceId),
+          customerId: String(selectedPrincipal?.inviteId),
           poFileIds: selectedPos,
         });
       }
@@ -337,8 +338,8 @@ export const CartScreenModalGroup = forwardRef(
         );
         hideCheckOutModal();
         if (
-          _.isNil(deletePoResponse.originalArgs.poFileLineIds) ||
-          _.isEmpty(deletePoResponse.originalArgs.poFileLineIds)
+          _.isNil(deletePoResponse.originalArgs?.poFileLineIds) ||
+          _.isEmpty(deletePoResponse.originalArgs?.poFileLineIds)
         ) {
           updateSelectedPos([]);
           navigation.navigate(ZONOAPPROUTES.CART_STACK, {
@@ -379,7 +380,7 @@ export const CartScreenModalGroup = forwardRef(
         />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}
-          orderLine={selectedLine}
+          orderLine={selectedLine as ComOrderDataLine}
         />
         <AddOrderDiscountModal
           ref={orderDiscountModalRef}

@@ -20,6 +20,7 @@ import { ERPDataSyncCustomerConfig } from '../customers-upload-batch-details-tab
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { MappingStatusTag } from '@zonofi/seller-components';
 import {
+  getHistoryTaskTag,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   ThemeContext,
@@ -49,7 +50,7 @@ export const useErpCustomersUploadBatchDetails = () => {
   const [pageSize, setPageSize] = useState(20);
   const [getCustomersPreviewAPI, getCustomersPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const tempConfig = useMemo(() => {
     const temp: Record<any, ColumnConfig> = {
       ...ERPDataSyncCustomerConfig,
@@ -60,7 +61,7 @@ export const useErpCustomersUploadBatchDetails = () => {
       status !== BulkImportStatus.CONFIRMED &&
       status !== BulkImportStatus.PROCESSING
     ) {
-      const { taskStatus, reason, ...rest } = temp;
+      const { reason, ...rest } = temp;
       if (status === BulkImportStatus.ANALYSED) {
         rest['update'] = {
           ...temp.update,
@@ -71,6 +72,13 @@ export const useErpCustomersUploadBatchDetails = () => {
     }
     return temp;
   }, [status]);
+  const defaultItemsToBeProcessedIds = useMemo(() => {
+    return (
+      getCustomersPreviewAPIResponse?.data?.records
+        ?.filter((item) => item?.toBeProcessed)
+        ?.map((item) => item?.id) ?? []
+    );
+  }, [getCustomersPreviewAPIResponse?.data?.records]);
   const columns = useReactTableCell(
     tempConfig,
     undefined,
@@ -81,12 +89,12 @@ export const useErpCustomersUploadBatchDetails = () => {
     {
       handleCheckboxClick: () => {
         if (
-          selectedRows.length ===
+          selectedRowIds.length ===
           getCustomersPreviewAPIResponse?.data?.records?.length
         ) {
-          setSelectedRows([]);
+          setSelectedRowIds([]);
         } else {
-          setSelectedRows(
+          setSelectedRowIds(
             getCustomersPreviewAPIResponse?.data?.records?.map(
               (x: any) => x?.id
             ) ?? []
@@ -94,7 +102,7 @@ export const useErpCustomersUploadBatchDetails = () => {
         }
       },
       checkboxIcon:
-        selectedRows.length ===
+        selectedRowIds.length ===
         getCustomersPreviewAPIResponse?.data?.records?.length
           ? SHARED_SVGS.CheckBoxZonoBlue
           : SHARED_SVGS.CheckBoxDefault,
@@ -119,19 +127,40 @@ export const useErpCustomersUploadBatchDetails = () => {
 
   const uploadProducts = () => {
     const records = getCustomersPreviewAPIResponse?.data?.records?.filter(
-      (item) => selectedRows.includes(item?.id)
+      (item) => selectedRowIds.includes(item?.id)
     );
-    const body = records?.map((item) => {
-      return {
-        id: item?.id,
-        phone: item?.phone,
-        distributorCode: item?.distributorCode,
-        customerDetails_companyName: item?.customerDetails_companyName,
-        mapping_status: item?.mapping_status,
-        mapping_criteria: item?.mapping_criteria,
-        mapping_selected: item?.mapping_selected,
-        toBeProcessed: item?.toBeProcessed,
-      };
+    const body = records
+      ?.filter((item) => !defaultItemsToBeProcessedIds.includes(item?.id))
+      ?.map((item) => {
+        return {
+          id: item?.id,
+          phone: item?.phone,
+          distributorCode: item?.distributorCode,
+          customerDetails_companyName: item?.customerDetails_companyName,
+          mapping_status: item?.mapping_status,
+          mapping_criteria: item?.mapping_criteria,
+          mapping_selected: item?.mapping_selected,
+          toBeProcessed: item?.toBeProcessed,
+        };
+      });
+    defaultItemsToBeProcessedIds.forEach((id) => {
+      if (!selectedRowIds.includes(id)) {
+        const item = getCustomersPreviewAPIResponse?.data?.records?.find(
+          (i) => i?.id === id
+        );
+        if (item) {
+          body.push({
+            id: item?.id,
+            phone: item?.phone,
+            distributorCode: item?.distributorCode,
+            customerDetails_companyName: item?.customerDetails_companyName,
+            mapping_status: item?.mapping_status,
+            mapping_criteria: item?.mapping_criteria,
+            mapping_selected: item?.mapping_selected,
+            toBeProcessed: false,
+          });
+        }
+      }
     });
     updateRecordAPI({
       uploadBatchId: batchId,
@@ -145,12 +174,15 @@ export const useErpCustomersUploadBatchDetails = () => {
   const getMappingBasedOnText = (key: string) => {
     const getKey = () => {
       switch (key) {
-        case 'SKU':
-          return 'Sku';
-        case 'PRODUCT_NAME':
-          return 'Product Name';
-        case 'DOC_NUMBER':
-          return 'Doc Number';
+        case 'PHONE_NUMBER':
+        case 'DISTRIBUTOR_PHONE':
+          return 'Phone Number';
+        case 'DISTRIBUTOR_EMAIL':
+          return 'Distributor Email';
+        case 'DISTRIBUTOR_CODE':
+          return 'Distributor Code';
+        case 'FIRM_NAME':
+          return 'Firm Name';
         default:
           return '';
       }
@@ -165,34 +197,36 @@ export const useErpCustomersUploadBatchDetails = () => {
         <span
           style={{
             color: '#414854',
-            fontSize: 12,
-            ...theme.fontConfig.italic,
           }}
+          className="seller-font-size-small primary-font-italic"
         >
-          We will add as new product
+          We will add as new customer
         </span>
       );
     }
 
     return (
       <span
-        style={{
-          color: '#414854',
-          fontSize: 12,
-          ...theme.fontConfig.italic,
-        }}
+        style={{ color: '#414854' }}
+        className="seller-font-size-small primary-font-italic"
       >
         Mapping based on{' '}
-        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
+        <span
+          className="seller-font-size-small primary-font-italic"
+          style={theme.fontConfig.semiBoldItalic}
+        >
+          {getKey()}
+        </span>
       </span>
     );
   };
+
   const onToggle = (id: string) => {
     if (!id) return;
-    if (selectedRows.includes(id)) {
-      setSelectedRows(selectedRows.filter((row) => row !== id));
+    if (selectedRowIds.includes(id)) {
+      setSelectedRowIds(selectedRowIds.filter((row) => row !== id));
     } else {
-      setSelectedRows([...selectedRows, id]);
+      setSelectedRowIds([...selectedRowIds, id]);
     }
   };
   const getColumnData = useCallback(() => {
@@ -203,7 +237,7 @@ export const useErpCustomersUploadBatchDetails = () => {
             alt="checkbox"
             className="erp-sync-checkbox"
             src={
-              selectedRows.includes(item?.id)
+              selectedRowIds.includes(item?.id)
                 ? SHARED_SVGS.CheckBoxZonoBlue
                 : SHARED_SVGS.CheckBoxDefault
             }
@@ -241,10 +275,40 @@ export const useErpCustomersUploadBatchDetails = () => {
             {item?.mdmerror?.message ?? '-'}
           </div>
         ),
-        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
+        customerName: item?.customerDetails?.name ?? '',
+        customerCode: item?.customerDetails?.distributorCode ?? '',
+        email: item?.customerDetails?.email ?? '',
+        gstNumber: item?.customerDetails?.gstin ?? '',
+        cstNumber: item?.customerDetails?.CSTNumber ?? '',
+        licenseNumber: item?.customerDetails?.dlNumber ?? '',
+        licenseExpiryDate: item?.customerDetails?.dlExpiry ?? '',
+        grossCreditLimit: item?.customerDetails?.grossCreditLimit ?? '',
+        creditLimitPeriod: item?.customerDetails?.creditLimitPeriod ?? '',
+        cfa:
+          item?.customerDetails?.cfa
+            ?.map((i) => item?.customerDetails?.cfaCode)
+            ?.join(',') || '',
+        division:
+          item?.customerDetails?.cfa[0]?.divisionCodes
+            ?.map((i) => item?.customerDetails?.code)
+            .join(',') || '',
+        addressLine1: item?.customerDetails?.address1 ?? '',
+        addressLine2: item?.customerDetails?.address2 ?? '',
+        pinCode: item?.customerDetails?.postalCode ?? '',
+        state: item?.customerDetails?.stateCode ?? '',
+        city: item?.customerDetails?.cityName ?? '',
+        shippingAddressIsSameAsPhysicalAddress: '',
+        shippingAddressLine1: item?.customerDetails?.shippingAddress1 ?? '',
+        shippingAddressLine2: item?.customerDetails?.shippingAddress2 ?? '',
+        shippingPinCode: item?.customerDetails?.pincode ?? '',
+        shippingCity: item?.customerDetails?.city ?? '',
+        shippingState: item?.customerDetails?.state ?? '',
+        taskStatus: item?.upload_status
+          ? getHistoryTaskTag(item?.upload_status)
+          : '',
       };
     });
-  }, [getCustomersPreviewAPIResponse, selectedRows]);
+  }, [getCustomersPreviewAPIResponse, selectedRowIds]);
   useEffect(() => {
     if (batchId) {
       getCustomersPreviewAPI({
@@ -261,6 +325,13 @@ export const useErpCustomersUploadBatchDetails = () => {
     }
   }, [pageNo, batchId, pageSize, selectedTab]);
 
+  useEffect(() => {
+    if (defaultItemsToBeProcessedIds.length) {
+      setSelectedRowIds((prev) =>
+        Array.from(new Set([...defaultItemsToBeProcessedIds, ...prev]))
+      );
+    }
+  }, [defaultItemsToBeProcessedIds]);
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);

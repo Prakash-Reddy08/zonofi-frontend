@@ -44,14 +44,14 @@ export const useSettings = () => {
     frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
     folderPath: '',
     salesFolderPath: '',
-    invoicedFolderPath: '',
+    invoicedFolderPath: 'C:/zotok/invoices',
     invoicedFolderPathCustom: '',
     startDate: '',
     customerStartDate: '',
     productStartDate: '',
     voucherProductStartDate: '',
     voucherStartDate: '',
-    voucherCustomerStartDate:  '',
+    voucherCustomerStartDate: '',
     salesOrderDate: '',
     batchSize: '5000',
     isProductMaster: false,
@@ -74,6 +74,10 @@ export const useSettings = () => {
     customerAlterId: '0',
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
+    isTallyConnected: false,
+    companyName: '',
+    totalBatches: '0',
+    uploadedBatches: '0',
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
@@ -154,8 +158,11 @@ export const useSettings = () => {
           isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
+          totalBatches: pref?.settings?.totalBatches,
+          uploadedBatches: pref?.settings?.uploadedBatches,
           salesFolderPath: pref?.settings?.salesFolderPath,
-          invoicedFolderPath: pref?.settings?.invoicedFolderPath,
+          invoicedFolderPath:
+            pref?.settings?.invoicedFolderPath || 'C:/zotok/invoices',
           invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
           isSyncCustomer: pref?.settings?.isSyncCustomer,
           isSyncProducts: pref?.settings?.isSyncProducts,
@@ -163,7 +170,8 @@ export const useSettings = () => {
           isSyncInvoices: pref?.settings?.isSyncInvoices,
           isSyncLedger: pref?.settings?.isSyncLedger,
           isAll: pref?.settings?.isAll,
-
+          companyName: pref?.settings?.companyName,
+          isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId: pref?.CUSTOMER_ALTERID?.[workspaceId],
           productAlterId: pref?.PRODUCT_ALTERID?.[workspaceId],
           voucherProductAlterID: pref?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId],
@@ -268,6 +276,8 @@ export const useSettings = () => {
             latestAuditLogDate: isSalesDateUpdated
               ? new Date(config?.salesOrderDate).getTime()
               : config?.latestAuditLogDate,
+            totalBatches: config?.totalBatches,
+            uploadedBatches: config?.uploadedBatches,
             salesFolderPath: config?.salesFolderPath,
             invoicedFolderPath: config?.invoicedFolderPath,
             invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
@@ -277,9 +287,14 @@ export const useSettings = () => {
             isSyncInvoices: config?.isSyncInvoices,
             isSyncLedger: config?.isSyncLedger,
             isAll: config?.isAll,
+            isTallyConnected: config?.isTallyConnected,
+            companyName: config?.companyName,
           },
         });
       }
+
+      // @ts-ignore
+      window.electron.initializeAutomaticSync();
 
       getDataFromPrefAndUpdateStore();
       localStorage.setItem('settingsSaved', 'true');
@@ -359,7 +374,10 @@ export const useSettings = () => {
       .then((response) => {
         console.log('Raw API Response3:', response);
         if (response?.success) {
-          onChangeVal('invoicedFolderPathCustom', response?.invoicedFolderPathCustom);
+          onChangeVal(
+            'invoicedFolderPathCustom',
+            response?.invoicedFolderPathCustom
+          );
         } else {
           console.log('Folder selection was canceled.');
         }
@@ -480,8 +498,11 @@ export const useSettings = () => {
       isInvoicedDocumentCustom: getSettingsConfig?.isInvoicedDocumentCustom,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      totalBatches: getSettingsConfig?.totalBatches,
+      uploadedBatches: getSettingsConfig?.uploadedBatches,
       salesFolderPath: getSettingsConfig?.salesFolderPath,
-      invoicedFolderPath: getSettingsConfig?.invoicedFolderPath,
+      invoicedFolderPath:
+        getSettingsConfig?.invoicedFolderPath || 'C:/zotok/invoices',
       invoicedFolderPathCustom: getSettingsConfig?.invoicedFolderPathCustom,
       isSyncCustomer: getSettingsConfig?.isSyncCustomer,
       isSyncProducts: getSettingsConfig?.isSyncProducts,
@@ -494,6 +515,8 @@ export const useSettings = () => {
       voucherProductAlterID: getSettingsConfig?.voucherProductAlterID,
       voucherAlterId: getSettingsConfig?.voucherAlterId,
       voucherCustomerAlterId: getSettingsConfig?.voucherCustomerAlterId,
+      isTallyConnected: getSettingsConfig?.isTallyConnected,
+      companyName: getSettingsConfig?.companyName,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -578,21 +601,39 @@ export const useSettings = () => {
 
   useEffect(() => {
     if (!config.isCustomerMaster) {
-      onChangeVal('isVoucherCustomerMaster', false);
+      setConfig((prev) => ({
+        ...prev,
+        isVoucherCustomerMaster: false,
+      }));
     }
-  }, [config.isCustomerMaster]);
+  }, [config?.isCustomerMaster]);
 
   useEffect(() => {
     if (!config.isProductMaster) {
-      onChangeVal('isVoucherProductMaster', false);
+      setConfig((prev) => ({
+        ...prev,
+        isVoucherProductMaster: false,
+      }));
     }
-  }, [config.isProductMaster]);
+  }, [config?.isProductMaster]);
 
   useEffect(() => {
     if (!config?.voucherCustomerStartDate) {
-      onChangeVal('voucherCustomerStartDate', moment().format('YYYYMMDD'));
+      setConfig((prev) => ({
+        ...prev,
+        voucherCustomerStartDate: moment().format('YYYYMMDD'),
+      }));
     }
-  }, [config]);
+  }, [config?.voucherCustomerStartDate]);
+
+  useEffect(() => {
+    if (!config?.isSyncVoucher) {
+      setConfig((prev) => ({
+        ...prev,
+        isInvoicedDocuments: false,
+      }));
+    }
+  }, [config?.isSyncVoucher]);
 
   return {
     getSettingsConfig,

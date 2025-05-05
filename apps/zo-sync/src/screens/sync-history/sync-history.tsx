@@ -6,6 +6,7 @@ import { useSyncHistory } from './hooks/useSyncHistory';
 import { AllInclusiveTable } from '@zonofi/sync-components';
 import { useSyncNowCustom } from './sync-data-custom';
 import { DateRange } from 'react-date-range';
+import { ToolTip } from '../helper/toolTip';
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
 
@@ -22,18 +23,18 @@ export const Synchistory: React.FC = () => {
     handleIconClick,
     appliedFilters,
     state,
-    ErpSystemCode,
     isOnline,
     selectedErpType,
     calendarRef,
     handleSelect,
+    config,
   } = useSyncHistory();
 
   const { syncNow, SyncOrderCustom, isSyncing } = useSyncNowCustom();
 
   return (
     <div className="masters">
-      {ErpSystemCode === 'TALLY' ? (
+      {selectedErpType === 'TALLY' ? (
         <div className="masters_top_sec">
           <div className="tally_logo">
             <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -41,14 +42,22 @@ export const Synchistory: React.FC = () => {
           <div className="tallyconnect_online">
             <ul>
               <li>
-                <a href="/">
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
+                <a>
+                  <span
+                    className={
+                      config?.isTallyConnected ? 'connecticon' : 'offconnection'
+                    }
+                  ></span>
+                  <span>
+                    {config?.isTallyConnected
+                      ? 'Tally Connected'
+                      : 'Tally Disconnected'}
+                  </span>
                 </a>
                 <span className="pipeline">|</span>
               </li>
               <li>
-                <a href="/">
+                <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                     <img
                       src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -69,13 +78,6 @@ export const Synchistory: React.FC = () => {
           </div>
           <div className="tallyconnect_online">
             <ul>
-              <li>
-                <a href="/">
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
-                </a>
-                <span className="pipeline">|</span>
-              </li>
               <li>
                 <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
@@ -114,14 +116,15 @@ export const Synchistory: React.FC = () => {
           <div className="right">
             <div className="calender-container">
               <div className="calendar-icon-container">
-                <img
-                  src={ZO_SVGS.Calendar}
-                  width={'25px'}
-                  alt="Calendar Icon"
-                  onClick={handleIconClick}
-                  style={{ cursor: 'pointer', marginTop: '5px' }}
-                  title={'Select the date for sync history details'}
-                />
+                <ToolTip title="Select the date for sync history details">
+                  <img
+                    src={ZO_SVGS.Calendar}
+                    width="25px"
+                    alt="Calendar Icon"
+                    onClick={handleIconClick}
+                    style={{ cursor: 'pointer', marginTop: '5px' }}
+                  />
+                </ToolTip>
               </div>
               {isCalendarOpen && (
                 <div ref={calendarRef} className="calendar-container">
@@ -144,41 +147,47 @@ export const Synchistory: React.FC = () => {
               )}
             </div>
             {selectedErpType === 'CUSTOM' && (
-              <button
-                className="sync-now-btn"
-                onClick={syncNow}
-                type="button"
+              <ToolTip
                 title={
                   isSyncing
                     ? 'Syncing in progress, please wait...'
-                    : 'Click to import Ledgers,StockItems,PriceLists,Vouchers'
+                    : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                 }
               >
-                {isSyncing ? 'Syncing...' : 'Import Data'}
-              </button>
+                <button
+                  className="sync-now-btn"
+                  onClick={syncNow}
+                  type="button"
+                >
+                  {isSyncing ? 'Syncing...' : 'Import Data'}
+                </button>
+              </ToolTip>
             )}
+
             {selectedErpType === 'CUSTOM' && (
-              <button
-                className="sync-now-btn"
-                onClick={() => SyncOrderCustom(true)}
-                type="button"
+              <ToolTip
                 title={
                   isSyncing
                     ? 'Exporting in progress, please wait...'
                     : 'Click to Export Sales Orders'
                 }
               >
-                {isSyncing ? 'Exporting Order...' : 'Export Order'}
-              </button>
+                <button
+                  className="sync-now-btn"
+                  onClick={() => SyncOrderCustom(true)}
+                  type="button"
+                >
+                  {isSyncing ? 'Exporting Order...' : 'Export Order'}
+                </button>
+              </ToolTip>
             )}
 
             <div className="refresh">
-              <button
-                onClick={fetchData}
-                title="Click to get latest status of sync history"
-              >
-                {refreshing ? 'Refreshing...' : 'Refresh'}
-              </button>
+              <ToolTip title="Click to get latest status of sync history">
+                <button onClick={fetchData}>
+                  {refreshing ? 'Refreshing...' : 'Refresh'}
+                </button>
+              </ToolTip>
             </div>
           </div>
         </div>

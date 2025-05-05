@@ -37,7 +37,6 @@ export const useSyncHistory = () => {
     },
   ]);
 
-  const ErpSystemCode = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
@@ -64,8 +63,6 @@ export const useSyncHistory = () => {
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
   }, [listErpHistoryAPIResponse]);
-
-  const erpSystemCode = useAppSelector(getSelectedErpType);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -180,7 +177,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(selectedErpType && { selectedErpType }),
       },
     });
     setState([
@@ -212,7 +209,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(selectedErpType && { selectedErpType }),
       },
       body: {
         date: {
@@ -295,7 +292,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(selectedErpType && { selectedErpType }),
       },
       body: {
         date: {
@@ -325,7 +322,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(selectedErpType && { selectedErpType }),
       },
     });
   };
@@ -403,7 +400,6 @@ export const useSyncHistory = () => {
     tableData,
     fetchData,
     refreshing,
-    erpSystemCode,
     handleClear,
     appliedFilter,
     isCalendarOpen,
@@ -412,11 +408,10 @@ export const useSyncHistory = () => {
     defaultInitialDates,
     state,
     setState,
-    ErpSystemCode,
     isOnline,
     selectedErpType,
     calendarRef,
     handleSelect,
-    config
+    config,
   };
 };

@@ -13,6 +13,7 @@
 
   &-back-icon {
     margin-right: 5px;
+    cursor: pointer;
   }
 }
 
@@ -20,4 +21,8 @@
   overflow: hidden;
   display: flex;
   flex: 1;
+}
+.products-upload-history-new-upload-btn {
+  width: max-content;
+  margin-right: 12px;
 }

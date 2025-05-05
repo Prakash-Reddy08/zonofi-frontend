@@ -2,11 +2,12 @@ import React from 'react';
 import {
   CustomSvg,
   globalStyles,
+  Hoverable,
   SHARED_SVGS,
   TexWithTruncate,
 } from '@zonofi/shared';
 import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
-import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, dispatch, PublishStatus, updateSearchActive, updateSearchKey } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
 import { CampaignDataProps } from '../CreateCampaigns';
@@ -39,6 +40,7 @@ interface CampaignHeaderProps {
   onCloseDrawer?: () => void;
   setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
   setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
+  setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -60,6 +62,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   onCloseDrawer,
   setCurrentStep,
   setShowTemplateSelectWarning,
+  setPublishNow,
 }) => {
   const {
     openAddProductDrawer,
@@ -82,21 +85,25 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   };
 
   const renderColseIcon = () => (
-    <div className="create-campaign-header-coin-close-btn">
-      <img
-        onClick={() => {
-          onCloseDrawer && onCloseDrawer();
-          onClose();
-        }}
-        alt="close"
-        src={SHARED_SVGS.CloseIconNew}
-        style={{
-          cursor: 'pointer',
-        }}
-        width={'20px'}
-        height={'20px'}
-      />
-    </div>
+    <Hoverable>
+      {(isHovered) => (
+        <div
+          className="create-campaign-header-coin-close-btn"
+          style={{ backgroundColor: isHovered ? '#ebf6fd' : 'transparent' }}
+          onClick={() => {
+            onCloseDrawer && onCloseDrawer();
+            onClose();
+            dispatch(updateSearchActive(false));
+            dispatch(updateSearchKey(''));
+          }}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.CrossIconComponent}
+            colors={{ fill: isHovered ? '#32A7E8' : '#000000' }}
+          />
+        </div>
+      )}
+    </Hoverable>
   );
   return (
     <div className="create-campaign-header">
@@ -256,7 +263,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     backgroundColor: 'transparent',
                     borderRadius: '4px',
                     font: 'semibold',
-                    fontColor: '#32A7E8'
+                    fontColor: '#32A7E8',
                   }}
                   buttonStyles={{
                     ...globalStyles.mR16,
@@ -275,9 +282,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       : currentStep === 'Customers'
                       ? 'Next'
                       : currentStep === 'Preview'
-                      ? _.isEmpty(campaignData.startDate)
-                        ? 'Publish Campaign'
-                        : 'Save & Schedule'
+                      ? campaignData.scheduleEnable
+                        ? 'Schedule Campaign'
+                        : 'Publish Campaign'
                       : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
@@ -287,14 +294,26 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onClickPublish(
                         _.isEmpty(campaignData.startDate) ? true : false
                       );
+                      setPublishNow &&
+                        setPublishNow(
+                          _.isEmpty(campaignData.startDate) ? true : false
+                        );
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
+                        dispatch(updateSearchActive(false));
+                        dispatch(updateSearchKey('')); 
                     } else {
                       onButtonClick();
                     }
                   },
-                  styles: { padding: '0px 16px' },
+                  styles: {
+                    ...(currentStep === 'Preview'
+                      ? { padding: '2px 16px' }
+                      : { padding: '0px 16px' }),
+                  },
+                  showArrow: currentStep === 'Preview' ? false : true,
+                  isSendButton: currentStep === 'Preview' ? true : false,
                   font: 'semibold',
                   borderRadius: '4px',
                   disabled: !getPrimaryButtonStatus(),
@@ -302,7 +321,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     ? '#7EC8F1'
                     : '#32A7E8',
                 }}
-                showArrow={currentStep === 'Preview' ? false : true}
                 secondary={undefined}
               />
             </div>
@@ -313,6 +331,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   text: 'Save',
                   onClick: () => {
                     onChange('publishNow', false);
+                    setPublishNow && setPublishNow(false);
                     onClickPublish(false);
                     onCloseDrawer && onCloseDrawer();
                   },

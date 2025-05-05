@@ -57,7 +57,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const actionToastData = useAppSelector(getActionToastData);
   const [compositionKey, setCompositionKey] = useState('');
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const { productsIds } = campaignData;
+  const { assignedParsedProductIds } = campaignData;
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(pagination);
@@ -80,19 +80,26 @@ export const useProductsList = (props: ProductListHookProps) => {
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
 
+  const productsData = [
+    ...(campaignProductsResponse?.data?.data?.products ?? []),
+  ];
+
   const getCampaignProduct = (searchKey?: string) => {
     const categoryCodes = getSelectedIds(ListInputItemOptions.categories) ?? [];
     const divisionIds = getSelectedIds(ListInputItemOptions.divisions) ?? [];
-    fetchCampaignProduct({
-      campaignId: campaignData?.selectedCampaignId || campaignId,
-      ...(searchKey ? { searchKey } : {}),
-      workspaceId: workspace.id,
-      ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
-      pageSize,
-      ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-      ...(divisionIds?.length > 0 ? { divisionIds } : {}),
-      sellerWorkspaceId: workspace.id,
-    });
+    if (campaignData?.selectedCampaignId || campaignId) {
+      fetchCampaignProduct({
+        campaignId: campaignData?.selectedCampaignId || campaignId,
+        ...(searchKey ? { searchKey } : {}),
+        workspaceId: workspace.id,
+        ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
+        pageSize,
+        ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
+        ...(divisionIds?.length > 0 ? { divisionIds } : {}),
+        sellerWorkspaceId: workspace.id,
+      });
+    }
+ 
   };
 
   useEffect(() => {
@@ -158,6 +165,54 @@ export const useProductsList = (props: ProductListHookProps) => {
         // Add current page products to existing selection
         const newSelectedIds = [...(campaignData.draftProductIds ?? []), ...currentPageIds];
         onChange('draftProductIds', newSelectedIds);
+      }
+    },
+  };
+
+
+  const parsedCheckboxData = {
+    checkboxIcon: (() => {
+      if (!assignedParsedProductIds?.length) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      const currentPageIds =
+        productsData
+          ?.map((item) => item?.productVariants?.[0]?.id) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        assignedParsedProductIds.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxZonoBlue;
+      }
+      return SHARED_SVGS.Neutral;
+    })(),
+    handleCheckboxClick: () => {
+      const currentPageIds =
+        productsData
+          ?.map((item) => item?.productVariants?.[0]?.id) || [];
+
+      if (currentPageIds?.every((id) => assignedParsedProductIds?.includes(id))) {
+        // Deselect only the products from current page
+        const currentPageIds = productsData
+          .map((item) => item?.productVariants?.[0]?.id);
+        const newSelectedIds = assignedParsedProductIds?.filter(
+          (id) => !currentPageIds?.includes(id)
+        );
+        onChange('assignedParsedProductIds', newSelectedIds);
+      } else {
+        // Add current page products to existing selection
+        const currentPageIds =
+          productsData
+            ?.map((item) => item?.productVariants?.[0]?.id) ?? [];
+        const newSelectedIds = [...(assignedParsedProductIds ?? []), ...currentPageIds];
+
+        onChange('assignedParsedProductIds', newSelectedIds);
       }
     },
   };
@@ -340,7 +395,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   }, [campaignProductsResponse]);
 
   useEffect(() => {
-    getCampaignProduct();
+      getCampaignProduct();
   }, [
     selectedPrincipal.sellerId,
     skuCode,
@@ -348,7 +403,6 @@ export const useProductsList = (props: ProductListHookProps) => {
     pageSize,
     openProductUploadDrawer,
     campaignData?.selectedCampaignId,
-    Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
   useEffect(() => {
@@ -398,9 +452,6 @@ export const useProductsList = (props: ProductListHookProps) => {
     };
   }, [searchKey]);
 
-  const productsData = [
-    ...(campaignProductsResponse?.data?.data?.products ?? []),
-  ];
 
   const onAddProductsToCampaign = async (
     productIds: number[],
@@ -452,7 +503,8 @@ export const useProductsList = (props: ProductListHookProps) => {
     '',
     () => {},
     '',
-    () => {}
+    () => {},
+    parsedCheckboxData,
   );
 
   const setProductIds = (productIds: number[]) => {

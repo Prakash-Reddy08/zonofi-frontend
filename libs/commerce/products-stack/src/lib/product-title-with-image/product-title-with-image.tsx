@@ -52,7 +52,10 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   return (
     <div className="product-title-with-image" onClick={onClick}>
       <div className="proImage">
-        <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+        <ProductImage
+          productImage={product?.assets?.[0]?.redirectUrl}
+          size="600"
+        />
       </div>
       <div className="product-title-with-image-info">
         <div className="product-title-with-image-title">
@@ -94,7 +97,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           ) : null}
         </div>
         <span className="product-title-with-image-name primary-font-semibold">
-          {_.startCase(product?.name)}
+          {_.startCase(product?.name?.toLowerCase())}
         </span>
         <span
           className="product-title-with-image-categories  primary-font-regular"

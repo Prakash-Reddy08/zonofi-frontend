@@ -1,8 +1,9 @@
 .tab-headers {
   display: flex;
-  padding: 0px 20px;
+  padding-inline: 16px;
+  box-sizing: border-box;
   border-bottom: 1px solid #e5e7eb;
-  font-family: 'Segoe-UI', sans-serif;
+  font-family: 'Segoe-UI-VF', sans-serif;
   width: 100%;
   gap: 6px;
 
@@ -19,11 +20,12 @@
     font-weight: 400;
 
     &:hover {
-      color: #32A7E8;
+      color: #32a7e8;
+      background-color: #ebf6fd;
     }
 
     &.active {
-      color: #32A7E8;
+      color: #32a7e8;
       font-weight: 600;
 
       &::after {

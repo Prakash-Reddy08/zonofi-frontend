@@ -89,7 +89,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
               <ZoInputText
                 title="Contact Name"
                 required={true}
-                placeholder="Placeholder"
+                placeholder="Enter Contact Name"
                 name="contactName"
                 focusInput={true}
                 startAdornment={
@@ -127,29 +127,63 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
               )}
             </div>
             <div>
-              <ZoInputText
-                title="Email Id"
-                required={true}
-                placeholder="Placeholder"
-                name="email"
-                startAdornment={
-                  <span className="icon">
-                    <img
-                      src={SVGS.EmailIcon}
-                      width={20}
-                      height={20}
-                      className="EmailIcon"
-                    />
-                  </span>
-                }
-                value={sellerDetails?.emailId}
-                onBlur={() => {}}
-                inputFieldProps={{
-                  value: sellerDetails?.emailId,
-                  onChange: (e: { target: { value: string } }) =>
-                    onUpdateValue('emailId', e.target.value),
-                }}
-              />
+              {sellerDetails?.isEmail ? (
+                <ZoInputText
+                  title="Phone Number"
+                  required={true}
+                  placeholder="Enter Phone Number"
+                  name="phoneNumber"
+                  startAdornment={
+                    !sellerDetails.isEmail ? (
+                      <span className="icon">
+                        <img
+                          src={SVGS.EmailIcon}
+                          width={20}
+                          height={20}
+                          className="EmailIcon"
+                        />
+                      </span>
+                    ) : (
+                      '+91'
+                    )
+                  }
+                  value={sellerDetails?.phoneNumber}
+                  onBlur={() => {}}
+                  inputFieldProps={{
+                    value: sellerDetails?.phoneNumber,
+                    onChange: (e: { target: { value: string } }) => {
+                      const value = e.target.value.replace(/[^0-9\s]/g, '');
+                      if (value.length <= 10) {
+                        onUpdateValue('phoneNumber', value);
+                      }
+                    },
+                  }}
+                />
+              ) : (
+                <ZoInputText
+                  title="Email Id"
+                  required={true}
+                  placeholder="Enter Email id"
+                  name="email"
+                  startAdornment={
+                    <span className="icon">
+                      <img
+                        src={SVGS.EmailIcon}
+                        width={20}
+                        height={20}
+                        className="EmailIcon"
+                      />
+                    </span>
+                  }
+                  value={sellerDetails?.emailId}
+                  onBlur={() => {}}
+                  inputFieldProps={{
+                    value: sellerDetails?.emailId,
+                    onChange: (e: { target: { value: string } }) =>
+                      onUpdateValue('emailId', e.target.value),
+                  }}
+                />
+              )}
               {emailIdError && (
                 <div className="contactErrorMsg">
                   <span className="icon">
@@ -165,30 +199,57 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
               )}
             </div>
           </div>
-          <div className="info-block">
-            <span className="PhoneIcon">
-              <img
-                src={SVGS.PhoneIcon}
-                width={20}
-                height={20}
-                className="PhoneIcon"
-              />
-            </span>
-            <div className="contactInfo">
-              <label>Mobile Number</label>
-              <p className="primary-font-regular">
-                +91 {sellerDetails?.phoneNumber}{' '}
-                <span className="icon" style={{ marginLeft: '2px' }}>
-                  <img
-                    src={SVGS.SuccessTick}
-                    width={20}
-                    height={20}
-                    className="SuccessTick"
-                  />
-                </span>
-              </p>
+          {sellerDetails.isEmail ? (
+            <div className="info-block">
+              <span className="PhoneIcon">
+                <img
+                  src={SVGS.EmailIcon}
+                  width={20}
+                  height={20}
+                  className="EmailIcon"
+                />
+              </span>
+              <div className="contactInfo">
+                <label>Email</label>
+                <p className="primary-font-regular">
+                  {sellerDetails?.emailId}{' '}
+                  <span className="icon" style={{ marginLeft: '2px' }}>
+                    <img
+                      src={SVGS.SuccessTick}
+                      width={20}
+                      height={20}
+                      className="SuccessTick"
+                    />
+                  </span>
+                </p>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="info-block">
+              <span className="PhoneIcon">
+                <img
+                  src={SVGS.PhoneIcon}
+                  width={20}
+                  height={20}
+                  className="PhoneIcon"
+                />
+              </span>
+              <div className="contactInfo">
+                <label>Mobile Number</label>
+                <p className="primary-font-regular">
+                  +91 {sellerDetails?.phoneNumber}{' '}
+                  <span className="icon" style={{ marginLeft: '2px' }}>
+                    <img
+                      src={SVGS.SuccessTick}
+                      width={20}
+                      height={20}
+                      className="SuccessTick"
+                    />
+                  </span>
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="details_bottomSec">

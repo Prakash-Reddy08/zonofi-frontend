@@ -259,7 +259,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
               <ZoInputText
                 name="pincode"
                 title="Pincode"
-                value={firmDetails?.physicalAddress?.postcode}
+                value={firmDetails?.physicalAddress?.pinCode}
                 disabled={isDisabled}
                 required={true}
                 onBlur={() => {}} // Remove highlight on blur
@@ -278,7 +278,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                       ...firmDetails,
                       physicalAddress: {
                         ...firmDetails.physicalAddress,
-                        postcode: newValue,
+                        pinCode: newValue,
                       },
                     });
                   },

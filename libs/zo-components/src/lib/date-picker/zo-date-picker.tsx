@@ -63,6 +63,7 @@ interface DatePickerProps {
    * Additional HTML attributes to be spread onto the input element.
    */
   inputFieldProps?: React.CSSProperties;
+  height?: number;
 }
 
 export const ZoDatePicker = (props: DatePickerProps) => {
@@ -81,6 +82,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
     endAdornment,
     dateFeildStyleProps,
     inputFieldProps,
+    height = 42,
   } = props;
   const [open, setOpen] = useState(false);
 
@@ -205,15 +207,16 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             className={`datepicker_title ${
               error
                 ? 'datepicker_title__error'
-                : open || value
+                : open 
                 ? 'datepicker_title__active'
                 : ''
             }`}
             style={{
-              color: open || value ? '#32a7e8' : '#000000', // Active/selected color: #32a7e8, default: black
+              color: open ? '#32a7e8' : '#000000', // Active/selected color: #32a7e8, default: black
             }}
           >
             {title}
+            {isRequired  && <span className="input_text__asterisk">*</span>}
           </span>
         )}
 
@@ -227,6 +230,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
           onClose={() => setOpen(false)}
           sx={{
             '& .MuiOutlinedInput-root': {
+              height: `${height}px`,
               '& fieldset': {
                 borderColor: isFocused
                   ? '#32a7e8'
@@ -269,7 +273,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                     color: `${open ? '#091E42' : '#BFC0C2'}`,
                     opacity: 1,
                     fontSize: '14px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                     display: 'block !important',
                   },
                 },
@@ -281,9 +285,9 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                 placeholder: placeholder,
                 error: error,
                 sx: {
-                  height: '38px',
                   ...dateFeildStyleProps,
                 },
+              
               },
             },
           }}

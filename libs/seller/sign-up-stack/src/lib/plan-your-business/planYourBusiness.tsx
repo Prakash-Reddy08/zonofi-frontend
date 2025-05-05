@@ -7,11 +7,18 @@ import {
   SellerDetails,
   useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import { ErrorToast } from '../components';
 
 interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
   onError: () => void;
+  onUpdateValue: (key: string, value: string) => void;
+  errorObj: {
+    isError: boolean;
+    errorMsg: string;
+  };
+  closeErrorToast: () => void;
 }
 
 const plans = [
@@ -69,6 +76,7 @@ const plans = [
     planTextFive: 'Recommended for enterprises with steady volume',
   },
   {
+    id: 'Custom_Pricing',
     title: 'Enterprise',
     price: 'Custom Pricing',
     content:
@@ -85,6 +93,9 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
   setSellerDetails,
   onError,
+  onUpdateValue,
+  errorObj,
+  closeErrorToast,
 }) => {
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
@@ -100,6 +111,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
       onError();
     }
   }, [getBusinessPlanDetailsAPIResponse]);
+  console.log('errorObj: ', errorObj);
   return (
     <div className="planYourBusiness">
       <div className="business_sec">
@@ -144,12 +156,16 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                   {plan.zoButton && (
                     <ZoButton
                       label={plan.zoButton}
-                      onClick={() => {
-                        const planCode =
+                      onClick={(e) => {
+                        onUpdateValue('selectedPlan', plan.title);
+                        localStorage.setItem('selectedPlan', plan.title);
+                        let planCode =
                           getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-                            (plan) =>
-                              plan?.name?.trim() === selectedPlanBusiness
+                            (item) => item?.name?.trim() === plan.id
                           )?.plan_code;
+                        if (plan.id === 'Custom_Pricing') {
+                          planCode = 'Custom_Pricing';
+                        }
                         if (planCode) {
                           setSellerDetails((prev) => {
                             return {
@@ -214,6 +230,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
           API@ZöTok.
         </p>
       </div>
+
+      <ErrorToast
+        isError={errorObj.isError}
+        errorMsg={errorObj.errorMsg}
+        onClose={closeErrorToast}
+      />
     </div>
   );
 };

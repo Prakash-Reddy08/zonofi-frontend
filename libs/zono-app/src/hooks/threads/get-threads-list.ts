@@ -109,14 +109,14 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   return {
     threads,
     fetchThreadsList,
-    isLoadingThreads,
+    isLoadingThreads: isLoadingThreads || routesResponse.isLoading,
     getRoutes,
     routes,
     isFilterApplied,
   };
 };
 
-const buildCustomerThreadFilter = (
+export const buildCustomerThreadFilter = (
   appliedFilters: AppliedFiltersData
 ): FiltersPayload => {
   const teamMember = getSelectedFilterIds(

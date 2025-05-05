@@ -132,6 +132,7 @@ export interface CreateSellerRequest {
 }
 
 export interface SellerDetails {
+  isEmail: boolean;
   phoneNumber: string;
   gstin: string;
   tradeName: string;
@@ -146,6 +147,23 @@ export interface SellerDetails {
   industry: SellerDetailsIndustry | undefined;
   gstValidTill: string;
   planCode: string;
+  selectedPlan: string;
+}
+
+export enum SignUpStepEnum {
+  PHONE = 'PHONE',
+  OTP = 'OTP',
+  GST_DETAILS = 'GST_DETAILS',
+  WITHOUT_GSTIN = 'WITHOUT_GSTIN',
+  COMPANY_DETAILS = 'COMPANY_DETAILS',
+  CONTACT_DETAILS = 'CONTACT_DETAILS',
+  BUSINESS_CATEGORY = 'BUSINESS_CATEGORY',
+  YOUR_INDUSTRY = 'YOUR_INDUSTRY',
+  PLAN_BUSINESS = 'PLAN_BUSINESS',
+  LOADING = 'LOADING',
+  LAUNCH = 'LAUNCH',
+  ERROR = 'ERROR',
+  CONTACT_US = 'CONTACT_US',
 }
 
 export enum SellerDetailsBusinessCategory {

@@ -38,6 +38,9 @@ interface CreateCampaignProps {
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
   customerRefresh?: () => void;
   productRefresh?: () => void;
+  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>
+  setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  successModal?: boolean;
 }
 
 export interface fileData {
@@ -56,6 +59,7 @@ const campaignInitialState: CampaignDataProps = {
   assignedCustomerIds: [],
   assignedProductIds: [],
   assignedParsedCustomerIds: [],
+  assignedParsedProductIds: [],
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
@@ -98,6 +102,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setIsScheduled,
     customerRefresh,
     productRefresh,
+    setActionType,
+    setSuccessModal,
+    successModal,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
@@ -109,30 +116,25 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
   const [warningModal, setWarningModal] = useState(false);
-  const [successModal, setSuccessModal] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
   const [base64Uri, setBase64Uri] = useState<string>('');
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
     useState(false);
-    const [openProductUploadDrawer, setOpenProductUploadDrawer] =
+  const [openProductUploadDrawer, setOpenProductUploadDrawer] = useState(false);
+  const [showTemplateSelectWarning, setShowTemplateSelectWarning] =
     useState(false);
-  const [showTemplateSelectWarning, setShowTemplateSelectWarning] = useState(false)
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
     type: '',
     data: '',
   });
-  const [fetchCampaignCustomer, campaignCustomersResponse] =
-    useLazyGetCampaignCustomersQuery();
-  const [fetchCampaignProduct, campaignProductsResponse] =
-    useGetCampaignProductsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
     useState<boolean>(false);
-  const [openProductsDrawer, setOpenProductsDrawer] = useState(false)     
+  const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
 
@@ -146,26 +148,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
   } = useTemplates();
-
-
-  const getCustomerList = () => {
-    fetchCampaignCustomer({
-      id: campaignId || campaignData?.selectedCampaignId || '',
-      workspaceId: workspace.id,
-      pageNo: 1,
-      pageSize: 2000,
-      sellerWorkspaceId: workspace.id,
-    });
-  };
-
-  const getProductList = () => {
-    fetchCampaignProduct({
-      campaignId: campaignId || campaignData?.selectedCampaignId || '',
-      workspaceId: workspace.id,
-      sellerWorkspaceId: workspace.id,
-    });
-  };
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
@@ -269,27 +254,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[3]);
-      getCustomerList();
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[2]);
-      getProductList();
     }
   }, [actionType]);
-
-  useEffect(() => {
-    if (
-      campaignProductsResponse?.data?.data?.products &&
-      campaignProductsResponse?.isSuccess
-    ) {
-      const assignedProductIds =
-        campaignProductsResponse?.data?.data?.products?.map((x) =>
-          x?.productVariants?.[0]?.id?.toString()
-        );
-
-      setCampaignData({ ...campaignData, assignedProductIds });
-    }
-  }, [campaignProductsResponse]);
 
   useEffect(() => {
     if (
@@ -306,15 +275,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         (x) => x?.type === 'BODY'
       );
 
-
-
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
 
-      const footerText = campaign?.components?.find(
-        (x) => x?.type === 'FOOTER'
-      )?.text ?? '';
+      const footerText =
+        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
@@ -322,13 +288,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaign?.components
           ?.find((x) => x?.type === 'BUTTONS')
           ?.buttons?.map((x) => x?.text) ?? [];
-     
-     const headerDetails = {
-            campaignHeaderFormat: headerBody?.format ?? '',
-            headerText: headerBody?.text ?? '',
-            dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
-      };          
-      
+
+      const headerDetails = {
+        campaignHeaderFormat: headerBody?.format ?? '',
+        headerText: headerBody?.text ?? '',
+        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };
 
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
@@ -361,26 +326,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           };
         }) ?? [];
 
-        const messages = campaignBody?.example?.body_text?.[0]
-          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-              id: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : CampaignMessage.CUSTOM_MESSAGE,
-              value: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : '',
-              msgId: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                :`customTemplate${index}`,
-              isActive: false,
-            }))
-          : [];
+      const messages = campaignBody?.example?.body_text?.[0]
+        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+            id: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : CampaignMessage.CUSTOM_MESSAGE,
+            value: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : '',
+            msgId: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : `customTemplate${index}`,
+            isActive: false,
+          }))
+        : [];
 
       let dateError = '';
       const start = !_.isEmpty(data_?.startDate)
@@ -519,21 +484,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-  useEffect(() => {
-    if (
-      campaignCustomersResponse?.data?.data?.customers &&
-      campaignCustomersResponse?.isSuccess
-    ) {
-      const assignedParsedCustomerIds =
-        campaignCustomersResponse?.data?.data?.customers?.map(
-          (x) => x?.inviteId
-        );
-      setCampaignData({
-        ...campaignData,
-        assignedParsedCustomerIds,
-      });
-    }
-  }, [campaignCustomersResponse]);
 
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
@@ -548,23 +498,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     return new File([blob], filename, { type: 'image/png' });
   };
 
-  const urlToBase64 = async (fileUrl: string) => {
-    try {
-      const response = await fetch(fileUrl);
-      const blob = await response.blob();
-
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = (error: any) =>
-          reject(`Error converting to Base64: ${error}`);
-        reader.readAsDataURL(blob);
-      });
-    } catch (error) {
-      console.error('Error fetching file:', error);
-      return null;
-    }
-  };
 
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
@@ -656,9 +589,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (
-      actionType === CampaignActionType.PRODUCT_EDIT
-    ) {
+    if (actionType === CampaignActionType.PRODUCT_EDIT) {
       // Filter out already assigned product IDs
       const newProductIds = campaignData.productsIds?.filter(
         (id) => !campaignData.assignedProductIds?.includes(id)
@@ -710,11 +641,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (createCampaignResponse?.data?.id) {
         onChange('selectedCampaignId', createCampaignResponse?.data?.id);
       }
-      if (actionType === CampaignActionType.PREVIEW) {
-        setSuccessModal(true);
-        cancelUpload();
-        setCampaignData(campaignInitialState);
-      }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setRecentAddedProductIds && setRecentAddedProductIds([]);
@@ -765,8 +691,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           })
         );
       }
+      if (
+        currentStep === 'Preview'
+      ) {
+        setSuccessModal && setSuccessModal(true);
+        cancelUpload();
+        setCampaignData(campaignInitialState);
+      }
     }
   }, [createCampaignResponse]);
+
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -798,8 +732,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setWarningModal,
     onCloseActionDrawer,
     onChange,
-    successModal,
-    setSuccessModal,
     openUploadModal,
     setOpenUploadModal,
     fileUploaded,
@@ -824,11 +756,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setOpenCustomerUploadDrawer,
     openCustomersDrawer,
     setOpenCustomersDrawer,
-    openProductsDrawer, 
+    openProductsDrawer,
     setOpenProductsDrawer,
-    openProductUploadDrawer, 
+    openProductUploadDrawer,
     setOpenProductUploadDrawer,
-    showTemplateSelectWarning, 
+    showTemplateSelectWarning,
     setShowTemplateSelectWarning,
     templateData,
     selectedTemplate_,
@@ -839,6 +771,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
-
+    handleKeyEnter,
+    isNoRecords
   };
 };

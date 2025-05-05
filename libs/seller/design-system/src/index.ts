@@ -69,3 +69,4 @@ export { ErpCustomHeader } from './lib/custom-header/erp-custom-header';
 export * from './lib/chat-mobile-layout/chat-mobile-layout';
 export * from './lib/customer-details-drawer/customer-details-drawer';
 export * from './lib/CampaignCustomerKebabMenu';
+export * from './lib/bulk-upload-success-modal/bulk-upload-success-modal';

@@ -6,6 +6,7 @@ import {
 import {
   AllInclusiveTable,
   Avatar,
+  CustomFooter,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
@@ -15,7 +16,7 @@ import {
 import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignDataProps } from '../CreateCampaigns';
-import { GetString } from '@zonofi/zo-components';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import {
   clearAppliedFilter,
   dispatch,
@@ -50,7 +51,12 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   openCustomersDrawer,
   addCustomerSuccess,
 }) => {
-  const { customersIds, draftCustomerIds, assignedCustomerIds } = campaignData;
+  const {
+    customersIds,
+    draftCustomerIds,
+    assignedCustomerIds,
+    assignedParsedCustomerIds,
+  } = campaignData;
   const {
     columns,
     parsedColumns,
@@ -86,25 +92,60 @@ export const CustomersList: React.FC<CustomersListProps> = ({
 
   const getCustomerData = (customerList: CampaignCustomer[]) => {
     return customerList?.map((item) => ({
-      firmName: (
-        <div className="campaign-customer-list-avatar-name">
-          <Avatar size={32} title={item.firmName} cfa={true} />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <GetString
-              text={item.firmName || 'NA'}
-              fontColor="#32A7E8"
-              style={{ cursor: 'pointer' }}
-            />
-            <GetString
-              text={`${item.firstName} | ${
-                item.phoneNumber ? item.phoneNumber.slice(3) : ''
-              }`}
-              fontColor="#595959"
-              fontSize="12px"
-            />
+      firmName: {
+        title: (
+          <div className="campaign-customer-list-avatar-name">
+            <Avatar size={32} title={item.firmName} cfa={true} />
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+            >
+              <GetString
+                text={item.firmName || 'NA'}
+                fontColor="#32A7E8"
+                style={{ cursor: 'pointer' }}
+              />
+              <GetString
+                text={`${item.firstName} | ${
+                  item.phoneNumber ? item.phoneNumber.slice(3) : ''
+                }`}
+                fontColor="#595959"
+                fontSize="12px"
+              />
+            </div>
           </div>
-        </div>
-      ),
+        ),
+        image: (
+          <img
+            src={
+              assignedParsedCustomerIds?.includes(item.inviteId)
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.UncheckedBox
+            }
+            width={'15px'}
+            height={'15px'}
+            style={{
+              paddingLeft: '4px',
+              paddingRight: '12px',
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              assignedParsedCustomerIds?.some((id) => item.inviteId === id)
+                ? onChange(
+                    'assignedParsedCustomerIds',
+                    assignedParsedCustomerIds?.filter(
+                      (x) => x !== item?.inviteId
+                    )
+                  )
+                : onChange('assignedParsedCustomerIds', [
+                    ...(assignedParsedCustomerIds
+                      ? assignedParsedCustomerIds
+                      : []),
+                    item?.inviteId,
+                  ]);
+            }}
+          />
+        ),
+      },
       segment: (
         <TexWithTruncate
           title={
@@ -141,12 +182,14 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       <CustomHeader
         left={['heading']}
         right={
-          _.isEmpty(customersData)
+          customersData?.length === 0 || _.isUndefined(customersData)
             ? []
             : ['search', 'other', 'break', 'pagination']
         }
         heading={{
-          text: `${campaignCustomersResponse?.data?.data?.totalItems} Customers Selected`,
+          text: `${
+            campaignCustomersResponse?.data?.data?.totalItems ?? 0
+          } Customers Added`,
           fontSize: 16,
         }}
         customHeight={64}
@@ -203,7 +246,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
         />
-      ) : (
+      ) : !_.isUndefined(customersData) && customersData?.length > 0 ? (
         <AllInclusiveTable
           columns={parsedColumns}
           data={getCustomerData(customersData ?? []) || []}
@@ -213,8 +256,85 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             borderBottom: '1px solid #EEEFF2',
           }}
         />
-      )}
+      ) : null}
+      {campaignData?.assignedParsedCustomerIds &&
+        campaignData?.assignedParsedCustomerIds?.length > 0 && (
+          <CustomFooter
+            customInnerStyles={{
+              paddingLeft: 16,
+              paddingRight: 16,
+              paddingTop: 8,
+              paddingBottom: 8,
+            }}
+            // position=''
+            left={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <GetString
+                  text={`${campaignData?.assignedParsedCustomerIds?.length} Customers Selected`}
+                  fontColor="#FFFFFF"
+                  fontSize="14px"
+                  fontStyle="regular"
+                  style={{ marginRight: 6 }}
+                />
+                <div
+                  onClick={() => {
+                    onChange('assignedParsedCustomerIds', []);
+                  }}
+                  style={{ cursor: 'ponter' }}
+                >
+                  <GetString
+                    text={'Clear Selection'}
+                    fontColor="#DD360C"
+                    fontSize="14px"
+                    fontStyle="regular"
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                </div>
+              </div>
+            }
+            right={
+              <div className="custom-footer-container">
+                <DualButton
+                  primary={{
+                    text: `${
+                      campaignData?.assignedParsedCustomerIds?.length ===
+                      customersData?.length
+                        ? 'Remove All'
+                        : 'Remove'
+                    }`,
+                    styles: { fontWeight: '600' },
+                    onClick: () => {
+                      removeCustomer(
+                        campaignData?.assignedParsedCustomerIds ?? []
+                      );
+                      onChange('assignedParsedCustomerIds', []);
+                    },
+                    disabled: false,
+                    backgroundColor: '#DD360C',
+                    width: '122px',
+                    fontColor: 'white',
+                    border: '1px solid #DD360C',
+                    borderRadius: '4px',
+                    height: '44px',
 
+                    icon: (
+                      <CustomSvg
+                        svg={SHARED_SVGS?.minusComponent}
+                        colors={{
+                          fill: 'white',
+                        }}
+                        height={20}
+                        width={20}
+                      />
+                    ),
+                  }}
+                />
+              </div>
+            }
+          />
+        )}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

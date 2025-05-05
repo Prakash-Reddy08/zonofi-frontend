@@ -527,7 +527,7 @@ export interface ReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  
+
   isSeller?: boolean;
 
   filters?: {
@@ -890,6 +890,7 @@ export interface CustomerReportDownloadRequest {
     pinCode?: [];
     salesTeamMemberId?: [];
   };
+  optionalFields: string[];
 }
 
 export interface PaymentsReportDownloadRequest {
@@ -992,6 +993,10 @@ export interface SalesTeamCheckinsReportFilterResponse {
   customers: {
     customerId: string;
     customerName: string;
+  }[];
+  salesTeamMembers: {
+    salesTeamMemberId: string;
+    salesTeamMemberName: string;
   }[];
 }
 export interface CustomerPerformanceReportFilterRequest {
@@ -1387,7 +1392,7 @@ export interface AppliedDashboardFiltersRequest {
   type: DashboardFilterTypeEnum;
 }
 
-export interface  CampaignCustomersReport {
+export interface CampaignCustomersReport {
   _airbyte_raw_id: string;
   created_at: string;
   updated_at: string;
@@ -1436,9 +1441,9 @@ export interface CampaignCustomersReportRequest {
   searchKey?: string;
   campaignId?: string;
   filters?: {
-      campaignStatus?: string[];
-      segments?: string[];
-      routes?: string[];
+    campaignStatus?: string[];
+    segments?: string[];
+    routes?: string[];
   };
 }
 

@@ -504,7 +504,7 @@ export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
   | 'checkBox'
-  | 'slNumber'
+  // | 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -512,12 +512,12 @@ export type CustomersColumnKey =
   | 'segments'
   | 'routes'
   // | 'mobileNumber'
-  | 'numberOfDivisions'
+  // | 'numberOfDivisions'
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
   | 'action'
-  | 'priceList';
+// | 'priceList';
 // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
@@ -958,7 +958,8 @@ export type CustomerCfaReportColumnKey =
   | 'cfaName'
   | 'customerName'
   | 'totalOrderValue'
-  | 'totalSku';
+  | 'totalSku'
+  | 'noOfOrders';
 // | 'totalOrders'
 
 export type CustomerPerformanceReportColumnKey =
@@ -990,6 +991,7 @@ export type OrderDetailsReportsColumnKey =
   | 'sNo'
   | 'orderNumber'
   | 'orderDate'
+  | 'orderStatus'
   | 'cfaName'
   | 'customerName'
   | 'salesrepName'
@@ -1413,12 +1415,12 @@ export interface ColumnConfig {
   isActionable?: boolean;
   icon?: any;
   alignment?:
-    | 'flex-start'
-    | 'flex-end'
-    | 'center'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly';
+  | 'flex-start'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;

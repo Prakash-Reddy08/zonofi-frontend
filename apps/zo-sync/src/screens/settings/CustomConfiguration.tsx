@@ -299,14 +299,17 @@ const CustomConfiguration: React.FC<Props> = ({
               >
                 <input
                   className="checkBoxInput"
-                  style={{ width: '13px', height: '13px' }}
+                  style={{ width: '13px', height: '13px', marginTop: '10px' }}
                   type="checkbox"
                   checked={config.isInvoicedDocumentCustom}
                   onChange={(e) =>
                     onChangeVal('isInvoicedDocumentCustom', e.target.checked)
                   }
                 />
-                <label className="checkBoxSettings">Files</label>
+                <label className="checkBoxSettings">
+                  {' '}
+                  Sales voucher document
+                </label>
               </div>
               <div
                 className={`form-group folderPath custom ${
@@ -319,7 +322,7 @@ const CustomConfiguration: React.FC<Props> = ({
                     type="text"
                     id="invoicedFolderPath"
                     placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
-                    value={config?.invoicedFolderPath}
+                    value={config?.invoicedFolderPathCustom}
                     onChange={(e) =>
                       onChangeVal('invoicedFolderPath', e.target.value)
                     }
