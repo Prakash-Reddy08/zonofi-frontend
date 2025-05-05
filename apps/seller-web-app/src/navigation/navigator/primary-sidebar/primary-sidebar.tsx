@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
@@ -8,8 +8,13 @@ import { SidebarRight } from '../sidebar-right/sidebar-right';
 import { StyleSheet } from 'react-native';
 import { Environment } from '@zonofi/shared';
 import './primary-sidebar.css';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspace,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
+import { ChecklistDrawer } from '../checklist-drawer-sidebar/checklist-drawer';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -21,7 +26,14 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   rightSidebarTourRefs,
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
+  const workspace = useAppSelector(getWorkspace);
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const [
+    shouldChecklistSidebarBeRendered,
+    setShouldChecklistSidebarBeRendered,
+  ] = useState<boolean>(false);
+  const [checklistClose, setChecklistClose] = useState<boolean>(false);
   // const LazySideBarLeft = lazy(() =>
   //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
   //     default: SideBarLeft,
@@ -33,13 +45,37 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   //     default: SidebarRight,
   //   }))
   // );
+
+  useEffect(() => {
+    console.log('sidebar workspace : ', workspace);
+    if (workspace) {
+      if (workspace.isSelfService && workspace.isSellerTeamOwner) {
+        setShouldChecklistSidebarBeRendered(true);
+      }
+    }
+  }, [workspace]);
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <div style={styles.root}>
-        <SideBarLeft tourRefs={leftSidebarTourRefs} />
-        {!['support', 'super-admin'].includes(loggedInUserType) && (
-          <SidebarRight tourRefs={rightSidebarTourRefs} />
+      <div
+        style={{
+          ...styles.root,
+          ...(shouldChecklistSidebarBeRendered && {
+            margin: 0,
+            border: 'none',
+            borderRadius: 0,
+          }),
+        }}
+      >
+        {shouldChecklistSidebarBeRendered ? (
+          <ChecklistDrawer onClose={setChecklistClose} />
+        ) : (
+          <SideBarLeft tourRefs={leftSidebarTourRefs} />
         )}
+        {!['support', 'super-admin'].includes(loggedInUserType) &&
+          !shouldChecklistSidebarBeRendered && (
+            <SidebarRight tourRefs={rightSidebarTourRefs} />
+          )}
       </div>
     </Suspense>
   );
