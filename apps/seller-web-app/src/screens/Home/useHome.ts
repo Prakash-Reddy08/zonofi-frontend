@@ -725,7 +725,10 @@ export const useHome = () => {
     // Navigate to the appropriate route
     if (item.startCaseName in RedirectChecklistRoutes) {
       navigate(RedirectChecklistRoutes[item.startCaseName].route, {
-        state: { action: RedirectChecklistRoutes[item.startCaseName].action },
+        state: {
+          action: RedirectChecklistRoutes[item.startCaseName].action,
+          socketRef: socketRef,
+        },
       });
     }
   };
