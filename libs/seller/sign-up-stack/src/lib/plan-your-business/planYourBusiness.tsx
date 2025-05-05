@@ -116,13 +116,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
     <div className="planYourBusiness">
       <div className="business_sec">
         <h2 className="primary-font-semibold">
-          Level up your account and gain access ✨
+          Simple Pricing. One Product. Unlimited Users.
         </h2>
         <p className="primary-font-regular">
-          Choose a plan that matches your business needs — from zero upfront
-          cost with On Demand, to high-volume efficiency with Pro and
-          Enterprise. Power up with WhatsApp credits, services support, and
-          unbeatable per-order pricing!
+          Pay for WhatsApp messages directly to Meta based on usage - we don’t
+          profit from your messaging. Our pricing is tied to the orders our
+          product generates. We succeed only when you do!
         </p>
       </div>
 

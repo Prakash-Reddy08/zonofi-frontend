@@ -5,6 +5,7 @@ import { SVGS } from '../assets';
 import './contactDetailsScreen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/seller-rtk-store';
+import { CustomSvg } from '@zonofi/shared';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
@@ -70,6 +71,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [validate]);
+
   return (
     <SignUpContainer customClass="custom">
       <div className="contact-details-screen">
@@ -77,7 +79,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
           <h2 className="primary-font-semibold seller-font-size-heading">
             Contact Details
           </h2>
-          <span className="primary-font-regular seller-font-size-small sub-heading">
+          <span className="primary-font-regular seller-font-size-regular sub-heading">
             Please provide your primary contact information for account
             communication.
           </span>
@@ -85,116 +87,161 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 
         <div className="contact-details-section">
           <div className="input_sec">
-            <div>
-              <ZoInputText
-                title="Contact Name"
-                required={true}
-                placeholder="Enter Contact Name"
-                name="contactName"
-                focusInput={true}
-                startAdornment={
-                  <span className="icon">
-                    <img
-                      src={SVGS.UserIcon}
-                      width={20}
-                      height={20}
-                      className="UserIcon"
-                    />
-                  </span>
-                }
-                value={sellerDetails?.contactName}
-                onBlur={() => {}}
-                inputFieldProps={{
-                  value: sellerDetails?.contactName,
-                  onChange: (e: { target: { value: string } }) => {
-                    const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
-                    onUpdateValue('contactName', value);
-                  },
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                gap: '8px',
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.UserIconComponent}
+                height={20}
+                width={20}
+                colors={{
+                  fill: '#8C8C8C',
                 }}
+                className="GstinIcon"
               />
-              {contactNameError && (
-                <div className="contactErrorMsg">
-                  <span className="icon">
-                    <img
-                      src={SVGS.ErrorIcon}
-                      width={16}
-                      height={16}
-                      className="ErrorIcon"
-                    />
-                  </span>
-                  {contactNameError}{' '}
-                </div>
-              )}
-            </div>
-            <div>
-              {sellerDetails?.isEmail ? (
+              <div
+                style={{
+                  width: '402px',
+                }}
+              >
                 <ZoInputText
-                  title="Phone Number"
+                  title="Contact Name"
                   required={true}
-                  placeholder="Enter Phone Number"
-                  name="phoneNumber"
-                  startAdornment={
-                    !sellerDetails.isEmail ? (
-                      <span className="icon">
-                        <img
-                          src={SVGS.EmailIcon}
-                          width={20}
-                          height={20}
-                          className="EmailIcon"
-                        />
-                      </span>
-                    ) : (
-                      '+91'
-                    )
-                  }
-                  value={sellerDetails?.phoneNumber}
+                  placeholder="Enter Contact Name"
+                  name="contactName"
+                  focusInput={true}
+                  value={sellerDetails?.contactName}
                   onBlur={() => {}}
                   inputFieldProps={{
-                    value: sellerDetails?.phoneNumber,
+                    value: sellerDetails?.contactName,
                     onChange: (e: { target: { value: string } }) => {
-                      const value = e.target.value.replace(/[^0-9\s]/g, '');
-                      if (value.length <= 10) {
-                        onUpdateValue('phoneNumber', value);
-                      }
+                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                      onUpdateValue('contactName', value);
                     },
                   }}
                 />
-              ) : (
-                <ZoInputText
-                  title="Email Id"
-                  required={true}
-                  placeholder="Enter Email id"
-                  name="email"
-                  startAdornment={
+                {contactNameError && (
+                  <div className="contactErrorMsg">
                     <span className="icon">
                       <img
-                        src={SVGS.EmailIcon}
-                        width={20}
-                        height={20}
-                        className="EmailIcon"
+                        src={SVGS.ErrorIcon}
+                        width={16}
+                        height={16}
+                        className="ErrorIcon"
                       />
                     </span>
-                  }
-                  value={sellerDetails?.emailId}
-                  onBlur={() => {}}
-                  inputFieldProps={{
-                    value: sellerDetails?.emailId,
-                    onChange: (e: { target: { value: string } }) =>
-                      onUpdateValue('emailId', e.target.value),
+                    {contactNameError}{' '}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div>
+              {sellerDetails?.isEmail ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '8px',
                   }}
-                />
-              )}
-              {emailIdError && (
-                <div className="contactErrorMsg">
-                  <span className="icon">
-                    <img
-                      src={SVGS.ErrorIcon}
-                      width={16}
-                      height={16}
-                      className="ErrorIcon"
+                >
+                  <CustomSvg
+                    svg={SVGS.PhoneIconComponent}
+                    height={20}
+                    width={20}
+                    colors={{
+                      fill: '#8C8C8C',
+                    }}
+                    className="GstinIcon"
+                  />
+                  <div
+                    style={{
+                      width: '402px',
+                    }}
+                  >
+                    <ZoInputText
+                      title="Phone Number"
+                      required={true}
+                      placeholder="Enter Phone Number"
+                      name="phoneNumber"
+                      startAdornment={'+91'}
+                      value={sellerDetails?.phoneNumber}
+                      onBlur={() => {}}
+                      inputFieldProps={{
+                        value: sellerDetails?.phoneNumber,
+                        onChange: (e: { target: { value: string } }) => {
+                          const value = e.target.value.replace(/[^0-9\s]/g, '');
+                          if (value.length <= 10) {
+                            onUpdateValue('phoneNumber', value);
+                          }
+                        },
+                      }}
                     />
-                  </span>
-                  {emailIdError}{' '}
+                    {emailIdError && (
+                      <div className="contactErrorMsg">
+                        <span className="icon">
+                          <img
+                            src={SVGS.ErrorIcon}
+                            width={16}
+                            height={16}
+                            className="ErrorIcon"
+                          />
+                        </span>
+                        {emailIdError}{' '}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '8px',
+                  }}
+                >
+                  <CustomSvg
+                    svg={SVGS.EmailIconComponent}
+                    height={20}
+                    width={20}
+                    colors={{
+                      fill: '#8C8C8C',
+                    }}
+                    className="GstinIcon"
+                  />
+                  <div
+                    style={{
+                      width: '402px',
+                    }}
+                  >
+                    <ZoInputText
+                      title="Email Id"
+                      required={true}
+                      placeholder="Enter Email id"
+                      name="email"
+                      value={sellerDetails?.emailId}
+                      onBlur={() => {}}
+                      inputFieldProps={{
+                        value: sellerDetails?.emailId,
+                        onChange: (e: { target: { value: string } }) =>
+                          onUpdateValue('emailId', e.target.value),
+                      }}
+                    />
+                    {emailIdError && (
+                      <div className="contactErrorMsg">
+                        <span className="icon">
+                          <img
+                            src={SVGS.ErrorIcon}
+                            width={16}
+                            height={16}
+                            className="ErrorIcon"
+                          />
+                        </span>
+                        {emailIdError}{' '}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -202,11 +249,14 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
           {sellerDetails.isEmail ? (
             <div className="info-block">
               <span className="PhoneIcon">
-                <img
-                  src={SVGS.EmailIcon}
-                  width={20}
+                <CustomSvg
+                  svg={SVGS.EmailIconComponent}
                   height={20}
-                  className="EmailIcon"
+                  width={20}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                  className="GstinIcon"
                 />
               </span>
               <div className="contactInfo">
@@ -227,11 +277,14 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
           ) : (
             <div className="info-block">
               <span className="PhoneIcon">
-                <img
-                  src={SVGS.PhoneIcon}
-                  width={20}
+                <CustomSvg
+                  svg={SVGS.PhoneIconComponent}
                   height={20}
-                  className="PhoneIcon"
+                  width={20}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                  className="GstinIcon"
                 />
               </span>
               <div className="contactInfo">

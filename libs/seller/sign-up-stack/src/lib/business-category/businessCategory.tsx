@@ -22,21 +22,21 @@ const categories = [
     icon: SVGS.BrandManufacturerIcon,
     title: 'Brands/Manufacturer',
     description:
-      'You produce goods or own a brand and want to distribute them through a channel of distributors or retailers.',
+      'You create or own products under a brand and distribute them through a channel/network of distributors or retailers.',
   },
   {
     id: SellerDetailsBusinessCategory.DISTRIBUTOR_OR_WHOLESALER,
     icon: SVGS.DistributionIcon,
     title: 'Distributor/Wholesaler',
     description:
-      'You buy in bulk from manufacturers and supply products to retailers or smaller distributors.',
+      'You purchase in bulk from brands or manufacturers and supply goods to retailers or smaller distributors.',
   },
   {
     id: SellerDetailsBusinessCategory.RETAILER,
     icon: SVGS.RetailerIcon,
     title: 'Retailer',
     description:
-      'You sell products directly to end customers through a physical or online store.',
+      'You sell products directly to end customers and operate via a physical store, online platform, or both.',
   },
 ];
 
