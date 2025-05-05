@@ -34,6 +34,7 @@ export const ERPCustomersPreview: React.FC<ERPCustomersPreviewProps> = ({
       <ERPLoading
         erpBatchId={erpBatchId}
         onCompleteProcessing={onCompleteProcessing}
+        master="Customer"
       />
     );
   }
