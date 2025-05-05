@@ -50,6 +50,17 @@
         font-size: 12px;
       }
     }
+    .other-details-error {
+      display: flex;
+      align-items: center;
+      color: #e53935;
+      font-size: 14px;
+    }
+    .principal-user-other-details-select-with-error {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
   }
   &-footer {
     padding: 12px 24px;

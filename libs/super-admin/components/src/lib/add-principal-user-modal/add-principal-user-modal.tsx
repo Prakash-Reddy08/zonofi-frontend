@@ -7,6 +7,7 @@ import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { SUPER_SVGS } from '../assets';
 import { useAddPrincipalUser } from './useAddPrincipalUser';
 import { Check } from 'lucide-react';
+import { setFips } from 'crypto';
 interface AddPrincipalUserModalProps {
   onClose: () => void;
   isOpen: boolean;
@@ -23,7 +24,17 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     setGstToggle,
     categories,
     industries,
-  } = useAddPrincipalUser();
+    formData,
+    errors,
+    handleInputChange,
+    verifyGst,
+    submitForm,
+    showOtherIndustryField,
+    createPrincipalUserAPIResponse,
+  } = useAddPrincipalUser({ onClose });
+
+  const errorTextStyle = { color: '#e53935' };
+
   return (
     <Drawer
       open={isOpen}
@@ -62,7 +73,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 title={'GSTIN'}
                 name={'gstin'}
                 required={true}
-                value={''}
+                value={formData.gstin}
                 onBlur={() => {}}
                 focusInput={true}
                 customZoInputContainerStyle={{
@@ -70,25 +81,28 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 }}
                 inputFieldProps={{
                   name: 'gstin',
-                  value: '',
+                  value: formData.gstin,
                   onChange: (e: { target: { value: string } }) => {
-                    const regex = /^[0-9A-Za-z]{0,15}$/;
-                    //   if (regex.test(e.target.value)) {
-                    //     onUpdateValue('gstin', e.target.value?.toUpperCase());
-                    //   }
+                    handleInputChange('gstin', e.target.value);
                   },
                   maxLength: 15,
                 }}
+                showIcon
                 endAdornment={
                   <span className="add-principal-user-modal-gstin-count primary-font-regular">
-                    {0}/15
+                    {formData.gstin.length}/15
                   </span>
                 }
+                error={!!errors.gstin}
+                helperText={errors.gstin}
+                helperTextProps={{ style: errorTextStyle }}
               />
               <ZoButton
-                label={'Verify'}
+                label={formData.gstVerified ? 'Verified' : 'Verify'}
                 style={{ width: 'max-content' }}
-                onClick={() => {}}
+                onClick={verifyGst}
+                disabled={formData.gstin.length !== 15 || formData.gstVerified}
+                variant={'primary'}
               />
             </div>
           ) : null}
@@ -106,36 +120,60 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             inputFieldProps={{
               name: 'companyName',
               placeholder: 'Enter Company Name',
-              onChange: () => {},
+              onChange: (e: { target: { value: string } }) => {
+                handleInputChange('companyName', e.target.value);
+              },
+              value: formData.companyName,
               required: true,
             }}
-            name=""
+            disabled={formData.gstVerified}
+            showIcon
+            error={!!errors.companyName}
+            name="companyName"
+            helperText={errors.companyName}
+            helperTextProps={{ style: errorTextStyle }}
           />
           <ZoInputText
             title="Trade Name"
-            name=""
+            name="tradeName"
             onBlur={() => {}}
             startAdornment={<img src={SUPER_SVGS.Store} alt="" />}
             inputFieldProps={{
               name: 'tradeName',
               placeholder: 'Enter Trade Name',
-              onChange: () => {},
+              onChange: (e: { target: { value: string } }) => {
+                handleInputChange('tradeName', e.target.value);
+              },
+              value: formData.tradeName,
             }}
-            helperText="Ex: Registered name is “abc” but the brand name can be “xyz”."
+            showIcon
+            error={!!errors.tradeName}
+            helperText={
+              errors.tradeName ||
+              "Ex: Registered name is 'abc' but the brand name can be 'xyz'."
+            }
+            helperTextProps={{ style: errors.tradeName ? errorTextStyle : {} }}
           />
-          <ZoInputText
+          {/* <ZoInputText
             title="Company Code"
-            name=""
+            name="companyCode"
             required
             onBlur={() => {}}
             startAdornment={<img src={SHARED_SVGS.BusinessCard} alt="" />}
             inputFieldProps={{
               name: 'companyCode',
               placeholder: 'Enter Company Code',
-              onChange: () => {},
+              onChange: (e: { target: { value: string } }) => {
+                handleInputChange('companyCode', e.target.value);
+              },
+              value: formData.companyCode,
               required: true,
             }}
-          />
+            showIcon
+            error={!!errors.companyCode}
+            helperText={errors.companyCode}
+            helperTextProps={{ style: errorTextStyle }}
+          /> */}
           <div className="divider" />
           <div
             className="company-address-toggler primary-font-semibold"
@@ -154,53 +192,71 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             <>
               <ZoInputText
                 title="Address"
-                name=""
+                name="addressLine1"
                 onBlur={() => {}}
                 startAdornment={<img src={SUPER_SVGS.Location} alt="" />}
                 inputFieldProps={{
                   name: 'addressLine1',
-                  placeholder: 'Enter Address Line 1',
-                  onChange: () => {},
+                  placeholder: 'Enter Address',
+                  onChange: (e: { target: { value: string } }) => {
+                    handleInputChange('addressLine1', e.target.value);
+                  },
+                  value: formData.addressLine1,
                 }}
+                error={!!errors.addressLine1}
+                helperText={errors.addressLine1}
+                helperTextProps={{ style: errorTextStyle }}
               />
               <div className="add-principal-user-city-state">
                 <ZoInputText
                   name="city"
                   title="City"
                   placeholder="City"
-                  value={''}
+                  value={formData.city}
                   onBlur={() => {}}
                   inputFieldProps={{
-                    value: '',
-                    onChange: (e: { target: { value: string } }) => {},
+                    value: formData.city,
+                    onChange: (e: { target: { value: string } }) => {
+                      handleInputChange('city', e.target.value);
+                    },
                   }}
+                  error={!!errors.city}
+                  helperText={errors.city}
+                  helperTextProps={{ style: errorTextStyle }}
                 />
                 <ZoSelect
                   title="State"
-                  value={''}
+                  value={formData.state}
                   placeholder="State"
-                  onSelectValue={(val: string) => {}}
+                  onSelectValue={(val: string) => {
+                    handleInputChange('state', val);
+                  }}
                   options={states}
+                  // helperText={errors.state}
+                  // helperTextProps={{ style: errorTextStyle }}
                 />
               </div>
               <ZoInputText
                 title="Pin Code"
                 placeholder="500081"
-                value={''}
+                value={formData.pinCode}
                 onBlur={() => {}}
                 inputFieldProps={{
-                  value: '',
+                  value: formData.pinCode,
                   onChange: (e: { target: { value: string } }) => {
-                    const newValue = e.target.value;
-                    //   if (/^\d{0,6}$/.test(newValue)) {
-
-                    //   }
+                    handleInputChange('pinCode', e.target.value);
                   },
                 }}
                 endAdornment={
-                  <span className="pin-code primary-font-regular">{0}/6</span>
+                  <span className="pin-code primary-font-regular">
+                    {formData.pinCode.length}/6
+                  </span>
                 }
-                name=""
+                name="pinCode"
+                error={!!errors.pinCode}
+                showIcon
+                helperText={errors.pinCode}
+                helperTextProps={{ style: errorTextStyle }}
               />
             </>
           )}
@@ -210,24 +266,30 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
           subHeading="Get started by entering the principal user details you want to create."
         >
           <ZoInputText
-            name=""
+            name="contactName"
             title="Contact Name"
             placeholder="Enter Contact Name"
-            value={''}
+            value={formData.contactName}
             required={true}
             onBlur={() => {}}
             inputFieldProps={{
               required: true,
               name: 'contactName',
-              value: '',
-              onChange: (e: { target: { value: string } }) => {},
+              value: formData.contactName,
+              onChange: (e: { target: { value: string } }) => {
+                handleInputChange('contactName', e.target.value);
+              },
             }}
+            error={!!errors.contactName}
+            showIcon
+            helperText={errors.contactName}
+            helperTextProps={{ style: errorTextStyle }}
           />
           <ZoInputText
-            name=""
+            name="mobileNumber"
             title="Mobile Number"
             placeholder="Enter Mobile Number"
-            value={''}
+            value={formData.mobileNumber}
             required={true}
             onBlur={() => {}}
             startAdornment={'+91'}
@@ -235,28 +297,48 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
               required: true,
               name: 'mobileNumber',
               type: 'number',
-              value: '',
-              onChange: (e: { target: { value: string } }) => {},
+              value: formData.mobileNumber,
+              onChange: (e: { target: { value: string } }) => {
+                handleInputChange('mobileNumber', e.target.value);
+              },
             }}
             endAdornment={
-              <span className="phone-number primary-font-regular">{0}/10</span>
+              <span className="phone-number primary-font-regular">
+                {formData.mobileNumber.length}/10
+              </span>
             }
-            helperText="This mobile number will be set for seller account login."
+            error={!!errors.mobileNumber}
+            showIcon
+            helperText={
+              errors.mobileNumber ||
+              'This mobile number will be set for seller account login.'
+            }
+            helperTextProps={{
+              style: errors.mobileNumber ? errorTextStyle : {},
+            }}
           />
           <ZoInputText
-            name=""
+            name="email"
             title="Email"
             placeholder="Enter Email"
-            value={''}
+            value={formData.email}
             required={true}
             onBlur={() => {}}
             inputFieldProps={{
               required: true,
               name: 'email',
-              value: '',
-              onChange: (e: { target: { value: string } }) => {},
+              value: formData.email,
+              onChange: (e: { target: { value: string } }) => {
+                handleInputChange('email', e.target.value);
+              },
             }}
-            helperText="This email id will be set for seller account login."
+            error={!!errors.email}
+            showIcon
+            helperText={
+              errors.email ||
+              'This email id will be set for seller account login.'
+            }
+            helperTextProps={{ style: errors.email ? errorTextStyle : {} }}
           />
         </AddPrincipalFormSection>
 
@@ -264,42 +346,70 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
           heading="Other Details"
           subHeading="Enable if the customer is having GSTIN"
         >
-          <ZoSelect
-            title="Business Category"
-            required
-            value={''}
-            placeholder="Select Category"
-            onSelectValue={(val: string) => {}}
-            options={categories.map((category) => ({
-              label: category.title,
-              value: category.title,
-              subValue: category.description,
-            }))}
-          />
-          <ZoSelect
-            title="Industry"
-            required
-            value={''}
-            placeholder="Select Industry"
-            onSelectValue={(val: string) => {}}
-            options={industries.map((industry) => ({
-              label: industry.title,
-              value: industry.title,
-              subValue: industry.description,
-            }))}
-          />
-          <ZoInputText
-            name=""
-            placeholder="Enter Custom Industry Name"
-            value={''}
-            onBlur={() => {}}
-            inputFieldProps={{
-              required: true,
-              name: 'otherIndustry',
-              value: '',
-              onChange: (e: { target: { value: string } }) => {},
-            }}
-          />
+          <div className="principal-user-other-details-select-with-error">
+            <ZoSelect
+              title="Business Category"
+              required
+              value={formData.businessCategory}
+              placeholder="Select Category"
+              onSelectValue={(val: string) => {
+                handleInputChange('businessCategory', val);
+              }}
+              options={categories.map((category) => ({
+                label: category.title,
+                value: category.title,
+                subValue: category.description,
+              }))}
+            />
+            {!!errors.businessCategory && (
+              <div className="other-details-error primary-font-regular">
+                <img src={SHARED_SVGS.InputInfoError} alt="info" />{' '}
+                {errors.businessCategory}
+              </div>
+            )}
+          </div>
+          <div className="principal-user-other-details-select-with-error">
+            <ZoSelect
+              title="Industry"
+              required
+              value={formData.industry}
+              placeholder="Select Industry"
+              onSelectValue={(val: string) => {
+                handleInputChange('industry', val);
+              }}
+              options={industries.map((industry) => ({
+                label: industry.title,
+                value: industry.title,
+                subValue: industry.description,
+              }))}
+            />
+            {!!errors.industry && (
+              <div className="other-details-error primary-font-regular">
+                <img src={SHARED_SVGS.InputInfoError} alt="info" />{' '}
+                {errors.industry}
+              </div>
+            )}
+          </div>
+          {showOtherIndustryField && (
+            <ZoInputText
+              name="otherIndustry"
+              placeholder="Enter Custom Industry Name"
+              value={formData.otherIndustry}
+              onBlur={() => {}}
+              inputFieldProps={{
+                required: true,
+                name: 'otherIndustry',
+                value: formData.otherIndustry,
+                onChange: (e: { target: { value: string } }) => {
+                  handleInputChange('otherIndustry', e.target.value);
+                },
+              }}
+              error={!!errors.otherIndustry}
+              showIcon
+              helperText={errors.otherIndustry}
+              helperTextProps={{ style: errorTextStyle }}
+            />
+          )}
         </AddPrincipalFormSection>
       </div>
       <div className="add-principal-modal-footer">
@@ -311,7 +421,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
           size="medium"
           shape="squared"
           startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
-          // endIcon={<ArrowForwardIcon />}
           onClick={onClose}
         />
         <ZoButton
@@ -322,11 +431,9 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
           size="medium"
           shape="squared"
           startIcon={<Check size={20} />}
-          // isLoading={isLoading}
-          // disabled={isLoading || isLoadingProduct}
-          onClick={() => {
-            //   submitForm(formData);
-          }}
+          isLoading={createPrincipalUserAPIResponse?.isLoading}
+          disabled={createPrincipalUserAPIResponse?.isLoading}
+          onClick={submitForm}
         />
       </div>
     </Drawer>
