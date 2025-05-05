@@ -82,16 +82,17 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const [isEdit, setIsEdit] = useState(false);
 
   const product = useMemo(() => {
-    const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
-    const filteredProduct = !isUndefined(selectedOrderId)
-      ? orderLines?.find((line: POLineData) => {
-          const isMatching =
-            line?.productVariantId === selectedOrderId ||
-            line?.product?.sku === selectedOrderId ||
-            line?.product?.productVariantId === selectedOrderId;
-          return isMatching;
-        })
-      : undefined;
+    const selectedOrderId =
+      selectedOrder?.id ||
+      selectedOrder?.productVariantId ||
+      selectedOrder?.product?.sku;
+    const filteredProduct = orderLines?.find((line: POLineData) => {
+      return (
+        line?.productVariantId === selectedOrderId ||
+        line?.product?.sku === selectedOrderId ||
+        line?.product?.productVariantId === selectedOrderId
+      );
+    });
 
     if (variant === AddToCartVariant.CART) {
       const {
@@ -115,7 +116,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         poFileId,
         poFileLineId,
       };
-    } else if (filteredProduct) {
+    }
+
+    if (filteredProduct) {
       const {
         quantity,
         orderId,
@@ -136,12 +139,12 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         poFileId,
         poFileLineId,
       };
-    } else {
-      return {
-        quantity: 0,
-        importSource: ImportSourceEnum.WHATSAPP,
-      };
     }
+
+    return {
+      quantity: 0,
+      importSource: ImportSourceEnum.WHATSAPP,
+    };
   }, [variant, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));

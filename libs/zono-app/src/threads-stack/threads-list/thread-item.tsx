@@ -2,8 +2,8 @@ import React from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
   ChatSVGS,
-  updateLastVisitTimetoken,
   useGetChannelDetails,
+  useUpdateLastVisitedTime,
 } from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
@@ -49,6 +49,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
   const { getChannelDetails } = useGetChannelDetails({});
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const {
     id: channelId,
@@ -117,7 +118,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
     // Update unread count to 0 and navigate to conversation screen
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-    updateLastVisitTimetoken(pubnub, channelId);
+    updateLastVisit({ channelId, isCustomerThread });
     navigateToScreen(
       ZONOAPPROUTES.THREADS_STACK,
       ZONOAPPROUTES.CONVERSATION_SCREEN

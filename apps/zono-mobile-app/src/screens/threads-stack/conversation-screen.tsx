@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect } from 'react';
 import { Conversation } from '@zonofi/chats-native';
 import {
-  updateLastVisitTimetoken,
   useCreateIssueThread,
   useGetCurrentChannelData,
+  useUpdateLastVisitedTime,
 } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
@@ -36,7 +36,6 @@ import {
 } from '@zonofi/zono-app';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
-import { usePubNub } from 'pubnub-react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
@@ -44,9 +43,9 @@ import { isUndefined } from 'lodash';
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
 > = ({ navigation, route }) => {
-  const pubnub = usePubNub();
   const ref = React.useRef<ConversationModalRef>(null);
   const prevChannelIdRef = React.useRef<string | null>(null);
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   // Hooks
   const {
@@ -129,7 +128,7 @@ export const ConversationScreen: React.FC<
         );
       }
       dispatch(closeChatActionDrawer());
-      updateLastVisitTimetoken(pubnub, channelId);
+      updateLastVisit({ channelId, isCustomerThread });
       if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
         dispatch(updateCurrentChannel(''));
       }
