@@ -99,6 +99,7 @@ export const ERPDataSyncCustomerConfig: Record<any, ColumnConfig> = {
   },
   mappingStatus: {
     name: 'Mapping Status',
+    isVisible: false,
   },
   taskStatus: {
     name: 'Task Status',

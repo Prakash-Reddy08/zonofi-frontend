@@ -53,6 +53,7 @@ export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
   action: { name: '', field: 'component' },
   mappingStatus: {
     name: 'Mapping Status',
+    isVisible: false,
   },
   reason: {
     name: 'Reason',
