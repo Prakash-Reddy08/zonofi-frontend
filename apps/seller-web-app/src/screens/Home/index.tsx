@@ -117,15 +117,6 @@ export const HomeLayout = () => {
         process.env.NX_APP_ENV,
         process.env.NX_USERTOUR_ENV_TOKEN_QA
       );
-      if (isAuthenticated) {
-        usertour.identify(USER_ID).then((res) => {
-          console.log('usertour identify response : ', res);
-          console.log(
-            'usertour is user identified : ',
-            usertour.isIdentified()
-          );
-        });
-      }
     } else {
       usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
       console.log('triggered prod');
@@ -135,11 +126,6 @@ export const HomeLayout = () => {
         process.env.NX_APP_ENV,
         process.env.NX_USERTOUR_ENV_TOKEN_PROD
       );
-      if (isAuthenticated) {
-        usertour.identify(USER_ID).then((res) => {
-          console.log('usertour indentify response : ', res);
-        });
-      }
       console.log('usertour is user identified : ', usertour.isIdentified());
     }
   }, [USER_ID]);
@@ -152,8 +138,21 @@ export const HomeLayout = () => {
         workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
       if (shouldNewHomePageBeRendered) {
         setNewHomeScreen(true);
+        if (isAuthenticated) {
+          usertour
+            .identify(USER_ID, { isSelfOnboarded: true, isSellerOwner: true })
+            .then((res) => {
+              console.log('usertour indentify response : ', res);
+            });
+        }
+        console.log('usertour is user identified : ', usertour.isIdentified());
       } else {
         setNewHomeScreen(false);
+        if (isAuthenticated) {
+          usertour.identify(USER_ID).then((res) => {
+            console.log('usertour indentify response : ', res);
+          });
+        }
       }
     }
   }, [workspaces]);
