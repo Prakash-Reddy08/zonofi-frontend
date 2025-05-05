@@ -14,7 +14,13 @@ import {
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const useERPProductsPreview = () => {
@@ -103,7 +109,15 @@ export const useERPProductsPreview = () => {
     if (temp) {
       for (let i = 0; i < temp?.length; i++) {
         const element = temp?.[i];
-        if (!tempEditedRecords.some((i) => i.id === element?.id)) {
+
+        const originalRecord =
+          uploadBatchDetailsAPIResponse?.data?.records?.filter(
+            (i) => i?.id === element?.id
+          )?.[0];
+
+        let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
+
+        if (isEdited) {
           tempEditedRecords.push(element);
         } else {
           tempEditedRecords = tempEditedRecords?.filter(
@@ -129,8 +143,20 @@ export const useERPProductsPreview = () => {
     if (temp) {
       for (let i = 0; i < temp?.length; i++) {
         const element = temp?.[i];
-        if (!tempEditedRecords.some((i) => i.id === element?.id)) {
+
+        const originalRecord =
+          uploadBatchDetailsAPIResponse?.data?.records?.filter(
+            (i) => i?.id === element?.id
+          )?.[0];
+
+        let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
+
+        if (isEdited) {
           tempEditedRecords.push(element);
+        } else {
+          tempEditedRecords = tempEditedRecords?.filter(
+            (i) => i?.id !== element?.id
+          );
         }
       }
     }
