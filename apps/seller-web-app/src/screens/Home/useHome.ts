@@ -562,7 +562,6 @@ export const useHome = () => {
           (item: any) => item?.type === 'checklist'
         );
 
-
         if (!checklistData) return;
 
         const serverItems = checklistData.data?.items || [];
@@ -584,7 +583,6 @@ export const useHome = () => {
       }
     );
   };
-
 
   // Initialize socket and create session when component mounts
   useEffect(() => {
@@ -686,8 +684,10 @@ export const useHome = () => {
     return checklistData.data.items.map((item: any) => {
       // Check both server events and local step states for completion status
       const isCompleted =
-        checklistData.events?.some(
-          (e: any) => e.data?.checklist_task_id === item.id
+        checklistData.events?.find(
+          (e: any) =>
+            e.data?.checklist_task_id === item.id &&
+            e.event?.codeName === 'checklist_task_completed'
         ) || stepStates.some((step) => step.id === item.id && step.isCompleted);
 
       const buttonName = isCompleted
@@ -752,7 +752,6 @@ export const useHome = () => {
       },
       () => {
         fetchChecklistData();
-        
       }
     );
 
