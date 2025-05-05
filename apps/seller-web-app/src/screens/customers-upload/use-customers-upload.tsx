@@ -253,21 +253,25 @@ export const useCustomersUpload = () => {
         setListData(() => {
           return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
             (i, index) => {
+              let selectedVal = null;
+              if (
+                getErpColumnMappingResponse?.data?.columnMapping?.[i] &&
+                getErpColumnMappingResponse?.data?.fileColumnNames?.includes(
+                  getErpColumnMappingResponse?.data?.columnMapping?.[i]
+                )
+              ) {
+                selectedVal = {
+                  label:
+                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
+                  value:
+                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
+                };
+              }
               return {
                 id: index,
                 masterColumn: i,
                 masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: getErpColumnMappingResponse?.data
-                  ?.columnMapping?.[i]
-                  ? {
-                      label:
-                        getErpColumnMappingResponse?.data?.columnMapping?.[i] ||
-                        '',
-                      value:
-                        getErpColumnMappingResponse?.data?.columnMapping?.[i] ||
-                        '',
-                    }
-                  : null,
+                selectedFileColumn: selectedVal,
                 // type: 'Type: Value - 13 Char',
                 type: '',
                 required: requiredColumns?.includes(i),
