@@ -182,6 +182,10 @@ export const useErpProductsUploadBatchDetails = () => {
             onClick: isAllChecked ? unselectAll : selectAll,
           },
         };
+        rest['mappingStatus'] = {
+          ...temp.mappingStatus,
+          isVisible: true,
+        };
       }
       return rest;
     }
