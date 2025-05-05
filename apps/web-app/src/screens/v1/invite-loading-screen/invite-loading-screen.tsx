@@ -154,7 +154,7 @@ export const InviteLoadingScreen: React.FC = () => {
   }, [inviteId]);
 
   React.useEffect(() => {
-    console.log('targettttttttttttt', target);
+    console.log('targettttttttttttt', target, esLinkId, searchParams);
     if (target === 'es') {
       navigate(`${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}`);
     }
