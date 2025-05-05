@@ -564,12 +564,15 @@ export const useHome = () => {
           (item: any) => item?.type === 'checklist'
         );
 
+<<<<<<< HEAD
         const allFlowData = res
           ?.filter((item: any) => item?.type === 'flow')
           ?.find((flow) => flow?.name === 'Build Customer List')?.steps?.[0];
 
         setFlowData({ 'Build Customer List': allFlowData });
 
+=======
+>>>>>>> fa5618f43c (changes)
         if (!checklistData) return;
 
         const serverItems = checklistData.data?.items || [];
@@ -592,6 +595,7 @@ export const useHome = () => {
     );
   };
 
+<<<<<<< HEAD
   const handleStartFlow = () => {
     const socket = socketRef.current;
     if (!socket || !sessionId) return;
@@ -616,6 +620,8 @@ export const useHome = () => {
     );
   };
 
+=======
+>>>>>>> fa5618f43c (changes)
   // Initialize socket and create session when component mounts
   useEffect(() => {
     // Only initialize socket if not already connected
@@ -716,8 +722,10 @@ export const useHome = () => {
     return checklistData.data.items.map((item: any) => {
       // Check both server events and local step states for completion status
       const isCompleted =
-        checklistData.events?.some(
-          (e: any) => e.data?.checklist_task_id === item.id
+        checklistData.events?.find(
+          (e: any) =>
+            e.data?.checklist_task_id === item.id &&
+            e.event?.codeName === 'checklist_task_completed'
         ) || stepStates.some((step) => step.id === item.id && step.isCompleted);
 
       const buttonName = isCompleted
@@ -782,6 +790,7 @@ export const useHome = () => {
       },
       () => {
         fetchChecklistData();
+<<<<<<< HEAD
         if (flowData) {
           const BuildCustomerFlowData = flowData.find(
             (flow) => flow?.name === 'Build Customer List'
@@ -790,6 +799,8 @@ export const useHome = () => {
             handleStartFlow();
           }
         }
+=======
+>>>>>>> fa5618f43c (changes)
       }
     );
 
