@@ -71,6 +71,14 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     }
   }, [stepStates, cachedChecklistItems]); // Re-run when stepStates change
 
+  console.log('cachedChecklistItems', cachedChecklistItems);
+  const toKebabCase = (str) => {
+    return str
+      .replace(/([a-z])([A-Z])/g, '$1-$2') // add dash between camelCase
+      .replace(/\s+|_+/g, '-') // replace spaces and underscores with dash
+      .toLowerCase(); // convert to lowercase
+  };
+
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -197,7 +205,9 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         e.stopPropagation();
                         await handleStepClick(item);
                       }}
-                      className={`home-screen-new-container-body-steps-item-button ${
+                      className={`home-screen-new-container-body-steps-item-button ${toKebabCase(
+                        item?.name
+                      )} ${
                         activeChecklistItem === item?.id
                           ? 'button-selected'
                           : ''
