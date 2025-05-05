@@ -11,10 +11,12 @@ import {
   colors,
   CustomPopUp,
   CustomSvg,
+  EmptyViewNew,
   Environment,
   highlight,
   KeyboardItemMetaData,
   LinearGradientCard,
+  SHARED_PNGS,
   SuccessModal,
   TableSkeleton,
   ThemeContext,
@@ -694,11 +696,10 @@ export const SchemesScreen: React.FC = () => {
               onClickEdit={onClickEdit}
             />
           ) : (
-            <EmptyView
-              image={SVGS.NoSchemeIcon}
-              header={'No schemes available.'}
-              subHeader={''}
-              minHeight="85vh"
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSchemesImage}
+              text={'No schemes added yet, would you like to add now?'}
+              button={<CreateSchemeDropdown />}
             />
           )}
         </LinearGradientCard>

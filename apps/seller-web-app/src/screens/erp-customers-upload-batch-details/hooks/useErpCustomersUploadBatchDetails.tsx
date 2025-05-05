@@ -18,7 +18,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncCustomerConfig } from '../customers-upload-batch-details-table-config';
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
-import { MappingStatusTag } from '@zonofi/seller-components';
 import {
   getHistoryTaskTag,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -26,6 +25,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { getTaskTag } from '@zonofi/shared';
+import { MappingStatusTag } from '@zonofi/seller-erp-stack';
 
 export const useErpCustomersUploadBatchDetails = () => {
   const { theme } = useContext(ThemeContext);
@@ -146,11 +146,17 @@ export const useErpCustomersUploadBatchDetails = () => {
     defaultItemsToBeProcessedIds.forEach((id) => {
       if (!selectedRowIds.includes(id)) {
         const item = getCustomersPreviewAPIResponse?.data?.records?.find(
-          (item) => item?.id === id
+          (i) => i?.id === id
         );
         if (item) {
           body.push({
-            ...item,
+            id: item?.id,
+            phone: item?.phone,
+            distributorCode: item?.distributorCode,
+            customerDetails_companyName: item?.customerDetails_companyName,
+            mapping_status: item?.mapping_status,
+            mapping_criteria: item?.mapping_criteria,
+            mapping_selected: item?.mapping_selected,
             toBeProcessed: false,
           });
         }
@@ -168,12 +174,15 @@ export const useErpCustomersUploadBatchDetails = () => {
   const getMappingBasedOnText = (key: string) => {
     const getKey = () => {
       switch (key) {
-        case 'SKU':
-          return 'Sku';
-        case 'PRODUCT_NAME':
-          return 'Product Name';
-        case 'DOC_NUMBER':
-          return 'Doc Number';
+        case 'PHONE_NUMBER':
+        case 'DISTRIBUTOR_PHONE':
+          return 'Phone Number';
+        case 'DISTRIBUTOR_EMAIL':
+          return 'Distributor Email';
+        case 'DISTRIBUTOR_CODE':
+          return 'Distributor Code';
+        case 'FIRM_NAME':
+          return 'Firm Name';
         default:
           return '';
       }
@@ -188,28 +197,30 @@ export const useErpCustomersUploadBatchDetails = () => {
         <span
           style={{
             color: '#414854',
-            fontSize: 12,
-            ...theme.fontConfig.italic,
           }}
+          className="seller-font-size-small primary-font-italic"
         >
-          We will add as new product
+          We will add as new customer
         </span>
       );
     }
 
     return (
       <span
-        style={{
-          color: '#414854',
-          fontSize: 12,
-          ...theme.fontConfig.italic,
-        }}
+        style={{ color: '#414854' }}
+        className="seller-font-size-small primary-font-italic"
       >
         Mapping based on{' '}
-        <span style={theme.fontConfig.semiBoldItalic}>{getKey()}</span>
+        <span
+          className="seller-font-size-small primary-font-italic"
+          style={theme.fontConfig.semiBoldItalic}
+        >
+          {getKey()}
+        </span>
       </span>
     );
   };
+
   const onToggle = (id: string) => {
     if (!id) return;
     if (selectedRowIds.includes(id)) {

@@ -504,7 +504,7 @@ export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
   | 'checkBox'
-  | 'slNumber'
+  // | 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -512,7 +512,7 @@ export type CustomersColumnKey =
   | 'segments'
   | 'routes'
   // | 'mobileNumber'
-  | 'numberOfDivisions'
+  // | 'numberOfDivisions'
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'

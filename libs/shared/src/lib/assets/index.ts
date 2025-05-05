@@ -364,6 +364,7 @@ import CloseRed from './svgs/closeRed.svg';
 import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import ArrowDownBlue from './svgs/arrowDownBlue.svg';
+import AddCircleIconBlue from './svgs/AddCircleIconBlue.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video.png';
@@ -492,15 +493,27 @@ import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
+import SearchIcon from './svgs/searchIcon.svg';
+import EnterIcon from './svgs/enter_mac_key.svg';
+import DiscountOfferSVG from './svgs/discount_offer.svg';
+import FreeOfferSVG from './svgs/free_offer.svg';
 import LoadingAnimationGif from './gifs/loading-animation.gif';
 import BookOrderView from './svgs/book-order-view.svg';
 import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
-import NoTemplates from './svgs/no-templates.svg';
 import SignUpBgWebp from './webps/sign-up-bg.webp';
+import NoTemplates from './svgs/no-templates.svg';
 import ThankYou from './pngs/thank-you.png';
+import HourGlass from './svgs/hour-glass.svg';
+import NoInvoicesImage from './pngs/no-invoices-image.png';
+import NoCustomersImage from './pngs/no-customers-image.png';
+import NoPaymentsImage from './pngs/no-payments-image.png';
+import NoPriceListsImage from './pngs/no-pricelist-image.png';
+import NoReturnsImage from './pngs/no-returns-image.png';
+import NoSchemesImage from './pngs/no-schemes-image.png';
+import NoLedgersImage from './pngs/no-ledgers-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -548,6 +561,13 @@ export const SHARED_PNGS = {
   PublishCampaign,
   ProductsEmpty,
   ThankYou,
+  NoInvoicesImage,
+  NoCustomersImage,
+  NoPaymentsImage,
+  NoPriceListsImage,
+  NoReturnsImage,
+  NoSchemesImage,
+  NoLedgersImage,
 };
 
 export const SHARED_SVGS = {
@@ -946,6 +966,7 @@ export const SHARED_SVGS = {
   CloseRed,
   ArrowDownDark,
   ArrowDownBlue,
+  AddCircleIconBlue,
   CampaignDefaultTemplate,
   CampaignDefaultTemplateDoc,
   CampaignDefaultTemplateLocation,
@@ -1009,5 +1030,10 @@ export const SHARED_SVGS = {
   StartIcon,
   SettingsBlack,
   ExternalBlack,
+  SearchIcon,
+  EnterIcon,
+  DiscountOfferSVG,
+  FreeOfferSVG,
   BulkUploadSuccess,
+  HourGlass,
 };

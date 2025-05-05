@@ -95,6 +95,9 @@ export const useSignUpNow = ({
       payload = { authChannel: 'mobile', mobile: `091${loginVal}` };
     }
     if (!inputErrors.isError) {
+      navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
+        replace: false,
+      });
       sendOtpAPI({ ...payload });
     }
   }, [isEmail, loginVal]);

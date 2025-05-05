@@ -890,7 +890,7 @@ export interface CustomerReportDownloadRequest {
     pinCode?: [];
     salesTeamMemberId?: [];
   };
-  optionalFields?: string[];
+  optionalFields: string[];
 }
 
 export interface PaymentsReportDownloadRequest {

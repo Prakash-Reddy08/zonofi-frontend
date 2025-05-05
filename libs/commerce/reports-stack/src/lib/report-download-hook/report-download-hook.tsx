@@ -156,10 +156,7 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      downloadXLSX(
-        downloadCfaReportsResponse?.data,
-        `order_Items_report`
-      );
+      downloadXLSX(downloadCfaReportsResponse?.data, `order_Items_report`);
     }
   }, [downloadCfaReportsResponse]);
 
