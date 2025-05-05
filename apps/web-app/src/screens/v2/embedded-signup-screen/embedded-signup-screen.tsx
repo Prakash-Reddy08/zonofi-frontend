@@ -16,6 +16,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
   const firmName = searchParams.get('firmName');
+  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   console.log('esLinkId', esLinkId);
   useEffect(() => {
     // Facebook Pixel initialization
@@ -82,6 +83,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
           console.log('message event: ', data); // remove after testing
           // your code goes here
           embeddedSignupCallback({
+            sellerWorkspaceId: sellerWorkspaceId,
             event: data.event,
             esLinkID: esLinkId,
             data: {
@@ -114,6 +116,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
           embeddedSignupCallback({
             event: 'START',
             esLinkID: esLinkId,
+            sellerWorkspaceId: sellerWorkspaceId,
             data: {
               phone_number_id: '',
               waba_id: '',
