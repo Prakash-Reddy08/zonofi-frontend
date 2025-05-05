@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
 import { ChecklistDrawer } from '../checklist-drawer-sidebar/checklist-drawer';
+import { useChecklistDrawer } from '../helpers/useChecklistDrawer';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -25,6 +26,15 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   leftSidebarTourRefs,
   rightSidebarTourRefs,
 }) => {
+  const {
+    handleUpdate,
+    checklistItem,
+    sessionId,
+    cachedChecklistItemsSidebar,
+    stepStates,
+    userID,
+  } = useChecklistDrawer();
+
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = useAppSelector(getWorkspace);
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
@@ -68,7 +78,12 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
         }}
       >
         {shouldChecklistSidebarBeRendered ? (
-          <ChecklistDrawer onClose={setChecklistClose} />
+          <ChecklistDrawer
+            onClose={setChecklistClose}
+            checklistItem={checklistItem}
+            cachedChecklistItems={cachedChecklistItemsSidebar}
+            stepStates={stepStates}
+          />
         ) : (
           <SideBarLeft tourRefs={leftSidebarTourRefs} />
         )}
