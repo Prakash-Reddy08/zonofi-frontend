@@ -10,7 +10,7 @@ import { getConfigValue } from '@zonofi/common';
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
   const appURL = getConfigValue('LOGIN');
-  const [isSuccess, setIsSuccess] = React.useState(true);
+  const [isSuccess, setIsSuccess] = React.useState(false);
   const [embeddedSignupCallback, embeddedSignupCallbackResponse] =
     useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
@@ -75,7 +75,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
         return;
       try {
         const data = JSON.parse(event.data);
-        if (data.event === 'SUCCESS') {
+        if (data.event === 'FINISH') {
           setIsSuccess(true);
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
