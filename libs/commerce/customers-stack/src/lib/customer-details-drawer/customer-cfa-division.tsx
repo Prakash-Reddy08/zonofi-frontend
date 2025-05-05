@@ -42,7 +42,7 @@ const DivisionComponent = (props: {
   setShowDivisions: (index: number) => void;
   showDivisions: number;
   data: any;
-  updateSelectedCfaDivisionDetails: (updateCfaDivision: any) => void;
+  updateSelectedCfaDivisionDetails: (updateCfaDivision: any,cfaCode?:string) => void;
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -122,10 +122,15 @@ const DivisionComponent = (props: {
     ];
     updateSelectedCfaDivisionDetails(updatedCfa);
   };
+ 
 
   const handleDeleteCfaDivision = () => {
+    const updateCfa: any[]=[]
+    
+    updateSelectedCfaDivisionDetails(updateCfa,data?.cfaCode)
     setIsDeleted(true); // <-- REMOVE COMPONENT
     setAnchorEl(null);
+    
   };
 
   const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
