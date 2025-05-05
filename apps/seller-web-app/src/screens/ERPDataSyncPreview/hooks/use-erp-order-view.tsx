@@ -13,16 +13,10 @@ import {
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ERPDataSyncOrderConfig } from '../configs/orders';
-import {
-  MappingStatusTag,
-  TextPair,
-  confirmModalDataCustomer,
-} from '@zonofi/seller-components';
+import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
-import { getTaskTag } from './getTaskStatus';
 import moment from 'moment';
 
 export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {

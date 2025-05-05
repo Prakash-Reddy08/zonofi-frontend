@@ -233,6 +233,9 @@ import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
 import { ReactComponent as Refresh } from './svgs/Refresh.svg';
 import { ReactComponent as DownloadHistory } from './svgs/download_history.svg';
+import { ReactComponent as ERPConfigTabIcon1 } from './svgs/erp-config-tab.svg';
+import { ReactComponent as ERPConfigTabIcon2 } from './svgs/erp-column-mapping-tab.svg';
+import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -453,6 +456,9 @@ export const Z_SVGS = {
   SearchEnter,
   GreenSuccessTick,
   SearchIcon: SearchIcon,
+  ERPConfigTabIcon1,
+  ERPConfigTabIcon2,
+  ERPConfigTabIcon3,
 };
 
 export const Z_PNGS = {

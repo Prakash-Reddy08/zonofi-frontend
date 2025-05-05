@@ -2105,7 +2105,7 @@ const Customers: React.FC = () => {
           entityType="customers"
           path="Customers"
           actionMenuText="action menu"
-          uploadHistoryText="View Upload History"
+          uploadHistoryText="Bulk Upload History"
           onClose={() => {
             setShowBulkUploadSuccessModal(false);
           }}

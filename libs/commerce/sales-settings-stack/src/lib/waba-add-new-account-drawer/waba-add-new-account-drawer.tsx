@@ -206,7 +206,7 @@ export const WabaAddNewAccountDrawer: React.FC<
           </div>
             {!embeddedSignupLink && <ZoButton
               variant="primary"
-              label="Generate"
+              label="Generate Link"
               onClick={() => {
                 generateEmbeddedSignupLink({
                   sellerWorkspaceId: sellerWorkspaceId,

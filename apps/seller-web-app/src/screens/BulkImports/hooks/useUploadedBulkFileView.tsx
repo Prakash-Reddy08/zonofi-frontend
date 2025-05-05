@@ -942,38 +942,38 @@ export const useUploadedBulkFileView = () => {
           let newObj = {
             ...i,
             mdmerror: { ...i?.mdmerror },
-            entityObj: JSON.parse(i?.entityObj),
+            // entityObj: JSON.parse(i?.entityObj),
             status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
           };
-          if (entity === 'CUSTOMER_MASTER') {
-            newObj = {
-              ...newObj,
-              ...newObj.entityObj?.data,
-              ...newObj.entityObj?.data?.customerDetails,
-            };
-            delete newObj.entityObj?.data.customerDetails;
-            return newObj;
-          }
-          if (entity === 'LEDGER_DETAILS') {
-            newObj = {
-              ...newObj,
-              ...newObj.entityObj?.data?.ledgerDetails?.[0],
-              docNumberAmountClearedList: isString(
-                newObj.entityObj?.data?.ledgerDetails?.[0]
-                  ?.docNumberAmountClearedList
-              )
-                ? JSON.parse(
-                    newObj.entityObj?.data?.ledgerDetails?.[0]
-                      ?.docNumberAmountClearedList
-                  )
-                : newObj.entityObj?.data?.ledgerDetails?.[0]
-                    ?.docNumberAmountClearedList,
-            };
-            return newObj;
-          }
+          // if (entity === 'CUSTOMER_MASTER') {
+          //   newObj = {
+          //     ...newObj,
+          //     ...newObj.entityObj?.data,
+          //     ...newObj.entityObj?.data?.customerDetails,
+          //   };
+          //   delete newObj.entityObj?.data.customerDetails;
+          //   return newObj;
+          // }
+          // if (entity === 'LEDGER_DETAILS') {
+          //   newObj = {
+          //     ...newObj,
+          //     ...newObj.entityObj?.data?.ledgerDetails?.[0],
+          //     docNumberAmountClearedList: isString(
+          //       newObj.entityObj?.data?.ledgerDetails?.[0]
+          //         ?.docNumberAmountClearedList
+          //     )
+          //       ? JSON.parse(
+          //           newObj.entityObj?.data?.ledgerDetails?.[0]
+          //             ?.docNumberAmountClearedList
+          //         )
+          //       : newObj.entityObj?.data?.ledgerDetails?.[0]
+          //           ?.docNumberAmountClearedList,
+          //   };
+          //   return newObj;
+          // }
           return {
             ...newObj,
-            ...newObj.entityObj?.data,
+            // ...newObj.entityObj?.data,
             status: newObj?.status,
             mdmerror: { ...newObj?.mdmerror },
           };
