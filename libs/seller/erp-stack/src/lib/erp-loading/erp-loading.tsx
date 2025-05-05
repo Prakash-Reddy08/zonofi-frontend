@@ -16,6 +16,7 @@ import _ from 'lodash';
 interface ERPLoadingProps {
   erpBatchId: string;
   onCompleteProcessing: () => void;
+  master?: string;
 }
 
 interface ERPEventResponse {
@@ -31,6 +32,7 @@ interface ERPEventResponse {
 export const ERPLoading: React.FC<ERPLoadingProps> = ({
   erpBatchId,
   onCompleteProcessing,
+  master = 'Records',
 }) => {
   const [params, setParams] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -145,8 +147,10 @@ export const ERPLoading: React.FC<ERPLoadingProps> = ({
           Please wait while we process your uploaded file.
         </span>
         <span className="erp-loading-description  primary-font-regular seller-font-size-medium">
-          We’re checking if any of the uploaded records already exist in the
-          database. Duplicate records will be flagged automatically.
+          We’re checking if any of the uploaded{' '}
+          {master ? master + 's' : 'records'} already exist in the{' '}
+          {master ? master + ' master' : 'database'}.<br /> Existing{' '}
+          {master ? master + 's' : 'records'} will be flagged automatically.
         </span>
         <LinearProgress
           variant="determinate"
@@ -169,6 +173,7 @@ export const ERPLoading: React.FC<ERPLoadingProps> = ({
             Your file is now {_.startCase(_.toLower(currentStatus))}
           </span>
         )}
+        <span className='seller-font-size-medium primary-font-semibold'>{progress}/100%</span>
       </div>
     </div>
   );
