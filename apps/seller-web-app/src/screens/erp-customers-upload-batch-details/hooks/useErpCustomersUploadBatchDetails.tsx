@@ -11,6 +11,7 @@ import {
   ColumnConfig,
   clearAppliedFilter,
   dispatch,
+  getAppliedFilters,
   getWorkspace,
   useAppSelector,
   useErpUploadBatchUpdateMutation,
@@ -39,6 +40,7 @@ export const useErpCustomersUploadBatchDetails = () => {
   ];
   const navigate = useNavigate();
   const workspaceDetails = useAppSelector(getWorkspace);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const companyCode = workspaceDetails?.code;
   const [getUploadedFileData] = useLazyGetuploadedFileDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -408,6 +410,8 @@ export const useErpCustomersUploadBatchDetails = () => {
 
   useEffect(() => {
     if (batchId) {
+      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      const selectedFilter = taskStatus.find((item) => item?.selected);
       getCustomersPreviewAPI({
         uploadBatchId: batchId,
         params: {
@@ -415,12 +419,16 @@ export const useErpCustomersUploadBatchDetails = () => {
           pageNo,
           pageSize: pageSize,
           ...(selectedTab === 0
-            ? {}
+            ? {
+                ...(selectedFilter
+                  ? { uploadStatus: selectedFilter.value }
+                  : {}),
+              }
             : { uploadStatus: selectedTab === 1 ? 'PROCESSING' : 'FAILED' }),
         },
       });
     }
-  }, [pageNo, batchId, pageSize, selectedTab]);
+  }, [pageNo, batchId, pageSize, selectedTab, appliedFilters]);
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
