@@ -20,10 +20,16 @@ import { useNavigate } from 'react-router-dom';
 
 interface ChecklistSidebarProps {
   onClose: (showSidebar: boolean) => void;
+  checklistItem?: any;
+  cachedChecklistItems?: any[];
+  stepStates?: any[];
 }
 
 export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   onClose,
+  checklistItem,
+  cachedChecklistItems,
+  stepStates,
 }) => {
   const [expanded, setExpanded] = useState('panel1');
 
@@ -376,7 +382,58 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      <div
+                      {cachedChecklistItems.slice(0, 3).map((item) => (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            padding: '2px 0px 2px 0px',
+                            boxSizing: 'border-box',
+                            justifyContent: 'flex-start',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '20px',
+                              height: '20px',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={
+                                item?.isCompleted
+                                  ? SHARED_SVGS.Task_Done
+                                  : SHARED_SVGS.PlaceholderComp
+                              }
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                          <span className="primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '2px 0px 2px 0px',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={SHARED_SVGS.RightArrowComp}
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                      {/* <div
                         style={{
                           display: 'flex',
                           gap: '6px',
@@ -479,7 +536,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         <span className="primary-font-regular">
                           Add Customer
                         </span>
-                      </div>
+                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -643,7 +700,58 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      <div
+                      {cachedChecklistItems.slice(0, 3).map((item) => (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            padding: '2px 0px 2px 0px',
+                            boxSizing: 'border-box',
+                            justifyContent: 'flex-start',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '20px',
+                              height: '20px',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={
+                                item?.isCompleted
+                                  ? SHARED_SVGS.Task_Done
+                                  : SHARED_SVGS.PlaceholderComp
+                              }
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                          <span className="primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '2px 0px 2px 0px',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={SHARED_SVGS.RightArrowComp}
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                      {/* <div
                         style={{
                           display: 'flex',
                           gap: '6px',
@@ -746,7 +854,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         <span className="primary-font-regular">
                           Add Customer
                         </span>
-                      </div>
+                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -881,7 +989,58 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      <div
+                      {cachedChecklistItems.slice(3, 6).map((item) => (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            padding: '2px 0px 2px 0px',
+                            boxSizing: 'border-box',
+                            justifyContent: 'flex-start',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '20px',
+                              height: '20px',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={
+                                item?.isCompleted
+                                  ? SHARED_SVGS.Task_Done
+                                  : SHARED_SVGS.PlaceholderComp
+                              }
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                          <span className="primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '2px 0px 2px 0px',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={SHARED_SVGS.RightArrowComp}
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                      {/* <div
                         style={{
                           display: 'flex',
                           gap: '6px',
@@ -984,34 +1143,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         <span className="primary-font-regular">
                           Add Product
                         </span>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">Add Scheme</span>
-                      </div>
+                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -1156,7 +1288,58 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      <div
+                      {cachedChecklistItems.slice(3, 6).map((item) => (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            padding: '2px 0px 2px 0px',
+                            boxSizing: 'border-box',
+                            justifyContent: 'flex-start',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '20px',
+                              height: '20px',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={
+                                item?.isCompleted
+                                  ? SHARED_SVGS.Task_Done
+                                  : SHARED_SVGS.PlaceholderComp
+                              }
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                          <span className="primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '2px 0px 2px 0px',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={SHARED_SVGS.RightArrowComp}
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                      {/* <div
                         style={{
                           display: 'flex',
                           gap: '6px',
@@ -1259,34 +1442,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         <span className="primary-font-regular">
                           Add Product
                         </span>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">Add Scheme</span>
-                      </div>
+                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -1419,7 +1575,58 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      <div
+                      {cachedChecklistItems.slice(6, 9).map((item) => (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            padding: '2px 0px 2px 0px',
+                            boxSizing: 'border-box',
+                            justifyContent: 'flex-start',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '20px',
+                              height: '20px',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={
+                                item?.isCompleted
+                                  ? SHARED_SVGS.Task_Done
+                                  : SHARED_SVGS.PlaceholderComp
+                              }
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                          <span className="primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '2px 0px 2px 0px',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={SHARED_SVGS.RightArrowComp}
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                      {/* <div
                         style={{
                           display: 'flex',
                           gap: '6px',
@@ -1522,7 +1729,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         <span className="primary-font-regular">
                           Create Campaign
                         </span>
-                      </div>
+                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -1666,7 +1873,58 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      <div
+                      {cachedChecklistItems.slice(6, 9).map((item) => (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            padding: '2px 0px 2px 0px',
+                            boxSizing: 'border-box',
+                            justifyContent: 'flex-start',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '20px',
+                              height: '20px',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={
+                                item?.isCompleted
+                                  ? SHARED_SVGS.Task_Done
+                                  : SHARED_SVGS.PlaceholderComp
+                              }
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                          <span className="primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '2px 0px 2px 0px',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={SHARED_SVGS.RightArrowComp}
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                      {/* <div
                         style={{
                           display: 'flex',
                           gap: '6px',
@@ -1769,7 +2027,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         <span className="primary-font-regular">
                           Create Campaign
                         </span>
-                      </div>
+                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
