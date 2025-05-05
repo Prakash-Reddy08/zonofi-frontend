@@ -9,6 +9,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
   const [embeddedSignupCallback, embeddedSignupCallbackResponse] = useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
+  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
@@ -67,6 +68,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
           console.log('message event: ', data); // remove after testing
           // your code goes here
           embeddedSignupCallback({
+            sellerWorkspaceId: sellerWorkspaceId,
             event: data.event,
             esLinkID: esLinkId,
             data: {
@@ -98,6 +100,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
           console.log(response, 'response ===========>');
           embeddedSignupCallback({
             event: 'START',
+            sellerWorkspaceId: sellerWorkspaceId,
             esLinkID: '893559ed-ba53-4d58-b5ae-b3ab56b096a8',
             data: {
               phone_number_id: '',
