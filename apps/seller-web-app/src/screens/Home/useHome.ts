@@ -456,6 +456,7 @@ export const useHome = () => {
     return localStorage.getItem('checklistSessionId');
   });
   const [checklistItem, setChecklistItem] = useState<any>({});
+  const [flowData, setFlowData] = useState<Record<string, any>>({});
 
   // Load cached data from localStorage on initial render
   const [cachedChecklistItems, setCachedChecklistItems] = useState<
@@ -562,6 +563,13 @@ export const useHome = () => {
         const checklistData = res?.find(
           (item: any) => item?.type === 'checklist'
         );
+
+        const allFlowData = res
+          ?.filter((item: any) => item?.type === 'flow')
+          ?.find((flow) => flow?.name === 'Build Customer List')?.steps?.[0];
+
+        setFlowData({ 'Build Customer List': allFlowData });
+
         if (!checklistData) return;
 
         const serverItems = checklistData.data?.items || [];
@@ -583,6 +591,66 @@ export const useHome = () => {
       }
     );
   };
+
+  const handleStartFlow = () => {
+    const socket = socketRef.current;
+    if (!socket || !sessionId) return;
+
+    socket.emit(
+      'track-event',
+      {
+        userId: userID,
+        token: USERTOUR_ENV_TOKEN,
+        sessionId: sessionId,
+        eventData: {
+          flow_start_reason: 'action',
+          page_url: 'http://localhost:4200/admin/home',
+          viewport_width: 1745,
+          viewport_height: 522,
+        },
+        eventName: 'flow_started',
+      },
+      (res) => {
+        console.log('start flow Called : ', res);
+      }
+    );
+  };
+
+  // Initialize socket and create session when component mounts
+  useEffect(() => {
+    // Only initialize socket if not already connected
+    if (!socketRef.current) {
+      socketRef.current = io(USERTOUR_SOCKET_URL, {
+        // Add reconnection options
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1000,
+      });
+
+      socketRef.current.on('connect', () => {
+        console.log('Socket connected:', socketRef.current?.id);
+
+        // Immediately use cached data for UI
+        if (cachedChecklistItems.length > 0) {
+          setChecklistItem({
+            data: { items: cachedChecklistItems },
+            contentId: localStorage.getItem('cachedContentId'),
+          });
+        }
+
+        // Fetch latest data from server
+        fetchChecklistData();
+      });
+
+      socketRef.current.on('disconnect', () => {
+        console.log('Socket disconnected');
+      });
+    }
+
+    return () => {
+      // Don't disconnect the socket when component unmounts
+      // We want to maintain the connection between page navigations
+    };
+  }, [userID]);
 
   const createNewSession = (checklistData: any) => {
     if (!socketRef.current) return;
@@ -703,21 +771,27 @@ export const useHome = () => {
     };
 
     // Emit events
-    socketRef.current.emit('track-event', {
-      userId: userID,
-      token: USERTOUR_ENV_TOKEN,
-      sessionId,
-      eventData,
-      eventName: 'checklist_task_clicked',
-    });
-
-    socketRef.current.emit('track-event', {
-      userId: userID,
-      token: USERTOUR_ENV_TOKEN,
-      sessionId,
-      eventData,
-      eventName: 'checklist_task_completed',
-    });
+    socketRef.current.emit(
+      'track-event',
+      {
+        userId: userID,
+        token: USERTOUR_ENV_TOKEN,
+        sessionId,
+        eventData,
+        eventName: 'checklist_task_clicked',
+      },
+      () => {
+        fetchChecklistData();
+        if (flowData) {
+          const BuildCustomerFlowData = flowData.find(
+            (flow) => flow?.name === 'Build Customer List'
+          );
+          if (BuildCustomerFlowData) {
+            handleStartFlow();
+          }
+        }
+      }
+    );
 
     // Optionally refresh data from server
     fetchChecklistData();
