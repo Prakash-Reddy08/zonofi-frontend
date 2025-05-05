@@ -5,6 +5,7 @@ import { CustomSvg, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { Socket } from 'socket.io-client';
 import usertour from 'usertour.js';
 import { LinearProgress } from '@mui/material';
+import { dispatch, updateShowChecklistSidebar } from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
   onClick: (item: any) => void;
@@ -203,6 +204,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                       }
                       onClick={async (e) => {
                         e.stopPropagation();
+                        dispatch(updateShowChecklistSidebar(true));
                         await handleStepClick(item);
                       }}
                       className={`home-screen-new-container-body-steps-item-button ${toKebabCase(
