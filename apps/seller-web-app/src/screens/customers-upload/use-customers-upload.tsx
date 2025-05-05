@@ -258,13 +258,13 @@ export const useCustomersUpload = () => {
                 masterColumn: i,
                 masterColumnLabel: startCase(camelCase(i)),
                 selectedFileColumn: getErpColumnMappingResponse?.data
-                  ?.columnMapping[i]
+                  ?.columnMapping?.[i]
                   ? {
                       label:
-                        getErpColumnMappingResponse?.data?.columnMapping[i] ||
+                        getErpColumnMappingResponse?.data?.columnMapping?.[i] ||
                         '',
                       value:
-                        getErpColumnMappingResponse?.data?.columnMapping[i] ||
+                        getErpColumnMappingResponse?.data?.columnMapping?.[i] ||
                         '',
                     }
                   : null,
