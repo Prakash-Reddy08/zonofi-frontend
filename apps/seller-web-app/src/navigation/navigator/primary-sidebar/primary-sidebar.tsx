@@ -9,6 +9,7 @@ import { StyleSheet } from 'react-native';
 import { Environment } from '@zonofi/shared';
 import './primary-sidebar.css';
 import {
+  getShowChecklistSidebar,
   getWorkspace,
   useAppSelector,
   useGetLoggedInUserType,
@@ -39,11 +40,6 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   const workspace = useAppSelector(getWorkspace);
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
-  const [
-    shouldChecklistSidebarBeRendered,
-    setShouldChecklistSidebarBeRendered,
-  ] = useState<boolean>(false);
-  const [checklistClose, setChecklistClose] = useState<boolean>(false);
   // const LazySideBarLeft = lazy(() =>
   //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
   //     default: SideBarLeft,
@@ -56,30 +52,33 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   //   }))
   // );
 
-  useEffect(() => {
-    console.log('sidebar workspace : ', workspace);
-    if (workspace) {
-      if (workspace.isSelfService && workspace.isSellerTeamOwner) {
-        setShouldChecklistSidebarBeRendered(true);
-      }
-    }
-  }, [workspace]);
+  const shouldChecklistSidebarBeRendered = useAppSelector(
+    getShowChecklistSidebar
+  );
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <div
-        style={{
-          ...styles.root,
-          ...(shouldChecklistSidebarBeRendered && {
-            margin: 0,
-            border: 'none',
-            borderRadius: 0,
-          }),
-        }}
+        style={
+          shouldChecklistSidebarBeRendered
+            ? {
+                margin: 0,
+                border: 'none',
+                borderRadius: 0,
+              }
+            : {
+                marginLeft: 10,
+                marginTop: 7,
+                marginBottom: 7,
+                border: '1px solid #dfe0e0',
+                borderRadius: 6,
+                display: 'flex',
+                flexDirection: 'row',
+              }
+        }
       >
         {shouldChecklistSidebarBeRendered ? (
           <ChecklistDrawer
-            onClose={setChecklistClose}
             checklistItem={checklistItem}
             cachedChecklistItems={cachedChecklistItemsSidebar}
             stepStates={stepStates}
