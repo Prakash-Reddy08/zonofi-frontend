@@ -14,9 +14,15 @@ export const SignUpContainer: React.FC<any> = ({
       {otpScreen && (
         <div className="sign-up-container-terms-body">
           <span className="sign-up-container-terms seller-font-size-regular">
-            By proceeding, you agree to the <a>Terms and Conditions</a>
+            By proceeding, you agree to the{' '}
+            <a href="https://www.zotok.ai/termsandconditions" target="_blank">
+              Terms and Conditions
+            </a>
             <br />
-            and <a>Privacy Policy</a>
+            and{' '}
+            <a href="https://www.zotok.ai/termsandconditions" target="_blank">
+              Privacy Policy
+            </a>
           </span>
         </div>
       )}

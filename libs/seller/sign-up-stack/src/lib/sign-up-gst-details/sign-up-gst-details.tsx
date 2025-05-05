@@ -37,11 +37,10 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
       <div className="gstin_screen">
         <div className="gstintop_sec">
           <span className="primary-font-semibold seller-font-size-medium heading">
-            We noticed you’re not registered with us yet!
+            Speed Up Your ZöTok Setup
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
-            Let's complete your seller registration. Please enter your GSTIN to
-            verify your business details.
+            Enter your GSTIN to quickly verify your business details.
           </span>
         </div>
         <div className="gstin_screen_sec">
@@ -84,7 +83,6 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
             disabled={sellerDetails?.gstin?.length !== 15}
           />
           <span className="dontGstin primary-font-semibold">
-            I don't have GSTIN{' '}
             <Button
               className="fillform"
               variant="text"
@@ -93,7 +91,9 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
                 setShowWithoutGstin();
               }}
             >
-              Fill Form
+              <span className="primary-font-regular text-btn">
+                I don't have GSTIN
+              </span>
               <img
                 src={SVGS.RightArrow}
                 width={16}
@@ -105,8 +105,11 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
         </div>
       </div>
       <span className="primary-font-regular seller-font-size-regular gst-text">
-        We use your GSTIN to retrieve business details and <br />
-        set up your seller profile.
+        We only use GSTIN to fetch your business info for a faster seller
+        account <br />
+        setup. Your data is protected with industry-standard encryption and will{' '}
+        <br />
+        never be shared or leaked.
       </span>
     </SignUpContainer>
   );

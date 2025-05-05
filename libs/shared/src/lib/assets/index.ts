@@ -457,7 +457,6 @@ import AddBlueIcon from './svgs/add-blue.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
-import SignUpBg from './pngs/sign-up-bg.png';
 import UploadOrder from './pngs/upload-order.png';
 import InfoBlue3d from './pngs/info-blue-3d.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
@@ -502,6 +501,7 @@ import NoTemplates from './svgs/no-templates.svg';
 import SignUpBgWebp from './webps/sign-up-bg.webp';
 import ThankYou from './pngs/thank-you.png';
 import HourGlass from './svgs/hour-glass.svg';
+import SignUpBg from './svgs/signup-bg.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -512,10 +512,6 @@ export const SHARED_LOTTIES = {
 
 export const SHARED_GIFS = {
   LoadingAnimationGif,
-};
-
-export const SHARED_WEBPS = {
-  SignUpBgWebp,
 };
 
 export const SHARED_PNGS = {
@@ -537,7 +533,6 @@ export const SHARED_PNGS = {
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
-  SignUpBg,
   UploadOrder,
   InfoBlue3d,
   DiscountIconNew,
@@ -1012,4 +1007,5 @@ export const SHARED_SVGS = {
   ExternalBlack,
   BulkUploadSuccess,
   HourGlass,
+  SignUpBg,
 };
