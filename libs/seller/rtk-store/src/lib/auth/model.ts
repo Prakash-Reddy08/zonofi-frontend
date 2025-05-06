@@ -110,6 +110,7 @@ export interface SendOTPRequest {
   authChannel?: 'email' | 'mobile';
   email?: string;
   inviteId?: string;
+  isSelfOnboarding?: boolean;
 }
 export interface ResendOTPRequest {
   mobile?: string;
