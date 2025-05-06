@@ -212,16 +212,21 @@ export const Companies: React.FC = () => {
                                 src={ZO_SVGS.warningVector}
                                 alt="Company Info"
                               />
-                              This company is not currently connected to ZoTok.
-                              Syncing it may result in overwriting & merging the
-                              current ZoTok dataset.
+
+                              <ToolTip title="This company is not currently connected to ZoTok. Syncing it may result in overwriting & merging the current ZoTok dataset.">
+                                <div className="textOverflow">
+                                  This company is not currently connected to
+                                  ZoTok. Syncing it may result in overwriting &
+                                  merging the current ZoTok dataset.
+                                </div>
+                              </ToolTip>
                             </>
                           )}
 
                           {companyInfo && isActive && (
                             <ToolTip
                               title={`To connect switch company to ${
-                                matchedCompanyName || config?.companyName
+                                matchedCompanyName || config?.companyName || ''
                               } in Tally`}
                             >
                               <img
