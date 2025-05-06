@@ -182,7 +182,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       });
       setDatesChanged?.(false);
     },
-    [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]
+    [
+      appliedFilters,
+      pageNo,
+      dateRange?.startDate,
+      dateRange?.endDate,
+      customerId,
+    ]
   );
 
   useEffect(() => {
