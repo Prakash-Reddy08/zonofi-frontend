@@ -11,11 +11,13 @@ import {
 } from '@zonofi/zo-components';
 import { TextArea } from './TextArea';
 import {
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   Product,
+  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -514,6 +516,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
               onSubmit(formData);
+              dispatch(updateChecklistItemCompleted('Add Product'));
             }}
           />
         </div>

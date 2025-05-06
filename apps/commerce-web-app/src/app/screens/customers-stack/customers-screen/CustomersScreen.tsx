@@ -64,6 +64,7 @@ import {
   TreeInputItemOptions,
   updateIsSidebarStateChanged,
   updateChecklistItemCompleted,
+  updateChecklistSidebarCompletionStatus,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -247,33 +248,37 @@ const Customers: React.FC = () => {
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
 
-  useEffect(() => {
-    let changedChecklistItems = {};
-    const reviewCustomerListChecklistData = JSON.parse(
-      localStorage.getItem('cachedChecklistItemsSidebar')
-    )?.[userId]?.map((item) => {
-      changedChecklistItems =
-        item?.name === 'Review Customer List'
-          ? { ...changedChecklistItems, ...item }
-          : {};
-      return item?.name === 'Review Customer List'
-        ? { ...item, isCompleted: true }
-        : item;
-    });
+  // useEffect(() => {
+  //   let changedChecklistItems = {};
+  //   const reviewCustomerListChecklistData = JSON.parse(
+  //     localStorage.getItem('cachedChecklistItemsSidebar')
+  //   )?.[userId]?.map((item) => {
+  //     changedChecklistItems =
+  //       item?.name === 'Review Customer List'
+  //         ? { ...changedChecklistItems, ...item }
+  //         : {};
+  //     return item?.name === 'Review Customer List'
+  //       ? { ...item, isCompleted: true }
+  //       : item;
+  //   });
 
-    console.log(
-      'review customer list checklist data : ',
-      reviewCustomerListChecklistData
-    );
-    if (reviewCustomerListChecklistData) {
-      console.log('Setting review customer list task as completed : ');
-      localStorage.setItem(
-        'cachedChecklistItemSidebar',
-        JSON.stringify({ [userId]: reviewCustomerListChecklistData })
-      );
-      dispatch(updateIsSidebarStateChanged(true));
-      dispatch(updateChecklistItemCompleted(changedChecklistItems));
-    }
+  //   console.log(
+  //     'review customer list checklist data : ',
+  //     reviewCustomerListChecklistData
+  //   );
+  //   if (reviewCustomerListChecklistData) {
+  //     console.log('Setting review customer list task as completed : ');
+  //     localStorage.setItem(
+  //       'cachedChecklistItemsSidebar',
+  //       JSON.stringify({ [userId]: reviewCustomerListChecklistData })
+  //     );
+  //     dispatch(updateIsSidebarStateChanged(true));
+  //     dispatch(updateChecklistItemCompleted(changedChecklistItems));
+  //   }
+  // }, []);
+
+  useEffect(() => {
+    dispatch(updateChecklistItemCompleted('Review Customer List'));
   }, []);
 
   useEffect(() => {
@@ -723,6 +728,40 @@ const Customers: React.FC = () => {
   const goToUploadCustomersHistory = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
+
+  useEffect(() => {
+    const currentChecklistSidebarStatusLocal = localStorage.getItem(
+      'cachedChecklistItemsSidebar'
+    );
+    try {
+      const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
+        ? JSON.parse(currentChecklistSidebarStatusLocal)
+        : {};
+      if (!_.isEmpty(currentChecklistSidebarStatus)) {
+        const updatedCurrentChecklistSidebarStatus =
+          currentChecklistSidebarStatus[userId]?.map((item) => {
+            return item?.name === 'Review Customer List'
+              ? { ...item, isCompleted: true }
+              : item;
+          });
+        console.log(
+          'Updating sidebar review customer list status : ',
+          updatedCurrentChecklistSidebarStatus
+        );
+        localStorage.setItem(
+          'cachedChecklistItemsSidebar',
+          JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
+        );
+        dispatch(
+          updateChecklistSidebarCompletionStatus({
+            [userId]: updatedCurrentChecklistSidebarStatus,
+          })
+        );
+      }
+    } catch (e) {
+      console.error('Error setting the local state: ', e);
+    }
+  }, []);
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>

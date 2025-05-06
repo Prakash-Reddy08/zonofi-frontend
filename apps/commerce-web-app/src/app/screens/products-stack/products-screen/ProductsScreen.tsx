@@ -11,11 +11,13 @@ import React, { useContext, useEffect } from 'react';
 import _ from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  dispatch,
   getSearchActive,
   getSearchKey,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
+  updateChecklistItemCompleted,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -129,6 +131,10 @@ export const ProductsScreen: React.FC = () => {
   });
 
   const searchActive = useAppSelector(getSearchActive);
+
+  useEffect(() => {
+    dispatch(updateChecklistItemCompleted('Review Product List'));
+  }, []);
 
   const renderSearchCard = (
     item: any,
