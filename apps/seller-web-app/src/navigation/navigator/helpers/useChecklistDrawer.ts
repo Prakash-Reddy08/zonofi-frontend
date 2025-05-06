@@ -4,6 +4,7 @@ import {
   getUserId,
   isSidebarStateChanged,
   updateChecklistItemCompleted,
+  updateChecklistSidebarCompletionStatus,
   updateIsSidebarStateChanged,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -213,6 +214,9 @@ export const useChecklistDrawer = () => {
 
     // Update local state
     setCachedChecklistItemsSidebar({ [userID]: processedItems });
+    dispatch(
+      updateChecklistSidebarCompletionStatus({ [userID]: processedItems })
+    );
     setChecklistItemSidebar({
       ...checklistData,
       data: { items: processedItems },
@@ -294,6 +298,9 @@ export const useChecklistDrawer = () => {
     );
 
     setCachedChecklistItemsSidebar({ [userID]: updatedItems });
+    dispatch(
+      updateChecklistSidebarCompletionStatus({ [userID]: updatedItems })
+    );
     setStepStates({ [userID]: updatedStepStates });
     localStorage.setItem(
       'cachedChecklistItems',
