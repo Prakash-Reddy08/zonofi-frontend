@@ -100,13 +100,10 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   }
 
   return (
-    <div
-      className="segment-analysis-card-root"
-      style={{ height: '400px' }}
-    >
+    <div className="segment-analysis-card-root">
       <div
         className="segment-analysis-card-header-container"
-        style={{ height: '60px' }}
+        style={{ minHeight: '41px' }}
       >
         <div
           className="segment-analysis-card-header seller-font-size-sub-heading"
@@ -124,7 +121,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
               updateChartToDefaultData();
             }}
           >
-            <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
+            <span className="sub-header-span">
+              {selectedDrilldownObj?.name}
+            </span>
             {subHeaderText}
           </div>
         )}

@@ -17,9 +17,9 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
   data = data?.reverse();
   const isEmpty = !data || data.length === 0;
 
-  const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.value));
-  const maxVal = isEmpty ? 1 : Math.max(...data.map((i) => i.value));
-  const areAllZero = data?.every((item) => item?.value === 0);
+  const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.valueIncrease));
+  const maxVal = isEmpty ? 1 : Math.max(...data.map((i) => i.valueIncrease));
+  const areAllZero = data?.every((item) => item?.valueIncrease === 0);
   const effectiveMax = areAllZero ? 1 : maxVal;
 
   const chartOptions: EChartsOption = {
@@ -30,7 +30,7 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
         return `<b>${name}</b>: ${value}%`;
       },
       borderColor: 'transparent',
-      position: "bottom",
+      position: 'bottom',
       zlevel: 999999999999,
     },
     grid: {
@@ -89,18 +89,18 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
               },
             ]
           : data.map((i) => ({
-              value: i.value,
+              value: i.valueIncrease,
               label: {
                 position: 'insideBottom',
-                align: i?.value > 0 ? 'left' : 'right',
+                align: i?.valueIncrease > 0 ? 'left' : 'right',
                 verticalAlign: 'bottom',
                 color: '#000',
                 padding: [0, 3, 0, 3],
               },
               itemStyle: {
-                color: i.value >= 0 ? '#2ABB7F' : '#DD360C',
+                color: i.valueIncrease >= 0 ? '#2ABB7F' : '#DD360C',
                 barBorderRadius:
-                  i.value >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10],
+                  i.valueIncrease >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10],
               },
             })),
       },
