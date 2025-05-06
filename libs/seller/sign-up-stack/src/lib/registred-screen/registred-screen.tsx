@@ -24,9 +24,7 @@ export const RegistredScreen: React.FC<RegistredScreenProps> = ({
           <img src={SVGS.RegistredImage} width={130} height={129} />
         </div>
         <div className="reg_mid_sec">
-          <h2 className="primary-font-semibold">
-            Welcome{sellerDetails?.companyName || ''}. 🙏
-          </h2>
+          <h2 className="primary-font-semibold">Thank You!</h2>
           <p className="primary-font-regular">{`You're now subscribed to ${localStorage.getItem(
             'selectedPlan'
           )} plan`}</p>
@@ -34,6 +32,8 @@ export const RegistredScreen: React.FC<RegistredScreenProps> = ({
             {`You signed up as a ${}`}
           </p> */}
         </div>
+
+        <div className="seperator"></div>
 
         <div className="details_bottomSec">
           <ZoButton

@@ -1,8 +1,14 @@
-import { ErpCustomHeader } from '@zonofi/seller-design-system';
-import { BulkImportStatus } from '@zonofi/seller-rtk-store';
+import {
+  AppliedSmartFilterView,
+  ErpCustomHeader,
+} from '@zonofi/seller-design-system';
+import {
+  BulkImportStatus,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { AllInclusiveTable } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React, { useState } from 'react';
+import React from 'react';
 import './erp-products-upload-batch-table.scss';
 interface ErpProductUploadBatchTableProps {
   response: any;
@@ -18,6 +24,7 @@ interface ErpProductUploadBatchTableProps {
   tabs: any;
   selectedTab: number;
   setSelectedTab: (val: number) => void;
+  isBatchEditable: boolean;
 }
 export const ErpProductUploadBatchTable: React.FC<
   ErpProductUploadBatchTableProps
@@ -35,17 +42,15 @@ export const ErpProductUploadBatchTable: React.FC<
   selectedTab,
   setSelectedTab,
   tabs,
+  isBatchEditable,
 }) => {
   return (
     <>
       <ErpCustomHeader
-        heading={{
-          text: 'Orders',
-          styles: { marginLeft: '10px', fontSize: '14px' },
-        }}
-        left={['newTabs']}
-        right={['pagination']}
-        filter={{}}
+        left={isBatchEditable ? [] : ['newTabs']}
+        right={
+          isBatchEditable ? ['pagination'] : ['filter', 'break', 'pagination']
+        }
         pagination={{
           startRecord: response?.data?.startRecord ?? 0,
           endRecord: response?.data?.endRecord ?? 0,
@@ -61,7 +66,13 @@ export const ErpProductUploadBatchTable: React.FC<
           selectedTab: selectedTab,
           tabContent: tabs,
         }}
+        filter={{
+          listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
+        }}
       />
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSmartFilterView />
+      </div>
       <AllInclusiveTable
         columns={columns}
         data={getColumnData() || []}
@@ -70,7 +81,7 @@ export const ErpProductUploadBatchTable: React.FC<
         }}
         wrapperClassName={'fixActionColumn'}
       />
-      {status === BulkImportStatus.ANALYSED && (
+      {isBatchEditable && (
         <div className="erp-product-list-container-footer">
           <ZoButton
             label={'Upload Products'}
