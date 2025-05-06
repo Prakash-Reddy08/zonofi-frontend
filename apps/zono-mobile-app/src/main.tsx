@@ -5,12 +5,12 @@ import App from './app/App';
 import NewRelic from 'newrelic-react-native-agent';
 import * as appVersion from '../package.json';
 import { Platform } from 'react-native';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isIos } from '@zonofi/common';
 import Bugsnag from '@bugsnag/react-native';
 
 let appToken;
 
-if (Platform.OS === 'ios') {
+if (isIos()) {
   appToken = '<YOUR_IOS_TOKEN>';
 } else {
   appToken = getConfigValue('NEW_RELIC_ANDROID_TOKEN');

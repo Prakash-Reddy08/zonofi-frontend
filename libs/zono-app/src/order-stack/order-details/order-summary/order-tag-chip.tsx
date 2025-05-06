@@ -1,3 +1,4 @@
+import { isIos } from '@zonofi/common';
 import { colors, globalStyles } from '../../../styles';
 import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
@@ -59,13 +60,13 @@ const styles = StyleSheet.create({
     borderColor: colors['lightTheme'].pineGreen,
   },
   leftTailTop: {
-    bottom: Platform.OS === 'ios' ? 14 : 14.5,
+    bottom: isIos() ? 14 : 14.5,
     left: 0,
     borderBottomWidth: 0,
     transform: [{ rotate: '-45deg' }],
   },
   leftTailBottom: {
-    top: Platform.OS === 'ios' ? 14 : 14.5,
+    top: isIos() ? 14 : 14.5,
     left: 0,
     borderTopWidth: 0,
     transform: [{ rotate: '45deg' }],

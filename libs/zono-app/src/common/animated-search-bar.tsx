@@ -14,6 +14,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useSearchDebounce } from '../helpers';
+import { isIos } from '@zonofi/common';
 
 interface AnimatedSearchBarProps {
   onPress?: () => void;
@@ -114,7 +115,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         tagText={tagText}
         maxWidth={maxWidth}
         containerStyle={
-          Platform.OS === 'ios'
+          isIos()
             ? [globalStyles.p12]
             : [
                 {

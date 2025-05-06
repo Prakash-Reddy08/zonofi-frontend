@@ -1,3 +1,4 @@
+import { isAndroid, isIos } from '@zonofi/common';
 import { Platform } from 'react-native';
 import SpInAppUpdates, {
   IAUInstallStatus,
@@ -15,13 +16,13 @@ export const checkForUpdate = async () => {
       try {
         if (result.shouldUpdate) {
           let updateOptions: StartUpdateOptions = {};
-          if (Platform.OS === 'android') {
+          if (isAndroid()) {
             // android only, on iOS the user will be promped to go to your app store page
             updateOptions = {
               updateType: IAUUpdateKind.IMMEDIATE,
             };
           }
-          if (Platform.OS === 'ios') {
+          if (isIos()) {
             updateOptions = {
               title: 'Update available',
               message:

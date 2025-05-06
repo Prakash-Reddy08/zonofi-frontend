@@ -15,6 +15,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Text } from './text';
+import { isIos } from '@zonofi/common';
 
 const ToastVariantConfig = {
   [ErrorVariants.SUCCESS]: {
@@ -42,7 +43,7 @@ export interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({
   position = {
-    top: Platform.OS === 'ios' ? 60 : 90,
+    top: isIos() ? 60 : 90,
   },
 }) => {
   const toast = useAppSelector(getToast);

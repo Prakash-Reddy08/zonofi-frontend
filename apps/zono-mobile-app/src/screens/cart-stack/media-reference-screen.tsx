@@ -28,6 +28,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { isIos } from '@zonofi/common';
 
 const MIMEMAP: Record<string, string> = {
   csv: 'text/csv',
@@ -139,7 +140,7 @@ export const MediaReferenceScreen: React.FC<
         globalStyles.justifyContentSpcbtwn,
         {
           backgroundColor: colors['lightTheme'].cloudedPearl,
-          marginTop: Platform.OS === 'ios' ? 0 : insets.top,
+          marginTop: isIos() ? 0 : insets.top,
         },
       ]}
     >
@@ -199,7 +200,7 @@ export const MediaReferenceScreen: React.FC<
         style={[
           globalStyles.pT16,
           globalStyles.pH16,
-          Platform.OS === 'ios' ? globalStyles.pB10 : globalStyles.pB24,
+          isIos() ? globalStyles.pB10 : globalStyles.pB24,
           globalStyles.borderRdTop16,
           globalStyles.borderWidth1,
           {

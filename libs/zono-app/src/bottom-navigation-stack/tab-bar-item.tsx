@@ -8,6 +8,7 @@ import {
   TrackEventType,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { isAndroid, isIos } from '@zonofi/common';
 
 interface TabBarItemProps {
   isFocused: boolean;
@@ -74,9 +75,9 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
     >
       <View
         style={[
-          Platform.OS === 'android' && globalStyles.pV10,
-          Platform.OS === 'ios' && globalStyles.pT10,
-          Platform.OS === 'ios' && globalStyles.pB20,
+          isAndroid() && globalStyles.pV10,
+          isIos() && globalStyles.pT10,
+          isIos() && globalStyles.pB20,
           globalStyles.flexColumnAlCenter,
         ]}
       >

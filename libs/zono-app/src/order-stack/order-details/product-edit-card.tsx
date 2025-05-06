@@ -26,7 +26,7 @@ import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, isIos } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 
 const IMAGE_WIDTH = 84;
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     height: 30,
   },
   rupeeIcon: {
-    marginRight: Platform.OS === 'ios' ? 2 : 0,
+    marginRight: isIos() ? 2 : 0,
     marginTop: 2,
   },
 });

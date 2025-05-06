@@ -8,6 +8,7 @@ import { Text } from '../common';
 import { ActivityIndicator } from 'react-native-paper';
 import { getFileNameFromUrl } from '../helpers';
 import { MediaReferenceType } from '../types';
+import { isIos } from '@zonofi/common';
 
 interface MediaReferenceContentViewProps {
   sourceFileItem: OrderSourceFiles | undefined;
@@ -39,10 +40,7 @@ export const MediaReferenceContentView: React.FC<
             style={[
               {
                 width: ACTUAL_WIDTH * 0.92,
-                height:
-                  Platform.OS === 'ios'
-                    ? ACTUAL_HEIGHT * 0.7
-                    : ACTUAL_HEIGHT * 0.72,
+                height: isIos() ? ACTUAL_HEIGHT * 0.7 : ACTUAL_HEIGHT * 0.72,
               },
             ]}
             resizeMode="contain"

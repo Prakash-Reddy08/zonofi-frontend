@@ -17,7 +17,7 @@ import {
 import { Strings } from '../../constants';
 import { InputKeyboardType, OrderEditActionType } from '../../types';
 import { isUndefined } from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, isAndroid } from '@zonofi/common';
 import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { ToastAndroid } from 'react-native';
@@ -63,7 +63,7 @@ export const AddToOrder = React.forwardRef(
 
     const updateQuantity = () => {
       if (quantity) {
-        if (quantity.toString().length > 3 && Platform.OS === 'android') {
+        if (quantity.toString().length > 3 && isAndroid()) {
           ToastAndroid.show(Strings.MAX_QNTY_ALERT, ToastAndroid.SHORT);
         } else {
           onSave(

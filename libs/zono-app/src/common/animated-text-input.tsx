@@ -23,7 +23,7 @@ import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
-import { ValidationRule, useInput } from '@zonofi/common';
+import { ValidationRule, isAndroid, useInput } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 
 interface AnimatedTextInputProps {
@@ -205,7 +205,7 @@ export const AnimatedTextInput = forwardRef(
           style={[
             globalStyles.flexRowAlCenter,
             globalStyles.width100,
-            Platform.OS === 'android' ? globalStyles.pH12 : globalStyles.p12,
+            isAndroid() ? globalStyles.pH12 : globalStyles.p12,
             globalStyles.borderSolid,
             globalStyles.borderRd8,
             {

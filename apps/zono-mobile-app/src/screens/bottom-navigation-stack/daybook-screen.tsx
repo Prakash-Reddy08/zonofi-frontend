@@ -35,6 +35,7 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Platform } from 'react-native';
+import { isIos } from '@zonofi/common';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -284,7 +285,7 @@ export const DayBookScreen: React.FC<
         filterScreen={currentFilterScreen}
       />
       <MoreOptionTootlip
-        top={Platform.OS === 'ios' ? 110 : 50}
+        top={isIos() ? 110 : 50}
         showToolTip={moreOptionsOpen}
         onClose={() => {
           setMoreOptionsOpen(false);
