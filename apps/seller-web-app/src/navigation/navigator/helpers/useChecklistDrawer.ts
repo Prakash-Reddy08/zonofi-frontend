@@ -1,4 +1,12 @@
-import { getUserId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getChecklistItemCompleted,
+  getUserId,
+  isSidebarStateChanged,
+  updateChecklistItemCompleted,
+  updateIsSidebarStateChanged,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
 import { useEffect, useRef, useState } from 'react';
@@ -27,9 +35,14 @@ export const useChecklistDrawer = () => {
   const userID = useAppSelector(getUserId);
   const [sessionId, setSessionId] = useState<string | null>(() => {
     // Try to get sessionId from localStorage on initial render
-    return JSON.parse(localStorage.getItem('checklistSessionId'))?.[userID];
+    return JSON.parse(localStorage.getItem('checklistSessionIdSidebar'))?.[
+      userID
+    ];
   });
   const [checklistItemSidebar, setChecklistItemSidebar] = useState<any>({});
+
+  const isChecklistSidebarStateChanged = useAppSelector(isSidebarStateChanged);
+  const completedChecklistItems = useAppSelector(getChecklistItemCompleted);
 
   // Load cached data from localStorage on initial render
   const [cachedChecklistItemsSidebar, setCachedChecklistItemsSidebar] =
@@ -102,11 +115,15 @@ export const useChecklistDrawer = () => {
 
         // Immediately use cached data for UI
         if ((cachedChecklistItemsSidebar?.[userID]?.length || 0) > 0) {
+          console.log(
+            'cachedContentIdSidebar : ',
+            JSON.parse(localStorage.getItem('cachedContentIdSidebar'))?.[userID]
+          );
           setChecklistItemSidebar({
             data: { items: cachedChecklistItemsSidebar?.[userID] || [] },
-            contentId: JSON.parse(localStorage.getItem('cachedContentId'))?.[
-              userID
-            ],
+            contentId: JSON.parse(
+              localStorage.getItem('cachedContentIdSidebar')
+            )?.[userID],
           });
         }
 
@@ -145,13 +162,11 @@ export const useChecklistDrawer = () => {
 
         const serverItems = checklistData.data?.items || [];
         const newHash = getChecklistHash(serverItems);
-        const cachedHash = JSON.parse(
-          localStorage.getItem('cachedChecklistHash')
-        )?.[userID];
+        const cachedHash = localStorage.getItem('cachedChecklistHash');
 
         // Only update if data has changed or we don't have cached data
         if (
-          newHash !== cachedHash ||
+          (cachedHash && newHash !== JSON.parse(cachedHash)?.[userID]) ||
           cachedChecklistItemsSidebar?.[userID]?.length === 0
         ) {
           console.log('[Checklist] Updating cache with new data');
@@ -182,7 +197,7 @@ export const useChecklistDrawer = () => {
         const newSessionId = sessionRes?.id;
         setSessionId(newSessionId);
         localStorage.setItem(
-          'checklistSessionId',
+          'checklistSessionIdSidebar',
           JSON.stringify({ [userID]: newSessionId })
         );
 
@@ -233,8 +248,8 @@ export const useChecklistDrawer = () => {
       JSON.stringify({ [userID]: hashValue })
     );
     localStorage.setItem(
-      'cachedContentId',
-      JSON.stringify({ [userID]: checklistData.contentId })
+      'cachedContentIdSidebar',
+      JSON.stringify({ [userID]: checklistData?.contentId })
     );
   };
 
@@ -332,6 +347,18 @@ export const useChecklistDrawer = () => {
       });
     }
   };
+
+  useEffect(() => {
+    if (
+      isChecklistSidebarStateChanged &&
+      completedChecklistItems &&
+      !_.isEmpty(completedChecklistItems)
+    ) {
+      handleTaskCompleted(completedChecklistItems);
+      dispatch(updateIsSidebarStateChanged(false));
+      dispatch(updateChecklistItemCompleted({}));
+    }
+  }, [isChecklistSidebarStateChanged, completedChecklistItems]);
 
   return {
     handleUpdate: handleTaskCompleted,

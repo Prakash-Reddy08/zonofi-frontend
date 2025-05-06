@@ -11,6 +11,8 @@ export interface workspaceState {
   userInviteId: string;
   selectedPrincipal: Principal | undefined;
   showChecklistSidebar: boolean;
+  isSidebarStateChanged: boolean;
+  checklistItemCompleted: any;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -53,6 +55,8 @@ export const initialWorkspaceState: workspaceState = {
     dlExpiry: '',
   },
   showChecklistSidebar: false,
+  isSidebarStateChanged: false,
+  checklistItemCompleted: {},
 };
 
 export const workspaceSlice = createSlice({
@@ -108,6 +112,12 @@ export const workspaceSlice = createSlice({
     updateShowChecklistSidebar(state, action: PayloadAction<boolean>) {
       state.showChecklistSidebar = action.payload;
     },
+    updateIsSidebarStateChanged(state, action: PayloadAction<boolean>) {
+      state.isSidebarStateChanged = action.payload;
+    },
+    updateChecklistItemCompleted(state, action: PayloadAction<any>) {
+      state.checklistItemCompleted = action.payload;
+    },
   },
 });
 
@@ -122,6 +132,8 @@ export const {
   updateWorkspaceBusinessDetails,
   updateUserInviteId,
   updateShowChecklistSidebar,
+  updateIsSidebarStateChanged,
+  updateChecklistItemCompleted,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -172,4 +184,12 @@ export const getBuyerOrSeller = createSelector(getWorkspaceState, (state) => {
 export const getShowChecklistSidebar = createSelector(
   getWorkspaceState,
   (state) => state.showChecklistSidebar
+);
+export const isSidebarStateChanged = createSelector(
+  getWorkspaceState,
+  (state) => state.isSidebarStateChanged
+);
+export const getChecklistItemCompleted = createSelector(
+  getWorkspaceState,
+  (state) => state.checklistItemCompleted
 );
