@@ -56,7 +56,7 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
       getSelectedFilterIds(appliedFilters, key);
     const status = getSelectedIds(ListFilterKeys.DispatchStatus);
     const customerId = getSelectedIds(ListFilterKeys.Customers);
-    console.log('customerId=-=-=-==-=-<>>>', customerId);
+
     fetchDispatchNoteList({
       workspaceId: workspaceId,
       body: {
