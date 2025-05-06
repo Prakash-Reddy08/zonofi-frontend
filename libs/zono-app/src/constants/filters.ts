@@ -116,7 +116,11 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
   },
   [ListFilterKeys.DispatchStatus]: {
     multiSelect: false,
-    value: [{ id: '', value: Strings.ALL, selected: true, isDefault: true }],
+    value: [
+      { id: '', value: Strings.ALL, selected: true, isDefault: true },
+      { id: 'Dispatched', value: Strings.DISPATCHED, selected: false },
+      { id: 'Delivered', value: Strings.DELIVERED, selected: false },
+    ],
   },
 };
 
@@ -296,6 +300,7 @@ export const CHIP_FILTER_MAP: Partial<
   [MobileSiftScreen.PAYMENTS]: ListFilterKeys.PaymentStatus,
   [MobileSiftScreen.PRODUCTS]: TreeFilterKeys.Categories,
   [MobileSiftScreen.SCHEMES]: ListFilterKeys.SchemeStatus,
+  [MobileSiftScreen.DISPATCH]: ListFilterKeys.DispatchStatus,
 };
 
 export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
@@ -305,6 +310,7 @@ export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
     [Strings.PAYMENTS]: MobileSiftScreen.PAYMENTS,
     [Strings.PRODUCTS]: MobileSiftScreen.PRODUCTS,
     [Strings.SCHEMES]: MobileSiftScreen.SCHEMES,
+    [Strings.DISPATCH_NOTE]: MobileSiftScreen.DISPATCH,
   };
 
 export const DEFAULT_DATE_RANGE_MAP: Partial<
@@ -319,6 +325,8 @@ export const DEFAULT_DATE_RANGE_MAP: Partial<
   [MobileSiftScreen.DAYBOOK]: DATE_RANGE_FILTER_STATES[DateRangeKeys.Today],
   [MobileSiftScreen.LEDGER]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
   [MobileSiftScreen.CAMPAIGNS]:
+    DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+  [MobileSiftScreen.DISPATCH]:
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
 };
 

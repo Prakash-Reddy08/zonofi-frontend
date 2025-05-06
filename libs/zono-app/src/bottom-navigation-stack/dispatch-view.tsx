@@ -59,7 +59,7 @@ export const DispatchView: React.FC<Props> = () => {
       ListEmptyComponent={() => (
         <EmptyStateView
           icon={<SVGS.NoProduct />}
-          headerText={Strings.SORRY_NO_PAYMENT_FOUND}
+          headerText={Strings.SORRY_NO_DISPATCH_FOUND}
         />
       )}
       showsVerticalScrollIndicator={false}

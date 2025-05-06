@@ -1,54 +1,46 @@
+import React from 'react';
 import {
   DispatchList,
-  ListInputItemOptions,
+  ListFilterKeys,
   MobileSiftScreen,
-  getAppliedFilters,
+  getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
   getSearchKey,
-  getSelectedFilterValues,
-  getSelectedPrincipalAccount,
-  getWorkspace,
   getWorkspaceId,
   useAppSelector,
-  useGetLoggedInUserType,
-  useGetPaymentFilterMutation,
   useLazyGetDispatchNoteListQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
-import React, { useState } from 'react';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
 import { getSelectedFilterIds } from '../../smart-filter';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
+import { FilterSelectionItemOptions } from '../../types';
 
 export const useGetDispatchList = (isSearchModal?: boolean) => {
   // redux state
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const isDistributor = useGetLoggedInUserType() === 'distributor';
-  const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const mobileSearch = useAppSelector(
     getMobileSearchByScreen(MobileSiftScreen.DISPATCH)
   );
-  //    hook
+
+  //  hook
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   // local State & variables
   const [data, setData] = React.useState<DispatchList[]>([]);
   const [refreshing, setRefreshing] = React.useState(false);
-  const [sortDirection, setSortDirection] = useState<string>('DESC');
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
-  const workspace = useAppSelector(getWorkspace);
-  const [sortBy, setSortBy] = useState('');
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const getSelectedFilterValue = (key) =>
-    getSelectedFilterValues(appliedFilters, key);
-  const selectedDateFilters = appliedFilters?.calendarInputItem
-    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-    : [];
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.DISPATCH)
+  );
+  const dateRange = React.useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.DISPATCH],
+    [appliedFilters?.dateRange]
+  );
 
   /* api */
   const [fetchDispatchNoteList, dispatchNoteListRes] =
@@ -56,27 +48,31 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
 
   //   handlers
   const getDispatchListData = () => {
+    const getSelectedIds = (key: FilterSelectionItemOptions) =>
+      getSelectedFilterIds(appliedFilters, key);
+    const status = getSelectedIds(ListFilterKeys.DispatchStatus);
+
     fetchDispatchNoteList({
-      workspaceId: workspace.id,
+      workspaceId: workspaceId,
       body: {
         page: pageNo,
         pageSize: 20,
-        sortBy: sortBy,
-        customerId: getSelectedIds(ListInputItemOptions.customers),
-        status:
-          getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
-        sortDirection: sortDirection,
-        startDate: !isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
-          : '',
-        endDate: !isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
-          : '',
+        // customerId: getSelectedIds(ListInputItemOptions.customers),
+        ...(status[0] ? { status: status[0] } : []),
+        endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
+        startDate: `${moment(dateRange?.startDate).format(
+          'YYYY-MM-DD'
+        )} 00:00:00`,
         ...(mobileSearch?.active && mobileSearch?.searchKey?.length > 2
-            ? { searchKey: mobileSearch?.searchKey }
-            : {}),
+          ? { searchKey: mobileSearch?.searchKey }
+          : {}),
       },
     });
+  };
+
+  const handleDispatchListPage = () => {
+    if (pageNo === 1) getDispatchListData();
+    else resetPageNo();
   };
 
   const handleEndReached = () => {
@@ -93,24 +89,28 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
   }, []);
 
   // side effects
-    React.useEffect(() => {
-      paginate(dispatchNoteListRes, dispatchNoteListRes?.data?.dispatchList, () => {});
-    }, [dispatchNoteListRes]);
+  React.useEffect(() => {
+    paginate(
+      dispatchNoteListRes,
+      dispatchNoteListRes?.data?.dispatchList,
+      () => {}
+    );
+  }, [dispatchNoteListRes]);
 
   React.useEffect(() => {
-    if (searchKey && searchKey?.length > 2) getDispatchListData();
+    if (searchKey && searchKey?.length > 2) handleDispatchListPage();
   }, [searchKey]);
 
   React.useEffect(() => {
     // case 1: active but search is empty (may be previously search was there)
     if (mobileSearch?.active && !mobileSearch?.searchKey?.length) {
-        getDispatchListData();
+      handleDispatchListPage();
       // case 2: not active and search is also non empty (cancelling without clearing)
     } else if (!mobileSearch?.active && mobileSearch?.searchKey?.length) {
-        getDispatchListData();
+      handleDispatchListPage();
       // case 3: active and search length > 2 (actively searching)
     } else if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
-        getDispatchListData();
+      handleDispatchListPage();
     }
   }, [mobileSearch]);
 
@@ -129,15 +129,7 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
 
   React.useEffect(() => {
     getDispatchListData();
-  }, [appliedFilters]);
-
-  React.useEffect(() => {
-    // fetchPaymentFilters({
-    //   sellerWorkspaceId: isDistributor
-    //     ? selectedPrincipal?.principalWorkspaceId || ''
-    //     : workspaceId,
-    // });
-  }, []);
+  }, [appliedFilters, pageNo]);
 
   React.useEffect(() => {
     if (
@@ -157,12 +149,9 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
   }, [dispatchNoteListRes, config]);
 
   return {
-    // data
     data,
     refreshing,
     isLoading: config.loading,
-
-    //   methods
     handleEndReached,
     onRefresh,
   };

@@ -1226,6 +1226,7 @@
   "NO_INVOICES_FOUND": "No Invoices Found",
   "NO_TRANSACTIONS_FOUND": "No Transactions Found",
   "SORRY_NO_PAYMENT_FOUND": "Sorry! We couldn't find any payment",
+  "SORRY_NO_DISPATCH_FOUND": "Sorry! We couldn't find any dispatch note",
   "MISSING_CLOCK_IN": "Missing Clock In",
   "CANNOT_CHECK_IN_WITHOUT_CLOCKING_IN": "You cannot check in without clocking in. Please go to Home to clock in.",
   "MISSING_TRIP_STOCK": "Missing Trip Stock",
