@@ -197,10 +197,7 @@ export const Companies: React.FC = () => {
                         <h2>{company.name}</h2>
                         {isMatch && (
                           <div className="sync-warning">
-                            <img
-                              src={ZO_SVGS.warningVector}
-                              alt="Warning Icon"
-                            />
+                            {/* <img src={ZO_SVGS.warning} alt="Warning Icon" /> */}
                             <h3 className="infoCompany">Last Synced.</h3>
                           </div>
                         )}
@@ -226,7 +223,7 @@ export const Companies: React.FC = () => {
                           {companyInfo && isActive && (
                             <ToolTip
                               title={`To connect switch company to ${
-                                matchedCompanyName || config?.companyName || ''
+                                matchedCompanyName || config?.companyNamePrev
                               } in Tally`}
                             >
                               <img
