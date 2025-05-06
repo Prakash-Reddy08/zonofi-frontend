@@ -26,6 +26,8 @@ import Loader from './pngs/loader.png';
 import LoaderGif from './gifs/loading-animation.gif';
 import ErrorWhite from './svgs/error-white.svg';
 import CloseWhite from './svgs/close-white.svg';
+import InfoGreyFillIcon from './svgs/info-grey-fill.svg';
+import { ReactComponent as InfoGreyFillIconComponent } from './svgs/info-grey-fill.svg';
 import { ReactComponent as CompanyNameIconComponent } from './svgs/CompanyIcon.svg';
 import { ReactComponent as CalendarIconComponent } from './svgs/calendar.svg';
 import { ReactComponent as GstinIconComponent } from './svgs/GST_doc.svg';
@@ -70,6 +72,8 @@ export const SVGS = {
   CheckIcon: CheckIcon,
   ErrorWhite,
   CloseWhite,
+  InfoGreyFillIcon,
+  InfoGreyFillIconComponent,
 };
 export const PNGS = {
   Loader,
