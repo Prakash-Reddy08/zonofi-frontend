@@ -49,7 +49,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   );
 
   const getIsCompleted = (id: string) => {
-    const step = stepStates.find((s) => s.id === id);
+    const step = stepStates?.find((s) => s.id === id);
     return step?.isCompleted || false;
   };
 
