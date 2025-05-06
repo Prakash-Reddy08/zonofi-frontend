@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import {
+  ZoButton,
+  ZoInputText,
+  ZoSelect,
+  ZoTooltip,
+} from '@zonofi/zo-components';
 import './companyDetailsScreen.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
@@ -8,7 +13,7 @@ import {
   SellerDetails,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared';
+import { CustomSvg, Tooltip } from '@zonofi/shared';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;
@@ -102,7 +107,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </span>
                 <div className="content">
                   <label>Company Name</label>
-                  <span className="primary-font-regular seller-font-size-medium company-detail-item-text">
+                  <span className="primary-font-regular seller-font-size-medium company-detail-item-text company-name">
                     {sellerDetails?.companyName}
                   </span>
                 </div>
@@ -170,7 +175,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
             <div className="detailsTrade_sec">
               <ZoInputText
                 title="Trade Name"
-                placeholder="Enter Trade name"
+                placeholder="Enter Trade Name"
                 value={sellerDetails?.tradeName}
                 onBlur={() => {}}
                 inputFieldProps={{
@@ -179,19 +184,17 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     onUpdateValue('tradeName', e.target.value),
                 }}
                 name={''}
+                extraTitle={
+                  <ZoTooltip
+                    title={
+                      'Example: Registered name is “abc” but the brand name can be “xyz”.'
+                    }
+                    arrowDirection="right"
+                  >
+                    <img src={SVGS.InfoGreyFillIcon} />
+                  </ZoTooltip>
+                }
               />
-              <span className="tradeContent">
-                <span>
-                  <img
-                    src={SVGS.Info}
-                    width={20}
-                    height={20}
-                    className="Info"
-                  />
-                </span>
-                Example: Registered name is “abc” but the brand name can be
-                “xyz”.
-              </span>
             </div>
           </div>
           <div className="detailAddress_sec">
@@ -246,7 +249,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 <div className="editableAddressSection">
                   <div className="editaddres_top">
                     <ZoInputText
-                      placeholder="5th floor, Cross Street 1, Whitefields, Hitech City"
+                      placeholder="Enter Address"
                       value={sellerDetails?.address}
                       title="Address"
                       onBlur={() => {}}
@@ -262,7 +265,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     <ZoInputText
                       name="city"
                       title="City"
-                      placeholder="City"
+                      placeholder="Enter City"
                       value={sellerDetails?.city}
                       onBlur={() => {}}
                       inputFieldProps={{
@@ -279,7 +282,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     <ZoSelect
                       title="State"
                       value={sellerDetails?.state}
-                      placeholder="State"
+                      placeholder="Select State"
                       onSelectValue={(val: string) =>
                         onUpdateValue('state', val)
                       }
@@ -288,7 +291,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     <div className="pincode_sec">
                       <ZoInputText
                         title="Pin Code"
-                        placeholder="500081"
+                        placeholder="000000"
                         value={sellerDetails?.pinCode}
                         onBlur={() => {}}
                         inputFieldProps={{
@@ -303,7 +306,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                         endAdornment={
                           <span className="text-gray-500">
                             {' '}
-                            {sellerDetails?.pinCode?.length}/6{' '}
+                            {sellerDetails?.pinCode?.length || 0}/6{' '}
                           </span>
                         }
                         name=""
