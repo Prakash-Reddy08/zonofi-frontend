@@ -367,7 +367,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
                 highlightClassName="highlighted-variable"
                 highlightStyle={{
                   color: '#1e855a',
-                  fontWeight: 'semibold',
+                  fontWeight: 'normal',
                   width: '100%',
                   height: '100%',
                   border: 'none',
