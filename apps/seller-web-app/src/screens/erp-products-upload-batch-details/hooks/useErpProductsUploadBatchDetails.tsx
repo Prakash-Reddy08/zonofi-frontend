@@ -6,8 +6,12 @@ import React, {
   useState,
 } from 'react';
 import {
+  BulkImportDataRecord,
   BulkImportStatus,
   ColumnConfig,
+  clearAppliedFilter,
+  dispatch,
+  getAppliedFilters,
   getWorkspace,
   useAppSelector,
   useErpUploadBatchUpdateMutation,
@@ -18,7 +22,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../products-upload-batch-details-table-config';
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
-import { MappingStatusTag } from '@zonofi/seller-components';
 import {
   getHistoryTaskTag,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -27,8 +30,7 @@ import {
 } from '@zonofi/shared';
 import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/common';
-import { isArray, isString } from 'lodash';
+import { MappingStatusTag } from '@zonofi/seller-erp-stack';
 
 export const useErpProductsUploadBatchDetails = () => {
   const { theme } = useContext(ThemeContext);
@@ -39,6 +41,7 @@ export const useErpProductsUploadBatchDetails = () => {
   ];
   const navigate = useNavigate();
   const workspaceDetails = useAppSelector(getWorkspace);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const companyCode = workspaceDetails?.code;
   const [getUploadedFileData] = useLazyGetuploadedFileDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -51,9 +54,113 @@ export const useErpProductsUploadBatchDetails = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
+  const [editedRecords, setEditedRecords] = useState<BulkImportDataRecord[]>(
+    []
+  );
+
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
+
+  const isBatchEditable = useMemo(() => {
+    if (
+      getProductsPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getProductsPreviewAPIResponse]);
+
+  const isAllChecked = useMemo(() => {
+    let res = true;
+    if (getProductsPreviewAPIResponse?.data?.records) {
+      for (
+        let i = 0;
+        i < getProductsPreviewAPIResponse?.data?.records?.length;
+        i++
+      ) {
+        const element = getProductsPreviewAPIResponse?.data?.records?.[i];
+        let isEdited = editedRecords?.find((i) => i?.id === element?.id);
+        if (isEdited) {
+          if (!isEdited?.toBeProcessed) {
+            res = false;
+            break;
+          }
+        } else if (!element?.toBeProcessed) {
+          res = false;
+          break;
+        }
+      }
+    }
+    return res;
+  }, [getProductsPreviewAPIResponse, editedRecords]);
+
+  const selectAll = () => {
+    console.log('called selectAll');
+    let temp = getProductsPreviewAPIResponse?.data?.records?.map((i) => {
+      return {
+        ...i,
+        toBeProcessed: true,
+      };
+    });
+
+    let tempEditedRecords = [...editedRecords];
+    if (temp) {
+      for (let i = 0; i < temp?.length; i++) {
+        const element = temp?.[i];
+
+        const originalRecord =
+          getProductsPreviewAPIResponse?.data?.records?.filter(
+            (i) => i?.id === element?.id
+          )?.[0];
+
+        let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
+
+        if (isEdited) {
+          tempEditedRecords.push(element);
+        } else {
+          tempEditedRecords = tempEditedRecords?.filter(
+            (i) => i?.id !== element?.id
+          );
+        }
+      }
+    }
+
+    setEditedRecords(tempEditedRecords);
+  };
+
+  const unselectAll = () => {
+    console.log('called unselectAll');
+    let temp = getProductsPreviewAPIResponse?.data?.records?.map((i) => {
+      return {
+        ...i,
+        toBeProcessed: false,
+      };
+    });
+
+    let tempEditedRecords = [...editedRecords];
+    if (temp) {
+      for (let i = 0; i < temp?.length; i++) {
+        const element = temp?.[i];
+
+        const originalRecord =
+          getProductsPreviewAPIResponse?.data?.records?.filter(
+            (i) => i?.id === element?.id
+          )?.[0];
+
+        let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
+
+        if (isEdited) {
+          tempEditedRecords.push(element);
+        } else {
+          tempEditedRecords = tempEditedRecords?.filter(
+            (i) => i?.id !== element?.id
+          );
+        }
+      }
+    }
+
+    setEditedRecords(tempEditedRecords);
+  };
 
   const tempConfig = useMemo(() => {
     const temp: Record<any, ColumnConfig> = {
@@ -66,53 +173,40 @@ export const useErpProductsUploadBatchDetails = () => {
       status !== BulkImportStatus.PROCESSING
     ) {
       const { reason, ...rest } = temp;
-      if (status === BulkImportStatus.ANALYSED) {
+      if (isBatchEditable) {
         rest['update'] = {
           ...temp.update,
+          isVisible: true,
+          headerExtra: {
+            type: 'checkbox',
+            onClick: isAllChecked ? unselectAll : selectAll,
+          },
+        };
+        rest['mappingStatus'] = {
+          ...temp.mappingStatus,
           isVisible: true,
         };
       }
       return rest;
     }
     return temp;
-  }, [status]);
-
-  const defaultItemsToBeProcessedIds = useMemo(() => {
-    return (
-      getProductsPreviewAPIResponse?.data?.records
-        ?.filter((item) => item?.toBeProcessed)
-        ?.map((item) => item?.id) ?? []
-    );
-  }, [getProductsPreviewAPIResponse?.data?.records]);
+  }, [
+    status,
+    isAllChecked,
+    editedRecords,
+    getProductsPreviewAPIResponse,
+    isBatchEditable,
+  ]);
 
   const columns = useReactTableCell(
     tempConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
     undefined,
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-    {
-      handleCheckboxClick: () => {
-        if (
-          selectedRowIds.length ===
-          getProductsPreviewAPIResponse?.data?.records?.length
-        ) {
-          setSelectedRowIds([]);
-        } else {
-          setSelectedRowIds(
-            getProductsPreviewAPIResponse?.data?.records?.map(
-              (x: any) => x?.id
-            ) ?? []
-          );
-        }
-      },
-      checkboxIcon:
-        selectedRowIds.length ===
-        getProductsPreviewAPIResponse?.data?.records?.length
-          ? SHARED_SVGS.CheckBoxZonoBlue
-          : SHARED_SVGS.CheckBoxDefault,
-    }
+    isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
   );
 
   const onSetPageNo = (pageNumber: number) => {
@@ -126,6 +220,7 @@ export const useErpProductsUploadBatchDetails = () => {
 
   const onClickBack = () => {
     navigate(-1);
+    dispatch(clearAppliedFilter());
   };
 
   const onDownload = () => {
@@ -136,39 +231,21 @@ export const useErpProductsUploadBatchDetails = () => {
   };
 
   const uploadProducts = () => {
-    const records = getProductsPreviewAPIResponse?.data?.records?.filter(
-      (item) => selectedRowIds.includes(item?.id)
-    );
-    const body = records
-      ?.filter((item) => !defaultItemsToBeProcessedIds.includes(item?.id))
-      ?.map((item) => {
-        return {
-          id: item?.id,
-          phone: item?.phone,
-          distributorCode: item?.distributorCode,
-          customerDetails_companyName: item?.customerDetails_companyName,
-          mapping_status: item?.mapping_status,
-          mapping_criteria: item?.mapping_criteria,
-          mapping_selected: item?.mapping_selected,
-          toBeProcessed: true,
-        };
-      });
-    defaultItemsToBeProcessedIds.forEach((id) => {
-      if (!selectedRowIds.includes(id)) {
-        const item = getProductsPreviewAPIResponse?.data?.records?.find(
-          (item) => item?.id === id
-        );
-        if (item) {
-          body.push({
-            ...item,
-            toBeProcessed: false,
-          });
-        }
-      }
-    });
     updateRecordAPI({
       uploadBatchId: batchId,
-      body: body,
+      body:
+        editedRecords?.map((item) => {
+          return {
+            id: item?.id,
+            phone: item?.phone,
+            distributorCode: item?.distributorCode,
+            customerDetails_companyName: item?.customerDetails_companyName,
+            mapping_status: item?.mapping_status,
+            mapping_criteria: item?.mapping_criteria,
+            mapping_selected: item?.mapping_selected,
+            toBeProcessed: item?.toBeProcessed,
+          };
+        }) || [],
       params: {
         isConfirmed: true,
       },
@@ -220,14 +297,42 @@ export const useErpProductsUploadBatchDetails = () => {
       </span>
     );
   };
-  const onToggle = (id: string) => {
-    if (!id) return;
-    if (selectedRowIds.includes(id)) {
-      setSelectedRowIds(selectedRowIds.filter((row) => row !== id));
+
+  const toggleSelection = (item: BulkImportDataRecord) => {
+    let temp = { ...item };
+    temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
+    const originalRecord = getProductsPreviewAPIResponse?.data?.records?.filter(
+      (i) => i?.id === temp?.id
+    )?.[0];
+    const isEdited = originalRecord?.toBeProcessed !== temp?.toBeProcessed;
+
+    let eRecords = [...editedRecords];
+    if (isEdited) {
+      eRecords?.push(temp);
+      setEditedRecords(eRecords);
     } else {
-      setSelectedRowIds([...selectedRowIds, id]);
+      setEditedRecords(eRecords?.filter((i) => i?.id !== temp?.id));
     }
   };
+
+  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+    return (
+      <img
+        alt="checkbox"
+        className="erp-sync-checkbox"
+        src={
+          item?.toBeProcessed
+            ? SHARED_SVGS.CheckBoxZonoBlue
+            : SHARED_SVGS.CheckBoxDefault
+        }
+        onClick={() => toggleSelection(item)}
+        style={{
+          padding: '0px 32px',
+        }}
+      />
+    );
+  };
+
   const getColumnData = useCallback(() => {
     return getProductsPreviewAPIResponse?.data?.records?.map(
       (item: any, index) => {
@@ -246,22 +351,14 @@ export const useErpProductsUploadBatchDetails = () => {
         } catch (error) {
           console.log(error);
         }
+        let isEdited = editedRecords?.find((i) => i?.id === item?.id);
+
+        if (isEdited) {
+          item = isEdited;
+        }
+
         return {
-          update: (
-            <img
-              alt="checkbox"
-              className="erp-sync-checkbox"
-              src={
-                selectedRowIds.includes(item?.id)
-                  ? SHARED_SVGS.CheckBoxZonoBlue
-                  : SHARED_SVGS.CheckBoxDefault
-              }
-              onClick={() => onToggle(item?.id)}
-              style={{
-                paddingLeft: '5px',
-              }}
-            />
-          ),
+          update: renderCheckbox(item, false),
           sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
           productName: item.name || '-',
           sku: item?.parentSku,
@@ -329,36 +426,37 @@ export const useErpProductsUploadBatchDetails = () => {
         };
       }
     );
-  }, [getProductsPreviewAPIResponse, selectedRowIds]);
+  }, [getProductsPreviewAPIResponse, editedRecords]);
+
   useEffect(() => {
     if (batchId) {
+      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      const selectedFilter = taskStatus.find((item) => item?.selected);
       getProductsPreviewAPI({
         uploadBatchId: batchId,
         params: {
           entity: MasterEnum.PRODUCT_MASTER,
           pageNo,
-          pageSize: pageSize,
+          pageSize,
           ...(selectedTab === 0
-            ? {}
+            ? {
+                ...(selectedFilter
+                  ? { uploadStatus: selectedFilter.value }
+                  : {}),
+              }
             : { uploadStatus: selectedTab === 1 ? 'PROCESSING' : 'FAILED' }),
         },
       });
     }
-  }, [pageNo, batchId, pageSize, selectedTab]);
+  }, [pageNo, batchId, pageSize, selectedTab, appliedFilters]);
 
-  useEffect(() => {
-    if (defaultItemsToBeProcessedIds.length) {
-      setSelectedRowIds((prev) =>
-        Array.from(new Set([...defaultItemsToBeProcessedIds, ...prev]))
-      );
-    }
-  }, [defaultItemsToBeProcessedIds]);
-  console.log(defaultItemsToBeProcessedIds, selectedRowIds, 'selectedRowIds');
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
     }
   }, [updateRecordAPIResponse]);
+
+  console.log('editedRecords: ', editedRecords);
 
   return {
     onClickBack,
@@ -378,5 +476,6 @@ export const useErpProductsUploadBatchDetails = () => {
     tabs,
     selectedTab,
     setSelectedTab,
+    isBatchEditable,
   };
 };

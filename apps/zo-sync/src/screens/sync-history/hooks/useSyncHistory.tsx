@@ -64,8 +64,6 @@ export const useSyncHistory = () => {
     return listErpHistoryAPIResponse?.isLoading;
   }, [listErpHistoryAPIResponse]);
 
-  const erpSystemCode = useAppSelector(getSelectedErpType);
-
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
@@ -179,7 +177,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(selectedErpType && { selectedErpType }),
       },
     });
     setState([
@@ -211,7 +209,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(selectedErpType && { selectedErpType }),
       },
       body: {
         date: {
@@ -294,7 +292,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(selectedErpType && { selectedErpType }),
       },
       body: {
         date: {
@@ -324,7 +322,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
+        ...(selectedErpType && { selectedErpType }),
       },
     });
   };
@@ -402,7 +400,6 @@ export const useSyncHistory = () => {
     tableData,
     fetchData,
     refreshing,
-    erpSystemCode,
     handleClear,
     appliedFilter,
     isCalendarOpen,

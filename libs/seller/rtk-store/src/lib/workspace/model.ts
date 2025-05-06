@@ -346,3 +346,29 @@ export interface OrderConsumption {
   sellerWorkspaceId: string;
   totalOrderCount: string;
 }
+
+export interface DataFlushRequest {
+  body?: {
+    workspaceId?: string;
+    type?: DataFlushEnum;
+  };
+  params?: {
+    sellerWorkspaceId?: string;
+    type?: DataFlushEnum;
+    startDate?: string;
+    endDate?: string;
+  };
+}
+
+export interface DataFlushResponse {}
+
+export enum DataFlushEnum {
+  TRANSACTIONS = 'TRANSACTIONS',
+  CUSTOMERS = 'CUSTOMERS',
+  PRODUCTS = 'PRODUCTS',
+  TRAILCUSTOMERS = 'TRAILCUSTOMERS',
+  ALLCUSTOMERS = 'ALLCUSTOMERS',
+  ALLPRODUCTS = 'ALLPRODUCTS',
+  TRAILPRODUCTS = 'TRAILPRODUCTS',
+  ALLDATA = 'ALLDATA',
+}

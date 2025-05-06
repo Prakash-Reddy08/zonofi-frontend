@@ -163,6 +163,7 @@ export enum SignUpStepEnum {
   LOADING = 'LOADING',
   LAUNCH = 'LAUNCH',
   ERROR = 'ERROR',
+  CONTACT_US = 'CONTACT_US',
 }
 
 export enum SellerDetailsBusinessCategory {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import { ColumnMapping, ErpOrderCustomersList } from '@zonofi/seller-erp-stack';
+import { ColumnMapping, ERPProductsPreview } from '@zonofi/seller-erp-stack';
 import { UploadOrder } from '@zonofi/seller-design-system';
 import { useProductUpload } from './use-product-upload';
 import './products-upload.scss';
@@ -8,19 +8,15 @@ import './products-upload.scss';
 export const ProductsUpload: React.FC = () => {
   const {
     activeStep,
-    setActiveStep,
-    setSteps,
     steps,
     onFileUpload,
     onClickBack,
     uploadFileResponse,
     columns,
     listData,
-    setListData,
     onSelectValue,
     isScreenLoading,
     options,
-    setOptions,
     headerColumnData,
     columnData,
     rowData,
@@ -29,16 +25,6 @@ export const ProductsUpload: React.FC = () => {
     mappedValue,
     totalValue,
     percentage,
-    pageNo,
-    pageSize,
-    setPageNo,
-    setPageSize,
-    fetchRecordsAPIResponse,
-    productsColumn,
-    getProductListData,
-    createBulkProduct,
-    updateRecordAPIResponse,
-    erpBatchDetailsAPIResponse,
   } = useProductUpload();
 
   return (
@@ -63,42 +49,25 @@ export const ProductsUpload: React.FC = () => {
             />
           </div>
         ) : activeStep === 'Column Mapping' ? (
-          isScreenLoading ? (
-            <TableSkeleton columnCount={5} />
-          ) : (
-            <ColumnMapping
-              onSubmit={onSubmit}
-              columns={columns}
-              listData={listData}
-              onSelectValue={onSelectValue}
-              activeMaster={'Products'}
-              options={options}
-              headerColumnData={headerColumnData}
-              columnData={columnData}
-              rowData={rowData}
-              updatingMap={updateColumnMappingAPIResponse?.isLoading}
-              mappedValue={mappedValue}
-              totalValue={totalValue}
-              percentage={percentage}
-            />
-          )
-        ) : activeStep === 'Products Mapping' ? (
-          fetchRecordsAPIResponse?.isLoading ||
-          erpBatchDetailsAPIResponse?.isLoading ? (
-            <TableSkeleton columnCount={5} />
-          ) : (
-            <ErpOrderCustomersList
-              pageNo={pageNo}
-              setPageNo={setPageNo}
-              pageSize={pageSize}
-              onSelectPage={setPageSize}
-              columns={productsColumn}
-              fetchRecordsAPIResponse={fetchRecordsAPIResponse}
-              getCustomersListData={getProductListData}
-              onClick={createBulkProduct}
-              updateRecordAPIResponse={updateRecordAPIResponse}
-            />
-          )
+          <ColumnMapping
+            onSubmit={onSubmit}
+            columns={columns}
+            listData={listData}
+            onSelectValue={onSelectValue}
+            activeMaster={'Products'}
+            options={options}
+            headerColumnData={headerColumnData}
+            columnData={columnData}
+            rowData={rowData}
+            updatingMap={updateColumnMappingAPIResponse?.isLoading}
+            mappedValue={mappedValue}
+            totalValue={totalValue}
+            percentage={percentage}
+          />
+        ) : activeStep === 'Products' ? (
+          <ERPProductsPreview erpBatchId={uploadFileResponse?.data?.id} />
+        ) : isScreenLoading ? (
+          <TableSkeleton columnCount={5} />
         ) : null}
       </div>
     </div>

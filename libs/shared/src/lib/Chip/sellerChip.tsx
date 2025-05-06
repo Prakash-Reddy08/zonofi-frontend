@@ -1,7 +1,7 @@
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '../contexts/ThemeContext';
 import React, { useContext, useMemo } from 'react';
 import Popup from 'reactjs-popup';
-import './sellerChip.scss'
+import './sellerChip.scss';
 
 export interface ChipsListItem {
   text: string;
@@ -47,8 +47,8 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
             ...theme.fontConfig.regular,
             fontSize: '10px',
             display: 'flex',
-            alignItems:'center',
-            marginRight:"4px"
+            alignItems: 'center',
+            marginRight: '4px',
           }}
         >
           {`+ ${tags.length}`}
@@ -70,7 +70,7 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
 };
 export const Chips: React.FC<{ tags: ChipsListItem[] }> = ({ tags }) => {
   const moreTags = useMemo(() => (tags || [])?.slice(4), [tags]);
-  
+
   return (
     <div className="seller-tags-list">
       {(tags || []).slice(0, 4).map((item, index) => (
