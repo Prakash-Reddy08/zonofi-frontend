@@ -258,14 +258,13 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     const isValid = validateForm();
 
     if (isValid) {
-      createPrincipalUserAPI({
+      const payload: any = {
         businessCategory:
           categories.find((c) => c.title === formData.businessCategory)?.id ||
           formData.businessCategory,
         companyName: formData.companyName,
         firstName: formData.contactName,
         email: formData.email,
-        gstIn: formData.gstin ?? undefined,
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
@@ -276,9 +275,18 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
           state: formData.state,
           pincode: formData.pinCode,
         },
-        gstValidityEndDate: moment(formData.validTill).format('YYYY-MM-DD') ?? undefined,
         isTrialDataNeeded: formData.isTrialDataNeeded,
-      });
+      };
+ 
+      // Only add GST-related fields if GST toggle is on and GST number exists
+      if (gstToggle && formData.gstin) {
+        payload.gstIn = formData.gstin;
+        if (formData.validTill) {
+          payload.gstValidityEndDate = moment(formData.validTill).format('YYYY-MM-DD');
+        }
+      }
+ 
+      createPrincipalUserAPI(payload);
     }
   };
 
