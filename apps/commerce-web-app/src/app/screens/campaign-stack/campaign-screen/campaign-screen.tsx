@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
@@ -33,6 +33,7 @@ import {
   updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
+  updateChecklistItemCompleted,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -63,8 +64,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     setActionType,
     revenueBreakdownData,
     campaignDayWiseReport,
-    publishNow, 
-    setPublishNow
+    publishNow,
+    setPublishNow,
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
@@ -74,11 +75,12 @@ export const CampaignScreen: React.FC<{}> = () => {
       name: (
         <div
           className="campaign-screen-img-desc"
-          onClick={() =>
+          onClick={() => {
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-            )
-          }
+            );
+            dispatch(updateChecklistItemCompleted('View and Edit Campaign'));
+          }}
         >
           <img
             alt="img"
@@ -243,7 +245,11 @@ export const CampaignScreen: React.FC<{}> = () => {
       </div>
     );
   };
-  console.log('successModal', successModal)
+  console.log('successModal', successModal);
+
+  useEffect(() => {
+    dispatch(updateChecklistItemCompleted('Review Campaign List'));
+  }, []);
 
   return (
     <>
@@ -455,16 +461,12 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       /> */}
-        <SuccessModal
+      <SuccessModal
         open={successModal}
         onClose={() => {
           setSuccessModal(false);
         }}
-        heading={
-          publishNow
-            ? 'Campaign Published'
-            : 'Campaign Saved as Draft'
-        }
+        heading={publishNow ? 'Campaign Published' : 'Campaign Saved as Draft'}
         content={
           <div
             style={{
