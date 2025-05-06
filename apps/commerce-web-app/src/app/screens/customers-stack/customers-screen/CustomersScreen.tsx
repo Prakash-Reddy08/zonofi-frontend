@@ -62,6 +62,8 @@ import {
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
+  updateIsSidebarStateChanged,
+  updateChecklistItemCompleted,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -247,6 +249,35 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
+
+  useEffect(() => {
+    let changedChecklistItems = {};
+    const reviewCustomerListChecklistData = JSON.parse(
+      localStorage.getItem('cachedChecklistItemsSidebar')
+    )?.[userId]?.map((item) => {
+      changedChecklistItems =
+        item?.name === 'Review Customer List'
+          ? { ...changedChecklistItems, ...item }
+          : {};
+      return item?.name === 'Review Customer List'
+        ? { ...item, isCompleted: true }
+        : item;
+    });
+
+    console.log(
+      'review customer list checklist data : ',
+      reviewCustomerListChecklistData
+    );
+    if (reviewCustomerListChecklistData) {
+      console.log('Setting review customer list task as completed : ');
+      localStorage.setItem(
+        'cachedChecklistItemSidebar',
+        JSON.stringify({ [userId]: reviewCustomerListChecklistData })
+      );
+      dispatch(updateIsSidebarStateChanged(true));
+      dispatch(updateChecklistItemCompleted(changedChecklistItems));
+    }
+  }, []);
 
   useEffect(() => {
     (window as any).setIsCustomerDetailsDrawerOpen =
