@@ -31,6 +31,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     submitForm,
     showOtherIndustryField,
     createPrincipalUserAPIResponse,
+    setFormData,
   } = useAddPrincipalUser({ onClose });
 
   const errorTextStyle = { color: '#e53935' };
@@ -368,7 +369,10 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
               </div>
             )}
           </div>
-          <div className="principal-user-other-details-select-with-error">
+          <div
+            className="princip'isTrialDataNeeded',
+                              !formData.isTrialDataNeededal-user-other-details-select-with-error"
+          >
             <ZoSelect
               title="Industry"
               required
@@ -410,6 +414,28 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
               helperTextProps={{ style: errorTextStyle }}
             />
           )}
+          <div
+            className="principal-user-other-details-trial"
+            onClick={() => {
+              setFormData((prev) => ({
+                ...prev,
+                isTrialDataNeeded: !prev.isTrialDataNeeded,
+              }));
+            }}
+          >
+            <img
+              src={
+                formData.isTrialDataNeeded
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              alt="info"
+            />
+            <div className="primary-font-regular">
+              Add trail data &#40;Products, Customers, CFA, Division,
+              Category&#41; to this customer.
+            </div>
+          </div>
         </AddPrincipalFormSection>
       </div>
       <div className="add-principal-modal-footer">
