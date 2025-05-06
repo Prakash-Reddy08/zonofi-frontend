@@ -7,17 +7,20 @@ import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
+import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string | boolean) => void;
   checkingExistingUser: () => void;
+  sellerDetails: SellerDetails;
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
   isWorkspaceApiLoading,
   onUpdateValue,
   checkingExistingUser,
+  sellerDetails,
 }) => {
   const {
     loginVal,
@@ -39,7 +42,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     setErrorMessage,
     inputErrors,
     validateInput,
-  } = useSignUpNow({ checkingExistingUser, onUpdateValue });
+  } = useSignUpNow({ checkingExistingUser, onUpdateValue, sellerDetails });
 
   return (
     <SignUpContainer otpScreen={true}>

@@ -1,6 +1,7 @@
 import {
   getEmailOtp,
   getOtp,
+  SellerDetails,
   SignUpStepEnum,
   useAppSelector,
   useResendOTPMutation,
@@ -17,9 +18,11 @@ type SendOTPRequest =
 export const useSignUpNow = ({
   checkingExistingUser,
   onUpdateValue,
+  sellerDetails,
 }: {
   checkingExistingUser: () => void;
   onUpdateValue: (key: string, value: string | boolean) => void;
+  sellerDetails: SellerDetails;
 }) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -45,9 +48,6 @@ export const useSignUpNow = ({
   const [timer, setTimer] = useState<number>(120);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
-  const isEmail = useMemo(() => {
-    return isNaN(Number(loginVal?.[0]));
-  }, [loginVal]);
 
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -62,7 +62,7 @@ export const useSignUpNow = ({
       return emailRegex.test(email);
     };
 
-    if (isEmail) {
+    if (sellerDetails.isEmail) {
       const isValid = isValidEmail(val);
       setInputErrors({
         isError: !isValid,
@@ -83,7 +83,7 @@ export const useSignUpNow = ({
     const isValid = validateInput(loginVal || '');
     validateInput(loginVal || '');
     let payload = {};
-    if (isEmail) {
+    if (sellerDetails.isEmail) {
       payload = {
         authChannel: 'email',
         email: loginVal,
@@ -99,10 +99,10 @@ export const useSignUpNow = ({
     if (isValid) {
       sendOtpAPI({ ...payload });
     }
-  }, [isEmail, loginVal]);
+  }, [loginVal]);
 
   const onVerifyOtp = useCallback(() => {
-    if (isEmail) {
+    if (sellerDetails.isEmail) {
       verifyOtpAPI({
         authChannel: 'email',
         email: loginVal,
@@ -117,9 +117,9 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
-  }, [isEmail, loginVal, otpToLogin]);
+  }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
-    !isEmail
+    !sellerDetails.isEmail
       ? resendOtp({ authChannel: 'mobile', mobile: `091${loginVal}` })
       : resendOtp({ authChannel: 'email', email: loginVal });
     setOtpToLogin('');
@@ -128,19 +128,20 @@ export const useSignUpNow = ({
   };
 
   useEffect(() => {
+    onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
+  }, [loginVal]);
+
+  useEffect(() => {
     if (step === SignUpStepEnum.OTP) {
       setShowOtpInput(true);
     } else {
       setShowOtpInput(false);
     }
   }, [step]);
-  useEffect(() => {
-    onUpdateValue('isEmail', isEmail);
-  }, [isEmail]);
 
   useEffect(() => {
     if (sendOtpAPIResponse.isSuccess) {
-      if (isEmail) {
+      if (sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
@@ -148,7 +149,7 @@ export const useSignUpNow = ({
         } else if (sendOtpAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
         }
-      } else if (!isEmail) {
+      } else if (!sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
@@ -170,7 +171,7 @@ export const useSignUpNow = ({
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       }
       console.log(verifyOtpAPIResponse?.data);
-      if (!isEmail) {
+      if (!sellerDetails.isEmail) {
         onUpdateValue('phoneNumber', loginVal || '');
       } else {
         onUpdateValue('emailId', loginVal || '');
@@ -180,7 +181,7 @@ export const useSignUpNow = ({
   }, [verifyOtpAPIResponse]);
 
   useEffect(() => {
-    if (isEmail) {
+    if (sellerDetails.isEmail) {
       setOtpToLogin(emailOtpFromStore);
     } else {
       setOtpToLogin(otpFromStore);
@@ -248,7 +249,7 @@ export const useSignUpNow = ({
       console.log('resendOTPResponse: ', resendOTPResponse);
       //@ts-ignore
       if (resendOTPResponse?.error?.status === 404) {
-        !isEmail
+        !sellerDetails.isEmail
           ? sendOtpAPI({ authChannel: 'mobile', mobile: `091${loginVal}` })
           : sendOtpAPI({ authChannel: 'email', email: loginVal });
       } else {
@@ -263,7 +264,7 @@ export const useSignUpNow = ({
     setLoginVal,
     otpToLogin,
     setOtpToLogin,
-    isEmail,
+    isEmail: sellerDetails.isEmail,
     onGenerateOtp,
     sendOtpAPIResponse,
     showOtpInput,
