@@ -1,6 +1,5 @@
 .dashboard-applied-filters-root {
   border: 1px solid #32a7e8;
-  width: 100%;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -73,7 +72,6 @@
     padding-left: 16px;
     margin-bottom: 5px;
   }
-  position: fixed;
   &-item {
     padding: 8px 16px;
     display: flex;
