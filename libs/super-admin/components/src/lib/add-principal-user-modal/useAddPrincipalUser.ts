@@ -24,6 +24,7 @@ interface FormState {
   industry: string;
   otherIndustry: string;
   validTill: string;
+  isTrialDataNeeded: boolean;
 }
 
 interface FormErrors {
@@ -60,6 +61,7 @@ const initialFormData = {
   industry: '',
   otherIndustry: '',
   validTill: '',
+  isTrialDataNeeded: false,
 };
 
 export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
@@ -271,6 +273,7 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
           pincode: formData.pinCode,
         },
         gstValidationEndDate: formData.validTill,
+        isTrialDataNeeded: formData.isTrialDataNeeded,
       });
     }
   };
@@ -342,5 +345,6 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     submitForm,
     showOtherIndustryField,
     createPrincipalUserAPIResponse,
+    setFormData,
   };
 };
