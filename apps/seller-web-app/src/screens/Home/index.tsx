@@ -35,14 +35,7 @@ declare global {
 }
 
 export const HomeLayout = () => {
-  const {
-    handleUpdate,
-    checklistItem,
-    sessionId,
-    cachedChecklistItems,
-    stepStates,
-    userID,
-  } = useHome();
+  const { userID } = useHome();
 
   const userType = useGetLoggedInUserType();
   const USER_ID = useAppSelector(getUserId);
@@ -162,15 +155,7 @@ export const HomeLayout = () => {
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
       ) : newHomeScreen ? (
-        <HomeScreenNew
-          onClick={handleUpdate}
-          checklistItem={checklistItem}
-          sessionId={sessionId}
-          newSellerName={newSellerName}
-          cachedChecklistItems={cachedChecklistItems}
-          stepStates={stepStates}
-          userId={userID}
-        />
+        <HomeScreenNew userId={userID} newSellerName={newSellerName} />
       ) : (
         <CompanyHome />
       )}

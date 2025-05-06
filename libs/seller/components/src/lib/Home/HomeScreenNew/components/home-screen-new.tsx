@@ -1,76 +1,111 @@
 import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useState } from 'react';
 import './home-screen-new.scss';
-import { CustomSvg, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
+  SHARED_PNGS,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { Socket } from 'socket.io-client';
 import usertour from 'usertour.js';
 import { LinearProgress } from '@mui/material';
 import { dispatch, updateShowChecklistSidebar } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import _ from 'lodash';
 
 export interface HomeScreenNewProps {
-  onClick: (item: any) => void;
   userId: string;
-  // emitChecklistEvents: ({
-  //   socket,
-  //   sessionId,
-  //   checklistItem,
-  //   userID,
-  //   path,
-  // }: {
-  //   socket: Socket;
-  //   sessionId: string;
-  //   checklistItem: any;
-  //   userID: string;
-  //   path: string;
-  // }) => void;
-  checklistItem: any;
-  sessionId: any;
   newSellerName: string;
-  cachedChecklistItems: any[];
-  stepStates: any[];
 }
 
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
-  onClick,
-  newSellerName,
-  cachedChecklistItems,
-  stepStates,
   userId,
+  newSellerName,
 }) => {
-  const [activeChecklistItem, setActiveChecklistItem] = useState<string | null>(
-    () => {
-      try {
-        return cachedChecklistItems[0]?.id;
-      } catch (e) {
-        console.error('cached checklist items not found : ', e);
-        return null;
-      }
-    }
+  const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
+    0
   );
 
-  const getIsCompleted = (id: string) => {
-    const step = stepStates?.find((s) => s.id === id);
-    return step?.isCompleted || false;
-  };
+  const navigate = useNavigate();
 
-  const handleStepClick = async (item: any) => {
-    await onClick(item);
-  };
+  // const getIsCompleted = (id: string) => {
+  //   const step = stepStates?.find((s) => s.id === id);
+  //   return step?.isCompleted || false;
+  // };
 
   useEffect(() => {
-    if (activeChecklistItem && cachedChecklistItems) {
-      console.log('testing checklist items : ', cachedChecklistItems);
-      const index = cachedChecklistItems.findIndex(
-        (item) => item.id === activeChecklistItem
-      );
-      if (getIsCompleted(activeChecklistItem)) {
-        if (index < cachedChecklistItems.length - 1) {
-          const newIndex = index + 1;
-          setActiveChecklistItem(cachedChecklistItems[newIndex]?.id);
-        }
-      }
-    }
-  }, [stepStates, cachedChecklistItems]); // Re-run when stepStates change
+    // if (activeChecklistItem && cachedChecklistItems) {
+    //   console.log('testing checklist items : ', cachedChecklistItems);
+    //   const index = cachedChecklistItems.findIndex(
+    //     (item) => item.id === activeChecklistItem
+    //   );
+    //   if (getIsCompleted(activeChecklistItem)) {
+    //     if (index < cachedChecklistItems.length - 1) {
+    //       const newIndex = index + 1;
+    //       setActiveChecklistItem(cachedChecklistItems[newIndex]?.id);
+    //     }
+    //   }
+    // }
+  }, []); // Re-run when stepStates change
+
+  const toKebabCase = (str) => {
+    return str
+      .replace(/([a-z])([A-Z])/g, '$1-$2') // add dash between camelCase
+      .replace(/\s+|_+/g, '-') // replace spaces and underscores with dash
+      .toLowerCase(); // convert to lowercase
+  };
+
+  const RedirectChecklistRoutes = {
+    'Build Customer List': {
+      route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+      action: false,
+    },
+    'Manage Catalogue Listing': {
+      route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+      action: false,
+    },
+    'Setup WABA': {
+      route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+      action: false,
+    },
+    'Publish Campaign': {
+      route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+      action: true,
+    },
+  };
+
+  const mainChecklistItems = [
+    {
+      name: 'Build Customer List',
+      description:
+        'Upload your customer list to send bulk WhatsApp campaigns from your ZöTok account. Perfect for reaching new and existing customers with ease.',
+      buttonName: 'Build Customers',
+      imageKey: 'BuildCustomer',
+    },
+    {
+      name: 'Create Your Digital Catalog',
+      description:
+        'Add products with images to build a WhatsApp catalog. Features add-to-cart and checkout for seamless ordering. Share directly with customers to simplify sales.',
+      buttonName: 'Build Catalogue',
+      imageKey: 'ManageCatalogue',
+    },
+    {
+      name: 'Set Up WABA',
+      description:
+        'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
+      buttonName: 'SetupWABA',
+      imageKey: 'SetupWABA',
+    },
+    {
+      name: 'Launch Your Campaign',
+      description:
+        'Select a product, customer list, and campaign template, then hit send. Publish across WhatsApp, Facebook, and Instagram from one platform.',
+      buttonName: 'Publish',
+      imageKey: 'PublishCampaign',
+    },
+  ];
 
   return (
     <div className="home-screen-new primary-font-regular">
@@ -147,15 +182,15 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
 
           <div className="home-screen-new-container-body-steps">
-            {cachedChecklistItems?.map((item, idx) => {
+            {mainChecklistItems?.map((item, idx) => {
               console.log('testing checklist-items from map : ', item);
-              const isCompleted = getIsCompleted(item.id);
+              const isCompleted = false;
 
               return (
                 <div
-                  key={item.id}
+                  key={idx}
                   className={`${
-                    activeChecklistItem === item?.id
+                    activeChecklistItem === idx
                       ? 'border-container-selected'
                       : 'border-container'
                   }`}
@@ -164,7 +199,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                     className={`home-screen-new-container-body-steps-item`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setActiveChecklistItem(item?.id);
+                      setActiveChecklistItem(idx);
                     }}
                   >
                     <div className="home-screen-new-container-body-steps-item-body">
@@ -190,19 +225,22 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                     </div>
 
                     <ZoButton
-                      label={item?.buttonName}
-                      disabled={
-                        !(activeChecklistItem === item?.id) || isCompleted
-                      }
+                      label={isCompleted ? 'Completed' : item?.buttonName}
+                      disabled={!(activeChecklistItem === idx) || isCompleted}
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateShowChecklistSidebar(true));
-                        await handleStepClick(item);
+                        if (_.startCase(item.name) in RedirectChecklistRoutes) {
+                          navigate(
+                            RedirectChecklistRoutes[_.startCase(item.name)]
+                              .route
+                          );
+                        }
                       }}
-                      className={`home-screen-new-container-body-steps-item-button ${
-                        activeChecklistItem === item?.id
-                          ? 'button-selected'
-                          : ''
+                      className={`home-screen-new-container-body-steps-item-button ${toKebabCase(
+                        item?.name
+                      )} ${
+                        activeChecklistItem === idx ? 'button-selected' : ''
                       } ${isCompleted ? 'button-completed' : ''}`}
                     />
                   </div>
