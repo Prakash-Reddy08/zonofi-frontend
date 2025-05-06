@@ -80,13 +80,13 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </span>
             </div>
           </div>
-          <Button
+          {/* <Button
             className="managePlan"
             style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             variant="text"
           >
             Manage Plan <img width={20} height={20} src={SVGS.RightArrowIcon} />
-          </Button>
+          </Button> */}
         </div>
         <div className="planName_sec">
           <div className="left_sec">
@@ -162,14 +162,14 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               <span>Plan credits valid till 31 Mar 2025</span>
             </div>
           </div>
-          <Button
+          {/* <Button
             className="managePlan"
             style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             variant="text"
           >
             View Transactions{' '}
             <img width={20} height={20} src={SVGS.RightArrowIcon} />
-          </Button>
+          </Button> */}
         </div>
         <div className="topUp_sec">
           <span className="MessagesCredits">
