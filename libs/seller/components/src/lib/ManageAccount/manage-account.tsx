@@ -25,6 +25,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
     dateRange,
     setDateRange,
     toastObj,
+    isDataBeingFlushed,
   } = useManageAccount();
 
   return (
@@ -438,6 +439,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
           type={selectedSubType ?? selectedSection}
           onDeleteClick={onDeleteClick}
           onClose={closeDeleteModal}
+          isLoading={isDataBeingFlushed}
         />
       )}
     </div>
