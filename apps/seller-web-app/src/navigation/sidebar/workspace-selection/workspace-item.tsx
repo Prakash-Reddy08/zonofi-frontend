@@ -58,8 +58,10 @@ export const WorkspaceItem: React.FC<WorkspaceItemProps> = ({
       <div className="ws-details-with-logo">
         <WorkspaceAvatar {...workspace} />
         <div className="ws-details">
-          <div className="ws-name">{workspace.spaceName}</div>
-          <div className="ws-code">{workspace.code}</div>
+          <div className="ws-name primary-font-regular">
+            {workspace.spaceName}
+          </div>
+          <div className="ws-code primary-font-regular">{workspace.code}</div>
         </div>
       </div>
       <ArrowForwardIosIcon sx={{ fontSize: 14, color: '#262626' }} />

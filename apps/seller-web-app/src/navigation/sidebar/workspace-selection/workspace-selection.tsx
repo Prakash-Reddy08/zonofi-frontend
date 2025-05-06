@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import Popover from '@mui/material/Popover';
 import { WorkspaceAvatar } from './workspace-avatar';
 import {
   getWorkspace,
@@ -7,13 +6,14 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { WorkspaceItem } from './workspace-item';
+import { PopoverItem } from '../popover-item';
 
 export const WorkspaceSelection: React.FC = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
 
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+  const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
 
@@ -21,27 +21,20 @@ export const WorkspaceSelection: React.FC = () => {
     setAnchorEl(null);
   };
 
-  const open = Boolean(anchorEl);
-
   return (
     <div className="workspace-container">
-      <div onClick={handleClick}>
-        <WorkspaceAvatar {...workspace} />
-      </div>
-      <Popover
-        open={open}
+      <PopoverItem
         anchorEl={anchorEl}
-        onClose={() => setAnchorEl(null)}
-        anchorOrigin={{ vertical: 'center', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'center', horizontal: 'left' }}
-        disableRestoreFocus
+        handleOpen={handleOpen}
+        handleClose={handleClose}
+        trigger={<WorkspaceAvatar {...workspace} />}
       >
         <div className="workspace-list">
           {workspaces.map((w, i) => (
             <WorkspaceItem key={i} workspace={w} onClick={handleClose} />
           ))}
         </div>
-      </Popover>
+      </PopoverItem>
     </div>
   );
 };

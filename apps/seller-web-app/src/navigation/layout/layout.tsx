@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import './layout.scss';
 import { Sidebar } from '../sidebar';
+import { FeedDrawer } from '@zonofi/seller-components';
 
 export const Layout: React.FC = () => {
   const [viewportWidth, setViewportWidth] = useState(window.innerWidth);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -18,8 +20,9 @@ export const Layout: React.FC = () => {
 
   return (
     <div className="layout">
-      {viewportWidth > 766 && <Sidebar />}
+      {viewportWidth > 766 && <Sidebar onOpenFeed={() => setIsOpen(true)} />}
       {/* <div className="layout-content">{renderWrapperComponent()}</div> */}
+      <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
     </div>
   );
 };

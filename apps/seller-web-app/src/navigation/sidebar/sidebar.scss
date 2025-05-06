@@ -35,10 +35,20 @@
 
     .primary-list {
       display: flex;
+      flex-direction: column;
       border-radius: 8px;
       background-color: #132c45;
       gap: 8px;
       flex: 1;
+      justify-content: space-between;
+      padding: 12px 0;
+
+      .profile-options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+      }
     }
   }
 
@@ -108,5 +118,91 @@
     &:hover {
       background-color: #ebf6fd;
     }
+  }
+}
+
+.help-content {
+  padding: 12px 8px;
+  background-color: #ffffff;
+
+  .content-row {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .heading-text {
+    font-size: 16px;
+    color: #242b35;
+  }
+
+  .content-text {
+    font-size: 16px;
+    color: #242b35;
+  }
+}
+
+.profile-content {
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  min-width: 250px;
+
+  .profile-section {
+    padding: 12px 16px;
+    align-items: center;
+    display: flex;
+  }
+
+  .user-section {
+    gap: 12px;
+    flex-direction: row;
+  }
+
+  .section-item {
+    justify-content: space-between;
+    flex-direction: row;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #e8f4fa;
+    }
+  }
+
+  .main-text {
+    font-size: 14px;
+    color: #414854;
+  }
+
+  .sub-text {
+    font-size: 14px;
+    color: #758195;
+  }
+
+  .role-tag {
+    background-color: #dffbef;
+    border-radius: 4px;
+    padding: 2px 4px;
+
+    .tag-text {
+      font-size: 12px;
+      color: #249f6c;
+    }
+  }
+
+  .profile-divider {
+    background-color: #dfe0e0;
+    height: 1px;
+  }
+
+  .item-text {
+    color: #091e42;
+    font-size: 14px;
+  }
+
+  .logout-text {
+    color: #dd360c;
+    font-size: 14px;
   }
 }
