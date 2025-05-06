@@ -47,10 +47,10 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-bold seller-font-size-heading heading">
-            Get started with your email or phone number
+            Join ZöTok in Seconds
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
-            Try it free for 15 days. Continue for 3 months at ₹20,000
+            Just enter your email or phone number. Try it free for 15 days.
           </span>
         </div>
         <div className="sign-up-now-inputs">
@@ -101,7 +101,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     setErrorMessage('');
                   }}
                 >
-                  Change
+                  <span className="primary-font-regular">Change</span>
                 </Button>
               </div>
             </div>
@@ -130,7 +130,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             <>
               <div className="otp-input-container">
                 <span>
-                  Please enter 4 digit code sent to your mobile number
+                  {`Please enter 4 digit code sent to your ${
+                    isEmail ? 'Email Id' : 'mobile number'
+                  }`}
                 </span>
                 <OtpInput
                   value={otpToLogin}
@@ -146,10 +148,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   }}
                   inputStyle={{
                     flex: 1,
-                    height: 55,
-                    borderRadius: 5,
+                    height: 42,
+                    borderRadius: 6,
                     border: '1px solid #bebebe',
                     fontSize: 16,
+                    fontFamily: 'Segoe-UI-VF',
                   }}
                 />
               </div>
