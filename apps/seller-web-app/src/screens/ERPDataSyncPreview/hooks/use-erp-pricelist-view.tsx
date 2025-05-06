@@ -21,7 +21,7 @@ import {
   MappingStatusTag,
   TextPair,
   confirmModalDataCustomer,
-} from '@zonofi/seller-components';
+} from '@zonofi/seller-erp-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
 

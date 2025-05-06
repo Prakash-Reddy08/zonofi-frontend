@@ -149,7 +149,7 @@ export const useSignUpNow = ({
         } else if (sendOtpAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
         }
-      } else {
+      } else if (!isEmail) {
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
@@ -158,6 +158,10 @@ export const useSignUpNow = ({
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
         }
+      } else {
+        navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
+          replace: false,
+        });
       }
     }
   }, [sendOtpAPIResponse]);
