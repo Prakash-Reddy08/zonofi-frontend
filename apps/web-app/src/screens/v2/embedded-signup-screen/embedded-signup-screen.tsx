@@ -76,8 +76,8 @@ export const EmbeddedSignupScreen: React.FC = () => {
             event: data.event,
             esLinkID: esLinkId,
             data: {
-              phone_number_id: data.phone_number_id,
-              waba_id: data.waba_id,
+              phone_number_id: data.data.phone_number_id,
+              waba_id: data.data.waba_id,
             },
           });
         }
