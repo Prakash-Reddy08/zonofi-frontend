@@ -199,9 +199,9 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
 
     if (gstToggle) {
       if (!formData.gstin) {
-        newErrors.gstin = 'GSTIN is required';
+        newErrors.gstin = 'GST Number is required';
       } else if (formData.gstin.length !== 15) {
-        newErrors.gstin = 'GSTIN must be 15 characters long';
+        newErrors.gstin = 'GST Number must be 15 characters long';
       }
     }
 
