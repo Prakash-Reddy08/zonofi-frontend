@@ -456,6 +456,8 @@ export const useHome = () => {
     return localStorage.getItem('checklistSessionId');
   });
   const [checklistItem, setChecklistItem] = useState<any>({});
+  const [flowData, setFlowData] = useState<Record<string, any>>({});
+
   // Load cached data from localStorage on initial render
   const [cachedChecklistItems, setCachedChecklistItems] = useState<
     ChecklistItem[]
@@ -559,10 +561,14 @@ export const useHome = () => {
       },
       (res) => {
         const checklistData = res?.find(
-          (item: any) =>
-            item?.type === 'checklist' &&
-            item?.name === 'usertour-qa-test-checklist'
+          (item: any) => item?.type === 'checklist'
         );
+
+        const allFlowData = res
+          ?.filter((item: any) => item?.type === 'flow')
+          ?.find((flow) => flow?.name === 'Build Customer List')?.steps?.[0];
+
+        setFlowData({ 'Build Customer List': allFlowData });
 
         if (!checklistData) return;
 
@@ -582,6 +588,30 @@ export const useHome = () => {
         if (!sessionId) {
           createNewSession(checklistData);
         }
+      }
+    );
+  };
+
+  const handleStartFlow = () => {
+    const socket = socketRef.current;
+    if (!socket || !sessionId) return;
+
+    socket.emit(
+      'track-event',
+      {
+        userId: userID,
+        token: USERTOUR_ENV_TOKEN,
+        sessionId: sessionId,
+        eventData: {
+          flow_start_reason: 'action',
+          page_url: 'http://localhost:4200/admin/home',
+          viewport_width: 1745,
+          viewport_height: 522,
+        },
+        eventName: 'flow_started',
+      },
+      (res) => {
+        console.log('start flow Called : ', res);
       }
     );
   };
@@ -686,10 +716,8 @@ export const useHome = () => {
     return checklistData.data.items.map((item: any) => {
       // Check both server events and local step states for completion status
       const isCompleted =
-        checklistData.events?.find(
-          (e: any) =>
-            e.data?.checklist_task_id === item.id &&
-            e.event?.codeName === 'checklist_task_completed'
+        checklistData.events?.some(
+          (e: any) => e.data?.checklist_task_id === item.id
         ) || stepStates.some((step) => step.id === item.id && step.isCompleted);
 
       const buttonName = isCompleted
@@ -754,6 +782,14 @@ export const useHome = () => {
       },
       () => {
         fetchChecklistData();
+        if (flowData) {
+          const BuildCustomerFlowData = flowData.find(
+            (flow) => flow?.name === 'Build Customer List'
+          );
+          if (BuildCustomerFlowData) {
+            handleStartFlow();
+          }
+        }
       }
     );
 
