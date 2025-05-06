@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_ROUTES, SHARED_WEBPS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -270,7 +270,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
             onSelect={(planCode) => {
               onRegister(planCode);
               if (planCode === 'Custom_Pricing') {
-                console.log('planCode: ', planCode);
                 goToStep(SignUpStepEnum.CONTACT_US);
               } else {
                 goToStep(SignUpStepEnum.LOADING);
@@ -353,7 +352,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
       } else {
-        checkingExistingUser();
+        goToStep(SignUpStepEnum.LAUNCH);
       }
     } else if (registerSellerAPIResponse.isError) {
       const fullMessage = (registerSellerAPIResponse?.error as any)?.data
@@ -395,7 +394,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       }}
     >
       <img
-        src={SHARED_WEBPS.SignUpBgWebp}
+        src={SHARED_SVGS.SignUpBg}
         alt=""
         style={{
           width: '100%',

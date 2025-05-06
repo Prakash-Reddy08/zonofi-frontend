@@ -10,6 +10,10 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
+type SendOTPRequest =
+  | { authChannel: 'email'; email: string }
+  | { authChannel: 'mobile'; mobile: string };
+
 export const useSignUpNow = ({
   checkingExistingUser,
   onUpdateValue,
@@ -39,8 +43,6 @@ export const useSignUpNow = ({
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
 
   const [timer, setTimer] = useState<number>(120);
-  const [showResendOtpButton, setShowResendOtpButton] =
-    useState<boolean>(false);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const isEmail = useMemo(() => {
@@ -54,47 +56,39 @@ export const useSignUpNow = ({
       remainingSeconds
     ).padStart(2, '0')}`;
   };
-  const validateInput = (val: string) => {
+  const validateInput = (val: string): boolean => {
     const isValidEmail = (email: string): boolean => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       return emailRegex.test(email);
     };
 
     if (isEmail) {
-      if (isValidEmail(val || '')) {
-        setInputErrors({
-          isError: false,
-          errorMsg: '',
-        });
-      } else {
-        setInputErrors({
-          isError: true,
-          errorMsg: 'Invalid Email Id',
-        });
-      }
+      const isValid = isValidEmail(val);
+      setInputErrors({
+        isError: !isValid,
+        errorMsg: isValid ? '' : 'Invalid Email Id',
+      });
+      return isValid;
     } else {
-      if (val?.length === 10) {
-        setInputErrors({
-          isError: false,
-          errorMsg: '',
-        });
-      } else {
-        setInputErrors({
-          isError: true,
-          errorMsg: 'Invalid Mobile Number',
-        });
-      }
+      const isValid = val?.length === 10;
+      setInputErrors({
+        isError: !isValid,
+        errorMsg: isValid ? '' : 'Invalid Mobile Number',
+      });
+      return isValid;
     }
   };
 
   const onGenerateOtp = useCallback(() => {
+    const isValid = validateInput(loginVal || '');
+    validateInput(loginVal || '');
     let payload = {};
     if (isEmail) {
       payload = { authChannel: 'email', email: loginVal };
     } else {
       payload = { authChannel: 'mobile', mobile: `091${loginVal}` };
     }
-    if (!inputErrors.isError) {
+    if (isValid) {
       sendOtpAPI({ ...payload });
     }
   }, [isEmail, loginVal]);
@@ -122,6 +116,7 @@ export const useSignUpNow = ({
       : resendOtp({ authChannel: 'email', email: loginVal });
     setOtpToLogin('');
     setErrorMessage('');
+    setTimer(120);
   };
 
   useEffect(() => {
@@ -141,7 +136,6 @@ export const useSignUpNow = ({
         if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
-          setShowResendOtpButton(true);
           setResendEnabled(false);
         } else if (sendOtpAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
@@ -150,7 +144,6 @@ export const useSignUpNow = ({
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
-          setShowResendOtpButton(true);
           setResendEnabled(false);
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
@@ -271,7 +264,6 @@ export const useSignUpNow = ({
     verifyOtpAPIResponse,
     timer,
     formatTime,
-    showResendOtpButton,
     resendEnabled,
     errorMessage,
     resendOTPInput,
