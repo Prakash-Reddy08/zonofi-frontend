@@ -1,6 +1,5 @@
 .dashboard-applied-filters-root {
   border: 1px solid #32a7e8;
-  width: 100%;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -29,7 +28,7 @@
       background-color: #ffffff;
       border-radius: 4px;
       height: 20px;
-      width: auto;
+      width: max-content;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -73,7 +72,6 @@
     padding-left: 16px;
     margin-bottom: 5px;
   }
-
   &-item {
     padding: 8px 16px;
     display: flex;
@@ -175,4 +173,28 @@
       }
     }
   }
+}
+
+.dashboard-popup-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.dashboard-popup-trigger {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.dashboard-popup-content {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 100;
+  background-color: white;
+  border: 1px solid #dfe0e0;
+  border-radius: 10px;
+  box-shadow: 0px 3px 12px #00000029;
+  margin-top: 4px;
+  width: max-content;
 }

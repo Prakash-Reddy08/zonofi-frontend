@@ -7,6 +7,7 @@ import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
 import {
   getIsAuthenticated,
+  getUserData,
   getUserId,
   persistor,
   store,
@@ -97,7 +98,7 @@ const InnerApp: React.FC = () => {
   //       'USER_ID, NX_ENV, token : ',
   //       USER_ID,
   //       process.env.NX_APP_ENV,
-  //       process.env.NX_USERTOUR_ENV_TOKEN_QA
+  //       process.env.NX_USERTuseAppSelectorOUR_ENV_TOKEN_QA
   //     );
   //     // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
   //     if (isAuthenticated) {
@@ -121,7 +122,9 @@ const InnerApp: React.FC = () => {
 const App: React.FC = () => {
   useEffect(() => {
     loadFacebookSDK();
+  
   }, []);
+  
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
