@@ -4,6 +4,7 @@ import {
   getUserId,
   isSidebarStateChanged,
   updateChecklistItemCompleted,
+  updateChecklistSidebarCompletionStatus,
   updateIsSidebarStateChanged,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -35,9 +36,8 @@ export const useChecklistDrawer = () => {
   const userID = useAppSelector(getUserId);
   const [sessionId, setSessionId] = useState<string | null>(() => {
     // Try to get sessionId from localStorage on initial render
-    return JSON.parse(localStorage.getItem('checklistSessionIdSidebar'))?.[
-      userID
-    ];
+    const stored = localStorage.getItem('checklistSessionIdSidebar');
+    return stored ? JSON.parse(stored)[userID] : null;
   });
   const [checklistItemSidebar, setChecklistItemSidebar] = useState<any>({});
 
@@ -70,31 +70,11 @@ export const useChecklistDrawer = () => {
 
   const path = useLocation().pathname;
   const socketRef = useRef<Socket | null>(null);
-  const navigate = useNavigate();
 
   const USERTOUR_ENV_TOKEN =
     process.env.NX_APP_ENV === 'QA'
       ? process.env.NX_USERTOUR_ENV_TOKEN_QA
       : process.env.NX_USERTOUR_ENV_TOKEN_PROD;
-
-  const RedirectChecklistRoutes = {
-    'Build Customer List': {
-      route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
-      action: false,
-    },
-    'Manage Catalogue Listing': {
-      route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-      action: false,
-    },
-    'Setup WABA': {
-      route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
-      action: false,
-    },
-    'Publish Campaign': {
-      route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
-      action: true,
-    },
-  };
 
   const getChecklistHash = (data: any) => {
     return hash(data);
@@ -115,15 +95,18 @@ export const useChecklistDrawer = () => {
 
         // Immediately use cached data for UI
         if ((cachedChecklistItemsSidebar?.[userID]?.length || 0) > 0) {
-          console.log(
-            'cachedContentIdSidebar : ',
-            JSON.parse(localStorage.getItem('cachedContentIdSidebar'))?.[userID]
+          const storedContentId = localStorage.getItem(
+            'cachedContentIdSidebar'
           );
+          const parsedContentId = storedContentId
+            ? JSON.parse(storedContentId)
+            : {};
+
+          console.log('cachedContentIdSidebar : ', parsedContentId?.[userID]);
+
           setChecklistItemSidebar({
             data: { items: cachedChecklistItemsSidebar?.[userID] || [] },
-            contentId: JSON.parse(
-              localStorage.getItem('cachedContentIdSidebar')
-            )?.[userID],
+            contentId: parsedContentId?.[userID],
           });
         }
 
@@ -166,7 +149,16 @@ export const useChecklistDrawer = () => {
 
         // Only update if data has changed or we don't have cached data
         if (
-          (cachedHash && newHash !== JSON.parse(cachedHash)?.[userID]) ||
+          !cachedHash ||
+          (() => {
+            try {
+              const parsedHash = JSON.parse(cachedHash);
+              return newHash !== parsedHash?.[userID];
+            } catch (e) {
+              console.error('Error parsing cachedChecklistHash:', e);
+              return true; // If parsing fails, update the cache
+            }
+          })() ||
           cachedChecklistItemsSidebar?.[userID]?.length === 0
         ) {
           console.log('[Checklist] Updating cache with new data');
@@ -222,6 +214,9 @@ export const useChecklistDrawer = () => {
 
     // Update local state
     setCachedChecklistItemsSidebar({ [userID]: processedItems });
+    dispatch(
+      updateChecklistSidebarCompletionStatus({ [userID]: processedItems })
+    );
     setChecklistItemSidebar({
       ...checklistData,
       data: { items: processedItems },
@@ -303,6 +298,9 @@ export const useChecklistDrawer = () => {
     );
 
     setCachedChecklistItemsSidebar({ [userID]: updatedItems });
+    dispatch(
+      updateChecklistSidebarCompletionStatus({ [userID]: updatedItems })
+    );
     setStepStates({ [userID]: updatedStepStates });
     localStorage.setItem(
       'cachedChecklistItems',
@@ -336,16 +334,6 @@ export const useChecklistDrawer = () => {
 
     // Optionally refresh data from server
     fetchChecklistData();
-
-    // Navigate to the appropriate route
-    if (item.startCaseName in RedirectChecklistRoutes) {
-      navigate(RedirectChecklistRoutes[item.startCaseName].route, {
-        state: {
-          action: RedirectChecklistRoutes[item.startCaseName].action,
-          socketRef: socketRef,
-        },
-      });
-    }
   };
 
   useEffect(() => {

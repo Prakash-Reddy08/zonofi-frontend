@@ -19,8 +19,29 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
 
   const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.valueIncrease));
   const maxVal = isEmpty ? 1 : Math.max(...data.map((i) => i.valueIncrease));
-  const areAllZero = data?.every((item) => item?.valueIncrease === 0);
-  const effectiveMax = areAllZero ? 1 : maxVal;
+  //   const areAllZero = data?.every((item) => item?.valueIncrease === 0);
+  //   const effectiveMax = areAllZero ? 1 : maxVal;
+  const allPositive = data.every((i) => i.valueIncrease >= 0);
+  const allNegative = data.every((i) => i.valueIncrease <= 0);
+  const allZero = data.every((i) => i.valueIncrease === 0);
+
+  let xAxisMin = 0;
+  let xAxisMax = 0;
+
+  if (allZero) {
+    xAxisMin = -1;
+    xAxisMax = 1;
+  } else if (allPositive) {
+    xAxisMin = 0;
+    xAxisMax = maxVal;
+  } else if (allNegative) {
+    xAxisMin = minVal;
+    xAxisMax = 0;
+  } else {
+    const absMax = Math.max(Math.abs(minVal), Math.abs(maxVal));
+    xAxisMin = -absMax;
+    xAxisMax = absMax;
+  }
 
   const chartOptions: EChartsOption = {
     tooltip: {
@@ -30,8 +51,7 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
         return `<b>${name}</b>: ${value}%`;
       },
       borderColor: 'transparent',
-      position: 'bottom',
-      zlevel: 999999999999,
+      confine: true,
     },
     grid: {
       top: 20,
@@ -43,8 +63,8 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
       type: 'value',
       position: 'top',
       splitLine: { show: false },
-      min: -effectiveMax,
-      max: effectiveMax,
+      min: xAxisMin,
+      max: xAxisMax,
       axisLabel: { show: false },
       axisTick: { show: false },
     },

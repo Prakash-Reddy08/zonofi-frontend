@@ -500,7 +500,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       }}
                       onClick={() => {
                         setOpenDrawer(false);
-                        closeDrawer();
+                        // closeDrawer();
                         onClickEdit &&
                           onClickEdit(selectedId, customerCode ?? '');
                       }}
@@ -514,7 +514,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     alt="close-icon"
                     onMouseLeave={handlePressOut}
                     onClick={() => {
-                      closeDrawer();
+                      // closeDrawer();
                       setOpenDrawer(false);
                     }}
                     className="close-button"

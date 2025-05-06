@@ -30,7 +30,7 @@ export const Synchistory: React.FC = () => {
     config,
   } = useSyncHistory();
 
-  const { syncNow, SyncOrderCustom, isSyncing } = useSyncNowCustom();
+  const { syncNow, SyncOrderCustom, isSyncing, isOrder } = useSyncNowCustom();
 
   return (
     <div className="masters">
@@ -155,9 +155,12 @@ export const Synchistory: React.FC = () => {
                 }
               >
                 <button
-                  className="sync-now-btn"
+                  className={`sync-now-btn ${
+                    isSyncing && 'sync-now-btn-disabled'
+                  }`}
                   onClick={syncNow}
                   type="button"
+                  disabled={isSyncing}
                 >
                   {isSyncing ? 'Syncing...' : 'Import Data'}
                 </button>
@@ -173,9 +176,12 @@ export const Synchistory: React.FC = () => {
                 }
               >
                 <button
-                  className="sync-now-btn"
+                  className={`sync-now-btn ${
+                    isOrder && 'sync-now-btn-disabled'
+                  }`}
                   onClick={() => SyncOrderCustom(true)}
                   type="button"
+                  disabled={isOrder}
                 >
                   {isSyncing ? 'Exporting Order...' : 'Export Order'}
                 </button>
