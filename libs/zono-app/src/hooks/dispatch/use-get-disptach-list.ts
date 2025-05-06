@@ -5,7 +5,6 @@ import {
   MobileSiftScreen,
   getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
-  getSearchKey,
   getWorkspaceId,
   useAppSelector,
   useLazyGetDispatchNoteListQuery,
@@ -13,28 +12,32 @@ import {
 import { usePagination } from '../../helpers';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
-import { getSelectedFilterIds } from '../../smart-filter';
+import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { FilterSelectionItemOptions } from '../../types';
 
 export const useGetDispatchList = (isSearchModal?: boolean) => {
   // redux state
-  const searchKey = useAppSelector(getSearchKey);
   const mobileSearch = useAppSelector(
     getMobileSearchByScreen(MobileSiftScreen.DISPATCH)
   );
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.DISPATCH)
+  );
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-  //  hook
+  // hook
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   // local State & variables
   const [data, setData] = React.useState<DispatchList[]>([]);
   const [refreshing, setRefreshing] = React.useState(false);
-  const workspaceId = useAppSelector(getWorkspaceId);
 
-  const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.DISPATCH)
-  );
+  /* api */
+  const [fetchDispatchNoteList, dispatchNoteListRes] =
+    useLazyGetDispatchNoteListQuery();
+
+  // memoized values
   const dateRange = React.useMemo(
     () =>
       appliedFilters?.dateRange ||
@@ -42,23 +45,25 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
     [appliedFilters?.dateRange]
   );
 
-  /* api */
-  const [fetchDispatchNoteList, dispatchNoteListRes] =
-    useLazyGetDispatchNoteListQuery();
-
-  //   handlers
+  // handlers
   const getDispatchListData = () => {
+    const hasAppliedFilter = hasAppliedFilters(
+      MobileSiftScreen.DISPATCH,
+      appliedFilters
+    );
+
     const getSelectedIds = (key: FilterSelectionItemOptions) =>
       getSelectedFilterIds(appliedFilters, key);
     const status = getSelectedIds(ListFilterKeys.DispatchStatus);
-
+    const customerId = getSelectedIds(ListFilterKeys.Customers);
+    console.log('customerId=-=-=-==-=-<>>>', customerId);
     fetchDispatchNoteList({
       workspaceId: workspaceId,
       body: {
         page: pageNo,
         pageSize: 20,
-        // customerId: getSelectedIds(ListInputItemOptions.customers),
-        ...(status[0] ? { status: status[0] } : []),
+        ...(!isEmpty(customerId) ? { customerId } : {}),
+        ...(status[0] ? { status: status[0] } : {}),
         endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
         startDate: `${moment(dateRange?.startDate).format(
           'YYYY-MM-DD'
@@ -67,6 +72,7 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
           ? { searchKey: mobileSearch?.searchKey }
           : {}),
       },
+      ...(pageNo === 1 ? { dispatchFilter: !hasAppliedFilter } : {}),
     });
   };
 
@@ -76,7 +82,7 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
   };
 
   const handleEndReached = () => {
-    if (!isEmpty(dispatchNoteListRes?.data)) {
+    if (!isEmpty(dispatchNoteListRes?.data?.dispatchList)) {
       nextPage();
     }
   };
@@ -96,10 +102,6 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
       () => {}
     );
   }, [dispatchNoteListRes]);
-
-  React.useEffect(() => {
-    if (searchKey && searchKey?.length > 2) handleDispatchListPage();
-  }, [searchKey]);
 
   React.useEffect(() => {
     // case 1: active but search is empty (may be previously search was there)
@@ -135,13 +137,15 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
     if (
       !config.loading &&
       !config.paginatedLoading &&
+      !dispatchNoteListRes.isLoading &&
+      !dispatchNoteListRes.isFetching &&
       dispatchNoteListRes?.data
     ) {
       if (pageNo === 1) {
-        setData(dispatchNoteListRes?.data?.dispatchList);
+        setData(dispatchNoteListRes?.data?.dispatchList || []);
       } else {
-        setData((prevData) => [
-          ...prevData,
+        setData((prev) => [
+          ...prev,
           ...(dispatchNoteListRes?.data?.dispatchList || []),
         ]);
       }
