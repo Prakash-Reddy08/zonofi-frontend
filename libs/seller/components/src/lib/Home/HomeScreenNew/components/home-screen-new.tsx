@@ -62,15 +62,15 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
       route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
       action: false,
     },
-    'Manage Catalogue Listing': {
+    'Create Your Digital Catalog': {
       route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
       action: false,
     },
-    'Setup WABA': {
+    'Set Up WABA': {
       route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
       action: false,
     },
-    'Publish Campaign': {
+    'Launch Your Campaign': {
       route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
       action: true,
     },
