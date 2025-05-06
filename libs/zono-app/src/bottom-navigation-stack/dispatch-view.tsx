@@ -1,12 +1,17 @@
+import React from 'react';
+import { RefreshControl } from 'react-native';
 import { FlashList } from '@shopify/flash-list/src';
 import { DispatchList } from '@zonofi/seller-rtk-store';
-import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import { useGetDispatchList, useGetPayment } from '../hooks';
+import { useGetDispatchList } from '../hooks';
 import { useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import React from 'react';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { DispatchNoteCard } from '../quick-links-stack';
 
 interface Props {}
@@ -32,7 +37,10 @@ export const DispatchView: React.FC<Props> = () => {
   };
 
   return isLoading ? (
-    <ListShimmerLoader />
+    <ListShimmerLoader
+      height={ACTUAL_HEIGHT * 0.18}
+      width={ACTUAL_WIDTH * 0.92}
+    />
   ) : (
     <FlashList
       data={data}
@@ -43,6 +51,7 @@ export const DispatchView: React.FC<Props> = () => {
       contentContainerStyle={{
         paddingTop: 4,
         paddingHorizontal: 16,
+        paddingBottom: 50,
       }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

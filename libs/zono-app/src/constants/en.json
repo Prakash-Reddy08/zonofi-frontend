@@ -1336,5 +1336,7 @@
   "FILE_DOWNLOAD_FAIL": "File download failed. Please try again.",
   "SEND_ORDER_RECEIPT": "Send Order Receipt",
   "SEND_PAYMENT_RECEIPT": "Send Payment Receipt",
-  "SELECT_CUSTOMER_TO_CREATE": "Select a customer to create"
+  "SELECT_CUSTOMER_TO_CREATE": "Select a customer to create",
+  "BOXES": "Boxes",
+  "KG": "KG"
 }

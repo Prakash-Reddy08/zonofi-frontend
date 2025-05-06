@@ -1,15 +1,17 @@
+import React from 'react';
+import { StyleProp, View, ViewStyle } from 'react-native';
 import { DispatchList } from '@zonofi/seller-rtk-store';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
 } from '../bottom-navigation-stack';
-import { StyleProp, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import moment from 'moment';
 import { SVGS } from '../assets';
 import { getDispatchStatus } from '../helpers/dispatch/get-dispatch-status';
+import { getMetricValue } from '../helpers';
 
 interface Props {
   item: DispatchList;
@@ -48,13 +50,17 @@ export const DispatchNoteCard: React.FC<Props> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
+                  { color: colors['lightTheme'].textSecondary },
                 ]}
               >
-                {`${item?.dispatchDate}   ${
-                  item?.numOfBoxes ? `.  ${item?.numOfBoxes}` : ''
+                {`${moment(item?.dispatchDate).format('DD/MM/YYYY')}${
+                  item?.numOfBoxes
+                    ? ` ${Strings.DOT_SEPERATOR_M} ${getMetricValue(
+                        item.numOfBoxes
+                      )} ${Strings.BOXES}`
+                    : item?.totalWeightINKg
+                    ? ` ${Strings.DOT_SEPERATOR_M} ${item.totalWeightINKg} ${Strings.KG}`
+                    : ''
                 }`}
               </Text>
             </View>
@@ -63,7 +69,7 @@ export const DispatchNoteCard: React.FC<Props> = ({
             style={[
               globalStyles.pV2,
               globalStyles.pH8,
-              globalStyles.borderRd2,
+              globalStyles.borderRd3,
               { backgroundColor: dispatchStatusObj?.background },
             ]}
           >
@@ -71,9 +77,7 @@ export const DispatchNoteCard: React.FC<Props> = ({
               style={[
                 globalStyles.textAlignCenter,
                 globalStyles.ttHovesMedium14,
-                {
-                  color: dispatchStatusObj?.color,
-                },
+                { color: dispatchStatusObj?.color },
               ]}
             >
               {dispatchStatusObj?.text}
@@ -97,7 +101,7 @@ export const DispatchNoteCard: React.FC<Props> = ({
           >
             <HeaderWithSub
               header={Strings.TRANSPORTER}
-              sub={item?.transporterName ? item?.transporterName : 'N/A'}
+              sub={item?.transporterName || 'N/A'}
             />
             <HeaderWithSub
               header={Strings.PHONE_NUMBER}

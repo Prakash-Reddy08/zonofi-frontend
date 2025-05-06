@@ -114,6 +114,10 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       { id: 'INACTIVE', value: Strings.INACTIVE, selected: false },
     ],
   },
+  [ListFilterKeys.DispatchStatus]: {
+    multiSelect: false,
+    value: [{ id: '', value: Strings.ALL, selected: true, isDefault: true }],
+  },
 };
 
 enum SortFilterKeys {
