@@ -49,7 +49,7 @@ export const useSyncData = () => {
   const config = useAppSelector(getSettingsPreference);
   const navigate = useNavigate();
 
-  const SyncData = async (isManual?: boolean) => {
+  const SyncData = async (isManual?: boolean, skipCompanyCheck?: boolean) => {
     console.log(
       `SyncData called at ${moment
         .tz('Asia/Kolkata')
@@ -87,22 +87,39 @@ export const useSyncData = () => {
 
       console.log('Active Company GUID syncData:', activeCompanyGUID);
 
-      const isDifferentCompany =
-        pref?.settings?.companyGuid !== activeCompanyGUID;
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          companyGuid: activeCompanyGUID,
+          companyName: activeCompanyName,
+        },
+      });
+      // @ts-ignore
+      const prefs = await window.electron?.getPreferences();
+      if (
+        !skipCompanyCheck &&
+        prefs?.settings?.companyGuidPrev &&
+        prefs?.settings?.companyGuidPrev !== ''
+      ) {
+        const isDifferentCompany =
+          prefs?.settings?.companyGuidPrev !== activeCompanyGUID;
 
-      if (isDifferentCompany) {
-        console.log('isManual', isManual);
-        if (isManual || pref?.settings?.syncType === 'Manual Sync') {
-          setActiveCompanyGUID(activeCompanyGUID);
-          setActiveCompanyName(activeCompanyName);
-          setShowSyncConfirmation({ open: true, type: 'importData' });
-        } else if (pref?.settings?.syncType === 'Automatic Sync') {
-          console.log('activeCompanyName', activeCompanyName);
-          // @ts-ignore
-          await window.electron?.logCompany(activeCompanyName);
-          setIsSyncing(false);
+        if (isDifferentCompany) {
+          console.log('isManual', isManual);
+          if (isManual || pref?.settings?.syncType === 'Manual Sync') {
+            setActiveCompanyGUID(activeCompanyGUID);
+            setActiveCompanyName(activeCompanyName);
+            setShowSyncConfirmation({ open: true, type: 'importData' });
+          } else if (pref?.settings?.syncType === 'Automatic Sync') {
+            console.log('activeCompanyName', activeCompanyName);
+            // @ts-ignore
+            await window.electron?.logCompany(activeCompanyName);
+            setIsSyncing(false);
+          }
+          return;
         }
-        return;
       }
 
       if (pref?.settings?.isInvoicedDocuments) {
@@ -257,6 +274,17 @@ export const useSyncData = () => {
         uploadVoucherDataCallback,
       });
 
+      // @ts-ignore
+      const latestPref = await window.electron?.getPreferences();
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...latestPref,
+        settings: {
+          ...latestPref?.settings,
+          companyGuidPrev: activeCompanyGUID,
+          companyNamePrev: activeCompanyName,
+        },
+      });
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');
       }
@@ -315,8 +343,18 @@ export const useSyncData = () => {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          companyGuid: activeCompanyGUID,
+        },
+      });
+      // @ts-ignore
+      const prefs = await window.electron?.getPreferences();
       const isDifferentCompany =
-        pref?.settings?.companyGuid !== activeCompanyGUID;
+        prefs?.settings?.companyGuid !== activeCompanyGUID;
 
       console.log('isDifferentCompany2', isDifferentCompany);
 
@@ -487,7 +525,7 @@ export const useSyncData = () => {
       settings: {
         ...pref?.settings,
         companyGuid: activeCompanyGUID,
-        companyName: checkCompanyName,
+        companyNamePrev: checkCompanyName,
       },
       TEMP_PRODUCT_ALTERID: {
         ...pref?.TEMP_PRODUCT_ALTERID,
@@ -519,7 +557,7 @@ export const useSyncData = () => {
     if (showSyncConfirmation.type === 'order') {
       SyncOrder();
     } else {
-      SyncData();
+      SyncData(undefined, true);
     }
   };
 
