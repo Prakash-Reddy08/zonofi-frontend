@@ -68,12 +68,15 @@ export const OrderByCFAReportScreen: React.FC<
     setIsProductDetailsDrawerOpen,
     selectedId,
     setSelectedId,
+    sortBy,
   } = useOrderByCfaReport();
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
+        sortBy={sortBy}
+        sortDirection={sortDirection}
         reportType={ReportType.CFA_ORDER_REPORT}
         reportHeadingLabel={'Supply Tracker'}
       />
