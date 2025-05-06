@@ -265,7 +265,7 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
         companyName: formData.companyName,
         firstName: formData.contactName,
         email: formData.email,
-        gstIn: formData.gstin,
+        gstIn: formData.gstin ?? undefined,
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
@@ -276,7 +276,7 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
           state: formData.state,
           pincode: formData.pinCode,
         },
-        gstValidityEndDate: moment(formData.validTill).format('YYYY-MM-DD'),
+        gstValidityEndDate: moment(formData.validTill).format('YYYY-MM-DD') ?? undefined,
         isTrialDataNeeded: formData.isTrialDataNeeded,
       });
     }
