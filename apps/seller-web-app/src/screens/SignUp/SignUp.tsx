@@ -198,6 +198,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
             isWorkspaceApiLoading={fetchWorkspacesAPIResponse?.isLoading}
             onUpdateValue={onUpdateValue}
             checkingExistingUser={checkingExistingUser}
+            sellerDetails={sellerDetails}
           />
         );
       case SignUpStepEnum.GST_DETAILS:
