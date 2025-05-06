@@ -23,6 +23,7 @@ import {
   GetTeamMemberDetailRequest,
   GetTeamMemberDetailResponse,
   AddPrincipalUserRequest,
+  AddPrincipalUserResponse,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -232,7 +233,10 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
-    cretePrincipalUser: builder.mutation<any, AddPrincipalUserRequest>({
+    cretePrincipalUser: builder.mutation<
+      AddPrincipalUserResponse,
+      AddPrincipalUserRequest
+    >({
       query(args) {
         return {
           url: 'seller/admin/self-onboarding',
