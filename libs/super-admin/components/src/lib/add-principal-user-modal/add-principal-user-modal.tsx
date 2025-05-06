@@ -380,10 +380,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
               </div>
             )}
           </div>
-          <div
-            className="princip'isTrialDataNeeded',
-                              !formData.isTrialDataNeededal-user-other-details-select-with-error"
-          >
+          <div className="principal-user-other-details-select-with-error">
             <ZoSelect
               title="Industry"
               required
