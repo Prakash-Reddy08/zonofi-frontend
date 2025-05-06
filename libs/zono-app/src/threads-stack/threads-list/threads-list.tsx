@@ -22,6 +22,7 @@ import { RouteItem } from './route-item';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGetThreadsList } from '../../hooks';
 import { ActivityIndicator } from 'react-native-paper';
+import { isNull } from 'lodash';
 
 export interface ThreadsSection {
   title: string;
@@ -82,7 +83,7 @@ const ListHeaderComponent: React.FC<{
   type: ThreadsScreenTabs | null;
   isArchive: boolean;
 }> = ({ type, isArchive }) => {
-  if (type === ThreadsScreenTabs.Issues && !isArchive)
+  if ((isNull(type) || type === ThreadsScreenTabs.Issues) && !isArchive)
     return <ClosedThreadActionHeader />;
   return null;
 };

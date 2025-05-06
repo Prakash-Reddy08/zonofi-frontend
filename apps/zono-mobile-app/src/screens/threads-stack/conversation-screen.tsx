@@ -36,7 +36,6 @@ import {
 } from '@zonofi/zono-app';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
-import { usePubNub } from 'pubnub-react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
@@ -46,6 +45,7 @@ export const ConversationScreen: React.FC<
 > = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
   const prevChannelIdRef = React.useRef<string | null>(null);
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   // Hooks
   const {
@@ -58,7 +58,6 @@ export const ConversationScreen: React.FC<
     customerDetails,
   } = useGetCurrentChannelData();
   const loggedInUser = useGetLoggedInUserType();
-  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
