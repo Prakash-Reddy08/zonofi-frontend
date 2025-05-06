@@ -456,7 +456,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                 },
               ]}
             >
-              <AddCircleOutlineIcon sx={{height: 20, width: 20, color: '#32A7E8'}} />
+              <AddCircleOutlineIcon
+                sx={{ height: 20, width: 20, color: '#32A7E8' }}
+              />
               <Text
                 style={{
                   color: '#33A7E8',
@@ -464,12 +466,12 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                   ...globalStyles.font16,
                   ...globalStyles.mB3,
                   ...globalStyles.mL4,
-                  ...globalStyles.mR4
+                  ...globalStyles.mR4,
                 }}
               >
                 Add Category
               </Text>
-             <img  src={SHARED_SVGS.ArrowDownBlue}  alt="" />
+              <img src={SHARED_SVGS.ArrowDownBlue} alt="" />
             </View>
           }
           iconStyles={{
@@ -612,7 +614,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
       style={{
         ...theme.fontConfig.regular,
         fontSize: 16,
-        ...globalStyles.mR8
+        ...globalStyles.mR8,
       }}
     >{`(${categoriesResponse?.data?.categoriesCount ?? 0}) Categories`}</Text>
   );
@@ -638,9 +640,16 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         borderRadius: 4,
         overflow: 'hidden',
         height: '100%',
+        width: '100%',
       }}
     >
-      <View>
+      <View
+        style={{
+          paddingVertical: 8,
+          paddingLeft: 0,
+          paddingRight: 12,
+        }}
+      >
         <CustomHeader
           left={['heading', 'newTabs']}
           right={
@@ -664,9 +673,18 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             setSelectedTab: setSelectedTab,
             selectedTab: selectedTab,
             tabContent: tabs,
+            tabButtonContainerStyles: {
+              paddingLeft: 0,
+              marginLeft: 0,
+              paddingBottom: 0,
+            },
+            tabTextStyle: {
+              fontSize: '16px',
+              lineHeight: '22px',
+            },
+            tabButtonStyle: {},
           }}
-          subHeading={{text: ''}}
-
+          subHeading={{ text: '' }}
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,

@@ -33,11 +33,15 @@ const DraggableMenuItem = ({
   remainingListOfOptions,
   onRemove,
   onChangeOption,
+  selectedLanguage,
 }: {
   item: BotSettingsOptionInfo;
   remainingListOfOptions: BotSettingsOptionInfo[];
   onRemove: () => void;
   onChangeOption: (newId: string) => void;
+  selectedLanguage:
+    | keyof BotSettingsOptionInfo['title']
+    | keyof BotSettingsOptionInfo['description'];
 }) => {
   const {
     attributes,
@@ -73,11 +77,11 @@ const DraggableMenuItem = ({
             onChangeOption(val);
           }}
           options={remainingListOfOptions?.map((opt) => ({
-            label: opt?.title?.en,
+            label: opt?.title?.[selectedLanguage],
             value: opt?.id,
           }))}
           placeholder=""
-          value={item?.title?.en}
+          value={item?.title?.[selectedLanguage]}
           renderValue={(selected) => (
             <span className="primary-font-regular seller-font-size-medium">
               {selected}
@@ -87,7 +91,7 @@ const DraggableMenuItem = ({
         <ZoInputText
           name="menu-option-description"
           onBlur={(e) => {}}
-          value={item?.description?.en}
+          value={item?.description?.[selectedLanguage]}
         />
       </div>
       <div>
@@ -121,6 +125,9 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     setSelectedOptions,
     variableOptions,
     updateSelectedOptions,
+    selectedLanguage,
+    setSelectedLanguage,
+    languageOptions,
   } = useMessageBotWelcomeSetting();
 
   const sensors = useSensors(
@@ -203,15 +210,49 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     disabled={true}
                     onKeyDown={(e, val) => updateValue('name', val)}
                   />
+                  <div className="message-bot-welcome-setting-top-container-language">
+                    <div className="message-bot-welcome-setting-top-container-language-top">
+                      <div className="primary-font-semibold seller-font-size-medium">
+                        Language
+                      </div>
+                      <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-description">
+                        Choose language for your message template.
+                      </div>
+                    </div>
+                    <ZoSelect
+                      placeholder="Select Language"
+                      onBlur={() => {}}
+                      options={languageOptions}
+                      value={selectedLanguage}
+                      onSelectValue={(val) => {
+                        setSelectedLanguage(val);
+                      }}
+                      renderValue={(selected) => {
+                        const label = languageOptions?.find(
+                          (item) => item?.value === selected
+                        )?.label;
+                        return (
+                          <span className="primary-font-regular seller-font-size-medium">
+                            {label || selected}
+                          </span>
+                        );
+                      }}
+                    />
+                  </div>
                 </MessageBotSettingContainer>
 
                 <div className="message-bots-welcome-setting-body-container-message">
                   <MarkdownEditor
-                    text={botDetails?.message}
+                    text={botDetails?.message?.[selectedLanguage]}
                     setText={(val) => updateValue('message', val)}
                     variableOptions={variableOptions}
                     title="Message"
                     description="Enter the text for your message in the language that you've selected."
+                    placeholder={
+                      selectedLanguage === 'en'
+                        ? 'Enter text in English'
+                        : 'Enter text in Hindi'
+                    }
                   />
                 </div>
                 <MessageBotSettingContainer
@@ -233,6 +274,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                             key={index}
                             item={item}
                             remainingListOfOptions={remainingListOfOptions}
+                            selectedLanguage={selectedLanguage}
                             onRemove={() => onDeleteOption(item?.id)}
                             onChangeOption={(newId) => {
                               updateSelectedOptions(item?.id, newId);
@@ -282,7 +324,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                                         alt=""
                                       />
                                       <span className="primary-font-regular seller-font-size-medium">
-                                        {i?.title?.en}
+                                        {i?.title?.[selectedLanguage]}
                                       </span>
                                     </div>
                                   );
@@ -300,8 +342,8 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
             <WelcomeBotWhatsappPreviewScreen
               menuOptions={selectedOptions?.map((item) => {
                 return {
-                  title: item?.title?.en || '',
-                  description: item?.description?.en,
+                  title: item?.title?.[selectedLanguage] || '',
+                  description: item?.description?.[selectedLanguage],
                 };
               })}
             />

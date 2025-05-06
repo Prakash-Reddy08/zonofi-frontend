@@ -433,6 +433,7 @@ export interface CustomerData {
   shippingAddress: string;
   customer_segment?: CustomerSegment[];
   routes?: Route[];
+  teamMemberCount?: number;
 }
 
 export interface Route {
@@ -517,6 +518,13 @@ export interface AssignRouterCustomer {
   shippingAddress?: string;
   customer_segment?: CustomerSegment[];
   routes?: Route[];
+}
+
+export interface AssignedTeamMemberAction {
+  customerId: string;
+  actionType: 'Remove' | 'Assign';
+  name: string;
+  memberList: AssignedTeamMember[];
 }
 
 interface OrderCount {
@@ -786,6 +794,14 @@ export interface DownloadLedgerRequest {
   downloadContentType?: string;
 }
 
+export interface customerDetailTeamMemberResponse {
+  id: string;
+  name: string;
+  customerId: string;
+  mobile: string;
+  userType: string;
+  roles: string[];
+}
 export interface CustomerSearchResponse {
   [x: string]: any;
   id: string;
@@ -841,6 +857,7 @@ export interface CustomerSearchResponse {
   priceLists?: CustomerPriceList[];
   routes: CustomerSegment[];
   segments: CustomerSegment[];
+  teamMembers: customerDetailTeamMemberResponse[];
 }
 
 export interface CustomerPriceList {
@@ -943,6 +960,9 @@ export interface InActiveCustomerRequest {
 }
 
 export interface CustomerDetailsData {
+  inviteId: string;
+  id?: string;
+  shippingPincode: string | number | Element | undefined;
   customerCode: string;
   phoneNumber: string;
   phoneNumber2: string;
@@ -953,6 +973,9 @@ export interface CustomerDetailsData {
   dlExpiryDate: string;
   group: string;
   address: string;
+  shippingAddress: string;
+  shippingCityName: string;
+  ShippingState: string;
   companyName?: string;
   pincode: string;
   cityName: string;
@@ -967,7 +990,7 @@ export interface CustomerDetailsData {
   priceLists?: CustomerPriceList[];
   segments?: CustomerSegment[];
   routes?: CustomerRoute[];
-  teamMembers?: CustomerTeamMember[];
+  teamMembers?: customerDetailTeamMemberResponse[];
 }
 
 export interface CreateCustomerRequest {
@@ -1012,6 +1035,7 @@ export interface CreateCustomerDetails {
   id?: string;
   priceListCriteria?: string;
   languageCode?: string;
+  importSource?: string;
 }
 
 export interface CreateCustomerShippingAddress {

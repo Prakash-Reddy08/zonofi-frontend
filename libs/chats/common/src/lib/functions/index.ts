@@ -11,4 +11,3 @@ export * from './sort-threads';
 export * from './template-helpers';
 export * from './get-media-type';
 export * from './emoji-handler';
-export * from './update-last-visit-time-token';

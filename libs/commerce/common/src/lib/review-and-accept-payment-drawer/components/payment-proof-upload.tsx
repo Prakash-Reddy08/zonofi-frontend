@@ -59,7 +59,7 @@ export const PaymentProofUpload: React.FC<PaymentProofUploadProps> = ({
         </div>
       </div>
       <div className="payment-proof-upload-body">
-        {files?.map((item) => {
+        {files?.map((item, index) => {
           return (
             <div
               className="payment-proof-upload-body-file"
@@ -87,9 +87,7 @@ export const PaymentProofUpload: React.FC<PaymentProofUploadProps> = ({
                 }
               />
               <span className="primary-font-regular">
-                {item?.fileName.length > 11
-                  ? `${item.fileName.slice(0, 11)}...`
-                  : item.fileName}
+                {`Payment Proof(${index})`}
               </span>
               <Tooltip title="Parse">
                 <img

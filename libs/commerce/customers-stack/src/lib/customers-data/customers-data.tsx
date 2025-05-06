@@ -68,6 +68,7 @@ interface AssignedTeamMember {
   actionType: 'Remove' | 'Assign';
   name: string;
   memberList: MemberList[];
+  customerCode?: string;
 }
 
 interface CustomerListProps {
@@ -420,22 +421,52 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       console.log(item, 'each customerStastu');
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
+      // const segmentsChips: ChipsListItem[] =
+      //   item.customer_segment?.map((segment) => {
+      //     return {
+      //       backgroundColor: '#F5F5F5',
+      //       color: '#000',
+      //       text: segment.channelName,
+      //     };
+      //   }) || [];
+      // const routeChips: ChipsListItem[] =
+      //   item.routes?.map((segment) => {
+      //     return {
+      //       backgroundColor: '#F5F5F5',
+      //       color: '#000',
+      //       text: segment.channelName,
+      //     };
+      //   }) || [];
       const segmentsChips: ChipsListItem[] =
-        item.customer_segment?.map((segment) => {
-          return {
+        item?.customer_segment && item?.customer_segment.length > 0
+          ? item.customer_segment.map((segment) => ({
             backgroundColor: '#F5F5F5',
             color: '#000',
             text: segment.channelName,
-          };
-        }) || [];
+          }))
+          : [
+            {
+              backgroundColor: 'transparent',
+              color: '#000',
+              text: 'N.A',
+            },
+          ];
+
       const routeChips: ChipsListItem[] =
-        item.routes?.map((segment) => {
-          return {
+        item?.routes && item?.routes.length > 0
+          ? item.routes.map((segment) => ({
             backgroundColor: '#F5F5F5',
             color: '#000',
             text: segment.channelName,
-          };
-        }) || [];
+          }))
+          : [
+            {
+              backgroundColor: 'transparent',
+              color: '#000',
+              text: 'N.A',
+            },
+          ];
+
       return {
         checkBox: bulkInvite ? (
           <TouchableOpacity
@@ -451,7 +482,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }
             }}
             style={{
-              paddingRight: 20,
+              paddingRight: 0,
               paddingLeft: 5,
             }}
             disabled={!notInvited}
@@ -461,8 +492,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 uri: !notInvited
                   ? SVGS.CheckBoxGrey
                   : isChecked
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck,
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
               }}
               style={[
                 {
@@ -484,7 +515,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }
             }}
             style={{
-              paddingRight: 20,
+              paddingRight: 0,
               paddingLeft: 5,
               cursor: 'pointer',
             }}
@@ -532,8 +563,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 id: item?.id,
                 companyName:
                   !_.isUndefined(item?.companyName) &&
-                  !_.isEmpty(item?.companyName) &&
-                  !_.isNull(item?.companyName)
+                    !_.isEmpty(item?.companyName) &&
+                    !_.isNull(item?.companyName)
                     ? item?.companyName
                     : renderAddFirmName(item?.id, item?.distributorCode),
                 customerName: item?.name || 'N/A',
@@ -650,7 +681,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
                 color: '#454545',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               {item?.distributorCode}
@@ -671,7 +702,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   zIndex: 1,
                   whiteSpace: 'nowrap',
                   fontSize: '14px',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                   boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional for subtle shadow
                 }}
                 className="tooltip-text"
@@ -684,7 +715,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
-        priceList: <div>-</div>,
+        // priceList: <div>-</div>,
         mobileNumber: item?.phone,
         numberOfDivisions: item?.divisionCount,
         dlNumber: item.dlNumber,
@@ -692,14 +723,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerGroups: item.customerGroups,
         teamMember: {
           text: 'Assign',
-          value: item?.teamCustomers?.length,
+          value: item?.teamMemberCount ?? 0,
           onPress: () => {
             assignActionHandler &&
               assignActionHandler({
                 customerId: item.id,
-                actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+                actionType: item?.teamMemberCount ? 'Remove' : 'Assign',
                 name: item?.companyName,
-                memberList: item?.teamCustomers ?? [],
+                memberList: [],
+                customerCode: item?.distributorCode,
               });
           },
           alignment: 'flex-end',
@@ -748,7 +780,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             />
           ),
           isHyperLink: true,
-          navigate: () => {},
+          navigate: () => { },
         },
         action: {
           rowData: item,
@@ -849,8 +881,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           title: isLedgerFlow
             ? 'Go to Ledger'
             : isCfaReturnsToManualOrUploadReturnFlow
-            ? 'Place Return'
-            : 'Place Order',
+              ? 'Place Return'
+              : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -903,9 +935,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const shareInviteUrllink = React.useMemo(() => {
     const protocol =
       window.location.hostname === 'localhost' ? 'http' : 'https';
-    return `${protocol}://${window.location.host}/onboarding?inviteId=${
-      shareInviteResponse?.data?.inviteId ?? ''
-    }`;
+    return `${protocol}://${window.location.host}/onboarding?inviteId=${shareInviteResponse?.data?.inviteId ?? ''
+      }`;
   }, [shareInviteResponse]);
 
   const shareLinkedInputStyle = {
@@ -1039,8 +1070,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       selectedRows?.length === customersList?.length
         ? SVGS.Checked
         : selectedRows?.length > 0
-        ? SVGS.Neutral
-        : SVGS.DefaultCheck,
+          ? SVGS.Neutral
+          : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedRows?.length > 0) {
         setSelectedRows([]);
@@ -1063,7 +1094,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.sortbyIcon,
-    () => {},
+    () => { },
     bulkInvite || assignSegments || removeSegments ? checkboxData : undefined
   );
 
@@ -1249,7 +1280,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             width: '120px',
             minHeight: '44px',
           }}
-          bgColor={assignSegments ? '#102a43' : '#451314'}
+          bgColor={assignSegments ? '#102a43' : '#631805'}
         />
       ) : null}
       {segmentDrawerType !== null && (

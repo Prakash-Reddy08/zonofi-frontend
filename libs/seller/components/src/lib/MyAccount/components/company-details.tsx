@@ -12,7 +12,19 @@ interface CompanyDetailsProps {
   email: string;
   referenceCode: string;
   onEdit: () => void;
+  ellipsisEnabled?: boolean;
 }
+
+const truncateText = (
+  text: string,
+  maxLength: number,
+  ellipsisEnabled: boolean
+) => {
+  if (ellipsisEnabled && text.length > maxLength) {
+    return text.substring(0, maxLength) + '...';
+  }
+  return text;
+};
 
 const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   companyName,
@@ -23,6 +35,7 @@ const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   email,
   referenceCode,
   onEdit,
+  ellipsisEnabled,
 }) => {
   return (
     <div className="company-details-container">
@@ -43,7 +56,16 @@ const CompanyDetails: React.FC<CompanyDetailsProps> = ({
         <div className="detail-row">
           <div className="detail-item">
             <span className="label primary-font-regular">Company Name</span>
-            <span className="value primary-font-regular">{companyName}</span>
+            <span
+              className="value primary-font-regular"
+              title={
+                ellipsisEnabled && companyName.length > 15
+                  ? companyName
+                  : undefined
+              }
+            >
+              {truncateText(companyName || '', 15, ellipsisEnabled)}
+            </span>
           </div>
           <div className="detail-item">
             <span className="label primary-font-regular">Trade Name</span>
@@ -61,7 +83,9 @@ const CompanyDetails: React.FC<CompanyDetailsProps> = ({
           </div>
           <div className="detail-item">
             <span className="label primary-font-regular">Valid Till</span>
-            <span className="value primary-font-regular">{validTill}</span>
+            <span className="value primary-font-regular">
+              {validTill.slice(0, 10)}
+            </span>
           </div>
         </div>
 

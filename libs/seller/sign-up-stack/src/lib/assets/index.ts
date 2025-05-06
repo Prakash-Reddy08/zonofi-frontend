@@ -24,6 +24,8 @@ import RegistredImage from './svgs/registredImage.svg';
 import CheckIcon from './svgs/Check.svg';
 import Loader from './pngs/loader.png';
 import LoaderGif from './gifs/loading-animation.gif';
+import ErrorWhite from './svgs/error-white.svg';
+import CloseWhite from './svgs/close-white.svg';
 export const SVGS = {
   ZotokLogo: ZotokLogo,
   InfoIcon: InfoIcon,
@@ -49,6 +51,8 @@ export const SVGS = {
   RadioCheckedIcon: RadioCheckedIcon,
   RegistredImage: RegistredImage,
   CheckIcon: CheckIcon,
+  ErrorWhite,
+  CloseWhite,
 };
 export const PNGS = {
   Loader,

@@ -36,6 +36,7 @@ declare global {
       setAlterId2: ({ workspaceId }) => Promise<any>;
       setAlterId3: ({ workspaceId }) => Promise<any>;
       setAlterId4: ({ workspaceId }) => Promise<any>;
+      initializeAutomaticSync: () => Promise<any>;
       setDate: () => Promise<any>;
       setDateVoucherProduct: () => Promise<any>;
       logCompany: ({ logCompany }) => Promise<any>;

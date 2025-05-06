@@ -98,10 +98,12 @@ export const SegmentsScreen: React.FC<
     setBackdrop(true);
   };
 
-  const hideBottomSheetModal = () => {
+  const hideBottomSheetModal = (isReFetch = false) => {
     setBackdrop(false);
     bottomSheetModalRef.current?.close();
-    fetchData();
+    if (isReFetch) {
+      fetchData();
+    }
   };
 
   return (

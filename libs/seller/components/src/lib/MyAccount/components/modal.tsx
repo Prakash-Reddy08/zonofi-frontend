@@ -66,7 +66,7 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div className="modal-backdrop" onClick={handleBackdropClick}>
+    <div className="modal-backkkkdrop" onClick={handleBackdropClick}>
       <div className="modal-container">
         <div className="modal-header">
           <div className="modal-title primary-font-semibold">{header}</div>

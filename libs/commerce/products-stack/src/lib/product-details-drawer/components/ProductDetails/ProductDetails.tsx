@@ -16,6 +16,7 @@ import './ProductDetails.scss';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
+import { Spinner } from '@zonofi/seller-design-system';
 
 interface ProductDetailsProps {
   onClose?: () => void;
@@ -112,7 +113,20 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   );
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+        }}
+      >
+        <Spinner color="var(--secondary-green-p-g6)" size="medium" />
+      </div>
+    );
   }
 
   if (!productDetails) {
@@ -161,7 +175,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           <Tooltip title="Edit" arrow>
             <img
               src={SHARED_SVGS.EditPencilBlack}
-              alt=""
+              alt="edit-icon"
               className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
                 setDrawerOpen && setDrawerOpen(false);
@@ -180,7 +194,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-right-close-icon"
               onClick={onClose}
             >
-              <SHARED_SVGS.CloseGrey
+              <SHARED_SVGS.CloseIconNewComp
                 onClick={onClose}
                 className="product-details-header-close-icon icon-button"
               />
@@ -189,7 +203,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         </div>
       </div>
 
-      <div className="tabs">
+      <div className="tabs primary-font-semibold">
         <TabHeader
           activeTab={activeTab}
           onTabChange={(tab) =>
@@ -197,7 +211,15 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           }
         />
 
-        <div className="tab-content" style={{background: activeTab === 'details' ? '#ECF0F5' : '#fff'}}>
+        <div
+          className="tab-content"
+          style={{
+            background:
+              activeTab === 'details' || activeTab === 'cfas'
+                ? '#ECF0F5'
+                : '#fff',
+          }}
+        >
           {activeTab === 'details' && (
             <DetailsTab
               product={transformedProduct}

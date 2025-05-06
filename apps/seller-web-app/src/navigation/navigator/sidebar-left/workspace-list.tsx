@@ -1,13 +1,16 @@
 import { AccountIcon } from '@zonofi/seller-components';
 import {
   Workspace,
+  clearDataOnWorkspaceSwitch,
   clearSession,
   clearWorkspaceData,
   dispatch,
   getEvents,
   getIsLoggedInOnBehalf,
+  getRefreshToken,
+  getToken,
   getUserData,
-  getWorkspaceId,
+  getWorkspace,
   getWorkspaces,
   logOut,
   removeEvents,
@@ -15,8 +18,9 @@ import {
   switchUserDataToSupperUserData,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyGetDocumentsQuery,
+  useLazyGetUserPermissionsQuery,
   useLogoutMutation,
+  useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -45,21 +49,24 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
   const user = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
   const [logout] = useLogoutMutation();
-  const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
   const workspaces = useAppSelector(getWorkspaces);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = workspace.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
 
   const events = useAppSelector(getEvents);
 
-  const fetchProfile = () => {
-    getProfile({
-      sequenceNo: '1',
-      subType: 'passport_photo',
-      entityId: workspaceId,
-      workspaceId: workspaceId,
-      documentType: 'customer',
-    });
+  const [regenerateToken, regenerateTokenResponse] =
+    useRegenerateTokenMutation();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
+  const token = useAppSelector(getToken) || '';
+  const refreshToken = useAppSelector(getRefreshToken) || '';
+
+  const onWorkspaceSwitch = (workspace: Workspace) => {
+    dispatch(selectWorkspace(workspace));
+    dispatch(clearSession());
+    dispatch(removeEvents());
+    navigate(ALL_ROUTES.HOME_PAGE.path);
   };
 
   useEffect(() => {
@@ -67,9 +74,19 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
       !['support', 'super-admin'].includes(loggedInUserType) &&
       !isEmpty(workspaceId)
     ) {
-      fetchProfile();
+      regenerateToken({
+        token,
+        refreshToken,
+        workspaceId,
+      });
     }
   }, [workspaceId]);
+  useEffect(() => {
+    if (regenerateTokenResponse && regenerateTokenResponse?.isSuccess) {
+      getUserPermissions();
+      clearDataOnWorkspaceSwitch();
+    }
+  }, [regenerateTokenResponse]);
 
   const unreadNotifications = useMemo(
     () => events.some(({ isRead }) => isRead),
@@ -270,11 +287,7 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
             style={{
               justifyContent: 'center',
             }}
-            onPress={() => {
-              dispatch(selectWorkspace(workspace));
-              dispatch(clearSession());
-              dispatch(removeEvents());
-            }}
+            onPress={() => onWorkspaceSwitch(workspace)}
             disabled={workspaces.length < 2}
           >
             <Avatar
@@ -289,10 +302,10 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
           style={{ cursor: 'pointer' }}
           onClick={(e) => setProfileAnchorEl(e.currentTarget)}
         >
-          {!_.isEmpty(profileResponse?.data) ? (
+          {!_.isEmpty(workspace?.profilePic) ? (
             <img
               alt="profilePhoto"
-              src={profileResponse?.data[0]?.url}
+              src={workspace?.profilePic}
               width={'24px'}
               height={'24px'}
               style={{ border: '1px solid white', borderRadius: '50%' }}
@@ -322,10 +335,10 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
       >
         <div className="side-bar-help-icon-con">
           <div className="side-bar-user-icon">
-            {!_.isEmpty(profileResponse?.data) && (
+            {!_.isEmpty(workspace?.profilePic) && (
               <img
                 alt="profilePhoto"
-                src={profileResponse?.data[0]?.url}
+                src={workspace?.profilePic}
                 width={'34px'}
                 height={'34px'}
                 style={{

@@ -3,6 +3,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
+  CustomerInviteDetailsResponse,
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
@@ -32,6 +33,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const pricelistId = searchParams.get('pricelistId');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
+  const esLinkId = searchParams.get('esLinkID');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -81,13 +83,14 @@ export const InviteLoadingScreen: React.FC = () => {
           // Log the response data
           // Store the response data in a variable or wherever you need
           // For example, you can assign it to a variable
-          const responseData = response?.data;
+          const responseData = response?.data as CustomerInviteDetailsResponse;
           const storeData: CustomerInviteResponse = {
             inviteId: responseData?.inviteId,
             seller: {
               name: responseData?.workspace?.spaceName,
               phone: '',
               workspaceId: sellerWorkspaceId,
+              profileImg: responseData?.sellerWorkspaceImage,
             },
             buyer: {
               name: responseData?.companyName,
@@ -151,9 +154,9 @@ export const InviteLoadingScreen: React.FC = () => {
   }, [inviteId]);
 
   React.useEffect(() => {
-    console.log('targettttttttttttt', target);
+    console.log('targettttttttttttt', target, esLinkId, searchParams);
     if (target === 'es') {
-      navigate(`${WEBROUTES.ES_SCREEN}`);
+      navigate(`${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}`);
     }
   }, [target]);
 

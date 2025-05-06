@@ -16,6 +16,8 @@ import {
   PaymentStatusRes,
   QueryBizUserResponse,
   QueryBizUserRequest,
+  TopUpRequest,
+  TopUpResponse,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -87,7 +89,7 @@ export const onboardingApi = Api.injectEndpoints({
     getBusinessPlanDetails: builder.query<BusinessPlanDetailsResponse, void>({
       query() {
         return {
-          url: '/rewards-vault/api/billing/plans',
+          url: '/hub/rewards-vault/api/billing/plans',
           method: 'GET',
         };
       },
@@ -172,6 +174,16 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    topUp: builder.mutation<TopUpResponse, TopUpRequest>({
+      query(args) {
+        return {
+          url: `/hub/rewards-vault/api/billing/topup/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -186,4 +198,5 @@ export const {
   useLazyGetBusinessPlanDetailsQuery,
   useLazyGetPaymentStatusQuery,
   useLazyGetOnboardingStatusQuery,
+  useTopUpMutation,
 } = onboardingApi;

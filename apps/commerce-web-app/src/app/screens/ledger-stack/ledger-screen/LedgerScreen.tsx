@@ -5,6 +5,8 @@ import {
   highlight,
   TableSkeleton,
   ThemeContext,
+  EmptyViewNew,
+  SHARED_PNGS,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { LedgerList } from '@zonofi/commerce-ledger-stack';
@@ -823,11 +825,9 @@ export const LedgerScreen: React.FC = () => {
               }}
             />
           ) : (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={'No Transaction Found'}
-              subHeader={''}
-              minHeight={'75vh'}
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoLedgersImage}
+              text={'No ledgers to show'}
             />
           )}
         </>

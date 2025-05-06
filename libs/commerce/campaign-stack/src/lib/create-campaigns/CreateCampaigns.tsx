@@ -39,6 +39,9 @@ interface CreateCampaignProps {
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
   customerRefresh?: () => void;
   productRefresh?: () => void;
+  setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  successModal?: boolean;
+  setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -49,6 +52,7 @@ export interface CampaignDataProps {
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
   assignedParsedCustomerIds?: string[];
+  assignedParsedProductIds?: number[];
   selectedCampaignId?: string;
   customersIds?: string[];
   draftCustomerIds?: string[];
@@ -98,6 +102,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   setIsScheduled,
   customerRefresh,
   productRefresh,
+  setSuccessModal,
+  successModal,
+  setPublishNow,
 }) => {
   const {
     currentStep,
@@ -109,8 +116,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setWarningModal,
     onCloseActionDrawer,
     onChange,
-    successModal,
-    setSuccessModal,
     openUploadModal,
     setOpenUploadModal,
     fileUploaded,
@@ -138,7 +143,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     openProductUploadDrawer,
     setOpenProductUploadDrawer,
     templateData,
-    showTemplateSelectWarning, 
+    showTemplateSelectWarning,
     setShowTemplateSelectWarning,
     selectedTemplate_,
     setSelectedTemplate_,
@@ -148,6 +153,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -157,6 +164,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setIsScheduled,
     customerRefresh,
     productRefresh,
+    setActionType,
+    setSuccessModal,
+    successModal,
   });
 
   return (
@@ -179,6 +189,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           campaignData={campaignData}
           error={error}
           fileData={fileData}
+          setPublishNow={setPublishNow}
           setCurrentStep={setCurrentStep}
           onButtonClick={() => {
             dispatch(updateSearchKey(''));
@@ -193,6 +204,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
               dispatch(updateSearchActive(false));
               dispatch(updateSearchKey(''));
+              setSuccessModal && setSuccessModal(true);
             }
           }}
           setShowTemplateSelectWarning={setShowTemplateSelectWarning}
@@ -222,6 +234,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             setSelectedLanguage={setSelectedLanguage}
             showTemplateSelectWarning={showTemplateSelectWarning}
             setShowTemplateSelectWarning={setShowTemplateSelectWarning}
+            handleKeyEnter={handleKeyEnter}
+            isNoRecords={isNoRecords}
           />
         ) : (
           <>
@@ -333,12 +347,12 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         }
         customModalStyle={{
-          width: '48%',
-          height: '65%',
+          width: 730,
+          height: 550,
           borderRadius: 16,
           minWidth: 480,
           minHeight: 440,
-          padding: 50,
+          padding: 34,
           paddingRight: 70,
           paddingLeft: 70,
         }}
@@ -379,8 +393,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           onPress: () => setWarningModal(false),
         }}
       />
-      <SuccessModal
-        open={successModal}
+      {/* <SuccessModal
+        open={successModal ?? false}
         onClose={() => {
           setSuccessModal(false);
           setWarningModal(false);
@@ -444,7 +458,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
         imageContent={
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
-      />
+      /> */}
       <CampaignCustomerUploadDrawer
         open={openCustomerUploadDrawer}
         onClose={() => {

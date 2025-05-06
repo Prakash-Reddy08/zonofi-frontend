@@ -17,6 +17,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
@@ -72,7 +74,7 @@ import {
   PaymentReminderDrawer,
   SendInvoiceDrawer,
 } from '@zonofi/commerce-common';
-import { ZoTooltip } from '@zonofi/zo-components';
+import { ZoToast, ZoTooltip } from '@zonofi/zo-components';
 import { Tooltip } from '@mui/material';
 interface searchInvoice {
   workspaceId: string;
@@ -181,6 +183,13 @@ export const InvoicesScreen: React.FC = () => {
     { id: ''; docNumber: ''; inviteId: ''; amount: ''; invoiceDate: '' }[]
   >([]);
   const [multiSelection, setMultiSelection] = useState(false);
+  const [toast, setToast] = useState<{
+    toastMessage: string;
+    displayToast: boolean;
+  }>({
+    toastMessage: '',
+    displayToast: false,
+  });
   const [openSendInvoiceDrawer, setOpenSendInvoiceDrawer] =
     useState<boolean>(false);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('');
@@ -569,11 +578,12 @@ export const InvoicesScreen: React.FC = () => {
                 setPageSize: onSelectPage,
               }}
               search={{
-                renderSearchCard: renderSearchCard,
+                renderSearchCard: () => null,
                 handleKeyEnter: handleKeyEnter,
-                showSearchCard: showSearchCard,
+                showSearchCard: false,
                 searchData: searchResponse?.data?.invoices ?? [],
                 isLoading: searchResponse?.isLoading,
+                showEnterIcon: true,
                 onCancelSearch: () => dispatch(updateSearchKey('')),
                 placeholderText: 'Search by customer name, Invoice Number',
               }}
@@ -649,11 +659,9 @@ export const InvoicesScreen: React.FC = () => {
                 setSelectedInvoiceId={setSelectedInvoiceId}
               />
             ) : (
-              <EmptyView
-                image={SVGS.NoSchemeIcon}
-                header={'No invoices available.'}
-                subHeader={''}
-                minHeight={'75vh'}
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoInvoicesImage}
+                text={'No Invoices to show'}
               />
             )}
             {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
@@ -669,11 +677,19 @@ export const InvoicesScreen: React.FC = () => {
               drawerOpen={openSendInvoiceDrawer}
               onClose={() => setOpenSendInvoiceDrawer(false)}
               selectedInvoiceId={selectedInvoiceId}
+              setToast={setToast}
+              toast={toast}
+            />
+            <ZoToast
+              toastMessage={toast.toastMessage}
+              displayToast={toast.displayToast}
+              startAdornment={<SHARED_SVGS.VerificationSuccess />}
             />
             {openPaymentReminderDrawer && (
               <PaymentReminderDrawer
                 open={openPaymentReminderDrawer}
                 onClose={() => setOpenPaymentReminderDrawer(false)}
+                setToast={setToast}
               />
             )}
           </div>

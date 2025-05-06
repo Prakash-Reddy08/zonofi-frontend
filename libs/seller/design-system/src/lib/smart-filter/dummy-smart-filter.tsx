@@ -69,7 +69,6 @@ import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
 
-
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
@@ -1016,6 +1015,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     );
                   }
                 }}
+                placeholder={`Enter ${key}`}
                 style={[
                   styles.lightText,
                   {
@@ -1124,14 +1124,31 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   onChange={(e) => {
                     setLocalSearchkey(e.target.value);
                   }}
+                  placeholder={`Search ${key}`}
                   style={{
                     display: 'flex',
                     justifyContent: 'center',
                     flex: 1,
-                    margin: '10px 12px 10px 4px',
+                    margin: '4px 12px 0px 4px',
                     width: '230px',
                     border: '1px solid #D9D9D9',
                     borderRadius: 6,
+                  }}
+                  inputProps={{
+                    style: {
+                      fontSize: '14px',
+                      color: '#000', // Actual input text color
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF'
+                    },
+                  }}
+                  sx={{
+                    '& input::placeholder': {
+                      color: '#595959',
+                      fontSize: '14px',
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF'
+                    },
                   }}
                   disableUnderline={true}
                   startAdornment={
@@ -1144,7 +1161,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       }}
                     >
                       <img src={SHARED_SVGS?.searchIcon} alt="searchIcon" />
-
                     </InputAdornment>
                   }
                   endAdornment={
@@ -1254,7 +1270,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : "#000000",
+                  fill: highlight ? theme.filter.highlight : '#262626',
                 }}
               />
             )}
@@ -1287,7 +1303,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             <span className="filter-header-name">Filters</span>
             <span className="filter-clear">
               <span
-                className='closeFilter'
+                className="closeFilter"
                 onClick={() => {
                   ref?.current?.close();
                   setOpen && setOpen(false);
@@ -1408,15 +1424,15 @@ const styles = StyleSheet.create({
   filterButton: {
     borderRadius: 4,
     borderWidth: 1,
-    padding: 2
+    padding: 2,
   },
   lightText: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   lightTextGrey: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     color: colors.manatee.color,
   },
   container: {
@@ -1437,7 +1453,7 @@ const styles = StyleSheet.create({
   },
   paymentIncludeText: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     color: colors.manatee.color,
     fontWeight: '300',
     paddingTop: 10,

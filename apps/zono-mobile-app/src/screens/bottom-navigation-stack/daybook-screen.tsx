@@ -163,6 +163,7 @@ export const DayBookScreen: React.FC<
             customerName: '',
             id: '',
             workspaceId: '',
+            spaceName: '',
           })
         );
       };

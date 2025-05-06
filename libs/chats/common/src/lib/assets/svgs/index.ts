@@ -110,7 +110,8 @@ import { ReactComponent as TagBlackOutline } from './tag-black-outline.svg';
 import Tag from './tag-black-outline.svg';
 import Send from './send-outline.svg';
 import FileUpload from './file-upload.svg';
-
+import SendOrderReceipt from './send-order-receipt.svg'
+import SendPaymentReceipt from './send-payment-receipt.svg'
 export const ChatSVGS = {
   MarketInfoIcon,
   BackIcon,
@@ -143,8 +144,8 @@ export const ChatSVGS = {
   Scheme: isWeb() ? SchemeWeb : SchemeNative,
   Invoice: isWeb() ? InvoiceWeb : InvoiceNative,
   DispatchNote: DispatchNoteWeb,
-  OrderReceipt: OrderReceiptWeb,
-  PaymentReceipt: PaymentReceiptWeb,
+  OrderReceipt: isWeb() ? OrderReceiptWeb : SendOrderReceipt,
+  PaymentReceipt: isWeb() ? PaymentReceiptWeb : SendPaymentReceipt,
   Template: isWeb() ? TemplateWeb : TemplateNative,
   Ledger: isWeb() ? LedgerWeb : LedgerNative,
   Payment: isWeb() ? PaymentWeb : PaymentNative,

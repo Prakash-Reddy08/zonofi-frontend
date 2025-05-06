@@ -5,6 +5,7 @@ import _ from 'lodash';
 
 interface CustomerSearchFooterProps {
   selectedIds: string[];
+  setSelectedIds: (va: string[]) => void;
   searchAddCustomers: () => void;
   assignedCustomerIds: string[];
   isMappingLoading: boolean;
@@ -13,28 +14,46 @@ interface CustomerSearchFooterProps {
 export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   selectedIds,
   searchAddCustomers,
+  setSelectedIds,
   isMappingLoading,
-  assignedCustomerIds
+  assignedCustomerIds,
 }) => {
-  const isContinueDisabled =
-    _.isEmpty(selectedIds);
-    const newCustomerIds = selectedIds?.filter(
-      (id) => !assignedCustomerIds?.includes(id)
-    );  
+  const isContinueDisabled = _.isEmpty(selectedIds);
+  const newCustomerIds = selectedIds?.filter(
+    (id) => !assignedCustomerIds?.includes(id)
+  );
   return (
     <div className="search-select-customer-drawer-footer">
-      <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
+      <div
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
+      >
         <GetString
-          text={
-            `${newCustomerIds?.length} Customers Selected`
-          }
+          text={`${newCustomerIds?.length} Customers Selected`}
           fontColor="#fff"
           fontSize="12px"
         />
+        {selectedIds?.length > 0 ? (
+          <div
+            onClick={() => {
+              setSelectedIds([]);
+            }}
+            style={{ ...globalStyles.mL16, cursor: 'ponter' }}
+          >
+            <GetString
+              text={'Clear Selection'}
+              fontColor="#DD360C"
+              fontSize="14px"
+              fontStyle="regular"
+              style={{
+                cursor: 'pointer',
+              }}
+            />
+          </div>
+        ) : null}
       </div>
       <DualButton
         primary={{
-          text: 'Add to Selected List',
+          text: 'Add to campaign',
           onClick: () => {
             searchAddCustomers();
           },
@@ -43,9 +62,9 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
           borderRadius: '4px',
           height: '43px',
           isLoading: isMappingLoading,
-          loadingText: 'Mapping Customers...'
+          loadingText: 'Mapping Customers...',
+          showArrow: true
         }}
-        showArrow={true}
       />
     </div>
   );

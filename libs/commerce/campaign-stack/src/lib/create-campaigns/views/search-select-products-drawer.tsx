@@ -61,7 +61,7 @@ export const SearchSelectProductsDrawer: React.FC<
   isMappingLoading,
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
-  
+
   const renderItems = (
     itemsList: CategoryFilterItem[],
     item: ProductVariants,
@@ -267,9 +267,7 @@ export const SearchSelectProductsDrawer: React.FC<
         status: (
           <Tag
             style={{
-              backgroundColor: product?.enabled
-                ? '#CCEFE0'
-                : '#F7CFC5',
+              backgroundColor: product?.enabled ? '#CCEFE0' : '#F7CFC5',
               text: product?.enabled ? '#135439' : '#631805',
               borderColor: 'transparent',
               borderRadius: 4,
@@ -284,7 +282,6 @@ export const SearchSelectProductsDrawer: React.FC<
         moq: product?.minOrderQty ?? '-',
         scheme: product?.promotions?.[0]?.promotion ?? '-',
         price: product?.price ? (product?.price / 100)?.toFixed(0) : '-',
-
       };
     });
   };
@@ -362,7 +359,7 @@ export const SearchSelectProductsDrawer: React.FC<
           }}
         >
           {productsListResponse?.isLoading ? (
-            <div style={{ flex: 1, display: 'flex' }}>
+            <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
               <TableSkeleton columnCount={3} />
             </div>
           ) : productsListResponse?.data?.products?.length === 0 ? (
@@ -383,6 +380,9 @@ export const SearchSelectProductsDrawer: React.FC<
       </div>
       <ProductSearchFooter
         selectedIds={productIds ?? []}
+        setSelectedIds={(ids) => {
+          onChange('draftProductIds', ids);
+        }}
         searchAddProducts={searchAddProducts}
         isMappingLoading={isMappingLoading}
         assignedProductIds={assignedProductIds ?? []}

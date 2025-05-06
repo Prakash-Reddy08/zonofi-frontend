@@ -3,6 +3,7 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 export const parsedProductsList: Record<any, ColumnConfig> = {
     productTitle: {
         name: 'Product Title',
+        isCheckboxField: true,
         field: 'checkboxText',
       },
       scheme: {
@@ -10,5 +11,10 @@ export const parsedProductsList: Record<any, ColumnConfig> = {
         isComponent: true
       },
       price: {name: 'Price'},
-      packSize: {name: 'packSize'}
+      packSize: {name: 'Pack Size'},
+      action: {
+        name: '',
+        alignment: 'flex-end',
+        isComponent: true
+      }
 };

@@ -4,6 +4,7 @@ import {
   ThemeContext,
   colors,
   Environment,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import React, { useState, useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -45,7 +46,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               fontWeight: theme.fontConfig.semiBold.fontWeight,
             }}
           >
-            Menu&nbsp;&nbsp;
+            Select&nbsp;&nbsp;
           </div>
           {isOpen ? (
             <img src={SVGS.DropdownUpArrow} />
@@ -68,7 +69,8 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
             borderColor: colors.chineseWhite.primary,
             borderRadius: 6,
             borderStyle: 'solid',
-            height: 88,
+            height: 'auto',
+            paddingBottom: 4,
           }}
         >
           <div
@@ -103,12 +105,16 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                 setIsOpen(false);
               }}
             >
-              <CustomSvg
-                svg={SVGS.UploadIcon}
+              <img
+                src={SHARED_SVGS.FileUpload}
+                style={{ width: 16, height: 16 }}
+              />
+              {/* <CustomSvg
+                svg={}
                 height={16}
                 width={16}
                 colors={{ fill: theme.text.primary }}
-              />
+              /> */}
               <div
                 style={{
                   paddingLeft: 8,
@@ -117,7 +123,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
-                Upload File
+                Upload from File
               </div>
             </div>
           ) : null}

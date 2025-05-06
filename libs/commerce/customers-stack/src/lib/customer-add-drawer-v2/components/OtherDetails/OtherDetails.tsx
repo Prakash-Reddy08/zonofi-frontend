@@ -85,7 +85,13 @@ const handleAddSegment = () => {
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
   // <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
-  <img src={SHARED_SVGS.SelectArrowDown} width={16} height={16} style={{ marginRight: '8px' }} alt="" />
+  <img
+    src={SHARED_SVGS.SelectArrowDown}
+    width={16}
+    height={16}
+    style={{ marginRight: '8px' }}
+    alt=""
+  />
 );
 
 const getImageIcon = (src: string, marginRight?: string, size?: string) => {
@@ -107,7 +113,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -116,7 +122,7 @@ const commonSelectStyles = {
     borderColor: '#e5e7eb',
   },
   // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI',
+  //   fontFamily: 'Segoe-UI-VF',
   //   fontSize: '10px',
   // },
 };
@@ -177,8 +183,11 @@ interface OtherDetailsProps {
   listDivisionAPIResponse: any;
   onBack: () => void;
   onContinue: () => void;
+  isLoading: boolean;
   selectedDivisions: SelectedDivisions;
   setSelectedDivisions: (value: any) => void;
+  isSwitchOn: boolean;
+  setIsSwitchOn: (value: boolean) => void;
 }
 
 interface DivisionOption {
@@ -213,14 +222,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   listDivisionAPIResponse,
   onBack,
   onContinue,
+  isLoading,
   selectedDivisions,
   setSelectedDivisions,
+  isSwitchOn,
+  setIsSwitchOn,
 }) => {
   // RTK Queries
 
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
-  const [isSwitchOn, setIsSwitchOn] = useState(true);
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
   const [stateOptions, setStateOptions] = useState<
     {
@@ -240,6 +251,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     setIsSwitchOn(event.target.checked);
     console.log('Switch toggled:', event.target.checked);
   };
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   useEffect(() => {
     getStatesAPI();
@@ -505,7 +520,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   className="form-field"
                   style={{
                     marginBottom: 20,
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                   }}
                 >
                   
@@ -564,7 +579,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   className="form-field"
                   style={{
                     marginBottom: 20,
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                   }}
                 >
                  
@@ -634,7 +649,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 className="form-field"
                 style={{
                   marginBottom: 20,
-                  fontFamily: "'Segoe UI', sans-serif",
+                  fontFamily: "'Seogoe-UI-VF', sans-serif",
                 }}
               >
                 <div className="segment_list">
@@ -693,7 +708,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   priceList: {
                     code: e?.id,
                     name: e?.title,
-                    criteria: e?.subtitle
+                    criteria: e?.subtitle,
                   },
                 });
               }}
@@ -810,7 +825,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
             {!isSwitchOn && (
               <div className="shipping_address_sec">
-                <h3 style={{ marginTop: 16, marginBottom: 16 }}>Shipping Address</h3>
+                <h3 style={{ marginTop: 16, marginBottom: 16 }}>
+                  Shipping Address
+                </h3>
                 <div
                   className="form-field"
                   style={{
@@ -947,7 +964,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section>
           <section className="credit-settings">
-            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>Language Setting</h3>
+            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>
+              Language Setting
+            </h3>
             <div
               style={{
                 flexDirection: 'column',
@@ -1091,12 +1110,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '48%' }}
-          label="Add Customer"
+          // label="Add Customer"
+          label={
+            isLoading
+              ? 'Adding...'
+              : isEdit
+                ? 'Update Customer'
+                : 'Add Customer'
+          }
           variant="primary"
           size="medium"
           shape="squared"
           startIcon={<Check size={20} />}
-          // isLoading={isLoading}
+          isLoading={isLoading}
           // disabled={isLoading || isLoadingCustomer}
           onClick={onContinue}
         />

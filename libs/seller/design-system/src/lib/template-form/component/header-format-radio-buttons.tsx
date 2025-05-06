@@ -28,9 +28,9 @@ export const RowRadioButtonsGroup: React.FC<{
       gap: '4px',
     },
     '&.MuiTypography-root': {
-      font: 'Segoe UI',
+      font: 'Seogoe-UI-VF',
       margin: 0,
-      fontFamily: 'Segoe-UI',
+      fontFamily: 'Segoe-UI-VF',
       fontSize: '14px',
       fontWeight: 500,
       lineHeight: '20px',
@@ -43,7 +43,7 @@ export const RowRadioButtonsGroup: React.FC<{
         '&.MuiFormControl-root': {
           width: '100%',
           justifyContent: 'space-between',
-          font: 'Segoe UI',
+          font: 'Seogoe-UI-VF',
           fontSize: '14px',
           fontWeight: 500,
           lineHeight: '20px',
@@ -59,7 +59,7 @@ export const RowRadioButtonsGroup: React.FC<{
           justifyContent: 'space-between',
           alignItems: 'center',
           width: '100%',
-          font: 'Segoe UI',
+          font: 'Seogoe-UI-VF',
           color: '#000000',
           '& .MuiRadio': {
             color: '#8c8c8c',

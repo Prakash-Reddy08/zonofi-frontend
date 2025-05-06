@@ -79,15 +79,21 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
     },
     navigateToUploadCustomers: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
 
     navigateToUploadProducts: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
     },
 
+    navigateToUploadProductsHistory: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
+    },
+    navigateToUploadCustomersHistory: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
+    },
     navigateToUploadDivisions: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path);
     },
 
     navigateToUploadHeadDivisions: () => {
@@ -103,7 +109,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
 
     navigateToUploadCfa: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path);
     },
 
     navigateToCreateManualReturn: () => {

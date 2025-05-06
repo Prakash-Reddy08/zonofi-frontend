@@ -992,70 +992,114 @@ export default class App {
     });
 
     ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
-      console.log('folderPath: ', folderPath);
-      try {
-        const allFiles = readdirSync(folderPath);
-        const validFiles = [];
+      const savedPreferences = loadPreferences();
+      const companyName = savedPreferences?.settings?.companyName;
 
-        for (const file of allFiles) {
-          const extension = file.split('.').pop()?.toLowerCase();
-          if (!['pdf', 'jpg', 'jpeg', 'png'].includes(extension)) continue;
-
-          validFiles.push(file);
-        }
-
-        console.log('Filtered files: ', validFiles);
-
-        if (validFiles.length === 0) {
+      const processFilesInFolder = async (finalFolderPath) => {
+        if (!fs.existsSync(finalFolderPath)) {
           return {
             success: false,
-            message:
-              'No matching PDF/JPG/PNG files found in the selected folder.',
+            message: `No invoice files found to sync`,
             files: null,
           };
         }
 
-        const processedFiles = await Promise.all(
-          validFiles.map(async (file) => {
-            const fullPath = path.join(folderPath, file);
-            try {
-              const blob = await convertToBlob(fullPath);
-              const base64Content = await blobToBase64(blob);
+        try {
+          const allFiles = readdirSync(finalFolderPath);
+          const validFiles = [];
 
-              const ext = path.extname(file).toLowerCase();
-              const fileType =
-                {
-                  '.pdf': 'application/pdf',
-                  '.jpg': 'image/jpeg',
-                  '.jpeg': 'image/jpeg',
-                  '.png': 'image/png',
-                }[ext] || 'application/octet-stream';
+          for (const file of allFiles) {
+            const extension = file.split('.').pop()?.toLowerCase();
+            if (!['pdf', 'jpg', 'jpeg', 'png'].includes(extension)) continue;
 
-              return {
-                fileName: file,
-                base64Content,
-                fileType,
-              };
-            } catch (error) {
-              console.error('Error processing file:', file, error);
-              return null;
-            }
-          })
-        );
+            validFiles.push(file);
+          }
 
-        return {
-          success: true,
-          message: 'Files processed and uploaded successfully.',
-          files: processedFiles.filter((f) => f !== null),
-        };
-      } catch (error) {
-        console.error('Error reading folder:', error);
-        return {
-          success: false,
-          message: `An error occurred: ${error.message}`,
-          files: null,
-        };
+          console.log('Filtered files: ', validFiles);
+
+          if (validFiles.length === 0) {
+            return {
+              success: false,
+              message: 'No invoice files found to sync.',
+              files: null,
+            };
+          }
+
+          const processedFiles = await Promise.all(
+            validFiles.map(async (file) => {
+              const fullPath = path.join(finalFolderPath, file);
+              try {
+                const blob = await convertToBlob(fullPath);
+                const base64Content = await blobToBase64(blob);
+
+                const ext = path.extname(file).toLowerCase();
+                const fileType =
+                  {
+                    '.pdf': 'application/pdf',
+                    '.jpg': 'image/jpeg',
+                    '.jpeg': 'image/jpeg',
+                    '.png': 'image/png',
+                  }[ext] || 'application/octet-stream';
+
+                return {
+                  fileName: file,
+                  base64Content,
+                  fileType,
+                };
+              } catch (error) {
+                console.error('Error processing file:', file, error);
+                return null;
+              }
+            })
+          );
+
+          return {
+            success: true,
+            message: 'Files processed and uploaded successfully.',
+            files: processedFiles.filter((f) => f !== null),
+          };
+        } catch (error) {
+          console.error('Error reading folder:', error);
+          return {
+            success: false,
+            message: `An error occurred: ${error.message}`,
+            files: null,
+          };
+        }
+      };
+
+      if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
+        if (!companyName) {
+          return {
+            success: false,
+            message: 'Company GUID not found',
+            files: null,
+          };
+        }
+
+        let finalFolderPath = folderPath;
+        if (!folderPath.includes(companyName)) {
+          finalFolderPath = path.join(folderPath, companyName);
+        }
+
+        console.log('Final folderPath (TALLY): ', finalFolderPath);
+
+        return await processFilesInFolder(finalFolderPath);
       }
+
+      if (savedPreferences?.userData?.selectedErpType === 'CUSTOM') {
+        const finalCustomFolderPath = folderPath;
+
+        console.log('Final folderPath (CUSTOM): ', finalCustomFolderPath);
+
+        return await processFilesInFolder(finalCustomFolderPath);
+      }
+
+      return {
+        success: false,
+        message: 'Unsupported ERP type',
+        files: null,
+      };
     });
 
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
@@ -1071,7 +1115,6 @@ export default class App {
           isSyncPriceList,
           isSyncInvoices,
           isSyncLedger,
-          isAll,
         } = savedPreferences?.settings || {};
 
         const masterSyncMap = {
@@ -1086,22 +1129,18 @@ export default class App {
           const extension = file.split('.').pop()?.toLowerCase();
           if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
 
-          let shouldIncludeFile = isAll;
+          const isCustomerFile = /customer/i.test(file);
+          const isProductFile = /product/i.test(file);
+          const isPriceListFile = /pricelist/i.test(file);
+          const isInvoiceFile = /invoice/i.test(file);
+          const isLedgerFile = /ledger/i.test(file);
 
-          if (!isAll) {
-            const isCustomerFile = /customer/i.test(file);
-            const isProductFile = /product/i.test(file);
-            const isPriceListFile = /pricelist/i.test(file);
-            const isInvoiceFile = /invoice/i.test(file);
-            const isLedgerFile = /ledger/i.test(file);
-
-            shouldIncludeFile =
-              (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
-              (masterSyncMap['PRODUCT_MASTER'] && isProductFile) ||
-              (masterSyncMap['PRICE_LIST'] && isPriceListFile) ||
-              (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
-              (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile);
-          }
+          const shouldIncludeFile =
+            (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
+            (masterSyncMap['PRODUCT_MASTER'] && isProductFile) ||
+            (masterSyncMap['PRICE_LIST'] && isPriceListFile) ||
+            (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
+            (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile);
 
           if (!shouldIncludeFile) continue;
 
@@ -1271,8 +1310,38 @@ export default class App {
 
     ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
       try {
-        const files = readdirSync(folderPath).filter((file) =>
-          ['pdf', 'jpg', 'jpeg', 'png'].some((ext) => file.endsWith(ext))
+        const savedPreferences = loadPreferences();
+        const companyName = savedPreferences?.settings?.companyName;
+        const erpSystemCode = savedPreferences?.userData?.selectedErpType;
+
+        let finalFolderPath = folderPath;
+
+        if (erpSystemCode === 'TALLY') {
+          if (!companyName) {
+            return {
+              success: false,
+              message: 'companyName not found in settings.',
+            };
+          }
+
+          if (!folderPath.includes(companyName)) {
+            finalFolderPath = path.join(folderPath, companyName);
+          }
+        }
+
+        console.log('Final folderPath for moving files:', finalFolderPath);
+
+        if (!existsSync(finalFolderPath)) {
+          return {
+            success: false,
+            message: 'Folder path does not exist.',
+          };
+        }
+
+        const files = readdirSync(finalFolderPath).filter((file) =>
+          ['pdf', 'jpg', 'jpeg', 'png'].some((ext) =>
+            file.toLowerCase().endsWith(ext)
+          )
         );
 
         if (files.length === 0) {
@@ -1283,18 +1352,18 @@ export default class App {
           };
         }
 
-        const backupFolder = path.join(folderPath, 'backup');
+        const backupFolder = path.join(finalFolderPath, 'backup');
         if (!existsSync(backupFolder)) {
           mkdirSync(backupFolder);
         }
 
         for (const file of files) {
-          const filePath = path.join(folderPath, file);
+          const filePath = path.join(finalFolderPath, file);
           const newPath = path.join(backupFolder, file);
 
           try {
             renameSync(filePath, newPath);
-            console.log(`Moved file: ${file} → ${file}`);
+            console.log(`Moved file: ${file} → backup folder`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }
@@ -1340,6 +1409,10 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+      return true;
+    });
+
+    ipcMain.handle('initializeAutomaticSync', () => {
       initializeSyncJob();
       initializeSyncNowJob();
       initializeTallySalesOrderSync();
@@ -1513,8 +1586,6 @@ export default class App {
     let currentCronJobSyncNow: CronJob | null = null;
     let currentCronJobTallySalesOrder: CronJob | null = null;
     let currentCronJobCustomSalesOrder: CronJob | null = null;
-    let currentCronJobUploadS3: CronJob | null = null;
-    let curretnCronJobUploadS3Custom: CronJob | null = null;
     let executionCount = 0;
     let isCronRunning = false;
 

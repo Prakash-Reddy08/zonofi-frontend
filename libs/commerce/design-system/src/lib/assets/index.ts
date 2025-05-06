@@ -8,6 +8,7 @@ import LeftArrow from './pngs/icon-left-back-grey.png';
 import SelectCustomersImage from './pngs/select-customers-image.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
+import EscIcon from './svgs/EscIcon.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CloseIcon from './svgs/closeIcon.svg';
@@ -19,6 +20,7 @@ import { ReactComponent as DropDown } from './svgs/Dropdown.svg';
 import Filter from './svgs/filterGrey.svg';
 import Sort from './svgs/sortbyIcons.svg';
 import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
+import { ReactComponent as LeftArrowComp } from './svgs/arrow_left.svg';
 import rightArrowCircleIconActive from './svgs/rightArrowCircleIconActive.svg';
 import sortbyIcon from './svgs/sortbyIcon.svg';
 import emptyStateIcon from './svgs/emptyStateIcon.svg';
@@ -89,6 +91,7 @@ import ThreeDotsHorizontalPath from './svgs/three-dot-horizontal.svg';
 import BotLarge from './svgs/bot_large.svg';
 import { ReactComponent as BotLargeComponent } from './svgs/bot_large.svg';
 import Info from './svgs/info.svg';
+import NoProductImage from './pngs/NoProductImage.png';
 import { ReactComponent as InfoComponent } from './svgs/info.svg';
 import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_large.svg';
 import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
@@ -104,9 +107,12 @@ import CheckedBig from './svgs/checked_big.svg';
 import UncheckedBig from './svgs/unchecked_big.svg';
 import DownloadPath from './svgs/download.svg';
 import { ReactComponent as Download } from './svgs/download.svg';
+import { ReactComponent as EditPencilBlackIcon } from './svgs/EditPencilBlackIcon.svg';
 import OrderHistory from './svgs/order_history.svg';
 import { ReactComponent as ReOrder } from './svgs/reorder.svg';
 import { ReactComponent as UploadIcon } from './svgs/upload.svg';
+import { ReactComponent as BulkUploadIcon } from './svgs/BulkUploadIcon.svg';
+import { ReactComponent as AddCircleBlackIcon } from './svgs/AddCircleBlackIcon.svg';
 import { ReactComponent as SearchLarge } from './svgs/searchLarge.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
@@ -169,16 +175,21 @@ import CheckboxDisabled from './svgs/checkbox-disabled.svg';
 import CheckboxDisabledNew from './svgs/checkbox-disabledNew.svg';
 import { ReactComponent as TickDoneCheck } from './svgs/tick-done-check.svg';
 import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
+import { ReactComponent as UploadHistory } from './svgs/upload-history.svg';
 import Invoice from './svgs/invoice.svg';
 import RemoveIcon from './svgs/remove-icon.svg';
+import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
+import NoProductSVG from './svgs/NoproductSVG.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
+  EscIcon: EscIcon,
   DownloadBlue: DownloadBlue,
   DownloadGrey: DownloadGrey,
   CheckBoxGreen: CheckBoxGreen,
   CheckBox: CheckBox,
   CloseIcon: CloseIcon,
+  RupeeComp,
   CloseIconComponent,
   CalendarIcon: CalendarIcon,
   CreateIcon: CreateIcon,
@@ -204,6 +215,7 @@ export const SVGS = {
   CheckCircleIcon: CheckCircleIcon,
   Delete: Delete,
   DeleteNewIcon: DeleteNewIcon,
+  LeftArrowComp,
   Customer: Customer,
   CloseDrawer: CloseDrawer,
   AtSign: AtSign,
@@ -272,11 +284,14 @@ export const SVGS = {
   CheckedBig: CheckedBig,
   UncheckedBig: UncheckedBig,
   Download: Download,
+  EditPencilBlackIcon: EditPencilBlackIcon,
   DownloadPath,
   DownloadIcon: DownloadIcon,
   OrderHistory: OrderHistory,
   ReOrder: ReOrder,
   UploadIcon: UploadIcon,
+  BulkUploadIcon: BulkUploadIcon,
+  AddCircleBlackIcon: AddCircleBlackIcon,
   SearchLarge: SearchLarge,
   InfoIcon: InfoIcon,
   Tick: Tick,
@@ -338,6 +353,8 @@ export const SVGS = {
   CloseIconBlack,
   Invoice,
   RemoveIcon,
+  UploadHistory,
+  NoProductSVG,
 };
 
 export const PNGS = {
@@ -349,4 +366,5 @@ export const PNGS = {
   Upload2X: Upload2X,
   LeftArrow,
   SelectCustomersImage,
+  NoProductImage,
 };

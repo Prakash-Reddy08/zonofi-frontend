@@ -86,13 +86,16 @@ export const useGetThreads = () => {
     channelDataRef.current[channelId] = channel;
     if (!unreadCountInputDataRef.current.channels.includes(channelId)) {
       const { type = '', lastVisitedTimeToken = '' } = channel || {};
-      const metadata: ChannelLastTimeMetadata = {
-        type: type,
-        lastTimetoken: lastVisitedTimeToken,
-      };
       if (!isEmpty(lastVisitedTimeToken)) {
+        const lastVisited = `${lastVisitedTimeToken}${'0'.repeat(
+          17 - lastVisitedTimeToken.length
+        )}`;
+        const metadata: ChannelLastTimeMetadata = {
+          type: type,
+          lastTimetoken: lastVisited,
+        };
         unreadCountInputDataRef.current.channels.push(channelId);
-        unreadCountInputDataRef.current.timetokens.push(lastVisitedTimeToken);
+        unreadCountInputDataRef.current.timetokens.push(lastVisited);
         unreadCountInputDataRef.current.metadata[channelId] = metadata;
       }
     }
@@ -200,17 +203,31 @@ export const useGetThreads = () => {
       type: ChannelCustomType,
       filters: FiltersPayload
     ): Promise<ChannelDetails[]> => {
-      const response = await fetchThreadsData({
-        channelType: ThreadTabTypeMap[type] || 'C',
-        filters,
-        nextPageToken: undefined,
-      });
-      if (!response?.data.length) return [];
-      return response.data.map(
-        (item) => processThreadData(item) as ChannelDetails
-      );
+      let nextPageToken: string | undefined = undefined;
+      let hasNextPage: boolean = true;
+      const channelData: ChannelDetails[] = [];
+      while (hasNextPage) {
+        const response = await fetchThreadsData({
+          channelType: ThreadTabTypeMap[type] || 'C',
+          filters,
+          nextPageToken,
+        });
+        if (!response || !response?.data.length) {
+          hasNextPage = false;
+          break;
+        }
+        response.data.forEach((item) => {
+          const data = processThreadData(item);
+          if (data) {
+            processChannelItem(data);
+            channelData.push(data as ChannelDetails);
+          }
+        });
+        nextPageToken = response.nextPage;
+      }
+      return channelData;
     },
-    [fetchThreadsData, processThreadData]
+    [fetchThreadsData, processChannelItem, processThreadData]
   );
 
   const fetchRemainingThreads = useCallback(
@@ -237,41 +254,46 @@ export const useGetThreads = () => {
       isClosedIssues = false,
       refresh = false,
     }: ThreadsPayload): Promise<ChannelDetails[]> => {
-      if (refresh) nextPageTokenRef.current[type] = undefined;
-      const isFilterApplied =
-        !isUndefined(filters) && hasAppliedFilters(filters);
-      const selectorFn =
-        type === ChannelCustomType.IssueThread && isClosedIssues
-          ? selectorMap['closedissues']
-          : selectorMap[type as keyof typeof selectorMap];
-      if (isFilterApplied) {
-        const data = await fetchFilteredThreads(type, filters);
+      try {
+        if (refresh) nextPageTokenRef.current[type] = undefined;
+        const isFilterApplied =
+          !isUndefined(filters) && hasAppliedFilters(filters);
+        const selectorFn =
+          type === ChannelCustomType.IssueThread && isClosedIssues
+            ? selectorMap['closedissues']
+            : selectorMap[type as keyof typeof selectorMap];
+        if (isFilterApplied) {
+          const data = await fetchFilteredThreads(type, filters);
 
-        if (type === ChannelCustomType.CustomerThread) {
-          return sortThreads(data as ChannelDetails[]);
+          if (type === ChannelCustomType.CustomerThread) {
+            return sortThreads(data as ChannelDetails[]);
+          }
+          const threadsData = selectorFn?.(store.getState()) ?? [];
+          const filteredIds = data
+            .map(({ id }) => id)
+            .filter((x) => !isUndefined(x));
+
+          const filteredThreads = threadsData.filter(({ id }) =>
+            filteredIds.includes(id)
+          );
+          const finalThreads = await fetchRemainingThreads(
+            type,
+            filteredIds,
+            filteredThreads
+          );
+          return sortThreads(finalThreads as ChannelDetails[]);
         }
-        const threadsData = selectorFn?.(store.getState()) ?? [];
-        const filteredIds = data
-          .map(({ id }) => id)
-          .filter((x) => !isUndefined(x));
-
-        const filteredThreads = threadsData.filter(({ id }) =>
-          filteredIds.includes(id)
-        );
-        const finalThreads = await fetchRemainingThreads(
-          type,
-          filteredIds,
-          filteredThreads
-        );
-        return sortThreads(finalThreads as ChannelDetails[]);
+        await fetchThreadsList({ type });
+        const updatedThreads =
+          (await waitForStoreUpdate(
+            () => selectorFn?.(store.getState()) ?? [],
+            (val) => val.length > 0
+          )) || [];
+        return sortThreads(updatedThreads);
+      } catch (error) {
+        console.log('fetchThreads error:', error);
+        return [];
       }
-      await fetchThreadsList({ type });
-      const updatedThreads =
-        (await waitForStoreUpdate(
-          () => selectorFn?.(store.getState()) ?? [],
-          (val) => val.length > 0
-        )) || [];
-      return sortThreads(updatedThreads);
     },
     [
       fetchFilteredThreads,

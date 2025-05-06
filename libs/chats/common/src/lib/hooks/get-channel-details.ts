@@ -1,5 +1,6 @@
 import {
   ChannelDetails,
+  ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
   getCurrentChannelId,
@@ -13,8 +14,7 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
-import { updateLastVisitTimetoken } from '../functions';
-import { usePubNub } from 'pubnub-react';
+import { useUpdateLastVisitedTime } from './update-last-visited-time';
 
 interface GetChannelDetailsProps {
   onSuccess?: (data?: ChannelDetails) => void;
@@ -23,12 +23,12 @@ interface GetChannelDetailsProps {
 
 export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const { onSuccess, onError } = props;
-  const pubnub = usePubNub();
   const workspaceId = getWorkspaceId(store.getState());
   const [fetch, response] = useLazyGetChannelDetailsQuery();
   const [fetchCustomer, customerResponse] = useLazyGetCustomerListSearchQuery();
   const allChannels = getAllChannelsAndThreads(store.getState());
   const currentChannelId = useAppSelector(getCurrentChannelId);
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const [isLoading, setIsLoading] = useState(false);
   const [channelId, setChannelId] = useState('');
@@ -51,9 +51,11 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       })
         .unwrap()
         .then((data) => {
+          const isCustomerThread =
+            data.type === 'C' || data.type === ChannelTypeEnum.CUSTOMERTHREAD;
           if (currentChannelId !== channelId)
-            updateLastVisitTimetoken(pubnub, currentChannelId);
-          updateLastVisitTimetoken(pubnub, currentChannelId);
+            updateLastVisit({ channelId: currentChannelId, isCustomerThread });
+          updateLastVisit({ channelId, isCustomerThread });
 
           if (data?.customerId) {
             fetchCustomer({

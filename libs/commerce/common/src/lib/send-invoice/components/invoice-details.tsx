@@ -1,8 +1,10 @@
 import React from 'react';
 import { SendInvoice } from '../common/interface';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoiceDetailsProps {
   invoice: SendInvoice;
+  isLoading: boolean;
 }
 
 export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
@@ -17,7 +19,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
             Invoice Amount
           </span>
           <span className="invoice-details-body-item-text invoice-amount">
-            {invoice?.invoiceAmount || '-'}
+            {getFormattedAmount(invoice?.invoiceAmount) || '-'}
           </span>
         </div>
         <div className="invoice-details-body-item">
@@ -25,7 +27,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
             Received Amount
           </span>
           <span className="invoice-details-body-item-text received-amount">
-            {invoice?.receivedAmount || '-'}
+            {getFormattedAmount(invoice?.receivedAmount) || '-'}
           </span>
         </div>
         <div className="invoice-details-body-item">
@@ -33,7 +35,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
             Balance Amount
           </span>
           <span className="invoice-details-body-item-text balance-amount">
-            {invoice?.balanceAmount || '-'}
+            {getFormattedAmount(invoice?.balanceAmount) || '-'}
           </span>
         </div>
         <div className="invoice-details-body-item">
@@ -53,7 +55,17 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
         <div className="invoice-details-body-item">
           <span className="invoice-details-body-item-heading">Attachments</span>
           <span className="invoice-details-body-item-text attachments">
-            '-'
+            {invoice?.docs ? (
+              <a
+                href={invoice?.docs[0]}
+                target="_blank"
+                className="primary-font-regular"
+              >
+                Invoice
+              </a>
+            ) : (
+              '-'
+            )}
           </span>
         </div>
       </div>

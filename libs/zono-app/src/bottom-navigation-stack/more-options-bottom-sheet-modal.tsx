@@ -34,13 +34,12 @@ export const MoreOptionBottomSheetModal = forwardRef(
     );
     const {
       onChange,
-      activeIndex,
       navigation,
       backdrop,
       onBackDropClick,
       onAddCustomerModal,
     } = props;
-    
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -70,10 +69,22 @@ export const MoreOptionBottomSheetModal = forwardRef(
         },
         permission: isUserAllowedToAddCustomer,
       },
+      // {
+      //   key: ['sales', 'distributor'],
+      //   name: Strings.CREATE_ORDER,
+      //   icon: <SVGS.CreateOrder />,
+      //   onPress: () => {
+      //     onBackDropClick?.();
+      //     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+      //       screen: ZONOAPPROUTES.CREATE_ORDER_FROM_THREAD_SCREEN,
+      //     });
+      //   },
+      //   permission: true,
+      // },
       {
         key: ['sales'],
         name: Strings.VIEW_PENDING_INVOICES,
-        icon: <SVGS.PlaceOrderLight />,
+        icon: <SVGS.EditBlack />,
         onPress: () => {
           onBackDropClick?.();
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -96,18 +107,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
             params: {
               isPending: true,
             },
-          });
-        },
-        permission: true,
-      },
-      {
-        key: ['distributor'],
-        name: Strings.PLACE_ORDER,
-        icon: <SVGS.PlaceOrderLight />,
-        onPress: () => {
-          onBackDropClick?.();
-          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-            screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
           });
         },
         permission: true,
@@ -148,11 +147,12 @@ export const MoreOptionBottomSheetModal = forwardRef(
               [
                 globalStyles.flex1,
                 globalStyles.flexColAlFlexStartJcCenter,
-                globalStyles.borderRd10,
+                globalStyles.borderRd6,
                 globalStyles.mB30,
+                globalStyles.pV8,
                 {
                   backgroundColor: colors['lightTheme'].white,
-                  width: ACTUAL_WIDTH * 0.7,
+                  width: ACTUAL_WIDTH * 0.6,
                 },
               ],
             ]}
@@ -160,23 +160,25 @@ export const MoreOptionBottomSheetModal = forwardRef(
             {filteredMoreOptions.map((item, index) => (
               <View key={index}>
                 <Pressable
-                  style={[globalStyles.p18, globalStyles.flexRowAlCenter]}
+                  style={[
+                    globalStyles.pV8,
+                    globalStyles.pH16,
+                    globalStyles.flexRowAlCenter,
+                  ]}
                   onPress={item.onPress}
                 >
-                  {item.icon}
-                  <Text style={[styles.text, globalStyles.ttHovesMedium16]}>
+                  <View
+                    style={[
+                      globalStyles.alCentJcCenter,
+                      { width: ACTUAL_WIDTH * 0.06 },
+                    ]}
+                  >
+                    {item.icon}
+                  </View>
+                  <Text style={[styles.text, globalStyles.ttHovesMedium14]}>
                     {item.name}
                   </Text>
                 </Pressable>
-                {index < filteredMoreOptions.length - 1 && (
-                  <View
-                    style={{
-                      height: 1.5,
-                      width: ACTUAL_WIDTH * 0.7,
-                      backgroundColor: colors['lightTheme'].snowColor,
-                    }}
-                  />
-                )}
               </View>
             ))}
           </View>
@@ -189,6 +191,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
 const styles = StyleSheet.create({
   text: {
     color: colors['lightTheme'].primaryTextBlack,
-    marginLeft: 10,
+    marginLeft: 12,
   },
 });

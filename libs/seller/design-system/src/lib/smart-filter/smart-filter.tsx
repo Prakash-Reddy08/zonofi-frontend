@@ -1130,7 +1130,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : "#000000",
+                  fill: highlight ? theme.filter.highlight : "#262626",
                 }}
               />
             )}
