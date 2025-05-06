@@ -1,0 +1,112 @@
+.sidebar-root {
+  margin: 8px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: row;
+
+  .sidebar-primary {
+    display: flex;
+    flex-direction: column;
+    width: 48px;
+    gap: 4px;
+
+    .workspace-container {
+      border-radius: 8px;
+      background-color: #132c45;
+      padding: 4px;
+      align-items: center;
+      justify-content: center;
+      display: flex;
+
+      .avatar-hover-backdrop {
+        padding: 6px;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+        border-radius: 20px;
+        background-color: transparent;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #ffffff29;
+        }
+      }
+    }
+
+    .primary-list {
+      display: flex;
+      border-radius: 8px;
+      background-color: #132c45;
+      gap: 8px;
+      flex: 1;
+    }
+  }
+
+  .sidebar-secondary {
+    border-radius: 8px;
+    background-color: #ffffff;
+    width: 68px;
+  }
+}
+
+.workspace-avatar {
+  width: 32px;
+  height: 32px;
+  background: #c2dbff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: #c2dbff66 0px 2px 0px 0px;
+
+  img {
+    width: 32px;
+    height: 32px;
+    border-radius: 12px;
+  }
+
+  .profile-initials {
+    color: #0058d9;
+    font-size: 16px;
+    text-transform: uppercase;
+  }
+}
+
+.workspace-list {
+  background-color: #ffffff;
+  padding: 8px 0;
+  min-width: 250px;
+
+  .workspace-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    cursor: pointer;
+
+    .ws-details-with-logo {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+    }
+
+    .ws-details {
+      display: flex;
+      flex-direction: column;
+
+      .ws-name {
+        font-size: 14px;
+        color: #262626;
+      }
+
+      .ws-code {
+        font-size: 12px;
+        color: #8c8c8c;
+      }
+    }
+    &:hover {
+      background-color: #ebf6fd;
+    }
+  }
+}
