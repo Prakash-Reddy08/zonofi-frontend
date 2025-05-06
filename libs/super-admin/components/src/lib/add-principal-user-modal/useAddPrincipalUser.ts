@@ -1,6 +1,9 @@
 import {
+  dispatch,
+  ErrorVariants,
   SellerDetailsBusinessCategory,
   SellerDetailsIndustry,
+  showToast,
   useCretePrincipalUserMutation,
   useLazyGetAllStatesQuery,
   useLazyValidateGSTDetailsQuery,
@@ -286,6 +289,25 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
       setGstToggle(false);
       setShowAddressFields(false);
       onClose();
+      dispatch(
+        showToast({
+          message: `User created Successfully!`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (createPrincipalUserAPIResponse?.isError) {
+      console.log(createPrincipalUserAPIResponse);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (createPrincipalUserAPIResponse?.error as any)?.data
+            ?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [createPrincipalUserAPIResponse]);
   useEffect(() => {

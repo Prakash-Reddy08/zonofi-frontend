@@ -549,3 +549,50 @@ export type AddPrincipalUserRequest = {
   gstValidationEndDate?: string;
   isTrialDataNeeded?: boolean;
 };
+
+export type AddPrincipalUserResponse = {
+  id: string;
+  spaceName: string;
+  code: string;
+  address: {
+    address1: string;
+    address2: string;
+    city: string;
+    state: string;
+    pincode: string;
+  };
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  timeZone: string;
+  isBuyer: boolean;
+  isSeller: boolean;
+  businessCategory: string;
+  industry: string;
+  defaultCurrencyCode: string;
+  isoLanguageCode: string;
+  isoCountryCode: string;
+  isSelfOnboarded: boolean;
+  businessDetails: {
+    id: string;
+    companyName: string;
+    companyEmail: string;
+    physicalAddress: {
+      address1: string;
+      address2: string;
+      city: string;
+      state: string;
+      pincode: string;
+    };
+    legalName: string;
+    workspaceId: string;
+    createdDate: string;
+    updatedDate: string;
+    isSandBox: boolean;
+    isAutoInvoiceComm: boolean;
+  };
+  mobile: string;
+  hostedPaymentPageId: string;
+  hostedPaymentPageUrl: string;
+  message: string;
+};
