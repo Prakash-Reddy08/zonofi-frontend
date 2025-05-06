@@ -8,6 +8,7 @@ import {
   useLazyGetAllStatesQuery,
   useLazyValidateGSTDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 
 interface FormState {
@@ -264,7 +265,7 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
         companyName: formData.companyName,
         firstName: formData.contactName,
         email: formData.email,
-        gstin: formData.gstin,
+        gstIn: formData.gstin,
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
@@ -275,7 +276,7 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
           state: formData.state,
           pincode: formData.pinCode,
         },
-        gstValidationEndDate: formData.validTill,
+        gstValidityEndDate: moment(formData.validTill).format('YYYY-MM-DD'),
         isTrialDataNeeded: formData.isTrialDataNeeded,
       });
     }
