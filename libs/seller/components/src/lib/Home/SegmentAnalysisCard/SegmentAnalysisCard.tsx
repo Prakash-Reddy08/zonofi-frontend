@@ -68,22 +68,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     metric,
     defaultDrillDown,
   });
-  const getPieChartContainerPosition = (index: number) => {
-    const container = document.querySelector(
-      '.segment-analysis-card-root'
-    ) as HTMLElement;
-    if (!container) return 0;
-    const containerWidth = container.offsetWidth;
-
-    const pieChartWidth = containerWidth * 0.9;
-    const margin = 20;
-
-    const chartLeft = (pieChartWidth + margin) * index;
-    return chartLeft;
-  };
-
-  const chartOffsetX = getPieChartContainerPosition(chartIndex);
-  const chartOffsetY = 0;
 
   useEffect(() => {
     setDrillDown(false);
@@ -166,20 +150,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           </span>
         </div>
       )}
-      {hoveredLabel.show &&
-        hoveredLabel.chartOffsetX === chartOffsetX &&
-        hoveredLabel.chartOffsetY === chartOffsetY && (
-          <div
-            className="rechart-tool-tip"
-            style={{
-              ...theme.fontConfig.regular,
-              left: hoveredLabel.x + chartOffsetX + 10,
-              top: hoveredLabel.y + chartOffsetY + 125,
-            }}
-          >
-            {hoveredLabel?.name}
-          </div>
-        )}
       {/* <HorizantalBarGraph data={pieChartData} /> */}
       <HorizontalBarGraph data={pieChartData} />
     </div>
