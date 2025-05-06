@@ -62,6 +62,7 @@ export const DispatchView: React.FC<Props> = () => {
           headerText={Strings.SORRY_NO_PAYMENT_FOUND}
         />
       )}
+      showsVerticalScrollIndicator={false}
     />
   );
 };
