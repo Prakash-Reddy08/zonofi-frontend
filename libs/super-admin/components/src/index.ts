@@ -10,3 +10,4 @@ export * from './lib/toast';
 export * from './lib/loading-spinner';
 export * from './lib/search-card';
 export * from './lib/column-filter';
+export * from './lib/add-principal-user-modal/add-principal-user-modal';
