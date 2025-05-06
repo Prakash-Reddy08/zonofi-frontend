@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_ROUTES, SHARED_WEBPS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -395,7 +395,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       }}
     >
       <img
-        src={SHARED_WEBPS.SignUpBgWebp}
+        src={SHARED_SVGS.SignUpBg}
         alt=""
         style={{
           width: '100%',

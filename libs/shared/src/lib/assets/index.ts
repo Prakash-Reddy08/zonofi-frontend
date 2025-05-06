@@ -459,7 +459,6 @@ import AddBlueIcon from './svgs/add-blue.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
-import SignUpBg from './pngs/sign-up-bg.png';
 import UploadOrder from './pngs/upload-order.png';
 import InfoBlue3d from './pngs/info-blue-3d.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
@@ -504,7 +503,6 @@ import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
-import SignUpBgWebp from './webps/sign-up-bg.webp';
 import NoTemplates from './svgs/no-templates.svg';
 import ThankYou from './pngs/thank-you.png';
 import HourGlass from './svgs/hour-glass.svg';
@@ -515,6 +513,7 @@ import NoPriceListsImage from './pngs/no-pricelist-image.png';
 import NoReturnsImage from './pngs/no-returns-image.png';
 import NoSchemesImage from './pngs/no-schemes-image.png';
 import NoLedgersImage from './pngs/no-ledgers-image.png';
+import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
 import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
@@ -537,10 +536,6 @@ export const SHARED_GIFS = {
   LoadingAnimationGif,
 };
 
-export const SHARED_WEBPS = {
-  SignUpBgWebp,
-};
-
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -560,7 +555,6 @@ export const SHARED_PNGS = {
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
-  SignUpBg,
   UploadOrder,
   InfoBlue3d,
   DiscountIconNew,
@@ -1058,4 +1052,5 @@ export const SHARED_SVGS = {
   FreeOfferSVG,
   BulkUploadSuccess,
   HourGlass,
+  SignUpBg,
 };

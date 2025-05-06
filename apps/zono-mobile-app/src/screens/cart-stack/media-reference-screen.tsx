@@ -21,6 +21,7 @@ import {
   dispatch,
   getCurrentChannel,
   getDefaultOrderSourceFiles,
+  getSelectedPrincipalAccount,
   showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -40,9 +41,7 @@ export const MediaReferenceScreen: React.FC<
 > = ({ navigation, route }) => {
   const { data } = route?.params || {};
   const defaultOrderSourceFiles = useAppSelector(getDefaultOrderSourceFiles);
-  const { channelName = '' } = useAppSelector(
-    getCurrentChannel
-  ) as ChannelDetails;
+  const { channelName = '' } = useAppSelector(getCurrentChannel) || {};
   const insets = useSafeAreaInsets();
   const [sourceFileState, setSourceFileState] = useState<
     OrderSourceFiles | undefined

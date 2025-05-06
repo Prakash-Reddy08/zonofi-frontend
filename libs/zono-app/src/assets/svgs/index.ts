@@ -257,8 +257,10 @@ import UpiIcon from './upi-icon.svg';
 import Document from './document.svg';
 import CreateOrder from './create_order.svg';
 import SmallCross from './small-close.svg';
+import DispatchNote from './dispatch-note.svg'
 
 export const SVGS = {
+  DispatchNote,
   SmallCross,
   CreateOrder,
   Document,

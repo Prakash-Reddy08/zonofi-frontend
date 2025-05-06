@@ -9,6 +9,11 @@ export enum PaymentStatusCode {
   Settlment_Initiated = 'SSI',
 }
 
+export enum DispatchStatus {
+  DELIVERED = 'Delivered',
+  DISPATCHED = 'Dispatched'
+}
+
 export enum DispatchNoteEnum {
   E_WAY_BILL = 'E Way Bill',
   LORRY_RECEIPT = 'Lorry Receipt',

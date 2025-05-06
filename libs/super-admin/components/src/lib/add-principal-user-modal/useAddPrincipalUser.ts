@@ -1,6 +1,9 @@
 import {
+  dispatch,
+  ErrorVariants,
   SellerDetailsBusinessCategory,
   SellerDetailsIndustry,
+  showToast,
   useCretePrincipalUserMutation,
   useLazyGetAllStatesQuery,
   useLazyValidateGSTDetailsQuery,
@@ -24,6 +27,7 @@ interface FormState {
   industry: string;
   otherIndustry: string;
   validTill: string;
+  isTrialDataNeeded: boolean;
 }
 
 interface FormErrors {
@@ -60,6 +64,7 @@ const initialFormData = {
   industry: '',
   otherIndustry: '',
   validTill: '',
+  isTrialDataNeeded: false,
 };
 
 export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
@@ -271,6 +276,7 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
           pincode: formData.pinCode,
         },
         gstValidationEndDate: formData.validTill,
+        isTrialDataNeeded: formData.isTrialDataNeeded,
       });
     }
   };
@@ -283,6 +289,25 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
       setGstToggle(false);
       setShowAddressFields(false);
       onClose();
+      dispatch(
+        showToast({
+          message: `User created Successfully!`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (createPrincipalUserAPIResponse?.isError) {
+      console.log(createPrincipalUserAPIResponse);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (createPrincipalUserAPIResponse?.error as any)?.data
+            ?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [createPrincipalUserAPIResponse]);
   useEffect(() => {
@@ -342,5 +367,6 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     submitForm,
     showOtherIndustryField,
     createPrincipalUserAPIResponse,
+    setFormData,
   };
 };

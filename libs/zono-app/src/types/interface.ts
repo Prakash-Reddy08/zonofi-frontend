@@ -290,7 +290,7 @@ export interface DaybookScreenModalRef {
   onActivityDownload: () => void;
 }
 
-export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';
+export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins' | 'dispatch';
 
 export interface SmartFilterRef {
   openFilterModal: () => void;

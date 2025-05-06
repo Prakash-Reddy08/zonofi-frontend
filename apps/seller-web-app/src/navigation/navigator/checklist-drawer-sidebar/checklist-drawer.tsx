@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './checklist-drawer-sidebar.scss';
 import {
   LinearProgress,
@@ -41,6 +41,18 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   const handleClose = () => {
     dispatch(updateShowChecklistSidebar(false));
   };
+
+  let homeScreenSidebarCompletionStatus = {};
+
+  useEffect(() => {
+    cachedChecklistItems?.forEach(
+      (item) =>
+        (homeScreenSidebarCompletionStatus = {
+          ...homeScreenSidebarCompletionStatus,
+          [item?.name]: item?.isCompleted,
+        })
+    );
+  }, [cachedChecklistItems]);
 
   return (
     <div
@@ -381,7 +393,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems.slice(0, 3).map((item) => (
+                      {cachedChecklistItems?.slice(0, 3)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -699,7 +711,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems.slice(0, 3).map((item) => (
+                      {cachedChecklistItems?.slice(0, 3)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -988,7 +1000,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems.slice(3, 6).map((item) => (
+                      {cachedChecklistItems?.slice(3, 6)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -1287,7 +1299,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems.slice(3, 6).map((item) => (
+                      {cachedChecklistItems?.slice(3, 6)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -1531,14 +1543,11 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 2
+                          STEP 3
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
-                        <SHARED_SVGS.PublishCampaignComp
-                          width={22}
-                          height={22}
-                        />
+                        <SHARED_SVGS.SetupWABA width={22} height={22} />
                         <span
                           className="primary-font-semibold"
                           style={{
@@ -1547,7 +1556,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             color: expanded !== 'panel3' ? 'white' : 'black',
                           }}
                         >
-                          Publish Campaign
+                          Setup WABA
                         </span>
                       </div>
                       {expanded === 'panel3' && (
@@ -1574,7 +1583,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems.slice(6, 9).map((item) => (
+                      {cachedChecklistItems?.slice(6, 8)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -1625,110 +1634,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           </div>
                         </div>
                       ))}
-                      {/* <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-semibold">
-                          Review Campaign List
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.RightArrowComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                          color: '#595959',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          View and Edit Campaign
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          Create Campaign
-                        </span>
-                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -1829,14 +1734,11 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 2
+                          STEP 3
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
-                        <SHARED_SVGS.PublishCampaignComp
-                          width={22}
-                          height={22}
-                        />
+                        <SHARED_SVGS.SetupWABA width={22} height={22} />
                         <span
                           className="primary-font-semibold"
                           style={{
@@ -1845,7 +1747,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             color: expanded !== 'panel3' ? 'white' : 'black',
                           }}
                         >
-                          Publish Campaign
+                          Setup WABA
                         </span>
                       </div>
                       {expanded === 'panel3' && (
@@ -1872,7 +1774,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems.slice(6, 9).map((item) => (
+                      {cachedChecklistItems?.slice(6, 8)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -1923,110 +1825,383 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           </div>
                         </div>
                       ))}
-                      {/* <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
+                    </div>
+                  </AccordionDetails>
+                </Accordion>
+              </div>
+            </div>
+          )}
+
+          {/* Step 4 */}
+          {expanded !== 'panel4' ? (
+            <SpotlightCard
+              className="primary-font-semibold card-spotlight-layout"
+              spotlightColor={`rgba(214, 228, 230, 0.6)`}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRadius: '6px',
+                  width: '100%',
+                  padding: '0px',
+                  boxSizing: 'border-box',
+                  background:
+                    'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
+                }}
+              >
+                <Accordion
+                  expanded={expanded === 'panel4'}
+                  onChange={handleChange('panel4')}
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '12px 10px',
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    borderRadius: '6px',
+                    margin: 0,
+                    opacity: 1,
+                    // '&:before': { display: 'none' },
+                    background:
+                      'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+                    ...(expanded !== 'panel4' && {
+                      backdropFilter: 'blur(4px)',
+                      ZIndex: 10,
+                      background:
+                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                    }),
+                    '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
+                      {
+                        fill: expanded !== 'panel4' ? 'white' : 'black',
+                      },
+                  }}
+                >
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                    sx={{
+                      width: '100%',
+                      padding: '0px !important',
+                      margin: '0px !important',
+                      minHeight: '0px !important',
+                      '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                        {
+                          padding: '0px !important',
+                          margin: '0px !important',
+                        },
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                        alignItems: 'flex-start',
+                        width: '100%',
+                      }}
+                    >
+                      {expanded === 'panel4' && (
+                        <span
+                          className="primary-font-semibold"
                           style={{
                             display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
+                            padding: '2px 8px',
+                            borderRadius: '50px',
+                            background:
+                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                            fontSize: '10px',
+                            lineHeight: '14px',
                           }}
                         >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-semibold">
-                          Review Campaign List
+                          STEP 4
                         </span>
+                      )}
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <SHARED_SVGS.PublishCampaignComp
+                          width={22}
+                          height={22}
+                        />
+                        <span
+                          className="primary-font-semibold"
+                          style={{
+                            fontSize: '14px',
+                            lineHeight: '20px',
+                            color: expanded !== 'panel4' ? 'white' : 'black',
+                          }}
+                        >
+                          Publish Campaign
+                        </span>
+                      </div>
+                      {expanded === 'panel4' && (
+                        <div
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
+                            height: '1px',
+                            width: '100%',
+                          }}
+                        />
+                      )}
+                    </div>
+                  </AccordionSummary>
+                  <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                    <div
+                      className="primary-font-semibold"
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        width: '100%',
+                        gap: '2px',
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                      }}
+                    >
+                      {cachedChecklistItems?.slice(8, 11)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
+                            gap: '6px',
                             padding: '2px 0px 2px 0px',
                             boxSizing: 'border-box',
+                            justifyContent: 'flex-start',
                           }}
                         >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.RightArrowComp}
-                            width={16}
-                            height={16}
-                          />
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '20px',
+                              height: '20px',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={
+                                item?.isCompleted
+                                  ? SHARED_SVGS.Task_Done
+                                  : SHARED_SVGS.PlaceholderComp
+                              }
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                          <span className="primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '2px 0px 2px 0px',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={SHARED_SVGS.RightArrowComp}
+                              width={16}
+                              height={16}
+                            />
+                          </div>
                         </div>
+                      ))}
+                    </div>
+                  </AccordionDetails>
+                </Accordion>
+              </div>
+            </SpotlightCard>
+          ) : (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                position: 'relative',
+                borderRadius: '6px',
+                padding: '2px',
+                background:
+                  'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
+                width: 'auto', // Adjust based on your needs
+                ...(expanded !== 'panel4' && {
+                  padding: '1px',
+                  background:
+                    'linear-gradient(110.02deg, rgba(255, 255, 255, 0.12) -0.08%, rgba(255, 255, 255, 0.3) 99.92%)',
+                }),
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRadius: '6px',
+                  width: '100%',
+                  padding: '0px',
+                  boxSizing: 'border-box',
+                  background:
+                    'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
+                }}
+              >
+                <Accordion
+                  expanded={expanded === 'panel4'}
+                  onChange={handleChange('panel4')}
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '12px 10px',
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    borderRadius: '6px',
+                    margin: 0,
+                    opacity: 1,
+                    // '&:before': { display: 'none' },
+                    background:
+                      'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+                    ...(expanded !== 'panel4' && {
+                      backdropFilter: 'blur(4px)',
+                      ZIndex: 10,
+                      background:
+                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                    }),
+                    '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
+                      {
+                        fill: expanded !== 'panel4' ? 'white' : 'black',
+                      },
+                  }}
+                >
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                    sx={{
+                      width: '100%',
+                      padding: '0px !important',
+                      margin: '0px !important',
+                      minHeight: '0px !important',
+                      '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                        {
+                          padding: '0px !important',
+                          margin: '0px !important',
+                        },
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                        alignItems: 'flex-start',
+                        width: '100%',
+                      }}
+                    >
+                      {expanded === 'panel4' && (
+                        <span
+                          className="primary-font-semibold"
+                          style={{
+                            display: 'flex',
+                            padding: '2px 8px',
+                            borderRadius: '50px',
+                            background:
+                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                            fontSize: '10px',
+                            lineHeight: '14px',
+                          }}
+                        >
+                          STEP 4
+                        </span>
+                      )}
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <SHARED_SVGS.PublishCampaignComp
+                          width={22}
+                          height={22}
+                        />
+                        <span
+                          className="primary-font-semibold"
+                          style={{
+                            fontSize: '14px',
+                            lineHeight: '20px',
+                            color: expanded !== 'panel4' ? 'white' : 'black',
+                          }}
+                        >
+                          Publish Campaign
+                        </span>
                       </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                          color: '#595959',
-                        }}
-                      >
+                      {expanded === 'panel4' && (
+                        <div
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
+                            height: '1px',
+                            width: '100%',
+                          }}
+                        />
+                      )}
+                    </div>
+                  </AccordionSummary>
+                  <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                    <div
+                      className="primary-font-semibold"
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        width: '100%',
+                        gap: '2px',
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                      }}
+                    >
+                      {cachedChecklistItems?.slice(8, 11)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
+                            gap: '6px',
+                            padding: '2px 0px 2px 0px',
+                            boxSizing: 'border-box',
+                            justifyContent: 'flex-start',
                           }}
                         >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '20px',
+                              height: '20px',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={
+                                item?.isCompleted
+                                  ? SHARED_SVGS.Task_Done
+                                  : SHARED_SVGS.PlaceholderComp
+                              }
+                              width={16}
+                              height={16}
+                            />
+                          </div>
+                          <span className="primary-font-semibold">
+                            {item?.name}
+                          </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '2px 0px 2px 0px',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <CustomSvg
+                              colors={{ fill: '#32A7E8' }}
+                              svg={SHARED_SVGS.RightArrowComp}
+                              width={16}
+                              height={16}
+                            />
+                          </div>
                         </div>
-                        <span className="primary-font-regular">
-                          View and Edit Campaign
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          Create Campaign
-                        </span>
-                      </div> */}
+                      ))}
                     </div>
                   </AccordionDetails>
                 </Accordion>
