@@ -84,9 +84,17 @@ export const useSignUpNow = ({
     validateInput(loginVal || '');
     let payload = {};
     if (isEmail) {
-      payload = { authChannel: 'email', email: loginVal };
+      payload = {
+        authChannel: 'email',
+        email: loginVal,
+        isSelfOnboarding: true,
+      };
     } else {
-      payload = { authChannel: 'mobile', mobile: `091${loginVal}` };
+      payload = {
+        authChannel: 'mobile',
+        mobile: `091${loginVal}`,
+        isSelfOnboarding: true,
+      };
     }
     if (isValid) {
       sendOtpAPI({ ...payload });
