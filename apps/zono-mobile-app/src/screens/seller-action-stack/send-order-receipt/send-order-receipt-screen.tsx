@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 import React, { FC, useCallback, useRef, useState } from 'react';
 import {
   colors,
@@ -29,16 +29,17 @@ import { usePublishMessage } from '@zonofi/chats-common';
 export const SendOrderReceiptScreen: FC<
   SellerActionStackNavProps<'SendOrderReceiptScreen'>
 > = ({ navigation, route }) => {
-  const channel = useAppSelector(getCurrentChannel);
-  const { channelName } = channel || {};
-  const channelId = channel?.id;
-  const userDetails = useAppSelector(getUserData);
-  const { publishMessage } = usePublishMessage();
-  const userId = userDetails?.id;
   const ref = useRef<DaybookScreenModalRef>(null);
+
+  const channel = useAppSelector(getCurrentChannel);
+  const { id: channelId, channelName } = channel || {};
+  const userDetails = useAppSelector(getUserData);
+  const userId = userDetails?.id;
+
+  const { publishMessage } = usePublishMessage();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [ordersData, setOrdersData] = useState<OrderData[]>([]);
-  const [loading, setLoading] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false);
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -56,7 +57,7 @@ export const SendOrderReceiptScreen: FC<
   );
 
   const sendOrderReceipt = async () => {
-    setLoading(true)
+    setLoading(true);
     const messageId = uuid.v4() as string;
     const selectedIdSet = new Set(selectedIds);
     const data = (ordersData ?? [])
@@ -70,6 +71,7 @@ export const SendOrderReceiptScreen: FC<
         orderNumber: item.orderMetaData?.refOrderNumber ?? '',
         poFileId: item.poFile?.id ?? '',
       }));
+
     const message: MessagePayload = {
       cId: channelId ?? '',
       sId: userId,
@@ -88,19 +90,22 @@ export const SendOrderReceiptScreen: FC<
       data,
       source: 'system',
     };
-    await publishMessage(channelId ?? '', message).then(() => {
-      navigation.canGoBack() && navigation.goBack();
-    });
+
+    await publishMessage(channelId ?? '', message)
+      .then(() => onGoBack())
+      .finally(() => setLoading(false));
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: colors['lightTheme'].background }}
+    >
       <TopHeader
         headerText={Strings.SEND_ORDER_RECEIPT}
         onCrossPress={onGoBack}
         subHeaderText={channelName || ''}
       />
-      <View>
+      <View style={{ backgroundColor: colors['lightTheme'].white }}>
         <SearchFilterHeader
           onFilterPress={handlePresentModalPress}
           openFilters={handleAppliedFilterPress}
@@ -108,8 +113,11 @@ export const SendOrderReceiptScreen: FC<
           chipfilterKey={Strings.ORDER_STATUS as FilterSelectionItemOptions}
         />
       </View>
+
       <OrdersView
+        needFilter
         paddingTop={0}
+        paddingBottom={100}
         setDatesChanged={() => {}}
         datesChanged={true}
         isSelectable={true}
@@ -142,5 +150,3 @@ export const SendOrderReceiptScreen: FC<
     </ScreenWrapper>
   );
 };
-
-const styles = StyleSheet.create({});
