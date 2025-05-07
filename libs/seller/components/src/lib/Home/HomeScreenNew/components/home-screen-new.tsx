@@ -11,7 +11,12 @@ import {
 import { Socket } from 'socket.io-client';
 import usertour from 'usertour.js';
 import { LinearProgress } from '@mui/material';
-import { dispatch, updateShowChecklistSidebar } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getChecklistSidebarCompletionStatus,
+  updateShowChecklistSidebar,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 
@@ -30,25 +35,11 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 
   const navigate = useNavigate();
 
-  // const getIsCompleted = (id: string) => {
-  //   const step = stepStates?.find((s) => s.id === id);
-  //   return step?.isCompleted || false;
-  // };
+  const updatedChecklistItems = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  )[userId];
 
-  useEffect(() => {
-    // if (activeChecklistItem && cachedChecklistItems) {
-    //   console.log('testing checklist items : ', cachedChecklistItems);
-    //   const index = cachedChecklistItems.findIndex(
-    //     (item) => item.id === activeChecklistItem
-    //   );
-    //   if (getIsCompleted(activeChecklistItem)) {
-    //     if (index < cachedChecklistItems.length - 1) {
-    //       const newIndex = index + 1;
-    //       setActiveChecklistItem(cachedChecklistItems[newIndex]?.id);
-    //     }
-    //   }
-    // }
-  }, []); // Re-run when stepStates change
+  const [completionStatus, setCompletionStatus] = useState<any>({});
 
   const toKebabCase = (str) => {
     return str
@@ -107,6 +98,74 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     },
   ];
 
+  // Add this function to calculate completion percentage
+  const calculateCompletionPercentage = () => {
+    if (!completionStatus) return 0;
+
+    const totalSteps = 4; // Total number of main checklist items
+    const completedSteps = Object.values(completionStatus).filter(
+      (value) => value === true
+    ).length;
+
+    return (completedSteps / totalSteps) * 100;
+  };
+
+  useEffect(() => {
+    if (!updatedChecklistItems || updatedChecklistItems.length === 0) return;
+
+    setCompletionStatus((prev) => {
+      let newStatus = { ...prev };
+
+      // Check Build Customer List (first 3 items)
+      const buildCustomerCompleted = updatedChecklistItems
+        .slice(0, 3)
+        .every((item) => item?.isCompleted === true);
+      newStatus['Build Customer List'] = buildCustomerCompleted;
+
+      // Check Manage Catalog (next 3 items)
+      const manageCatalogCompleted = updatedChecklistItems
+        .slice(3, 6)
+        .every((item) => item?.isCompleted === true);
+      newStatus['Create Your Digital Catalog'] = manageCatalogCompleted;
+
+      // Check Set Up WABA (next 2 items)
+      const setupWABACompleted = updatedChecklistItems
+        .slice(6, 8)
+        .every((item) => item?.isCompleted === true);
+      newStatus['Set Up WABA'] = setupWABACompleted;
+
+      // Check Publish Campaign (next 3 items)
+      const publishCampaignCompleted = updatedChecklistItems
+        .slice(8, 11)
+        .every((item) => item?.isCompleted === true);
+      newStatus['Launch Your Campaign'] = publishCampaignCompleted;
+
+      return newStatus;
+    });
+  }, [updatedChecklistItems]);
+
+  useEffect(() => {
+    if (!completionStatus) return;
+
+    const checklistOrder = [
+      'Build Customer List',
+      'Create Your Digital Catalog',
+      'Set Up WABA',
+      'Launch Your Campaign',
+    ];
+
+    const firstIncompleteIndex = checklistOrder.findIndex(
+      (item) => !completionStatus[item]
+    );
+
+    if (firstIncompleteIndex === -1) {
+      // All steps completed
+      setActiveChecklistItem(null);
+    } else {
+      setActiveChecklistItem(firstIncompleteIndex);
+    }
+  }, [completionStatus]);
+
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -140,7 +199,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           <div className="home-screen-new-container-body-progress-bar">
             <LinearProgress
               variant="determinate"
-              value={0}
+              value={calculateCompletionPercentage()}
               sx={{
                 width: '100%',
                 height: '10px',
@@ -176,7 +235,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                   color: 'black',
                 }}
               >
-                0% complete
+                {calculateCompletionPercentage()}% complete
               </span>
             </div>
           </div>
@@ -184,7 +243,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           <div className="home-screen-new-container-body-steps">
             {mainChecklistItems?.map((item, idx) => {
               console.log('testing checklist-items from map : ', item);
-              const isCompleted = false;
 
               return (
                 <div
@@ -225,8 +283,15 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                     </div>
 
                     <ZoButton
-                      label={isCompleted ? 'Completed' : item?.buttonName}
-                      disabled={!(activeChecklistItem === idx) || isCompleted}
+                      label={
+                        completionStatus[item?.name]
+                          ? 'Completed'
+                          : item?.buttonName
+                      }
+                      disabled={
+                        !(activeChecklistItem === idx) ||
+                        completionStatus[item?.name]
+                      }
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateShowChecklistSidebar(true));
@@ -241,7 +306,9 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         item?.name
                       )} ${
                         activeChecklistItem === idx ? 'button-selected' : ''
-                      } ${isCompleted ? 'button-completed' : ''}`}
+                      } ${
+                        completionStatus[item?.name] ? 'button-completed' : ''
+                      }`}
                     />
                   </div>
                 </div>

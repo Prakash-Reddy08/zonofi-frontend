@@ -30,6 +30,7 @@ interface ChecklistSidebarProps {
   checklistItem?: any;
   cachedChecklistItems?: any[];
   stepStates?: any[];
+  getCompletionPercentage: () => number;
 }
 
 type Expanded = 'panel1' | 'panel2' | 'panel3' | 'panel4';
@@ -44,6 +45,7 @@ const OpenPanelRouteMap: Record<string, Expanded> = {
 export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   checklistItem,
   cachedChecklistItems,
+  getCompletionPercentage,
   stepStates,
 }) => {
   const [expanded, setExpanded] = useState<Expanded | null>(() => {
@@ -54,6 +56,8 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
       return null;
     }
   });
+
+  const [completed, setCompleted] = useState(() => getCompletionPercentage());
 
   const userID = useAppSelector(getUserId);
 
@@ -78,6 +82,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   let homeScreenSidebarCompletionStatus = {};
 
   useEffect(() => {
+    console.log('cachedChecklistItems', updatedCachedChecklistItems);
     cachedChecklistItems?.forEach(
       (item) =>
         (homeScreenSidebarCompletionStatus = {
@@ -89,13 +94,59 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
   useEffect(() => {
     const openPanel = OpenPanelRouteMap[currentRoute];
-    console.log('openPanel exists : ', openPanel);
+    console.log('openPanel exists : ', { currentRoute, openPanel });
     if (openPanel) {
       setExpanded(openPanel);
     } else {
       setExpanded(null);
     }
   }, []);
+
+  useEffect(() => {
+    setCompleted(getCompletionPercentage());
+  }, [cachedChecklistItems]);
+
+  const getChecklistItemCompletionStatus = (item: any) => {
+    switch (item) {
+      case 'Build Customer List':
+        return updatedCachedChecklistItems
+          ?.slice(0, 3)
+          ?.every((item) => item?.isCompleted);
+      case 'Create Your Digital Catalog':
+        return updatedCachedChecklistItems
+          ?.slice(3, 6)
+          ?.every((item) => item?.isCompleted);
+      case 'Set Up WABA':
+        return updatedCachedChecklistItems
+          ?.slice(6, 8)
+          ?.every((item) => item?.isCompleted);
+      case 'Launch Your Campaign':
+        return updatedCachedChecklistItems
+          ?.slice(8, 11)
+          ?.every((item) => item?.isCompleted);
+      default:
+        return false;
+    }
+  };
+
+  console.log(
+    'build Customer list completed',
+    getChecklistItemCompletionStatus('Build Customer List')
+  );
+
+  // useEffect(() => {
+  //   if (cachedChecklistItems.slice(0, 3)?.every((item) => item?.isCompleted)) {
+  //     setExpanded('panel2');
+  //   } else if (
+  //     cachedChecklistItems.slice(3, 6)?.every((item) => item?.isCompleted)
+  //   ) {
+  //     setExpanded('panel3');
+  //   } else if (
+  //     cachedChecklistItems.slice(6, 8)?.every((item) => item?.isCompleted)
+  //   ) {
+  //     setExpanded('panel4');
+  //   }
+  // }, [cachedChecklistItems]);
 
   return (
     <div
@@ -206,7 +257,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
         >
           <LinearProgress
             variant="determinate"
-            value={42}
+            value={completed}
             sx={{
               width: '100%',
               height: '10px',
@@ -232,7 +283,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
               className="primary-font-semibold"
               style={{ fontSize: '12px', lineHeight: '16px', color: 'white' }}
             >
-              42% complete
+              {completed}% complete
             </span>
           </div>
         </div>
@@ -275,175 +326,216 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
         >
           {/* Step 1 */}
           {expanded !== 'panel1' ? (
-            <SpotlightCard
-              className="primary-font-semibold card-spotlight-layout"
-              spotlightColor={`rgba(214, 228, 230, 0.6)`}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderRadius: '6px',
+                padding: getChecklistItemCompletionStatus('Build Customer List')
+                  ? '2px'
+                  : 0,
+                background: getChecklistItemCompletionStatus(
+                  'Build Customer List'
+                )
+                  ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
+                  : 'transparent',
+              }}
             >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRadius: '6px',
-                  width: '100%',
-                  padding: '0px',
-                  boxSizing: 'border-box',
-                  transition: 'all 0.3s ease-in-out',
-                  background:
-                    'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
-                }}
+              <SpotlightCard
+                className={`primary-font-semibold ${
+                  getChecklistItemCompletionStatus('Build Customer List')
+                    ? 'card-spotlight-completed'
+                    : ''
+                }`}
+                spotlightColor={`rgba(214, 228, 230, 0.6)`}
               >
-                <Accordion
-                  expanded={false}
-                  onChange={handleChange('panel1')}
-                  sx={{
+                <div
+                  style={{
                     display: 'flex',
-                    flexDirection: 'column',
-                    padding: '12px 10px',
-                    width: '100%',
-                    boxSizing: 'border-box',
+                    justifyContent: 'center',
+                    alignItems: 'center',
                     borderRadius: '6px',
-                    margin: 0,
-                    opacity: 1,
-                    // '&:before': { display: 'none' },
-                    backdropFilter: 'blur(4px)',
-                    ZIndex: 10,
-                    background:
-                      'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                    width: '100%',
+                    padding: '0px',
+                    boxSizing: 'border-box',
                     transition: 'all 0.3s ease-in-out',
-
-                    // Make the content inside transition smoothly as well
-                    '& .MuiCollapse-root': {
-                      transition: 'height 0.3s ease-in-out !important',
-                    },
-
-                    // Make the expand icon rotate smoothly
-                    '& .MuiAccordionSummary-expandIconWrapper': {
-                      transition: 'transform 0.3s ease-in-out !important',
-                    },
-
-                    // Ensure background color transitions smoothly
-                    '&.Mui-expanded': {
-                      transition:
-                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
-                    },
-
-                    '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
-                      {
-                        fill: 'white',
-                        transition: 'fill 0.3s ease-in-out',
-                      },
+                    background:
+                      'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
                   }}
                 >
-                  <AccordionSummary
-                    expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                  <Accordion
+                    expanded={false}
+                    onChange={handleChange('panel1')}
                     sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      padding: '12px 10px',
                       width: '100%',
-                      padding: '0px !important',
-                      minHeight: '0px !important',
-                      margin: '0px !important',
-                      '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                      boxSizing: 'border-box',
+                      borderRadius: '6px',
+                      margin: 0,
+                      opacity: 1,
+                      // '&:before': { display: 'none' },
+                      backdropFilter: 'blur(4px)',
+                      ZIndex: 10,
+                      background:
+                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                      transition: 'all 0.3s ease-in-out',
+
+                      // Make the content inside transition smoothly as well
+                      '& .MuiCollapse-root': {
+                        transition: 'height 0.3s ease-in-out !important',
+                      },
+
+                      // Make the expand icon rotate smoothly
+                      '& .MuiAccordionSummary-expandIconWrapper': {
+                        transition: 'transform 0.3s ease-in-out !important',
+                      },
+
+                      // Ensure background color transitions smoothly
+                      '&.Mui-expanded': {
+                        transition:
+                          'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                      },
+
+                      '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                         {
-                          padding: '0px !important',
-                          margin: '0px !important',
+                          fill: 'white',
+                          transition: 'fill 0.3s ease-in-out',
                         },
                     }}
                   >
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        alignItems: 'flex-start',
+                    <AccordionSummary
+                      expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                      sx={{
                         width: '100%',
+                        padding: '0px !important',
+                        minHeight: '0px !important',
+                        margin: '0px !important',
+                        '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                          {
+                            padding: '0px !important',
+                            margin: '0px !important',
+                          },
                       }}
                     >
-                      <div style={{ display: 'flex', gap: '4px' }}>
-                        <SHARED_SVGS.BuildCustomerListComp
-                          width={22}
-                          height={22}
-                        />
-                        <span
-                          className="primary-font-semibold"
-                          style={{
-                            fontSize: '14px',
-                            lineHeight: '20px',
-                            color: 'white',
-                          }}
-                        >
-                          Build Customer List
-                        </span>
-                      </div>
-                    </div>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ padding: 0, margin: 0 }}>
-                    <div
-                      className="primary-font-semibold"
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        width: '100%',
-                        gap: '2px',
-                        fontSize: '14px',
-                        lineHeight: '20px',
-                      }}
-                    >
-                      {updatedCachedChecklistItems?.slice(0, 3)?.map((item) => (
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: '6px',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                            justifyContent: 'flex-start',
-                          }}
-                        >
-                          <div
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                          alignItems: 'flex-start',
+                          width: '100%',
+                        }}
+                      >
+                        {getChecklistItemCompletionStatus(
+                          'Build Customer List'
+                        ) && (
+                          <span
+                            className="primary-font-semibold"
                             style={{
                               display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '20px',
-                              height: '20px',
+                              padding: '2px 8px',
+                              borderRadius: '50px',
+                              background:
+                                'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                              fontSize: '10px',
+                              lineHeight: '14px',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={
-                                item?.isCompleted
-                                  ? SHARED_SVGS.Task_Done
-                                  : SHARED_SVGS.PlaceholderComp
-                              }
-                              width={16}
-                              height={16}
-                            />
-                          </div>
-                          <span className="primary-font-semibold">
-                            {item?.name}
+                            STEP 1 - Completed
                           </span>
-                          <div
+                        )}
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          <SHARED_SVGS.BuildCustomerListComp
+                            width={22}
+                            height={22}
+                          />
+                          <span
+                            className="primary-font-semibold"
                             style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              padding: '2px 0px 2px 0px',
-                              boxSizing: 'border-box',
+                              fontSize: '14px',
+                              lineHeight: '20px',
+                              color: 'white',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={SHARED_SVGS.RightArrowComp}
-                              width={16}
-                              height={16}
-                            />
-                          </div>
+                            Build Customer List
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  </AccordionDetails>
-                </Accordion>
-              </div>
-            </SpotlightCard>
+                      </div>
+                    </AccordionSummary>
+                    <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                      <div
+                        className="primary-font-semibold"
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          width: '100%',
+                          gap: '2px',
+                          fontSize: '14px',
+                          lineHeight: '20px',
+                        }}
+                      >
+                        {updatedCachedChecklistItems
+                          ?.slice(0, 3)
+                          ?.map((item) => (
+                            <div
+                              style={{
+                                display: 'flex',
+                                gap: '6px',
+                                padding: '2px 0px 2px 0px',
+                                boxSizing: 'border-box',
+                                justifyContent: 'flex-start',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: '20px',
+                                  height: '20px',
+                                }}
+                              >
+                                <CustomSvg
+                                  colors={{ fill: '#32A7E8' }}
+                                  svg={
+                                    item?.isCompleted
+                                      ? SHARED_SVGS.Task_Done
+                                      : SHARED_SVGS.PlaceholderComp
+                                  }
+                                  width={16}
+                                  height={16}
+                                />
+                              </div>
+                              <span className="primary-font-regular">
+                                {item?.name}
+                              </span>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  padding: '2px 0px 2px 0px',
+                                  boxSizing: 'border-box',
+                                }}
+                              >
+                                <CustomSvg
+                                  colors={{ fill: '#32A7E8' }}
+                                  svg={SHARED_SVGS.RightArrowComp}
+                                  width={16}
+                                  height={16}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </AccordionDetails>
+                  </Accordion>
+                </div>
+              </SpotlightCard>
+            </div>
           ) : (
             <div
               style={{
@@ -621,7 +713,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               height={16}
                             />
                           </div>
-                          <span className="primary-font-semibold">
+                          <span className="primary-font-regular">
                             {item?.name}
                           </span>
                           <div
@@ -652,172 +744,221 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
           {/* Step 2 */}
           {expanded !== 'panel2' ? (
-            <SpotlightCard
-              className="primary-font-semibold card-spotlight-layout"
-              spotlightColor={`rgba(214, 228, 230, 0.6)`}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderRadius: '6px',
+                padding: getChecklistItemCompletionStatus(
+                  'Create Your Digital Catalog'
+                )
+                  ? '2px'
+                  : 0,
+                background: getChecklistItemCompletionStatus(
+                  'Create Your Digital Catalog'
+                )
+                  ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
+                  : 'transparent',
+              }}
             >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRadius: '6px',
-                  width: '100%',
-                  padding: '0px',
-                  boxSizing: 'border-box',
-                  background:
-                    'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
-                }}
+              <SpotlightCard
+                className={`primary-font-semibold ${
+                  getChecklistItemCompletionStatus(
+                    'Create Your Digital Catalog'
+                  )
+                    ? 'card-spotlight-completed'
+                    : ''
+                }`}
+                spotlightColor={`rgba(214, 228, 230, 0.6)`}
               >
-                <Accordion
-                  expanded={false}
-                  onChange={handleChange('panel2')}
-                  sx={{
+                <div
+                  style={{
                     display: 'flex',
-                    flexDirection: 'column',
-                    padding: '12px 10px',
-                    width: '100%',
-                    boxSizing: 'border-box',
+                    justifyContent: 'center',
+                    alignItems: 'center',
                     borderRadius: '6px',
-                    margin: 0,
-                    opacity: 1,
-                    // '&:before': { display: 'none' },
-                    backdropFilter: 'blur(4px)',
-                    ZIndex: 10,
+                    width: '100%',
+                    padding: getChecklistItemCompletionStatus(
+                      'Create Your Digital Catalog'
+                    )
+                      ? '2px'
+                      : '0px',
+                    boxSizing: 'border-box',
                     background:
-                      'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    transition: 'all 0.3s ease-in-out',
-                    '& .MuiCollapse-root': {
-                      transition: 'height 0.3s ease-in-out !important',
-                    },
-
-                    // Make the expand icon rotate smoothly
-                    '& .MuiAccordionSummary-expandIconWrapper': {
-                      transition: 'transform 0.3s ease-in-out !important',
-                    },
-
-                    // Ensure background color transitions smoothly
-                    '&.Mui-expanded': {
-                      transition:
-                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
-                    },
-
-                    '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
-                      {
-                        fill: 'black',
-                        transition: 'fill 0.3s ease-in-out',
-                      },
+                      'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
                   }}
                 >
-                  <AccordionSummary
-                    expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                  <Accordion
+                    expanded={false}
+                    onChange={handleChange('panel2')}
                     sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      padding: '12px 10px',
                       width: '100%',
-                      padding: '0px !important',
-                      margin: '0px !important',
-                      minHeight: '0px !important',
-                      '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                      boxSizing: 'border-box',
+                      borderRadius: '6px',
+                      margin: 0,
+                      opacity: 1,
+                      // '&:before': { display: 'none' },
+                      backdropFilter: 'blur(4px)',
+                      ZIndex: 10,
+                      background:
+                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                      transition: 'all 0.3s ease-in-out',
+                      '& .MuiCollapse-root': {
+                        transition: 'height 0.3s ease-in-out !important',
+                      },
+
+                      // Make the expand icon rotate smoothly
+                      '& .MuiAccordionSummary-expandIconWrapper': {
+                        transition: 'transform 0.3s ease-in-out !important',
+                      },
+
+                      // Ensure background color transitions smoothly
+                      '&.Mui-expanded': {
+                        transition:
+                          'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                      },
+
+                      '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                         {
-                          padding: '0px !important',
-                          margin: '0px !important',
+                          fill: 'white',
+                          transition: 'fill 0.3s ease-in-out',
                         },
                     }}
                   >
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        alignItems: 'flex-start',
+                    <AccordionSummary
+                      expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                      sx={{
                         width: '100%',
+                        padding: '0px !important',
+                        margin: '0px !important',
+                        minHeight: '0px !important',
+                        '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                          {
+                            padding: '0px !important',
+                            margin: '0px !important',
+                          },
                       }}
                     >
-                      <div style={{ display: 'flex', gap: '4px' }}>
-                        <SHARED_SVGS.ManageCatalogueComp
-                          width={22}
-                          height={22}
-                        />
-                        <span
-                          className="primary-font-semibold"
-                          style={{
-                            fontSize: '14px',
-                            lineHeight: '20px',
-                            color: 'white',
-                          }}
-                        >
-                          Manage Catalogue
-                        </span>
-                      </div>
-                    </div>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ padding: 0, margin: 0 }}>
-                    <div
-                      className="primary-font-semibold"
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        width: '100%',
-                        gap: '2px',
-                        fontSize: '14px',
-                        lineHeight: '20px',
-                      }}
-                    >
-                      {updatedCachedChecklistItems?.slice(3, 6)?.map((item) => (
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: '6px',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                            justifyContent: 'flex-start',
-                          }}
-                        >
-                          <div
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                          alignItems: 'flex-start',
+                          width: '100%',
+                        }}
+                      >
+                        {getChecklistItemCompletionStatus(
+                          'Create Your Digital Catalog'
+                        ) && (
+                          <span
+                            className="primary-font-semibold"
                             style={{
                               display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '20px',
-                              height: '20px',
+                              padding: '2px 8px',
+                              borderRadius: '50px',
+                              background:
+                                'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                              fontSize: '10px',
+                              lineHeight: '14px',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={
-                                item?.isCompleted
-                                  ? SHARED_SVGS.Task_Done
-                                  : SHARED_SVGS.PlaceholderComp
-                              }
-                              width={16}
-                              height={16}
-                            />
-                          </div>
-                          <span className="primary-font-semibold">
-                            {item?.name}
+                            STEP 2 - Completed
                           </span>
-                          <div
+                        )}
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          <SHARED_SVGS.ManageCatalogueComp
+                            width={22}
+                            height={22}
+                          />
+                          <span
+                            className="primary-font-semibold"
                             style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              padding: '2px 0px 2px 0px',
-                              boxSizing: 'border-box',
+                              fontSize: '14px',
+                              lineHeight: '20px',
+                              color: 'white',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={SHARED_SVGS.RightArrowComp}
-                              width={16}
-                              height={16}
-                            />
-                          </div>
+                            Manage Catalogue
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  </AccordionDetails>
-                </Accordion>
-              </div>
-            </SpotlightCard>
+                      </div>
+                    </AccordionSummary>
+                    <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                      <div
+                        className="primary-font-semibold"
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          width: '100%',
+                          gap: '2px',
+                          fontSize: '14px',
+                          lineHeight: '20px',
+                        }}
+                      >
+                        {updatedCachedChecklistItems
+                          ?.slice(3, 6)
+                          ?.map((item) => (
+                            <div
+                              style={{
+                                display: 'flex',
+                                gap: '6px',
+                                padding: '2px 0px 2px 0px',
+                                boxSizing: 'border-box',
+                                justifyContent: 'flex-start',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: '20px',
+                                  height: '20px',
+                                }}
+                              >
+                                <CustomSvg
+                                  colors={{ fill: '#32A7E8' }}
+                                  svg={
+                                    item?.isCompleted
+                                      ? SHARED_SVGS.Task_Done
+                                      : SHARED_SVGS.PlaceholderComp
+                                  }
+                                  width={16}
+                                  height={16}
+                                />
+                              </div>
+                              <span className="primary-font-regular">
+                                {item?.name}
+                              </span>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  padding: '2px 0px 2px 0px',
+                                  boxSizing: 'border-box',
+                                }}
+                              >
+                                <CustomSvg
+                                  colors={{ fill: '#32A7E8' }}
+                                  svg={SHARED_SVGS.RightArrowComp}
+                                  width={16}
+                                  height={16}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </AccordionDetails>
+                  </Accordion>
+                </div>
+              </SpotlightCard>
+            </div>
           ) : (
             <div
               style={{
@@ -860,9 +1001,26 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
+
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel2' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >
@@ -975,7 +1133,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               height={16}
                             />
                           </div>
-                          <span className="primary-font-semibold">
+                          <span className="primary-font-regular">
                             {item?.name}
                           </span>
                           <div
@@ -1005,170 +1163,209 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
           {/* Step 3 */}
           {expanded !== 'panel3' ? (
-            <SpotlightCard
-              className="primary-font-semibold card-spotlight-layout"
-              spotlightColor={`rgba(214, 228, 230, 0.6)`}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderRadius: '6px',
+                padding: getChecklistItemCompletionStatus('Set Up WABA')
+                  ? '2px'
+                  : 0,
+                background: getChecklistItemCompletionStatus('Set Up WABA')
+                  ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
+                  : 'transparent',
+              }}
             >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRadius: '6px',
-                  width: '100%',
-                  padding: '0px',
-                  boxSizing: 'border-box',
-                  background:
-                    'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
-                }}
+              <SpotlightCard
+                className={`primary-font-semibold ${
+                  getChecklistItemCompletionStatus('Set Up WABA')
+                    ? 'card-spotlight-completed'
+                    : ''
+                }`}
+                spotlightColor={`rgba(214, 228, 230, 0.6)`}
               >
-                <Accordion
-                  expanded={false}
-                  onChange={handleChange('panel3')}
-                  sx={{
+                <div
+                  style={{
                     display: 'flex',
-                    flexDirection: 'column',
-                    padding: '12px 10px',
-                    width: '100%',
-                    boxSizing: 'border-box',
+                    justifyContent: 'center',
+                    alignItems: 'center',
                     borderRadius: '6px',
-                    margin: 0,
-                    opacity: 1,
-                    // '&:before': { display: 'none' },
-                    backdropFilter: 'blur(4px)',
-                    ZIndex: 10,
+                    width: '100%',
+                    padding: getChecklistItemCompletionStatus('Set Up WABA')
+                      ? '2px'
+                      : '0px',
+                    boxSizing: 'border-box',
                     background:
-                      'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    transition: 'all 0.3s ease-in-out',
-
-                    '& .MuiCollapse-root': {
-                      transition: 'height 0.3s ease-in-out !important',
-                    },
-
-                    // Make the expand icon rotate smoothly
-                    '& .MuiAccordionSummary-expandIconWrapper': {
-                      transition: 'transform 0.3s ease-in-out !important',
-                    },
-
-                    // Ensure background color transitions smoothly
-                    '&.Mui-expanded': {
-                      transition:
-                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
-                    },
-
-                    '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
-                      {
-                        fill: 'black',
-                        transition: 'fill 0.3s ease-in-out',
-                      },
+                      'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
                   }}
                 >
-                  <AccordionSummary
-                    expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                  <Accordion
+                    expanded={false}
+                    onChange={handleChange('panel3')}
                     sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      padding: '12px 10px',
                       width: '100%',
-                      padding: '0px !important',
-                      margin: '0px !important',
-                      minHeight: '0px !important',
-                      '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                      boxSizing: 'border-box',
+                      borderRadius: '6px',
+                      margin: 0,
+                      opacity: 1,
+                      // '&:before': { display: 'none' },
+                      backdropFilter: 'blur(4px)',
+                      ZIndex: 10,
+                      background:
+                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                      transition: 'all 0.3s ease-in-out',
+
+                      '& .MuiCollapse-root': {
+                        transition: 'height 0.3s ease-in-out !important',
+                      },
+
+                      // Make the expand icon rotate smoothly
+                      '& .MuiAccordionSummary-expandIconWrapper': {
+                        transition: 'transform 0.3s ease-in-out !important',
+                      },
+
+                      // Ensure background color transitions smoothly
+                      '&.Mui-expanded': {
+                        transition:
+                          'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                      },
+
+                      '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                         {
-                          padding: '0px !important',
-                          margin: '0px !important',
+                          fill: 'white',
+                          transition: 'fill 0.3s ease-in-out',
                         },
                     }}
                   >
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        alignItems: 'flex-start',
+                    <AccordionSummary
+                      expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                      sx={{
                         width: '100%',
+                        padding: '0px !important',
+                        margin: '0px !important',
+                        minHeight: '0px !important',
+                        '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                          {
+                            padding: '0px !important',
+                            margin: '0px !important',
+                          },
                       }}
                     >
-                      <div style={{ display: 'flex', gap: '4px' }}>
-                        <SHARED_SVGS.SetupWABA width={22} height={22} />
-                        <span
-                          className="primary-font-semibold"
-                          style={{
-                            fontSize: '14px',
-                            lineHeight: '20px',
-                            color: 'white',
-                          }}
-                        >
-                          Setup WABA
-                        </span>
-                      </div>
-                    </div>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ padding: 0, margin: 0 }}>
-                    <div
-                      className="primary-font-semibold"
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        width: '100%',
-                        gap: '2px',
-                        fontSize: '14px',
-                        lineHeight: '20px',
-                      }}
-                    >
-                      {updatedCachedChecklistItems?.slice(6, 8)?.map((item) => (
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: '6px',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                            justifyContent: 'flex-start',
-                          }}
-                        >
-                          <div
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                          alignItems: 'flex-start',
+                          width: '100%',
+                        }}
+                      >
+                        {getChecklistItemCompletionStatus('Set Up WABA') && (
+                          <span
+                            className="primary-font-semibold"
                             style={{
                               display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '20px',
-                              height: '20px',
+                              padding: '2px 8px',
+                              borderRadius: '50px',
+                              background:
+                                'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                              fontSize: '10px',
+                              lineHeight: '14px',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={
-                                item?.isCompleted
-                                  ? SHARED_SVGS.Task_Done
-                                  : SHARED_SVGS.PlaceholderComp
-                              }
-                              width={16}
-                              height={16}
-                            />
-                          </div>
-                          <span className="primary-font-semibold">
-                            {item?.name}
+                            STEP 2
                           </span>
-                          <div
+                        )}
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          <SHARED_SVGS.SetupWABA width={22} height={22} />
+                          <span
+                            className="primary-font-semibold"
                             style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              padding: '2px 0px 2px 0px',
-                              boxSizing: 'border-box',
+                              fontSize: '14px',
+                              lineHeight: '20px',
+                              color: 'white',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={SHARED_SVGS.RightArrowComp}
-                              width={16}
-                              height={16}
-                            />
-                          </div>
+                            Setup WABA
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  </AccordionDetails>
-                </Accordion>
-              </div>
-            </SpotlightCard>
+                      </div>
+                    </AccordionSummary>
+                    <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                      <div
+                        className="primary-font-semibold"
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          width: '100%',
+                          gap: '2px',
+                          fontSize: '14px',
+                          lineHeight: '20px',
+                        }}
+                      >
+                        {updatedCachedChecklistItems
+                          ?.slice(6, 8)
+                          ?.map((item) => (
+                            <div
+                              style={{
+                                display: 'flex',
+                                gap: '6px',
+                                padding: '2px 0px 2px 0px',
+                                boxSizing: 'border-box',
+                                justifyContent: 'flex-start',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: '20px',
+                                  height: '20px',
+                                }}
+                              >
+                                <CustomSvg
+                                  colors={{ fill: '#32A7E8' }}
+                                  svg={
+                                    item?.isCompleted
+                                      ? SHARED_SVGS.Task_Done
+                                      : SHARED_SVGS.PlaceholderComp
+                                  }
+                                  width={16}
+                                  height={16}
+                                />
+                              </div>
+                              <span className="primary-font-regular">
+                                {item?.name}
+                              </span>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  padding: '2px 0px 2px 0px',
+                                  boxSizing: 'border-box',
+                                }}
+                              >
+                                <CustomSvg
+                                  colors={{ fill: '#32A7E8' }}
+                                  svg={SHARED_SVGS.RightArrowComp}
+                                  width={16}
+                                  height={16}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </AccordionDetails>
+                  </Accordion>
+                </div>
+              </SpotlightCard>
+            </div>
           ) : (
             <div
               style={{
@@ -1211,9 +1408,25 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
+
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel3' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >
@@ -1323,7 +1536,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               height={16}
                             />
                           </div>
-                          <span className="primary-font-semibold">
+                          <span className="primary-font-regular">
                             {item?.name}
                           </span>
                           <div
@@ -1353,174 +1566,219 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
           {/* Step 4 */}
           {expanded !== 'panel4' ? (
-            <SpotlightCard
-              className="primary-font-semibold card-spotlight-layout"
-              spotlightColor={`rgba(214, 228, 230, 0.6)`}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderRadius: '6px',
+                padding: getChecklistItemCompletionStatus(
+                  'Launch Your Campaign'
+                )
+                  ? '2px'
+                  : 0,
+                background: getChecklistItemCompletionStatus(
+                  'Launch Your Campaign'
+                )
+                  ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
+                  : 'transparent',
+              }}
             >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRadius: '6px',
-                  width: '100%',
-                  padding: '0px',
-                  boxSizing: 'border-box',
-                  background:
-                    'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
-                }}
+              <SpotlightCard
+                className={`primary-font-semibold ${
+                  getChecklistItemCompletionStatus('Launch Your Campaign')
+                    ? 'card-spotlight-completed'
+                    : ''
+                }`}
+                spotlightColor={`rgba(214, 228, 230, 0.6)`}
               >
-                <Accordion
-                  expanded={false}
-                  onChange={handleChange('panel4')}
-                  sx={{
+                <div
+                  style={{
                     display: 'flex',
-                    flexDirection: 'column',
-                    padding: '12px 10px',
-                    width: '100%',
-                    boxSizing: 'border-box',
+                    justifyContent: 'center',
+                    alignItems: 'center',
                     borderRadius: '6px',
-                    margin: 0,
-                    opacity: 1,
-                    // '&:before': { display: 'none' },
-                    backdropFilter: 'blur(4px)',
-                    ZIndex: 10,
+                    width: '100%',
+                    padding: getChecklistItemCompletionStatus(
+                      'Launch Your Campaign'
+                    )
+                      ? '2px'
+                      : '0px',
+                    boxSizing: 'border-box',
                     background:
-                      'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    transition: 'all 0.3s ease-in-out',
-                    '& .MuiCollapse-root': {
-                      transition: 'height 0.3s ease-in-out !important',
-                    },
-
-                    // Make the expand icon rotate smoothly
-                    '& .MuiAccordionSummary-expandIconWrapper': {
-                      transition: 'transform 0.3s ease-in-out !important',
-                    },
-
-                    // Ensure background color transitions smoothly
-                    '&.Mui-expanded': {
-                      transition:
-                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
-                    },
-
-                    '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
-                      {
-                        fill: 'black',
-                        transition: 'fill 0.3s ease-in-out',
-                      },
+                      'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
                   }}
                 >
-                  <AccordionSummary
-                    expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                  <Accordion
+                    expanded={false}
+                    onChange={handleChange('panel4')}
                     sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      padding: '12px 10px',
                       width: '100%',
-                      padding: '0px !important',
-                      margin: '0px !important',
-                      minHeight: '0px !important',
-                      '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                      boxSizing: 'border-box',
+                      borderRadius: '6px',
+                      margin: 0,
+                      opacity: 1,
+                      // '&:before': { display: 'none' },
+                      backdropFilter: 'blur(4px)',
+                      ZIndex: 10,
+                      background:
+                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                      transition: 'all 0.3s ease-in-out',
+                      '& .MuiCollapse-root': {
+                        transition: 'height 0.3s ease-in-out !important',
+                      },
+
+                      // Make the expand icon rotate smoothly
+                      '& .MuiAccordionSummary-expandIconWrapper': {
+                        transition: 'transform 0.3s ease-in-out !important',
+                      },
+
+                      // Ensure background color transitions smoothly
+                      '&.Mui-expanded': {
+                        transition:
+                          'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                      },
+
+                      '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                         {
-                          padding: '0px !important',
-                          margin: '0px !important',
+                          fill: 'white',
+                          transition: 'fill 0.3s ease-in-out',
                         },
                     }}
                   >
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        alignItems: 'flex-start',
+                    <AccordionSummary
+                      expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                      sx={{
                         width: '100%',
+                        padding: '0px !important',
+                        margin: '0px !important',
+                        minHeight: '0px !important',
+                        '&.MuiAccordionSummary-root .MuiAccordionSummary-content':
+                          {
+                            padding: '0px !important',
+                            margin: '0px !important',
+                          },
                       }}
                     >
-                      <div style={{ display: 'flex', gap: '4px' }}>
-                        <SHARED_SVGS.PublishCampaignComp
-                          width={22}
-                          height={22}
-                        />
-                        <span
-                          className="primary-font-semibold"
-                          style={{
-                            fontSize: '14px',
-                            lineHeight: '20px',
-                            color: 'white',
-                          }}
-                        >
-                          Publish Campaign
-                        </span>
-                      </div>
-                    </div>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ padding: 0, margin: 0 }}>
-                    <div
-                      className="primary-font-semibold"
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        width: '100%',
-                        gap: '2px',
-                        fontSize: '14px',
-                        lineHeight: '20px',
-                      }}
-                    >
-                      {updatedCachedChecklistItems
-                        ?.slice(8, 11)
-                        ?.map((item) => (
-                          <div
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                          alignItems: 'flex-start',
+                          width: '100%',
+                        }}
+                      >
+                        {getChecklistItemCompletionStatus(
+                          'Launch Your Campaign'
+                        ) && (
+                          <span
+                            className="primary-font-semibold"
                             style={{
                               display: 'flex',
-                              gap: '6px',
-                              padding: '2px 0px 2px 0px',
-                              boxSizing: 'border-box',
-                              justifyContent: 'flex-start',
+                              padding: '2px 8px',
+                              borderRadius: '50px',
+                              background:
+                                'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                              fontSize: '10px',
+                              lineHeight: '14px',
                             }}
                           >
+                            STEP 2
+                          </span>
+                        )}
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          <SHARED_SVGS.PublishCampaignComp
+                            width={22}
+                            height={22}
+                          />
+                          <span
+                            className="primary-font-semibold"
+                            style={{
+                              fontSize: '14px',
+                              lineHeight: '20px',
+                              color: 'white',
+                            }}
+                          >
+                            Publish Campaign
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionSummary>
+                    <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                      <div
+                        className="primary-font-semibold"
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          width: '100%',
+                          gap: '2px',
+                          fontSize: '14px',
+                          lineHeight: '20px',
+                        }}
+                      >
+                        {updatedCachedChecklistItems
+                          ?.slice(8, 11)
+                          ?.map((item) => (
                             <div
                               style={{
                                 display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                width: '20px',
-                                height: '20px',
-                              }}
-                            >
-                              <CustomSvg
-                                colors={{ fill: '#32A7E8' }}
-                                svg={
-                                  item?.isCompleted
-                                    ? SHARED_SVGS.Task_Done
-                                    : SHARED_SVGS.PlaceholderComp
-                                }
-                                width={16}
-                                height={16}
-                              />
-                            </div>
-                            <span className="primary-font-semibold">
-                              {item?.name}
-                            </span>
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
+                                gap: '6px',
                                 padding: '2px 0px 2px 0px',
                                 boxSizing: 'border-box',
+                                justifyContent: 'flex-start',
                               }}
                             >
-                              <CustomSvg
-                                colors={{ fill: '#32A7E8' }}
-                                svg={SHARED_SVGS.RightArrowComp}
-                                width={16}
-                                height={16}
-                              />
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: '20px',
+                                  height: '20px',
+                                }}
+                              >
+                                <CustomSvg
+                                  colors={{ fill: '#32A7E8' }}
+                                  svg={
+                                    item?.isCompleted
+                                      ? SHARED_SVGS.Task_Done
+                                      : SHARED_SVGS.PlaceholderComp
+                                  }
+                                  width={16}
+                                  height={16}
+                                />
+                              </div>
+                              <span className="primary-font-regular">
+                                {item?.name}
+                              </span>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  padding: '2px 0px 2px 0px',
+                                  boxSizing: 'border-box',
+                                }}
+                              >
+                                <CustomSvg
+                                  colors={{ fill: '#32A7E8' }}
+                                  svg={SHARED_SVGS.RightArrowComp}
+                                  width={16}
+                                  height={16}
+                                />
+                              </div>
                             </div>
-                          </div>
-                        ))}
-                    </div>
-                  </AccordionDetails>
-                </Accordion>
-              </div>
-            </SpotlightCard>
+                          ))}
+                      </div>
+                    </AccordionDetails>
+                  </Accordion>
+                </div>
+              </SpotlightCard>
+            </div>
           ) : (
             <div
               style={{
@@ -1563,9 +1821,26 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
+
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel4' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >
@@ -1680,7 +1955,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                 height={16}
                               />
                             </div>
-                            <span className="primary-font-semibold">
+                            <span className="primary-font-regular">
                               {item?.name}
                             </span>
                             <div
