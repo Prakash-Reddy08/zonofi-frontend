@@ -28,6 +28,8 @@ import {
   EditLineData,
   useGetLoggedInUserType,
   CategoryFilterItem,
+  updateChecklistItemCompleted,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -568,6 +570,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     setSelectedIds([...selectedIds, product?.productVariantId]);
                     setSelectedRows([...selectedRows, product]);
                   }
+                  dispatch(
+                    updateChecklistItemCompleted('View and Edit Product')
+                  );
                 }}
                 disabled={
                   categoryActionType === 'remove' &&

@@ -259,6 +259,12 @@ export function useReportDownloadHook({
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
+      orderBy: [
+        {
+          column: sortBy || '',
+          order: sortDirection || '',
+        },
+      ],
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:

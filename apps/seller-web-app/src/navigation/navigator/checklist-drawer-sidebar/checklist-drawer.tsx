@@ -78,6 +78,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   let homeScreenSidebarCompletionStatus = {};
 
   useEffect(() => {
+    console.log('cachedChecklistItems', updatedCachedChecklistItems);
     cachedChecklistItems?.forEach(
       (item) =>
         (homeScreenSidebarCompletionStatus = {

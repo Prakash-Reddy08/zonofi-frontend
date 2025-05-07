@@ -43,6 +43,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     pagination,
     pageNo,
     pageSize,
+    sortBy,
     onSelectPage,
     setPageNo,
     handleKeyEnter,
@@ -110,6 +111,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         reportHeadingLabel={'Customer Analysis Report'}
         pageNo={pageNo}
         pageSize={pageSize}
+        sortBy={sortBy}
         sortDirection={sortDirection}
       />
       <div

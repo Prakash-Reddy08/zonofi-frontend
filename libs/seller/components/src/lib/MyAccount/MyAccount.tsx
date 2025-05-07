@@ -57,7 +57,7 @@ export const MyAccount: React.FC = () => {
   const [isSaveActive, setIsSaveActive] = useState(false);
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const workspaceId = workspaceData.id;
-  const { spaceName } = workspaceData;
+  const { user } = workspaceData;
   const userData = useAppSelector(getUserData);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -151,10 +151,10 @@ export const MyAccount: React.FC = () => {
     language: '',
   });
   const [userDetails, setUserDetails] = useState({
-    username: spaceName,
-    emailId: userData?.email,
+    username: user?.firstName,
+    emailId: user?.email,
     contentType: '',
-    phone: userData?.mobile,
+    phone: user?.mobile,
   });
 
   const validateEmail = (email) => {
@@ -395,7 +395,6 @@ export const MyAccount: React.FC = () => {
       timeZone: details.timeZone,
     });
   };
-  console.log('workspaceData: ', workspaceData);
   const {
     planAndSubscriptionDetails,
     accountBalance,
@@ -597,12 +596,12 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <ContactDetails
-                name={spaceName}
-                phoneNumber={`+${userData?.mobile?.slice(
+                name={user?.firstName || '-'}
+                phoneNumber={`+${user?.mobile?.slice(
                   1,
-                  userData?.mobile?.length - 10
-                )} ${userData?.mobile?.slice(3)}`}
-                email={userData?.email}
+                  user?.mobile?.length - 10
+                )} ${user?.mobile?.slice(3)}`}
+                email={user?.email}
                 isVerified={true}
                 onEdit={openContactEdit}
               />

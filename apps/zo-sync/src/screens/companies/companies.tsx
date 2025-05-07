@@ -223,7 +223,9 @@ export const Companies: React.FC = () => {
                           {companyInfo && isActive && (
                             <ToolTip
                               title={`To connect switch company to ${
-                                matchedCompanyName || config?.companyNamePrev
+                                matchedCompanyName ||
+                                config?.companyNamePrev ||
+                                config?.companyName
                               } in Tally`}
                             >
                               <img
