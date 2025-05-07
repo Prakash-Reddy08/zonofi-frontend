@@ -25,8 +25,9 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
 import { CompleteCustomerFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
+import { useNavigate } from 'react-router-dom';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -84,6 +85,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   isSwitchOn,
   setIsSwitchOn,
 }) => {
+  const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<{
     [key: number]: DivisionPropsDetails[];
@@ -599,6 +601,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             onClick={() => {
               submitForm(formData);
               dispatch(updateChecklistItemCompleted('Add Customer'));
+              navigate(ALL_ROUTES.HOME_PAGE.path);
             }}
           />
         </div>

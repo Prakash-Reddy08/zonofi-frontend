@@ -19,7 +19,7 @@ export const Layout: React.FC<PropsWithChildren> = ({ children }) => {
   }, []);
 
   return (
-    <div className="layout">
+    <div className="layout" id="layout">
       {viewportWidth > 766 && <Sidebar onOpenFeed={() => setIsOpen(true)} />}
       <div className="layout-content">{children}</div>
       <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />

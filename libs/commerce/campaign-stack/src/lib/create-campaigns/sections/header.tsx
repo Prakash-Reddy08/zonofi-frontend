@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ALL_ROUTES,
   CustomSvg,
   globalStyles,
   Hoverable,
@@ -23,6 +24,7 @@ import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
+import { useNavigate } from 'react-router-dom';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -71,6 +73,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setShowTemplateSelectWarning,
   setPublishNow,
 }) => {
+  const navigate = useNavigate();
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -312,6 +315,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       dispatch(updateSearchKey(''));
                     } else {
                       dispatch(updateChecklistItemCompleted('Create Campaign'));
+                      navigate(ALL_ROUTES.HOME_PAGE.path);
                       onButtonClick();
                     }
                   },

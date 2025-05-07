@@ -53,6 +53,7 @@ import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
+import BaseLayout from './base-layout/base-layout-new';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
