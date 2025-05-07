@@ -18,17 +18,12 @@ import {
 import {
   ListFilterKeys,
   MobileSiftScreen,
-  clearMobileAppliedFiltersByScreen,
-  dispatch,
   getAllSelectedItems,
   getCurrentChannel,
   getMobileAppliedFilterByScreen,
   getUserData,
-  updateAllSelectedItem,
-  updateMobileFiltersByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useFocusEffect } from '@react-navigation/native';
 import uuid from 'react-native-uuid';
 import { MessagePayload, MessageType } from '@zonofi/common';
 import moment from 'moment';
@@ -46,32 +41,6 @@ export const SendDispatchNoteScreen: React.FC<
   const userDetails = useAppSelector(getUserData);
   const userId = userDetails?.id;
   const { publishMessage } = usePublishMessage();
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(updateAllSelectedItem({}));
-        dispatch(
-          updateMobileFiltersByScreen({
-            screen: MobileSiftScreen.DISPATCH,
-            filter: {
-              listFilter: {
-                [ListFilterKeys.DispatchStatus]: {
-                  multiSelect: false,
-                  value: [],
-                },
-              },
-            },
-          })
-        );
-        dispatch(
-          clearMobileAppliedFiltersByScreen({
-            screen: MobileSiftScreen.DISPATCH,
-          })
-        );
-      };
-    }, [])
-  );
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();

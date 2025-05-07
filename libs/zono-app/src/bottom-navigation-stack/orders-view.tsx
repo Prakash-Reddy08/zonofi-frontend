@@ -7,6 +7,7 @@ import {
 } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  clearMobileAppliedFiltersByScreen,
   dispatch,
   getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
@@ -19,6 +20,7 @@ import {
   SortDirection,
   store,
   updateMobileAppliedFiltersByScreen,
+  updateMobileFiltersByScreen,
   updateNotifyOrderStatus,
   useAppSelector,
   useListOrdersMutation,
@@ -74,6 +76,24 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     useCallback(() => {
       return () => {
         dispatch(updateNotifyOrderStatus(''));
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.OrderStatus]: {
+                  multiSelect: false,
+                  value: [],
+                },
+              },
+            },
+          })
+        );
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+          })
+        );
       };
     }, [])
   );

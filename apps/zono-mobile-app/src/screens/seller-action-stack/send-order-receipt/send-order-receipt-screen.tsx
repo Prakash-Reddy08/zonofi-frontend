@@ -2,21 +2,24 @@ import { View } from 'react-native';
 import React, { FC, useCallback, useRef, useState } from 'react';
 import {
   colors,
-  DaybookModalGroup,
-  DaybookScreenModalRef,
   FilterSelectionItemOptions,
   globalStyles,
   GradientButton,
+  hasAppliedFilters,
   OrdersView,
   ScreenWrapper,
   SearchFilterHeader,
   SellerActionStackNavProps,
+  SmartFilter,
+  SmartFilterRef,
   Strings,
   TopHeader,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
+  getMobileAppliedFilterByScreen,
   getUserData,
+  ListFilterKeys,
   MobileSiftScreen,
   OrderData,
   useAppSelector,
@@ -29,7 +32,7 @@ import { usePublishMessage } from '@zonofi/chats-common';
 export const SendOrderReceiptScreen: FC<
   SellerActionStackNavProps<'SendOrderReceiptScreen'>
 > = ({ navigation, route }) => {
-  const ref = useRef<DaybookScreenModalRef>(null);
+  const ref = useRef<SmartFilterRef>(null);
 
   const channel = useAppSelector(getCurrentChannel);
   const { id: channelId, channelName } = channel || {};
@@ -46,12 +49,12 @@ export const SendOrderReceiptScreen: FC<
   };
 
   const handlePresentModalPress = useCallback(() => {
-    ref.current?.onShowFilterModal();
+    ref.current?.openFilterModal();
   }, []);
 
   const handleAppliedFilterPress = useCallback(
     (filter: FilterSelectionItemOptions) => {
-      ref.current?.openAppliedFilter(filter);
+      ref.current?.setFilterPage(filter);
     },
     []
   );
@@ -96,6 +99,15 @@ export const SendOrderReceiptScreen: FC<
       .finally(() => setLoading(false));
   };
 
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+  );
+  const isFilterApplied = hasAppliedFilters(
+    MobileSiftScreen.ORDERS,
+    appliedFilters,
+    [ListFilterKeys.OrderStatus]
+  );
+
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].background }}
@@ -118,8 +130,6 @@ export const SendOrderReceiptScreen: FC<
         needFilter
         paddingTop={0}
         paddingBottom={100}
-        setDatesChanged={() => {}}
-        datesChanged={true}
         isSelectable={true}
         onSelectionChange={(ids, data) => {
           setSelectedIds(ids);
@@ -142,10 +152,15 @@ export const SendOrderReceiptScreen: FC<
           isLoading={loading}
         />
       </View>
-      <DaybookModalGroup
+      <SmartFilter
         ref={ref}
-        daybookRoute={'orders'}
-        filterScreen={'Orders' as MobileSiftScreen}
+        screen={MobileSiftScreen.ORDERS}
+        listFilterFields={[ListFilterKeys.OrderStatus]}
+        hideFilters={
+          isFilterApplied
+            ? [ListFilterKeys.Customers]
+            : [ListFilterKeys.Customers, ListFilterKeys.OrderStatus]
+        }
       />
     </ScreenWrapper>
   );
