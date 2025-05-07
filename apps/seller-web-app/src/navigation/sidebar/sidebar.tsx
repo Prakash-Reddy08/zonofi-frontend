@@ -28,7 +28,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
         sidebarItems={sidebarItems}
         selectedKey={selectedKey}
       />
-      {selectedKey !== 'home' && <SidebarSecondary />}
+      {selectedKey !== 'home' && <SidebarSecondary selectedKey={selectedKey} />}
     </div>
   );
 };

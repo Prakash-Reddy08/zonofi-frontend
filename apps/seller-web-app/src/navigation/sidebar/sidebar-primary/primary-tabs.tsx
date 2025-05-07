@@ -45,41 +45,25 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
   };
 
   return (
-    <div className="items-list">
-      {sidebarItems.map((item) => (
-        <SidebarItem
-          key={item.key}
-          item={item}
-          onItemPress={onItemPress}
-          isSelected={item.key === selectedKey}
-        />
-      ))}
-    </div>
-  );
-};
-
-interface SidebarItemProps {
-  item: PrimarySidebarItem;
-  onItemPress: (item: PrimarySidebarItem) => void;
-  isSelected: boolean;
-}
-
-const SidebarItem: React.FC<SidebarItemProps> = ({
-  item,
-  onItemPress,
-  isSelected,
-}) => {
-  const { icon, displayText } = item;
-  const Icon = SidebarIcons[icon];
-  return (
-    <div
-      className={`primary-item ${isSelected ? 'is-active' : ''}`}
-      onClick={() => onItemPress(item)}
-    >
-      <Icon />
-      {isSelected && (
-        <div className="primary-font-regular item-text">{displayText}</div>
-      )}
+    <div className="primary-items-list">
+      {sidebarItems.map((item) => {
+        const { icon, displayText, key } = item;
+        const Icon = SidebarIcons[icon];
+        const isSelected = key === selectedKey;
+        return (
+          <div
+            className={`primary-item ${isSelected ? 'is-active-primary' : ''}`}
+            onClick={() => onItemPress(item)}
+          >
+            <Icon />
+            {isSelected && (
+              <div className="primary-font-regular p-item-text">
+                {displayText}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };

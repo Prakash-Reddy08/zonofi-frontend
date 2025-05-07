@@ -4,19 +4,19 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import { PrimarySidebarItem, PrimarySidebarKeys } from './types';
+import { PrimarySidebarItem, SellerPrimarySidebarKeys } from './types';
 
-const PrimarySidebar: Record<PrimarySidebarKeys, PrimarySidebarItem> = {
+const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
   home: {
     displayText: 'Home',
-    icon: 'HomeIcon',
+    icon: 'Home',
     activePaths: [ALL_ROUTES.HOME_PAGE.path],
     key: 'home',
     path: ALL_ROUTES.HOME_PAGE.path,
   },
   sales: {
     displayText: 'Sales',
-    icon: 'SalesIcon',
+    icon: 'Sales',
     activePaths: [
       ...Object.values(CFA_COMMERCE_APP_ROUTES),
       ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
@@ -31,11 +31,11 @@ const PrimarySidebar: Record<PrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.path,
     ],
     key: 'sales',
-    path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+    path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
   },
   principals: {
     displayText: 'Principals',
-    icon: 'PrincipalsIcon',
+    icon: 'Principals',
     activePaths: [
       CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method,
       CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method,
@@ -51,7 +51,7 @@ const PrimarySidebar: Record<PrimarySidebarKeys, PrimarySidebarItem> = {
   },
   reports: {
     displayText: 'Reports',
-    icon: 'ReportsIcon',
+    icon: 'Reports',
     activePaths: [
       PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
       PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
@@ -70,7 +70,7 @@ const PrimarySidebar: Record<PrimarySidebarKeys, PrimarySidebarItem> = {
   },
   settings: {
     displayText: 'Settings',
-    icon: 'SettingsIcon',
+    icon: 'Settings',
     activePaths: [
       ALL_ROUTES.FIRM_DETAILS.path,
       ALL_ROUTES.TEAM_INVITES_LIST.path,
@@ -110,7 +110,7 @@ const PrimarySidebar: Record<PrimarySidebarKeys, PrimarySidebarItem> = {
 };
 
 const getRequiredSidebarItems = (
-  keys: PrimarySidebarKeys[]
+  keys: SellerPrimarySidebarKeys[]
 ): PrimarySidebarItem[] => {
   return keys.map((key) => PrimarySidebar[key]);
 };
