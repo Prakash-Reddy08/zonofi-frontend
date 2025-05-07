@@ -37,7 +37,6 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
-import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
@@ -51,6 +50,7 @@ import { usePubnubListener } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
+import { Layout } from '../layout';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -242,30 +242,33 @@ const AppNavigator: React.FC = () => {
           ))}
         </Routes>
       ) : shouldCommerceAppBeRendered ? (
-        <BaseLayout
-          header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
-          settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={false}
-          component={<CommerceWebApp />}
-        />
+        <Layout>
+          <CommerceWebApp />
+        </Layout>
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommsWebApp />} />
+        <Layout>
+          <CommsWebApp />
+        </Layout>
       ) : shouldSupportAppBeRendered ? (
-        <BaseLayout header={true} component={<SupportWebApp />} />
+        <Layout>
+          <SupportWebApp />
+        </Layout>
       ) : shouldSuperAdminAppBeRendered ? (
-        <BaseLayout header={true} component={<SuperAdminWebApp />} />
+        <Layout>
+          <SuperAdminWebApp />
+        </Layout>
       ) : (
         <Routes>
           <Route
             key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
             path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
             element={
-              <BaseLayout
-                component={permissions(
+              <Layout>
+                {permissions(
                   ['product_read'],
                   SalesMemberDetailsFromReportScreen
                 )}
-              />
+              </Layout>
             }
           />
           {settingsRoutes.map((route) => (
@@ -273,10 +276,7 @@ const AppNavigator: React.FC = () => {
               key={route.value}
               path={route.value}
               element={
-                <BaseLayout
-                  header={true}
-                  component={permissions(route.permissions, route.element)}
-                />
+                <Layout>{permissions(route.permissions, route.element)}</Layout>
               }
             />
           ))}
@@ -285,10 +285,7 @@ const AppNavigator: React.FC = () => {
               key={route.value}
               path={route.value}
               element={
-                <BaseLayout
-                  component={permissions(route.permissions, route.element)}
-                  header={false}
-                />
+                <Layout>{permissions(route.permissions, route.element)}</Layout>
               }
             />
           ))}
@@ -298,10 +295,9 @@ const AppNavigator: React.FC = () => {
                 key={route.value}
                 path={route.value}
                 element={
-                  <BaseLayout
-                    component={permissions(route.permissions, route.element)}
-                    header={false}
-                  />
+                  <Layout>
+                    {permissions(route.permissions, route.element)}
+                  </Layout>
                 }
               />
             ))}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { SecondarySidebar } from '../helpers/seller-secondary';
 import {
   SecondarySidebarItem,
@@ -15,6 +15,7 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { isString } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -28,14 +29,20 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const loggedInUserType = useGetLoggedInUserType();
   const currentPath = location.pathname;
 
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
 
-  const sidebarItems =
-    SecondarySidebar[selectedKey as SellerPrimarySidebarKeys];
+  const sidebarItems = useMemo(() => {
+    const items = SecondarySidebar[selectedKey as SellerPrimarySidebarKeys];
+    if (loggedInUserType === 'cfa' && selectedKey === 'sales') {
+      return items.filter(({ key }) => key !== 'cfa');
+    }
+    return items;
+  }, [loggedInUserType, selectedKey]);
 
   const onItemPress = ({ path }: SecondarySidebarItem) => {
     dispatch(clearAppliedFilter());
