@@ -570,9 +570,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     setSelectedIds([...selectedIds, product?.productVariantId]);
                     setSelectedRows([...selectedRows, product]);
                   }
-                  dispatch(
-                    updateChecklistItemCompleted('View and Edit Product')
-                  );
                 }}
                 disabled={
                   categoryActionType === 'remove' &&
