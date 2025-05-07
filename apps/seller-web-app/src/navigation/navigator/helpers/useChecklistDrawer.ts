@@ -343,11 +343,25 @@ export const useChecklistDrawer = () => {
     fetchChecklistData();
   };
 
+  const getCompletionPercentage = () => {
+    return Math.floor(
+      ((cachedChecklistItemsSidebar?.[userID]?.filter(
+        (item) => item?.isCompleted
+      )?.length || 0) /
+        (cachedChecklistItemsSidebar?.[userID]?.length || 11)) *
+        100
+    );
+  };
+
   useEffect(() => {
     if (completedChecklistItems) {
       console.log(
         'list of all checklist events : ',
         updatedChecklistSidebarItems[userID]
+      );
+      console.log(
+        'completed checklist item received : ',
+        completedChecklistItems
       );
       const toBeCompletedChecklistEvent = updatedChecklistSidebarItems[
         userID
@@ -368,5 +382,6 @@ export const useChecklistDrawer = () => {
     cachedChecklistItemsSidebar: cachedChecklistItemsSidebar?.[userID],
     stepStates: stepStates[userID],
     userID,
+    getCompletionPercentage,
   };
 };

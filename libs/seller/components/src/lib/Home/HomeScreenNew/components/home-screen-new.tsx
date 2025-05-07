@@ -144,6 +144,28 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     });
   }, [updatedChecklistItems]);
 
+  useEffect(() => {
+    if (!completionStatus) return;
+
+    const checklistOrder = [
+      'Build Customer List',
+      'Create Your Digital Catalog',
+      'Set Up WABA',
+      'Launch Your Campaign',
+    ];
+
+    const firstIncompleteIndex = checklistOrder.findIndex(
+      (item) => !completionStatus[item]
+    );
+
+    if (firstIncompleteIndex === -1) {
+      // All steps completed
+      setActiveChecklistItem(null);
+    } else {
+      setActiveChecklistItem(firstIncompleteIndex);
+    }
+  }, [completionStatus]);
+
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -213,7 +235,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                   color: 'black',
                 }}
               >
-                0% complete
+                {calculateCompletionPercentage()}% complete
               </span>
             </div>
           </div>
@@ -221,7 +243,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           <div className="home-screen-new-container-body-steps">
             {mainChecklistItems?.map((item, idx) => {
               console.log('testing checklist-items from map : ', item);
-              const isCompleted = false;
 
               return (
                 <div
@@ -267,7 +288,10 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                           ? 'Completed'
                           : item?.buttonName
                       }
-                      disabled={!(activeChecklistItem === idx) || isCompleted}
+                      disabled={
+                        !(activeChecklistItem === idx) ||
+                        completionStatus[item?.name]
+                      }
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateShowChecklistSidebar(true));
@@ -282,7 +306,9 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         item?.name
                       )} ${
                         activeChecklistItem === idx ? 'button-selected' : ''
-                      } ${isCompleted ? 'button-completed' : ''}`}
+                      } ${
+                        completionStatus[item?.name] ? 'button-completed' : ''
+                      }`}
                     />
                   </div>
                 </div>
