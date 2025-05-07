@@ -5,4 +5,28 @@ export interface GetSurveyFormByIdRequest {
   formId: string;
 }
 
-export interface GetSurveyFormByIdResponse {}
+export interface GetSurveyFormByIdResponse {
+  id: string;
+  title: string;
+  description: string;
+  formJson: any;
+  formType: string;
+  workspaceId: string;
+  createdBy: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubmitSurveyFormRequest {
+  formId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerId: string;
+    typebotId: string;
+    resultId: string;
+    answers: any;
+  };
+}

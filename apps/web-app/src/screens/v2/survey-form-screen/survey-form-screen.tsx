@@ -1,16 +1,17 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Model } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import 'survey-core/survey-core.css';
 import 'survey-creator-core/survey-creator-core.css';
 import './survey-form-screen.scss';
 import testForm from './test-form';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useParams } from 'react-router-dom';
 import { useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   getCustomerInvite,
   useLazyGetSurveyFormByIdQuery,
+  useSubmitSurveyFormMutation,
 } from '@zonofi/zono-money-store';
 
 export const SurveyFormScreen: React.FC = () => {
@@ -20,17 +21,17 @@ export const SurveyFormScreen: React.FC = () => {
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
 
+  const [formJson, setFormJson] = useState({});
   const { formId } = params;
 
   const [fetchSurveyFormAPI, fetchSurveyFormAPIResponse] =
     useLazyGetSurveyFormByIdQuery();
+  const [submitSurveyFormAPI, submitSurveyFormAPIResponse] =
+    useSubmitSurveyFormMutation();
 
-  const survey = new Model(testForm);
-
-  survey.onComplete.add((sender) => {
-    // Access result data here
-    console.log('Survey results:', sender.data);
-  });
+  const survey = useMemo(() => {
+    return new Model(formJson);
+  }, [formJson]);
 
   useEffect(() => {
     fetchSurveyFormAPI({
@@ -41,7 +42,40 @@ export const SurveyFormScreen: React.FC = () => {
     });
   }, [formId]);
 
-  console.log('fetchSurveyFormAPIResponse: ', fetchSurveyFormAPIResponse);
+  useEffect(() => {
+    if (fetchSurveyFormAPIResponse?.isSuccess) {
+      setFormJson(fetchSurveyFormAPIResponse?.data?.formJson);
+    }
+  }, [fetchSurveyFormAPIResponse]);
+
+  useEffect(() => {
+    if (!survey) return;
+
+    const handleComplete = (sender: any, options: any) => {
+      console.log('typeof:', typeof sender.data);
+      options.showSaveInProgress();
+      submitSurveyFormAPI({
+        formId: formId,
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          customerId: customerId,
+          typebotId: '',
+          resultId: '',
+          answers: sender.data,
+        },
+      });
+    };
+
+    survey.onComplete.add(handleComplete);
+
+    return () => {
+      survey.onComplete.remove(handleComplete);
+    };
+  }, [survey]);
+
+  console.log('formJson: ', formJson);
 
   return (
     <div className="survey-form-screen">
@@ -50,7 +84,16 @@ export const SurveyFormScreen: React.FC = () => {
         <img src={SVGS.ZotokLogoGreen} />
       </div>
       <div className="survey-form-screen-body">
-        <Survey model={survey} />
+        {fetchSurveyFormAPIResponse?.isLoading ||
+        fetchSurveyFormAPIResponse?.isFetching ? (
+          <LoadingSpinner />
+        ) : (fetchSurveyFormAPIResponse?.isSuccess &&
+            Object.keys(formJson)?.length === 0) ||
+          fetchSurveyFormAPIResponse?.isError ? (
+          <span className="">Something went wrong!</span>
+        ) : (
+          <Survey model={survey} />
+        )}
       </div>
     </div>
   );
