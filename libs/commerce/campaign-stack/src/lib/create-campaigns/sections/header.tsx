@@ -311,9 +311,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
+                      dispatch(updateChecklistItemCompleted('Create Campaign'));
                       onButtonClick();
                     }
-                    dispatch(updateChecklistItemCompleted('Create Campaign'));
                   },
                   styles: {
                     ...(currentStep === 'Preview'
