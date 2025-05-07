@@ -45,7 +45,7 @@ const NON_SALES_ROUTES: DaybookRoutes[] = [
   'invoices',
   'payments',
   'checkins',
-  'dispatch'
+  'dispatch',
 ];
 
 const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
@@ -53,7 +53,7 @@ const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
   invoices: MobileSiftScreen.INVOICES,
   payments: MobileSiftScreen.PAYMENTS,
   checkins: undefined,
-  dispatch: MobileSiftScreen.DISPATCH
+  dispatch: MobileSiftScreen.DISPATCH,
 };
 
 const TabTitleMap: Record<
@@ -207,9 +207,15 @@ export const DayBookScreen: React.FC<
     []
   );
 
-  const DispatchRoute = React.useCallback(()=> <DispatchView />, [])
+  const DispatchRoute = React.useCallback(
+    () => <DispatchView requiredSelection={false} />,
+    []
+  );
 
-  const routeKeys = useMemo(() => ['first', 'second', 'third', 'fourth', 'fifth'], []);
+  const routeKeys = useMemo(
+    () => ['first', 'second', 'third', 'fourth', 'fifth'],
+    []
+  );
   const RouteComponentMap: Record<
     DaybookRoutes,
     (props: { absoluteHeaderHeight: number }) => JSX.Element
@@ -219,11 +225,11 @@ export const DayBookScreen: React.FC<
       invoices: InvoicesRoute,
       payments: PaymentsRoute,
       checkins: CheckInsRoute,
-      dispatch: DispatchRoute
+      dispatch: DispatchRoute,
     }),
     [CheckInsRoute, InvoicesRoute, OrdersRoute, PaymentsRoute, DispatchRoute]
   );
-  
+
   const scenelist: Route[] = useMemo(() => {
     const routeList: Route[] = [];
     RoutesArray.forEach((value, index) => {

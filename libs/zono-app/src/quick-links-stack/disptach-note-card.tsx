@@ -14,8 +14,7 @@ import { Divider, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import moment from 'moment';
 import { SVGS } from '../assets';
-import { getDispatchStatus } from '../helpers/dispatch/get-dispatch-status';
-import { getMetricValue } from '../helpers';
+import { getDispatchStatus, getMetricValue } from '../helpers';
 
 interface Props {
   item: DispatchList;
@@ -47,10 +46,14 @@ export const DispatchNoteCard: React.FC<Props> = ({
           <View
             style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.gap12]}
           >
-            {requiredSelection && isSelected ? (
-              <SVGS.SquareSelected />
+            {requiredSelection ? (
+              isSelected ? (
+                <SVGS.SquareSelected />
+              ) : (
+                <SVGS.SquareUnselected />
+              )
             ) : (
-              <SVGS.SquareUnselected />
+              <></>
             )}
             <SVGS.DispatchNote />
             <View style={[globalStyles.gap4]}>

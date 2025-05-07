@@ -1,18 +1,19 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
-  DaybookModalGroup,
-  DaybookScreenModalRef,
   DispatchView,
   FilterSelectionItemOptions,
   GradientButton,
   ScreenWrapper,
   SearchFilterHeader,
   SellerActionStackNavProps,
+  SmartFilter,
+  SmartFilterRef,
   Strings,
   TopHeader,
   colors,
   globalStyles,
+  hasAppliedFilters,
 } from '@zonofi/zono-app';
 import {
   ListFilterKeys,
@@ -21,6 +22,7 @@ import {
   dispatch,
   getAllSelectedItems,
   getCurrentChannel,
+  getMobileAppliedFilterByScreen,
   getUserData,
   updateAllSelectedItem,
   updateMobileFiltersByScreen,
@@ -35,7 +37,7 @@ import { usePublishMessage } from '@zonofi/chats-common';
 export const SendDispatchNoteScreen: React.FC<
   SellerActionStackNavProps<'SendDispatchNoteScreen'>
 > = ({ navigation, route }) => {
-  const ref = useRef<DaybookScreenModalRef>(null);
+  const ref = useRef<SmartFilterRef>(null);
 
   const channel = useAppSelector(getCurrentChannel);
   const { id: channelId, channelName = '', customerId } = channel || {};
@@ -76,12 +78,12 @@ export const SendDispatchNoteScreen: React.FC<
   };
 
   const handlePresentModalPress = useCallback(() => {
-    ref.current?.onShowFilterModal();
+    ref.current?.openFilterModal();
   }, []);
 
   const handleAppliedFilterPress = useCallback(
     (filter: FilterSelectionItemOptions) => {
-      ref.current?.openAppliedFilter(filter);
+      ref.current?.setFilterPage(filter);
     },
     []
   );
@@ -122,6 +124,15 @@ export const SendDispatchNoteScreen: React.FC<
       .then(() => onGoBack())
       .finally(() => setLoading(false));
   };
+
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.DISPATCH)
+  );
+  const isFilterApplied = hasAppliedFilters(
+    MobileSiftScreen.DISPATCH,
+    appliedFilters,
+    [ListFilterKeys.DispatchStatus]
+  );
 
   return (
     <ScreenWrapper
@@ -165,10 +176,15 @@ export const SendDispatchNoteScreen: React.FC<
           isLoading={loading}
         />
       </View>
-      <DaybookModalGroup
+      <SmartFilter
         ref={ref}
-        daybookRoute={'dispatch'}
-        filterScreen={MobileSiftScreen.DISPATCH}
+        screen={MobileSiftScreen.DISPATCH}
+        listFilterFields={[ListFilterKeys.DispatchStatus]}
+        hideFilters={
+          isFilterApplied
+            ? [ListFilterKeys.Customers]
+            : [ListFilterKeys.Customers, ListFilterKeys.DispatchStatus]
+        }
       />
     </ScreenWrapper>
   );
