@@ -41,21 +41,32 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   if (['super-admin', 'support'].includes(loggedInUserType))
     return <AdminSidebar {...props} />;
 
-  if (shouldChecklistSidebarBeRendered)
-    <ChecklistDrawer
-      checklistItem={checklistItem}
-      cachedChecklistItems={cachedChecklistItemsSidebar}
-      stepStates={stepStates}
-      getCompletionPercentage={getCompletionPercentage}
-    />;
-
   return (
-    <div className="sidebar-root">
-      <SidebarPrimary
-        {...props}
-        sidebarItems={sidebarItems}
-        selectedKey={selectedKey}
-      />
+    <div
+      className="sidebar-root"
+      style={
+        shouldChecklistSidebarBeRendered
+          ? {
+              margin: 0,
+              borderRadius: 0,
+            }
+          : {}
+      }
+    >
+      {shouldChecklistSidebarBeRendered ? (
+        <ChecklistDrawer
+          checklistItem={checklistItem}
+          cachedChecklistItems={cachedChecklistItemsSidebar}
+          stepStates={stepStates}
+          getCompletionPercentage={getCompletionPercentage}
+        />
+      ) : (
+        <SidebarPrimary
+          {...props}
+          sidebarItems={sidebarItems}
+          selectedKey={selectedKey}
+        />
+      )}
       {selectedKey !== 'home' && <SidebarSecondary selectedKey={selectedKey} />}
     </div>
   );
