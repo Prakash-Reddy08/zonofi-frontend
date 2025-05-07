@@ -140,39 +140,39 @@ export const ProductsScreen: React.FC = () => {
     dispatch(updateChecklistItemCompleted('Review Product List'));
   }, []);
 
-  useEffect(() => {
-    const currentChecklistSidebarStatusLocal = localStorage.getItem(
-      'cachedChecklistItemsSidebar'
-    );
-    try {
-      const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-        ? JSON.parse(currentChecklistSidebarStatusLocal)
-        : {};
-      if (!_.isEmpty(currentChecklistSidebarStatus)) {
-        const updatedCurrentChecklistSidebarStatus =
-          currentChecklistSidebarStatus[userId]?.map((item) => {
-            return item?.name === 'Review Product List'
-              ? { ...item, isCompleted: true }
-              : item;
-          });
-        console.log(
-          'Updating sidebar review product list status : ',
-          updatedCurrentChecklistSidebarStatus
-        );
-        localStorage.setItem(
-          'cachedChecklistItemsSidebar',
-          JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-        );
-        dispatch(
-          updateChecklistSidebarCompletionStatus({
-            [userId]: updatedCurrentChecklistSidebarStatus,
-          })
-        );
-      }
-    } catch (e) {
-      console.error('Error setting the local state: ', e);
-    }
-  }, []);
+  // useEffect(() => {
+  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
+  //     'cachedChecklistItemsSidebar'
+  //   );
+  //   try {
+  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
+  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
+  //       : {};
+  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
+  //       const updatedCurrentChecklistSidebarStatus =
+  //         currentChecklistSidebarStatus[userId]?.map((item) => {
+  //           return item?.name === 'Review Product List'
+  //             ? { ...item, isCompleted: true }
+  //             : item;
+  //         });
+  //       console.log(
+  //         'Updating sidebar review product list status : ',
+  //         updatedCurrentChecklistSidebarStatus
+  //       );
+  //       localStorage.setItem(
+  //         'cachedChecklistItemsSidebar',
+  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
+  //       );
+  //       dispatch(
+  //         updateChecklistSidebarCompletionStatus({
+  //           [userId]: updatedCurrentChecklistSidebarStatus,
+  //         })
+  //       );
+  //     }
+  //   } catch (e) {
+  //     console.error('Error setting the local state: ', e);
+  //   }
+  // }, []);
 
   const renderSearchCard = (
     item: any,
