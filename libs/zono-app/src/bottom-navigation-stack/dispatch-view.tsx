@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { RefreshControl } from 'react-native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   DispatchList,
+  ListFilterKeys,
+  MobileSiftScreen,
+  clearMobileAppliedFiltersByScreen,
   dispatch,
   updateAllSelectedItem,
+  updateMobileFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { useGetDispatchList } from '../hooks';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -36,6 +40,32 @@ export const DispatchView: React.FC<DispatchViewProps> = (props) => {
     useGetDispatchList(needCustomerFilter, thread_customerId);
 
   const navigation = useNavigation();
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateAllSelectedItem({}));
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.DISPATCH,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.DispatchStatus]: {
+                  multiSelect: false,
+                  value: [],
+                },
+              },
+            },
+          })
+        );
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.DISPATCH,
+          })
+        );
+      };
+    }, [])
+  );
 
   const onPress = (item: DispatchList) => {
     if (requiredSelection) {
