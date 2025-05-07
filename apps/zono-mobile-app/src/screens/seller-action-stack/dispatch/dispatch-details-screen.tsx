@@ -106,7 +106,7 @@ export const DispatchDetailsScreen: React.FC<
         >
           <DispatchCard {...dispatchDetailsInfo} />
           <DispatchTransportCard data={dispatchDetailsRes.data} />
-          {!!dispatchDetailsRes.data?.docs.length && (
+          {/* {!!dispatchDetailsRes.data?.docs.length && (
             <DispactchDocumentCard
               documents={
                 dispatchDetailsRes.data?.docs?.map((item, index) => ({
@@ -121,7 +121,7 @@ export const DispatchDetailsScreen: React.FC<
                 })) || []
               }
             />
-          )}
+          )} */}
         </ScrollView>
       )}
     </ScreenWrapper>

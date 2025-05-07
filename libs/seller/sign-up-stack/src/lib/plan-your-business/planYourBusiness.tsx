@@ -121,7 +121,8 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
         <p className="primary-font-regular">
           Pay for WhatsApp messages directly to Meta based on usage - we don’t
           profit from your messaging. Our pricing is tied to the orders our
-          product generates. We succeed only when you do!
+          product generates. <br />
+          We succeed only when you do!
         </p>
       </div>
 

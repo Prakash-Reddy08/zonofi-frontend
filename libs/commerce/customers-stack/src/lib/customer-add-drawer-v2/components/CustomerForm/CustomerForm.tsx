@@ -18,6 +18,8 @@ import {
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   isOpenDrawerProps,
+  updateChecklistItemCompleted,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -585,8 +587,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading
                 ? 'Adding...'
                 : isEdit
-                  ? 'Update Customer'
-                  : 'Add Customer'
+                ? 'Update Customer'
+                : 'Add Customer'
             }
             variant="primary"
             size="medium"
@@ -596,6 +598,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
               submitForm(formData);
+              dispatch(updateChecklistItemCompleted('Add Customer'));
             }}
           />
         </div>

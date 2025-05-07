@@ -10,13 +10,20 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
   ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   SHARED_SVGS,
   SpotlightCard,
 } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import { useNavigate } from 'react-router-dom';
-import { dispatch, updateShowChecklistSidebar } from '@zonofi/seller-rtk-store';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  dispatch,
+  getChecklistSidebarCompletionStatus,
+  getUserId,
+  updateShowChecklistSidebar,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 // import { styled } from '@mui/material/styles';
 
 interface ChecklistSidebarProps {
@@ -25,18 +32,44 @@ interface ChecklistSidebarProps {
   stepStates?: any[];
 }
 
+type Expanded = 'panel1' | 'panel2' | 'panel3' | 'panel4';
+
+const OpenPanelRouteMap: Record<string, Expanded> = {
+  [CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST]: 'panel1',
+  [CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST]: 'panel2',
+  [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path]: 'panel3',
+  [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST]: 'panel4',
+};
+
 export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   checklistItem,
   cachedChecklistItems,
   stepStates,
 }) => {
-  const [expanded, setExpanded] = useState('panel1');
+  const [expanded, setExpanded] = useState<Expanded | null>(() => {
+    const openPanel = OpenPanelRouteMap[currentRoute];
+    if (openPanel) {
+      return openPanel;
+    } else {
+      return null;
+    }
+  });
+
+  const userID = useAppSelector(getUserId);
 
   const navigate = useNavigate();
 
-  const handleChange = (panel) => (event, isExpanded) => {
-    setExpanded(isExpanded ? panel : false);
-  };
+  const handleChange =
+    (panel: Expanded) => (event: React.SyntheticEvent, isExpanded: boolean) => {
+      setExpanded(isExpanded ? panel : null);
+    };
+
+  const location = useLocation();
+  const currentRoute = location.pathname;
+
+  const updatedCachedChecklistItems = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  )[userID];
 
   const handleClose = () => {
     dispatch(updateShowChecklistSidebar(false));
@@ -45,6 +78,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   let homeScreenSidebarCompletionStatus = {};
 
   useEffect(() => {
+    console.log('cachedChecklistItems', updatedCachedChecklistItems);
     cachedChecklistItems?.forEach(
       (item) =>
         (homeScreenSidebarCompletionStatus = {
@@ -53,6 +87,16 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
         })
     );
   }, [cachedChecklistItems]);
+
+  useEffect(() => {
+    const openPanel = OpenPanelRouteMap[currentRoute];
+    console.log('openPanel exists : ', openPanel);
+    if (openPanel) {
+      setExpanded(openPanel);
+    } else {
+      setExpanded(null);
+    }
+  }, []);
 
   return (
     <div
@@ -231,24 +275,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
           }}
         >
           {/* Step 1 */}
-          {/* <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              position: 'relative',
-              borderRadius: '6px',
-              padding: '2px',
-              background:
-                'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
-              width: 'auto', // Adjust based on your needs
-              ...(expanded !== 'panel1' && {
-                padding: '1px',
-                background:
-                  'linear-gradient(110.02deg, rgba(255, 255, 255, 0.12) -0.08%, rgba(255, 255, 255, 0.3) 99.92%)',
-              }),
-            }}
-          > */}
           {expanded !== 'panel1' ? (
             <SpotlightCard
               className="primary-font-semibold card-spotlight-layout"
@@ -269,7 +295,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 }}
               >
                 <Accordion
-                  expanded={expanded === 'panel1'}
+                  expanded={false}
                   onChange={handleChange('panel1')}
                   sx={{
                     display: 'flex',
@@ -281,14 +307,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     margin: 0,
                     opacity: 1,
                     // '&:before': { display: 'none' },
+                    backdropFilter: 'blur(4px)',
+                    ZIndex: 10,
                     background:
-                      'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-                    ...(expanded !== 'panel1' && {
-                      backdropFilter: 'blur(4px)',
-                      ZIndex: 10,
-                      background:
-                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    }),
+                      'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
                     transition: 'all 0.3s ease-in-out',
 
                     // Make the content inside transition smoothly as well
@@ -309,7 +331,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel1' ? 'white' : 'black',
+                        fill: 'white',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -337,22 +359,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         width: '100%',
                       }}
                     >
-                      {expanded === 'panel1' && (
-                        <span
-                          className="primary-font-semibold"
-                          style={{
-                            display: 'flex',
-                            padding: '2px 8px',
-                            borderRadius: '50px',
-                            background:
-                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
-                            fontSize: '10px',
-                            lineHeight: '14px',
-                          }}
-                        >
-                          STEP 1
-                        </span>
-                      )}
                       <div style={{ display: 'flex', gap: '4px' }}>
                         <SHARED_SVGS.BuildCustomerListComp
                           width={22}
@@ -363,22 +369,12 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           style={{
                             fontSize: '14px',
                             lineHeight: '20px',
-                            color: expanded !== 'panel1' ? 'white' : 'black',
+                            color: 'white',
                           }}
                         >
                           Build Customer List
                         </span>
                       </div>
-                      {expanded === 'panel1' && (
-                        <div
-                          style={{
-                            background:
-                              'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
-                            height: '1px',
-                            width: '100%',
-                          }}
-                        />
-                      )}
                     </div>
                   </AccordionSummary>
                   <AccordionDetails sx={{ padding: 0, margin: 0 }}>
@@ -393,7 +389,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems?.slice(0, 3)?.map((item) => (
+                      {updatedCachedChecklistItems?.slice(0, 3)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -444,110 +440,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           </div>
                         </div>
                       ))}
-                      {/* <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-semibold">
-                          Review Customer List
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.RightArrowComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                          color: '#595959',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          View & Edit Customer
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          Add Customer
-                        </span>
-                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -566,11 +458,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 background:
                   'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
                 width: 'auto', // Adjust based on your needs
-                ...(expanded !== 'panel1' && {
-                  padding: '1px',
-                  background:
-                    'linear-gradient(110.02deg, rgba(255, 255, 255, 0.12) -0.08%, rgba(255, 255, 255, 0.3) 99.92%)',
-                }),
               }}
             >
               <div
@@ -588,7 +475,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 }}
               >
                 <Accordion
-                  expanded={expanded === 'panel1'}
+                  expanded={true}
                   onChange={handleChange('panel1')}
                   sx={{
                     display: 'flex',
@@ -602,12 +489,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-                    ...(expanded !== 'panel1' && {
-                      backdropFilter: 'blur(4px)',
-                      ZIndex: 10,
-                      background:
-                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    }),
                     transition: 'all 0.3s ease-in-out',
                     // Make the content inside transition smoothly as well
                     '& .MuiCollapse-root': {
@@ -627,7 +508,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel1' ? 'white' : 'black',
+                        fill: 'black',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -681,7 +562,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           style={{
                             fontSize: '14px',
                             lineHeight: '20px',
-                            color: expanded !== 'panel1' ? 'white' : 'black',
+                            color: 'black',
                           }}
                         >
                           Build Customer List
@@ -711,7 +592,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems?.slice(0, 3)?.map((item) => (
+                      {updatedCachedChecklistItems?.slice(0, 3)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -762,110 +643,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           </div>
                         </div>
                       ))}
-                      {/* <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-semibold">
-                          Review Customer List
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.RightArrowComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                          color: '#595959',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          View & Edit Customer
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          Add Customer
-                        </span>
-                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -894,7 +671,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 }}
               >
                 <Accordion
-                  expanded={expanded === 'panel2'}
+                  expanded={false}
                   onChange={handleChange('panel2')}
                   sx={{
                     display: 'flex',
@@ -906,18 +683,30 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     margin: 0,
                     opacity: 1,
                     // '&:before': { display: 'none' },
+                    backdropFilter: 'blur(4px)',
+                    ZIndex: 10,
                     background:
-                      'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-                    ...(expanded !== 'panel2' && {
-                      backdropFilter: 'blur(4px)',
-                      ZIndex: 10,
-                      background:
-                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    }),
+                      'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                    transition: 'all 0.3s ease-in-out',
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel2' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >
@@ -944,22 +733,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         width: '100%',
                       }}
                     >
-                      {expanded === 'panel2' && (
-                        <span
-                          className="primary-font-semibold"
-                          style={{
-                            display: 'flex',
-                            padding: '2px 8px',
-                            borderRadius: '50px',
-                            background:
-                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
-                            fontSize: '10px',
-                            lineHeight: '14px',
-                          }}
-                        >
-                          STEP 2
-                        </span>
-                      )}
                       <div style={{ display: 'flex', gap: '4px' }}>
                         <SHARED_SVGS.ManageCatalogueComp
                           width={22}
@@ -970,22 +743,12 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           style={{
                             fontSize: '14px',
                             lineHeight: '20px',
-                            color: expanded !== 'panel2' ? 'white' : 'black',
+                            color: 'white',
                           }}
                         >
                           Manage Catalogue
                         </span>
                       </div>
-                      {expanded === 'panel2' && (
-                        <div
-                          style={{
-                            background:
-                              'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
-                            height: '1px',
-                            width: '100%',
-                          }}
-                        />
-                      )}
                     </div>
                   </AccordionSummary>
                   <AccordionDetails sx={{ padding: 0, margin: 0 }}>
@@ -1000,7 +763,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems?.slice(3, 6)?.map((item) => (
+                      {updatedCachedChecklistItems?.slice(3, 6)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -1051,110 +814,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           </div>
                         </div>
                       ))}
-                      {/* <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-semibold">
-                          Review Product List
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.RightArrowComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                          color: '#595959',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          View & Edit Products
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          Add Product
-                        </span>
-                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -1172,11 +831,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 background:
                   'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
                 width: 'auto', // Adjust based on your needs
-                ...(expanded !== 'panel2' && {
-                  padding: '1px',
-                  background:
-                    'linear-gradient(110.02deg, rgba(255, 255, 255, 0.12) -0.08%, rgba(255, 255, 255, 0.3) 99.92%)',
-                }),
               }}
             >
               <div
@@ -1193,7 +847,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 }}
               >
                 <Accordion
-                  expanded={expanded === 'panel2'}
+                  expanded={true}
                   onChange={handleChange('panel2')}
                   sx={{
                     display: 'flex',
@@ -1207,13 +861,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-                    ...(expanded !== 'panel2' && {
-                      backdropFilter: 'blur(4px)',
-                      ZIndex: 10,
-                      background:
-                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    }),
-
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
                         fill: expanded !== 'panel2' ? 'white' : 'black',
@@ -1269,7 +916,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           style={{
                             fontSize: '14px',
                             lineHeight: '20px',
-                            color: expanded !== 'panel2' ? 'white' : 'black',
+                            color: 'black',
                           }}
                         >
                           Manage Catalogue
@@ -1299,7 +946,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems?.slice(3, 6)?.map((item) => (
+                      {updatedCachedChecklistItems?.slice(3, 6)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -1350,110 +997,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           </div>
                         </div>
                       ))}
-                      {/* <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-semibold">
-                          Review Product List
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#32A7E8' }}
-                            svg={SHARED_SVGS.RightArrowComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                          color: '#595959',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          View & Edit Products
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          padding: '2px 0px 2px 0px',
-                          boxSizing: 'border-box',
-                          justifyContent: 'flex-start',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '20px',
-                            height: '20px',
-                          }}
-                        >
-                          <CustomSvg
-                            colors={{ fill: '#595959' }}
-                            svg={SHARED_SVGS.PlaceholderComp}
-                            width={16}
-                            height={16}
-                          />
-                        </div>
-                        <span className="primary-font-regular">
-                          Add Product
-                        </span>
-                      </div> */}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -1481,7 +1024,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 }}
               >
                 <Accordion
-                  expanded={expanded === 'panel3'}
+                  expanded={false}
                   onChange={handleChange('panel3')}
                   sx={{
                     display: 'flex',
@@ -1493,17 +1036,31 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     margin: 0,
                     opacity: 1,
                     // '&:before': { display: 'none' },
+                    backdropFilter: 'blur(4px)',
+                    ZIndex: 10,
                     background:
-                      'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-                    ...(expanded !== 'panel3' && {
-                      backdropFilter: 'blur(4px)',
-                      ZIndex: 10,
-                      background:
-                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    }),
+                      'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                    transition: 'all 0.3s ease-in-out',
+
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
+
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel3' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >
@@ -1530,22 +1087,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         width: '100%',
                       }}
                     >
-                      {expanded === 'panel3' && (
-                        <span
-                          className="primary-font-semibold"
-                          style={{
-                            display: 'flex',
-                            padding: '2px 8px',
-                            borderRadius: '50px',
-                            background:
-                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
-                            fontSize: '10px',
-                            lineHeight: '14px',
-                          }}
-                        >
-                          STEP 3
-                        </span>
-                      )}
                       <div style={{ display: 'flex', gap: '4px' }}>
                         <SHARED_SVGS.SetupWABA width={22} height={22} />
                         <span
@@ -1553,22 +1094,12 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           style={{
                             fontSize: '14px',
                             lineHeight: '20px',
-                            color: expanded !== 'panel3' ? 'white' : 'black',
+                            color: 'white',
                           }}
                         >
                           Setup WABA
                         </span>
                       </div>
-                      {expanded === 'panel3' && (
-                        <div
-                          style={{
-                            background:
-                              'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
-                            height: '1px',
-                            width: '100%',
-                          }}
-                        />
-                      )}
                     </div>
                   </AccordionSummary>
                   <AccordionDetails sx={{ padding: 0, margin: 0 }}>
@@ -1583,7 +1114,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems?.slice(6, 8)?.map((item) => (
+                      {updatedCachedChecklistItems?.slice(6, 8)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -1651,11 +1182,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 background:
                   'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
                 width: 'auto', // Adjust based on your needs
-                ...(expanded !== 'panel3' && {
-                  padding: '1px',
-                  background:
-                    'linear-gradient(110.02deg, rgba(255, 255, 255, 0.12) -0.08%, rgba(255, 255, 255, 0.3) 99.92%)',
-                }),
               }}
             >
               <div
@@ -1686,12 +1212,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-                    ...(expanded !== 'panel3' && {
-                      backdropFilter: 'blur(4px)',
-                      ZIndex: 10,
-                      background:
-                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    }),
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
                         fill: expanded !== 'panel3' ? 'white' : 'black',
@@ -1744,7 +1264,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           style={{
                             fontSize: '14px',
                             lineHeight: '20px',
-                            color: expanded !== 'panel3' ? 'white' : 'black',
+                            color: 'black',
                           }}
                         >
                           Setup WABA
@@ -1774,7 +1294,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems?.slice(6, 8)?.map((item) => (
+                      {updatedCachedChecklistItems?.slice(6, 8)?.map((item) => (
                         <div
                           style={{
                             display: 'flex',
@@ -1852,7 +1372,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 }}
               >
                 <Accordion
-                  expanded={expanded === 'panel4'}
+                  expanded={false}
                   onChange={handleChange('panel4')}
                   sx={{
                     display: 'flex',
@@ -1864,17 +1384,30 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     margin: 0,
                     opacity: 1,
                     // '&:before': { display: 'none' },
+                    backdropFilter: 'blur(4px)',
+                    ZIndex: 10,
                     background:
-                      'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-                    ...(expanded !== 'panel4' && {
-                      backdropFilter: 'blur(4px)',
-                      ZIndex: 10,
-                      background:
-                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    }),
+                      'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
+                    transition: 'all 0.3s ease-in-out',
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
+
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel4' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >
@@ -1901,22 +1434,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         width: '100%',
                       }}
                     >
-                      {expanded === 'panel4' && (
-                        <span
-                          className="primary-font-semibold"
-                          style={{
-                            display: 'flex',
-                            padding: '2px 8px',
-                            borderRadius: '50px',
-                            background:
-                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
-                            fontSize: '10px',
-                            lineHeight: '14px',
-                          }}
-                        >
-                          STEP 4
-                        </span>
-                      )}
                       <div style={{ display: 'flex', gap: '4px' }}>
                         <SHARED_SVGS.PublishCampaignComp
                           width={22}
@@ -1927,22 +1444,12 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           style={{
                             fontSize: '14px',
                             lineHeight: '20px',
-                            color: expanded !== 'panel4' ? 'white' : 'black',
+                            color: 'white',
                           }}
                         >
                           Publish Campaign
                         </span>
                       </div>
-                      {expanded === 'panel4' && (
-                        <div
-                          style={{
-                            background:
-                              'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
-                            height: '1px',
-                            width: '100%',
-                          }}
-                        />
-                      )}
                     </div>
                   </AccordionSummary>
                   <AccordionDetails sx={{ padding: 0, margin: 0 }}>
@@ -1957,57 +1464,59 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems?.slice(8, 11)?.map((item) => (
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: '6px',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                            justifyContent: 'flex-start',
-                          }}
-                        >
+                      {updatedCachedChecklistItems
+                        ?.slice(8, 11)
+                        ?.map((item) => (
                           <div
                             style={{
                               display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '20px',
-                              height: '20px',
-                            }}
-                          >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={
-                                item?.isCompleted
-                                  ? SHARED_SVGS.Task_Done
-                                  : SHARED_SVGS.PlaceholderComp
-                              }
-                              width={16}
-                              height={16}
-                            />
-                          </div>
-                          <span className="primary-font-semibold">
-                            {item?.name}
-                          </span>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
+                              gap: '6px',
                               padding: '2px 0px 2px 0px',
                               boxSizing: 'border-box',
+                              justifyContent: 'flex-start',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={SHARED_SVGS.RightArrowComp}
-                              width={16}
-                              height={16}
-                            />
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '20px',
+                                height: '20px',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={
+                                  item?.isCompleted
+                                    ? SHARED_SVGS.Task_Done
+                                    : SHARED_SVGS.PlaceholderComp
+                                }
+                                width={16}
+                                height={16}
+                              />
+                            </div>
+                            <span className="primary-font-semibold">
+                              {item?.name}
+                            </span>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: '2px 0px 2px 0px',
+                                boxSizing: 'border-box',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={SHARED_SVGS.RightArrowComp}
+                                width={16}
+                                height={16}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
                     </div>
                   </AccordionDetails>
                 </Accordion>
@@ -2025,11 +1534,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 background:
                   'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
                 width: 'auto', // Adjust based on your needs
-                ...(expanded !== 'panel4' && {
-                  padding: '1px',
-                  background:
-                    'linear-gradient(110.02deg, rgba(255, 255, 255, 0.12) -0.08%, rgba(255, 255, 255, 0.3) 99.92%)',
-                }),
               }}
             >
               <div
@@ -2046,7 +1550,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 }}
               >
                 <Accordion
-                  expanded={expanded === 'panel4'}
+                  expanded={true}
                   onChange={handleChange('panel4')}
                   sx={{
                     display: 'flex',
@@ -2060,12 +1564,6 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-                    ...(expanded !== 'panel4' && {
-                      backdropFilter: 'blur(4px)',
-                      ZIndex: 10,
-                      background:
-                        'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-                    }),
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
                         fill: expanded !== 'panel4' ? 'white' : 'black',
@@ -2121,7 +1619,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                           style={{
                             fontSize: '14px',
                             lineHeight: '20px',
-                            color: expanded !== 'panel4' ? 'white' : 'black',
+                            color: 'black',
                           }}
                         >
                           Publish Campaign
@@ -2151,57 +1649,59 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         lineHeight: '20px',
                       }}
                     >
-                      {cachedChecklistItems?.slice(8, 11)?.map((item) => (
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: '6px',
-                            padding: '2px 0px 2px 0px',
-                            boxSizing: 'border-box',
-                            justifyContent: 'flex-start',
-                          }}
-                        >
+                      {updatedCachedChecklistItems
+                        ?.slice(8, 11)
+                        ?.map((item) => (
                           <div
                             style={{
                               display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '20px',
-                              height: '20px',
-                            }}
-                          >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={
-                                item?.isCompleted
-                                  ? SHARED_SVGS.Task_Done
-                                  : SHARED_SVGS.PlaceholderComp
-                              }
-                              width={16}
-                              height={16}
-                            />
-                          </div>
-                          <span className="primary-font-semibold">
-                            {item?.name}
-                          </span>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
+                              gap: '6px',
                               padding: '2px 0px 2px 0px',
                               boxSizing: 'border-box',
+                              justifyContent: 'flex-start',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={SHARED_SVGS.RightArrowComp}
-                              width={16}
-                              height={16}
-                            />
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '20px',
+                                height: '20px',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={
+                                  item?.isCompleted
+                                    ? SHARED_SVGS.Task_Done
+                                    : SHARED_SVGS.PlaceholderComp
+                                }
+                                width={16}
+                                height={16}
+                              />
+                            </div>
+                            <span className="primary-font-semibold">
+                              {item?.name}
+                            </span>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: '2px 0px 2px 0px',
+                                boxSizing: 'border-box',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={SHARED_SVGS.RightArrowComp}
+                                width={16}
+                                height={16}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
                     </div>
                   </AccordionDetails>
                 </Accordion>

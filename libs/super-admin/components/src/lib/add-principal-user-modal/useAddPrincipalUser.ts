@@ -1,10 +1,14 @@
 import {
+  dispatch,
+  ErrorVariants,
   SellerDetailsBusinessCategory,
   SellerDetailsIndustry,
+  showToast,
   useCretePrincipalUserMutation,
   useLazyGetAllStatesQuery,
   useLazyValidateGSTDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 
 interface FormState {
@@ -196,9 +200,9 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
 
     if (gstToggle) {
       if (!formData.gstin) {
-        newErrors.gstin = 'GSTIN is required';
+        newErrors.gstin = 'GST Number is required';
       } else if (formData.gstin.length !== 15) {
-        newErrors.gstin = 'GSTIN must be 15 characters long';
+        newErrors.gstin = 'GST Number must be 15 characters long';
       }
     }
 
@@ -254,14 +258,13 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     const isValid = validateForm();
 
     if (isValid) {
-      createPrincipalUserAPI({
+      const payload: any = {
         businessCategory:
           categories.find((c) => c.title === formData.businessCategory)?.id ||
           formData.businessCategory,
         companyName: formData.companyName,
         firstName: formData.contactName,
         email: formData.email,
-        gstin: formData.gstin,
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
@@ -272,9 +275,21 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
           state: formData.state,
           pincode: formData.pinCode,
         },
-        gstValidationEndDate: formData.validTill,
         isTrialDataNeeded: formData.isTrialDataNeeded,
-      });
+      };
+
+      // Only add GST-related fields if GST toggle is on and GST number exists
+      if (gstToggle && formData.gstin) {
+        payload.gstIn = formData.gstin;
+        if (formData.validTill) {
+          payload.gstValidityEndDate = moment(
+            formData.validTill,
+            'DD/MM/YYYY'
+          ).format('YYYY-MM-DD');
+        }
+      }
+
+      createPrincipalUserAPI(payload);
     }
   };
 
@@ -286,6 +301,25 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
       setGstToggle(false);
       setShowAddressFields(false);
       onClose();
+      dispatch(
+        showToast({
+          message: `User created Successfully!`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (createPrincipalUserAPIResponse?.isError) {
+      console.log(createPrincipalUserAPIResponse);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (createPrincipalUserAPIResponse?.error as any)?.data
+            ?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [createPrincipalUserAPIResponse]);
   useEffect(() => {

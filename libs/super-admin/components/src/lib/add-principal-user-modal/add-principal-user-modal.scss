@@ -50,6 +50,9 @@
         font-size: 12px;
       }
     }
+    .add-principal-user-modal-gstin-validtill {
+      font-size: 12px;
+    }
     .other-details-error {
       display: flex;
       align-items: center;
@@ -65,6 +68,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      cursor: pointer;
+      img {
+        width: 16px;
+        height: 16px;
+      }
     }
   }
   &-footer {

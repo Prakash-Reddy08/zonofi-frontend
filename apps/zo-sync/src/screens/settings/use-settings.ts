@@ -76,6 +76,7 @@ export const useSettings = () => {
     voucherCustomerAlterId: '0',
     isTallyConnected: false,
     companyName: '',
+    companyNamePrev: '',
     totalBatches: '0',
     uploadedBatches: '0',
   });
@@ -170,6 +171,7 @@ export const useSettings = () => {
           isSyncLedger: pref?.settings?.isSyncLedger,
           isAll: pref?.settings?.isAll,
           companyName: pref?.settings?.companyName,
+          companyNamePrev: pref?.settings?.companyNamePrev,
           isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId: pref?.CUSTOMER_ALTERID?.[workspaceId],
           productAlterId: pref?.PRODUCT_ALTERID?.[workspaceId],
@@ -288,6 +290,7 @@ export const useSettings = () => {
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
             companyName: config?.companyName,
+            companyNamePrev: config?.companyNamePrev,
           },
         });
       }
@@ -515,6 +518,7 @@ export const useSettings = () => {
       voucherCustomerAlterId: getSettingsConfig?.voucherCustomerAlterId,
       isTallyConnected: getSettingsConfig?.isTallyConnected,
       companyName: getSettingsConfig?.companyName,
+      companyNamePrev: getSettingsConfig?.companyNamePrev,
     });
   }, [getSettingsConfig, location?.pathname]);
 

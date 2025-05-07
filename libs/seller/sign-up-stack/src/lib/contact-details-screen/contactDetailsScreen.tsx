@@ -44,6 +44,9 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
     } else if (!/^\S+@\S+\.\S+$/.test(sellerDetails?.emailId)) {
       setEmailIdError('Enter a valid email ID');
       isValid = false;
+    } else if (sellerDetails?.phoneNumber.length < 10) {
+      setEmailIdError('Enter a valid mobile number');
+      isValid = false;
     } else {
       setEmailIdError('');
     }

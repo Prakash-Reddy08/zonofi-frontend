@@ -1,84 +1,148 @@
 import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useState } from 'react';
 import './home-screen-new.scss';
-import { CustomSvg, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
+  SHARED_PNGS,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { Socket } from 'socket.io-client';
 import usertour from 'usertour.js';
 import { LinearProgress } from '@mui/material';
-import { dispatch, updateShowChecklistSidebar } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getChecklistSidebarCompletionStatus,
+  updateShowChecklistSidebar,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import _ from 'lodash';
 
 export interface HomeScreenNewProps {
-  onClick: (item: any) => void;
   userId: string;
-  // emitChecklistEvents: ({
-  //   socket,
-  //   sessionId,
-  //   checklistItem,
-  //   userID,
-  //   path,
-  // }: {
-  //   socket: Socket;
-  //   sessionId: string;
-  //   checklistItem: any;
-  //   userID: string;
-  //   path: string;
-  // }) => void;
-  checklistItem: any;
-  sessionId: any;
   newSellerName: string;
-  cachedChecklistItems: any[];
-  stepStates: any[];
 }
 
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
-  onClick,
-  newSellerName,
-  cachedChecklistItems,
-  stepStates,
   userId,
+  newSellerName,
 }) => {
-  const [activeChecklistItem, setActiveChecklistItem] = useState<string | null>(
-    () => {
-      try {
-        return cachedChecklistItems[0]?.id;
-      } catch (e) {
-        console.error('cached checklist items not found : ', e);
-        return null;
-      }
-    }
+  const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
+    0
   );
 
-  const getIsCompleted = (id: string) => {
-    const step = stepStates?.find((s) => s.id === id);
-    return step?.isCompleted || false;
-  };
+  const navigate = useNavigate();
 
-  const handleStepClick = async (item: any) => {
-    await onClick(item);
-  };
+  const updatedChecklistItems = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  )[userId];
 
-  useEffect(() => {
-    if (activeChecklistItem && cachedChecklistItems) {
-      console.log('testing checklist items : ', cachedChecklistItems);
-      const index = cachedChecklistItems.findIndex(
-        (item) => item.id === activeChecklistItem
-      );
-      if (getIsCompleted(activeChecklistItem)) {
-        if (index < cachedChecklistItems.length - 1) {
-          const newIndex = index + 1;
-          setActiveChecklistItem(cachedChecklistItems[newIndex]?.id);
-        }
-      }
-    }
-  }, [stepStates, cachedChecklistItems]); // Re-run when stepStates change
+  const [completionStatus, setCompletionStatus] = useState<any>({});
 
-  console.log('cachedChecklistItems', cachedChecklistItems);
   const toKebabCase = (str) => {
     return str
       .replace(/([a-z])([A-Z])/g, '$1-$2') // add dash between camelCase
       .replace(/\s+|_+/g, '-') // replace spaces and underscores with dash
       .toLowerCase(); // convert to lowercase
   };
+
+  const RedirectChecklistRoutes = {
+    'Build Customer List': {
+      route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+      action: false,
+    },
+    'Create Your Digital Catalog': {
+      route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+      action: false,
+    },
+    'Set Up WABA': {
+      route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+      action: false,
+    },
+    'Launch Your Campaign': {
+      route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+      action: true,
+    },
+  };
+
+  const mainChecklistItems = [
+    {
+      name: 'Build Customer List',
+      description:
+        'Upload your customer list to send bulk WhatsApp campaigns from your ZöTok account. Perfect for reaching new and existing customers with ease.',
+      buttonName: 'Build Customers',
+      imageKey: 'BuildCustomer',
+    },
+    {
+      name: 'Create Your Digital Catalog',
+      description:
+        'Add products with images to build a WhatsApp catalog. Features add-to-cart and checkout for seamless ordering. Share directly with customers to simplify sales.',
+      buttonName: 'Build Catalogue',
+      imageKey: 'ManageCatalogue',
+    },
+    {
+      name: 'Set Up WABA',
+      description:
+        'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
+      buttonName: 'SetupWABA',
+      imageKey: 'SetupWABA',
+    },
+    {
+      name: 'Launch Your Campaign',
+      description:
+        'Select a product, customer list, and campaign template, then hit send. Publish across WhatsApp, Facebook, and Instagram from one platform.',
+      buttonName: 'Publish',
+      imageKey: 'PublishCampaign',
+    },
+  ];
+
+  // Add this function to calculate completion percentage
+  const calculateCompletionPercentage = () => {
+    if (!completionStatus) return 0;
+
+    const totalSteps = 4; // Total number of main checklist items
+    const completedSteps = Object.values(completionStatus).filter(
+      (value) => value === true
+    ).length;
+
+    return (completedSteps / totalSteps) * 100;
+  };
+
+  useEffect(() => {
+    if (!updatedChecklistItems || updatedChecklistItems.length === 0) return;
+
+    setCompletionStatus((prev) => {
+      let newStatus = { ...prev };
+
+      // Check Build Customer List (first 3 items)
+      const buildCustomerCompleted = updatedChecklistItems
+        .slice(0, 3)
+        .every((item) => item?.isCompleted === true);
+      newStatus['Build Customer List'] = buildCustomerCompleted;
+
+      // Check Manage Catalog (next 3 items)
+      const manageCatalogCompleted = updatedChecklistItems
+        .slice(3, 6)
+        .every((item) => item?.isCompleted === true);
+      newStatus['Create Your Digital Catalog'] = manageCatalogCompleted;
+
+      // Check Set Up WABA (next 2 items)
+      const setupWABACompleted = updatedChecklistItems
+        .slice(6, 8)
+        .every((item) => item?.isCompleted === true);
+      newStatus['Set Up WABA'] = setupWABACompleted;
+
+      // Check Publish Campaign (next 3 items)
+      const publishCampaignCompleted = updatedChecklistItems
+        .slice(8, 11)
+        .every((item) => item?.isCompleted === true);
+      newStatus['Launch Your Campaign'] = publishCampaignCompleted;
+
+      return newStatus;
+    });
+  }, [updatedChecklistItems]);
 
   return (
     <div className="home-screen-new primary-font-regular">
@@ -113,7 +177,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           <div className="home-screen-new-container-body-progress-bar">
             <LinearProgress
               variant="determinate"
-              value={0}
+              value={calculateCompletionPercentage()}
               sx={{
                 width: '100%',
                 height: '10px',
@@ -155,15 +219,15 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
 
           <div className="home-screen-new-container-body-steps">
-            {cachedChecklistItems?.map((item, idx) => {
+            {mainChecklistItems?.map((item, idx) => {
               console.log('testing checklist-items from map : ', item);
-              const isCompleted = getIsCompleted(item.id);
+              const isCompleted = false;
 
               return (
                 <div
-                  key={item.id}
+                  key={idx}
                   className={`${
-                    activeChecklistItem === item?.id
+                    activeChecklistItem === idx
                       ? 'border-container-selected'
                       : 'border-container'
                   }`}
@@ -172,7 +236,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                     className={`home-screen-new-container-body-steps-item`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setActiveChecklistItem(item?.id);
+                      setActiveChecklistItem(idx);
                     }}
                   >
                     <div className="home-screen-new-container-body-steps-item-body">
@@ -198,21 +262,26 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                     </div>
 
                     <ZoButton
-                      label={item?.buttonName}
-                      disabled={
-                        !(activeChecklistItem === item?.id) || isCompleted
+                      label={
+                        completionStatus[item?.name]
+                          ? 'Completed'
+                          : item?.buttonName
                       }
+                      disabled={!(activeChecklistItem === idx) || isCompleted}
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateShowChecklistSidebar(true));
-                        await handleStepClick(item);
+                        if (_.startCase(item.name) in RedirectChecklistRoutes) {
+                          navigate(
+                            RedirectChecklistRoutes[_.startCase(item.name)]
+                              .route
+                          );
+                        }
                       }}
                       className={`home-screen-new-container-body-steps-item-button ${toKebabCase(
                         item?.name
                       )} ${
-                        activeChecklistItem === item?.id
-                          ? 'button-selected'
-                          : ''
+                        activeChecklistItem === idx ? 'button-selected' : ''
                       } ${isCompleted ? 'button-completed' : ''}`}
                     />
                   </div>
