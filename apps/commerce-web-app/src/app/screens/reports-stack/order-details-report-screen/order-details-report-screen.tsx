@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
@@ -143,26 +144,7 @@ export const OrderDetailsReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.ORDER_DETAILS_REPORT}
           />
         </div>
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-              // <div
-              //   className="schedule-report-button"
-              //   onClick={() => {
-              //     setDrawerOpen(true);
-              //   }}
-              // >
-              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-              //   <div
-              //     style={theme.fontConfig.semiBold}
-              //     className="schedule-report-text"
-              //   >
-              //     Schedule Report
-              //   </div>
-              // </div>,
-            ],
-          }}
-        />
+        <AppliedSmartFilterView />
         <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (

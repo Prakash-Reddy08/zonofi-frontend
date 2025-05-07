@@ -134,26 +134,7 @@ export const PaymentReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.PAYMENTS_REPORT}
           />
         </div>
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-              // <div
-              //   className="schedule-report-button"
-              //   onClick={() => {
-              //     setDrawerOpen(true);
-              //   }}
-              // >
-              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-              //   <div
-              //     style={theme.fontConfig.semiBold}
-              //     className="schedule-report-text"
-              //   >
-              //     Schedule Report
-              //   </div>
-              // </div>,
-            ],
-          }}
-        />
+        <AppliedSmartFilterView />
         <div className="payment-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (

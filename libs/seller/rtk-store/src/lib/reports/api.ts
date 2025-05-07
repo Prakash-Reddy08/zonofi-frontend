@@ -397,7 +397,7 @@ export const reportsApi = Api.injectEndpoints({
               })
             );
             dispatch(
-              addListInputItems({
+              addListInputItemsWithSearch({
                 inputItems: [],
                 key: ListInputItemOptionsWithSearch.customers,
               })
@@ -820,7 +820,7 @@ export const reportsApi = Api.injectEndpoints({
               })
             );
             dispatch(
-              addListInputItems({
+              addListInputItemsWithSearch({
                 inputItems: [],
                 key: ListInputItemOptionsWithSearch.customers,
               })
@@ -950,7 +950,7 @@ export const reportsApi = Api.injectEndpoints({
               })
             );
             dispatch(
-              addListInputItems({
+              addListInputItemsWithSearch({
                 inputItems: [],
                 key: ListInputItemOptionsWithSearch.customers,
               })
