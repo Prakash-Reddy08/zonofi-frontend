@@ -13,6 +13,7 @@ import {
   useLazyGetSurveyFormByIdQuery,
   useSubmitSurveyFormMutation,
 } from '@zonofi/zono-money-store';
+import { SurveySuccessful } from './survey-successful';
 
 export const SurveyFormScreen: React.FC = () => {
   const params = useParams();
@@ -30,7 +31,9 @@ export const SurveyFormScreen: React.FC = () => {
     useSubmitSurveyFormMutation();
 
   const survey = useMemo(() => {
-    return new Model(formJson);
+    const model = new Model(formJson);
+    model.showCompletedPage = false;
+    return model;
   }, [formJson]);
 
   useEffect(() => {
@@ -78,19 +81,22 @@ export const SurveyFormScreen: React.FC = () => {
   console.log('formJson: ', formJson);
 
   return (
-    <div className="survey-form-screen">
+    <div className="survey-form-screen font-primary">
       <div className="survey-form-screen-header">
         <div></div>
         <img src={SVGS.ZotokLogoGreen} />
       </div>
       <div className="survey-form-screen-body">
         {fetchSurveyFormAPIResponse?.isLoading ||
-        fetchSurveyFormAPIResponse?.isFetching ? (
+        fetchSurveyFormAPIResponse?.isFetching ||
+        submitSurveyFormAPIResponse?.isLoading ? (
           <LoadingSpinner />
         ) : (fetchSurveyFormAPIResponse?.isSuccess &&
             Object.keys(formJson)?.length === 0) ||
           fetchSurveyFormAPIResponse?.isError ? (
           <span className="">Something went wrong!</span>
+        ) : submitSurveyFormAPIResponse?.isSuccess ? (
+          <SurveySuccessful />
         ) : (
           <Survey model={survey} />
         )}

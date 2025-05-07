@@ -19,3 +19,51 @@
     background-color: #f3f3f3;
   }
 }
+
+.survey-successful {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+  background-color: #fff;
+
+  .icon {
+    padding: 0;
+  }
+
+  .content {
+    text-align: center;
+    padding: 0;
+    margin: 40px auto 40px;
+    max-width: 288px;
+  }
+  .content h4 {
+    font-size: 20px;
+    color: #091e42;
+    padding: 0 0 8px;
+    margin: 0;
+  }
+  .content p {
+    font-size: 14px;
+    color: #44546f;
+    padding: 0;
+    margin: 0;
+    line-height: 18px;
+  }
+  .btn_section {
+    margin: 0 auto;
+    padding: 0;
+  }
+  .btn_section .backto_whatsapp {
+    background: #000;
+    color: #fff;
+    height: 53px;
+    text-align: center;
+    width: 288px;
+    border-radius: 12px;
+    cursor: pointer;
+    line-height: 53px;
+  }
+}
