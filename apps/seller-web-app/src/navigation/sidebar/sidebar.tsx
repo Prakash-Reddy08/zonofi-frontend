@@ -8,12 +8,27 @@ import {
   SalesTeamSidebar,
   SellerPrimarySidebar,
 } from './helpers/seller-primary';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  getShowChecklistSidebar,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
+import { ChecklistDrawer } from '../navigator/checklist-drawer-sidebar/checklist-drawer';
+import { useChecklistDrawer } from '../navigator/helpers/useChecklistDrawer';
 
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
+  const {
+    handleUpdate,
+    checklistItem,
+    sessionId,
+    cachedChecklistItemsSidebar,
+    stepStates,
+    userID,
+  } = useChecklistDrawer();
+
   const sidebarItems = useMemo(() => {
     if (loggedInUserType === 'distributor') return BuyerSidebar;
     if (loggedInUserType === 'sales') return SalesTeamSidebar;
@@ -21,9 +36,19 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   }, [loggedInUserType]);
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
+  const shouldChecklistSidebarBeRendered = useAppSelector(
+    getShowChecklistSidebar
+  );
 
   if (['super-admin', 'support'].includes(loggedInUserType))
     return <AdminSidebar {...props} />;
+
+  if (shouldChecklistSidebarBeRendered)
+    <ChecklistDrawer
+      checklistItem={checklistItem}
+      cachedChecklistItems={cachedChecklistItemsSidebar}
+      stepStates={stepStates}
+    />;
 
   return (
     <div className="sidebar-root">
