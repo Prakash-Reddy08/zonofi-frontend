@@ -26,12 +26,13 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, Tooltip, globalStyles } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, Tooltip, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
 import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Spinner } from '@zonofi/seller-design-system';
 import { Hoverable } from 'react-native-web-hover';
+import { useNavigate } from 'react-router-dom';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -54,6 +55,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoadingProduct,
   isEdit,
 }) => {
+  const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
@@ -517,6 +519,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             onClick={() => {
               dispatch(updateChecklistItemCompleted('Add Product'));
               onSubmit(formData);
+              navigate(ALL_ROUTES.HOME_PAGE.path);
             }}
           />
         </div>
