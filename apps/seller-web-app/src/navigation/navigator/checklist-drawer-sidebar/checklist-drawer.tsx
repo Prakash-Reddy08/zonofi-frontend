@@ -30,6 +30,7 @@ interface ChecklistSidebarProps {
   checklistItem?: any;
   cachedChecklistItems?: any[];
   stepStates?: any[];
+  getCompletionPercentage: () => number;
 }
 
 type Expanded = 'panel1' | 'panel2' | 'panel3' | 'panel4';
@@ -44,6 +45,7 @@ const OpenPanelRouteMap: Record<string, Expanded> = {
 export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   checklistItem,
   cachedChecklistItems,
+  getCompletionPercentage,
   stepStates,
 }) => {
   const [expanded, setExpanded] = useState<Expanded | null>(() => {
@@ -54,6 +56,8 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
       return null;
     }
   });
+
+  const [completed, setCompleted] = useState(() => getCompletionPercentage());
 
   const userID = useAppSelector(getUserId);
 
@@ -90,13 +94,54 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
   useEffect(() => {
     const openPanel = OpenPanelRouteMap[currentRoute];
-    console.log('openPanel exists : ', openPanel);
+    console.log('openPanel exists : ', { currentRoute, openPanel });
     if (openPanel) {
       setExpanded(openPanel);
     } else {
       setExpanded(null);
     }
   }, []);
+
+  useEffect(() => {
+    setCompleted(getCompletionPercentage());
+  }, [cachedChecklistItems]);
+
+  const getChecklistItemCompletionStatus = (item: any) => {
+    switch (item) {
+      case 'Build Customer List':
+        return updatedCachedChecklistItems
+          ?.slice(0, 3)
+          ?.every((item) => item?.isCompleted);
+      case 'Create Your Digital Catalog':
+        return updatedCachedChecklistItems
+          ?.slice(3, 6)
+          ?.every((item) => item?.isCompleted);
+      case 'Set Up WABA':
+        return updatedCachedChecklistItems
+          ?.slice(6, 8)
+          ?.every((item) => item?.isCompleted);
+      case 'Launch Your Campaign':
+        return updatedCachedChecklistItems
+          ?.slice(8, 11)
+          ?.every((item) => item?.isCompleted);
+      default:
+        return false;
+    }
+  };
+
+  // useEffect(() => {
+  //   if (cachedChecklistItems.slice(0, 3)?.every((item) => item?.isCompleted)) {
+  //     setExpanded('panel2');
+  //   } else if (
+  //     cachedChecklistItems.slice(3, 6)?.every((item) => item?.isCompleted)
+  //   ) {
+  //     setExpanded('panel3');
+  //   } else if (
+  //     cachedChecklistItems.slice(6, 8)?.every((item) => item?.isCompleted)
+  //   ) {
+  //     setExpanded('panel4');
+  //   }
+  // }, [cachedChecklistItems]);
 
   return (
     <div
@@ -207,7 +252,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
         >
           <LinearProgress
             variant="determinate"
-            value={42}
+            value={completed}
             sx={{
               width: '100%',
               height: '10px',
@@ -233,7 +278,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
               className="primary-font-semibold"
               style={{ fontSize: '12px', lineHeight: '16px', color: 'white' }}
             >
-              42% complete
+              {completed}% complete
             </span>
           </div>
         </div>
@@ -287,7 +332,11 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                   alignItems: 'center',
                   borderRadius: '6px',
                   width: '100%',
-                  padding: '0px',
+                  padding: getChecklistItemCompletionStatus(
+                    'Build Customer List'
+                  )
+                    ? '2px'
+                    : '0px',
                   boxSizing: 'border-box',
                   transition: 'all 0.3s ease-in-out',
                   background:
@@ -359,6 +408,24 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         width: '100%',
                       }}
                     >
+                      {getChecklistItemCompletionStatus(
+                        'Build Customer List'
+                      ) && (
+                        <span
+                          className="primary-font-semibold"
+                          style={{
+                            display: 'flex',
+                            padding: '2px 8px',
+                            borderRadius: '50px',
+                            background:
+                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                            fontSize: '10px',
+                            lineHeight: '14px',
+                          }}
+                        >
+                          STEP 1 - Completed
+                        </span>
+                      )}
                       <div style={{ display: 'flex', gap: '4px' }}>
                         <SHARED_SVGS.BuildCustomerListComp
                           width={22}
@@ -664,7 +731,11 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                   alignItems: 'center',
                   borderRadius: '6px',
                   width: '100%',
-                  padding: '0px',
+                  padding: getChecklistItemCompletionStatus(
+                    'Create Your Digital Catalog'
+                  )
+                    ? '2px'
+                    : '0px',
                   boxSizing: 'border-box',
                   background:
                     'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
@@ -705,7 +776,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: 'black',
+                        fill: 'white',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -733,6 +804,24 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         width: '100%',
                       }}
                     >
+                      {getChecklistItemCompletionStatus(
+                        'Create Your Digital Catalog'
+                      ) && (
+                        <span
+                          className="primary-font-semibold"
+                          style={{
+                            display: 'flex',
+                            padding: '2px 8px',
+                            borderRadius: '50px',
+                            background:
+                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                            fontSize: '10px',
+                            lineHeight: '14px',
+                          }}
+                        >
+                          STEP 2 - Completed
+                        </span>
+                      )}
                       <div style={{ display: 'flex', gap: '4px' }}>
                         <SHARED_SVGS.ManageCatalogueComp
                           width={22}
@@ -861,9 +950,26 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
+
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel2' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >
@@ -1017,7 +1123,9 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                   alignItems: 'center',
                   borderRadius: '6px',
                   width: '100%',
-                  padding: '0px',
+                  padding: getChecklistItemCompletionStatus('Set Up WABA')
+                    ? '2px'
+                    : '0px',
                   boxSizing: 'border-box',
                   background:
                     'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
@@ -1059,7 +1167,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: 'black',
+                        fill: 'white',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -1087,6 +1195,22 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         width: '100%',
                       }}
                     >
+                      {getChecklistItemCompletionStatus('Set Up WABA') && (
+                        <span
+                          className="primary-font-semibold"
+                          style={{
+                            display: 'flex',
+                            padding: '2px 8px',
+                            borderRadius: '50px',
+                            background:
+                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                            fontSize: '10px',
+                            lineHeight: '14px',
+                          }}
+                        >
+                          STEP 2
+                        </span>
+                      )}
                       <div style={{ display: 'flex', gap: '4px' }}>
                         <SHARED_SVGS.SetupWABA width={22} height={22} />
                         <span
@@ -1212,9 +1336,25 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
+
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel3' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >
@@ -1365,7 +1505,11 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                   alignItems: 'center',
                   borderRadius: '6px',
                   width: '100%',
-                  padding: '0px',
+                  padding: getChecklistItemCompletionStatus(
+                    'Launch Your Campaign'
+                  )
+                    ? '2px'
+                    : '0px',
                   boxSizing: 'border-box',
                   background:
                     'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
@@ -1406,7 +1550,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: 'black',
+                        fill: 'white',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -1434,6 +1578,24 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         width: '100%',
                       }}
                     >
+                      {getChecklistItemCompletionStatus(
+                        'Launch Your Campaign'
+                      ) && (
+                        <span
+                          className="primary-font-semibold"
+                          style={{
+                            display: 'flex',
+                            padding: '2px 8px',
+                            borderRadius: '50px',
+                            background:
+                              'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                            fontSize: '10px',
+                            lineHeight: '14px',
+                          }}
+                        >
+                          STEP 2
+                        </span>
+                      )}
                       <div style={{ display: 'flex', gap: '4px' }}>
                         <SHARED_SVGS.PublishCampaignComp
                           width={22}
@@ -1564,9 +1726,26 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     // '&:before': { display: 'none' },
                     background:
                       'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+
+                    '& .MuiCollapse-root': {
+                      transition: 'height 0.3s ease-in-out !important',
+                    },
+
+                    // Make the expand icon rotate smoothly
+                    '& .MuiAccordionSummary-expandIconWrapper': {
+                      transition: 'transform 0.3s ease-in-out !important',
+                    },
+
+                    // Ensure background color transitions smoothly
+                    '&.Mui-expanded': {
+                      transition:
+                        'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                    },
+
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: expanded !== 'panel4' ? 'white' : 'black',
+                        fill: 'black',
+                        transition: 'fill 0.3s ease-in-out',
                       },
                   }}
                 >

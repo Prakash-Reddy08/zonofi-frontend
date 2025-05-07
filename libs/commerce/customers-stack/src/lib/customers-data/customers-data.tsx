@@ -576,9 +576,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen &&
                   setIsCustomerDetailsDrawerOpen(true);
-                dispatch(
-                  updateChecklistItemCompleted('View and Edit Customer')
-                );
               }}
             />
 
