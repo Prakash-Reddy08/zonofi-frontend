@@ -515,8 +515,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-              onSubmit(formData);
               dispatch(updateChecklistItemCompleted('Add Product'));
+              onSubmit(formData);
             }}
           />
         </div>

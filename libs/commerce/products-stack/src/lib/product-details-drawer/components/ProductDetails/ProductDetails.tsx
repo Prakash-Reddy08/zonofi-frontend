@@ -5,9 +5,11 @@ import DetailsTab from './Details/DetailsTab';
 import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   getWorkspaceId,
+  updateChecklistItemCompleted,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
@@ -192,7 +194,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             /> */}
             <div
               className="product-details-header-right-close-icon"
-              onClick={onClose}
+              onClick={() => {
+                dispatch(updateChecklistItemCompleted('View And Edit Product'));
+                onClose?.();
+              }}
             >
               <SHARED_SVGS.CloseIconNewComp
                 onClick={onClose}
