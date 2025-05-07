@@ -1,6 +1,10 @@
 import React from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
-import { DispatchList } from '@zonofi/seller-rtk-store';
+import {
+  DispatchList,
+  getAllSelectedItems,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
@@ -15,9 +19,10 @@ import { getMetricValue } from '../helpers';
 
 interface Props {
   item: DispatchList;
-  onPress: (id: string) => void;
+  onPress: (item: DispatchList) => void;
   isDetail?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
+  requiredSelection?: boolean;
 }
 
 export const DispatchNoteCard: React.FC<Props> = ({
@@ -25,15 +30,28 @@ export const DispatchNoteCard: React.FC<Props> = ({
   onPress,
   isDetail = false,
   containerStyle,
+  requiredSelection = false,
 }) => {
   const dispatchStatusObj = getDispatchStatus(item?.status);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const isSelected = allSelectedItems?.some(
+    (selectedItem) => selectedItem.id === item.id
+  );
+
   return (
     <ThreeVerticalSectionsCard
       containerStyles={[globalStyles.gap20, containerStyle]}
-      onPress={() => onPress(item?.id)}
+      onPress={() => onPress?.(item)}
       firstSection={
         <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
-          <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+          <View
+            style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.gap12]}
+          >
+            {requiredSelection && isSelected ? (
+              <SVGS.SquareSelected />
+            ) : (
+              <SVGS.SquareUnselected />
+            )}
             <SVGS.DispatchNote />
             <View style={[globalStyles.gap4]}>
               <Text

@@ -16,7 +16,10 @@ import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { FilterSelectionItemOptions } from '../../types';
 
-export const useGetDispatchList = (isSearchModal?: boolean) => {
+export const useGetDispatchList = (
+  needCustomerFilter?: boolean,
+  thread_customerId?: string
+) => {
   // redux state
   const mobileSearch = useAppSelector(
     getMobileSearchByScreen(MobileSiftScreen.DISPATCH)
@@ -62,7 +65,11 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
       body: {
         page: pageNo,
         pageSize: 20,
-        ...(!isEmpty(customerId) ? { customerId } : {}),
+        ...(thread_customerId
+          ? { customerId: [thread_customerId] }
+          : !isEmpty(customerId)
+          ? { customerId }
+          : {}),
         ...(status[0] ? { status: status[0] } : {}),
         endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
         startDate: `${moment(dateRange?.startDate).format(
@@ -72,7 +79,9 @@ export const useGetDispatchList = (isSearchModal?: boolean) => {
           ? { searchKey: mobileSearch?.searchKey }
           : {}),
       },
-      ...(pageNo === 1 ? { dispatchFilter: !hasAppliedFilter } : {}),
+      ...(pageNo === 1 && needCustomerFilter
+        ? { dispatchFilter: !hasAppliedFilter }
+        : {}),
     });
   };
 

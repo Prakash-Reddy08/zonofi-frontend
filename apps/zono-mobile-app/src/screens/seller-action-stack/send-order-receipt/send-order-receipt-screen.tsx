@@ -136,7 +136,7 @@ export const SendOrderReceiptScreen: FC<
       >
         <GradientButton
           onPress={sendOrderReceipt}
-          text={`${Strings.SEND_ORDER_RECEIPT}s`}
+          text={Strings.SEND_ORDER_RECEIPT}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={selectedIds?.length === 0}
           isLoading={loading}

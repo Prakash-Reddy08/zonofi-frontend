@@ -680,6 +680,7 @@ export type SellerActionStackParamList = {
     customerId?: string;
   };
   SendOrderReceiptScreen: undefined;
+  SendDispatchNoteScreen: undefined;
 };
 
 /**

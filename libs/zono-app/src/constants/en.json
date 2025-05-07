@@ -1339,5 +1339,6 @@
   "SEND_PAYMENT_RECEIPT": "Send Payment Receipt",
   "SELECT_CUSTOMER_TO_CREATE": "Select a customer to create",
   "BOXES": "Boxes",
-  "KG": "KG"
+  "KG": "KG",
+  "SEND_DISPATCH_NOTE": "Send Dispatch Note"
 }
