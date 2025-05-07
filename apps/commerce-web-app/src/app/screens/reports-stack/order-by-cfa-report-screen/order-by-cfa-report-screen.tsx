@@ -4,6 +4,8 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   dispatch,
   updateSearchKey,
@@ -125,7 +127,15 @@ export const OrderByCFAReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Product Title, SKU Code',
             }}
-            filter={{}}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.fulfillments,
+                ListInputItemOptions.tags,
+              ],
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+            }}
             SiftScreenType={SiftScreenEnum.SUPPLY_TRACKER}
           />
         </div>

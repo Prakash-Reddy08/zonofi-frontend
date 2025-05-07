@@ -10,6 +10,9 @@ import {
   useInvoiceReportFilterMutation,
   SiftScreenEnum,
   getAppliedFiltersByScreen,
+  getAppliedFilters,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, renderFooterContentItem, colors } from '@zonofi/shared';
@@ -31,10 +34,7 @@ export const useInvoiceReport = () => {
     getConfigByTableKey('invoiceReport')
   );
 
-  const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.INVOICE_REPORTS)
-  );
-
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [invoicePerformanceReportAPI, invoicePerformanceReportAPIResponse] =
     useInvoiceReportMutation();
   const [
@@ -51,11 +51,36 @@ export const useInvoiceReport = () => {
   const [invoiceReportFilterApi] = useInvoiceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
-    const invoiceStatus = appliedSiftFilters?.invoiceStatus;
-    const customerId = appliedSiftFilters?.customer;
-    const orderNumber = appliedSiftFilters?.refOrderNumber;
-    const dueDate = appliedSiftFilters?.dueDate;
-    const dispatchDate = appliedSiftFilters?.dispatchDate;
+    // const invoiceStatus = appliedSiftFilters?.invoiceStatus;
+    // const customerId = appliedSiftFilters?.customer;
+    // const orderNumber = appliedSiftFilters?.refOrderNumber;
+    // const dueDate = appliedSiftFilters?.dueDate;
+    // const dispatchDate = appliedSiftFilters?.dispatchDate;
+    const invoiceStatus = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.invoiceStatus
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const customerId = appliedFilters?.listInputItemWithSearch?.[
+      ListInputItemOptionsWithSearch.customers
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const orderNumber = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.orderNumber
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const dueDate = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.dueDate
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const dispatchDate = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.dispatchDate
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
     const fetchApi =
       type === 'search'
         ? invoicePerformanceReportSearchAPI

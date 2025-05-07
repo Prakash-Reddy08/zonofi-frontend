@@ -458,6 +458,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.PRODUCTS_SCREEN,
                   SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
                   SiftScreenEnum.ORDER_DETAILS_REPORT,
+                  SiftScreenEnum.ORDER_LINE_SCREEN,
+                  SiftScreenEnum.INVOICE_REPORTS,
+                  SiftScreenEnum.PAYMENTS_REPORT,
+                  SiftScreenEnum.SUPPLY_TRACKER,
+                  SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                 ].includes(SiftScreenType!) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}

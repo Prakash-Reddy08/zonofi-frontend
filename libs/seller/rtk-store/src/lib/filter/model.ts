@@ -91,6 +91,7 @@ export enum ListInputItemOptions {
   pinCode = 'Pin Code',
   district = 'District',
   salesmen = 'Salesmen',
+  fulfillments = 'Fulfillments',
 }
 
 export enum TreeInputItemOptions {

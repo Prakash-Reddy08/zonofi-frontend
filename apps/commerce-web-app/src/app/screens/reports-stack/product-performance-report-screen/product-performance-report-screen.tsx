@@ -6,6 +6,8 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   dispatch,
   updateSearchKey,
@@ -122,14 +124,22 @@ export const ProductPerformanceReportScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Product Title, SKU Code',
             }}
-            filter={{}}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.categories,
+                ListInputItemOptions.divisions,
+              ],
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+            }}
             SiftScreenType={SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS}
           />
         </div>
         <AppliedSiftFilterView
           extraJSXElements={{
             left: [
-                           // <div
+              // <div
               //   className="schedule-report-button"
               //   onClick={() => {
               //     setDrawerOpen(true);
