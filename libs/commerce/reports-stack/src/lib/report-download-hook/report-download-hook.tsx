@@ -310,6 +310,7 @@ export function useReportDownloadHook({
       case ReportType.SALES_LEADERBOARD_REPORT:
         salesLeaderboardReportDownload({
           ...commomParams,
+          noPagination: true,
           filters: [{ range: pageSize ?? 20 }],
         });
         break;
@@ -383,6 +384,7 @@ export function useReportDownloadHook({
         const teamMemberIds = appliedSiftFilters?.teamMemberIds;
         salesTeamCheckinReportDownload({
           ...commomParams,
+          noPagination: true,
           filters: {
             customerIds: customer,
             teamMemberIds: teamMemberIds,
