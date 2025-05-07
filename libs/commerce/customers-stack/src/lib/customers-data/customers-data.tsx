@@ -423,23 +423,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
       const segmentsChips: ChipsListItem[] =
-<<<<<<< HEAD
-        item.customer_segment?.map((segment) => {
-          return {
-            backgroundColor: '#F5F5F5',
-            color: '#000',
-            text: segment.channelName,
-          };
-        }) || [];
-      const routeChips: ChipsListItem[] =
-        item.routes?.map((segment) => {
-          return {
-            backgroundColor: '#F5F5F5',
-            color: '#000',
-            text: segment.channelName,
-          };
-        }) || [];
-=======
         item?.customer_segment && item?.customer_segment.length > 0
           ? item.customer_segment.map((segment) => ({
               backgroundColor: '#F5F5F5',
@@ -469,7 +452,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               },
             ];
 
->>>>>>> 78be7b18ce (fixed checklist sidebar state management)
       return {
         checkBox: bulkInvite ? (
           <TouchableOpacity
