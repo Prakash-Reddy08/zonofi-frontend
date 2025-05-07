@@ -116,8 +116,6 @@ export enum ArithmeticOperatorInputOptions {
   receivedAmount = 'receivedAmount',
 }
 
-
-
 export enum Operator {
   less_than = 'lt',
   equal_to = 'eq',
@@ -235,7 +233,7 @@ export enum EpochScreenType {
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
-  CONSUMPTION_METRICS='CONSUMPTION_METRICS'
+  CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
 }
 
 export interface Epoch {
@@ -341,6 +339,7 @@ export enum ListFilterKeys {
   Status = 'Status',
   PaymentMode = 'Payment Mode',
   PaymentType = 'Payment Type',
+  DispatchStatus = 'Dispatch Status',
 }
 
 export enum SectionFilterKeys {

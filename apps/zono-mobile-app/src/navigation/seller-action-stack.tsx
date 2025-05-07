@@ -13,6 +13,7 @@ import {
   PriceListSearchScreen,
   ReviewInvoice,
   SendCampaignListScreen,
+  SendDispatchNoteScreen,
   SendLedgerScreen,
   SendOrderReceiptScreen,
   UploadDispatchScreen,
@@ -93,9 +94,13 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
           name={ZONOAPPROUTES.PENDING_INVOICES_SCREEN}
           component={PendingInvoicesScreen}
         />
-         <Stack.Screen
+        <Stack.Screen
           name={ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM}
           component={SendOrderReceiptScreen}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.SEND_DISPATCH_NOTE_SCREEN}
+          component={SendDispatchNoteScreen}
         />
       </Stack.Navigator>
     </ErrorBoundary>

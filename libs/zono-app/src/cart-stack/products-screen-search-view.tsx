@@ -30,7 +30,7 @@ interface ProductsScreenSearchViewProps {
   isShowInitialData?: boolean;
   remapLine?: POLineData;
   remapProductType?: RemapProductType;
-  onCloseRemapModal: () => void;
+  onCloseRemapModal?: () => void;
   customerId?: string;
 }
 export const ProductsScreenSearchView: React.FC<
@@ -131,7 +131,7 @@ export const ProductsScreenSearchView: React.FC<
           }
           item={item as ProductVariants}
           remapLine={remapLine}
-          onCloseRemapModal={onCloseRemapModal}
+          onCloseRemapModal={() => onCloseRemapModal?.()}
           isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
           remapType={remapProductType}
           onProductItemPress={

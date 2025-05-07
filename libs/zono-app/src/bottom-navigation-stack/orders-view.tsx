@@ -7,6 +7,7 @@ import {
 } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  clearMobileAppliedFiltersByScreen,
   dispatch,
   getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
@@ -19,6 +20,7 @@ import {
   SortDirection,
   store,
   updateMobileAppliedFiltersByScreen,
+  updateMobileFiltersByScreen,
   updateNotifyOrderStatus,
   useAppSelector,
   useListOrdersMutation,
@@ -27,12 +29,7 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import { SVGS } from '../assets';
-import {
-  EmptyStateView,
-  GradientButton,
-  ListShimmerLoader,
-  Toast,
-} from '../common';
+import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -44,21 +41,26 @@ import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import { getSelectedFilterIds } from '../smart-filter';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface OrdersViewProps {
   paddingTop?: number;
+  paddingBottom?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
   isSelectable?: boolean;
   onSelectionChange?: (selectedIds: string[], ordersData: OrderData[]) => void;
+  needFilter?: boolean;
 }
 
 export const OrdersView: React.FC<OrdersViewProps> = ({
   datesChanged,
   setDatesChanged,
   paddingTop = 0,
+  paddingBottom = 20,
   isSelectable = false,
-  onSelectionChange
+  onSelectionChange,
+  needFilter = false,
 }) => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -74,6 +76,24 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     useCallback(() => {
       return () => {
         dispatch(updateNotifyOrderStatus(''));
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.OrderStatus]: {
+                  multiSelect: false,
+                  value: [],
+                },
+              },
+            },
+          })
+        );
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+          })
+        );
       };
     }, [])
   );
@@ -96,7 +116,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.ORDERS];
   const pageSize = 20;
 
-  const [ordersData, setOrdersData] = useState<OrderData[]>();
+  const [ordersData, setOrdersData] = useState<OrderData[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const routes = useRoute();
 
@@ -182,20 +202,30 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       });
       setDatesChanged?.(false);
     },
-    [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]
+    [
+      appliedFilters,
+      pageNo,
+      dateRange?.startDate,
+      dateRange?.endDate,
+      customerId,
+    ]
   );
+
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
+      let orders = (ordersResponse.data.order ?? []) as OrderData[];
+
+      if (needFilter) {
+        orders = orders.filter((order) => order.status !== 'AddingItems');
+      }
+
       if (pageNo === 1) {
-        setOrdersData(ordersResponse?.data?.order);
+        setOrdersData(orders);
       } else {
-        setOrdersData((prevData) => [
-          ...prevData,
-          ...(ordersResponse?.data?.order || []),
-        ]);
+        setOrdersData((prevData) => [...prevData, ...orders]);
       }
     }
-  }, [ordersResponse, config]);
+  }, [ordersResponse, config, needFilter, pageNo]);
 
   useEffect(() => {
     paginate(ordersResponse, ordersResponse?.data?.order, () => {});
@@ -291,7 +321,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       onSelectionChange(selectedIds, ordersData);
     }
   }, [selectedIds, ordersData]);
-  
 
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
@@ -305,16 +334,18 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         />
       );
     },
-    [navigateToOrderDetails, selectedIds]
+    [selectedIds]
   );
 
   return pageNo === 1 && config?.loading ? (
-    <ListShimmerLoader
-      paddingTop={paddingTop}
-      height={ACTUAL_HEIGHT * 0.19}
-      width={ACTUAL_WIDTH * 0.94}
-      shimmerStyle={[globalStyles.mV6]}
-    />
+    <View style={[globalStyles.mT10]}>
+      <ListShimmerLoader
+        paddingTop={paddingTop}
+        height={ACTUAL_HEIGHT * 0.19}
+        width={ACTUAL_WIDTH * 0.94}
+        shimmerStyle={[globalStyles.mV6]}
+      />
+    </View>
   ) : (
     <React.Fragment>
       <FlashList
@@ -323,7 +354,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         contentContainerStyle={{
           paddingHorizontal: 12,
           paddingTop: paddingTop || 4,
-          paddingBottom: globalStyles.pB20.paddingBottom,
+          paddingBottom: paddingBottom,
           backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}
@@ -333,11 +364,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         ListEmptyComponent={() =>
           !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
           _.isEmpty(ordersResponse?.data?.order) && (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText={Strings.NO_ORDERS_FOUND}
-            />
+            <View style={[globalStyles.flex1]}>
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_ORDERS_FOUND}
+              />
+            </View>
           )
+        }
+        ListFooterComponent={
+          config.paginatedLoading ? (
+            <ActivityIndicator
+              size={'small'}
+              color={colors['lightTheme'].secondaryBlack}
+            />
+          ) : null
         }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

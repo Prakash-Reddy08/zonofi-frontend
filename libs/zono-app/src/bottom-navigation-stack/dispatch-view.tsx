@@ -1,38 +1,101 @@
-import { FlashList } from '@shopify/flash-list/src';
-import { DispatchList } from '@zonofi/seller-rtk-store';
+import React, { useCallback } from 'react';
 import { RefreshControl } from 'react-native';
+import { FlashList } from '@shopify/flash-list/src';
+import {
+  DispatchList,
+  ListFilterKeys,
+  MobileSiftScreen,
+  clearMobileAppliedFiltersByScreen,
+  dispatch,
+  updateAllSelectedItem,
+  updateMobileFiltersByScreen,
+} from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import { useGetDispatchList, useGetPayment } from '../hooks';
-import { useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import React from 'react';
+import { useGetDispatchList } from '../hooks';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { DispatchNoteCard } from '../quick-links-stack';
 
-interface Props {}
+interface DispatchViewProps {
+  paddingBottom?: number;
+  needCustomerFilter?: boolean;
+  thread_customerId?: string;
+  requiredSelection?: boolean;
+}
 
-export const DispatchView: React.FC<Props> = () => {
+export const DispatchView: React.FC<DispatchViewProps> = (props) => {
+  const {
+    paddingBottom = 50,
+    needCustomerFilter = true,
+    thread_customerId = '',
+    requiredSelection = false,
+  } = props;
   const { data, handleEndReached, refreshing, onRefresh, isLoading } =
-    useGetDispatchList();
+    useGetDispatchList(needCustomerFilter, thread_customerId);
 
   const navigation = useNavigation();
 
-  const onPress = (id: string) => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-      screen: ZONOAPPROUTES.DISPATCH_DETAILS_SCREEN,
-      params: {
-        id: id,
-      },
-    });
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateAllSelectedItem({}));
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.DISPATCH,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.DispatchStatus]: {
+                  multiSelect: false,
+                  value: [],
+                },
+              },
+            },
+          })
+        );
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.DISPATCH,
+          })
+        );
+      };
+    }, [])
+  );
+
+  const onPress = (item: DispatchList) => {
+    if (requiredSelection) {
+      dispatch(updateAllSelectedItem(item));
+    } else {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.DISPATCH_DETAILS_SCREEN,
+        params: {
+          id: item?.id,
+        },
+      });
+    }
   };
 
   const renderItem = ({ item }: { item: DispatchList }) => {
-    return <DispatchNoteCard item={item} onPress={onPress} />;
+    return (
+      <DispatchNoteCard
+        item={item}
+        onPress={onPress}
+        requiredSelection={requiredSelection}
+      />
+    );
   };
 
   return isLoading ? (
-    <ListShimmerLoader />
+    <ListShimmerLoader
+      height={ACTUAL_HEIGHT * 0.18}
+      width={ACTUAL_WIDTH * 0.92}
+    />
   ) : (
     <FlashList
       data={data}
@@ -43,6 +106,7 @@ export const DispatchView: React.FC<Props> = () => {
       contentContainerStyle={{
         paddingTop: 4,
         paddingHorizontal: 16,
+        paddingBottom: paddingBottom,
       }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -50,9 +114,10 @@ export const DispatchView: React.FC<Props> = () => {
       ListEmptyComponent={() => (
         <EmptyStateView
           icon={<SVGS.NoProduct />}
-          headerText={Strings.SORRY_NO_PAYMENT_FOUND}
+          headerText={Strings.SORRY_NO_DISPATCH_FOUND}
         />
       )}
+      showsVerticalScrollIndicator={false}
     />
   );
 };

@@ -47,6 +47,7 @@ const colorsCommon = {
   mistGray: '#D9D9D9',
   lavenderWeb: '#E6F0FF',
   silverSand: '#BABCC8',
+  buttermilk: '#FFF5CC',
 };
 
 export const colors = {
