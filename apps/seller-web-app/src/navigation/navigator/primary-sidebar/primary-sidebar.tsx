@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
@@ -8,8 +8,15 @@ import { SidebarRight } from '../sidebar-right/sidebar-right';
 import { StyleSheet } from 'react-native';
 import { Environment } from '@zonofi/shared';
 import './primary-sidebar.css';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  getShowChecklistSidebar,
+  getWorkspace,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
+import { ChecklistDrawer } from '../checklist-drawer-sidebar/checklist-drawer';
+import { useChecklistDrawer } from '../helpers/useChecklistDrawer';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -20,8 +27,17 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   leftSidebarTourRefs,
   rightSidebarTourRefs,
 }) => {
+  const {
+    checklistItem,
+    cachedChecklistItemsSidebar,
+    stepStates,
+    getCompletionPercentage,
+  } = useChecklistDrawer();
+
   const loggedInUserType = useGetLoggedInUserType();
+  const workspace = useAppSelector(getWorkspace);
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   // const LazySideBarLeft = lazy(() =>
   //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
   //     default: SideBarLeft,
@@ -33,13 +49,46 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   //     default: SidebarRight,
   //   }))
   // );
+
+  const shouldChecklistSidebarBeRendered = useAppSelector(
+    getShowChecklistSidebar
+  );
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <div style={styles.root}>
-        <SideBarLeft tourRefs={leftSidebarTourRefs} />
-        {!['support', 'super-admin'].includes(loggedInUserType) && (
-          <SidebarRight tourRefs={rightSidebarTourRefs} />
+      <div
+        style={
+          shouldChecklistSidebarBeRendered
+            ? {
+                margin: 0,
+                border: 'none',
+                borderRadius: 0,
+              }
+            : {
+                marginLeft: 10,
+                marginTop: 7,
+                marginBottom: 7,
+                border: '1px solid #dfe0e0',
+                borderRadius: 6,
+                display: 'flex',
+                flexDirection: 'row',
+              }
+        }
+      >
+        {shouldChecklistSidebarBeRendered ? (
+          <ChecklistDrawer
+            checklistItem={checklistItem}
+            cachedChecklistItems={cachedChecklistItemsSidebar}
+            stepStates={stepStates}
+            getCompletionPercentage={getCompletionPercentage}
+          />
+        ) : (
+          <SideBarLeft tourRefs={leftSidebarTourRefs} />
         )}
+        {!['support', 'super-admin'].includes(loggedInUserType) &&
+          !shouldChecklistSidebarBeRendered && (
+            <SidebarRight tourRefs={rightSidebarTourRefs} />
+          )}
       </div>
     </Suspense>
   );

@@ -4,15 +4,16 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './waba-add-new-account-drawer.scss';
 import {
+  dispatch,
   getPrincipalWorkspaceDetails,
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-
 
 interface WabaAddNewAccountDrawerProps {
   isOpen: boolean;
@@ -50,13 +51,39 @@ export const WabaAddNewAccountDrawer: React.FC<
             height={16}
           />
         </div>
-        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400',marginRight: '4px', color: '#000000' , fontFamily: 'Segoe-UI-VF'}}>
+        <div
+          className="font-primary-regular"
+          style={{
+            fontSize: '12px',
+            fontWeight: '400',
+            marginRight: '4px',
+            color: '#000000',
+            fontFamily: 'Segoe-UI-VF',
+          }}
+        >
           {entityLabel}
         </div>
-        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '600',marginRight: '4px', color: '#000000' , fontFamily: 'Segoe-UI-VF'}}>
+        <div
+          className="font-primary-regular"
+          style={{
+            fontSize: '12px',
+            fontWeight: '600',
+            marginRight: '4px',
+            color: '#000000',
+            fontFamily: 'Segoe-UI-VF',
+          }}
+        >
           {entityValue}
         </div>
-        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI-VF'}}>
+        <div
+          className="font-primary-regular"
+          style={{
+            fontSize: '12px',
+            fontWeight: '400',
+            color: '#000000',
+            fontFamily: 'Segoe-UI-VF',
+          }}
+        >
           is avaialable
         </div>
       </>
@@ -104,9 +131,13 @@ export const WabaAddNewAccountDrawer: React.FC<
             Please provide your business Details
           </div>
           <div
-                      className="font-primary-regular"
-
-            style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI-VF'}}
+            className="font-primary-regular"
+            style={{
+              fontSize: '12px',
+              fontWeight: '400',
+              color: '#000000',
+              fontFamily: 'Segoe-UI-VF',
+            }}
           >
             Please provie your business details, we will create your account
           </div>
@@ -119,36 +150,24 @@ export const WabaAddNewAccountDrawer: React.FC<
               fontFamily: 'Segoe-UI-VF',
             }}
             className="font-primary-regular"
-
           >
             Service provider
           </div>
           <div style={{ marginBottom: '32px', width: '100%' }}>
-          <ZoSelect
-                  title="Service Provider"
-                  options={[]}
-                  required={true}
-                  disabled={true}
-                  value={''}
-                  placeholder="Redington"
-                  onSelectValue={() => {}}
-                  // value={value}
-                  customInputStyle={{
-                    width: '80%',
-                    backgroundColor: '#F0F0F0' 
-                  }}
-                />
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '12px 0px',
-            }}
-          >
-            {renderEntityIsAvailable(workspaceDetails?.businessDetails?.companyName || '', 'Firm Name')}
+            <ZoSelect
+              title="Service Provider"
+              options={[]}
+              required={true}
+              disabled={true}
+              value={''}
+              placeholder="Redington"
+              onSelectValue={() => {}}
+              // value={value}
+              customInputStyle={{
+                width: '80%',
+                backgroundColor: '#F0F0F0',
+              }}
+            />
           </div>
           <div
             style={{
@@ -160,9 +179,20 @@ export const WabaAddNewAccountDrawer: React.FC<
             }}
           >
             {renderEntityIsAvailable(
-              userData?.mobile || '',
-              'Mobile Number'
+              workspaceDetails?.businessDetails?.companyName || '',
+              'Firm Name'
             )}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '12px 0px',
+            }}
+          >
+            {renderEntityIsAvailable(userData?.mobile || '', 'Mobile Number')}
           </div>
           <div
             style={{
@@ -174,37 +204,13 @@ export const WabaAddNewAccountDrawer: React.FC<
               marginBottom: '32px',
             }}
           >
-            {renderEntityIsAvailable(workspaceDetails?.businessDetails?.companyEmail || '', 'Email ID')}
-          </div>
-          <div>
-          <div>
-            {embeddedSignupLink && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '12px',
-                  backgroundColor: '#F0F0F0',
-                  borderRadius: '4px',
-                  width: 'fit-content'
-                }}
-              >
-                <div className="font-primary-regular" style={{ fontSize: '14px', color: '#000000' }}>
-                  {embeddedSignupLink}
-                </div>
-                <img
-                  src={Z_SVGS.Copy}
-                  alt="copy-link"
-                  width={16}
-                  height={16}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => navigator.clipboard.writeText(embeddedSignupLink)}
-                />
-              </div>
+            {renderEntityIsAvailable(
+              workspaceDetails?.businessDetails?.companyEmail || '',
+              'Email ID'
             )}
           </div>
-            {!embeddedSignupLink && <ZoButton
+          {!embeddedSignupLink && (
+            <ZoButton
               variant="primary"
               label="Generate"
               onClick={() => {
@@ -213,8 +219,8 @@ export const WabaAddNewAccountDrawer: React.FC<
                 });
               }}
               type="button"
-            />}
-          </div>
+            />
+          )}
         </div>
       </div>
     </DrawerWrapperNew>

@@ -35,6 +35,7 @@ import {
   updateSearchKey,
   updateSearchActive,
   AssignedTeamMember as MemberList,
+  updateChecklistItemCompleted,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -422,21 +423,35 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
       const segmentsChips: ChipsListItem[] =
-        item.customer_segment?.map((segment) => {
-          return {
-            backgroundColor: '#F5F5F5',
-            color: '#000',
-            text: segment.channelName,
-          };
-        }) || [];
+        item?.customer_segment && item?.customer_segment.length > 0
+          ? item.customer_segment.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.channelName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+
       const routeChips: ChipsListItem[] =
-        item.routes?.map((segment) => {
-          return {
-            backgroundColor: '#F5F5F5',
-            color: '#000',
-            text: segment.channelName,
-          };
-        }) || [];
+        item?.routes && item?.routes.length > 0
+          ? item.routes.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.channelName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+
       return {
         checkBox: bulkInvite ? (
           <TouchableOpacity

@@ -1,6 +1,7 @@
 .tab-headers {
   display: flex;
-  padding: 0px 20px;
+  padding-inline: 16px;
+  box-sizing: border-box;
   border-bottom: 1px solid #e5e7eb;
   font-family: 'Segoe-UI-VF', sans-serif;
   width: 100%;

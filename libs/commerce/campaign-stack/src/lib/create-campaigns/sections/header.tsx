@@ -7,7 +7,14 @@ import {
   TexWithTruncate,
 } from '@zonofi/shared';
 import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
-import { CampaignActionType, dispatch, PublishStatus, updateSearchActive, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  dispatch,
+  PublishStatus,
+  updateChecklistItemCompleted,
+  updateSearchActive,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
 import { CampaignDataProps } from '../CreateCampaigns';
@@ -301,9 +308,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
-                        dispatch(updateSearchActive(false));
-                        dispatch(updateSearchKey('')); 
+                      dispatch(updateSearchActive(false));
+                      dispatch(updateSearchKey(''));
                     } else {
+                      dispatch(updateChecklistItemCompleted('Create Campaign'));
                       onButtonClick();
                     }
                   },
