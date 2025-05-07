@@ -52,11 +52,6 @@ import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
 import { ReactComponent as DeactivateIcon } from './svgs/deactivate.svg';
 import { ReactComponent as ExecuteIcon } from './svgs/execute.svg';
 import PhotoIcon from './svgs/photo.svg';
-import {
-  brandLogo,
-  brandLogoWhite,
-  brandLogoPoweredBy,
-} from './svgs/brand-logos';
 import PlusIconBlack from './svgs/plusIconBlack.svg';
 import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
@@ -756,9 +751,6 @@ export const SHARED_SVGS = {
   PromotionPurple,
   PromotionPurplePath,
   AddButton,
-  brandLogo,
-  brandLogoWhite,
-  brandLogoPoweredBy,
   TickIcon,
   KebabMenuIcon,
   KebabMenuIconFC: KebabMenuIconFC,
