@@ -1,4 +1,5 @@
 import {
+  AddPrincipalUserRequest,
   dispatch,
   ErrorVariants,
   SellerDetailsBusinessCategory,
@@ -258,13 +259,14 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     const isValid = validateForm();
 
     if (isValid) {
-      const payload: any = {
+      const payload: AddPrincipalUserRequest = {
         businessCategory:
           categories.find((c) => c.title === formData.businessCategory)?.id ||
           formData.businessCategory,
         companyName: formData.companyName,
         firstName: formData.contactName,
         email: formData.email,
+        companyEmail: formData.email,
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
