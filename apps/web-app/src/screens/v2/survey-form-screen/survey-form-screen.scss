@@ -1,0 +1,17 @@
+.survey-form-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: auto;
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+  }
+
+  &-body {
+    display: flex;
+    flex: 1;
+  }
+}
