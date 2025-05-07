@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   DispatchView,
+  Divider,
   FilterSelectionItemOptions,
   GradientButton,
   ScreenWrapper,
@@ -112,6 +113,7 @@ export const SendDispatchNoteScreen: React.FC<
         onCrossPress={onGoBack}
         subHeaderText={channelName}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
       <View style={{ backgroundColor: colors['lightTheme'].white }}>
         <SearchFilterHeader

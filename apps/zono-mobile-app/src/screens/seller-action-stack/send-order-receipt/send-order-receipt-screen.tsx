@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import React, { FC, useCallback, useRef, useState } from 'react';
 import {
   colors,
+  Divider,
   FilterSelectionItemOptions,
   globalStyles,
   GradientButton,
@@ -35,7 +36,7 @@ export const SendOrderReceiptScreen: FC<
   const ref = useRef<SmartFilterRef>(null);
 
   const channel = useAppSelector(getCurrentChannel);
-  const { id: channelId, channelName } = channel || {};
+  const { id: channelId, channelName = '' } = channel || {};
   const userDetails = useAppSelector(getUserData);
   const userId = userDetails?.id;
 
@@ -115,8 +116,10 @@ export const SendOrderReceiptScreen: FC<
       <TopHeader
         headerText={Strings.SEND_ORDER_RECEIPT}
         onCrossPress={onGoBack}
-        subHeaderText={channelName || ''}
+        subHeaderText={channelName}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
+
       <View style={{ backgroundColor: colors['lightTheme'].white }}>
         <SearchFilterHeader
           onFilterPress={handlePresentModalPress}
