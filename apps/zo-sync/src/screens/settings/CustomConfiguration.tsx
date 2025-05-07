@@ -399,7 +399,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   timeFormat="HH:mm:ss"
                   timeIntervals={1}
                   dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
-                  placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
+                  placeholderText="YYYY-MM-DD"
                   customInput={
                     <CustomDateInput
                       displayValue={
