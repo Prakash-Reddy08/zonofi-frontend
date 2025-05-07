@@ -21,12 +21,10 @@ import { useChecklistDrawer } from '../navigator/helpers/useChecklistDrawer';
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
   const {
-    handleUpdate,
     checklistItem,
-    sessionId,
     cachedChecklistItemsSidebar,
     stepStates,
-    userID,
+    getCompletionPercentage,
   } = useChecklistDrawer();
 
   const sidebarItems = useMemo(() => {
@@ -48,6 +46,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
       checklistItem={checklistItem}
       cachedChecklistItems={cachedChecklistItemsSidebar}
       stepStates={stepStates}
+      getCompletionPercentage={getCompletionPercentage}
     />;
 
   return (
