@@ -262,107 +262,135 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       }, {} as Record<string, any>);
     }
 
-    const filterCFAData = Array.isArray(formData?.allCfa)
-      ? formData.allCfa.filter(
-          (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
-        )
-      : [];
-    let newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId: workspaceId || '',
-      phone: '091' + formData?.mobile,
-      phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
-      customerDetails: {
-        name: formData?.name,
-        companyName: formData?.firmName,
-        telephone: '091' + formData?.mobile,
-        email: formData?.email,
-        CSTNumber: formData?.cst,
-        gstin: formData?.gst,
-        // ...(formData?.dlNumber
-        //   ? { dlNumber: formData?.dlNumber }
-        //   : {}),
-        // ...(formData?.dlExpiry
-        //   ? {
-        //       dlExpiry: dayjs(formData.dlExpiry, 'DD/MM/YYYY').format(
-        //         'YYYY-MM-DD'
-        //       ),
-        //     }
-        //   : {}),
-        customerCode: formData?.code,
-        ...(formData?.address1 && {
-          physicalAddress: {
-            address1: formData.address1 || '',
-            address2: formData.address2 || '',
-          },
-        }),
-        ...(isSwitchOn &&{
-          shippingAddress:{
-            shippingAddress1: formData.address1|| '',
-            shippingAddress2: formData.address2|| '',
-            city: formData?.shippingCity || '',
-            state: formData?.stateCode || '',
-            countryCode: 'IN',
-            pincode: formData?.pin,
-          }
-        }),
-        
-        ...((formData?.shippingAddress1 || formData?.shippingPin) && {
-          shippingAddress: {
-            shippingAddress1: formData?.shippingAddress1 || '',
-            shippingAddress2: formData?.shippingAddress2 || '',
-            city: formData?.shippingCity || '',
-            state: formData?.shippingStateCode || '',
-            countryCode: formData?.shippingCountry || '',
-            pincode: formData?.shippingPin || '',
-          },
-        }),
-        postalCode: formData?.pin,
-        ...(formData?.language
-          ? { languageCode: formData.language === 'English' ? 'en' : 'hi' }
-          : {}),
-        stateCode: formData?.stateCode,
-        countryCode: 'IN',
-        cityName: formData?.city,
-        grossCreditLimit: formData?.creditLimit
-          ? Number(formData.creditLimit)
-          : undefined,
-        creditLimitPeriod: formData?.creditLimitPeriod
-          ? Number(formData.creditLimitPeriod)
-          : undefined,
-      },
-      priceListCode: formData?.priceList?.code || undefined,
-      priceListCriteria: formData?.priceList?.criteria || undefined,
-      ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
-    };
- 
-
-    if (customerDetails?.id !== '') {
-      newCustomer = {
-        ...newCustomer,
+    try {
+      const filterCFAData = Array.isArray(formData?.allCfa)
+        ? formData.allCfa.filter(
+            (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
+          )
+        : [];
+      let newCustomer: CreateCustomerRequest = {
+        senderWorkspaceId: workspaceId || '',
+        phone: '091' + formData?.mobile,
+        phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
         customerDetails: {
-          ...newCustomer?.customerDetails,
-          id: customerDetails?.id,
-          inviteId: customerDetails?.inviteId,
-          importSource: OrderImportSourceEnum.MANUAL,
+          name: formData?.name,
+          companyName: formData?.firmName,
+          telephone: '091' + formData?.mobile,
+          email: formData?.email,
+          CSTNumber: formData?.cst,
+          gstin: formData?.gst,
+          // ...(formData?.dlNumber
+          //   ? { dlNumber: formData?.dlNumber }
+          //   : {}),
+          // ...(formData?.dlExpiry
+          //   ? {
+          //       dlExpiry: dayjs(formData.dlExpiry, 'DD/MM/YYYY').format(
+          //         'YYYY-MM-DD'
+          //       ),
+          //     }
+          //   : {}),
+          customerCode: formData?.code,
+          ...(formData?.address1 && {
+            physicalAddress: {
+              address1: formData.address1 || '',
+              address2: formData.address2 || '',
+            },
+          }),
+          ...(isSwitchOn && {
+            shippingAddress: {
+              shippingAddress1: formData.address1 || '',
+              shippingAddress2: formData.address2 || '',
+              city: formData?.shippingCity || '',
+              state: formData?.stateCode || '',
+              countryCode: 'IN',
+              pincode: formData?.pin,
+            },
+          }),
+
+          ...((formData?.shippingAddress1 || formData?.shippingPin) && {
+            shippingAddress: {
+              shippingAddress1: formData?.shippingAddress1 || '',
+              shippingAddress2: formData?.shippingAddress2 || '',
+              city: formData?.shippingCity || '',
+              state: formData?.shippingStateCode || '',
+              countryCode: formData?.shippingCountry || '',
+              pincode: formData?.shippingPin || '',
+            },
+          }),
+          postalCode: formData?.pin,
+          ...(formData?.language
+            ? { languageCode: formData.language === 'English' ? 'en' : 'hi' }
+            : {}),
+          stateCode: formData?.stateCode,
+          countryCode: 'IN',
+          cityName: formData?.city,
+          grossCreditLimit: formData?.creditLimit
+            ? Number(formData.creditLimit)
+            : undefined,
+          creditLimitPeriod: formData?.creditLimitPeriod
+            ? Number(formData.creditLimitPeriod)
+            : undefined,
         },
-      };
-    }
-    newCustomer = cleanObject(newCustomer);
-
-    // createCustomerAPI({
-    //   workspaceId: workspaceId,
-    //   body: newCustomer,
-    // });
-
-    if (isOpenDrawer?.type === 'edit') {
-      const payload = {
-        sellerWorkspaceId: workspaceId,
-        customers: [newCustomer],
+        priceListCode: formData?.priceList?.code || undefined,
+        priceListCriteria: formData?.priceList?.criteria || undefined,
+        ...(filterCFAData &&
+          filterCFAData.length > 0 && { cfa: filterCFAData }),
       };
 
-      await createCustomersAPI(payload);
-    } else {
-      await createNewCustomerAPI(newCustomer);
+      if (customerDetails?.id !== '') {
+        newCustomer = {
+          ...newCustomer,
+          customerDetails: {
+            ...newCustomer?.customerDetails,
+            id: customerDetails?.id,
+            inviteId: customerDetails?.inviteId,
+            importSource: OrderImportSourceEnum.MANUAL,
+          },
+        };
+      }
+      newCustomer = cleanObject(newCustomer);
+
+      // createCustomerAPI({
+      //   workspaceId: workspaceId,
+      //   body: newCustomer,
+      // });
+
+      if (isOpenDrawer?.type === 'edit') {
+        const payload = {
+          sellerWorkspaceId: workspaceId,
+          customers: [newCustomer],
+        };
+
+        await createCustomersAPI(payload)
+          .unwrap()
+          .then((res) => {
+            console.log('res edit customer :', res);
+            dispatch(
+              showToast({
+                message: 'Customer details updated!',
+                type: ErrorVariants.SUCCESS,
+                canDisplay: true,
+                responseStatus: 'Success',
+              })
+            );
+          });
+      } else {
+        await createNewCustomerAPI(newCustomer)
+          .unwrap()
+          .then((res) => {
+            console.log('res create customer :', res);
+            dispatch(
+              showToast({
+                message: 'Customer created successfully!',
+                type: ErrorVariants.SUCCESS,
+                canDisplay: true,
+                responseStatus: 'Success',
+              })
+            );
+          });
+      }
+    } catch (e) {
+      console.log('error creating / editing customer : ', e);
     }
 
     // const isCFAError = formData.division && formData.cfas?.length === 0;
@@ -499,25 +527,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
       ) {
-        if (customerDetails?.id || isOpenDrawer?.type === 'edit') {
-          dispatch(
-            showToast({
-              message: 'Customer details updated!',
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          );
-        } else {
-          dispatch(
-            showToast({
-              message: 'Customer created successfully!',
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          );
-        }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
         setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
