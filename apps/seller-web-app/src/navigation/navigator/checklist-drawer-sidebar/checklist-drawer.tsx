@@ -332,15 +332,21 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 justifyContent: 'center',
                 alignItems: 'center',
                 borderRadius: '6px',
+                padding: getChecklistItemCompletionStatus('Build Customer List')
+                  ? '2px'
+                  : 0,
                 background: getChecklistItemCompletionStatus(
                   'Build Customer List'
                 )
                   ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
-                  : 'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
+                  : 'transparent',
               }}
             >
               <SpotlightCard
-                className={`primary-font-semibold card-spotlight-layout
+                className={`primary-font-semibold ${
+                  getChecklistItemCompletionStatus('Build Customer List')
+                    ? 'card-spotlight-completed'
+                    : ''
                 }`}
                 spotlightColor={`rgba(214, 228, 230, 0.6)`}
               >
@@ -744,15 +750,26 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 justifyContent: 'center',
                 alignItems: 'center',
                 borderRadius: '6px',
+                padding: getChecklistItemCompletionStatus(
+                  'Create Your Digital Catalog'
+                )
+                  ? '2px'
+                  : 0,
                 background: getChecklistItemCompletionStatus(
                   'Create Your Digital Catalog'
                 )
                   ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
-                  : 'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
+                  : 'transparent',
               }}
             >
               <SpotlightCard
-                className="primary-font-semibold card-spotlight-layout"
+                className={`primary-font-semibold ${
+                  getChecklistItemCompletionStatus(
+                    'Create Your Digital Catalog'
+                  )
+                    ? 'card-spotlight-completed'
+                    : ''
+                }`}
                 spotlightColor={`rgba(214, 228, 230, 0.6)`}
               >
                 <div
@@ -1152,13 +1169,20 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 justifyContent: 'center',
                 alignItems: 'center',
                 borderRadius: '6px',
+                padding: getChecklistItemCompletionStatus('Set Up WABA')
+                  ? '2px'
+                  : 0,
                 background: getChecklistItemCompletionStatus('Set Up WABA')
                   ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
-                  : 'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
+                  : 'transparent',
               }}
             >
               <SpotlightCard
-                className="primary-font-semibold card-spotlight-layout"
+                className={`primary-font-semibold ${
+                  getChecklistItemCompletionStatus('Set Up WABA')
+                    ? 'card-spotlight-completed'
+                    : ''
+                }`}
                 spotlightColor={`rgba(214, 228, 230, 0.6)`}
               >
                 <div
@@ -1548,15 +1572,24 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                 justifyContent: 'center',
                 alignItems: 'center',
                 borderRadius: '6px',
+                padding: getChecklistItemCompletionStatus(
+                  'Launch Your Campaign'
+                )
+                  ? '2px'
+                  : 0,
                 background: getChecklistItemCompletionStatus(
                   'Launch Your Campaign'
                 )
                   ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
-                  : 'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
+                  : 'transparent',
               }}
             >
               <SpotlightCard
-                className="primary-font-semibold card-spotlight-layout card-spotlight-completed-border"
+                className={`primary-font-semibold ${
+                  getChecklistItemCompletionStatus('Launch Your Campaign')
+                    ? 'card-spotlight-completed'
+                    : ''
+                }`}
                 spotlightColor={`rgba(214, 228, 230, 0.6)`}
               >
                 <div

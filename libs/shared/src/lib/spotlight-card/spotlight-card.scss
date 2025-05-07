@@ -7,6 +7,10 @@
   --mouse-x: 50%;
   --mouse-y: 50%;
   --spotlight-color: rgba(255, 255, 255, 0.05);
+
+  &-completed {
+    border: none !important;
+  }
 }
 
 .card-spotlight::before {
