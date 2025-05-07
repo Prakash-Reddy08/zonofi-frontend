@@ -3,6 +3,7 @@ import {
   DashboardAppliedFiltersEnum,
   AppliedFilterItem,
 } from '@zonofi/seller-rtk-store';
+import { useOuterClick } from '@zonofi/shared';
 import React, { useRef, useState, useEffect } from 'react';
 
 interface dashboardAppliedFiltersHookProps {
@@ -17,11 +18,14 @@ export const useDashboardAppliedFilters = ({
   const [textInput, setTextInput] = useState('');
   const [segmentInput, setSegmentInput] = useState('');
   const inputRef = useRef(null);
-  const popupRef = useRef(null);
   const [openFilters, setOpenFilters] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState<
     DashboardAppliedFiltersEnum | undefined
   >();
+  const popupRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.dashboard-popup-content')) return;
+    setOpenFilters(false);
+  });
   const [dashboardFiltersSearchList, setDashboardFiltersSearchList] = useState<
     AppliedFilterItem[]
   >([]);

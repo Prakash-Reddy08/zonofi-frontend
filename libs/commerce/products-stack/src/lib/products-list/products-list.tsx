@@ -28,6 +28,8 @@ import {
   EditLineData,
   useGetLoggedInUserType,
   CategoryFilterItem,
+  updateChecklistItemCompleted,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';

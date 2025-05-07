@@ -1,13 +1,13 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Container } from './container';
-import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
-import { Divider, Tag, Text } from '../../../common';
+import { Divider, Text } from '../../../common';
 import { HeaderWithSub } from '../../../bottom-navigation-stack';
 import { ACTUAL_WIDTH } from '../../../constants';
+import { getDispatchStatus } from '../../../helpers';
 
 interface SectionValue {
   title: string;
@@ -32,12 +32,10 @@ interface Props {
   invoiceInfo?: {
     id: string;
     refInvoiceNumber: string;
-    onPress: () => void;
   };
   orderInfo?: {
     id: string;
     refOrderNumber: string;
-    onPress: () => void;
   };
   dispatchBy?: string;
   dispatchDocNumber?: string;
@@ -94,25 +92,19 @@ export const DispatchCard: React.FC<Props> = ({
       {
         title: 'Order Number',
         value: orderInfo?.refOrderNumber || 'N/A',
-        isLink: !!orderInfo?.id,
-        onPress: () => {
-          orderInfo?.onPress();
-        },
         flex: 1 / 2,
       },
       {
         title: 'Invoice Number',
         value: invoiceInfo?.refInvoiceNumber || 'N/A',
-        isLink: !!invoiceInfo?.id,
-        onPress: () => {
-          invoiceInfo?.onPress();
-        },
         flex: 1 / 2,
       },
     ],
   };
 
   const sections = [dispatchInfo, termsOfDeliveryInfo, reference];
+  const dispatchStatusObj = getDispatchStatus(String(status));
+
   return (
     <View style={globalStyles.gap12}>
       <Container>
@@ -142,11 +134,24 @@ export const DispatchCard: React.FC<Props> = ({
               </Text>
             </View>
           </View>
-          <Tag
-            backgroundColor={colors['lightTheme'].buttercream}
-            text={status || 'N/A'}
-            textColor={colors['lightTheme'].goldenBrown}
-          />
+          <View
+            style={[
+              globalStyles.pV2,
+              globalStyles.pH8,
+              globalStyles.borderRd3,
+              { backgroundColor: dispatchStatusObj?.background },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.textAlignCenter,
+                globalStyles.ttHovesMedium14,
+                { color: dispatchStatusObj?.color },
+              ]}
+            >
+              {dispatchStatusObj?.text}
+            </Text>
+          </View>
         </View>
         <Divider style={[globalStyles.divider]} />
         <View>
@@ -185,33 +190,18 @@ export const DispatchCard: React.FC<Props> = ({
                     </Text>
                   ) : (
                     section.value.map((item, index) => {
-                      const isLink = Boolean(item.isLink && item.value);
                       return (
                         <HeaderWithSub
                           key={index}
                           header={item.title}
                           sub={item.value}
-                          subColor={
-                            colors['lightTheme'][
-                              isLink ? 'lynxBlue' : 'textPrimary'
-                            ]
-                          }
+                          subColor={colors['lightTheme']['textPrimary']}
                           containerStyle={{
                             ...(item.width
                               ? { width: ACTUAL_WIDTH * 0.8 * item.width }
                               : {}),
                             ...(item.flex ? { flex: item.flex } : {}),
                           }}
-                          onPress={() => item?.onPress?.()}
-                          isIcon={isLink}
-                          icon={
-                            <Icon
-                              name="external-link"
-                              type={'evilicon'}
-                              size={18}
-                              color={colors['lightTheme'].lynxBlue}
-                            />
-                          }
                         />
                       );
                     })

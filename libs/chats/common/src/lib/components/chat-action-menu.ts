@@ -163,10 +163,8 @@ export const useGetChatActions = (
       title: 'Send Dispatch Note',
       icon: 'DispatchNote',
       onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
-      color: colors.lavender,
+      color: colors.buttermilk,
       disabled: isMember,
-      hideInMobile: true,
-      hideInWeb: false,
     },
     // priceList: {
     //   title: 'Send Price List',
@@ -190,8 +188,6 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: false,
-      hideInWeb: false,
     },
     template: {
       title: 'Send Template',

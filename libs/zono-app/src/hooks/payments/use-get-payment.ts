@@ -56,6 +56,7 @@ export const useGetPayment = (isSearchModal?: boolean) => {
     const status = getSelectedIds(ListFilterKeys.PaymentStatus);
     const paymentMode = getSelectedIds(ListFilterKeys.PaymentMode);
     const doctype = getSelectedIds(ListFilterKeys.PaymentType);
+    
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       startDate: `${moment(dateRange?.startDate).format(

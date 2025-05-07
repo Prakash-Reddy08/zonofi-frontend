@@ -26,6 +26,7 @@ export const useSyncNowCustom = () => {
   const [isAllMapped, setIsAllMapped] = useState(false);
   const config = useAppSelector(getSettingsPreference);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isOrder, setIsOrder] = useState(false);
 
   const [status, setStatus] = useState('');
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
@@ -292,6 +293,7 @@ export const useSyncNowCustom = () => {
         );
         return;
       }
+      setIsOrder(true);
 
       console.log('Starting order synchronization...');
       const latestAuditLogDate = configDataOrder?.settings?.latestAuditLogDate;
@@ -371,6 +373,7 @@ export const useSyncNowCustom = () => {
           syncType: 'Custom',
           orders: updatedResponse,
         });
+        setIsOrder(false);
 
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
@@ -383,8 +386,9 @@ export const useSyncNowCustom = () => {
       }
     } catch (error) {
       console.error('Error in SyncOrderCustom:', error);
+      setIsOrder(false);
     }
   };
 
-  return { syncNow, SyncOrderCustom, isLoading, isSyncing };
+  return { syncNow, SyncOrderCustom, isLoading, isSyncing, isOrder };
 };

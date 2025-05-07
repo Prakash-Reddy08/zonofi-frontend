@@ -7,14 +7,20 @@ interface DeleteModalProps {
   type: string;
   onDeleteClick: () => void;
   onClose: () => void;
+  isLoading: boolean;
 }
 
 export const DeleteModal: React.FC<DeleteModalProps> = ({
   type,
   onClose,
   onDeleteClick,
+  isLoading,
 }) => {
   const [inputVal, setInputVal] = useState<string>();
+  const [inputError, setInputError] = useState<{
+    isError: boolean;
+    errorMsg: string;
+  }>({ isError: false, errorMsg: '' });
   const deleteTexts = {
     TRANSACTIONS: 'Transactions',
     CUSTOMERS: 'Customers',
@@ -56,6 +62,8 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
                 setInputVal(value);
               },
             }}
+            error={inputError.isError}
+            helperText={inputError.errorMsg}
             placeholder={`Delete ${deleteTexts[type]}`}
           />
         </div>
@@ -65,11 +73,24 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
             onClick={onClose}
             label={'Cancel'}
             className="delete-modal-buttons-cancel"
+            disabled={isLoading}
           />
           <ZoButton
             onClick={() => {
-              if (inputVal === `Delete ${deleteTexts[type]}`) onDeleteClick();
+              if (inputVal === `Delete ${deleteTexts[type]}`) {
+                onDeleteClick();
+                setInputError({
+                  isError: false,
+                  errorMsg: '',
+                });
+              } else {
+                setInputError({
+                  isError: true,
+                  errorMsg: 'Characters are not matching',
+                });
+              }
             }}
+            isLoading={isLoading}
             label={'Confirm & Delete'}
             className="delete-modal-buttons-delete"
           />

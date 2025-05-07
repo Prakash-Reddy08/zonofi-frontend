@@ -73,6 +73,7 @@ export const ProductPerformanceReportScreen: React.FC = () => {
         reportHeadingLabel={'Product Analysis Report'}
         pageNo={pageNo}
         pageSize={pageSize}
+        sortBy={sortBy}
         sortDirection={sortDirection}
       />
       <div

@@ -111,6 +111,7 @@ import Send from './send-outline.svg';
 import FileUpload from './file-upload.svg';
 import SendOrderReceipt from './send-order-receipt.svg';
 import SendPaymentReceipt from './send-payment-receipt.svg';
+import DispatchNotNative from './dispatch-note-native.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -142,7 +143,7 @@ export const ChatSVGS = {
   Prices: isWeb() ? PricesWeb : PricesNative,
   Scheme: isWeb() ? SchemeWeb : SchemeNative,
   Invoice: isWeb() ? InvoiceWeb : InvoiceNative,
-  DispatchNote: DispatchNoteWeb,
+  DispatchNote: isWeb() ? DispatchNoteWeb : DispatchNotNative,
   OrderReceipt: isWeb() ? OrderReceiptWeb : SendOrderReceipt,
   PaymentReceipt: isWeb() ? PaymentReceiptWeb : SendPaymentReceipt,
   Template: isWeb() ? TemplateWeb : TemplateNative,

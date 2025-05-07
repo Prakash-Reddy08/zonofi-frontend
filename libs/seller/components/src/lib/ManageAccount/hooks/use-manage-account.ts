@@ -65,8 +65,8 @@ export const useManageAccount = () => {
       sellerWorkspaceId: workspaceId,
       ...(dateRange.startDate && dateRange.endDate
         ? {
-            startDate: dateRange.startDate.toISOString().split('T')[0],
-            endDate: dateRange.endDate.toISOString().split('T')[0],
+            startDate: dateRange.startDate.toLocaleDateString('en-CA'),
+            endDate: dateRange.endDate.toLocaleDateString('en-CA'),
           }
         : {}),
     };
@@ -87,22 +87,30 @@ export const useManageAccount = () => {
   useEffect(() => {
     if (dataFlushApiRes?.isSuccess) {
       closeDeleteModal();
+      setDateRange({
+        startDate: null,
+        endDate: null,
+      });
+      const currentSelection = selectedSection;
+      const currentSubType = selectedSubType;
+      setSeletedSection(null);
+      setSelectedSubType(null);
       let toastMsg = '';
-      if (selectedSection === DataFlushEnum.TRANSACTIONS) {
+      if (currentSelection === DataFlushEnum.TRANSACTIONS) {
         toastMsg = 'Transactions has been Deleted';
-      } else if (selectedSection === DataFlushEnum.CUSTOMERS) {
-        if (selectedSubType === DataFlushEnum.ALLCUSTOMERS) {
+      } else if (currentSelection === DataFlushEnum.CUSTOMERS) {
+        if (currentSubType === DataFlushEnum.ALLCUSTOMERS) {
           toastMsg = 'All Customers has been Deleted';
-        } else if (selectedSubType === DataFlushEnum.TRAILCUSTOMERS) {
+        } else if (currentSubType === DataFlushEnum.TRAILCUSTOMERS) {
           toastMsg = 'Trail Customers has been Deleted';
         }
-      } else if (selectedSection === DataFlushEnum.PRODUCTS) {
-        if (selectedSubType === DataFlushEnum.ALLPRODUCTS) {
+      } else if (currentSelection === DataFlushEnum.PRODUCTS) {
+        if (currentSubType === DataFlushEnum.ALLPRODUCTS) {
           toastMsg = 'All Products has been Deleted';
-        } else if (selectedSubType === DataFlushEnum.TRAILPRODUCTS) {
+        } else if (currentSubType === DataFlushEnum.TRAILPRODUCTS) {
           toastMsg = 'Trail Products has been Deleted';
         }
-      } else if (selectedSection === DataFlushEnum.ALLDATA) {
+      } else if (currentSelection === DataFlushEnum.ALLDATA) {
         toastMsg = 'All Data has been Deleted';
       }
       setToastObj({
@@ -126,5 +134,6 @@ export const useManageAccount = () => {
     dateRange,
     setDateRange,
     toastObj,
+    isDataBeingFlushed: dataFlushApiRes?.isLoading,
   };
 };
