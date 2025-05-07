@@ -1,0 +1,16 @@
+.list-item-with-search-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 500px;
+  &-options-section {
+    display: flex;
+    gap: 8px;
+    flex-direction: column;
+    &-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+  }
+}

@@ -6,6 +6,8 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   dispatch,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
@@ -171,7 +173,15 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             //   onCancelSearch: () => dispatch(updateSearchKey('')),
             //   placeholderText: 'Search by Customer Name',
             // }}
-            filter={{}}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.states,
+                ListInputItemOptions.pinCode,
+              ],
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+            }}
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>

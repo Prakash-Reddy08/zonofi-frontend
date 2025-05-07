@@ -198,11 +198,13 @@ export interface CustomersByOrderValueRequest {
   cfaId?: string;
 
   searchKey?: string;
+  inviteIds?: string[];
   filters?: {
     state?: [];
     district?: [];
     pinCode?: [];
     salesTeamMemberId?: [];
+    inviteIds?: [];
   };
   orderBy?: {
     column: string;

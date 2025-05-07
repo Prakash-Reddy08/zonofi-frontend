@@ -1,5 +1,13 @@
-import { ListInputItemOptions, SiftScreenEnum } from '../filter/model';
-import { addListInputItems, updateSiftByScreen } from '../filter/slice';
+import {
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
+  SiftScreenEnum,
+} from '../filter/model';
+import {
+  addListInputItems,
+  addListInputItemsWithSearch,
+  updateSiftByScreen,
+} from '../filter/slice';
 import { Api } from '../api/root-api';
 import { InvoiceStatusNames } from '../helpers';
 import {
@@ -526,13 +534,6 @@ export const reportsApi = Api.injectEndpoints({
       onQueryStarted(request, { dispatch, queryFulfilled }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
-              response?.data?.customers,
-              'inviteId',
-              'customerName',
-              ''
-            )?.filter((x: any) => x.value);
-
             const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.fulfillments,
               'cfaId',
@@ -561,15 +562,33 @@ export const reportsApi = Api.injectEndpoints({
               (x: any) => x.value
             );
 
+            // dispatch(
+            //   updateSiftByScreen({
+            //     screen: request?.filterScreen,
+            //     filters: {
+            //       customer: customerInputItems,
+            //       cfa: fulfillmentsInputItems,
+            //       salesmen: salesManInputItems,
+            //       // tags: tagsItems,
+            //     },
+            //   })
+            // );
             dispatch(
-              updateSiftByScreen({
-                screen: request?.filterScreen,
-                filters: {
-                  customer: customerInputItems,
-                  cfa: fulfillmentsInputItems,
-                  salesmen: salesManInputItems,
-                  // tags: tagsItems,
-                },
+              addListInputItems({
+                inputItems: fulfillmentsInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: salesManInputItems,
+                key: ListInputItemOptions.salesmen,
+              })
+            );
+            dispatch(
+              addListInputItemsWithSearch({
+                inputItems: [],
+                key: ListInputItemOptionsWithSearch.customers,
               })
             );
           });
@@ -926,14 +945,38 @@ export const reportsApi = Api.injectEndpoints({
               ''
             )?.filter((x: any) => x.value);
 
+            // dispatch(
+            //   updateSiftByScreen({
+            //     screen: request?.filterScreen,
+            //     filters: {
+            //       district: districtInputItems,
+            //       state: stateInputItems,
+            //       pincode: pincodeInputItems,
+            //     },
+            //   })
+            // );
             dispatch(
-              updateSiftByScreen({
-                screen: request?.filterScreen,
-                filters: {
-                  district: districtInputItems,
-                  state: stateInputItems,
-                  pincode: pincodeInputItems,
-                },
+              addListInputItems({
+                inputItems: districtInputItems,
+                key: ListInputItemOptions.district,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: stateInputItems,
+                key: ListInputItemOptions.states,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: pincodeInputItems,
+                key: ListInputItemOptions.pinCode,
+              })
+            );
+            dispatch(
+              addListInputItemsWithSearch({
+                inputItems: [],
+                key: ListInputItemOptionsWithSearch.customers,
               })
             );
           });
