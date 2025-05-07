@@ -30,6 +30,9 @@ import { ReactComponent as Notification } from './notification.svg';
 import { ReactComponent as Bank } from './bank.svg';
 import { ReactComponent as GstPortal } from './gst-portal.svg';
 import { ReactComponent as Config } from './config.svg';
+import { ReactComponent as RolesAccess } from './roles-access.svg';
+import { ReactComponent as SupportUser } from './support-user.svg';
+import { ReactComponent as WabaUser } from './waba-user.svg';
 
 export const SidebarIcons = {
   Home,
@@ -64,4 +67,7 @@ export const SidebarIcons = {
   Bank,
   GstPortal,
   Config,
+  RolesAccess,
+  SupportUser,
+  WabaUser,
 };

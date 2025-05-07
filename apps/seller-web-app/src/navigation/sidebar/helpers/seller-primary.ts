@@ -7,14 +7,14 @@ import {
 import { PrimarySidebarItem, SellerPrimarySidebarKeys } from './types';
 
 const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
-  home: {
+  [SellerPrimarySidebarKeys.Home]: {
     displayText: 'Home',
     icon: 'Home',
     activePaths: [ALL_ROUTES.HOME_PAGE.path],
-    key: 'home',
+    key: SellerPrimarySidebarKeys.Home,
     path: ALL_ROUTES.HOME_PAGE.path,
   },
-  sales: {
+  [SellerPrimarySidebarKeys.Sales]: {
     displayText: 'Sales',
     icon: 'Sales',
     activePaths: [
@@ -30,10 +30,10 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.ERP_PRODUCT_UPLOAD_BATCH_DETAILS.path,
       ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.path,
     ],
-    key: 'sales',
+    key: SellerPrimarySidebarKeys.Sales,
     path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
   },
-  principals: {
+  [SellerPrimarySidebarKeys.Principals]: {
     displayText: 'Principals',
     icon: 'Principals',
     activePaths: [
@@ -47,9 +47,9 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.THREAD_BASE_ROUTE.path,
     ],
     path: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method,
-    key: 'principals',
+    key: SellerPrimarySidebarKeys.Principals,
   },
-  reports: {
+  [SellerPrimarySidebarKeys.Reports]: {
     displayText: 'Reports',
     icon: 'Reports',
     activePaths: [
@@ -65,10 +65,10 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
       ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path,
     ],
-    key: 'reports',
+    key: SellerPrimarySidebarKeys.Reports,
     path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
   },
-  settings: {
+  [SellerPrimarySidebarKeys.Settings]: {
     displayText: 'Settings',
     icon: 'Settings',
     activePaths: [
@@ -104,7 +104,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path,
       ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path,
     ],
-    key: 'settings',
+    key: SellerPrimarySidebarKeys.Settings,
     path: ALL_ROUTES.FIRM_DETAILS.path,
   },
 };
@@ -116,20 +116,20 @@ const getRequiredSidebarItems = (
 };
 
 export const SellerPrimarySidebar = getRequiredSidebarItems([
-  'home',
-  'sales',
-  'reports',
-  'settings',
+  SellerPrimarySidebarKeys.Home,
+  SellerPrimarySidebarKeys.Sales,
+  SellerPrimarySidebarKeys.Reports,
+  SellerPrimarySidebarKeys.Settings,
 ]);
 
 export const SalesTeamSidebar = getRequiredSidebarItems([
-  'home',
-  'sales',
-  'settings',
+  SellerPrimarySidebarKeys.Home,
+  SellerPrimarySidebarKeys.Sales,
+  SellerPrimarySidebarKeys.Settings,
 ]);
 
 export const BuyerSidebar = getRequiredSidebarItems([
-  'home',
-  'principals',
-  'settings',
+  SellerPrimarySidebarKeys.Home,
+  SellerPrimarySidebarKeys.Principals,
+  SellerPrimarySidebarKeys.Settings,
 ]);

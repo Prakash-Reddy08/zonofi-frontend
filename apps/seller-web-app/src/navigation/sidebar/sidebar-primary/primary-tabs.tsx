@@ -52,6 +52,7 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
         const isSelected = key === selectedKey;
         return (
           <div
+            key={key}
             className={`primary-item ${isSelected ? 'is-active-primary' : ''}`}
             onClick={() => onItemPress(item)}
           >

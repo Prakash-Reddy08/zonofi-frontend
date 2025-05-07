@@ -63,13 +63,14 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
     <div className="sidebar-secondary">
       <div className="secondary-item-list">
         {sidebarItems.map((item) => {
-          const { icon, displayText, path } = item;
+          const { icon, displayText, path, key } = item;
           const Icon = SidebarIcons?.[icon];
           const reqPath =
             typeof path === 'string' ? path : path(selectedPrincipalName);
           const isSelected = currentPath.includes(reqPath);
           return (
             <div
+              key={key}
               className={`secondary-item ${
                 isSelected ? 'is-active-secondary' : ''
               }`}

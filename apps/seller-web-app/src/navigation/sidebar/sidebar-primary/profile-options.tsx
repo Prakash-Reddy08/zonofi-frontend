@@ -130,17 +130,19 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
           </div>
         </div>
       </PopoverItem>
-      <Tooltip title="Feeds">
-        <img
-          onClick={onOpenFeed}
-          color="#DCDFE4"
-          height={'24px'}
-          width={'24px'}
-          src={unreadNotifications ? Z_SVGS.UnReadBellIcon : Z_SVGS.BellIcon}
-          style={{ cursor: 'pointer' }}
-          alt=""
-        />
-      </Tooltip>
+      {!['super-admin', 'support'].includes(loggedInUserType) && (
+        <Tooltip title="Feeds">
+          <img
+            onClick={onOpenFeed}
+            color="#DCDFE4"
+            height={'24px'}
+            width={'24px'}
+            src={unreadNotifications ? Z_SVGS.UnReadBellIcon : Z_SVGS.BellIcon}
+            style={{ cursor: 'pointer' }}
+            alt=""
+          />
+        </Tooltip>
+      )}
       <PopoverItem
         anchorEl={anchorEl.profile}
         trigger={
@@ -229,7 +231,7 @@ const Tooltip: React.FC<TooltipProps> = React.memo(({ title, children }) => {
       placement="right"
       title={title}
     >
-      {children}
+      <React.Fragment>{children}</React.Fragment>
     </SharedTooltip>
   );
 });

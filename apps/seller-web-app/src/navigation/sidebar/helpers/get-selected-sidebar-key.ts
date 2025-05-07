@@ -5,6 +5,8 @@ import {
 import { useLocation } from 'react-router-dom';
 import { PrimarySidebarItem, SellerPrimarySidebarKeys } from './types';
 
+const SellerKeyValues = Object.values(SellerPrimarySidebarKeys);
+
 export const useGetSelectedSidebarKey = (
   sidebar: PrimarySidebarItem[]
 ): SellerPrimarySidebarKeys => {
@@ -16,8 +18,13 @@ export const useGetSelectedSidebarKey = (
   const currentPath = location.pathname;
   const splitLocation = currentPath.split('/');
 
+  const sellerSidebar = sidebar.filter(
+    (item): item is PrimarySidebarItem & { key: SellerPrimarySidebarKeys } =>
+      SellerKeyValues.includes(item.key as SellerPrimarySidebarKeys)
+  );
+
   return (
-    sidebar.find(({ activePaths }) =>
+    sellerSidebar.find(({ activePaths }) =>
       activePaths?.some((path) => {
         const reqPath =
           typeof path === 'string' ? path : path(selectedPrincipalName);
@@ -25,6 +32,6 @@ export const useGetSelectedSidebarKey = (
           currentPath.includes(reqPath) || reqPath.includes(splitLocation[2])
         );
       })
-    )?.key || 'home'
+    )?.key || SellerPrimarySidebarKeys.Home
   );
 };

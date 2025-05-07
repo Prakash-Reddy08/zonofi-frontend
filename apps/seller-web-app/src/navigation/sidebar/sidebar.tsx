@@ -10,16 +10,20 @@ import {
 } from './helpers/seller-primary';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
+import { AdminSidebar } from './admin-sidebar/admin-sidebar';
 
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
-  const loggerInUser = useGetLoggedInUserType();
+  const loggedInUserType = useGetLoggedInUserType();
   const sidebarItems = useMemo(() => {
-    if (loggerInUser === 'distributor') return BuyerSidebar;
-    if (loggerInUser === 'sales') return SalesTeamSidebar;
+    if (loggedInUserType === 'distributor') return BuyerSidebar;
+    if (loggedInUserType === 'sales') return SalesTeamSidebar;
     return SellerPrimarySidebar;
-  }, [loggerInUser]);
+  }, [loggedInUserType]);
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
+
+  if (['super-admin', 'support'].includes(loggedInUserType))
+    return <AdminSidebar {...props} />;
 
   return (
     <div className="sidebar-root">

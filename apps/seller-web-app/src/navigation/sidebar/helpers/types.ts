@@ -5,17 +5,18 @@ type SidebarPath = string | ((val: string) => string);
 export interface PrimarySidebarItem {
   displayText: string;
   icon: keyof typeof SidebarIcons;
-  key: SellerPrimarySidebarKeys;
+  key: SellerPrimarySidebarKeys | SupportSidebarKeys | SuperAdminSidebarKeys;
   path: SidebarPath;
   activePaths?: SidebarPath[];
 }
 
-export type SellerPrimarySidebarKeys =
-  | 'home'
-  | 'sales'
-  | 'reports'
-  | 'settings'
-  | 'principals';
+export enum SellerPrimarySidebarKeys {
+  Home = 'home',
+  Sales = 'sales',
+  Reports = 'reports',
+  Settings = 'settings',
+  Principals = 'principals',
+}
 
 export interface SecondarySidebarItem {
   key: SellerSecondarySidebarKeys;
@@ -71,3 +72,17 @@ export type SellerSecondarySidebarKeys =
   | SettingsMenuKey;
 
 export type SecondarySidebarSections = 'section1' | 'section2' | 'section3';
+
+export enum SupportSidebarKeys {
+  Home = 'home',
+  Customers = 'customers',
+  Reports = 'reports',
+}
+
+export enum SuperAdminSidebarKeys {
+  RolesAccess = 'roles_access',
+  Support = 'support',
+  Principals = 'principals',
+  Waba = 'waba',
+  MappingReports = 'mapping_reports',
+}

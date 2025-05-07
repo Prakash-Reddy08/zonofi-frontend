@@ -11,8 +11,8 @@ export const SecondarySidebar: Record<
   SellerPrimarySidebarKeys,
   SecondarySidebarItem[]
 > = {
-  home: [],
-  sales: [
+  [SellerPrimarySidebarKeys.Home]: [],
+  [SellerPrimarySidebarKeys.Sales]: [
     {
       key: 'threads',
       path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
@@ -102,7 +102,7 @@ export const SecondarySidebar: Record<
       section: 'section3',
     },
   ],
-  reports: [
+  [SellerPrimarySidebarKeys.Reports]: [
     {
       key: 'customerAnalysis',
       displayText: 'Customer Analysis',
@@ -167,7 +167,7 @@ export const SecondarySidebar: Record<
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
   ],
-  settings: [
+  [SellerPrimarySidebarKeys.Settings]: [
     {
       key: 'account',
       section: 'section1',
@@ -265,7 +265,7 @@ export const SecondarySidebar: Record<
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
   ],
-  principals: [
+  [SellerPrimarySidebarKeys.Principals]: [
     {
       key: 'threads',
       path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
