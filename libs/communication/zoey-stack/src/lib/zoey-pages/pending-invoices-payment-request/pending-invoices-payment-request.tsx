@@ -166,6 +166,16 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
     );
   };
 
+  React.useEffect(() => {
+    return () => {
+      dispatch(
+        updateChatActionDrawer({
+          open: false,
+          type: ChatActionType.SEND_PAYMENT_REQUEST,
+        })
+      );    };
+    }, []);
+
   return (
     <>
       <ZoeyPageContainer>

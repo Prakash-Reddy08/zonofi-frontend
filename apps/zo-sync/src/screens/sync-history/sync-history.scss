@@ -44,6 +44,14 @@
               font-size: 0;
               border-radius: 20px;
             }
+            .offconnection {
+              width: 12px;
+              height: 12px;
+              display: inline-block;
+              background: #da705b;
+              font-size: 0;
+              border-radius: 20px;
+            }
             .onlineicon {
               background: #2abb7f;
               padding: 4px;
@@ -55,7 +63,7 @@
               align-items: center;
               box-sizing: border-box;
             }
-            .offlineicon{
+            .offlineicon {
               background: #9b2f0b;
               padding: 4px;
               border-radius: 4px;
@@ -77,7 +85,7 @@
       }
     }
   }
-li.refresh{
+  li.refresh {
     list-style: none;
   }
   .refresh button {
@@ -281,6 +289,10 @@ li.refresh{
     background-repeat: no-repeat;
     background-position: 16px 54%;
 
+    &-disabled {
+      background-color: #999999;
+    }
+
     span {
       font-weight: 500;
       white-space: nowrap;
@@ -308,13 +320,13 @@ li.refresh{
     border-radius: 8px;
     padding: 10px;
   }
-  
+
   .calendar-buttons {
     display: flex;
     justify-content: space-between;
     margin-top: 10px;
   }
-  
+
   .done-button,
   .clear-button {
     background-color: #007bff;
@@ -324,36 +336,36 @@ li.refresh{
     padding: 5px 10px;
     cursor: pointer;
   }
-  
+
   .clear-button {
     background-color: #dc3545;
   }
-  
+
   .done-button:hover,
   .clear-button:hover {
     opacity: 0.9;
-  }  
+  }
   .applied-filters-text {
     font-weight: bold;
     color: #333;
     font-size: 14px;
   }
-  
+
   .clear-filters-text {
-    right: 640px;
-    position: absolute;
-    color: #6BBE4D;
+    right: 610px;
+    position: static;
+    color: #6bbe4d;
     cursor: pointer;
     font-size: 14px;
     margin-top: 2px;
-  } 
+  }
 
   .applied-filters-container {
     display: flex;
     align-items: center;
     gap: 16px;
   }
-  
+
   .filters-spacing {
     margin-left: 8px;
   }

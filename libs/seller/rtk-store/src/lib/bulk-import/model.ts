@@ -80,7 +80,7 @@ export interface BulkImportDataRecord {
   customFields: string;
   divisionCFACodes: string;
   collections: string;
-  entityObj: string;
+  // entityObj: string;
   createdAt: string;
   updatedAt: string;
   uploadBatchId: string;
@@ -257,6 +257,9 @@ export interface BulkImportDataRecord {
     customerName: string;
   }[];
   priceListCode: string;
+  tag?: string;
+  totalOrderValue?: number;
+  order_date?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -299,6 +302,10 @@ export interface BulkImportListRequest {
   companyCode: string;
   pageNo: number;
   pageSize: number;
+  body?: {
+    entity?: string;
+    includeCustomerCount?: boolean;
+  };
 }
 
 export interface BulkImportListResponse {
@@ -355,6 +362,7 @@ export interface ErpFileUploadResponse {
   createdAt: string;
   updatedAt: string;
   mastersWithNoColumnMapping: string[];
+  columnMappingDetails: ColumnMappingDetails;
 }
 
 export interface ErpFileUploadRequest {
@@ -363,6 +371,7 @@ export interface ErpFileUploadRequest {
     syncType: string;
     erpSystemCode: 'CUSTOM' | 'TALLY';
     companyCode: string;
+    isBulkUpload?: boolean;
   };
   body: FormData;
 }
@@ -372,6 +381,10 @@ export interface ListErpUploadsRequest {
   params: {
     pageSize: number;
     pageNo: number;
+  };
+  body?: {
+    entity?: string;
+    includeCustomerCount?: true;
   };
 }
 
@@ -395,6 +408,7 @@ export interface ListErpUploadsResponseRecord {
   status: ListErpUploadsStatus;
   columnMappingDetails: ColumnMappingDetails;
   erpSystemCode: string;
+  customerCount?: number;
 }
 
 export interface ColumnMappingDetails {
@@ -412,6 +426,9 @@ export enum ListErpUploadsStatus {
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
   EMPTY = '',
+  EXTRACTED = 'EXTRACTED',
+  TRANSFORMED = 'TRANSFORMED',
+  ANALYSED = 'ANALYSED',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -438,7 +455,7 @@ export interface ErpUploadBatchDetailsResponseRecord {
   successfulRecords: number;
   status: string;
   entity: string;
-  entityObj: ErpUploadBatchDetailsEntityObj;
+  // entityObj: ErpUploadBatchDetailsEntityObj;
   companyCode: string;
   workspaceId: string;
   reprocessCount: number;
@@ -848,6 +865,7 @@ export const codeToMaster = {
   Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_DETAILS',
   PriceList: 'PRICE_LIST',
+  Order: 'CART_INBOUND',
 };
 
 export const mastersToCode = {
@@ -899,7 +917,8 @@ export interface UpdateErpSyncSettingsRequest {
       port: number;
       filesPath: string;
     };
-    priceLevel: string;
+    priceLevel?: string;
+    includeProductCategories?: boolean;
   };
 }
 
@@ -919,4 +938,5 @@ export interface GetErpSyncSettingResponse {
   };
   priceLevel: string;
   erpSystemCode: string;
+  includeProductCategories: boolean;
 }

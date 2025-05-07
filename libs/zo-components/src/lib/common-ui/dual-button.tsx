@@ -50,12 +50,14 @@ interface ButtonProps {
   font?: 'regular' | 'semibold' | 'bold';
   isLoading?: boolean;
   loadingText?: string;
+  showTick?: boolean;
+  isSendButton?: boolean;
+  showArrow?: boolean;
 }
 
 interface DualButtonProps {
   primary: ButtonProps;
   secondary?: ButtonProps;
-  showArrow?: boolean;
   buttonStyles?: React.CSSProperties;
 }
 
@@ -82,6 +84,9 @@ export const DualButton = (props: DualButtonProps) => {
         onClick={() => {
           primary.onClick();
         }}
+        startIcon={
+          props?.primary?.showTick && <img src={SHARED_SVGS.TickDoneCheck} />
+        }
         style={{
           ...(primary.font ? font : theme.fontConfig.regular),
           fontSize: primary.fontSize || '14px',
@@ -98,15 +103,23 @@ export const DualButton = (props: DualButtonProps) => {
         }}
         disabled={primary.disabled}
         endIcon={
-          props?.showArrow && (
+          props?.primary?.isSendButton ? (
             <div style={{ marginLeft: 4, marginTop: 3 }}>
               <CustomSvg
-                svg={SHARED_SVGS?.Right}
+                svg={SHARED_SVGS.SendArrowComponent}
                 colors={{
-                  fill: '#fff',
+                  fill: '#FFF',
                 }}
+                height={20}
+                width={20}
               />
             </div>
+          ) : (
+            props?.primary?.showArrow && (
+              <div style={{ marginLeft: 4, marginTop: 3 }}>
+                <img src={SHARED_SVGS.ArrowRightWhite} alt="" />
+              </div>
+            )
           )
         }
       >

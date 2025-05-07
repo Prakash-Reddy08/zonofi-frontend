@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
-import { SafeAreaView, ScrollView, View } from 'react-native';
+import { QuickLinksStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
+import { ScrollView, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -93,7 +93,7 @@ export const SchemeDetailsScreen: React.FC<
   const isBuyXGetY = schemeDetails?.promotionType === SchemeTypes.BUYXGETY;
 
   const cartProduct = {
-    id: Number(
+    productVariantId: Number(
       JSON.parse(
         isBuyXGetY
           ? schemeDetails?.variantIdsX ?? '[0]'
@@ -120,9 +120,8 @@ export const SchemeDetailsScreen: React.FC<
   );
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.flexColJcSpaceBetn,
         {
           backgroundColor: colors['lightTheme'].background,
@@ -189,7 +188,9 @@ export const SchemeDetailsScreen: React.FC<
             )}
             <PromotionTag
               promotionType={schemeDetails?.promotionType}
-              baseQty={Number(schemeDetails?.minimumQty)}
+              baseQty={Number(
+                schemeDetails?.minimumQty || schemeDetails?.qtyXFrom || 0
+              )}
               freeQty={Number(schemeDetails?.qtyY)}
               discount={Number(schemeDetails?.discountPercentage)}
               containerStyle={[globalStyles.borderRd4]}
@@ -439,6 +440,6 @@ export const SchemeDetailsScreen: React.FC<
           />
         </View>
       )}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

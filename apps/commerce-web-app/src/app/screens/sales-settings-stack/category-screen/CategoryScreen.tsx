@@ -3,15 +3,18 @@ import {
   CustomPopUp,
   Environment,
   LinearGradientCard,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
   fontConfig,
+  globalStyles,
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS, ToastType } from '@zonofi/commerce-design-system';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import {
   dispatch,
   getAppliedFilters,
@@ -76,8 +79,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     []
   );
 
-
-
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
   const [categoryName, setCategoryName] = useState({
@@ -127,14 +128,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
 
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
-
-  useEffect(() => {
-    if (toastMsg) {
-      setTimeout(() => {
-        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
-      }, 5000);
-    }
-  }, [categoriesResponse]);
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
@@ -457,41 +450,31 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
               style={[
                 styles.buttonStyle,
                 {
-                  width: 140,
+                  width: 160,
                   backgroundColor: hovered || popup ? '#e8f4fb' : 'transparent',
                   borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                 },
               ]}
             >
-              <View
-                style={{
-                  backgroundColor: '#33A7E8',
-                  borderRadius: 15,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'flex-end',
-                  marginRight: 4,
-                  paddingBottom: 0.3,
-                  height: 18,
-                  width: 18,
-                }}
-              >
-                <span style={{ color: '#fff' }}>+</span>
-              </View>
+              <AddCircleOutlineIcon
+                sx={{ height: 20, width: 20, color: '#32A7E8' }}
+              />
               <Text
                 style={{
                   color: '#33A7E8',
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  fontSize: 16,
-                  marginBottom: 3,
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font16,
+                  ...globalStyles.mB3,
+                  ...globalStyles.mL4,
+                  ...globalStyles.mR4,
                 }}
               >
                 Add Category
               </Text>
+              <img src={SHARED_SVGS.ArrowDownBlue} alt="" />
             </View>
           }
           iconStyles={{
-            padding: 10,
             marginHorizontal: 2,
             marginVertical: 4,
             fontFamily: theme.fontConfig.bold.fontFamily,
@@ -629,9 +612,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const renderTotalCount = () => (
     <Text
       style={{
-        fontFamily: theme.fontConfig.semiBold.fontFamily,
+        ...theme.fontConfig.regular,
         fontSize: 16,
-        color: theme.text.primary,
+        ...globalStyles.mR8,
       }}
     >{`(${categoriesResponse?.data?.categoriesCount ?? 0}) Categories`}</Text>
   );
@@ -657,9 +640,16 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         borderRadius: 4,
         overflow: 'hidden',
         height: '100%',
+        width: '100%',
       }}
     >
-      <View style={{ paddingVertical: 8, paddingRight: 12 }}>
+      <View
+        style={{
+          paddingVertical: 8,
+          paddingLeft: 0,
+          paddingRight: 12,
+        }}
+      >
         <CustomHeader
           left={['heading', 'newTabs']}
           right={
@@ -683,7 +673,18 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             setSelectedTab: setSelectedTab,
             selectedTab: selectedTab,
             tabContent: tabs,
+            tabButtonContainerStyles: {
+              paddingLeft: 0,
+              marginLeft: 0,
+              paddingBottom: 0,
+            },
+            tabTextStyle: {
+              fontSize: '16px',
+              lineHeight: '22px',
+            },
+            tabButtonStyle: {},
           }}
+          subHeading={{ text: '' }}
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
@@ -692,6 +693,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             placeholderText: 'Search by Category Name, Category Code ....',
             isLoading: false,
           }}
+          customHeight={50}
           iconViewColor={theme.table.linearGradient.primary}
           textJsxElement={renderTotalCount()}
           extraJSXElements={
@@ -739,16 +741,16 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             categoryFilters={categoryFilters}
           />
         )}
-        <Toast
-          open={toastMsg.toast}
-          setToast={() =>
-            setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-          }
-          title={toastMsg.title}
-          description={toastMsg.msg}
-          toastType={toastMsg.toastType}
-        />
       </LinearGradientCard>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </LinearGradientCard>
   );
 };

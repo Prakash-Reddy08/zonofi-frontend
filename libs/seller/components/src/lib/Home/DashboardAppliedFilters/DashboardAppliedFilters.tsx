@@ -177,7 +177,7 @@ export const DashboardAppliedFilters: React.FC<
               setSegmentInput(e.target.value);
             }}
             style={theme.fontConfig.regular}
-            placeholder={`Search Filter...`}
+            placeholder={`Add Filter...`}
             className="top-container-input"
           />
         </div>
@@ -288,9 +288,9 @@ export const DashboardAppliedFilters: React.FC<
           >
             {toTitleCase(item?.name)}
           </div>
+          <div className="dashboard-applied-filter-vr-line" />
           {item?.options?.map((x) => (
             <>
-              <div className="dashboard-applied-filter-vr-line" />
               <div
                 className="dashboard-applied-filter-content-item"
                 style={{ gap: 3 }}
@@ -332,57 +332,37 @@ export const DashboardAppliedFilters: React.FC<
         </div>
       ))}
       {filtersEdit && (
-        <CustomPopUp
-          popupRef={popupRef}
-          icon={
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'space-between',
+        <div className="dashboard-popup-wrapper" ref={popupRef}>
+          <div className="dashboard-popup-trigger">
+            <input
+              ref={inputRef}
+              value={textInput}
+              onChange={(e) => {
+                setTextInput(e.target.value);
               }}
-            >
-              <input
-                ref={inputRef}
-                value={textInput}
-                onChange={(e) => {
-                  setTextInput(e.target.value);
-                }}
-                style={{ ...theme.fontConfig.regular }}
-                placeholder={isAppliedFilters ? '' : 'No Filters'}
-                className="dashboard-applied-filter-input"
-              />
+              style={{ ...theme.fontConfig.regular }}
+              placeholder={isAppliedFilters ? '' : 'No Filters'}
+              className="dashboard-applied-filter-input"
+              onClick={() => setOpenFilters(!openFilters)}
+            />
 
-              {appliedFiltersData.length > 0 && (
-                <button
-                  style={{
-                    color: 'rgb(107, 190, 77)',
-                    fontSize: '12px',
-                    fontFamily: 'Segoe-UI-SemiBold',
-                  }}
-                  onClick={async () => {
-                    updateDashboardFiltersApi({ clearFilter: true });
-                  }}
-                >
-                  Clear Filter
-                </button>
-              )}
-            </div>
-          }
-          open={openFilters}
-          event="click"
-          onOpen={() => setOpenFilters(true)}
-          onClose={() => {
-            setSelectedFilter(undefined);
-            setOpenFilters(false);
-          }}
-          arrow={false}
-          color={theme.primary}
-          position={['bottom left']}
-          containerStyles={{ borderRadius: 10 }}
-          content={renderFiltersList()}
-          topContainerStyles={{ flexGrow: 1 }}
-        />
+            {appliedFiltersData.length > 0 && (
+              <button
+                style={{
+                  color: '#DD360C',
+                  fontSize: '12px',
+                  fontFamily: 'Segoe-UI-SemiBold',
+                }}
+                onClick={() => updateDashboardFiltersApi({ clearFilter: true })}
+              >
+                Clear Filter
+              </button>
+            )}
+          </div>
+          {openFilters && (
+            <div className="dashboard-popup-content">{renderFiltersList()}</div>
+          )}
+        </div>
       )}
     </div>
   );

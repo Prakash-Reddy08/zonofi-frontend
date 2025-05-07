@@ -17,6 +17,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
@@ -44,12 +47,18 @@ import {
   getSelectedPrincipalAccount,
   ColumnConfig,
   updateChatActionDrawer,
+  actionToastContent,
+  MultiToastType,
+  updateActionToastData,
+  updateActionToastDataVisibility,
+  getActionToastData,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
   SendPaymentRequest,
+  MultiToast,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './invoice.scss';
@@ -62,7 +71,11 @@ import { custom } from 'zod';
 import {
   ChatActionViewInvoiceDrawer,
   ChatActionSendPaymentRequest,
+  PaymentReminderDrawer,
+  SendInvoiceDrawer,
 } from '@zonofi/commerce-common';
+import { ZoToast, ZoTooltip } from '@zonofi/zo-components';
+import { Tooltip } from '@mui/material';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -71,7 +84,8 @@ interface searchInvoice {
 
 export const InvoicesScreen: React.FC = () => {
   const pubnub = usePubNub();
-  const { publishMessage, publishBotMessage } = usePublishMessage();
+  const { publishMessage, publishBotMessage, publishToBotRes } =
+    usePublishMessage();
   const [getPaymentInvoiceRecords, invoicesResponse] =
     useLazyGetInvoiceListQuery();
   const [getPaymentInvoicesSearchList, searchResponse] =
@@ -83,6 +97,8 @@ export const InvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
+  const [openPaymentReminderDrawer, setOpenPaymentReminderDrawer] =
+    useState<boolean>(false);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [fetchInvoiceSummary, invoiceSummary] = useLazyGetDaybookSummaryQuery();
   const [trackEventAPI] = useTrackEventMutation();
@@ -105,6 +121,25 @@ export const InvoicesScreen: React.FC = () => {
       : 'customer';
 
   useEffect(() => {
+    if (publishToBotRes?.isSuccess) {
+      const numberOfInvoices = customerDetails?.invoices?.length ?? 0;
+      const numberOfCustomers = new Set(
+        customerDetails?.invoices?.map((x) => x.inviteId)
+      ).size;
+      console.log('numberOfInvoices: ', numberOfInvoices);
+      console.log('numberOfCustomers: ', numberOfCustomers, customerDetails);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Payment Request Sent',
+          description: `${numberOfInvoices} Invoices sent to ${numberOfCustomers} customers`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    }
+  }, [publishToBotRes]);
+
+  useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
       setStartRecord(invoicesResponse?.data?.startRecord);
       setEndRecord(invoicesResponse?.data?.endRecord);
@@ -113,6 +148,7 @@ export const InvoicesScreen: React.FC = () => {
   }, [invoicesResponse]);
   const [pageNo, setPageNo] = useState(1);
   const [sortBy, setSortBy] = useState('invoiceDate');
+  const actionToastData = useAppSelector(getActionToastData);
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
@@ -147,6 +183,16 @@ export const InvoicesScreen: React.FC = () => {
     { id: ''; docNumber: ''; inviteId: ''; amount: ''; invoiceDate: '' }[]
   >([]);
   const [multiSelection, setMultiSelection] = useState(false);
+  const [toast, setToast] = useState<{
+    toastMessage: string;
+    displayToast: boolean;
+  }>({
+    toastMessage: '',
+    displayToast: false,
+  });
+  const [openSendInvoiceDrawer, setOpenSendInvoiceDrawer] =
+    useState<boolean>(false);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
@@ -312,8 +358,8 @@ export const InvoicesScreen: React.FC = () => {
     if (bulkInvoiceDownload || bulkSendPaymentRequest) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...invoiceConfig,
-        invoiceNumber: {
-          ...invoiceConfig.invoiceNumber,
+        invoiceNumberDate: {
+          ...invoiceConfig.invoiceNumberDate,
           isCheckboxField: true,
         },
       };
@@ -532,11 +578,12 @@ export const InvoicesScreen: React.FC = () => {
                 setPageSize: onSelectPage,
               }}
               search={{
-                renderSearchCard: renderSearchCard,
+                renderSearchCard: () => null,
                 handleKeyEnter: handleKeyEnter,
-                showSearchCard: showSearchCard,
+                showSearchCard: false,
                 searchData: searchResponse?.data?.invoices ?? [],
                 isLoading: searchResponse?.isLoading,
+                showEnterIcon: true,
                 onCancelSearch: () => dispatch(updateSearchKey('')),
                 placeholderText: 'Search by customer name, Invoice Number',
               }}
@@ -552,6 +599,21 @@ export const InvoicesScreen: React.FC = () => {
                 },
               }}
               extraJSXElements={[
+                <Tooltip title="Payment Reminder">
+                  <img
+                    src={SHARED_SVGS.ReminderIcon}
+                    alt=""
+                    onClick={() => {
+                      setOpenPaymentReminderDrawer(true);
+                    }}
+                    style={{
+                      padding: '0px 8px',
+                      width: '22px',
+                      height: '22px',
+                      cursor: 'pointer',
+                    }}
+                  />
+                </Tooltip>,
                 <InvoiceBulkActionsDropdown
                   setBulkInvoiceDownload={setBulkInvoiceDownload}
                   setBulkPaymentRequest={setBulkPaymentRequest}
@@ -592,13 +654,42 @@ export const InvoicesScreen: React.FC = () => {
                 bulkSendPaymentRequest={bulkSendPaymentRequest}
                 setCustomerDetails={setCustomerDetails}
                 setMultiSelection={setMultiSelection}
+                openSendInvoiceDrawer={openSendInvoiceDrawer}
+                setOpenSendInvoiceDrawer={setOpenSendInvoiceDrawer}
+                setSelectedInvoiceId={setSelectedInvoiceId}
               />
             ) : (
-              <EmptyView
-                image={SVGS.NoSchemeIcon}
-                header={'No invoices available.'}
-                subHeader={''}
-                minHeight={'75vh'}
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoInvoicesImage}
+                text={'No Invoices to show'}
+              />
+            )}
+            {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
+              <ChatActionSendPaymentRequest
+                onPublishMessage={onPublishMessage}
+                fromInvoices_={true}
+                customerDetails={customerDetails}
+                multiSelection={multiSelection}
+                publishToBotRes={publishToBotRes}
+              />
+            )}
+            <SendInvoiceDrawer
+              drawerOpen={openSendInvoiceDrawer}
+              onClose={() => setOpenSendInvoiceDrawer(false)}
+              selectedInvoiceId={selectedInvoiceId}
+              setToast={setToast}
+              toast={toast}
+            />
+            <ZoToast
+              toastMessage={toast.toastMessage}
+              displayToast={toast.displayToast}
+              startAdornment={<SHARED_SVGS.VerificationSuccess />}
+            />
+            {openPaymentReminderDrawer && (
+              <PaymentReminderDrawer
+                open={openPaymentReminderDrawer}
+                onClose={() => setOpenPaymentReminderDrawer(false)}
+                setToast={setToast}
               />
             )}
           </div>
@@ -635,12 +726,19 @@ export const InvoicesScreen: React.FC = () => {
       ) : (
         <DispatchNoteScreen />
       )}
-      {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
-        <ChatActionSendPaymentRequest
-          onPublishMessage={onPublishMessage}
-          fromInvoices_={true}
-          customerDetails={customerDetails}
-          multiSelection={multiSelection}
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
         />
       )}
 

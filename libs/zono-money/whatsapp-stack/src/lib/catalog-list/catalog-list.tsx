@@ -88,10 +88,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
       if (urlObj) {
         if (!listView) {
           urlObj.searchParams.set('width', '100');
-          urlObj.searchParams.set('height', '100');
+          urlObj.searchParams.delete('height');
         } else {
           urlObj.searchParams.set('width', '300');
-          urlObj.searchParams.set('height', '300');
+          urlObj.searchParams.delete('height');
         }
         updatedImageURL = urlObj.toString();
       }
@@ -195,10 +195,11 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   <div className="catalog-list-item-promotion">
                     <img src={SVGS.DiscountIcon} alt="discount" />
                     <span className="catalog-list-item-promotion-text font-primary-semibold">
-                      {item?.promotions?.[0]?.promotionType ===
+                      {item?.promotions?.[0]?.name}
+                      {/* {item?.promotions?.[0]?.promotionType ===
                       SchemeTypes.BUYXGETY
                         ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                        : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                        : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`} */}
                     </span>
                   </div>
                 )}

@@ -1,16 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './send-payment.scss';
-import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { GetString } from '@zonofi/zo-components';
 import {
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
-import {
-  BankAccountsEmptyState,
-  UpiIdsEmptyState,
-} from '@zonofi/seller-components';
+import { BankAccountsEmptyState } from '@zonofi/bank-details-stack';
 
 // Define TypeScript Interfaces
 export interface BankSelectionUPIAccount {
@@ -46,6 +43,7 @@ interface BankSelectionProps {
     onClick: (id: any) => void;
   }[];
   getAccountsLoading: boolean;
+  onOpenDrawer: () => void;
 }
 
 export const BankSelection: React.FC<BankSelectionProps> = ({
@@ -58,6 +56,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
   upiActions,
   bankActions,
   getAccountsLoading,
+  onOpenDrawer,
 }) => {
   const setBank = (id: string) => {
     if (selectedBank === id) {
@@ -79,29 +78,34 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
     <div className="container">
       {/* UPI Section */}
       <div className="section">
-        <GetString
-          text="Upi & BANK ACCOUNTS"
-          fontSize="12px"
-          fontStyle="regular"
-          className="title"
-        />
-        <div className="note-strip">
-          <img
-            src={SHARED_SVGS.InfoIcon}
-            style={{ width: 12, height: 12, ...globalStyles.mR12 }}
-          />
+        {(upiAccounts?.length > 0 || bankAccounts?.length > 0) && (
           <GetString
-            text={`Note: You can select only one UPI and one bank account.`}
+            text="Upi & BANK ACCOUNTS"
             fontSize="12px"
+            fontStyle="regular"
+            className="title"
           />
-        </div>
+        )}
+        {(upiAccounts?.length > 0 || bankAccounts?.length > 0) && (
+          <div className="note-strip">
+            <img
+              src={SHARED_SVGS.InfoIcon}
+              style={{ width: 12, height: 12, ...globalStyles.mR12 }}
+            />
+            <GetString
+              text={`Note: You can select only one UPI and one bank account.`}
+              fontSize="12px"
+            />
+          </div>
+        )}
         <div
           style={{
-            height: '86%',
+            height: 'auto',
             overflow: 'scroll',
             ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.flexRowAlCenterJcFlexStart,
             flexWrap: 'wrap',
+            gap: 8,
           }}
         >
           {getAccountsLoading ? (
@@ -219,7 +223,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
               ))}
             </>
           ) : (
-            <BankAccountsEmptyState />
+            <BankAccountsEmptyState onOpenDrawer={onOpenDrawer} />
           )}
         </div>
       </div>

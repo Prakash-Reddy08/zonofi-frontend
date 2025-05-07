@@ -23,6 +23,7 @@ import {
   colors,
   globalStyles,
   formatPhoneNumber,
+  Chips,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect, useMemo } from 'react';
@@ -48,7 +49,6 @@ import _, { isEmpty } from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
-import { Chips } from '@zonofi/seller-components';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export const ThreadSummary: React.FC = () => {
@@ -368,9 +368,8 @@ export const ThreadSummary: React.FC = () => {
                 style={{
                   ...theme.fontConfig.semiBold,
                   ...globalStyles.mB2,
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                   fontWeight: 400,
-
                 }}
                 className="pn-header__left__text thread-summary-text comms-font-size-regular"
               >
@@ -468,7 +467,7 @@ export const ThreadSummary: React.FC = () => {
               flexDirection: 'column',
               alignItems: 'flex-start',
               gap: '4px',
-              fontFamily: 'Segoe-UI',
+              fontFamily: 'Segoe-UI-VF',
               alignSelf: 'stretch',
               marginTop: 8,
               marginBottom: 8,
@@ -478,7 +477,7 @@ export const ThreadSummary: React.FC = () => {
           >
             <span
               className="summary-route-header"
-              style={{ fontFamily: 'Segoe-UI' }}
+              style={{ fontFamily: 'Segoe-UI-VF' }}
             >
               segments
             </span>
@@ -490,7 +489,7 @@ export const ThreadSummary: React.FC = () => {
                 overflow: 'hidden',
               }}
             >
-              <Chips tags={updatedChipSegment} />
+              <Chips tags={updatedChipSegment || []} />
               <button
                 onClick={() => {
                   setSegmentDrawerType('assign');
@@ -506,7 +505,7 @@ export const ThreadSummary: React.FC = () => {
                 />
                 <p
                   className="summary-route-add"
-                  style={{ fontFamily: 'Segoe-UI' }}
+                  style={{ fontFamily: 'Segoe-UI-VF' }}
                 >
                   Add
                 </p>
@@ -519,14 +518,14 @@ export const ThreadSummary: React.FC = () => {
               flexDirection: 'column',
               alignItems: 'flex-start',
               gap: '4px',
-              fontFamily: 'Segoe-UI',
+              fontFamily: 'Segoe-UI-VF',
               alignSelf: 'stretch',
               margin: 4,
             }}
           >
             <span
               className="summary-route-header"
-              style={{ fontFamily: 'Segoe-UI' }}
+              style={{ fontFamily: 'Segoe-UI-VF' }}
             >
               routes
             </span>
@@ -547,7 +546,7 @@ export const ThreadSummary: React.FC = () => {
                 />
                 <p
                   className="summary-route-add"
-                  style={{ fontFamily: 'Segoe-UI' }}
+                  style={{ fontFamily: 'Segoe-UI-VF' }}
                 >
                   Add
                 </p>

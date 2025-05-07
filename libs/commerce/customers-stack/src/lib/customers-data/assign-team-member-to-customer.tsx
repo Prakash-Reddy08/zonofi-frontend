@@ -9,10 +9,13 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
+  CustomerSearchResponse,
   TeamMember,
+  customerDetailTeamMemberResponse,
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberButton,
@@ -33,6 +36,8 @@ interface Props {
   memberList: any[];
   toggleAssignedTeamMemberToCustomerAction: () => void;
   handlePostAction: () => void;
+  customerDetailsData: CustomerSearchResponse;
+  isOpen: boolean;
 }
 const teamMemberColumnConfig = {
   member: {
@@ -49,19 +54,26 @@ const teamMemberColumnConfig = {
 
 export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   actionType = 'Remove',
-  customerId,
-  memberList,
+  // customerId,
+  // memberList,
   toggleAssignedTeamMemberToCustomerAction,
   handlePostAction,
+  customerDetailsData,
+  isOpen
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const customerId = customerDetailsData?.inviteId;
+  const memberList = customerDetailsData?.teamMembers;
+  console.log(customerId, 'return the customerId');
   // @ts-ignore
   const addActionTableConfig = useReactTableCell(teamMemberColumnConfig);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
-
+  const [getCustomerDetails, customerDetailsResponse] =
+  useLazySearchCustomerQuery();
   const getTeamMembers = () => {
+    console.log('getting team members');
     fetchTeamMembers({
       workspaceId,
       includeInactive: false,
@@ -85,9 +97,18 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
     }
   }, [actionType, customerId]);
 
+  useEffect(() => {
+    // if (isOpen) {
+    console.log(isOpen, 'isOpengetting team members');
+      getTeamMembers();
+    // }
+  }, [isOpen])
+const assignedTeamMembers = customerDetailsData?.teamMembers?.map((item) => item.id);
+  const teamMembersAssignedData = teamMembersResponse?.data?.filter((item) => assignedTeamMembers?.includes(item.id));
+
   const data = React.useMemo(
     () =>
-      (actionType === 'Remove' ? memberList : teamMembersResponse?.data) ?? [],
+      (actionType === 'Remove' ? teamMembersAssignedData : teamMembersResponse?.data) ?? [],
     [actionType, memberList, teamMembersResponse]
   );
 

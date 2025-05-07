@@ -12,6 +12,7 @@ import {
   colors,
   globalStyles,
   Text,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -77,9 +78,8 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -99,9 +99,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
       <View
         style={[
           globalStyles.pV13,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
           globalStyles.mB10,
         ]}
       >
@@ -117,7 +115,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
           {`${allSelectedItems.length}/${totalItems} ${
             type === Strings.INVOICE
               ? Strings.INVOICE_SELECTED
-              : Strings.PRODUCT_SELECTED
+              : Strings.PRODUCTS_SELECTED
           }`}
         </Text>
       </View>
@@ -137,6 +135,6 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
           disabled={isEmpty(allSelectedItems)}
         />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

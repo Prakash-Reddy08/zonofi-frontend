@@ -74,19 +74,19 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   };
 
   React.useEffect(() => {
-    const { success, error } = vechileValidate(
-      vechileNumber || dispatchNoteData.vehicleNumber
-    );
-    setTranspostVehicle({ status: success, msg: error || '' });
+    // const { success, error } = vechileValidate(
+    //   vechileNumber || dispatchNoteData.vehicleNumber
+    // );
+    // setTranspostVehicle({ status: success, msg: error || '' });
 
-    if (success) {
-      onChange(
-        'vehicleNumber',
-        vechileNumber || dispatchNoteData.vehicleNumber
-      );
-    } else if (dispatchNoteData.vehicleNumber) {
-      onChange('vehicleNumber', '');
-    }
+    // if (success) {
+    //   onChange(
+    //     'vehicleNumber',
+    //     vechileNumber || dispatchNoteData.vehicleNumber
+    //   );
+    // } else if (dispatchNoteData.vehicleNumber) {
+      // onChange('vehicleNumber', '');
+    // }
   }, [vechileNumber]);
 
   const onChangePhoneNumber = (value: string) => {

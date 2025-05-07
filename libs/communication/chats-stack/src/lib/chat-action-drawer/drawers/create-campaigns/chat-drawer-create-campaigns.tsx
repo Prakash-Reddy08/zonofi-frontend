@@ -6,6 +6,8 @@ import {
   colors,
   Modal,
   InputText,
+  TexWithTruncate,
+  SHARED_PNGS,
 } from '@zonofi/shared';
 import { ActiveCampaignView, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
@@ -30,8 +32,11 @@ import {
 } from '@zonofi/zo-components';
 import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign';
 import Switch from 'react-js-switch';
-import { Templates } from '@zonofi/commerce-campaign-stack';
-import { convertCamelCaseToRegularCase } from '@zonofi/common';
+import { Templates, useTemplates } from '@zonofi/commerce-campaign-stack';
+import {
+  convertCamelCaseToRegularCase,
+  getFileNameFromUrl,
+} from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 
 interface ChatDrawerForCreateCampaign {}
@@ -131,23 +136,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setScheduleEnable,
   } = useChatActionCreateCampaign();
 
-  const CustomTextFieldProps = {
-    '& .MuiInputLabel-root': {
-      color: '#1D1D22',
-      fontSize: 14,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      transform: 'translate(14px, 12px) scale(1)',
-      '&.Mui-focused': {
-        fontFamily: theme.fontConfig.semiBold.fontFamily,
-        color: '#1D1D22',
-        fontSize: 12,
-        transform: 'translate(14px, -6px) scale(0.75)',
-      },
-      '&.MuiInputLabel-shrink': {
-        transform: 'translate(14px, -6px) scale(0.75)',
-      },
-    },
-  };
+  const {
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
+  } = useTemplates();
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -459,10 +460,54 @@ export const ChatDrawerForCreateCampaign: React.FC<
     </div>
   );
 
+  const renderUploadText = () => {
+    if (
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+      selectedProductView === 'LIST'
+    ) {
+      return 'Upload relevant campaign image*';
+    } else if (
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
+    ) {
+      return 'Upload relevant campaign video*';
+    } else if (
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
+    ) {
+      return 'Upload relevant campaign document*';
+    } else {
+      return '';
+    }
+  };
+
+  const renderUploadFormats = () => {
+    if (
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+      selectedProductView === 'LIST'
+    ) {
+      return 'Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px';
+    } else if (
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
+    ) {
+      return 'Accepted file formats: MP4 and MOV, WebM. Maximum video size: 5MB. Minimum video dimensions: 1280px * 720px';
+    } else if (
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
+    ) {
+      return Strings.UPLOAD_ORDER_FILE_TYPES;
+    } else {
+      return '';
+    }
+  };
+
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       {_.isUndefined(selectedCampaignId) ? (
-        <ChatDetailsHeader onClose={onCloseActionDrawer} onGoBack={onGoBack} />
+        <ChatDetailsHeader
+          onClose={onCloseActionDrawer}
+          onGoBack={() => {
+            onGoBack();
+            cancelUpload();
+          }}
+        />
       ) : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
         <ChatDetailsHeader
           onClose={onCloseActionDrawer}
@@ -550,38 +595,41 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       style={globalStyles.mT20}
                     />
 
-                    {selectedProductView === 'LIST' &&
-                      activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
-                        <>
-                          <GetString
-                            text="Upload relevant campaign image*"
-                            fontStyle="regular"
-                            style={{
-                              ...globalStyles.font12,
-                              lineHeight: '17px',
-                              ...globalStyles.mT2,
-                            }}
-                          />
-                          {renderUploadButton()}
-                          <div
-                            style={{
-                              ...theme.fontConfig.regular,
-                              ...(campaignEdit ? { color: '#8C8C8C' } : {}),
-                              ...globalStyles.font12,
-                              ...globalStyles.mT2_5,
-                            }}
-                          >
-                            {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
-                          </div>
-                        </>
-                      )}
+                    {(selectedProductView === 'LIST' ||
+                      selectedProductView === 'CUSTOM') &&
+                    activeScreen !== ActiveCampaignView.PREVIEW_VIEW ? (
+                      <>
+                        <GetString
+                          text={renderUploadText()}
+                          fontStyle="regular"
+                          style={{
+                            ...globalStyles.font12,
+                            lineHeight: '17px',
+                            ...globalStyles.mT2,
+                          }}
+                        />
+                        {renderUploadButton()}
+                        <div
+                          style={{
+                            ...theme.fontConfig.regular,
+                            ...(campaignEdit ? { color: '#8C8C8C' } : {}),
+                            ...globalStyles.font12,
+                            ...globalStyles.mT2_5,
+                          }}
+                        >
+                          {renderUploadFormats()}
+                        </div>
+                      </>
+                    ) : null}
 
-                    <GetString
-                      text="Select the values required for the message"
-                      fontSize="12px"
-                      fontColor="#8C8C8C"
-                      style={{ ...globalStyles.mT2_5 }}
-                    />
+                    {selectedTemplate?.messages &&
+                      selectedTemplate?.messages?.length > 0 && (
+                        <GetString
+                          text="Select the values required for the message*"
+                          fontSize="12px"
+                          style={{ ...globalStyles.mT12 }}
+                        />
+                      )}
 
                     {selectedTemplate?.messages?.map((item, index) => {
                       const selectedItem = item;
@@ -594,167 +642,178 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       }
                       return (
                         <>
-                          <div
-                            style={{
-                              ...globalStyles.displayFlex,
-                              ...globalStyles.flexRowAlCenter,
-                            }}
-                          >
-                            <span
-                              className={`input_text__title ${
-                                item?.isActive ? 'input_text__focused' : ''
-                              }`}
-                              style={{ ...globalStyles.mR8, minWidth: 32 }}
-                            >
-                              {`{{${index + 1}}}`}
-                              <span className="input_text__asterisk">*</span>
-                            </span>
-                            <div
-                              style={{
-                                minWidth: '90.2%',
-                                maxWidth: '90.2%',
-                                marginTop: 12,
-                              }}
-                            >
-                              <ZoSelect
-                                value={
-                                  Object.values(CampaignMessage)?.includes(
-                                    item?.value as CampaignMessage
-                                  )
-                                    ? item?.value
-                                    : item?.id ===
-                                      CampaignMessage.CUSTOM_MESSAGE
-                                    ? CampaignMessage.CUSTOM_MESSAGE
-                                    : ''
-                                }
-                                options={Object.values(CampaignMessage)
-                                  ?.filter(
-                                    (x) =>
-                                      !selectedTemplate?.messages
-                                        ?.filter(
-                                          (y) =>
-                                            (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
-                                            CampaignMessage.CUSTOM_MESSAGE
-                                        )
-                                        ?.map((z) => z?.value)
-                                        ?.includes(x)
-                                  )
-                                  ?.map((option) => ({
-                                    value: option,
-                                    label: option,
-                                  }))}
-                                placeholder="Select"
-                                onSelectValue={(value) => {
-                                  const updatedData =
-                                    selectedTemplate?.messages?.map((x) => {
-                                      if (x?.msgId === item?.msgId) {
-                                        return {
-                                          ...x,
-                                          id: value,
-                                          value:
-                                            value ===
-                                            CampaignMessage.CUSTOM_MESSAGE
-                                              ? ''
-                                              : value,
-                                          isActive: true,
-                                        };
-                                      }
-                                      return x;
-                                    });
-                                  setData(updatedData ?? []);
+                          {item?.msgId?.includes('customTemplate') ? (
+                            <>
+                              <div
+                                style={{
+                                  ...globalStyles.displayFlex,
+                                  ...globalStyles.flexRowAlCenter,
                                 }}
-                                singleSelect={true}
-                                required={true}
-                                disabled={false}
-                                // focusInput={item?.isActive}
-                                onFocus={() => {
-                                  const updatedData =
-                                    selectedTemplate?.messages?.map((x) => {
-                                      if (x?.msgId === item?.msgId) {
-                                        return {
-                                          ...x,
-                                          isActive: true,
-                                        };
-                                      }
-                                      return { ...x, isActive: false };
-                                    });
-                                  setData(updatedData ?? []);
-                                }}
-                                onBlur={() => {
-                                  const updatedData =
-                                    selectedTemplate?.messages?.map((x) => {
-                                      return { ...x, isActive: false };
-                                    });
-                                  setData(updatedData ?? []);
-                                }}
-                              />
-                            </div>
-                          </div>
+                              >
+                                <span
+                                  className={`input_text__title ${
+                                    item?.isActive
+                                      ? 'input_label_text_focused'
+                                      : ''
+                                  }`}
+                                  style={{ ...globalStyles.mR8, minWidth: 32 }}
+                                >
+                                  {`{{${index + 1}}}`}
+                                  <span className="input_text__asterisk">
+                                    *
+                                  </span>
+                                </span>
+                                <div
+                                  style={{
+                                    minWidth: '90.2%',
+                                    maxWidth: '90.2%',
+                                    marginTop: 12,
+                                  }}
+                                >
+                                  <ZoSelect
+                                    value={
+                                      Object.values(CampaignMessage)?.includes(
+                                        item?.value as CampaignMessage
+                                      )
+                                        ? item?.value
+                                        : item?.id ===
+                                          CampaignMessage.CUSTOM_MESSAGE
+                                        ? CampaignMessage.CUSTOM_MESSAGE
+                                        : ''
+                                    }
+                                    options={Object.values(CampaignMessage)
+                                      ?.filter(
+                                        (x) =>
+                                          !selectedTemplate?.messages
+                                            ?.filter(
+                                              (y) =>
+                                                (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
+                                                CampaignMessage.CUSTOM_MESSAGE
+                                            )
+                                            ?.map((z) => z?.value)
+                                            ?.includes(x)
+                                      )
+                                      ?.map((option) => ({
+                                        value: option,
+                                        label: option,
+                                      }))}
+                                    placeholder="Select"
+                                    onSelectValue={(value) => {
+                                      const updatedData =
+                                        selectedTemplate?.messages?.map((x) => {
+                                          if (x?.msgId === item?.msgId) {
+                                            return {
+                                              ...x,
+                                              id: value,
+                                              value:
+                                                value ===
+                                                CampaignMessage.CUSTOM_MESSAGE
+                                                  ? ''
+                                                  : value,
+                                              isActive: true,
+                                            };
+                                          }
+                                          return x;
+                                        });
+                                      setData(updatedData ?? []);
+                                    }}
+                                    singleSelect={true}
+                                    required={true}
+                                    disabled={false}
+                                    // focusInput={item?.isActive}
+                                    onFocus={() => {
+                                      const updatedData =
+                                        selectedTemplate?.messages?.map((x) => {
+                                          if (x?.msgId === item?.msgId) {
+                                            return {
+                                              ...x,
+                                              isActive: true,
+                                            };
+                                          }
+                                          return { ...x, isActive: false };
+                                        });
+                                      setData(updatedData ?? []);
+                                    }}
+                                    onBlur={() => {
+                                      const updatedData =
+                                        selectedTemplate?.messages?.map((x) => {
+                                          return { ...x, isActive: false };
+                                        });
+                                      setData(updatedData ?? []);
+                                    }}
+                                  />
+                                </div>
+                              </div>
 
-                          {item?.id === CampaignMessage.CUSTOM_MESSAGE && (
-                            <Box
-                              key={item?.msgId || index}
-                              sx={{
-                                position: 'relative',
-                                width: '90.2%',
-                                maxWidth: '90.2%',
-                                marginLeft: '40px',
-                                marginTop: '12px',
-                              }}
-                            >
-                              <ZoInputTextArea
-                                focusInput={item?.isActive}
-                                value={item?.value}
-                                placeholder={`Enter Text`}
-                                maxRows={4}
-                                onChange={(e) => {
-                                  const updatedData =
-                                    selectedTemplate?.messages?.map((x) => {
-                                      // Match by msgId to ensure correct update
-                                      if (x?.msgId === item?.msgId) {
-                                        return {
-                                          ...x,
-                                          value: e.target.value?.replace('\n', ''),
-                                          isActive: true,
-                                        };
-                                      }
-                                      return { ...x, isActive: false };
-                                    });
-                                  setData(updatedData ?? []);
-                                }}
-                                inputFieldProps={{
-                                  value: item?.value,
-                                  maxLength: 250,
-                                }}
-                                inputTextAreaStyle={{
-                                  height: 'auto',
-                                  minHeight: '60px',
-                                  overflow: 'scroll',
-                                }}
-                                required={true}
-                                onFocus={() => {
-                                  const updatedData =
-                                    selectedTemplate?.messages?.map((x) => {
-                                      if (x?.msgId === item?.msgId) {
-                                        return {
-                                          ...x,
-                                          isActive: true,
-                                        };
-                                      }
-                                      return { ...x, isActive: false };
-                                    });
-                                  setData(updatedData ?? []);
-                                }}
-                                onBlur={() => {
-                                  const updatedData =
-                                    selectedTemplate?.messages?.map((x) => {
-                                      return { ...x, isActive: false };
-                                    });
-                                  setData(updatedData ?? []);
-                                }}
-                              />
-                            </Box>
-                          )}
+                              {item?.id === CampaignMessage.CUSTOM_MESSAGE && (
+                                <Box
+                                  key={item?.msgId || index}
+                                  sx={{
+                                    position: 'relative',
+                                    width: '90.2%',
+                                    maxWidth: '90.2%',
+                                    marginLeft: '40px',
+                                    marginTop: '12px',
+                                  }}
+                                >
+                                  <ZoInputTextArea
+                                    focusInput={item?.isActive}
+                                    value={item?.value}
+                                    placeholder={`Enter Text`}
+                                    maxRows={4}
+                                    onChange={(e) => {
+                                      const updatedData =
+                                        selectedTemplate?.messages?.map((x) => {
+                                          // Match by msgId to ensure correct update
+                                          if (x?.msgId === item?.msgId) {
+                                            return {
+                                              ...x,
+                                              value: e.target.value?.replace(
+                                                '\n',
+                                                ''
+                                              ),
+                                              isActive: true,
+                                            };
+                                          }
+                                          return { ...x, isActive: false };
+                                        });
+                                      setData(updatedData ?? []);
+                                    }}
+                                    inputFieldProps={{
+                                      value: item?.value,
+                                      maxLength: 250,
+                                    }}
+                                    inputTextAreaStyle={{
+                                      height: 'auto',
+                                      minHeight: '60px',
+                                      overflow: 'scroll',
+                                    }}
+                                    required={true}
+                                    onFocus={() => {
+                                      const updatedData =
+                                        selectedTemplate?.messages?.map((x) => {
+                                          if (x?.msgId === item?.msgId) {
+                                            return {
+                                              ...x,
+                                              isActive: true,
+                                            };
+                                          }
+                                          return { ...x, isActive: false };
+                                        });
+                                      setData(updatedData ?? []);
+                                    }}
+                                    onBlur={() => {
+                                      const updatedData =
+                                        selectedTemplate?.messages?.map((x) => {
+                                          return { ...x, isActive: false };
+                                        });
+                                      setData(updatedData ?? []);
+                                    }}
+                                  />
+                                </Box>
+                              )}
+                            </>
+                          ) : null}
                         </>
                       );
                     })}
@@ -768,6 +827,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       fontColor={'#8C8C8C'}
                       style={{ ...globalStyles.mT20 }}
                     />
+                    <div style={{ ...globalStyles.mB10 }}>
+                      {renderPreview()}
+                    </div>
+
                     {processText(
                       {
                         messages: selectedTemplate?.messages,
@@ -840,51 +903,49 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           </div>
                         }
                       />
-                      {selectedProductView === 'LIST' && (
-                        <FormControlLabel
-                          value="ENQUIRY"
-                          style={{ alignItems: 'flex-start' }}
-                          control={
-                            <Radio
-                              style={{
-                                zIndex: 20,
-                                fontSize: 20,
-                                color: '#32A7E8',
-                              }}
-                              checked={selectedCampaignType === 'ENQUIRY'}
-                            />
-                          }
-                          label={
+                      <FormControlLabel
+                        value="ENQUIRY"
+                        style={{ alignItems: 'flex-start' }}
+                        control={
+                          <Radio
+                            style={{
+                              zIndex: 20,
+                              fontSize: 20,
+                              color: '#32A7E8',
+                            }}
+                            checked={selectedCampaignType === 'ENQUIRY'}
+                          />
+                        }
+                        label={
+                          <div
+                            style={{
+                              ...globalStyles.flexColumn,
+                              marginTop: 8,
+                            }}
+                          >
                             <div
                               style={{
-                                ...globalStyles.flexColumn,
-                                marginTop: 8,
+                                ...theme.fontConfig.semiBold,
+                                ...globalStyles.font14,
+
+                                lineHeight: '19px',
                               }}
                             >
-                              <div
-                                style={{
-                                  ...theme.fontConfig.semiBold,
-                                  ...globalStyles.font14,
-
-                                  lineHeight: '19px',
-                                }}
-                              >
-                                Book Enquires
-                              </div>
-                              <div
-                                style={{
-                                  ...theme.fontConfig.regular,
-                                  ...globalStyles.font12,
-                                  color: '#8C8C8C',
-                                }}
-                              >
-                                Display products without prices for your buyers
-                                to enquire about prices
-                              </div>
+                              Book Enquires
                             </div>
-                          }
-                        />
-                      )}
+                            <div
+                              style={{
+                                ...theme.fontConfig.regular,
+                                ...globalStyles.font12,
+                                color: '#8C8C8C',
+                              }}
+                            >
+                              Display products without prices for your buyers to
+                              enquire about prices
+                            </div>
+                          </div>
+                        }
+                      />
                     </RadioGroup>
                   </>
                 ) : (
@@ -1121,6 +1182,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   selectedProductView={selectedProductView}
                   error={error}
                   fileUploaded={fileUploaded}
+                  uploadedFileDetails={uploadedFileDetails}
                   openUploadModal={openUploadModal}
                 />
                 {/* <ChatMobileLayout>
@@ -1371,6 +1433,22 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   />
                 )}
               </div>
+
+              {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW && (
+                <div
+                  className="save-campaign-button"
+                  onClick={() => {
+                    setCampaignEdit(false);
+                    setActiveScreen(ActiveCampaignView.PREVIEW_VIEW);
+                  }}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    width: 'auto',
+                  }}
+                >
+                  Skip
+                </div>
+              )}
             </div>
           </>
         )}
@@ -1378,39 +1456,132 @@ export const ChatDrawerForCreateCampaign: React.FC<
     </main>
   );
 
-  const renderEmptyView = () => {
-    return (
-      <main className="empty-container">
-        <ChatDetailsHeader onClose={onCloseActionDrawer} />
-        <div className="empty-campaigns-container">
-          <div className="heading" style={theme.fontConfig.semiBold}>
-            No campaign yet!
+  const renderPreview = () => {
+    switch (
+      selectedTemplate?.headerDetails?.campaignHeaderFormat ||
+      selectedTemplate?.productView
+    ) {
+      case 'DOCUMENT':
+        return (
+          <div className="campaign-document-preview-box">
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <img
+                src={SHARED_SVGS?.DocumentIcon}
+                alt=""
+                className="campaign-document-preview-box-icon"
+              />
+
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColumn,
+                  marginLeft: 10,
+                }}
+              >
+                <TexWithTruncate
+                  title={
+                    uploadedFileDetails?.name ??
+                    getFileNameFromUrl(fileData?.uri ?? '')
+                  }
+                  truncateValue={36}
+                  fontStyle="semibold"
+                />
+              </div>
+            </div>
+            {(!fileData?.uri?.startsWith('https') ||
+              (selectedCampaignId && campaignEdit)) && (
+              <div className="close-icon">
+                <COMMS_SVGS.CloseCross
+                  height={12}
+                  color={colors.gray.primary}
+                  onClick={cancelUpload}
+                  style={{ cursor: 'pointer', zIndex: 999999999 }}
+                />
+              </div>
+            )}
           </div>
-          <div className="description" style={theme.fontConfig.regular}>
-            No campaign has been created yet. Please create a campaign and send
-            it to the customer.
+        );
+      case 'IMAGE':
+      case 'LIST':
+        return (
+          <div className="uploaded-container">
+            <img
+              src={fileData?.uri ? fileData?.uri : fileData?.uri}
+              alt=""
+              style={{ width: '100%', height: '100%', borderRadius: 12 }}
+            />
+            {(!fileData?.uri?.startsWith('https') ||
+              (selectedCampaignId && campaignEdit)) && (
+              <div className="close-icon">
+                <COMMS_SVGS.CloseCross
+                  height={12}
+                  color={colors.gray.primary}
+                  onClick={cancelUpload}
+                  style={{ cursor: 'pointer', zIndex: 999999999 }}
+                />
+              </div>
+            )}
           </div>
-          <div
-            className="create-button comms-font-size-regular"
-            style={theme.fontConfig.semiBold}
-            onClick={() => {
-              setSelectedIds([]);
-              setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
-            }}
-          >
-            {fileData?.uri?.startsWith('https') || selectedCampaignId
-              ? 'Modify Campaign'
-              : ' Create Campaign'}
+        );
+      case 'VIDEO':
+        return (
+          <div className="uploaded-container">
+            <video
+              controls
+              src={fileData?.uri ? fileData?.uri : fileData?.uri}
+              style={{ width: '100%', height: '100%', borderRadius: 12 }}
+            >
+              Your browser does not support the video tag.
+            </video>
+            {(!fileData?.uri?.startsWith('https') ||
+              (selectedCampaignId && campaignEdit)) && (
+              <div className="close-icon">
+                <COMMS_SVGS.CloseCross
+                  height={12}
+                  color={colors.gray.primary}
+                  onClick={cancelUpload}
+                  style={{ cursor: 'pointer', zIndex: 999999999 }}
+                />
+              </div>
+            )}
           </div>
-        </div>
-      </main>
-    );
+        );
+
+      default:
+        return <div>No preview available for this document type.</div>;
+    }
   };
+
   const renderUploadButton = () => {
+    const message =
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+      selectedTemplate?.productView === 'LIST'
+        ? 'Click here to upload image'
+        : selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
+        ? 'Click here to upload file'
+        : 'Click here to upload video';
+    const icon =
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+      selectedTemplate?.productView === 'LIST' ? (
+        <img src={SHARED_SVGS.PhotoIcon} />
+      ) : selectedTemplate?.headerDetails?.campaignHeaderFormat ===
+        'DOCUMENT' ? (
+        <img src={SHARED_SVGS.FileUpload} style={{ height: 20, width: 20 }} />
+      ) : (
+        <img
+          src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
+          style={{ height: 40 }}
+        />
+      );
     return fileUploaded && !openUploadModal ? (
-      <div className="uploaded-container">
+      <>
         {!_.isEmpty(error) ? (
-          <>
+          <div className="uploaded-container">
             <div
               style={{
                 ...theme.fontConfig.semiBold,
@@ -1470,49 +1641,28 @@ export const ChatDrawerForCreateCampaign: React.FC<
             >
               Reupload File
             </div>
-          </>
+          </div>
         ) : (
-          <>
-            <img
-              src={fileData?.uri}
-              alt=""
-              style={{ width: '100%', height: '100%', borderRadius: 12 }}
-            />
-            {!fileData?.uri?.startsWith('https') ||
-              (selectedCampaignId && campaignEdit && (
-                <div className="close-icon">
-                  <COMMS_SVGS.CloseCross
-                    height={12}
-                    color={colors.gray.primary}
-                    onClick={cancelUpload}
-                    style={{ cursor: 'pointer' }}
-                  />
-                </div>
-              ))}
-          </>
+          <>{renderPreview()}</>
         )}
-      </div>
-    ) : // cancelUpload();
-
-    campaignEdit ? (
+      </>
+    ) : campaignEdit ? (
       <div
         className="upload-container"
         onClick={() => {
           openFileSelector();
         }}
       >
-        <img
-          src={SHARED_SVGS.UploadFileIcon}
-          alt=""
-          style={{ ...globalStyles.mR8 }}
-        />
         <div
           style={{
-            ...theme.fontConfig.regular,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            marginBottom: '10px',
           }}
-          className="comms-font-size-regular"
         >
-          Upload image
+          {icon}
+          <GetString text={message} style={globalStyles.mT10} />
         </div>
       </div>
     ) : (
@@ -1530,6 +1680,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
+
+
   const renderTemplateView = () => (
     <main className="chat-drawer-main create-campaign-container">
       <ChatDetailsHeader
@@ -1542,6 +1694,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
         goBack={() => {
           setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
         }}
+        templateData={templateData}
+        selectedTemplate={selectedTemplate_}
+        setSelectedTemplate={setSelectedTemplate_}
+        templates={templates}
+        isTemplatesLoading={isTemplatesLoading}
+        languagePopup={languagePopup}
+        setLanguagePopup={setLanguagePopup}
+        selectedLanguage={selectedLanguage}
+        setSelectedLanguage={setSelectedLanguage}
+        handleKeyEnter={handleKeyEnter}
+        isNoRecords={isNoRecords}
       />
     </main>
   );
@@ -1555,7 +1718,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
       case ActiveCampaignView.PREVIEW_VIEW:
         return renderCreateCampaignView();
       case ActiveCampaignView.EMPTY_VIEW:
-        return renderEmptyView();
+        return (
+          <ChatDrawerForViewCampaign
+            onCloseActionDrawer={onCloseActionDrawer}
+            setActiveScreen={setActiveScreen}
+            fetchCampaignDetails={fetchCampaignDetails}
+            clearData={(text) => clearData(text)}
+            setSelectedIds={setSelectedIds}
+            fileData={fileData}
+            selectedCampaignId={selectedCampaignId}
+          />
+        );
       case ActiveCampaignView.Campaign_List_View:
         return (
           <ChatDrawerForViewCampaign
@@ -1563,6 +1736,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
             setActiveScreen={setActiveScreen}
             fetchCampaignDetails={fetchCampaignDetails}
             clearData={(text) => clearData(text)}
+            setSelectedIds={setSelectedIds}
+            fileData={fileData}
+            selectedCampaignId={selectedCampaignId}
           />
         );
       default:

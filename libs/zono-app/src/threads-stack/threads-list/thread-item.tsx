@@ -1,6 +1,10 @@
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ChatSVGS, updateLastVisitTimetoken } from '@zonofi/chats-common';
+import {
+  ChatSVGS,
+  useGetChannelDetails,
+  useUpdateLastVisitedTime,
+} from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
@@ -44,6 +48,8 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
+  const { getChannelDetails } = useGetChannelDetails({});
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const {
     id: channelId,
@@ -87,6 +93,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const onPress = () => {
     // Update the current channel ID
+    getChannelDetails(channelId);
     dispatch(updateCurrentChannel(channelId));
 
     if (isCustomerThread) {
@@ -111,7 +118,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
     // Update unread count to 0 and navigate to conversation screen
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-    updateLastVisitTimetoken(pubnub, channelId);
+    updateLastVisit({ channelId, isCustomerThread });
     navigateToScreen(
       ZONOAPPROUTES.THREADS_STACK,
       ZONOAPPROUTES.CONVERSATION_SCREEN
@@ -133,6 +140,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
           <IssueThreadAvatar type={transactionType} />
         ) : (
           <Avatar
+            id={channelId}
             title={channelTitle}
             profileUrl={profilePic}
             styles={[globalStyles.mL16, globalStyles.alignSelfCenter]}

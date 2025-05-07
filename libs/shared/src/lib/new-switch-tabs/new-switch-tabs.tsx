@@ -16,6 +16,7 @@ export interface NewSwitchTabsProps {
   tabButtonContainerStyles?: any;
   tabButtonStyle?: any;
   tabTextStyle?: any;
+  changeHoverState?: boolean | null;
 }
 
 export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
@@ -25,9 +26,15 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
   tabButtonContainerStyles,
   tabButtonStyle,
   tabTextStyle,
+  changeHoverState = null,
 }) => {
   const theme = useContext(ThemeContext).theme;
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
+  console.log(tabs, 'retrutn the tabs');
+
+  const [selectedTabHovered, setSelectedTabHovered] = React.useState<
+    number | null
+  >(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -44,9 +51,9 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
     <div
       className="switch-tab-button-container"
       style={{
-        ...tabButtonContainerStyles,
         paddingRight: viewportWidth > 600 ? 15 : 0,
-        paddingLeft: viewportWidth > 600 ? 15 : 0,
+        paddingLeft: viewportWidth > 600 ? 16 : 0,
+        ...tabButtonContainerStyles,
       }}
     >
       {tabs.map((tab, index) => (
@@ -55,12 +62,19 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
           className={`swicth-tab-button ${
             selectedTab === index ? 'swicth-active-tab-button' : ''
           }`}
+          onMouseEnter={() => {
+            changeHoverState && setSelectedTabHovered(index);
+          }}
+          onMouseLeave={() => {
+            changeHoverState && setSelectedTabHovered(null);
+          }}
           style={{
             ...tabButtonStyle,
             marginRight: viewportWidth > 600 ? tabButtonStyle?.marginRight : 0,
             display: 'flex',
             justifyContent: 'center',
             alignContent: 'center',
+            backgroundColor: selectedTabHovered === index ? '#EBF6FD' : '',
           }}
           onClick={() => {
             setSelectedTab(index);
@@ -84,7 +98,10 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
             style={{
               alignSelf: 'center',
               color: selectedTab === index ? '#2C9AD9' : theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              fontFamily:
+                selectedTab === index
+                  ? theme.fontConfig.semiBold.fontFamily
+                  : theme.fontConfig.regular.fontFamily,
               marginLeft: 4,
               marginTop: -2,
               ...tabTextStyle,

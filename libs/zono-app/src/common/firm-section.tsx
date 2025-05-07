@@ -141,6 +141,10 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
         )}
         {data?.map((option, index) => {
           if (editMode) {
+            const isFieldEditable = isAddressSame
+              ? false
+              : !nonEditableFields?.includes(option?.label);
+
             return (
               <>
                 <View style={[globalStyles.p20, globalStyles.pB10]} key={index}>
@@ -163,16 +167,10 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                   ) : (
                     <AnimatedTextInput
                       ref={inputRef}
-                      editable={
-                        isAddressSame
-                          ? false
-                          : !isEmpty(nonEditableFields)
-                          ? !nonEditableFields?.includes(option?.label)
-                          : true
-                      }
+                      editable={isFieldEditable}
                       prefix={option?.prefix || undefined}
                       value={option?.value === 'N.A.' ? '' : option?.value}
-                      label={` ${option?.label} `}
+                      label={`${option?.label}`}
                       onChangeText={(text) => {
                         setFieldState((prev: any) => ({
                           ...prev,

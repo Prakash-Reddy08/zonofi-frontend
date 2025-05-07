@@ -1,5 +1,5 @@
-import React, { Suspense } from 'react';
-import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
+import React, { Suspense, useEffect } from 'react';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
   ConfigModule,
@@ -9,6 +9,12 @@ import {
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
   getActiveVisitId,
+  useLazyGetDivisionsQuery,
+  useLazyGetAllLocationsQuery,
+  dispatch,
+  updateHasDefaultCfas,
+  updateHasDefaultdivision,
+  updateShowRoutes,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -25,6 +31,7 @@ import {
   HomeScreenLoader,
   InviteUserType,
   BottomNavigationStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { DistributorHome } from './distributor-home';
@@ -49,6 +56,47 @@ export const HomeScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
+
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+
+  useEffect(() => {
+    if (workspaceId) {
+      fetchCFAsLoaction({
+        workspaceId: workspaceId as string,
+        isNoCache: true,
+      });
+      divisionsAPI({ workspaceId: workspaceId as string, isNoCache: true });
+    }
+  }, []);
+
+  // Handle CFA and Division Data
+  useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      !fetchCFAsLoactionResponse.isFetching &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const hasDefaultCfas =
+        fetchCFAsLoactionResponse.data?.cfas.some(
+          (item) => item.isDefault === true
+        ) ?? false;
+      dispatch(updateHasDefaultCfas(hasDefaultCfas));
+    }
+
+    if (
+      divisionsAPIResponse.isSuccess &&
+      !divisionsAPIResponse.isFetching &&
+      divisionsAPIResponse.data?.divisions
+    ) {
+      const hasDefaultDivision =
+        divisionsAPIResponse.data?.divisions.some(
+          (item) => item.isDefault === true
+        ) ?? false;
+      dispatch(updateHasDefaultdivision(hasDefaultDivision));
+    }
+  }, [fetchCFAsLoactionResponse, divisionsAPIResponse]);
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;
@@ -111,16 +159,13 @@ export const HomeScreen: React.FC<
     if (userData?.newUser) {
       ref.current?.showTeamInviteModal();
     }
-  }, [userData]);
+    dispatch(updateShowRoutes(loggedInUserType === 'sales'));
+  }, [userData?.newUser, loggedInUserType]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText={headerText}
         subHeaderText={subHeaderText}
@@ -138,7 +183,9 @@ export const HomeScreen: React.FC<
           globalStyles.flex1,
           globalStyles.pV16,
           globalStyles.gap16,
-          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+          {
+            backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
+          },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
         contentInsetAdjustmentBehavior="always"
@@ -164,7 +211,7 @@ export const HomeScreen: React.FC<
           setDateRange={setDateRange}
         />
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };
 

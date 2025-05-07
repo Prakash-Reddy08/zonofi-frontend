@@ -188,7 +188,7 @@ export function MultiSelect(props: MultiSelectProps) {
             border: 'none',
           },
           '& MuiAutocomplete-inputRoot': {
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
             fontSize: '14px',
             fontWeight: '500',
           },
@@ -212,7 +212,7 @@ export function MultiSelect(props: MultiSelectProps) {
         clearIcon={null}
         onOpen={() => {
           setIsOpen(true);
-          onOpenDropdown();
+          onOpenDropdown && onOpenDropdown();
         }}
         onClose={() => setIsOpen(false)}
         onChange={(event, newValue) => {
@@ -241,7 +241,7 @@ export function MultiSelect(props: MultiSelectProps) {
         }}
         renderOption={(props, option, { selected }) => {
           return (
-            <li {...props}>
+            <li {...props} key={props?.id}>
               <div
                 style={{
                   display: 'flex',
@@ -270,7 +270,7 @@ export function MultiSelect(props: MultiSelectProps) {
                   ))}
                 <span
                   style={{
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                     fontSize: '14px',
                     textTransform: 'capitalize',
                   }}
@@ -324,10 +324,10 @@ export function MultiSelect(props: MultiSelectProps) {
                   color: '#BFC0C2',
                   opacity: 1,
                   fontSize: '14px',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                 },
               },
-              style: { padding: '0px', fontFamily: 'Segoe-UI' },
+              style: { padding: '0px', fontFamily: 'Segoe-UI-VF' },
             }}
           />
         )}
@@ -347,11 +347,12 @@ export function MultiSelect(props: MultiSelectProps) {
                   {option.name}
                 </span>
               }
+            
               deleteIcon={closeIcon}
               {...getTagProps({ index })}
               style={{
                 fontSize: '12px',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 border: '0.5px solid #D9D9D9',
                 backgroundColor: '#FFFFFF',
                 borderRadius: '20px',

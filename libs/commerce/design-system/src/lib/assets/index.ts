@@ -8,6 +8,7 @@ import LeftArrow from './pngs/icon-left-back-grey.png';
 import SelectCustomersImage from './pngs/select-customers-image.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
+import EscIcon from './svgs/EscIcon.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CloseIcon from './svgs/closeIcon.svg';
@@ -19,6 +20,7 @@ import { ReactComponent as DropDown } from './svgs/Dropdown.svg';
 import Filter from './svgs/filterGrey.svg';
 import Sort from './svgs/sortbyIcons.svg';
 import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
+import { ReactComponent as LeftArrowComp } from './svgs/arrow_left.svg';
 import rightArrowCircleIconActive from './svgs/rightArrowCircleIconActive.svg';
 import sortbyIcon from './svgs/sortbyIcon.svg';
 import emptyStateIcon from './svgs/emptyStateIcon.svg';
@@ -33,6 +35,7 @@ import percentageIcon from './svgs/percentage.svg';
 import CircleIcon from './svgs/circleIcon.svg';
 import CheckCircleIcon from './svgs/checkCircleIcon.svg';
 import Delete from './svgs/Delete.svg';
+import DeleteNewIcon from './svgs/deleteIcon.svg';
 import Customer from './svgs/customer.svg';
 import CloseDrawer from './svgs/closeDrawer.svg';
 import AtSign from './svgs/AtSign.svg';
@@ -88,10 +91,13 @@ import ThreeDotsHorizontalPath from './svgs/three-dot-horizontal.svg';
 import BotLarge from './svgs/bot_large.svg';
 import { ReactComponent as BotLargeComponent } from './svgs/bot_large.svg';
 import Info from './svgs/info.svg';
+import NoProductImage from './pngs/NoProductImage.png';
 import { ReactComponent as InfoComponent } from './svgs/info.svg';
 import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_large.svg';
 import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
 import { ReactComponent as DeleteIcon } from './svgs/deleteicon.svg';
+import { ReactComponent as ArrowUpIcon } from './svgs/arrow_up_Icon.svg';
+import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
 import EmptyCart from './svgs/empty_cart.svg';
 import DoubleTick from './svgs/double_tick.svg';
@@ -101,9 +107,12 @@ import CheckedBig from './svgs/checked_big.svg';
 import UncheckedBig from './svgs/unchecked_big.svg';
 import DownloadPath from './svgs/download.svg';
 import { ReactComponent as Download } from './svgs/download.svg';
+import { ReactComponent as EditPencilBlackIcon } from './svgs/EditPencilBlackIcon.svg';
 import OrderHistory from './svgs/order_history.svg';
 import { ReactComponent as ReOrder } from './svgs/reorder.svg';
 import { ReactComponent as UploadIcon } from './svgs/upload.svg';
+import { ReactComponent as BulkUploadIcon } from './svgs/BulkUploadIcon.svg';
+import { ReactComponent as AddCircleBlackIcon } from './svgs/AddCircleBlackIcon.svg';
 import { ReactComponent as SearchLarge } from './svgs/searchLarge.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
@@ -143,6 +152,7 @@ import LocationBlue from './svgs/locationBlue.svg';
 import ExtendIcon from './svgs/extended';
 import UpArrow from './svgs/upArrow.svg';
 import Pencil from './svgs/pencil';
+import EditPencilIcon from './svgs/editPencilIcon.svg';
 import SendIcon from './svgs/sendIcon.svg';
 import DropDownRight from './svgs/dropdownRight.svg';
 import DropDownBottom from './svgs/dropdownBottom.svg';
@@ -154,23 +164,32 @@ import SchemeFreeProduct from './svgs/scheme-free-product.svg';
 import CfaDivision from './svgs/cfaDivision.svg';
 import DropdownDownArrow from './svgs/arrow_down.svg';
 import DropdownUpArrow from './svgs/arrow_up.svg';
+import { ReactComponent as DropdownDownArrowNew } from './svgs/arrow_down.svg';
+import { ReactComponent as DropdownUpArrowNew } from './svgs/arrow_up.svg';
 import UpArrowWhite from './svgs/arrow_up_white.svg';
 import UpArrowGrey from './svgs/arrow_up_gray.svg';
 import { ReactComponent as BlockSvg } from './svgs/block.svg';
 import { ReactComponent as CheckTick } from './svgs/check-tick.svg';
 import { ReactComponent as BlockWhiteSvg } from './svgs/block-white.svg';
 import CheckboxDisabled from './svgs/checkbox-disabled.svg';
+import CheckboxDisabledNew from './svgs/checkbox-disabledNew.svg';
 import { ReactComponent as TickDoneCheck } from './svgs/tick-done-check.svg';
 import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
+import { ReactComponent as UploadHistory } from './svgs/upload-history.svg';
 import Invoice from './svgs/invoice.svg';
+import RemoveIcon from './svgs/remove-icon.svg';
+import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
+import NoProductSVG from './svgs/NoproductSVG.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
+  EscIcon: EscIcon,
   DownloadBlue: DownloadBlue,
   DownloadGrey: DownloadGrey,
   CheckBoxGreen: CheckBoxGreen,
   CheckBox: CheckBox,
   CloseIcon: CloseIcon,
+  RupeeComp,
   CloseIconComponent,
   CalendarIcon: CalendarIcon,
   CreateIcon: CreateIcon,
@@ -195,6 +214,8 @@ export const SVGS = {
   CircleIcon: CircleIcon,
   CheckCircleIcon: CheckCircleIcon,
   Delete: Delete,
+  DeleteNewIcon: DeleteNewIcon,
+  LeftArrowComp,
   Customer: Customer,
   CloseDrawer: CloseDrawer,
   AtSign: AtSign,
@@ -253,6 +274,8 @@ export const SVGS = {
   CircleIconPrimary: circleIcon,
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
+  ArrowUpIcon: ArrowUpIcon,
+  DeleteNewIconComponent,
   DeleteWhite: DeleteWhite,
   EmptyCart: EmptyCart,
   Danger: Danger,
@@ -261,11 +284,14 @@ export const SVGS = {
   CheckedBig: CheckedBig,
   UncheckedBig: UncheckedBig,
   Download: Download,
+  EditPencilBlackIcon: EditPencilBlackIcon,
   DownloadPath,
   DownloadIcon: DownloadIcon,
   OrderHistory: OrderHistory,
   ReOrder: ReOrder,
   UploadIcon: UploadIcon,
+  BulkUploadIcon: BulkUploadIcon,
+  AddCircleBlackIcon: AddCircleBlackIcon,
   SearchLarge: SearchLarge,
   InfoIcon: InfoIcon,
   Tick: Tick,
@@ -300,6 +326,7 @@ export const SVGS = {
   ExtendIcon: ExtendIcon,
   UpArrow: UpArrow,
   Pencil: Pencil,
+  EditPencilIcon: EditPencilIcon,
   SendIcon: SendIcon,
   DropDownRight: DropDownRight,
   DropDownBottom: DropDownBottom,
@@ -316,12 +343,18 @@ export const SVGS = {
   UpArrowWhite,
   UpArrowGrey,
   BlockSvg,
+  DropdownDownArrowNew,
+  DropdownUpArrowNew,
   CheckTick,
   CheckboxDisabled,
+  CheckboxDisabledNew,
   BlockWhiteSvg,
   TickDoneCheck,
   CloseIconBlack,
   Invoice,
+  RemoveIcon,
+  UploadHistory,
+  NoProductSVG,
 };
 
 export const PNGS = {
@@ -333,4 +366,5 @@ export const PNGS = {
   Upload2X: Upload2X,
   LeftArrow,
   SelectCustomersImage,
+  NoProductImage,
 };

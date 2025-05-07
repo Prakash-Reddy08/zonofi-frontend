@@ -3,6 +3,8 @@ import './segment-actions-footer.scss';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import { LoadingSpinner } from '@zonofi/shared';
+import { Tooltip } from '@mui/material';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface SegmentActionsFooterProps {
   selectedCountText: string;
@@ -35,6 +37,23 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
   isLoading = false,
   bgColor = '#102a43',
 }) => {
+  const [isHovered, setIsHovered] = React.useState(false);
+
+  // ESC key handler
+  React.useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose?.(); // Call onClose when ESC is pressed
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose]);
+
   return (
     <div
       className="customer-selection-bar font-primary-regular"
@@ -49,16 +68,9 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
         )}
       </div>
       <div className="right">
-        {!hideCloseButton && (
-          <button className="close-btn btn" onClick={() => onClose?.()}>
-            Close{' '}
-            <Icon name="close" type="antdesign" size={20} color="#dd360c" />
-          </button>
-        )}
         <button
-          className={`select-segments-btn btn ${
-            (selectedSegments === 0 || isLoading) && 'btn-disable'
-          }`}
+          className={`select-segments-btn btn ${(selectedSegments === 0 || isLoading) && 'btn-disable'
+            }`}
           onClick={primaryBtnAction}
           disabled={selectedSegments === 0 || isLoading}
           style={primaryBtnStyles}
@@ -68,9 +80,34 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
             name={primaryBtnIcon}
             type={primaryBtnIconType}
             size={iconSize}
-            color={selectedSegments === 0 || isLoading ? '#454545' : '#ffffff'}
+            color={selectedSegments === 0 || isLoading ? '#fff' : '#ffffff'}
           />
         </button>
+        {!hideCloseButton && (
+          <Tooltip arrow
+            placement="top-end"
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px', paddingLeft: '8px', paddingRight: '8px' }}>
+                <img src={SVGS.EscIcon} />
+                <span className='secondary-font-regular' style={{ fontSize: '12px' }}><span style={{ fontWeight: '600' }}>Esc</span> to Close</span>
+              </div>
+            }
+          >
+            <button className="close-btn btn" onClick={() => onClose?.()}
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+            >
+              {/* Close{' '} */}
+              {/* <Icon name="close" type="antdesign" size={30} color="#fff" /> */}
+              <Icon
+                name="close"
+                type="antdesign"
+                size={30}
+                color={isHovered ? "#32A7E8" : "#fff"}
+              />
+            </button>
+          </Tooltip>
+        )}
       </div>
     </div>
   );

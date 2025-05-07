@@ -96,8 +96,7 @@ export const CompanyHome: React.FC = () => {
         flexDirection: 'column',
         paddingInline: 15,
         paddingBlock: 8,
-        backgroundImage: `radial-gradient(circle 315px at  left 280px top 300px, rgba(52, 73, 232, 0.46), rgba(119, 137, 240, 0.33), transparent 70%),
-         radial-gradient(circle 250px at bottom 350px right 200px, rgba(52, 167, 232, 0.55), rgba(119, 196, 240, 0.40), transparent 70%)`,
+        backgroundImage: `radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%), radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%)`
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -175,7 +174,7 @@ export const CompanyHome: React.FC = () => {
                 <img
                   src={
                     compare
-                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      ? SHARED_SVGS.CheckedCheckboxNew
                       : SHARED_SVGS.CheckBoxDefault
                   }
                   onClick={() => {

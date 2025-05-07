@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { Box, Typography, Stack, IconButton, Tooltip } from '@mui/material';
 import LockIcon from '@mui/icons-material/Lock';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
@@ -140,11 +140,49 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
   customer,
   onClick,
 }) => {
+
+  const companyNameRef = useRef<HTMLDivElement | null>(null);
+  const [isOverflowed, setIsOverflowed] = useState(false);
+
+  const customerNameRef = useRef<HTMLDivElement>(null);
+  const [isCustomerNameEllipsed, setIsCustomerNameEllipsed] = useState(false);
+
+  useEffect(() => {
+    const el = companyNameRef.current;
+    if (el) {
+      setIsOverflowed(el.scrollWidth > el.clientWidth);
+    }
+  }, [customer.companyName]);
+
+  useEffect(() => {
+    if (customerNameRef.current) {
+      const isEllipsed =
+        customerNameRef.current.scrollWidth > customerNameRef.current.clientWidth;
+      setIsCustomerNameEllipsed(isEllipsed);
+    }
+  }, [customer.customerName]);
+
   const handleAvatarOrNameClick = (event: React.MouseEvent) => {
     event.stopPropagation(); // Prevent other click handlers on the parent from triggering
     if (onClick) onClick();
   };
-  
+
+  const companyNameContent =
+    typeof customer.companyName === 'string'
+      ? capitalizeWords(customer.companyName)
+      : customer.companyName;
+
+  const companyNameElement = (
+    <div
+      className="company_name"
+      onClick={handleAvatarOrNameClick}
+      style={{ cursor: 'pointer' }}
+      ref={companyNameRef}
+    >
+      {companyNameContent}
+    </div>
+  );
+
 
   return (
     <div className="customer-details_sec font-regular">
@@ -170,18 +208,35 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
         </span>
         <div className="custmerdata">
           <div className="top_sec">
-            <div
-              className="company_name"
-              onClick={handleAvatarOrNameClick}
-              style={{ cursor: 'pointer' }}
-            >
-              {/* {customer.companyName} */}
-              {typeof customer.companyName === 'string'
-                ? capitalizeWords(customer.companyName)
-                : customer.companyName}
-            </div>
+            {/* <div
+                className="company_name"
+                onClick={handleAvatarOrNameClick}
+                style={{ cursor: 'pointer' }}
+              >
+                {typeof customer.companyName === 'string'
+                  ? capitalizeWords(customer.companyName)
+                  : customer.companyName}
+              </div> */}
+
+            {isOverflowed ? (
+              <Tooltip title={companyNameContent}
+                componentsProps={{
+                  tooltip: {
+                    sx: {
+                      fontSize: '12px',
+                      padding: '5px 10px',
+                    },
+                  },
+                }}>
+                {companyNameElement}
+              </Tooltip>
+            ) : (
+              companyNameElement
+            )}
+
             <div className="icon_section">
-              <span title={customer.isLocked ? 'Locked' : 'Unlocked'}>
+              <span title={customer.isLocked ? 'Locked' : 'Unlocked'}
+                className={`status-wrapper ${customer.isLocked ? 'locked' : 'unlocked'}`}>
                 <span className="icon">
                   <img
                     src={
@@ -193,7 +248,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                   />
                 </span>
               </span>
-              {customer.invitationNotSent && (
+              {/* {customer.invitationNotSent && (
                 <span title={'WhatsApp Disabled'}>
                   <span className="icon">
                     <img
@@ -202,20 +257,47 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                     />
                   </span>
                 </span>
-              )}
-              {customer.invitationNotSent && (
+              )} */}
+              {/* {customer.invitationNotSent && (
                 <span className="notsent">Not Sent</span>
               )}
               {customer.invitationSent && (
                 <span className="invitesent">invite</span>
-              )}
+              )} */}
               {customer.newEntry && (
                 <span className="new-entry">New Entry</span>
               )}
             </div>
           </div>
           <div className="bottom_sec">
-            <div className="customer_name">{customer.customerName}</div>
+            {/* <div className="customer_name">{customer.customerName}</div> */}
+            {isCustomerNameEllipsed ? (
+              <Tooltip
+                title={customer.customerName}
+                componentsProps={{
+                  tooltip: {
+                    sx: {
+                      fontSize: '14px',
+                      padding: '8px 12px',
+                    },
+                  },
+                }}
+              >
+                <div
+                  className="customer_name"
+                  ref={customerNameRef}
+                >
+                  {customer.customerName}
+                </div>
+              </Tooltip>
+            ) : (
+              <div
+                className="customer_name"
+                ref={customerNameRef}
+              >
+                {customer.customerName}
+              </div>
+            )}
             <div className="pointer">•</div>
             <div className="mobile">{customer.mobileNumber}</div>
           </div>

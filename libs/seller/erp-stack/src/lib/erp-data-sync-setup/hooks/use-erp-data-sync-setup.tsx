@@ -101,6 +101,11 @@ export const useERPDataSyncSetup = (goToList) => {
       title: 'Price List',
       onClick: () => onSelectAnyMaster('pricelist'),
     },
+    {
+      id: 'order',
+      title: 'Order Master',
+      onClick: () => onSelectAnyMaster('order'),
+    },
   ];
 
   const openFileSelector = (selectedMaster?: string) => {
@@ -177,6 +182,7 @@ export const useERPDataSyncSetup = (goToList) => {
         syncType: 'Manual',
         erpSystemCode: selectedErp === 'tally' ? 'TALLY' : 'CUSTOM',
         companyCode: workspaceCode,
+        isBulkUpload: false,
       },
       body: formData,
     });

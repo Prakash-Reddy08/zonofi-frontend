@@ -17,6 +17,8 @@ import {
   useAssignMember,
   CampaignCustomerLoader,
   SearchableHeader,
+  ScreenWrapper,
+  Divider,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -62,11 +64,8 @@ export const AssignTeamMemberScreen: React.FC<
   }, [navigation, showSearch]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <SearchableHeader
         headerText={Strings.ASSIGN_MEMBERS}
@@ -76,6 +75,7 @@ export const AssignTeamMemberScreen: React.FC<
         placeholder={Strings.SEARCH_TEAM_MEMEBRS}
         showSearch={showSearch}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
       <View style={[globalStyles.flex1, globalStyles.pH16, globalStyles.pT16]}>
         <Text
@@ -139,6 +139,6 @@ export const AssignTeamMemberScreen: React.FC<
           isLoading={isLoading}
         />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

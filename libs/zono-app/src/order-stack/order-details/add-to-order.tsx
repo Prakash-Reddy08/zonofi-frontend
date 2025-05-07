@@ -18,7 +18,7 @@ import { Strings } from '../../constants';
 import { InputKeyboardType, OrderEditActionType } from '../../types';
 import { isUndefined } from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { ToastAndroid } from 'react-native';
 
@@ -115,7 +115,7 @@ export const AddToOrder = React.forwardRef(
         style={[
           globalStyles.alignSelfFlexEnd,
           {
-            gap: 6.5
+            gap: 6.5,
           },
         ]}
       >
@@ -209,11 +209,26 @@ export const AddToOrder = React.forwardRef(
             }
           }
         }}
+        icon={
+          !isRemap ? (
+            <Icon
+              name={'plus'}
+              type="entypo"
+              color={
+                isLoading
+                  ? colors['lightTheme'].silverSand
+                  : colors['lightTheme'].black
+              }
+              size={16}
+              style={[globalStyles.mR2]}
+            />
+          ) : undefined
+        }
         eventType={isRemap ? undefined : TrackEventType.SELECTS_PRODUCTS}
-        text={isRemap ? Strings.MAP_PRODUCT : Strings.PLUS_ADD}
+        text={isRemap ? Strings.MAP_PRODUCT : Strings.ADD}
         containerStyle={[
-          globalStyles.pH12,
-          globalStyles.pV2,
+          globalStyles.pH28,
+          globalStyles.pV6,
           globalStyles.alignItemsCenter,
           {
             borderWidth: 1.5,
@@ -225,7 +240,7 @@ export const AddToOrder = React.forwardRef(
         gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
         isLoading={isLoading}
         loaderColor={colors['lightTheme'].black}
-        loaderStyle={[globalStyles.pH30]}
+        loaderStyle={[globalStyles.pH16]}
         loaderSize={EMPTY_CART_LOADER_SIZE}
         textStyle={[
           globalStyles.ttHovesDemiBold14,

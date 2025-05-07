@@ -10,6 +10,10 @@ import {
   SignedUrlResponse,
   Principal,
   CreatePrincipalWorkspaceResponse,
+  BillingAndPlanDetailsRequest,
+  BillingAndPlanDetailsResponse,
+  DataFlushResponse,
+  DataFlushRequest,
 } from './model';
 import { addWorkspace } from './slice';
 import { updateUserProfile } from '../auth/slice';
@@ -110,19 +114,19 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
-    qrCodeWorkspaceDocuments:builder.mutation<
-    { presignedUrl: string },
-    UploadWorkspaceDocumentRequest
-  >({
-    query(arg) {
-      const { workspaceId, ...body } = arg;
-      return {
-        url: `workspaces/documents/v3/${workspaceId}`,
-        method: 'POST',
-        body: body,
-      };
-    },
-  }),
+    qrCodeWorkspaceDocuments: builder.mutation<
+      { presignedUrl: string },
+      UploadWorkspaceDocumentRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `workspaces/documents/v3/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
     getDocuments: builder.query<DocumentResponse[], DocumentRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -139,7 +143,7 @@ export const workspaceApi = Api.injectEndpoints({
           url: `signUrl/list`,
           method: 'GET',
           params: arg,
-        };  
+        };
       },
     }),
     deleteDocument: builder.query<DocumentResponse[], DocumentRequest>({
@@ -173,6 +177,29 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    getBillingAndPlanDetails: builder.query<
+      BillingAndPlanDetailsResponse,
+      BillingAndPlanDetailsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/rewards-vault/api/billing/planDetails/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
+        };
+      },
+    }),
+    dataFlush: builder.query<DataFlushResponse, DataFlushRequest>({
+      query(args) {
+        return {
+          url: `/hub/orgs/api/data-flush`,
+          method: 'DELETE',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -188,4 +215,6 @@ export const {
   useLazyDeleteDocumentQuery,
   useCreatePrincipalWorkspaceMutation,
   useLazyGetSignedUrlListQuery,
+  useLazyGetBillingAndPlanDetailsQuery,
+  useLazyDataFlushQuery,
 } = workspaceApi;

@@ -181,14 +181,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     return [
       ...(isActive
         ? [
-            {
-              text: 'Make As Default',
-              icon: SHARED_SVGS.RightBlack,
-              onClick: (id) => {
-                makeWabaAsDefaultApi(id, true);
-              },
+          {
+            text: 'Make As Default',
+            icon: SHARED_SVGS.RightBlack,
+            onClick: (id) => {
+              makeWabaAsDefaultApi(id, true);
             },
-          ]
+          },
+        ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
@@ -358,7 +358,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         messageLimit: item?.messageLimit ?? '-',
         qualityRating: item?.qualityRating
           ? item.qualityRating.charAt(0).toUpperCase() +
-            item.qualityRating.slice(1).toLowerCase()
+          item.qualityRating.slice(1).toLowerCase()
           : '-',
 
         serviceProvider: 'Redington Group',
@@ -400,7 +400,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         variant="h5"
         className="whatsapp-manager__title primary-font-semibold"
         sx={{
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: 600,
           marginLeft: '8px',
           fontSize: '20px',
@@ -497,19 +497,19 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'redington')
                   ?.length === 0) && (
-                <EmptyView
-                  image={null}
-                  header={'No WABA is linked yet'}
-                  subHeader={''}
-                  minHeight="150px"
-                  EmptyViewHeaderStyle={{
-                    fontSize: 14,
-                    fontWeight: '400',
-                    lineHeight: 20,
-                    color: '#595959',
-                  }}
-                />
-              )}
+                  <EmptyView
+                    image={null}
+                    header={'No WABA is linked yet'}
+                    subHeader={''}
+                    minHeight="150px"
+                    EmptyViewHeaderStyle={{
+                      fontSize: 14,
+                      fontWeight: '400',
+                      lineHeight: 20,
+                      color: '#595959',
+                    }}
+                  />
+                )}
             </>
           )}
         </div>
@@ -554,7 +554,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWahaData(
                     connectedUserData?.filter((x) => x?.provider === 'WAHA') ??
-                      []
+                    []
                   ) || []
                 }
                 // overrideCellWidth={true}
@@ -567,19 +567,19 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'WAHA')
                   ?.length === 0) && (
-                <EmptyView
-                  image={null}
-                  header={'No personal WhatsApp account is linked yet'}
-                  subHeader={''}
-                  minHeight="150px"
-                  EmptyViewHeaderStyle={{
-                    fontSize: 14,
-                    fontWeight: '400',
-                    lineHeight: 20,
-                    color: '#595959',
-                  }}
-                />
-              )}
+                  <EmptyView
+                    image={null}
+                    header={'No personal WhatsApp account is linked yet'}
+                    subHeader={''}
+                    minHeight="150px"
+                    EmptyViewHeaderStyle={{
+                      fontSize: 14,
+                      fontWeight: '400',
+                      lineHeight: 20,
+                      color: '#595959',
+                    }}
+                  />
+                )}
             </>
           )}
         </div>

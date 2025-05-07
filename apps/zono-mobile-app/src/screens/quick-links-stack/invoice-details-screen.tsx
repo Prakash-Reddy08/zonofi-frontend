@@ -6,13 +6,14 @@ import {
   MoreOptionTootlip,
   OrderedProductsListItem,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import React from 'react';
 import {
@@ -22,7 +23,7 @@ import {
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { Divider } from 'react-native-paper';
+import { Divider, ActivityIndicator } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -91,7 +92,7 @@ export const InvoiceDetailsScreen: React.FC<
   );
 
   return (
-    <View style={globalStyles.flex1}>
+    <ScreenWrapper containerStyle={globalStyles.flex1}>
       <TopHeader
         headerText={Strings.INVOICE_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
@@ -187,6 +188,6 @@ export const InvoiceDetailsScreen: React.FC<
           },
         ]}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

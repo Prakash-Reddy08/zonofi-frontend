@@ -15,16 +15,30 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   Environment,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useRef } from 'react';
+import Popup from 'reactjs-popup';
 import { Pressable, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@mui/material';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { Hoverable } from 'react-native-web-hover';
+import { IoSearchOutline } from 'react-icons/io5';
+import { BsUpload } from 'react-icons/bs';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/common';
+import EStyleSheet from 'react-native-extended-stylesheet';
+
 
 export interface CreateOrderDropdownProps {
   isCfa?: boolean;
+  showCheckbox?: boolean;
+  setHandleCheckBox?: (value: boolean) => void;
 }
 
 export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   isCfa = false,
+  setHandleCheckBox,
+  showCheckbox,
 }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
@@ -53,7 +67,14 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     );
   };
 
+  // const handleAssignTags = () => {
+  //   setShowCheckboxes(true);
+  // };
+
   const [headerOpened, setHeaderOpened] = useState(false);
+  // const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const popupRef = useRef<{ close: () => void } | null>(null);
+
   return (
     <CustomPopUp
       icon={
@@ -68,41 +89,67 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
             />
           </>
         ) : (
-          <View
-            style={{
-              backgroundColor: '#E8F4FA',
-              borderWidth: 2,
-              borderColor: '#2C9AD9',
-              borderRadius: 4,
-              borderStyle: 'solid',
-              padding: 8,
-              flexDirection: 'row',
-              alignItems: 'center',
+          // <View
+          //   style={{
+          //     backgroundColor: '#E8F4FA',
+          //     borderWidth: 2,
+          //     borderColor: '#2C9AD9',
+          //     borderRadius: 4,
+          //     borderStyle: 'solid',
+          //     padding: 8,
+          //     flexDirection: 'row',
+          //     alignItems: 'center',
+          //   }}
+          // >
+          //   <Text
+          //     style={{
+          //       color: '#2C9AD9',
+          //       fontSize: 15,
+          //       fontFamily: theme.fontConfig.bold.fontFamily,
+          //       fontWeight: theme.fontConfig.semiBold.fontWeight,
+          //     }}
+          //   >
+          //     Create Order&nbsp;&nbsp;
+          //   </Text>
+          //   <CustomSvg
+          //     svg={SVGS.SmallDropdown}
+          //     width={10}
+          //     height={8}
+          //     colors={{
+          //       fill: '#2C9AD9',
+          //     }}
+          //   />
+          // </View>
+          <Button
+            variant="outlined"
+            startIcon={<AddCircleOutlineIcon />}
+            sx={{
+              color: '#33A7E8',
+              textTransform: 'none',
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              marginRight: '4px',
+              marginLeft: '4px',
+              backgroundColor: headerOpened ? '#e8f4fb' : '#e8f4fb',
+              borderColor: headerOpened ? '#78c4ef' : 'transparent',
+              '&:hover': {
+                backgroundColor: '#e0f2fe',
+                borderColor: '#33A7E8',
+              },
+              fontSize: {
+                xs: 14, // Default for extra small screens
+                sm: 14, // Small screens
+                md: 14, // Medium screens
+                lg: 14, // Large screens (up to 1440px)
+                xl: 16, // Extra large screens (1441px and above)
+              },
             }}
           >
-            <Text
-              style={{
-                color: '#2C9AD9',
-                fontSize: 15,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontWeight: theme.fontConfig.semiBold.fontWeight,
-              }}
-            >
-              Create Order&nbsp;&nbsp;
-            </Text>
-            <CustomSvg
-              svg={SVGS.SmallDropdown}
-              width={10}
-              height={8}
-              colors={{
-                fill: '#2C9AD9',
-              }}
-            />
-          </View>
+            Create Order
+          </Button>
         )
       }
       iconStyles={{
-        paddingHorizontal: 10,
+        paddingHorizontal: 0,
         fontFamily: theme.fontConfig.bold.fontFamily,
         color: isCfa ? colors.white.color : colors.steelBlue.color,
         cursor: 'pointer',
@@ -118,9 +165,10 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
       }}
       event="click"
       arrow={false}
+      popupRef={popupRef}
       onOpen={() => setHeaderOpened(true)}
       onClose={() => setHeaderOpened(false)}
-      position={['bottom left', 'bottom right']}
+      position={['bottom right', 'bottom right']}
       content={
         <View
           style={{
@@ -129,52 +177,131 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
             borderColor: colors.chineseWhite.primary,
             borderRadius: 6,
             borderStyle: 'solid',
+            paddingVertical: 8,
           }}
         >
-          <Pressable onPress={goToProductsPage} style={[]}>
-            <View style={[styles.listItem]}>
-              <CustomSvg
-                svg={SVGS.SearchLarge}
-                height={16}
-                width={16}
-                colors={{ fill: theme.text.primary }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
+          <Hoverable>
+            {({ hovered }) => (
+              <Pressable
+                onPress={goToProductsPage}
+                style={{
+                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered ? '#78c4ef' : 'transparent',
+                }}
               >
-                Search and Add Products
-              </Text>
-            </View>
-          </Pressable>
+                <View style={[styles.listItem]}>
+                  {/* <CustomSvg
+                    svg={SVGS.SearchLarge}
+                    height={16}
+                    width={16}
+                    colors={{ fill: theme.text.primary }}
+                  /> */}
+                  <IoSearchOutline
+                    name="magnify"
+                    size={20}
+                    color={hovered ? '#33A7E8' : theme.text.primary}
+                  />
+                  <Text
+                    // style={[
+                    //   styles.listText,
+                    //   {
+                    //     color: theme.text.primary,
+                    //     fontFamily: theme.fontConfig.regular.fontFamily,
+                    //   },
+                    // ]}
+                    style={[
+                      styles.listText,
+                      {
+                        color: hovered ? '#33A7E8' : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Search and Add Products
+                  </Text>
+                </View>
+              </Pressable>
+            )}
+          </Hoverable>
           {/* {isPharmConnect && ( */}
-          <Pressable onPress={goToUploadOrder} style={[]}>
-            <View style={[styles.listItem]}>
-              <CustomSvg
-                svg={SVGS.UploadIcon}
-                height={16}
-                width={16}
-                colors={{ fill: theme.text.primary }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
+          <Hoverable>
+            {({ hovered }) => (
+              <Pressable
+                onPress={goToUploadOrder}
+                style={{
+                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered ? '#78c4ef' : 'transparent',
+                }}
               >
-                Upload File
-              </Text>
-            </View>
-          </Pressable>
+                <View style={[styles.listItem]}>
+                  <CustomSvg
+                    svg={SVGS.UploadIcon}
+                    colors={{
+                      fill: hovered ? '#33A7E8' : theme.text.primary,
+                    }}
+                    height={20}
+                    width={20}
+                  />
+                  <Text
+                    style={[
+                      styles.listText,
+                      {
+                        color: hovered ? '#33A7E8' : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Bulk Upload
+                  </Text>
+                </View>
+              </Pressable>
+            )}
+          </Hoverable>
           {/* )} */}
+          <Hoverable>
+            {({ hovered }) => (
+              <Pressable
+                // onPress={()=>setHandleCheckBox?.(!showCheckbox)}
+                onPress={() => {
+                  setHandleCheckBox?.(true);
+                  popupRef.current?.close(); // Close the popup on click
+                }}
+                style={{
+                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered ? '#78c4ef' : 'transparent',
+                }}
+              >
+                <View style={[styles.listItem]}>
+                  {/* <CustomSvg
+                    svg={SVGS.UploadIcon}
+                    height={16}
+                    width={16}
+                    colors={{ fill: theme.text.primary }}
+                  /> */}
+                  <CustomSvg
+                    svg={Z_SVGS.PencilLarge}
+                    colors={{
+                      fill: hovered ? '#33A7E8' : theme.text.primary,
+                    }}
+                    height={22}
+                    width={22}
+                  />
+                  <Text
+                    style={[
+                      styles.listText,
+                      {
+                        color: hovered ? '#33A7E8' : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Assign Tags
+                  </Text>
+                </View>
+              </Pressable>
+            )}
+          </Hoverable>
+
           {isPharmConnect && userType === 'distributor' && (
             <Pressable onPress={goToRecommendedProducts} style={[]}>
               <View style={[styles.listItem]}>
@@ -202,8 +329,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue } from '@zonofi/common';
+
 
 const styles = EStyleSheet.create({
   listItem: {

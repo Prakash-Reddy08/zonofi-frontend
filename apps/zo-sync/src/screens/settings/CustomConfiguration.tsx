@@ -14,6 +14,7 @@ interface Props {
   handleSalesSelectFolder: () => void;
   handleCheckConfiguration: (value: any) => void;
   setSalesOrderDate: (date: Date) => void;
+  handleInvoicedFolderChangeCustom: () => void;
   unmappedColumns: string[];
   latestAuditLogDate: Date | null;
   isSyncing: boolean;
@@ -43,11 +44,20 @@ const CustomConfiguration: React.FC<Props> = ({
   isSyncing,
   isChanged,
   latestAuditLogDate,
+  handleInvoicedFolderChangeCustom,
 }) => {
   const [activeTab, setActiveTab] = useState<number>(0);
   const tabs = [
-    { tabName: 'Configuartions', tabIcon: ZO_SVGS.Settings },
-    { tabName: 'Column Mappings', tabIcon: ZO_SVGS.Custom_column },
+    {
+      tabName: 'Configurations',
+      selectedIcon: ZO_SVGS.Settings,
+      unselectedIcon: ZO_SVGS.settingsOnTab,
+    },
+    {
+      tabName: 'Column Mappings',
+      selectedIcon: ZO_SVGS.Custom_column,
+      unselectedIcon: ZO_SVGS.custom_column_onTab,
+    },
   ];
 
   const CustomDateInput = React.forwardRef(
@@ -104,7 +114,7 @@ const CustomConfiguration: React.FC<Props> = ({
       />
 
       {activeTab === 0 && (
-        <div className="general-configuration">
+        <div className="general-configuration custom">
           <div className="warning">
             <span className="step">
               {unmappedColumns.length > 0 ? (
@@ -158,7 +168,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   </label>
                 </div>
               </div>
-              <div className="form-group arrow" style={{ width: '420px' }}>
+              <div className="form-group arrow" style={{ width: '394px' }}>
                 <label htmlFor="syncFrequency">Sync Frequency:</label>
                 <select
                   id="syncFrequency"
@@ -171,10 +181,19 @@ const CustomConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <option value="1">Every 1 Hour</option>
-                  <option value="3">Every 3 Hours</option>
-                  <option value="6">Every 6 Hours</option>
-                  <option value="12">Every 12 Hours</option>
+                  {process.env.NX_APP_ENV === 'PROD' ? (
+                    <>
+                      <option value="1">Every 1 hour</option>
+                      <option value="3">Every 3 hours</option>
+                      <option value="6">Every 6 hours</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="5">Every 5 Minutes</option>
+                      <option value="10">Every 10 Minutes</option>
+                      <option value="15">Every 15 Minutes</option>
+                    </>
+                  )}
                 </select>
               </div>
             </div>
@@ -183,7 +202,7 @@ const CustomConfiguration: React.FC<Props> = ({
           <div className="customTopSection">
             <h3 className="head">Import</h3>
             <div className="form-groupTop">
-              <div className="form-group">
+              <div className="form-group folderPath">
                 <label htmlFor="path">Folder Path:</label>
                 <input
                   type="text"
@@ -269,6 +288,64 @@ const CustomConfiguration: React.FC<Props> = ({
                 </div>
               </div>
             </div>
+            <div
+              className="line"
+              style={{ marginTop: '30px', marginBottom: '15px' }}
+            ></div>
+            <div className="invoiceBlock Custom">
+              <div
+                className="checkbox-container"
+                style={{ alignItems: 'center', marginLeft: 0 }}
+              >
+                <input
+                  className="checkBoxInput"
+                  style={{ width: '13px', height: '13px', marginTop: '10px' }}
+                  type="checkbox"
+                  checked={config.isInvoicedDocumentCustom}
+                  onChange={(e) =>
+                    onChangeVal('isInvoicedDocumentCustom', e.target.checked)
+                  }
+                />
+                <label className="checkBoxSettings">
+                  {' '}
+                  Sales voucher document
+                </label>
+              </div>
+              <div
+                className={`form-group folderPath custom ${
+                  !config?.isInvoicedDocumentCustom ? 'disabled-field' : ''
+                }`}
+              >
+                <label htmlFor="invoicedFolderPath">Folder Path:</label>
+                <div className="inputButtonBlock">
+                  <input
+                    type="text"
+                    id="invoicedFolderPath"
+                    placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
+                    value={config?.invoicedFolderPathCustom}
+                    onChange={(e) =>
+                      onChangeVal('invoicedFolderPath', e.target.value)
+                    }
+                    disabled={!config?.isInvoicedDocumentCustom}
+                    className={
+                      !config?.isInvoicedDocumentCustom ? 'disabled-field' : ''
+                    }
+                  />
+                  <button
+                    onClick={handleInvoicedFolderChangeCustom}
+                    className="select-folder-btn blue"
+                    type="button"
+                    disabled={!config?.isInvoicedDocumentCustom}
+                  >
+                    <span>
+                      {config?.invoicedFolderPath
+                        ? 'Change Folder'
+                        : 'Select Folder'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
           {/* <span className="line">line</span> */}
 
@@ -276,7 +353,7 @@ const CustomConfiguration: React.FC<Props> = ({
           <div className="customTopSection">
             <h3 className="head">Export</h3>
             <div className="form-groupTop">
-              <div className="form-group">
+              <div className="form-group folderPath">
                 <label htmlFor="salesOrderFolderPath">
                   Sales Order Folder Path:
                 </label>
@@ -322,7 +399,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   timeFormat="HH:mm:ss"
                   timeIntervals={1}
                   dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
-                  placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
+                  placeholderText="YYYY-MM-DD"
                   customInput={
                     <CustomDateInput
                       displayValue={
@@ -331,13 +408,17 @@ const CustomConfiguration: React.FC<Props> = ({
                               'YYYY-MM-DD HH:mm:ss.SSS'
                             )
                           : latestAuditLogDate
+                          ? moment(latestAuditLogDate).format(
+                              'YYYY-MM-DD HH:mm:ss.SSS'
+                            )
+                          : ''
                       }
                     />
                   }
                 />
               </div>
               {/* Export Data Checkbox */}
-              <div className="form-group">
+              <div className="form-group custom">
                 <label htmlFor="isSalesOrder">Data:</label>
                 <input
                   style={{ width: '14px' }}

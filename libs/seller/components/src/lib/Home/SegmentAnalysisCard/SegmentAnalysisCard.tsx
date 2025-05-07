@@ -68,22 +68,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     metric,
     defaultDrillDown,
   });
-  const getPieChartContainerPosition = (index: number) => {
-    const container = document.querySelector(
-      '.segment-analysis-card-root'
-    ) as HTMLElement;
-    if (!container) return 0;
-    const containerWidth = container.offsetWidth;
-
-    const pieChartWidth = containerWidth * 0.9;
-    const margin = 20;
-
-    const chartLeft = (pieChartWidth + margin) * index;
-    return chartLeft;
-  };
-
-  const chartOffsetX = getPieChartContainerPosition(chartIndex);
-  const chartOffsetY = 0;
 
   useEffect(() => {
     setDrillDown(false);
@@ -102,25 +86,32 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   return (
     <div className="segment-analysis-card-root">
       <div
-        className="segment-analysis-card-header seller-font-size-sub-heading"
-        style={theme.fontConfig.semiBold}
+        className="segment-analysis-card-header-container"
+        style={{ minHeight: '41px' }}
       >
-        {headerText}
-      </div>
-      {drilldown && (
         <div
-          className="segment-analysis-card-sub-header seller-font-size-medium"
+          className="segment-analysis-card-header seller-font-size-sub-heading"
           style={theme.fontConfig.semiBold}
-          onClick={() => {
-            drilldownRef.current = false;
-            setDrillDown(false);
-            updateChartToDefaultData();
-          }}
         >
-          <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
-          {subHeaderText}
+          {headerText}
         </div>
-      )}
+        {drilldown && (
+          <div
+            className="segment-analysis-card-sub-header seller-font-size-medium"
+            style={theme.fontConfig.semiBold}
+            onClick={() => {
+              drilldownRef.current = false;
+              setDrillDown(false);
+              updateChartToDefaultData();
+            }}
+          >
+            <span className="sub-header-span">
+              {selectedDrilldownObj?.name}
+            </span>
+            {subHeaderText}
+          </div>
+        )}
+      </div>
 
       <ReactECharts
         option={chartOptions}
@@ -134,9 +125,12 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           style={{
             textAlign: 'center',
             marginTop: -64,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
           }}
         >
-          <p
+          <span
             style={{
               ...theme.fontConfig.regular,
               fontSize: 16,
@@ -144,8 +138,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             }}
           >
             No Data Found
-          </p>
-          <p
+          </span>
+          <span
             style={{
               ...theme.fontConfig.regular,
               fontSize: 16,
@@ -153,23 +147,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             }}
           >
             You don't have any data at the moment
-          </p>
+          </span>
         </div>
       )}
-      {hoveredLabel.show &&
-        hoveredLabel.chartOffsetX === chartOffsetX &&
-        hoveredLabel.chartOffsetY === chartOffsetY && (
-          <div
-            className="rechart-tool-tip"
-            style={{
-              ...theme.fontConfig.regular,
-              left: hoveredLabel.x + chartOffsetX + 10,
-              top: hoveredLabel.y + chartOffsetY + 125,
-            }}
-          >
-            {hoveredLabel?.name}
-          </div>
-        )}
       {/* <HorizantalBarGraph data={pieChartData} /> */}
       <HorizontalBarGraph data={pieChartData} />
     </div>

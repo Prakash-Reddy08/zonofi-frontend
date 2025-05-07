@@ -4,6 +4,7 @@
   padding: 20px;
   border-radius: 10px;
   overflow: auto;
+
   .masters_top_sec {
     padding: 8px 24px;
     margin: 0;
@@ -38,6 +39,14 @@
               height: 12px;
               display: inline-block;
               background: #2abb7f;
+              font-size: 0;
+              border-radius: 20px;
+            }
+            .offconnection {
+              width: 12px;
+              height: 12px;
+              display: inline-block;
+              background: #da705b;
               font-size: 0;
               border-radius: 20px;
             }
@@ -79,6 +88,7 @@
     font-weight: bold;
     margin-bottom: 10px;
   }
+
   .salesOrder_top_sec {
     padding: 8px 24px;
     margin: 0;
@@ -100,6 +110,15 @@
       outline: none;
       cursor: pointer;
       margin-right: 20px;
+      min-width: 210px;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      padding-right: 30px;
+      background-image: url(../../assets/svg/arrow_down.svg);
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 18px;
     }
   }
 
@@ -177,6 +196,23 @@
             border-bottom: none;
           }
         }
+      }
+      .order-status-cell {
+        padding: 4px 7px;
+        border-radius: 4px;
+        font-size: 10px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .status-success {
+        color: #4f9e52;
+        background-color: #e6f4ea;
+      }
+
+      .status-failed {
+        color: #c93631;
+        background-color: #fdecea;
       }
     }
   }

@@ -86,6 +86,8 @@ export enum ListInputItemOptions {
   TemplateStatus = 'Template Status',
   Language = 'Language',
   TemplateCategory = 'Template Category',
+  sourceFilter = 'Order Source',
+  userType = 'User Type',
 }
 
 export enum TreeInputItemOptions {
@@ -113,6 +115,8 @@ export enum ArithmeticOperatorInputOptions {
   paidAmount = 'paidAmount',
   receivedAmount = 'receivedAmount',
 }
+
+
 
 export enum Operator {
   less_than = 'lt',
@@ -230,6 +234,8 @@ export enum EpochScreenType {
   CAMPAIGN_DAY_WISE = 'CAMPAIGN_DAY_WISE',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
+  PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
+  CONSUMPTION_METRICS='CONSUMPTION_METRICS'
 }
 
 export interface Epoch {
@@ -253,8 +259,10 @@ export enum SiftScreenEnum {
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  PRODUCTS_SCREEN = 'PRODUCTS_SCREEN',
   ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
+  PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
 }
 
 type SiftScreenValueType = {
@@ -292,6 +300,7 @@ export enum MobileSiftScreen {
   INVOICES = 'Invoices',
   PAYMENTS = 'Payments',
   CAMPAIGNS = 'Campaigns',
+  DISPATCH = 'Dispatch',
   LEDGER = 'Ledger',
   PRODUCTS = 'Products',
   SCHEMES = 'Schemes',
@@ -315,6 +324,7 @@ export enum ListFilterKeys {
   OrderStatus = 'Order Status',
   OrderTags = 'Order Tags',
   ImportSource = 'Import Source',
+  OrderSource = 'Order Source',
   InvoiceStatus = 'Invoice Status',
   PaymentStatus = 'Payment Status',
   CampaignStatus = 'By Status',
@@ -329,10 +339,13 @@ export enum ListFilterKeys {
   SchemeStatus = 'Scheme Status',
   CampaignProductCategories = 'Campaign Product Categories',
   Status = 'Status',
+  PaymentMode = 'Payment Mode',
+  PaymentType = 'Payment Type',
 }
 
 export enum SectionFilterKeys {
   Status = 'Status',
+  Other = 'Other',
 }
 
 export enum TreeFilterKeys {

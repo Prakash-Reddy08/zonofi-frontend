@@ -3,14 +3,21 @@ import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
 
-import { ZoInputText, ZoInputTextArea, ZoButton, MultiSelect } from '@zonofi/zo-components';
+import {
+  ZoInputText,
+  ZoInputTextArea,
+  ZoButton,
+  MultiSelect,
+} from '@zonofi/zo-components';
 import { TextArea } from './TextArea';
 import {
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   Product,
+  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -19,8 +26,12 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
+import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { Spinner } from '@zonofi/seller-design-system';
+import { Hoverable } from 'react-native-web-hover';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -48,7 +59,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [listCategoriesAPI, listCategoriesAPIResponse] =
     useGetCategoriesMutation();
   const [categories, setCategories] = useState<
-    Array<{ id: number; name: string }>
+    Array<{ id: number; name: string; parentId: number; chidrens: boolean }>
   >([]);
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
@@ -81,6 +92,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
           id: cat.id,
           name: cat.name,
+          parentId: cat.parentId,
+          chidrens: cat.children?.length > 0,
         }));
       setCategories(formattedCategories);
     }
@@ -110,8 +123,21 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
-  if (isLoadingProduct) {
-    return <div>Loading...</div>;
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100%',
+          width: '100%',
+        }}
+      >
+        <Spinner color="var(--secondary-green-p-g6)" size="medium" />
+      </div>
+    );
   }
 
   return !isOtherDetailsOpen ? (
@@ -124,20 +150,48 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     >
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
-        <button
-          className="close-button"
-          onClick={onCancel}
+        <div
           style={{
-            backgroundColor: '#d9d9d9',
-            borderRadius: '50%',
-            padding: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            ...globalStyles.flexRowAlCenter,
+            ...globalStyles.displayFlex,
           }}
         >
-          <X size={18} />
-        </button>
+          {!isEdit ? (
+            <Tooltip title="Auto Fill Data" arrow>
+              <Hoverable>
+                {({ hovered }) => (
+                  <div
+                    className="create-product-auto-fill-data semi-bold-14"
+                    style={{
+                      cursor: 'pointer',
+                      color: '#32A7E8',
+                      ...globalStyles.mR10,
+                      background: hovered
+                        ? 'var(--primary-cyan-prim-c1);'
+                        : 'transparent',
+                    }}
+                  >
+                    Auto Fill Data
+                  </div>
+                )}
+              </Hoverable>
+            </Tooltip>
+          ) : null}
+          <Tooltip title="Close" arrow>
+            {/* <img
+                        src={SHARED_SVGS.CloseIconNew}
+                        alt=""
+                        onClick={onClose}
+                        className="product-details-header-close-icon"
+                      /> */}
+            <div
+              className="product-details-header-right-close-icon"
+              onClick={onCancel}
+            >
+              <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
+            </div>
+          </Tooltip>
+        </div>
       </div>
 
       <form
@@ -151,7 +205,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           backgroundColor: 'rgb(236,242,247)',
           flex: 1,
           overflow: 'auto',
-          paddingBottom: '100px',
+          paddingBottom: '180px',
         }}
       >
         <div style={{ backgroundColor: 'rgb(236,242,247)' }}>
@@ -164,9 +218,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               backgroundColor: 'white',
             }}
           >
-            <h3>
-              Basic details
-            </h3>
+            <h3>Basic details</h3>
             <p className="section-description">
               Fill the below details to create a product.
             </p>
@@ -211,7 +263,14 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               value={formData.description}
               onChange={handleInputChange}
             /> */}
-              <span style={{ fontSize: '14px', color: '#454545', position: 'absolute', right: 4, }}>
+              <span
+                style={{
+                  fontSize: '14px',
+                  color: '#454545',
+                  position: 'absolute',
+                  right: 4,
+                }}
+              >
                 {formData.description?.length || 0}/250
               </span>
               <ZoInputTextArea
@@ -226,7 +285,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
                 //   throw new Error('Function not implemented.');
                 // }}
-                onChange={(e) => handleInputChange('description', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange('description', e.target.value)
+                }
                 inputFieldProps={{
                   name: 'description',
                   value: formData.description,
@@ -243,7 +304,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             </div>
 
             <div className="form-row" style={{ marginBottom: 20 }}>
-            
               <ZoInputText
                 title="Price"
                 placeholder="Enter Price"
@@ -255,12 +315,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   type: 'number',
                 }}
                 required={true}
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 name="price"
               />
-               <ZoInputText
+              <ZoInputText
                 title="Price with Margin"
                 placeholder="Enter Price with Margin"
                 inputFieldProps={{
@@ -271,7 +331,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   type: 'number',
                 }}
                 required={false}
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 name="ptr"
@@ -300,6 +360,20 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               />
             </div>
             <div style={{ marginBottom: 20 }}>
+              {/* 
+            <ProductCategoryMap
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              fetchProducts={getProducts}
+              setCategoryEdit={setCategoryEdit}
+              setToastMsg={setToastMsg}
+              categoryActionType={categoryActionType}
+              selectedCategories={productsData
+                ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+                ?.map((y) => y?.categories)
+                ?.flat()}
+            />
+             */}
               <CategorySelector
                 selectedCategories={formData.categories}
                 onChange={handleCategoryChange}
@@ -311,7 +385,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 options={categories.map((category) => ({
                   name: category.name,
                   id: category.id,
-                }))}
+                })) ?? []}
                 value={formData.categories}
                 onSelectValue={(selectedCategories) =>
                   handleCategoryChange(selectedCategories)
@@ -380,6 +454,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             left: 0,
             right: 0,
             padding: '1rem',
+            paddingLeft: '24px',
+            paddingRight: '24px',
             backgroundColor: 'white',
             borderTop: '1px solid #e5e7eb',
             display: 'flex',
@@ -397,13 +473,14 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             Cancel
           </button> */}
 
-          <ZoButton className='font-semiBold'
-            style={{ width: '40%', marginLeft: 24, }}
+          <ZoButton
+            className="font-semiBold add-product-cancel-button"
+            style={{ width: '40%', marginLeft: 24 }}
             label="Cancel"
             variant="secondaryDanger"
-            size='medium'
-            shape='squared'
-            startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+            size="medium"
+            shape="squared"
+            startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={onCancel}
           />
@@ -421,16 +498,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 ? 'Update Product'
                 : 'Add Product'}
           </button> */}
-          <ZoButton className='font-semiBold'
-            style={{ width: '40%', marginRight: 24, }}
+          <ZoButton
+            className="font-semiBold add-product-submit-button"
+            style={{ width: '40%', marginRight: 24 }}
             label={
-              isLoading ? (
-                'Adding...'
-              ) : isEdit ? (
-                'Update Product'
-              ) : (
-                'Add Product'
-              )
+              isLoading
+                ? 'Adding...'
+                : isEdit
+                ? 'Update Product'
+                : 'Add Product'
             }
             variant="primary"
             size="medium"
@@ -439,11 +515,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
+              dispatch(updateChecklistItemCompleted('Add Product'));
               onSubmit(formData);
             }}
           />
         </div>
-
       </form>
     </div>
   ) : (

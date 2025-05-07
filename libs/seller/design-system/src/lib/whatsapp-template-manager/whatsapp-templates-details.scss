@@ -52,7 +52,7 @@
       color: #000;
       font-variant-numeric: lining-nums proportional-nums;
 
-      font-family: 'Segoe-UI';
+      font-family: 'Segoe-UI-VF';
       font-size: 16px;
       font-style: normal;
       font-weight: 600;
@@ -66,7 +66,7 @@
       font-size: 10px;
       font-weight: 400;
       line-height: 14px;
-      font-family: 'Segoe-UI';
+      font-family: 'Segoe-UI-VF';
       display: flex;
       padding: 2px 4px;
       justify-content: center;
@@ -105,7 +105,7 @@
     font-variant-numeric: lining-nums proportional-nums;
 
     /* Body/Semibold/Body 2 */
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
@@ -123,7 +123,7 @@
   &-text {
     color: #595959;
     font-variant-numeric: lining-nums proportional-nums;
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -146,7 +146,7 @@
       color: #262626;
       font-variant-numeric: lining-nums proportional-nums;
       text-overflow: ellipsis;
-      font-family: 'Segoe-UI';
+      font-family: 'Segoe-UI-VF';
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
@@ -162,7 +162,7 @@
       color: #595959;
       font-variant-numeric: lining-nums proportional-nums;
       text-overflow: ellipsis;
-      font-family: 'Segoe-UI';
+      font-family: 'Segoe-UI-VF';
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
@@ -179,7 +179,7 @@
     color: #262626;
     font-variant-numeric: lining-nums proportional-nums;
 
-    font-family: 'Segoe-UI';
+    font-family: 'Segoe-UI-VF';
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -199,7 +199,7 @@
       color: #000;
       font-variant-numeric: lining-nums proportional-nums;
 
-      font-family: 'Segoe-UI';
+      font-family: 'Segoe-UI-VF';
       font-size: 10px;
       font-style: normal;
       font-weight: 400;
@@ -387,4 +387,149 @@
   overflow: auto;
   position: relative;
   z-index: -1;
+
+  .custom-whatsapp-template-table thead tr:nth-child(2n + 3) th div {
+    justify-content: center !important;
+  }
+}
+
+.consumption-metrics-container {
+  // border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  // margin: 8px;
+  gap: 16px;
+  // border: 1px solid #d9d9d9;
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    &-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      &-title {
+        font-size: 16px;
+        color: #000000;
+        line-height: 22px;
+        font-family: 'Segoe-UI-semiBold';
+        margin: 0px;
+      }
+      &-para {
+        color: #8c8c8c;
+        font-size: 12px;
+        font-family: 'Segoe-UI-VF';
+        line-height: 16px;
+        margin: 0px;
+      }
+    }
+  }
+}
+
+.consumption-metrics-container-summery {
+  border-radius: 8px;
+  border: 1px solid #d9d9d9;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  &-credits {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    &-each {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      &-text {
+        font-size: 14px;
+        line-height: 20px;
+        color: #454545;
+        font-family: 'Segoe-UI-VF';
+        margin: 0px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        &-color {
+          width: 8px;
+          height: 8px;
+          display: block;
+          border-radius: 50%;
+        }
+      }
+      &-rupee {
+        font-size: 20px;
+        line-height: 28px;
+        color: #454545;
+        margin: 0px;
+        font-family: 'Segoe-UI-semiBold';
+      }
+      &-msg {
+        font-size: 12px;
+        font-family: 'Segoe-UI-semiBold';
+        color: #454545;
+        margin: 0px;
+      }
+    }
+  }
+}
+
+.consumption-metrics-container-Info {
+  border-radius: 3px;
+  background-color: #e6f0ff;
+  display: flex;
+  padding: 4px 8px;
+  gap: 8px;
+  align-items: center;
+  &-text {
+    font-family: 'Segoe-UI-VF';
+    font-size: 12px;
+    line-height: 16px;
+    color: #000000;
+  }
+}
+
+.consumption-metrics-container-history {
+  border-radius: 12px;
+  border: 1px solid #d9d9d9;
+  &-header {
+    margin: 0px 16px;
+  }
+}
+
+.consumption-metric-each-container {
+  display: flex;
+  flex-direction: column;
+  &-charge {
+    font-size: 14px;
+    line-height: 22px;
+    color: #454545;
+    font-family: 'Segoe-UI-semiBold';
+    margin: 0px;
+  }
+  &-count {
+    color: #262626;
+    font-size: 14px;
+    line-height: 20px;
+    margin: 0px;
+  }
+}
+
+.rupee-bar-container {
+  width: 80%;
+  height: 10px;
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  
+}
+
+.rupee-segment {
+  height: 100%;
+}
+
+.bar-container {
+  display: flex;
+  justify-content: flex-end;
 }

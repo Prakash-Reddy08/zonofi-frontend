@@ -433,6 +433,7 @@ export interface CustomerData {
   shippingAddress: string;
   customer_segment?: CustomerSegment[];
   routes?: Route[];
+  teamMemberCount?: number;
 }
 
 export interface Route {
@@ -517,6 +518,13 @@ export interface AssignRouterCustomer {
   shippingAddress?: string;
   customer_segment?: CustomerSegment[];
   routes?: Route[];
+}
+
+export interface AssignedTeamMemberAction {
+  customerId: string;
+  actionType: 'Remove' | 'Assign';
+  name: string;
+  memberList: AssignedTeamMember[];
 }
 
 interface OrderCount {
@@ -786,6 +794,14 @@ export interface DownloadLedgerRequest {
   downloadContentType?: string;
 }
 
+export interface customerDetailTeamMemberResponse {
+  id: string;
+  name: string;
+  customerId: string;
+  mobile: string;
+  userType: string;
+  roles: string[];
+}
 export interface CustomerSearchResponse {
   [x: string]: any;
   id: string;
@@ -839,6 +855,9 @@ export interface CustomerSearchResponse {
   creditLimitPeriod: number;
   languageCode: string;
   priceLists?: CustomerPriceList[];
+  routes: CustomerSegment[];
+  segments: CustomerSegment[];
+  teamMembers: customerDetailTeamMemberResponse[];
 }
 
 export interface CustomerPriceList {
@@ -854,6 +873,32 @@ export interface CustomerPriceList {
   startDate: string;
   endDate: string;
   channelId: number;
+}
+
+export interface CustomerSegment {
+  id: string;
+  channelName: string;
+  folderId: string;
+  type: string;
+}
+
+export interface CustomerRoute {
+  id: string;
+  channelName: string;
+  folderId: string;
+  type: string;
+}
+
+export interface CustomerTeamMember {
+  cityName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  issueRole: string;
+  role: string;
+  stateName: string;
+  userId: string;
 }
 
 export interface CustomerSearchCFA {
@@ -915,6 +960,9 @@ export interface InActiveCustomerRequest {
 }
 
 export interface CustomerDetailsData {
+  inviteId: string;
+  id?: string;
+  shippingPincode: string | number | Element | undefined;
   customerCode: string;
   phoneNumber: string;
   phoneNumber2: string;
@@ -925,6 +973,10 @@ export interface CustomerDetailsData {
   dlExpiryDate: string;
   group: string;
   address: string;
+  shippingAddress: string;
+  shippingCityName: string;
+  ShippingState: string;
+  companyName?: string;
   pincode: string;
   cityName: string;
   name: string;
@@ -936,16 +988,19 @@ export interface CustomerDetailsData {
   creditLimitPeriod: number;
   language: string;
   priceLists?: CustomerPriceList[];
+  segments?: CustomerSegment[];
+  routes?: CustomerRoute[];
+  teamMembers?: customerDetailTeamMemberResponse[];
 }
 
 export interface CreateCustomerRequest {
-  senderWorkspaceId?: string;
   phone: string;
+  customerDetails: CreateCustomerDetails;
+  senderWorkspaceId?: string;
   phone2?: string;
   companyCode?: string;
-
+  priceListCriteria?: string;
   isActive?: string;
-  customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
   priceListCode?: string;
@@ -957,28 +1012,30 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  telephone: string;
-  email: string;
+  name: string;
+  companyName: string;
+  telephone?: string;
+  email?: string;
   inviteId?: string;
-  CSTNumber: string;
-  gstin: string;
+  CSTNumber?: string;
+  gstin?: string;
   dlNumber?: string;
   dlExpiry?: string;
   distributorChannel?: string;
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
   shippingAddress?: CreateCustomerShippingAddress;
-  name: string;
-  companyName: string;
-  physicalAddress: CreateCustomerPhysicalAddress;
-  postalCode: string;
-  stateCode: string;
-  countryCode: string;
-  cityName: string;
+  physicalAddress?: CreateCustomerPhysicalAddress;
+  postalCode?: string;
+  stateCode?: string;
+  countryCode?: string;
+  cityName?: string;
   customerCode?: string;
   distributorCode?: string;
   id?: string;
+  priceListCriteria?: string;
   languageCode?: string;
+  importSource?: string;
 }
 
 export interface CreateCustomerShippingAddress {
@@ -1155,4 +1212,45 @@ export interface NewCustomerData {
   contactName: string | null;
   mobile: string | null;
   customerCode: string | null;
+}
+
+export interface NewCustomerDetails {
+  name: string;
+  companyName: string;
+  telephone: string;
+  customerCode: string;
+
+  email?: string;
+  CSTNumber?: string;
+  gstin?: string;
+  physicalAddress?: {
+    address1: string;
+  };
+  postalCode?: string;
+  languageCode?: string;
+  countryCode?: string;
+  cityName?: string;
+  grossCreditLimit?: number;
+  creditLimitPeriod?: number;
+}
+
+interface CFARecord {
+  divisionId: string;
+  fulfillmentLocationId: string;
+  isActive: boolean;
+}
+
+export interface NewCreateCustomerResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    senderWorkspaceId: string;
+    phone: string;
+    customerDetails: NewCustomerDetails;
+    senderUserId: string;
+    cfaWithId: CFARecord[];
+    distributorCode: string;
+    email: string;
+    inviteId: string;
+  };
 }

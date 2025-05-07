@@ -69,7 +69,6 @@ import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
 
-
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
@@ -100,7 +99,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
-  iconSize = 30,
+  iconSize = 24,
   SiftScreenType,
 }) => {
   const navigate = useNavigate();
@@ -146,19 +145,19 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     },
     ...(isPharmConnect
       ? [
-          {
-            id: 'e-mail',
-            value: 'Email Order',
-            selected: false,
-            eitherOr: true,
-          },
-          {
-            id: 'dt-erp',
-            value: 'DT-ERP Order',
-            selected: false,
-            eitherOr: true,
-          },
-        ]
+        {
+          id: 'e-mail',
+          value: 'Email Order',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'dt-erp',
+          value: 'DT-ERP Order',
+          selected: false,
+          eitherOr: true,
+        },
+      ]
       : []),
   ];
 
@@ -338,13 +337,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   inputItems: [
                     {
                       id: 'ACTIVE',
-                      value: 'Active',
+                      value: 'Enabled',
                       selected: false,
                       eitherOr: true,
                     },
                     {
                       id: 'INACTIVE',
-                      value: 'Inactive',
+                      value: 'Disabled',
                       selected: false,
                       eitherOr: true,
                     },
@@ -408,24 +407,24 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.onboardingStatus,
                 inputItems: [
-                  {
-                    id: 'NotInvited',
-                    value: 'Not Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Invited',
-                    value: 'Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Accepted',
-                    value: 'Accepted',
-                    selected: false,
-                    eitherOr: true,
-                  },
+                  // {
+                  //   id: 'NotInvited',
+                  //   value: 'Not Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Invited',
+                  //   value: 'Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Accepted',
+                  //   value: 'Accepted',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
                   {
                     id: 'New Entry',
                     value: 'New Entry',
@@ -826,15 +825,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                         const newValue = filterArr?.map((item: any) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         });
                         if (item.eitherOr) {
                           setListKey(Math.random());
@@ -857,45 +856,45 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               })}
             </div>
           ) : // <FlatList
-          //   data={filterArr}
-          //   extraData={filterArr}
-          //   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-          //   renderItem={({ item }) => (
-          //     <SmartFilterCheckListItem
-          //       key={listKey}
-          //       eitherOr={item?.eitherOr || false}
-          //       setSelectedValue={(id, value, isSelected) => {
-          //         const newValue = filterArr?.map((item: any) => {
-          //           return item?.eitherOr
-          //             ? {
-          //                 ...item,
-          //                 selected: item.id === id ? !item.selected : false,
-          //               }
-          //             : {
-          //                 ...item,
-          //                 selected:
-          //                   item.id === id ? isSelected : item.selected,
-          //               };
-          //         });
-          //         if (item.eitherOr) {
-          //           setListKey(Math.random());
-          //         }
-          //         dispatch(
-          //           updateIndividualSiftByKeyAndScreen({
-          //             value: newValue,
-          //             key: key,
-          //             screen: SiftScreenType,
-          //           })
-          //         );
-          //       }}
-          //       listItem={item}
-          //       containerStyle={{
-          //         flex: 1,
-          //       }}
-          //     />
-          //   )}
-          // />
-          null,
+            //   data={filterArr}
+            //   extraData={filterArr}
+            //   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+            //   renderItem={({ item }) => (
+            //     <SmartFilterCheckListItem
+            //       key={listKey}
+            //       eitherOr={item?.eitherOr || false}
+            //       setSelectedValue={(id, value, isSelected) => {
+            //         const newValue = filterArr?.map((item: any) => {
+            //           return item?.eitherOr
+            //             ? {
+            //                 ...item,
+            //                 selected: item.id === id ? !item.selected : false,
+            //               }
+            //             : {
+            //                 ...item,
+            //                 selected:
+            //                   item.id === id ? isSelected : item.selected,
+            //               };
+            //         });
+            //         if (item.eitherOr) {
+            //           setListKey(Math.random());
+            //         }
+            //         dispatch(
+            //           updateIndividualSiftByKeyAndScreen({
+            //             value: newValue,
+            //             key: key,
+            //             screen: SiftScreenType,
+            //           })
+            //         );
+            //       }}
+            //       listItem={item}
+            //       containerStyle={{
+            //         flex: 1,
+            //       }}
+            //     />
+            //   )}
+            // />
+            null,
         };
       });
     }
@@ -953,15 +952,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                           const newValue = inputitem?.map((item: any) => {
                             return item?.eitherOr
                               ? {
-                                  ...item,
-                                  selected:
-                                    item.id === id ? !item.selected : false,
-                                }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                               : {
-                                  ...item,
-                                  selected:
-                                    item.id === id ? isSelected : item.selected,
-                                };
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                           });
                           if (item.eitherOr) {
                             setListKey(Math.random());
@@ -1016,6 +1015,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     );
                   }
                 }}
+                placeholder={`Enter ${key}`}
                 style={[
                   styles.lightText,
                   {
@@ -1124,14 +1124,31 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   onChange={(e) => {
                     setLocalSearchkey(e.target.value);
                   }}
+                  placeholder={`Search ${key}`}
                   style={{
                     display: 'flex',
                     justifyContent: 'center',
                     flex: 1,
-                    margin: '10px 12px 10px 4px',
+                    margin: '4px 12px 0px 4px',
                     width: '230px',
                     border: '1px solid #D9D9D9',
                     borderRadius: 6,
+                  }}
+                  inputProps={{
+                    style: {
+                      fontSize: '14px',
+                      color: '#000', // Actual input text color
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF'
+                    },
+                  }}
+                  sx={{
+                    '& input::placeholder': {
+                      color: '#595959',
+                      fontSize: '14px',
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF'
+                    },
                   }}
                   disableUnderline={true}
                   startAdornment={
@@ -1144,7 +1161,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       }}
                     >
                       <img src={SHARED_SVGS?.searchIcon} alt="searchIcon" />
-                      
                     </InputAdornment>
                   }
                   endAdornment={
@@ -1161,13 +1177,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     >
                       {localSearchKey?.length !== 0 ? (
                         <CustomSvg
-                        svg={SHARED_SVGS?.CloseCross}
-                        height={13}
-                        width={13}
-                        colors={{
-                          fill: '#808285',
-                        }}
-                      />
+                          svg={SHARED_SVGS?.CloseCross}
+                          height={13}
+                          width={13}
+                          colors={{
+                            fill: '#808285',
+                          }}
+                        />
                       ) : null}
                     </InputAdornment>
                   }
@@ -1240,17 +1256,21 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               ...(highlight
                 ? theme.filterButton.selected
                 : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected),
+                  ? { backgroundColor: baseColor, borderColor: baseColor }
+                  : theme.filterButton.unselected),
+              paddingLeft: '5px',
+              paddingRight: '5px',
+              paddingTop: '5px',
+              paddingBottom: '0px',
             }}
           >
             {icon || (
               <CustomSvg
-                svg={Z_SVGS.FilterNew} // Replace this with your SVG name
-                height={iconSize}
-                width={iconSize}
+                svg={Z_SVGS.FilterNewIcon} // Replace this with your SVG name
+                height={24}
+                width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : theme.filter.text,
+                  fill: highlight ? theme.filter.highlight : '#262626',
                 }}
               />
             )}
@@ -1282,12 +1302,22 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           >
             <span className="filter-header-name">Filters</span>
             <span className="filter-clear">
-              <img
-                src={SHARED_SVGS?.CrossIcon}
-                alt="close Icon"
-                width={16}
-                height={16}
-              />
+              <span
+                className="closeFilter"
+                onClick={() => {
+                  ref?.current?.close();
+                  setOpen && setOpen(false);
+                  setHighlight && setHighlight(false);
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <img
+                  src={SHARED_SVGS?.CrossIcon}
+                  alt="close Icon"
+                  width={16}
+                  height={16}
+                />
+              </span>
             </span>
           </div>
           <div className="tabs-and-filters">
@@ -1392,16 +1422,17 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    borderRadius: 6,
+    borderRadius: 4,
     borderWidth: 1,
+    padding: 2,
   },
   lightText: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   lightTextGrey: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     color: colors.manatee.color,
   },
   container: {
@@ -1422,7 +1453,7 @@ const styles = StyleSheet.create({
   },
   paymentIncludeText: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     color: colors.manatee.color,
     fontWeight: '300',
     paddingTop: 10,

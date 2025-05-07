@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import './salesOrder.scss';
-import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
+import {
+  getSelectedErpType,
+  getSettingsPreference,
+  useAppSelector,
+} from '@zonofi/sync-store';
 
 interface Order {
   id: number;
@@ -20,7 +24,7 @@ interface Order {
   lines?: OrderLine[];
 }
 
-interface OrderLine{
+interface OrderLine {
   id: number;
 }
 
@@ -29,6 +33,7 @@ export const SalesOrder: React.FC = () => {
   const [selectedTimestamp, setSelectedTimestamp] = useState<string | null>(
     null
   );
+  const config = useAppSelector(getSettingsPreference);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -49,6 +54,7 @@ export const SalesOrder: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    setLoading(true);
     const fetchMetaData = async () => {
       if (!erpSystemCode) return;
 
@@ -64,33 +70,39 @@ export const SalesOrder: React.FC = () => {
     };
 
     fetchMetaData();
+    setLoading(false);
   }, [erpSystemCode]);
 
   useEffect(() => {
     const fetchSalesOrderData = async () => {
-      if (!selectedTimestamp || !erpSystemCode) return;
-  
+      if (!selectedTimestamp || !erpSystemCode) {
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
-      // @ts-ignore
-      const data: Order[] = await window.electron.getSalesData(
-        selectedTimestamp,
-        erpSystemCode
-      );
-  
-      const updatedOrders = data.map(order => ({
-        ...order,
-        skuCount: order.lines?.length || 0,
-      }));
-  
-      console.log('Updated Orders:', updatedOrders);
-  
-      setOrders(updatedOrders);
-      setLoading(false);
+      try {
+        // @ts-ignore
+        const data: Order[] = await window.electron.getSalesData(
+          selectedTimestamp,
+          erpSystemCode
+        );
+
+        const updatedOrders = data.map((order) => ({
+          ...order,
+          skuCount: order.lines?.length || 0,
+        }));
+
+        setOrders(updatedOrders);
+      } catch (error) {
+        console.error('Error fetching sales data:', error);
+      } finally {
+        setLoading(false);
+      }
     };
-  
+
     fetchSalesOrderData();
   }, [selectedTimestamp, erpSystemCode]);
-  
 
   const handleDropdownChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -104,7 +116,7 @@ export const SalesOrder: React.FC = () => {
   return (
     <div className="salesorder-container">
       <div className="masters_top_sec">
-        {erpSystemCode === "TALLY" ? (
+        {erpSystemCode === 'TALLY' ? (
           <>
             <div className="tally_logo">
               <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -112,20 +124,31 @@ export const SalesOrder: React.FC = () => {
             <div className="tallyconnect_online">
               <ul>
                 <li>
-                  <a href="#">
-                    <span className="connecticon">connect icon</span> Tally Connected
+                  <a>
+                    <span
+                      className={
+                        config?.isTallyConnected
+                          ? 'connecticon'
+                          : 'offconnection'
+                      }
+                    ></span>
+                    <span>
+                      {config?.isTallyConnected
+                        ? 'Tally Connected'
+                        : 'Tally Disconnected'}
+                    </span>
                   </a>
                   <span className="pipeline">|</span>
                 </li>
                 <li>
-                  <a href="#">
-                    <span className={isOnline ? "onlineicon" : "offlineicon"}>
+                  <a>
+                    <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                       <img
                         src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
-                        alt={isOnline ? "Online Icon" : "Offline Icon"}
+                        alt={isOnline ? 'Online Icon' : 'Offline Icon'}
                       />
                     </span>
-                    {isOnline ? "Online" : "Offline"}
+                    {isOnline ? 'Online' : 'Offline'}
                   </a>
                 </li>
               </ul>
@@ -152,7 +175,7 @@ export const SalesOrder: React.FC = () => {
           </>
         )}
       </div>
-  
+
       <div className="invoice_list_sec">
         <div className="heading">
           <div className="left">
@@ -161,18 +184,23 @@ export const SalesOrder: React.FC = () => {
           <div className="right">
             <select
               id="fileSelector"
-              value={selectedTimestamp || ""}
+              value={selectedTimestamp}
               onChange={handleDropdownChange}
+              className="file-selector"
             >
-              {timestamps.map((timestamp) => (
-                <option key={timestamp} value={timestamp}>
-                  {timestamp}
-                </option>
-              ))}
+              {timestamps.length > 0 ? (
+                timestamps.map((timestamp) => (
+                  <option key={timestamp} value={timestamp}>
+                    {timestamp}
+                  </option>
+                ))
+              ) : (
+                <option>No files found</option>
+              )}
             </select>
           </div>
         </div>
-  
+
         <div className="salesorder-invoice-list">
           {loading ? (
             <div className="salesorder-loading-container">
@@ -185,7 +213,6 @@ export const SalesOrder: React.FC = () => {
                   <th>S.No</th>
                   <th>Order Number</th>
                   <th>Order Status</th>
-                  {/* <th>Total Quantity</th> */}
                   <th>Discount (₹)</th>
                   <th>SKU Count</th>
                   <th>Status</th>
@@ -197,25 +224,33 @@ export const SalesOrder: React.FC = () => {
                     <td>{index + 1}</td>
                     <td>{order.refOrderNumber}</td>
                     <td>{order.state}</td>
-                    {/* <td>{order.totalQuantity}</td> */}
-                    <td>₹{order.discount?.toFixed(2) || "0.00"}</td>
+                    <td>₹{order.discount?.toFixed(2) || '0.00'}</td>
                     <td>{order.skuCount}</td>
-                    <td
-                      style={{
-                        color:
-                          order.status === "Successful"
-                            ? "#4F9E52"
-                            : order.status === "Failed"
-                            ? "#c93631"
-                            : "inherit",
-                        padding: "4px 7px",
-                        borderRadius: 4,
-                        fontSize: 10,
-                        textAlign: "center",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      {order.status}
+                    <td>
+                      <span
+                        style={{
+                          color:
+                            order.status === 'Successful'
+                              ? '#4F9E52'
+                              : order.status === 'Failed'
+                              ? '#c93631'
+                              : 'inherit',
+                          backgroundColor:
+                            order.status === 'Successful'
+                              ? '#e6f4ea'
+                              : order.status === 'Failed'
+                              ? '#fdecea'
+                              : 'transparent',
+                          padding: '2px 10px',
+                          borderRadius: 8,
+                          fontSize: 10,
+                          fontWeight: 'bold',
+                          display: 'inline-block',
+                          textAlign: 'center',
+                        }}
+                      >
+                        {order.status}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -224,15 +259,14 @@ export const SalesOrder: React.FC = () => {
           ) : (
             <p className="salesorder-noinvoice-found">
               {selectedTimestamp
-                ? "No orders available for this file."
-                : "Please select a file to view orders."}
+                ? 'No orders available for this file.'
+                : 'No sales orders found.'}
             </p>
           )}
         </div>
       </div>
     </div>
   );
-  
 };
 
 export default SalesOrder;

@@ -1,4 +1,10 @@
-import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -7,6 +13,11 @@ import { Hoverable } from 'react-native-web-hover';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
+import './create-product-dropdown.scss';
+
+// ✅ Import Material-UI Components
+import { Button } from '@mui/material';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 
 interface CreateProductDropdownProps {
   popup: boolean;
@@ -19,6 +30,7 @@ interface CreateProductDropdownProps {
   downloadProductList: () => void;
   setEnableProducts: (val: boolean) => void;
   setDisableProducts: (val: boolean) => void;
+  goToUploadProductHistory: () => void;
 }
 
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
@@ -32,9 +44,14 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   downloadProductList,
   setEnableProducts,
   setDisableProducts,
+  goToUploadProductHistory,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  React.useEffect(() => {
+    (window as any).setAddProductMenu = setPopup;
+  }, []);
 
   return (
     <Hoverable>
@@ -43,48 +60,85 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
           open={popup}
           onOpen={() => setPopup(true)}
           onClose={() => setPopup(false)}
+          // icon={
+          //   <View
+          //     style={[
+          //       styles.buttonStyle,
+          //       {
+          //         width: 144,
+          //         backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
+          //         borderColor: hovered || popup ? '#78c4ef' : '#e8f4fb',
+          //       },
+          //     ]}
+          //   >
+          //     <View
+          //       style={{
+          //         // backgroundColor: '#33A7E8',
+          //         // borderRadius: 15,
+          //         flexDirection: 'row',
+          //         justifyContent: 'center',
+          //         alignItems: 'flex-end',
+          //         marginRight: 6,
+          //         height: 20,
+          //         width: 20,
+          //       }}
+          //     >
+          //       {/* <span style={{ color: '#fff' }}>+</span> */}
+          //       <Icon
+          //         type={'feather'}
+          //         name={'plus-circle'}
+          //         size={20}
+          //         color={'#33A7E8'}
+          //         style={{
+          //           fontWeight: 'bold',
+          //         }}
+          //       />
+          //     </View>
+          //     <Text
+          //       style={{
+          //         color: '#33A7E8',
+          //         fontFamily: theme.fontConfig.semiBold.fontFamily,
+          //         fontSize: 16,
+          //       }}
+          //     >
+          //       Add Products
+          //     </Text>
+          //   </View>
+          // }
           icon={
-            <View
-              style={[
-                styles.buttonStyle,
-                {
-                  width: 140,
-                  backgroundColor: hovered || popup ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+            <Button
+              variant="outlined"
+              startIcon={<AddCircleOutlineIcon />} // MUI Icon
+              endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
+              className="product-button"
+              sx={{
+                // borderColor: '#78c4ef',
+                color: '#33A7E8',
+                textTransform: 'none',
+                // fontSize: 16,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                '&:hover': {
+                  backgroundColor: '#e0f2fe',
+                  borderColor: '#33A7E8',
                 },
-              ]}
+                backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
+                fontSize: {
+                  xs: 14, // Default for extra small screens
+                  sm: 14, // Small screens
+                  md: 14, // Medium screens
+                  lg: 14, // Large screens (up to 1440px)
+                  xl: 16, // Extra large screens (1441px and above)
+                },
+              }}
             >
-              <View
-                style={{
-                  backgroundColor: '#33A7E8',
-                  borderRadius: 15,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'flex-end',
-                  marginRight: 4,
-                  paddingBottom: 0.3,
-                  height: 18,
-                  width: 18,
-                }}
-              >
-                <span style={{ color: '#fff' }}>+</span>
-              </View>
-              <Text
-                style={{
-                  color: '#33A7E8',
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  fontSize: 16,
-                  marginBottom: 3,
-                }}
-              >
-                Add Products
-              </Text>
-            </View>
+              Add Products
+            </Button>
           }
           iconStyles={{
-            padding: 10,
-            marginHorizontal: 2,
-            marginVertical: 4,
+            padding: 4,
+            // marginHorizontal: 2,
+            // marginVertical: 4,
             fontFamily: theme.fontConfig.bold.fontFamily,
             color: colors.steelBlue.color,
             cursor: 'pointer',
@@ -92,11 +146,10 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             alignItems: 'baseline',
             justifyContent: 'space-between',
             borderRadius: 4,
-            backgroundColor: 'inherit',
           }}
           event="click"
           arrow={false}
-          position={['bottom left', 'bottom right']}
+          position={['bottom right', 'bottom right']}
           content={
             <View
               style={{
@@ -105,6 +158,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 borderColor: colors.chineseWhite.primary,
                 borderRadius: 6,
                 borderStyle: 'solid',
+                paddingVertical: 8,
               }}
             >
               <Hoverable>
@@ -119,33 +173,37 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                     }}
                     style={{
                       flexDirection: 'row',
-                      paddingHorizontal: 15,
-                      paddingVertical: 10,
                       backgroundColor: hovered ? '#e8f4fb' : 'transparent',
                       borderColor: hovered ? '#78c4ef' : 'transparent',
                       alignItems: 'center',
                     }}
                   >
-                    <Icon
-                      type={'feather'}
-                      name={'plus-circle'}
-                      size={18}
-                      color={hovered ? '#33A7E8' : theme.text.primary}
-                      style={{
-                        marginTop: 2,
-                        fontWeight: 'bold',
-                      }}
-                    />
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        marginLeft: 5,
-                        color: hovered ? '#33A7E8' : theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      }}
-                    >
-                      Add Product
-                    </Text>
+                    <View style={[styles.listItem]}>
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: hovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                        }}
+                        width={18}
+                        height={18}
+                      />
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
+                          },
+                        ]}
+                      >
+                        Add Product
+                      </Text>
+                    </View>
                   </Pressable>
                 )}
               </Hoverable>
@@ -160,21 +218,63 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                   >
                     <View style={[styles.listItem]}>
                       <CustomSvg
-                        svg={SVGS.UploadIcon}
+                        svg={SVGS.UploadFileLarge}
                         colors={{
-                          fill: hovered ? '#33A7E8' : theme.text.primary,
+                          fill: hovered
+                            ? theme.text.primary
+                            : theme.text.primary,
                         }}
                       />
                       <Text
                         style={[
                           styles.listText,
                           {
-                            color: hovered ? '#33A7E8' : theme.text.primary,
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
                         Bulk Upload
+                      </Text>
+                    </View>
+                  </Pressable>
+                )}
+              </Hoverable>
+
+              <Hoverable>
+                {({ hovered }) => (
+                  <Pressable
+                    onPress={goToUploadProductHistory}
+                    style={{
+                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                    }}
+                  >
+                    <View style={[styles.listItem]}>
+                      <CustomSvg
+                        svg={SVGS.UploadHistory}
+                        colors={{
+                          fill: hovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                        }}
+                      />
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
+                          },
+                        ]}
+                      >
+                        Bulk Upload History
                       </Text>
                     </View>
                   </Pressable>
@@ -198,7 +298,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         <CustomSvg
                           svg={Z_SVGS.PencilLarge}
                           colors={{
-                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                            fill: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                           }}
                           height={25}
                           width={25}
@@ -209,9 +311,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         style={[
                           styles.listText,
                           {
-                            paddingLeft: 3,
-                            color: hovered ? '#33A7E8' : theme.text.primary,
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -236,15 +340,20 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         height={18.5}
                         width={18.5}
                         colors={{
-                          fill: hovered ? '#33A7E8' : '#3E3C3C',
+                          fill: hovered
+                            ? theme.text.primary
+                            : theme.text.primary,
                         }}
                       />
                       <Text
                         style={[
                           styles.listText,
                           {
-                            color: hovered ? '#33A7E8' : theme.text.primary,
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -272,7 +381,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         <CustomSvg
                           svg={SVGS.CheckTick}
                           colors={{
-                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                            fill: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                           }}
                           height={25}
                           width={25}
@@ -283,9 +394,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         style={[
                           styles.listText,
                           {
-                            paddingLeft: 3,
-                            color: hovered ? '#33A7E8' : theme.text.primary,
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -295,12 +408,19 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                   </Pressable>
                 )}
               </Hoverable>
+              <div
+                style={{
+                  width: '100%',
+                  height: '1px',
+                  backgroundColor: '#F0F0F0',
+                  marginBlock: '4px',
+                }}
+              />
               <Hoverable>
                 {({ hovered }) => (
                   <Pressable
                     style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                      backgroundColor: hovered ? '#fcebe7' : 'transparent',
                     }}
                     onPress={() => {
                       setDisableProducts(true);
@@ -314,8 +434,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                           //@ts-ignore
                           svg={SVGS.BlockSvg}
                           colors={{}}
-                          height={25}
-                          width={25}
+                          height={22}
+                          width={22}
                         />
                       </View>
 
@@ -323,9 +443,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         style={[
                           styles.listText,
                           {
-                            paddingLeft: 3,
-                            color: '#DD360C',
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -339,7 +461,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 {({ hovered }) => (
                   <Pressable
                     style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                      backgroundColor: hovered ? '#fcebe7' : 'transparent',
                       borderColor: hovered ? '#78c4ef' : 'transparent',
                     }}
                     onPress={() => {
@@ -352,12 +474,12 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       <View style={{ marginLeft: -3 }}>
                         <CustomSvg
                           //@ts-ignore
-                          svg={SVGS.DeleteIcon}
+                          svg={SVGS.DeleteNewIconComponent}
                           colors={{
                             fill: '#DD360C',
                           }}
-                          height={25}
-                          width={25}
+                          height={22}
+                          width={22}
                         />
                       </View>
 
@@ -365,9 +487,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         style={[
                           styles.listText,
                           {
-                            paddingLeft: 3,
-                            color: '#DD360C',
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
                           },
                         ]}
                       >
@@ -392,6 +516,7 @@ const styles = EStyleSheet.create({
     cursor: 'pointer',
     alignItems: 'center',
     flexDirection: 'row',
+    gap: 8,
   },
   listText: {
     paddingLeft: 8,

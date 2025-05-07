@@ -145,6 +145,7 @@ export interface InputTextProps {
   inputType?: 'string' | 'number' | 'password';
   customZoInputContinaerTitle?: React.CSSProperties;
   extraTitle?: React.JSX.Element;
+  extraDescription?: React.JSX.Element;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -179,6 +180,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   customZoInputContainerStyle,
   customZoInputContinaerTitle,
   extraTitle,
+  extraDescription,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -212,7 +214,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     height: 'auto',
     padding: '10px 0px',
     fontSize: '16px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     outline: 'none',
     zIndex: 99,
     borderRadius: 6,
@@ -244,6 +246,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         )}
         {extraTitle && <span>{extraTitle}</span>}
       </span>
+      {extraDescription && <div>{extraDescription}</div>}
       <TextField
         label={label}
         value={val}
@@ -273,7 +276,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         }}
         helperText={
           helperText && (
-            <span className="input_text__helper-text">
+            <span
+              className="input_text__helper-text"
+              style={helperTextProps?.style}
+            >
               {showIcon && (
                 <span className="input_text__helper-icon">
                   <img
@@ -297,7 +303,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
             paddingLeft: 12,
             paddingRight: 12,
             fontSize: 16,
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
           },
           startAdornment: startAdornment && (
             <span className="custom-adornment-class">{startAdornment}</span>

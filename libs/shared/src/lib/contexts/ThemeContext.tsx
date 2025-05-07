@@ -875,7 +875,7 @@ const appTheme: AppTheme = {
         fontWeight: '500' as const,
       },
       regular: {
-        fontFamily: 'Segoe-UI',
+        fontFamily: 'Segoe-UI-VF',
         fontWeight: '500' as const,
       },
       medium: {
@@ -883,7 +883,7 @@ const appTheme: AppTheme = {
         fontWeight: '400' as const,
       },
       light: {
-        fontFamily: 'Segoe-UI',
+        fontFamily: 'Segoe-UI-VF',
         fontWeight: '300' as const,
       },
       italic: {
@@ -1334,39 +1334,50 @@ const appTheme: AppTheme = {
       },
       orderStatusTags: {
         submitted: {
-          backgroundColor: colors.mediumAquamarine.opacity10,
+          // backgroundColor: colors.mediumAquamarine.opacity10,
+          backgroundColor: '#CCEFE0',
           borderColor: colors.mediumAquamarine.opacity10,
-          text: colors.munsellGreen.color,
+          // text: colors.munsellGreen.color,
+          text: '#135439',
           borderRadius: 4,
         },
         waiting: {
-          backgroundColor: colors.royalOrange.opacity10,
+          // backgroundColor: colors.royalOrange.opacity10,
+          backgroundColor: '#FFEBC2',
           borderColor: colors.royalOrange.opacity10,
-          text: colors.royalOrange.color,
+          // text: colors.royalOrange.color,
+          text: '#262626',
           borderRadius: 4,
         },
         billed: {
-          backgroundColor: colors.steelBlue.opacity10,
+          // backgroundColor: colors.steelBlue.opacity10,
+          backgroundColor: '#C2DBFF',
           borderColor: colors.steelBlue.opacity10,
-          text: colors.steelBlue.color,
+          // text: colors.steelBlue.color,
+          text: '#262626',
           borderRadius: 4,
         },
         cancelled: {
-          backgroundColor: colors.persianRed.opacity10,
+          // backgroundColor: colors.persianRed.opacity10,
+          backgroundColor: '#FCEBE7',
           borderColor: colors.persianRed.opacity10,
-          text: colors.persianRed.color,
+          // text: colors.persianRed.color,
+          text: '#631805',
           borderRadius: 4,
         },
         inCart: {
           backgroundColor: colors.chineseWhite.primary,
           borderColor: colors.chineseWhite.primary,
-          text: colors.gray.primary,
+          // text: colors.gray.primary,
+          text: '#1f1f1f',
           borderRadius: 4,
         },
         draft: {
-          backgroundColor: colors.gray.opacity10,
+          // backgroundColor: colors.gray.opacity10,
+          backgroundColor: '#F0F0F0',
           borderColor: colors.gray.opacity10,
-          text: colors.gray.primary,
+          // text: colors.gray.primary,
+          text: '#1F1F1F',
           borderRadius: 4,
         },
       },
@@ -1486,7 +1497,7 @@ const appTheme: AppTheme = {
           fontWeight: '500' as const,
         },
         regular: {
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: '500' as const,
         },
         medium: {
@@ -1494,7 +1505,7 @@ const appTheme: AppTheme = {
           fontWeight: '400' as const,
         },
         light: {
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: '300' as const,
         },
         italic: {
@@ -1533,7 +1544,7 @@ export interface ThemeContextInterface {
 
 export const ThemeContext = createContext<ThemeContextInterface>({
   theme: appTheme.light,
-  toggleTheme: () => {},
+  toggleTheme: () => { },
 });
 
 interface ProviderProps {
@@ -1558,8 +1569,8 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
         currentThemeString === CurrentTheme.dark
           ? appTheme.dark
           : currentThemeString === CurrentTheme.zonoDigital
-          ? appTheme.zonoDigital.light
-          : appTheme.light
+            ? appTheme.zonoDigital.light
+            : appTheme.light
       );
     }
   }, []);
@@ -1569,16 +1580,16 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
       env === Environment.ZONO_DIGITAL
         ? appTheme.zonoDigital.light
         : currentTheme === appTheme.dark
-        ? appTheme.light
-        : appTheme.dark;
+          ? appTheme.light
+          : appTheme.dark;
     setCurrentTheme(newTheme);
     localStorage.setItem(
       'currentTheme',
       env === Environment.ZONO_DIGITAL
         ? CurrentTheme.zonoDigital
         : currentTheme === appTheme.dark
-        ? CurrentTheme.light
-        : CurrentTheme.dark
+          ? CurrentTheme.light
+          : CurrentTheme.dark
     );
   };
 

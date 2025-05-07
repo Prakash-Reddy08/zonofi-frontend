@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, Image } from 'react-native';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   PaymentPaymentSummaryStatus,
@@ -15,6 +15,8 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
   TableSkeleton,
   colors,
 } from '@zonofi/shared';
@@ -35,17 +37,23 @@ import {
   PaymentList,
   useLazyGetPaymentDetailsQuery,
   useGetLoggedInUserType,
+  useGetPaymentFilterMutation,
+  SiftScreenEnum,
+  EpochScreenType,
+  getAppliedFiltersByScreen,
+  PaymentTransactionStatusEnum,
+  PaymentScreenModeEnum,
+  PaymentTransactionDoctype,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { Hoverable } from 'react-native-web-hover';
 import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
 
 export const PaymentsScreen: React.FC = () => {
@@ -62,10 +70,13 @@ export const PaymentsScreen: React.FC = () => {
   const [downloadPayments, downloadPaymentsResponse] =
     useGetCustomerPaymentsMutation();
 
+  const [getPaymentFilter] = useGetPaymentFilterMutation();
+
   const [fetchPaymentsSummaryData, paymentsSummaryDataResponse] =
     useLazyGetPaymentDetailsQuery();
 
   const [selectedPaymentId, setSelectedPaymentId] = useState<string>('');
+  const [selectedCustomerName, setSelectedCustomerName] = useState<string>('');
   const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
@@ -73,6 +84,10 @@ export const PaymentsScreen: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [popup, setPopup] = useState(false);
+
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.PAYMENTS_SCREEN)
+  );
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -143,6 +158,12 @@ export const PaymentsScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    getPaymentFilter({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
+
   const downlaodCsv = (data: string, fileName: string) => {
     const blob = new Blob([data], {
       type: 'text/csv',
@@ -183,7 +204,28 @@ export const PaymentsScreen: React.FC = () => {
   }, [downloadPaymentsResponse]);
 
   const getPaymentsData = async (action: string) => {
-    const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
+    const statusResponse = appliedSiftFilters?.paymentStatus;
+
+    const status: PaymentTransactionStatusEnum[] = (statusResponse || []).map(
+      (mode: string) =>
+        PaymentTransactionStatusEnum[
+          mode as keyof typeof PaymentTransactionStatusEnum
+        ]
+    );
+    const selectedModes = appliedSiftFilters?.paymentMode;
+    const paymentMode: PaymentScreenModeEnum[] = (selectedModes || []).map(
+      (mode: string) =>
+        PaymentScreenModeEnum[mode as keyof typeof PaymentScreenModeEnum]
+    );
+
+    const SelecteddocType = appliedSiftFilters?.paymentType;
+    const doctype = (SelecteddocType || []).map(
+      (mode: string) =>
+        PaymentTransactionDoctype[
+          mode as keyof typeof PaymentTransactionDoctype
+        ]
+    );
+
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
@@ -199,7 +241,8 @@ export const PaymentsScreen: React.FC = () => {
       pageSize: pageSize,
       sellerWorkspaceId: selectedPrincipal.sellerId,
       ...(status ? { status } : []),
-      ...(inviteId ? { inviteId } : []),
+      ...(paymentMode ? { paymentMode } : []),
+      ...(doctype ? { doctype } : []),
       includeSettlement: true,
     };
     if (action === 'fetch') {
@@ -232,6 +275,7 @@ export const PaymentsScreen: React.FC = () => {
     pageSize,
     selectedPrincipal.sellerId,
     Object.keys(appliedFilters)?.length && appliedFilters,
+    JSON.stringify(appliedSiftFilters),
   ]);
 
   const handleKeyEnter = () => {
@@ -406,9 +450,10 @@ export const PaymentsScreen: React.FC = () => {
     );
   };
 
-  const onOpenDetails = (id: string) => {
+  const onOpenDetails = (id: string, name?: string) => {
     setOpenDetailsDrawer(true);
     setSelectedPaymentId(id);
+    setSelectedCustomerName(name);
   };
 
   const summaryData = [
@@ -496,10 +541,8 @@ export const PaymentsScreen: React.FC = () => {
               'other',
               'pagination',
             ]}
-            filter={{
-              listInputItemOptions: [ListInputItemOptions.paymentStatus],
-              stringInputItemOptions: [],
-            }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.PAYMENTS_SCREEN}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
@@ -517,13 +560,15 @@ export const PaymentsScreen: React.FC = () => {
               setPageSize: onSelectPage,
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
+              showSearchCard: false,
               searchData: searchPaymentsResponse?.data?.payments ?? [],
               isLoading: searchPaymentsResponse?.isLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by customer name, Invoice Number',
+              showEnterIcon: true,
+              placeholderText:
+                'Search by Customer Name, Payment ID, UTR , Instrument Number, Reference Transaction Number',
             }}
             extraJSXElements={[<DownloadPaymentsDropdown />]}
             columnsFilter={{
@@ -538,7 +583,9 @@ export const PaymentsScreen: React.FC = () => {
               },
             }}
           />
-          <AppliedSmartFilterView />
+          <AppliedSiftFilterView
+            epochScreenType={EpochScreenType.PAYMENTS_SCREEN}
+          />
         </View>
 
         <View
@@ -569,11 +616,9 @@ export const PaymentsScreen: React.FC = () => {
               onOpenDetails={onOpenDetails}
             />
           ) : (
-            <EmptyView
-              image={SVGS.NoSchemeIcon}
-              header={'No Payments available.'}
-              subHeader={''}
-              minHeight={'75vh'}
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoPaymentsImage}
+              text={'No payments to show'}
             />
           )}
         </View>
@@ -581,6 +626,7 @@ export const PaymentsScreen: React.FC = () => {
           <ReviewAcceptPaymentDrawer
             isOpen={openDetailsDrawer}
             paymentId={selectedPaymentId}
+            selectedCustomerName={selectedCustomerName}
             onClose={() => setOpenDetailsDrawer(false)}
           />
         )}

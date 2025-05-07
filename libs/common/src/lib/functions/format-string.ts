@@ -31,3 +31,15 @@ export const convertKebabToRegular = (str: string) => {
     )
     .join(' '); // Join the words with spaces
 };
+
+
+export const getFileNameFromUrl = (url: string) => {
+  if (typeof url !== 'string') return 'Document';
+  try {
+    const parsedUrl = new URL(url);
+    const pathSegments = parsedUrl.pathname.split('/');
+    return pathSegments[pathSegments.length - 1];
+  } catch (e) {
+    return 'Document';
+  }
+}

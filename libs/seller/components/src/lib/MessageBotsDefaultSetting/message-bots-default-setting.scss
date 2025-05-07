@@ -1,0 +1,100 @@
+.message-bots-default-setting {
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  flex: 1;
+  overflow: hidden;
+  margin: 8px;
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid #d9d9d9;
+
+    &-title {
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    &-btns {
+      display: flex;
+      gap: 12px;
+    }
+  }
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    overflow: auto;
+    margin: 25px 0;
+
+    &-container {
+      width: 50%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .settings-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    &-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+
+      &-item {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+
+        &-delete {
+          cursor: pointer;
+        }
+
+        &-inputs {
+          display: flex;
+          flex: 1;
+          gap: 6px;
+        }
+
+        &-drag {
+          cursor: grab;
+        }
+        .dragging {
+          cursor: grabbing;
+        }
+      }
+    }
+    &-add-condition-btn {
+      width: max-content;
+    }
+  }
+
+  &-options-menu {
+    padding: 8px 0;
+    border-radius: 8px;
+    min-width: 300px;
+    box-shadow: 0px 1px 16px #00000029;
+
+    .item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 8px 12px;
+      cursor: pointer;
+
+      &:hover {
+        background: #e0f2ff;
+      }
+    }
+  }
+}

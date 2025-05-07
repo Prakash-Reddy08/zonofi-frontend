@@ -8,17 +8,18 @@ import {
   getNewCustomerData,
   getWorkspaceId,
   getSelectedCfaWithDivisions,
-  useAddCustomersMutation,
   showToast,
   ErrorVariants,
   useGetLoggedInUserType,
   updateAllSelectedItem,
   Location,
   DivisionDaum,
+  useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import { Strings } from '../../constants';
 import { handleCustomerCreation } from '../helper';
+import { ImportSourceEnum } from '../../types';
 
 export const useDivisionData = (data: any) => {
   const navigation = useNavigation();
@@ -28,7 +29,7 @@ export const useDivisionData = (data: any) => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
+    useCreateNewCustomerMutation();
 
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
 
@@ -71,10 +72,11 @@ export const useDivisionData = (data: any) => {
       senderWorkspaceId: workspaceId,
       phone: '091' + (newCustomerInfo?.mobile || ''),
       customerDetails: {
-        name: newCustomerInfo?.contactName,
-        companyName: newCustomerInfo?.firmName,
+        name: String(newCustomerInfo?.contactName),
+        companyName: String(newCustomerInfo?.firmName),
         telephone: '091' + newCustomerInfo?.mobile,
-        customerCode: newCustomerInfo?.customerCode,
+        customerCode: String(newCustomerInfo?.customerCode),
+        importSource: ImportSourceEnum.MANUAL,
       },
       cfa: newCfaData,
     };
@@ -83,10 +85,7 @@ export const useDivisionData = (data: any) => {
       newCfaData.length > 0 &&
       newCfaData.every((cfa) => cfa.divisionCodes.length > 0)
     ) {
-      createCustomersAPI({
-        sellerWorkspaceId: workspaceId,
-        customers: [newCustomer],
-      });
+      createCustomersAPI(newCustomer);
     } else {
       dispatch(
         showToast({
@@ -100,11 +99,16 @@ export const useDivisionData = (data: any) => {
   };
 
   useEffect(() => {
-    handleCustomerCreation(
-      createCustomersAPIResponse,
-      navigation,
-      loggedInUserType
-    );
+    if (
+      createCustomersAPIResponse.isSuccess ||
+      createCustomersAPIResponse.isError
+    ) {
+      handleCustomerCreation(
+        createCustomersAPIResponse,
+        navigation,
+        loggedInUserType
+      );
+    }
   }, [createCustomersAPIResponse]);
 
   return {

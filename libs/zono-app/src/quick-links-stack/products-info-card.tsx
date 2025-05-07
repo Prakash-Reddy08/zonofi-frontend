@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Image,
   ImageSourcePropType,
   ImageStyle,
@@ -10,6 +9,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   ComOrderDataLine,
@@ -362,7 +362,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               )}
               {isAddToOrder && (
                 <AddToOrder
-                  data={orderLine}
+                  data={orderLine as ComOrderDataLine}
                   product={item}
                   isRemap={isRemap}
                   onSave={onSave}

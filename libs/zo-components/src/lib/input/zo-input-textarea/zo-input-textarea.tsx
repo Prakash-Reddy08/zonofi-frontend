@@ -6,9 +6,8 @@ import '../zo-input-text/zo-input-text.scss';
 import './zo-input-textarea.scss';
 
 interface InputTextAreaProps {
-
   title?: string;
-  
+
   required?: boolean;
 
   disabled?: boolean;
@@ -16,6 +15,8 @@ interface InputTextAreaProps {
   placeholder?: string;
 
   value?: string | any;
+
+  minRows?: number;
 
   maxRows?: number;
 
@@ -39,7 +40,6 @@ interface InputTextAreaProps {
   inputFieldProps?: React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-
 }
 
 const Textarea = styled(BaseTextareaAutosize)(
@@ -58,7 +58,7 @@ const Textarea = styled(BaseTextareaAutosize)(
       color: #BFC0C2;
       opacity: 1;
       fontSize: 14px;
-      fontFamily: Segoe-UI;
+      fontFamily: Segoe-UI-VF;
       fontWeight: 400;
     }
     &:hover {
@@ -77,6 +77,7 @@ export const ZoInputTextArea = ({
   title,
   placeholder = '',
   value,
+  minRows,
   maxRows,
   ref,
   onBlur,
@@ -87,7 +88,7 @@ export const ZoInputTextArea = ({
   inputTextAreaStyle,
   containerStyles,
   inputFieldProps,
-  onChange = () => { },
+  onChange = () => {},
 }: InputTextAreaProps) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -113,14 +114,19 @@ export const ZoInputTextArea = ({
   //   ...inputTextAreaStyle,
   // };
   return (
-    <div className='input_text_area font-regular'>
+    <div className="input_text_area font-regular">
       {title && (
-        <span className={`input_text_area__title ${isFocused ? 'input_text_area__focused' : ''}`}>
+        <span
+          className={`input_text_area__title ${
+            isFocused ? 'input_text_area__focused' : ''
+          }`}
+        >
           {title}
           {required && <span className="input_text__asterisk">*</span>}
         </span>
       )}
-      <Textarea className='font-regular'
+      <Textarea
+        className="font-regular"
         // style={styleContainer}
         style={{
           ...inputTextAreaStyle,
@@ -128,6 +134,7 @@ export const ZoInputTextArea = ({
         value={val}
         required={required}
         disabled={disabled}
+        minRows={minRows}
         maxRows={maxRows}
         onFocus={(e) => {
           setIsFocused(true);

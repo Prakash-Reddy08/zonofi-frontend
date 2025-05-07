@@ -82,8 +82,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
   const isEmailDisabled =
     (_.isEmpty(userData.email) || addressErrorMsg?.emailId.isShow) &&
-    userDetailsResponse?.data &&
-    userDetailsResponse?.isSuccess
+      userDetailsResponse?.data &&
+      userDetailsResponse?.isSuccess
       ? false
       : true;
 
@@ -118,7 +118,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           },
         ]}
       >
-        Personal Details
+        Contact Details
       </Text>
       <View style={styles.modalContent}>
         <Profile
@@ -198,8 +198,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                     });
                   },
                 }}
-                // helperText='Help text'
-                // showIcon={true}
+              // helperText='Help text'
+              // showIcon={true}
               />
               <ErrorMessage
                 message={addressErrorMsg?.userName.msg}
@@ -262,9 +262,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 }
                 disabled={true}
                 inputFieldProps={{
-                  onChange: () => {}, // No-op function since input is disabled
+                  onChange: () => { }, // No-op function since input is disabled
                 }}
-                onBlur={() => {}}
+                onBlur={() => { }}
                 helperText="This mobile is used for login"
                 showIcon={false}
               />

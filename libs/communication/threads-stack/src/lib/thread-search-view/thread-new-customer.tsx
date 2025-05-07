@@ -2,6 +2,7 @@ import { triggerToast } from '@zonofi/seller-design-system';
 import {
   ChannelTypeEnum,
   NotificationTypeEnum,
+  OrderImportSourceEnum,
   dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
@@ -10,6 +11,7 @@ import {
   useAppSelector,
   useBulkCustomersUploadMutation,
   useCreateCustomerThreadMutation,
+  useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { AllInclusiveDrawer, Strings, WarningModal } from '@zonofi/shared';
@@ -32,7 +34,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   const { isOpen, onClose, setSearchText } = props;
 
   const [createCustomerThreadApi, createCustomerThreadApiRes] =
-    useBulkCustomersUploadMutation();
+    useCreateNewCustomerMutation();
   // Initial state for the form details
   const initialState: FormDetails = React.useMemo(() => {
     return {
@@ -87,19 +89,30 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       });
       return;
     }
+    // createCustomerThreadApi({
+    //   sellerWorkspaceId: workSpaceId,
+    //   customers: [
+    //     {
+    //       phone: '091' + newMemberDetails.mobile,
+    //       senderWorkspaceId: workSpaceId,
+    //       customerDetails: {
+    //         name: newMemberDetails.customerName,
+    //         companyName: newMemberDetails.firmName,
+    //         customerCode: newMemberDetails.customerCode,
+    //       },
+    //     },
+    //   ],
+    // });
+
     createCustomerThreadApi({
-      sellerWorkspaceId: workSpaceId,
-      customers: [
-        {
-          phone: '091' + newMemberDetails.mobile,
-          senderWorkspaceId: workSpaceId,
-          customerDetails: {
-            name: newMemberDetails.customerName,
-            companyName: newMemberDetails.firmName,
-            customerCode: newMemberDetails.customerCode,
-          },
-        },
-      ],
+      senderWorkspaceId: workSpaceId,
+      phone: '091' + newMemberDetails.mobile,
+      customerDetails: {
+        name: newMemberDetails.customerName,
+        companyName: newMemberDetails.firmName,
+        customerCode: newMemberDetails.customerCode,
+        importSource: OrderImportSourceEnum.MANUAL,
+      },
     });
   };
 
@@ -113,21 +126,18 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
     }
 
     if (createCustomerThreadApiRes.isSuccess) {
-      const data = createCustomerThreadApiRes?.data;
-      let customerNameRes = '';
-      if (
-        createCustomerThreadApiRes?.data?.message ===
-        'All operations successful'
-      ) {
-        const customerGroup = data?.createdCustomers || data?.updatedCustomers;
+      const customerCompanyName = createCustomerThreadApiRes?.data?.data?.customerDetails?.companyName
+      // let customerNameRes = '';
+      // if (
+      //   createCustomerThreadApiRes?.data?.message 
+      // ) {
+      //   const customerGroup = data?.createdCustomers || data?.updatedCustomers;
 
-        customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
+      //   customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
         onClose();
         triggerToast({
-          title: data?.createdCustomers
-            ? 'New Customer Added'
-            : 'Updated Customer',
-          body: `New customer ${customerNameRes} has been added to the customer and a new thread has been created.`,
+          title: 'New Customer Added',
+          body: `New customer ${customerCompanyName} has been added to the customer and a new thread has been created.`,
           orderId: '',
           inviteId: '',
           notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
@@ -135,12 +145,12 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
           poFileId: '',
           orderType: '',
         });
-      } else if (createCustomerThreadApiRes?.data?.errors[0]?.message) {
-        setErrorModal({
-          show: true,
-          message: createCustomerThreadApiRes?.data?.errors[0]?.message,
-        });
-      }
+      // } else if (createCustomerThreadApiRes?.data?.errors[0]?.message) {
+      //   setErrorModal({
+      //     show: true,
+      //     message: createCustomerThreadApiRes?.data?.errors[0]?.message,
+      //   });
+      // }
 
       // const thread = data?.customerThread;
       // const { id: threadId } = thread || {};

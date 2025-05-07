@@ -34,6 +34,10 @@ import {
   ChannelByFolder,
   ChannelByFolderRequest,
   GetCampaignCustomTemplatesRequest,
+  ListMessageBotsRequest,
+  ListMessageBotsResponse,
+  UpdateMessageBotSettingRequest,
+  DeleteMessageBotRequest,
 } from './model';
 import {
   commsSlice,
@@ -648,6 +652,39 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    listMessageBots: builder.query<
+      ListMessageBotsResponse,
+      ListMessageBotsRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/bot/api/v1/typebots',
+          params: arg,
+        };
+      },
+    }),
+
+    deleteMessageBot: builder.mutation<any, DeleteMessageBotRequest>({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebots/${arg?.id}?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'DELETE',
+        };
+      },
+    }),
+    updateMessageBotSetting: builder.mutation<
+      any,
+      UpdateMessageBotSettingRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebots/${arg?.id}/settings`,
+          method: 'PATCH',
+          params: arg?.params,
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -682,4 +719,7 @@ export const {
   useLazyGetUserChannelGroupsQuery,
   useLazyGetChannelByFolderQuery,
   useGetCampaignCustomTemplatesMutation,
+  useLazyListMessageBotsQuery,
+  useUpdateMessageBotSettingMutation,
+  useDeleteMessageBotMutation,
 } = communicationApi;

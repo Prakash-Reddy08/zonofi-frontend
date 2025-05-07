@@ -46,6 +46,9 @@ interface SearchBarProps {
   addHorizontalPadding?: boolean;
   showBackIcon?: boolean;
   showImageSearch?: boolean;
+  maxWidth?: number;
+  showFilter?: boolean;
+  onShowFilterPress?: () => void;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
@@ -70,6 +73,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   addHorizontalPadding = true,
   showBackIcon = false,
   showImageSearch = false,
+  maxWidth,
+  showFilter = false,
+  onShowFilterPress = () => {},
 }) => {
   const textInputRef = React.useRef<RNTextInput>(null);
   React.useEffect(() => {
@@ -126,7 +132,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           globalStyles.borderRd8,
           {
             backgroundColor: colors['lightTheme'].secondary,
-            maxWidth: hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75,
+            maxWidth:
+              maxWidth || (hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75),
           },
           ...containerStyle,
         ]}
@@ -228,6 +235,18 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             >
               {Strings.CANCEL}
             </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {showFilter && (
+        <View>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            hitSlop={globalStyles.hitSlopStyle}
+            onPress={onShowFilterPress}
+          >
+            <SVGS.FilterIconBold />
           </TouchableOpacity>
         </View>
       )}

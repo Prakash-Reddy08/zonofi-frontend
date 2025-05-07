@@ -129,10 +129,20 @@
 }
 
 .erp-sync-configure-setting {
-  padding : 16px
+  flex-direction: column;
+  padding: 30px 40px;
+  display: flex;
+  gap: 35px;
 }
 
 .erp-sync-configure-setting-input {
   width: 280px;
-  margin-bottom: 16px;
+  gap: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.erp-sync-configure-setting-radio {
+  display: flex !important;
+  flex-direction: row !important;
 }

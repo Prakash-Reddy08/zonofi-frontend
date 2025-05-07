@@ -10,6 +10,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -45,17 +46,18 @@ export const useUpdateNavigateMethodsInStore = () => {
       }
     },
     navigateToUploadOrderFromCreateOrderDropdown: () => {
-      if (userType === 'distributor') {
-        return navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
-            selectedPrincipalName
-          )
-        );
-      } else {
-        return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
-          state: { parentPath: location.pathname },
-        });
-      }
+      //   if (userType === 'distributor') {
+      //     return navigate(
+      //       CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+      //         selectedPrincipalName
+      //       )
+      //     );
+      //   } else {
+      //     return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
+      //       state: { parentPath: location.pathname },
+      //     });
+      //   }
+      return navigate(ALL_ROUTES.ORDER_UPLOAD.path);
     },
     navigateToManualOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {
@@ -77,15 +79,21 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
     },
     navigateToUploadCustomers: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
 
     navigateToUploadProducts: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
     },
 
+    navigateToUploadProductsHistory: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
+    },
+    navigateToUploadCustomersHistory: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
+    },
     navigateToUploadDivisions: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path);
     },
 
     navigateToUploadHeadDivisions: () => {
@@ -101,7 +109,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
 
     navigateToUploadCfa: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path);
     },
 
     navigateToCreateManualReturn: () => {

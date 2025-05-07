@@ -19,11 +19,13 @@ interface UseAssignSegmentsAndRoutes {
   selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
   tab: number;
+  onClose:()=>void
 }
 export const useAssignSegmentsAndRoutes = ({
   selectedCustomers,
   refreshCustomerScreen,
   tab,
+  onClose,
 }: UseAssignSegmentsAndRoutes) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
@@ -176,11 +178,12 @@ export const useAssignSegmentsAndRoutes = ({
         actionPerformed: 'assigned',
         entity: 'segments/routes',
       });
+     
       dispatch(
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `Successfully assigned ${channelIds.length} new segments to ${selectedCustomerIds.length} customers.`,
+          description: `Successfully assigned ${selectedRouteSegments.length} new segments to ${selectedCustomerSegments.length} customers.`,
           type: MultiToastType.SUCCESS,
         })
       );
@@ -190,6 +193,7 @@ export const useAssignSegmentsAndRoutes = ({
     } finally {
       setIsAssigningCustomers(false);
     }
+    onClose()
   };
   const toggleSelectedSegments = (
     type: 'routes' | 'segments',

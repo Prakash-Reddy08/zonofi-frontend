@@ -5,7 +5,6 @@ import {
   PaymentList,
   ColumnKey,
   ColumnConfig,
-  PaymentModeMappingEnum,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
@@ -18,7 +17,7 @@ interface PaymentsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
-  onOpenDetails: (id: string) => void;
+  onOpenDetails: (id: string, name: string) => void;
 }
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
@@ -51,16 +50,17 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
             //   item?.id
             //   // item?.paymentRefCode
             // ),
-            onOpenDetails(item?.id),
+            onOpenDetails(item?.id, item?.customerName),
         },
-        docType: item?.doctype === 'PYMNT'
-        ? 'Payment'
-        : item?.doctype === 'CN'
-        ? 'Credit Note'
-        : '-',
+        docType:
+          item?.doctype === 'PYMNT'
+            ? 'Payment'
+            : item?.doctype === 'CN'
+            ? 'Credit Note'
+            : '-',
         utr: item?.bankReference ?? '-',
-        InstrumentNo:item?.instrumentNumber?? '-',
-        referenceTransactionNumber:item?.instrumentNumber??'-',
+        InstrumentNo: item?.instrumentNumber ?? '-',
+        referenceTransactionNumber: item?.referenceTransactionNumber ?? '-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',
@@ -70,11 +70,8 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           onClick: () => {},
           textOverflowLimit: 25,
         },
-        typeOfPayment:item?.paymentType ?? '-',
-        modeOfPayment:
-          Object.fromEntries(Object.entries(PaymentModeMappingEnum))[
-            item?.paymentMode
-          ] ?? '-',
+        typeOfPayment: item?.paymentType ?? '-',
+        modeOfPayment: item?.paymentMode ?? '-',
         amount: getFormattedAmount(Number(item?.amountPaid)),
         status: <PaymentStatusTags paymentStatus={item?.status} />,
         action: (
@@ -87,7 +84,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
               gap: 10,
               alignItems: 'center',
             }}
-            onClick={() => onOpenDetails(item?.id)}
+            onClick={() => onOpenDetails(item?.id, item?.customerName)}
           >
             <span className="seller-font-size-medium primary-font-semibold">
               View

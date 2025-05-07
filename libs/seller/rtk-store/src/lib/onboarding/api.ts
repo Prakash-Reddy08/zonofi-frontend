@@ -9,6 +9,15 @@ import {
   ERPRequest,
   ShareInviteResponse,
   ShareInviteRequest,
+  CreateSellerRequest,
+  GSTDetailsResponse,
+  BusinessPlanDetailsResponse,
+  PaymentStatusReq,
+  PaymentStatusRes,
+  QueryBizUserResponse,
+  QueryBizUserRequest,
+  TopUpRequest,
+  TopUpResponse,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -44,6 +53,11 @@ export const onboardingApi = Api.injectEndpoints({
         return { url: `/gst/${arg}`, method: 'GET' };
       },
     }),
+    validateGSTDetails: builder.query<GSTDetailsResponse, string>({
+      query(arg) {
+        return { url: `/hub/orgs/api/gst/validate/${arg}`, method: 'GET' };
+      },
+    }),
     addErpDetails: builder.mutation<ERPResponse, ERPRequest>({
       query(arg) {
         const { workspaceId, ...body } = arg;
@@ -63,6 +77,113 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    createSeller: builder.mutation<any, CreateSellerRequest>({
+      query(arg) {
+        return {
+          url: 'seller/self-onboarding',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    getBusinessPlanDetails: builder.query<BusinessPlanDetailsResponse, void>({
+      query() {
+        return {
+          url: '/hub/rewards-vault/api/billing/plans',
+          method: 'GET',
+        };
+      },
+    }),
+    getPaymentStatus: builder.query<PaymentStatusRes, PaymentStatusReq>({
+      query(args) {
+        const { hostedPageId } = args.params;
+        return {
+          url: `/hub/rewards-vault/api/billing/payment/status/${args.params.sellerWorkspaceId}/`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    getOnboardingStatus: builder.query<
+      QueryBizUserResponse,
+      QueryBizUserRequest
+    >({
+      query(arg) {
+        return {
+          url: 'https://app.usertour.io/graphql',
+          method: 'POST',
+          body: {
+            query: `
+              query queryBizUser($first: Int, $last: Int, $after: String, $before: String, $query: BizQuery!, $orderBy: BizOrder!) {
+                queryBizUser(
+                  first: $first
+                  last: $last
+                  after: $after
+                  before: $before
+                  query: $query
+                  orderBy: $orderBy
+                ) {
+                  totalCount
+                  edges {
+                    cursor
+                    node {
+                      id
+                      createdAt
+                      externalId
+                      environmentId
+                      data
+                    }
+                  }
+                  pageInfo {
+                    startCursor
+                    endCursor
+                    hasNextPage
+                    hasPreviousPage
+                  }
+                }
+              }
+            `,
+            variables: {
+              first: arg.first || 10,
+              last: arg.last,
+              after: arg.after,
+              before: arg.before,
+              query: arg.query,
+              orderBy: arg.orderBy,
+            },
+          },
+          headers: {
+            accept: '*/*',
+            'accept-language': 'en-US,en-GB;q=0.9,en;q=0.8',
+            'content-type': 'application/json',
+            origin: 'https://app.usertour.io',
+            priority: 'u=1, i',
+            referer:
+              'https://app.usertour.io/env/cm93rer4908wcvqhtdt04q4xq/users',
+            'sec-ch-ua':
+              '"Chromium";v="134", "Not:A-Brand";v="24", "Google Chrome";v="134"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Linux"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+              'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+          },
+          credentials: 'include', // This tells fetch to include cookies in the request
+        };
+      },
+    }),
+    topUp: builder.mutation<TopUpResponse, TopUpRequest>({
+      query(args) {
+        return {
+          url: `/hub/rewards-vault/api/billing/topup/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -70,6 +191,12 @@ export const {
   useCreateUserMutation,
   useInviteViaEmailMutation,
   useLazyGetGSTDetailsQuery,
+  useLazyValidateGSTDetailsQuery,
   useAddErpDetailsMutation,
   useLazyGetShareInviteQuery,
+  useCreateSellerMutation,
+  useLazyGetBusinessPlanDetailsQuery,
+  useLazyGetPaymentStatusQuery,
+  useLazyGetOnboardingStatusQuery,
+  useTopUpMutation,
 } = onboardingApi;

@@ -6,8 +6,6 @@ import {
   getTallyVouchersWithAlterId,
   getTallyVouchersWithinAlterIds,
 } from '../helpers/tally-voucher-payload';
-// import { mockData } from './mockData';
-
 interface TallyVoucherAPIProps {
   VOUCHERS_ALTERID: string;
   hostname: string;
@@ -31,8 +29,16 @@ export const TallyVoucherAPI = async ({
   let vouchersResponse = null;
   let voucherTypeNames = null;
   let voucherGroupsResponseafter = null;
+  let uploadedBatches = 0;
 
-  if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined && VOUCHERS_ALTERID > '0') {
+  // @ts-ignore
+  let pref;
+
+  if (
+    VOUCHERS_ALTERID &&
+    VOUCHERS_ALTERID !== undefined &&
+    VOUCHERS_ALTERID > '0'
+  ) {
     // toast.info('Initiated fetching Invoices from Tally');
     console.log(
       'Request Payload Invoices Group: ',
@@ -73,6 +79,21 @@ export const TallyVoucherAPI = async ({
         console.log('Alter Id Ranges to be fetched: ', ranges);
         // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
+        //@ts-ignore
+        pref = await window.electron?.getPreferences();
+        // @ts-ignore
+        if (!(ranges.start === ranges.end && ranges.length === 1)) {
+          // @ts-ignore
+          await window.electron?.setPreferences({
+            ...pref,
+            settings: {
+              ...pref?.settings,
+              totalBatches: ranges.length,
+              uploadedBatches: 0,
+            },
+          });
+        }
+
         for (let i = 0; i < ranges?.length; i++) {
           console.log(
             'Request Payload Vouchers: ',
@@ -108,20 +129,27 @@ export const TallyVoucherAPI = async ({
 
           if (
             vouchersResponse?.length !== 0 &&
-            /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(vouchersResponse) &&
-            vouchersResponse.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim().length > 0
+            /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(
+              vouchersResponse
+            ) &&
+            vouchersResponse
+              .match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]
+              ?.trim().length > 0
           ) {
             let combinedXmlData = `<ENVELOPE><BODY>`;
-          
+
             groupAndVoucherResponses.forEach((res: any, index: number) => {
               if (res) {
-                const dataContent = res.match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]?.trim();
+                const dataContent = res
+                  .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+                  ?.trim();
                 if (dataContent && dataContent.length > 0) {
-                  combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
+                  combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
+                    index + 1
+                  }>`;
                 }
               }
             });
-          
 
             combinedXmlData += `</BODY></ENVELOPE>`;
 
@@ -129,6 +157,18 @@ export const TallyVoucherAPI = async ({
             console.log('combinedXmlData: ', combinedXmlData);
             await uploadVoucherDataCallback(combinedXmlData);
             // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
+
+            uploadedBatches++;
+            // @ts-ignore
+            if (!(ranges.start === ranges.end && ranges.length === 1)) {
+              // @ts-ignore
+              await window.electron?.setPreferences({
+                settings: {
+                  totalBatches: ranges.length,
+                  uploadedBatches: uploadedBatches,
+                },
+              });
+            }
           }
         }
       }
@@ -171,7 +211,7 @@ export const TallyVoucherAPI = async ({
       let minId = vouchersAlterIdsResponse?.minAlterId;
       let maxId = vouchersAlterIdsResponse?.maxAlterId;
 
-      let numberOfAlterIds = maxId - minId;
+      let numberOfAlterIds = maxId - minId + 1;
 
       if (numberOfAlterIds > 0) {
         let interval = voucherInterval || 5000;
@@ -181,6 +221,20 @@ export const TallyVoucherAPI = async ({
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
           // toast.info(`Total ${ranges.length} batches generated for processing.`);
+          //@ts-ignore
+          pref = await window.electron?.getPreferences();
+          // @ts-ignore
+          if (!(ranges.start === ranges.end && ranges.length === 1)) {
+            // @ts-ignore
+            await window.electron?.setPreferences({
+              ...pref,
+              settings: {
+                ...pref?.settings,
+                totalBatches: ranges.length,
+                uploadedBatches: 0,
+              },
+            });
+          }
 
           for (let i = 0; i < ranges?.length; i++) {
             console.log(
@@ -236,6 +290,22 @@ export const TallyVoucherAPI = async ({
             console.log('combinedXmlData: ', combinedXmlData);
             await uploadVoucherDataCallback(combinedXmlData);
             // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
+
+            uploadedBatches++;
+            //@ts-ignore
+            pref = await window.electron?.getPreferences();
+            // @ts-ignore
+            if (!(ranges.start === ranges.end && ranges.length === 1)) {
+              // @ts-ignore
+              await window.electron?.setPreferences({
+                ...pref,
+                settings: {
+                  ...pref?.settings,
+                  totalBatches: ranges.length,
+                  uploadedBatches: uploadedBatches,
+                },
+              });
+            }
           }
         }
       }
@@ -256,71 +326,6 @@ const generateRanges = (start: number, end: number, interval: number) => {
 
   return ranges;
 };
-
-// export const extractVoucherTypesForParents = (xmlData: string): string[] => {
-//   try {
-//     const parser = new DOMParser();
-//     const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
-//     const voucherTypeElements = Array.from(
-//       xmlDoc.getElementsByTagName('VOUCHERTYPE')
-//     );
-
-//     const allowedParents = new Set([
-//       'SALES',
-//       'CREDIT NOTE',
-//       'DEBIT NOTE',
-//       'RECEIPT',
-//     ]);
-
-//     const voucherTypeNames: string[] = [];
-//     const parentChildMap = new Map<string, string[]>();
-
-//     // Build the parent-child map
-//     voucherTypeElements.forEach((element) => {
-//       const name = element.getAttribute('NAME');
-//       const parent =
-//         element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
-
-//       if (name) {
-//         if (!parentChildMap.has(parent)) {
-//           parentChildMap.set(parent, []);
-//         }
-//         parentChildMap.get(parent)!.push(name);
-//       }
-//     });
-
-//     console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
-
-//     const visitedParents = new Set<string>();
-
-//     const collectVoucherTypes = (parent: string) => {
-//       if (visitedParents.has(parent)) {
-//         return;
-//       }
-//       console.log(`Processing Parent: ${parent}`);
-//       visitedParents.add(parent);
-
-//       const children = parentChildMap.get(parent) || [];
-//       children.forEach((child) => {
-//         console.log(`Processing Child: ${child} of Parent: ${parent}`);
-//         collectVoucherTypes(child);
-//         voucherTypeNames.push(child);
-//       });
-//     };
-
-//     allowedParents.forEach((parent) => {
-//       console.log(`Adding Parent: ${parent}`);
-//       voucherTypeNames.push(parent);
-//       collectVoucherTypes(parent);
-//     });
-
-//     console.log('Final Voucher Type Names:', voucherTypeNames);
-//     return voucherTypeNames;
-//   } catch (error) {
-//     console.error('Error parsing XML with DOMParser:', error);
-//     return [];
-//   }
-// };
 
 export const extractVoucherTypesForParents = (xmlData: string): string[] => {
   try {

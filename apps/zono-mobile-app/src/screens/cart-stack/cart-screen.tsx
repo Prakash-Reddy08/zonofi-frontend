@@ -1,15 +1,24 @@
+import React from 'react';
+import { BackHandler } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  dispatch,
   getActivePOOrderLines,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
+  OrderSourceFiles,
   POLineData,
   TrackEventType,
+  updateIsDistributorFlow,
+  updateSelectedPrincipal,
   useAppSelector,
   useUpdateDiscountAndPriceOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
+  MediaReferencesComponent,
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
   CartStackNavProps,
@@ -21,20 +30,22 @@ import {
   ProductCardType,
   ProductsInfoCard,
   RemapProductType,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
   useGetCartData,
   ViewCart,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
-import React from 'react';
-import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
+  route,
 }) => {
+  const { isNewOrder } = route?.params || {};
   // api
   const [updatePriceOrDiscount, updatePriceOrDiscountRes] =
     useUpdateDiscountAndPriceOrderMutation();
@@ -43,6 +54,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const cartData: POLineData[] = useAppSelector(getActivePOOrderLines);
   const [checkoutSkuCount, setCheckouSkuCount] = React.useState(0);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const productList = React.useMemo(
     () =>
@@ -66,8 +78,30 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     [currentChannel, selectedPrincipal]
   );
 
-  // handler
-  const handleGoBack = () => navigation.goBack();
+  const handleGoBack = () => {
+    if (isNewOrder) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+      return true;
+    } else {
+      navigation.goBack();
+      return true;
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => handleGoBack();
+      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+      return () => {
+        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+      };
+    }, [isNewOrder])
+  );
+
   const handleSearch = () =>
     cartScreenModalGroupRef?.current?.showSearchModal();
   const onCheckoutPress = () => {
@@ -105,15 +139,19 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     [currentChannel, selectedPrincipal, updatePriceOrDiscount]
   );
 
-  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
-    useGetCartData({
-      sellerWorkspaceId:
-        selectedPrincipal?.principalWorkspaceId ||
-        currentChannel?.sellerWorkspaceId ||
-        '',
-      customerId:
-        selectedPrincipal?.inviteId || currentChannel?.customerId || '',
-    });
+  const {
+    getCart,
+    totalOrderValue,
+    schemeSavings,
+    totalSkuCounts,
+    orderSourceFiles,
+  } = useGetCartData({
+    sellerWorkspaceId:
+      selectedPrincipal?.principalWorkspaceId ||
+      currentChannel?.sellerWorkspaceId ||
+      '',
+    customerId: selectedPrincipal?.inviteId || currentChannel?.customerId || '',
+  });
 
   React.useEffect(() => {
     if (updatePriceOrDiscountRes.isSuccess) {
@@ -131,20 +169,57 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     }
   }, [totalSkuCounts]);
 
+  // modal handler
+  const onOpenAddProductModal = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: currentChannel?.companyName || '',
+        id: String(currentChannel?.id),
+        inviteId: currentChannel?.customerId,
+        principalWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+        spaceName: currentChannel?.companyName,
+        workspaceId: String(currentChannel?.workspaceId),
+        profilePic: currentChannel?.customerInfo?.profilePic,
+        customerCode: currentChannel?.customerInfo?.customerCode,
+      })
+    );
+    dispatch(updateIsDistributorFlow(true));
+    setTimeout(() => {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+      });
+    }, 200);
+  };
+
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.CART))}
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
+        onAddIconClick={onOpenAddProductModal}
         onSearchClick={handleSearch}
       />
+      {orderSourceFiles.length > 0 && (
+        <MediaReferencesComponent
+          sourceFiles={orderSourceFiles as OrderSourceFiles[]}
+          onViewPress={() => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN);
+          }}
+          onItemPress={(item) => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN, {
+              data: item,
+            });
+          }}
+        />
+      )}
+
       {isLoading ? (
         <ListShimmerLoader />
       ) : (
@@ -176,6 +251,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingBottom: 16,
+            paddingTop: orderSourceFiles.length > 0 ? 0 : 16,
           }}
           estimatedItemSize={130}
           ListEmptyComponent={() => (
@@ -185,7 +261,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
             <Text
               style={[
                 globalStyles.ttHovesDemiBold12,
-                globalStyles.pT12,
                 globalStyles.pB10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
@@ -214,6 +289,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         ref={cartScreenModalGroupRef}
         checkoutSkuCount={checkoutSkuCount}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

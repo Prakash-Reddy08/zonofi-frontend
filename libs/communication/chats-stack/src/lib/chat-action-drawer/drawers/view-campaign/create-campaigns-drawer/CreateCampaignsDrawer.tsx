@@ -48,6 +48,7 @@ export interface CampaignDataProps {
   selectedCampaignId?: string;
   customersIds?: string[];
   draftCustomerIds?: string[];
+  isfooterIncludes?: boolean;
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
@@ -57,6 +58,14 @@ export interface CampaignDataProps {
   messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
   template?: WhatsappTemplateData;
   whatsAddEnabled?: boolean;
+  footerText?: string;
+  buttons?: string[];
+  headerDetails?: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  headerText?: string;
   AddId?: string;
   postId?: string;
   templateDescription?: string;
@@ -66,6 +75,7 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
@@ -209,12 +219,12 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           />
         }
         customModalStyle={{
-          width: '48%',
-          height: '65%',
+          width: 730,
+          height: 550,
           borderRadius: 16,
           minWidth: 480,
           minHeight: 440,
-          padding: 50,
+          padding: 34,
           paddingRight: 70,
           paddingLeft: 70,
         }}

@@ -26,6 +26,7 @@ import {
   PoweredBy,
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-design-system';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -41,24 +42,32 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   ).spaceName;
   const selectedSidebarKey = useGetSelectedSidebarKey();
 
+  const handleSideBarEntityClick = (prop) => {
+    console.log('check47', prop)
+    if (!prop.disable) {
+      navigate(prop.path);
+    }
+    if (prop.pathMethod) {
+      navigate(prop.pathMethod(selectedPrincipalName));
+    }
+    dispatch(clearAppliedFilter());
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updateCurrentChannel(''));
+    dispatch(clearAllMessageData());
+    dispatch(closeChatActionDrawer());
+  };
+
+  React.useEffect(() => {
+    (window as any).handleSideBarEntityClick = handleSideBarEntityClick
+  }, []);
+
+
   const renderAppSideBar = () => {
     const obj = sidebarRightMap(loggedInUser);
 
     const sideBarList = obj[selectedSidebarKey];
-    const handleSideBarEntityClick = (prop) => {
-      if (!prop.disable) {
-        navigate(prop.path);
-      }
-      if (prop.pathMethod) {
-        navigate(prop.pathMethod(selectedPrincipalName));
-      }
-      dispatch(clearAppliedFilter());
-      dispatch(updateSearchKey(''));
-      dispatch(updateSearchActive(false));
-      dispatch(updateCurrentChannel(''));
-      dispatch(clearAllMessageData());
-      dispatch(closeChatActionDrawer());
-    };
+
 
     const renderSideBarButton = (
       sidebarData: SidebarRightItem,
@@ -139,6 +148,24 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
               >
                 {displayText}
               </Text>
+              {['Orders', 'Ledger','Import'].includes(displayText) && (
+                <LinearGradient
+                  colors={[
+                    'rgba(255,255,255,1)',
+                    'rgba(128,130,133,1)',
+                    'rgba(255,255,255,1)',
+                  ]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: 1,
+                  }}
+                />
+              )}
             </View>
           )}
         </Hoverable>

@@ -1,50 +1,26 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, Check } from 'lucide-react';
 import {
-  Select,
-  MenuItem,
-  ListSubheader,
-  FormControl,
-  InputLabel,
-  Tooltip,
   SelectChangeEvent,
-  Autocomplete,
-  TextField,
-  Chip,
-  Paper,
-  Checkbox,
-  Box,
   Tab,
   Tabs,
   Switch,
   FormControlLabel,
-  styled,
 } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import {
-  useLazyGetDivisionsQuery,
-  useLazyGetHeadDivisionsQuery,
   useAppSelector,
   getPrincipalWorkspaceDetails,
   useLazyGetAllLocationsQuery,
   Location,
-  CustomerFormDetails,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteCustomerFormData } from '../../types';
-import {
-  AvatarNameStatus,
-  taxOptions,
-  uomOptions,
-  SHARED_SVGS,
-} from '@zonofi/shared';
-import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
-import { number } from 'prop-types';
-import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-accordion-section';
 import CfaDivision from './CfaDivision';
-import { textTransform } from '@mui/system';
-import { FirmDetails } from '@zonofi/seller-components';
 import { PriceListDropdown } from '@zonofi/shared';
 
 // Sample segments data
@@ -84,7 +60,14 @@ const handleAddSegment = () => {
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
-  <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
+  // <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
+  <img
+    src={SHARED_SVGS.SelectArrowDown}
+    width={16}
+    height={16}
+    style={{ marginRight: '8px' }}
+    alt=""
+  />
 );
 
 const getImageIcon = (src: string, marginRight?: string, size?: string) => {
@@ -106,7 +89,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -115,7 +98,7 @@ const commonSelectStyles = {
     borderColor: '#e5e7eb',
   },
   // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI',
+  //   fontFamily: 'Segoe-UI-VF',
   //   fontSize: '10px',
   // },
 };
@@ -176,8 +159,11 @@ interface OtherDetailsProps {
   listDivisionAPIResponse: any;
   onBack: () => void;
   onContinue: () => void;
+  isLoading: boolean;
   selectedDivisions: SelectedDivisions;
   setSelectedDivisions: (value: any) => void;
+  isSwitchOn: boolean;
+  setIsSwitchOn: (value: boolean) => void;
 }
 
 interface DivisionOption {
@@ -212,14 +198,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   listDivisionAPIResponse,
   onBack,
   onContinue,
+  isLoading,
   selectedDivisions,
   setSelectedDivisions,
+  isSwitchOn,
+  setIsSwitchOn,
 }) => {
   // RTK Queries
 
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
-  const [isSwitchOn, setIsSwitchOn] = useState(true);
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
   const [stateOptions, setStateOptions] = useState<
     {
@@ -239,6 +227,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     setIsSwitchOn(event.target.checked);
     console.log('Switch toggled:', event.target.checked);
   };
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   useEffect(() => {
     getStatesAPI();
@@ -460,7 +452,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <h2>Other details (Optional)</h2>
             <div className="breadcrumb">
               <button className="back-button-addNewProduct" onClick={onBack}>
-                Add new customer
+                {isEdit ? 'Edit customer' : 'Add new customer'}
               </button>{' '}
               / Customer list
             </div>
@@ -469,16 +461,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <button
           className="close-button"
           onClick={onClose}
-          style={{
-            backgroundColor: '#d9d9d9',
-            borderRadius: '50%',
-            padding: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+        // style={{
+        //   backgroundColor: '#d9d9d9',
+        //   borderRadius: '50%',
+        //   padding: '4px',
+        //   display: 'flex',
+        //   alignItems: 'center',
+        //   justifyContent: 'center',
+        // }}
         >
-          <X size={18} />
+          <img src={SHARED_SVGS.CloseIconNew} />
         </button>
       </div>
 
@@ -504,7 +496,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   className="form-field"
                   style={{
                     marginBottom: 20,
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                   }}
                 >
                   
@@ -563,7 +555,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   className="form-field"
                   style={{
                     marginBottom: 20,
-                    fontFamily: "'Segoe UI', sans-serif",
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
                   }}
                 >
                  
@@ -633,7 +625,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 className="form-field"
                 style={{
                   marginBottom: 20,
-                  fontFamily: "'Segoe UI', sans-serif",
+                  fontFamily: "'Seogoe-UI-VF', sans-serif",
                 }}
               >
                 <div className="segment_list">
@@ -692,6 +684,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   priceList: {
                     code: e?.id,
                     name: e?.title,
+                    criteria: e?.subtitle,
                   },
                 });
               }}
@@ -711,7 +704,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div
               className="form-field"
               style={{
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               <ZoInputText
@@ -795,7 +788,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 />
               </div>
             </div>
-            <div style={{ padding: '16px', paddingTop: '0px' }}>
+            <div style={{ padding: '16px', paddingTop: 0, paddingBottom: 0 }}>
               <FormControlLabel
                 control={
                   <IOSSwitch
@@ -808,7 +801,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
             {!isSwitchOn && (
               <div className="shipping_address_sec">
-                <h3 style={{ marginBottom: 16 }}>Shipping Address</h3>
+                <h3 style={{ marginTop: 16, marginBottom: 16 }}>
+                  Shipping Address
+                </h3>
                 <div
                   className="form-field"
                   style={{
@@ -908,7 +903,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               Define the credit limit and payment timeline.
             </p>
 
-            <div className="form-row">
+            <div className="form-row" style={{ marginBottom: 0 }}>
               <div className="form-field">
                 <ZoInputText
                   title="Credit Limit"
@@ -945,13 +940,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section>
           <section className="credit-settings">
-            <h3>Language Setting</h3>
+            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>
+              Language Setting
+            </h3>
             <div
               style={{
                 flexDirection: 'column',
                 width: '50%',
                 maxWidth: 400,
-                marginBottom: 12,
+                marginBottom: 0,
               }}
             >
               <ZoSelect
@@ -979,7 +976,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               Fill in the required license information.
             </p>
 
-            <div className="form-row">
+            <div className="form-row" style={{ marginBottom: 0 }}>
               <div className="form-field">
                 <ZoInputText
                   title="GST Number"
@@ -1062,7 +1059,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           left: 0,
           right: 0,
           padding: '1rem',
-          backgroundColor: 'white',
+          paddingLeft: '24px',
+          paddingRight: '24px',
           borderTop: '1px solid #e5e7eb',
           display: 'flex',
           justifyContent: 'space-around',
@@ -1070,6 +1068,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           margin: 0,
           width: '100%',
           boxSizing: 'border-box',
+          backgroundColor: '#132c45',
         }}
       >
         <ZoButton
@@ -1079,7 +1078,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           variant="secondaryDanger"
           size="medium"
           shape="squared"
-          startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+          startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
           // endIcon={<ArrowForwardIcon />}
           onClick={onClose}
         />
@@ -1087,12 +1086,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '48%' }}
-          label="Add Customer"
+          // label="Add Customer"
+          label={
+            isLoading
+              ? 'Adding...'
+              : isEdit
+                ? 'Update Customer'
+                : 'Add Customer'
+          }
           variant="primary"
           size="medium"
           shape="squared"
           startIcon={<Check size={20} />}
-          // isLoading={isLoading}
+          isLoading={isLoading}
           // disabled={isLoading || isLoadingCustomer}
           onClick={onContinue}
         />

@@ -5,7 +5,13 @@ import {
 import React from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
 import { getFormattedAmount } from '@zonofi/common';
-import { ProductImage, TableSkeleton } from '@zonofi/shared';
+import {
+  Chips,
+  ChipsListItem,
+  ProductImage,
+  SHARED_SVGS,
+  TableSkeleton,
+} from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
 import {
   ListInputItemOptions,
@@ -15,7 +21,6 @@ import {
   useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { AddToCartBtn } from '../components/add-to-cart-btn';
-import { Chips, ChipsListItem, SVGS } from '@zonofi/seller-components';
 
 interface ChatActionCreateOrderAllProductsProps {
   getCategoryStyles: any;
@@ -72,7 +77,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              fetchProductsResponse?.data?.total || 0 / pageSize
+              (fetchProductsResponse?.data?.total || 0) / pageSize
             ),
             pageSize: pageSize,
             setPageSize: (pageSize) => {
@@ -158,18 +163,19 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                                       src={
                                         SchemeTypes.BUYXGETY ===
                                         item?.promotionType
-                                          ? SVGS.FreeOfferSVG
-                                          : SVGS.DiscountOfferSVG
+                                          ? SHARED_SVGS.FreeOfferSVG
+                                          : SHARED_SVGS.DiscountOfferSVG
                                       }
                                       width="20"
                                       height="20"
                                       alt="discount"
                                     />
                                     <span className="product-promotion-item-text primary-font-regular">
-                                      {item?.promotionType ===
+                                      {item?.name}
+                                      {/* {item?.promotionType ===
                                       SchemeTypes.BUYXGETY
                                         ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} free`
-                                        : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`}
+                                        : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`} */}
                                     </span>
                                   </div>
                                 ))}

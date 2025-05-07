@@ -107,7 +107,11 @@ import ExpandEmojies from './ExpandEmojies.svg';
 import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
 import { ReactComponent as TagBlackOutline } from './tag-black-outline.svg';
-
+import Tag from './tag-black-outline.svg';
+import Send from './send-outline.svg';
+import FileUpload from './file-upload.svg';
+import SendOrderReceipt from './send-order-receipt.svg'
+import SendPaymentReceipt from './send-payment-receipt.svg'
 export const ChatSVGS = {
   MarketInfoIcon,
   BackIcon,
@@ -121,6 +125,7 @@ export const ChatSVGS = {
   Eye: isWeb() ? EyeWeb : EyeNative,
   Copy: isWeb() ? CopyWeb : CopyNative,
   Edit: isWeb() ? EditWeb : EditNative,
+  EditOutline: EditNative,
   Reply: isWeb() ? ReplyWeb : ReplyNative,
   Delete: isWeb() ? DeleteWeb : DeleteNative,
   Spinner: isWeb() ? SpinnerWeb : SpinnerNative,
@@ -139,8 +144,8 @@ export const ChatSVGS = {
   Scheme: isWeb() ? SchemeWeb : SchemeNative,
   Invoice: isWeb() ? InvoiceWeb : InvoiceNative,
   DispatchNote: DispatchNoteWeb,
-  OrderReceipt: OrderReceiptWeb,
-  PaymentReceipt: PaymentReceiptWeb,
+  OrderReceipt: isWeb() ? OrderReceiptWeb : SendOrderReceipt,
+  PaymentReceipt: isWeb() ? PaymentReceiptWeb : SendPaymentReceipt,
   Template: isWeb() ? TemplateWeb : TemplateNative,
   Ledger: isWeb() ? LedgerWeb : LedgerNative,
   Payment: isWeb() ? PaymentWeb : PaymentNative,
@@ -179,5 +184,7 @@ export const ChatSVGS = {
   Ordered: isWeb() ? OrderedWeb : OrderedNative,
   ExpandEmojies: ExpandEmojies,
   HamburgerMenu: HamburgerMenu,
-  Tag: TagBlackOutline,
+  Tag: isWeb() ? TagBlackOutline : Tag,
+  Send,
+  FileUpload,
 };

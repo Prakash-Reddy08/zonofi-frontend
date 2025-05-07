@@ -15,8 +15,8 @@ export interface CompleteCustomerFormData {
   code: string;
 
   // Segments/Routes
-  segments: string;
-  routes: string;
+  segments: any;
+  routes: any;
   shippingStateName: string;
   shippingStateCode: string;
   // Team Member
@@ -99,6 +99,7 @@ export interface CompleteCustomerFormData {
   priceList?: {
     name: string;
     code: string;
+    criteria: string;
   };
   priceListDisable?: boolean;
 }

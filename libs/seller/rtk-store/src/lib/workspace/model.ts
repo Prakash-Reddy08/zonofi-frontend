@@ -12,6 +12,7 @@ export interface Workspace {
   profilePic: string;
   timeZone: string;
   defaultCurrencyCode: string;
+  gstValidityEndDate?: string;
   isoLanguageCode: string;
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
@@ -20,14 +21,19 @@ export interface Workspace {
   principal: Principal[];
   role: string;
   isBuyer: boolean | null;
+  isSelfService: boolean;
+  isSellerTeamOwner: boolean;
   isSeller: boolean | null;
   isInZonoMoney?: boolean;
   isPaymentInvoicesAvailable?: boolean;
   code: string;
   user?: User;
+  hostedPaymentPageUrl?: string;
 }
 
 export interface Address {
+  address1?: string;
+  address2?: string;
   neighborhood?: string;
   suburb?: string;
   city?: string;
@@ -68,6 +74,9 @@ export interface PhysicalAddress {
   country: string;
   postcode: string;
   formatted?: string;
+  address1?: string;
+  address2?: string;
+  pincode?: string;
 }
 
 export interface WorkspaceMember {
@@ -174,7 +183,7 @@ export interface UploadWorkspaceDocumentRequest {
   entityId?: string;
   mimeType?: string;
   subType?: string;
-  sequenceNo?: string;
+  sequenceNo?: string | number;
   defaultQr?: string;
   teamMemberId?: string;
   userName?: string;
@@ -262,4 +271,104 @@ export interface PrincipalChannel {
   workspaceId: string;
   isDefault: boolean;
   channelType: string;
+}
+
+export interface BillingAndPlanDetailsRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface BillingAndPlanDetailsResponse {
+  planAndSubscriptionDetails: PlanAndSubscriptionDetails;
+  accountBalance: AccountBalance[];
+  messageConsumption: MessageConsumption;
+  orderConsumption: OrderConsumption;
+}
+export interface PlanAndSubscriptionDetails {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  customerId: string;
+  planId: string;
+  name: string;
+  email: string;
+  subscription: Subscription;
+  addons: BillingPlanAddon[];
+  perOrderPrice: any;
+}
+
+export interface Subscription {
+  status: string;
+  interval: number;
+  activatedAt: string;
+  description: string;
+  currencyCode: string;
+  interval_unit: string;
+  nextBillingAt: string;
+  subscriptionId: string;
+  subscriptionName: string;
+  currentTermEndsAt: string;
+  currentTermStartsAt: string;
+  amount?: string;
+}
+
+export interface BillingPlanAddon {
+  name: string;
+  price: number;
+  addonId: string;
+  addonCode: string;
+}
+
+export interface AccountBalance {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  balanceType: string;
+  amount: number;
+  totalCredit: number;
+}
+
+export interface MessageConsumption {
+  total_auth_conversation_count: number;
+  total_marketing_conversation_count: number;
+  total_utility_conversation_count: number;
+  total_service_conversation_count: number;
+  total_auth_conversation_charge: string;
+  total_marketing_conversation_charge: string;
+  total_utility_conversation_charge: string;
+  total_service_conversation_charge: string;
+  total_count: number;
+  total_charge: string;
+}
+
+export interface OrderConsumption {
+  sellerWorkspaceId: string;
+  totalOrderCount: string;
+}
+
+export interface DataFlushRequest {
+  body?: {
+    workspaceId?: string;
+    type?: DataFlushEnum;
+  };
+  params?: {
+    sellerWorkspaceId?: string;
+    type?: DataFlushEnum;
+    startDate?: string;
+    endDate?: string;
+  };
+}
+
+export interface DataFlushResponse {}
+
+export enum DataFlushEnum {
+  TRANSACTIONS = 'TRANSACTIONS',
+  CUSTOMERS = 'CUSTOMERS',
+  PRODUCTS = 'PRODUCTS',
+  TRAILCUSTOMERS = 'TRAILCUSTOMERS',
+  ALLCUSTOMERS = 'ALLCUSTOMERS',
+  ALLPRODUCTS = 'ALLPRODUCTS',
+  TRAILPRODUCTS = 'TRAILPRODUCTS',
+  ALLDATA = 'ALLDATA',
 }

@@ -117,9 +117,12 @@ import {
   paymentReportConfig,
   chatActionCreateOrderConfig,
   PriceProductListConfig2,
+  sendInvoicedProductsConfig,
+  productCFATabConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
+import { bulkOrderListUploadConfig } from './configs/bulk-order-list-upload-config';
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -212,6 +215,7 @@ export const initialTableConfigState: TableConfig = {
     bulkDivisionUpload: bulkDivisionUploadConfig,
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
     bulkPriceListUpload: bulkPriceListUploadConfig,
+    bulkOrderUpload: bulkOrderListUploadConfig,
     paymentTransaction: paymentTransactionConfig,
     bulkProductUpload: bulkProductUploadConfig,
     bulkInvoiceUpload: bulkInvoiceUploadConfig,
@@ -256,6 +260,8 @@ export const initialTableConfigState: TableConfig = {
     invoiceReport: InvoiceReportConfig,
     salesTeamCheckInReport: salesTeamCheckInReportConfig,
     paymentReport: paymentReportConfig,
+    sendInvoicedProducts: sendInvoicedProductsConfig,
+    productCFATableKey: productCFATabConfig,
   },
 };
 

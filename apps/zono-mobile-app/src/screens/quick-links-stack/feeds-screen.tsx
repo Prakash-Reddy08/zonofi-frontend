@@ -1,9 +1,11 @@
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   FeedsListItem,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -71,11 +73,8 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
   const hasReadItems = sectionListData.some((item) => item?.isRead === false);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.NOTIFICATIONS}
@@ -154,6 +153,6 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
           showsVerticalScrollIndicator={false}
         />
       )}
-    </View>
+    </ScreenWrapper>
   );
 };

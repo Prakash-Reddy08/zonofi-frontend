@@ -81,7 +81,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
       <ReportHeader
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
-        reportHeadingLabel={'Sales Team checkin'}
+        reportHeadingLabel={'Sales Team Checkin'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageNo={pageNo}

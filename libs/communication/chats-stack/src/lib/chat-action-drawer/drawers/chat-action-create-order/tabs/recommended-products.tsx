@@ -1,7 +1,13 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import React from 'react';
 import { getFormattedAmount } from '@zonofi/common';
-import { ProductImage, TableSkeleton } from '@zonofi/shared';
+import {
+  Chips,
+  ChipsListItem,
+  ProductImage,
+  SHARED_SVGS,
+  TableSkeleton,
+} from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
 import {
   POLineData,
@@ -9,7 +15,6 @@ import {
   useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useRecommendedProducts } from '../hooks/use-recommended-products';
-import { Chips, ChipsListItem, SVGS } from '@zonofi/seller-components';
 import { AddToCartBtn } from '../components/add-to-cart-btn';
 
 interface CreateOrderRecommendedProductsProps {
@@ -160,18 +165,19 @@ export const CreateOrderRecommendedProducts: React.FC<
                                         src={
                                           SchemeTypes.BUYXGETY ===
                                           item?.promotionType
-                                            ? SVGS.FreeOfferSVG
-                                            : SVGS.DiscountOfferSVG
+                                            ? SHARED_SVGS.FreeOfferSVG
+                                            : SHARED_SVGS.DiscountOfferSVG
                                         }
                                         width="20"
                                         height="20"
                                         alt="discount"
                                       />
                                       <span className="product-promotion-item-text primary-font-regular">
-                                        {item?.promotionType ===
+                                        {item?.name}
+                                        {/* {item?.promotionType ===
                                         SchemeTypes.BUYXGETY
                                           ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} free`
-                                          : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`}
+                                          : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`} */}
                                       </span>
                                     </div>
                                   ))}

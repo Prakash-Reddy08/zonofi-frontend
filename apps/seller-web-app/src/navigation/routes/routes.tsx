@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { Suspense, useCallback, useEffect } from 'react';
 import moment from 'moment-timezone';
 import {
   TrackEventType,
@@ -19,7 +19,8 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
-import chameleon from '@chamaeleonidae/chmln';
+import Intercom from '@intercom/messenger-js-sdk';
+
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -36,7 +37,7 @@ function Routes() {
   const loginTracked = useAppSelector(getLogInTracked);
   const isSessionStarted = useAppSelector(getIsSessionStarted);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-
+  const userData = useAppSelector(getUser);
   const [trackEventAPI] = useTrackEventMutation();
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
 
@@ -69,21 +70,19 @@ function Routes() {
 
   useEffect(() => {
     if (isAuthenticated)
-      getUserChannelGroups({ sellerWorkspaceId: workspaceId });
+      {  getUserChannelGroups({ sellerWorkspaceId: workspaceId });
+
+      Intercom({
+        app_id: 'orq3qg0n',
+        user_id: userData?.id, // IMPORTANT: Replace "user.id" with the variable you use to capture the user's ID
+        name: userData?.firstName + ' ' + userData?.lastName, // IMPORTANT: Replace "user.name" with the variable you use to capture the user's name
+        email: userData?.email, // IMPORTANT: Replace "user.email" with the variable you use to capture the user's email
+        // created_at: userData?., // IMPORTANT: Replace "user.createdAt" with the variable you use to capture the user's sign-up date in a Unix timestamp (in seconds) e.g. 1704067200
+      });}
   }, [workspaceId, isAuthenticated]);
 
-  useEffect(() => {
-    // Initialize Chameleon
-    chameleon.init('SsgAKbeHJt2dy93hKUjO74rOamkHpAhsWy0KoWrXX4n5wi-1TVwwZ-FNU73WoBeUFPllb3', { fastUrl: 'https://fast.chameleon.io/' });
 
-    if (isAuthenticated && userId) {
-      // Chameleon user identification
-      chameleon.identify(userId, {
-        email: user?.email,
-        name: user?.fullName,
-      });
-    }
-  }, [isAuthenticated, userId, user]);
+ 
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),

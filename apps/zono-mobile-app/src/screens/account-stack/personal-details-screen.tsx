@@ -16,6 +16,7 @@ import {
   AnimatedTextInput,
   AnimatedTextInputRef,
   InputKeyboardType,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -24,7 +25,7 @@ import {
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useEffect } from 'react';
-import { SafeAreaView, View } from 'react-native';
+import { View } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
 import { alphaNumericValidate, valueRequired } from '@zonofi/common';
 
@@ -113,11 +114,8 @@ export const PersonalDetailsScreen: React.FC<
   };
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.PERSONAL_DETAILS}
@@ -150,7 +148,7 @@ export const PersonalDetailsScreen: React.FC<
                 ref={inputRef}
                 editable={!nonEditableFields?.includes(option.label)}
                 value={option.value}
-                label={` ${option.label} `}
+                label={`${option.label}`}
                 onChangeText={(text) => {
                   setName(text);
                   text && setErrorMessage('');
@@ -190,6 +188,6 @@ export const PersonalDetailsScreen: React.FC<
           </>
         ))}
       </View>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

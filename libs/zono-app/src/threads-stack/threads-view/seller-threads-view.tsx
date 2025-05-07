@@ -1,24 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { sortThreads } from '@zonofi/chats-common';
+import React, { useCallback, useMemo } from 'react';
+import { ScrollView } from 'react-native';
 import {
-  ChannelByFolder,
-  ChannelDetails,
-  dispatch,
   getShowRoutesState,
-  getWorkspace,
   MobileSiftScreen,
-  updateShowRoutes,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyGetChannelByFolderQuery,
 } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { ThreadsTabNavigator } from './thread-tab-navigator';
 import PagerView from 'react-native-pager-view';
-import { colors, globalStyles } from '../../styles';
-import { ThreadsList, ThreadsSection } from '../threads-list';
-import { useApplyThreadsFilter } from '../../hooks';
+import { globalStyles } from '../../styles';
+import { ThreadsList } from '../threads-list';
 import { ThreadsScreenTabs } from '../../types';
 
 const MAX_THREAD_TAB_WIDTH = 180;
@@ -30,7 +22,7 @@ interface SellerThreadsViewProps {
   onActiveCheckIn: () => void;
 }
 
-export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
+const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   selectedTab,
   setSelectedTab,
   filterScreen,
@@ -39,188 +31,85 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
   const loggedInUser = useGetLoggedInUserType();
-  const currentTab = useMemo(
-    () =>
-      Object.values(ThreadsScreenTabs).slice(loggedInUser !== 'sales' ? 1 : 0)[
-        selectedTab
-      ],
-    [loggedInUser, selectedTab]
-  );
 
   const showRoutes = useAppSelector(getShowRoutesState);
-  const workspace = useAppSelector(getWorkspace);
-  const workspaceId = workspace?.id;
-  const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
-  const [fetchRoutes, routesResponse] = useLazyGetChannelByFolderQuery();
-  const [routes, setRoutes] = useState<ChannelByFolder[]>([]);
 
-  const getRoutes = useCallback(() => {
-    fetchRoutes({ sellerWorkspaceId: workspaceId, folderType: 'routes' });
-  }, []);
+  const threadTypes = useMemo(() => {
+    const tabs = Object.values(ThreadsScreenTabs);
+    if (loggedInUser !== 'sales' || !showRoutes) return tabs.slice(1);
+    return tabs;
+  }, [loggedInUser, showRoutes]);
 
-  useEffect(() => {
-    if (loggedInUser === 'sales') getRoutes();
-  }, []);
+  const currentTab = useMemo(
+    () => threadTypes[selectedTab],
+    [selectedTab, threadTypes]
+  );
 
-  useEffect(() => {
-    if (routesResponse?.isSuccess && routesResponse?.data?.length) {
-      setRoutes(routesResponse?.data);
-    }
-  }, [routesResponse]);
+  const onTabChange = useCallback(
+    (tabIndex: number, isUpdateTabIndex = false) => {
+      // case of swipe tab
+      if (isUpdateTabIndex) pagerViewRef.current?.setPage(tabIndex);
 
-  const {
-    customerThreads,
-    issueThreads,
-    groupThreads,
-    isLoading,
-    areFiltersApplied,
-  } = useApplyThreadsFilter({
-    screen: filterScreen || MobileSiftScreen.CUSTOMER_THREADS,
-    type: currentTab,
-  });
+      setSelectedTab(tabIndex);
+      const screenWidth = ACTUAL_WIDTH;
 
-  useEffect(() => {
-    const needToShowRoutes =
-      loggedInUser === 'sales' &&
-      (routesResponse?.isFetching ||
-        routesResponse?.isLoading ||
-        routes.length !== 0);
-    dispatch(updateShowRoutes(needToShowRoutes));
-  }, [loggedInUser, routes, routesResponse]);
+      // Get tab width dynamically (you may adjust this value depending on the tab width)
+      const tabWidth = MAX_THREAD_TAB_WIDTH;
+      // Calculate if the current tab is overflowing on the right or left side
+      const currentOffsetX = tabIndex * tabWidth;
 
-  const threadsData: Partial<
-    Record<
-      ThreadsScreenTabs,
-      ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
-    >
-  > = useMemo(() => {
-    const data: Partial<
-      Record<
-        ThreadsScreenTabs,
-        ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
-      >
-    > = {
-      [ThreadsScreenTabs.Routes]: [],
-      [ThreadsScreenTabs.Customers]: [],
-      [ThreadsScreenTabs.Issues]: sortThreads(issueThreads),
-      [ThreadsScreenTabs.Groups]: sortThreads(groupThreads),
-    };
+      // If current tab is on the right side, scroll accordingly
+      if (currentOffsetX + tabWidth > screenWidth) {
+        tabViewRef.current?.scrollTo({
+          x: currentOffsetX - screenWidth / 2,
+          animated: true,
+        });
+      }
 
-    if (loggedInUser === 'sales') data[ThreadsScreenTabs.Routes] = routes;
+      // If the current tab is on the left side, scroll accordingly
+      if (currentOffsetX < screenWidth) {
+        tabViewRef.current?.scrollTo({
+          x: currentOffsetX - screenWidth / 2,
+          animated: true,
+        });
+      }
+    },
+    [setSelectedTab]
+  );
 
-    if (!isBuyerAndSeller)
-      data[ThreadsScreenTabs.Customers] = sortThreads(customerThreads);
-    else {
-      const principals = customerThreads.filter(
-        ({ sellerWorkspaceId }) => sellerWorkspaceId !== workspaceId
-      );
-
-      const customers = customerThreads.filter(
-        ({ sellerWorkspaceId }) => sellerWorkspaceId === workspaceId
-      );
-      const parties = [
-        {
-          title: `${principals.length} ${Strings.PRINCIPALS}`,
-          data: sortThreads(principals),
-        },
-        {
-          title: `${customers.length} ${Strings.CUSTOMERS}`,
-          data: sortThreads(customers),
-        },
-      ];
-      data[ThreadsScreenTabs.Customers] = parties;
-    }
-
-    if (!showRoutes) {
-      delete data[ThreadsScreenTabs.Routes];
-    }
-
-    return data;
-  }, [
-    issueThreads,
-    groupThreads,
-    loggedInUser,
-    routes,
-    isBuyerAndSeller,
-    customerThreads,
-    showRoutes,
-    workspaceId,
-  ]);
-
-  const onTabChange = (tabIndex: number, isUpdateTabIndex = false) => {
-    // case of swipe tab
-    if (isUpdateTabIndex) pagerViewRef.current?.setPage(tabIndex);
-
-    setSelectedTab(tabIndex);
-    const screenWidth = ACTUAL_WIDTH;
-
-    // Get tab width dynamically (you may adjust this value depending on the tab width)
-    const tabWidth = MAX_THREAD_TAB_WIDTH;
-    // Calculate if the current tab is overflowing on the right or left side
-    const currentOffsetX = tabIndex * tabWidth;
-
-    // If current tab is on the right side, scroll accordingly
-    if (currentOffsetX + tabWidth > screenWidth) {
-      tabViewRef.current?.scrollTo({
-        x: currentOffsetX - screenWidth / 2,
-        animated: true,
-      });
-    }
-
-    // If the current tab is on the left side, scroll accordingly
-    if (currentOffsetX < screenWidth) {
-      tabViewRef.current?.scrollTo({
-        x: currentOffsetX - screenWidth / 2,
-        animated: true,
-      });
-    }
-  };
-
-  if (
-    loggedInUser === 'sales' &&
-    (routesResponse.isUninitialized ||
-      routesResponse.isFetching ||
-      routesResponse.isLoading)
-  ) {
-    return (
-      <View style={[globalStyles.alCentJcCenter, globalStyles.flex1]}>
-        <ActivityIndicator
-          color={colors['lightTheme'].brandiesBlue}
-          size={'large'}
-        />
-      </View>
-    );
-  }
+  const handleTabPress = useCallback(
+    (tab: number) => onTabChange(tab, true),
+    [onTabChange]
+  );
 
   return (
     <>
       <ThreadsTabNavigator
         ref={tabViewRef}
         selectedTab={selectedTab}
-        onTabPress={(tab) => onTabChange(tab, true)}
-        showRoutes={showRoutes}
+        onTabPress={handleTabPress}
       />
       <PagerView
         initialPage={0}
         ref={pagerViewRef}
         style={globalStyles.flex1}
         onPageSelected={(e) => {
-          onTabChange(e.nativeEvent.position);
+          handleTabPress(e.nativeEvent.position);
         }}
         useNext={false}
       >
-        {Object.entries(threadsData).map(([type, data], index) => (
+        {threadTypes.map((type, index) => (
           <ThreadsList
             key={index}
-            data={data}
-            type={type as ThreadsScreenTabs}
-            isLoading={isLoading}
-            filtersApplied={areFiltersApplied}
+            type={type}
             onActiveCheckIn={onActiveCheckIn}
             currentTab={currentTab}
+            screen={filterScreen as MobileSiftScreen}
           />
         ))}
       </PagerView>
     </>
   );
 };
+
+export const SellerThreadsView = React.memo(SellerThreadsContainer);

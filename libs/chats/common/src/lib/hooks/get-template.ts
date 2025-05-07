@@ -10,8 +10,8 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   getSelectedMessage,
-  getAllChannelsAndThreads,
   getUserPermissions,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -43,7 +43,7 @@ import {
   TemplateParameters,
 } from '@zonofi/common';
 import moment from 'moment';
-import { isArray, isEmpty, isUndefined } from 'lodash';
+import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
 import { TemplateButtonKeys, TemplateKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
@@ -151,25 +151,11 @@ const TemplateButtonsMap = (
   },
   accept_payment: {
     text: 'Review & Confirm Payment',
-    onPress: () => {
-      if (isWeb()) {
-        onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props);
-      } else {
-        onButtonPress(ChatActionType.ACCEPT_PAYMENT, props);
-      }
-    },
+    onPress: () =>
+      onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['accpetPayment', 'rejectPayment'].includes(x)
-    ),
-    permissions: ['payments_write'],
-  },
-  confirm_payment: {
-    text: 'Confirm Payment Received',
-    onPress: () => onButtonPress('accept_payment', props),
-    condition: false,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -784,7 +770,7 @@ export const useGetTemplateFromData = (
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
-  const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const channel = getChannelById(channelId)(store.getState());
   const userPermissions = useAppSelector(getUserPermissions);
   const { channelName, customerId } = channel || {};
 
@@ -838,7 +824,6 @@ export const useGetTemplateFromData = (
       customerId: msgCustomerId,
       entityId: msgData?.paymentTransactionId,
     },
-    confirm_payment: envelope,
     reject_payment: envelope,
     review_invoice: {
       customerId: msgCustomerId,
@@ -894,7 +879,9 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  const msgType = !isUndefined(msgData)
+  const hasMsgData = !isUndefined(msgData) && !isNull(msgData);
+
+  const msgType = hasMsgData
     ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
       : msgData.status === 'sendPaymentRequest'
@@ -911,7 +898,7 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  // console.log('templateName', templateName, envelope?.timetoken, type, tmpName, originalTemplate);
+  // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
@@ -925,7 +912,6 @@ export const useGetTemplateFromData = (
     }
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
-      console.log('noIntentTemplateSchema', envelope?.timetoken);
       const currentTemplate = Object.entries(
         originalTemplate as NoIntentTemplate
       )?.[0];
@@ -955,7 +941,6 @@ export const useGetTemplateFromData = (
       const templateParams = currentTemplate[1]?.params || [];
       const templateComponents = TemplateComponentsMap?.[name] || [];
       const buttons = getButtons(name);
-      console.log('templateParams', envelope?.timetoken);
 
       return {
         template: {
@@ -968,7 +953,7 @@ export const useGetTemplateFromData = (
       };
     }
   }
-  if (!isUndefined(msgData)) {
+  if (hasMsgData) {
     const orderTemplates = getOrderTemplateParams(
       data as OrderMessage,
       sellerName

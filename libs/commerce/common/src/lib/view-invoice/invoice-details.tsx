@@ -15,6 +15,7 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
 
+
 interface InvoiceDetailsProps {
   filteredData: InvoiceLine[];
   setFilteredData: (val: InvoiceLine[]) => void;
@@ -43,6 +44,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   const { theme } = React.useContext(ThemeContext);
   const searchInputRef = useRef(null);
   const [selectedTab, setSelectedTab] = useState('invoicedItems');
+  const [showTable, setShowTable] = useState<boolean>(true);
 
   const columnConfigInvoice = useAppSelector(
     getConfigByTableKey('chatActionViewInvoice')
@@ -171,20 +173,22 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
 
   useEffect(() => {
     if (searchKey.length > 0) {
-      const matches = filteredData.filter(
+      const queryLower = searchKey.toLowerCase().replace(/\s+/g, '');
+      const matches = data.filter(
         (item) =>
-          item?.skuCode
+          item.sku?.toLowerCase().replace(/\s+/g, '').includes(queryLower) ||
+          item.productTitle
             ?.toLowerCase()
-            .replace(' ', '')
-            .includes(searchKey.toLowerCase().replace(' ', '')) ||
-          item?.name
-            ?.toLowerCase()
-            .replace(' ', '')
-            .includes(searchKey.toLowerCase().replace(' ', ''))
+            .replace(/\s+/g, '')
+            .includes(queryLower)
       );
+
       setFilteredData(matches);
-    } else setFilteredData(data);
-  }, [searchKey]);
+      setShowTable(matches.length !== 0);
+    } else {
+      setFilteredData(data);
+    }
+  }, [searchKey, data]);
 
   const tabs = ['invoicedItems'];
 
@@ -239,14 +243,21 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
           </div>
         </div>
       </div>
-
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(filteredData ?? []) ?? []}
-        minHeight={'72vh'}
-        maxHeight={'72vh'}
-        wrapperClassName="fixActionColumn"
-      />
+      {!showTable ? (
+        <div
+          style={{ fontFamily: 'Segoe-UI-VF', marginTop: 20, textAlign: 'center' }}
+        >
+          No Invoice Items Found
+        </div>
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(filteredData ?? []) ?? []}
+          minHeight={'72vh'}
+          maxHeight={'72vh'}
+          wrapperClassName="fixActionColumn"
+        />
+      )}
     </section>
   );
 };

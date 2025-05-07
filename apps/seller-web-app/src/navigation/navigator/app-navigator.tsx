@@ -14,6 +14,8 @@ import {
   CommerceWebApp,
   CommsWebApp,
   SalesMemberDetailsFromReportScreen,
+  SellerSurveyCreator,
+  SellerSurveyRenderer,
 } from '../../screens';
 import {
   dispatch,
@@ -146,12 +148,30 @@ const AppNavigator: React.FC = () => {
     determineShouldSettingsHeaderBeRendered(location);
 
   if (location.pathname === '/') {
-    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    navigate(ALL_ROUTES.HOME_PAGE.path);
   }
 
   if (isLoggedInOnBehalf) {
-    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    navigate(ALL_ROUTES.HOME_PAGE.path);
   }
+
+  useEffect(() => {
+    const isOnboardingPath = onboardingRoutes
+      .map((route) => route.value)
+      .includes(location.pathname);
+
+    if (isAuthenticated && isOnboardingPath) {
+      navigate(ALL_ROUTES.HOME_PAGE.path, {
+        replace: true,
+        state: { refUrl: location.pathname + location.search },
+      });
+    } else if (!isAuthenticated && !isOnboardingPath) {
+      navigate(ALL_ROUTES.LOGIN.path, {
+        replace: true,
+        state: { refUrl: location.pathname + location.search },
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (pubnub && userId) {
@@ -287,6 +307,24 @@ const AppNavigator: React.FC = () => {
                 }
               />
             ))}
+          <Route
+            path="/admin/survey"
+            element={
+              <BaseLayout
+                component={permissions([], SellerSurveyCreator)}
+                header={false}
+              />
+            }
+          />
+          <Route
+            path="/admin/surveyform"
+            element={
+              <BaseLayout
+                component={permissions([], SellerSurveyRenderer)}
+                header={false}
+              />
+            }
+          />
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}

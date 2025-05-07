@@ -1,9 +1,16 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { X, ChevronDown } from 'lucide-react';
+import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 interface CategoryOption {
   id: number;
   name: string;
+  parentId: number;
+  chidrens: boolean;
+}
+
+interface CategoryNode extends CategoryOption {
+  children: CategoryNode[];
 }
 
 interface CategorySelectorProps {
@@ -12,6 +19,26 @@ interface CategorySelectorProps {
   availableCategories: CategoryOption[];
   isLoading: boolean;
 }
+
+// Helper function to build a tree from the flat category list.
+const buildCategoryTree = (categories: CategoryOption[]): CategoryNode[] => {
+  const nodes: Record<number, CategoryNode> = {};
+  // Initialize nodes with an empty children array.
+  categories.forEach((cat) => {
+    nodes[cat.id] = { ...cat, children: [] };
+  });
+  const tree: CategoryNode[] = [];
+  categories.forEach((cat) => {
+    // If a parent exists in our nodes, push this node as a child.
+    if (nodes[cat.parentId]) {
+      nodes[cat.parentId].children.push(nodes[cat.id]);
+    } else {
+      // Otherwise, this node is a root node.
+      tree.push(nodes[cat.id]);
+    }
+  });
+  return tree;
+};
 
 export const CategorySelector: React.FC<CategorySelectorProps> = ({
   selectedCategories,
@@ -56,6 +83,65 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
     );
   };
 
+  // Build the tree structure from the availableCategories.
+  const categoryTree = useMemo(
+    () => buildCategoryTree(availableCategories),
+    [availableCategories]
+  );
+
+  // Recursive function to render a category node (and its children).
+  const renderCategoryNode = (node: CategoryNode, level: number = 0) => {
+    return (
+      <div
+        key={node.id}
+        className="category-dropdown-item"
+        style={{ paddingLeft: `${level * 20}px` }}
+      >
+        <button
+          type="button"
+          className={`category-option ${
+            selectedCategories.includes(node.id.toString()) ? 'selected' : ''
+          }`}
+          style={{
+            cursor: !availableCategories?.find((x) => x?.id === node?.id)
+              ?.chidrens
+              ? 'pointer'
+              : 'default',
+          }}
+          onClick={() => {
+            if (
+              !availableCategories?.find((x) => x?.id === node?.id)?.chidrens
+            ) {
+              handleCategoryClick(node.id.toString());
+            }
+          }}
+        >
+          {!availableCategories?.find((x) => x?.id === node?.id)?.chidrens ? (
+            <img
+              alt="checkbox"
+              src={
+                selectedCategories.includes(node.id.toString())
+                  ? SHARED_SVGS.CheckBoxZonoBlue
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCategoryClick(node.id.toString());
+              }}
+              style={{ cursor: 'pointer', marginRight: '8px' }}
+            />
+          ) : null}
+          {node.name}
+        </button>
+        {node.children.length > 0 && (
+          <div>
+            {node.children.map((child) => renderCategoryNode(child, level + 1))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   if (isLoading) {
     return (
       <div className="form-field category-selector">
@@ -69,7 +155,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
 
   return (
     <div className="form-field category-selector" ref={dropdownRef}>
-      <label>Choose a Category</label>
+      <span>Choose a Category</span>
       <div
         className={`category-select ${isOpen ? 'open' : ''}`}
         onClick={() => setIsOpen(!isOpen)}
@@ -101,20 +187,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
       </div>
       {isOpen && (
         <div className="category-dropdown">
-          {availableCategories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              className={`category-option ${
-                selectedCategories.includes(category.id.toString())
-                  ? 'selected'
-                  : ''
-              }`}
-              onClick={() => handleCategoryClick(category.id.toString())}
-            >
-              {category.name}
-            </button>
-          ))}
+          {categoryTree.map((node) => renderCategoryNode(node))}
         </div>
       )}
     </div>
