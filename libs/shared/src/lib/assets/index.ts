@@ -1046,3 +1046,5 @@ export const SHARED_SVGS = {
   HourGlass,
   SignUpBg,
 };
+
+export * from './svgs/sidebar-icons';

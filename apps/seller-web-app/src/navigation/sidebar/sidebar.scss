@@ -43,6 +43,45 @@
       justify-content: space-between;
       padding: 12px 0;
 
+      .items-list {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+
+        .primary-item {
+          padding: 6px;
+          border-radius: 12px;
+          align-items: center;
+          justify-content: center;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+
+          &.is-active {
+            background: linear-gradient(
+              22.2deg,
+              #e83535 14.59%,
+              #8135e8 51.66%,
+              #35a7e8 85.6%
+            );
+            padding: 20px 6px;
+            border-radius: 50px;
+          }
+
+          .item-text {
+            writing-mode: vertical-lr;
+            color: #ffffff;
+            font-size: 10px;
+            transform: rotate(180deg);
+          }
+
+          &:hover {
+            background-color: #ffffff29;
+          }
+        }
+      }
+
       .profile-options {
         display: flex;
         flex-direction: column;

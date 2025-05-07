@@ -1,11 +1,15 @@
 import React from 'react';
 import { ProfileOptions, ProfileOptionsProps } from './profile-options';
-import { PrimaryTabs } from './primary-tabs';
+import { PrimaryTabs, PrimaryTabsProps } from './primary-tabs';
 
-export const PrimarySidebarList: React.FC<ProfileOptionsProps> = (props) => {
+export type PrimarySidebarListProps = PrimaryTabsProps & ProfileOptionsProps;
+
+export const PrimarySidebarList: React.FC<PrimarySidebarListProps> = (
+  props
+) => {
   return (
     <div className="primary-list">
-      <PrimaryTabs />
+      <PrimaryTabs {...props} />
       <ProfileOptions {...props} />
     </div>
   );
