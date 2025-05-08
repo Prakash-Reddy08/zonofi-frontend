@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Divider, EmptyStateView, SectionList, Text } from '../../common';
@@ -117,6 +118,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
     return threads.length;
   }, [routes.length, threads.length, type]);
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
+  const loggedInUserType = useGetLoggedInUserType();
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -124,7 +126,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   }, []);
 
   const fetchData = ({ refresh }: { refresh: boolean }) => {
-    if (type === ThreadsScreenTabs.Routes) {
+    if (loggedInUserType === 'sales' && type === ThreadsScreenTabs.Routes) {
       getRoutes();
     } else {
       fetchThreadsList({
