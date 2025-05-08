@@ -139,7 +139,10 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
               ).format('YYYY-MM-DD'),
             }
           : {}),
-        companyName: sellerDetails?.companyName,
+        spaceName: sellerDetails?.companyName,
+        ...(sellerDetails?.tradeName?.length !== 0
+          ? { companyName: sellerDetails?.tradeName }
+          : {}),
         address: {
           address1: sellerDetails?.address,
           address2: '',
