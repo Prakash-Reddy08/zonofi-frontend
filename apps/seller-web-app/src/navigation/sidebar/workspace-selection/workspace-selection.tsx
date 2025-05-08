@@ -27,7 +27,7 @@ export const WorkspaceSelection: React.FC = () => {
         anchorEl={anchorEl}
         handleOpen={handleOpen}
         handleClose={handleClose}
-        trigger={<WorkspaceAvatar {...workspace} />}
+        trigger={<WorkspaceAvatar {...workspace} shadow={true} />}
       >
         <div className="workspace-list">
           {workspaces.map((w, i) => (

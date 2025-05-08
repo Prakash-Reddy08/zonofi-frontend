@@ -113,7 +113,15 @@ export const CreateSchemePreview: React.FC<CreateSchemePreviewProps> = ({
                   fontSize="12px"
                 />
               )}
-              <div style={{ height: 30, width: 30 }}>
+              <div
+                style={{
+                  height: 26,
+                  width: 26,
+                  ...(createSchemeData?.schemeType !== 'freeProduct'
+                    ? { transform: 'scale(1.3)' }
+                    : {}),
+                }}
+              >
                 <Player
                   src={
                     createSchemeData?.schemeType === 'freeProduct'
@@ -132,7 +140,7 @@ export const CreateSchemePreview: React.FC<CreateSchemePreviewProps> = ({
                 width: 100,
                 height: 16,
                 ...globalStyles.mT6,
-                ...globalStyles.mB6
+                ...globalStyles.mB6,
               }}
             />
           )}

@@ -129,7 +129,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             ListFooterComponent={
               !isEmpty(productVariantsData) && isPaging ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
                 />
               ) : null

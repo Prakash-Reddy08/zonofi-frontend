@@ -43,7 +43,7 @@ export const useSyncHistory = () => {
   const config = useAppSelector(getSettingsPreference);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isSyncing, setIsSyncing] = useState(false);
-  const selectedErpType = useAppSelector(getSelectedErpType);
+  const erpSystemCode = useAppSelector(getSelectedErpType);
   const calendarRef = useRef<HTMLDivElement>(null);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
@@ -67,6 +67,19 @@ export const useSyncHistory = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
       case ListErpUploadsStatus.CONFIRMED:
       case ListErpUploadsStatus.PROCESSING:
@@ -177,7 +190,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(selectedErpType && { selectedErpType }),
+        ...(erpSystemCode && { erpSystemCode }),
       },
     });
     setState([
@@ -209,7 +222,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(selectedErpType && { selectedErpType }),
+        ...(erpSystemCode && { erpSystemCode }),
       },
       body: {
         date: {
@@ -292,7 +305,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(selectedErpType && { selectedErpType }),
+        ...(erpSystemCode && { erpSystemCode }),
       },
       body: {
         date: {
@@ -322,7 +335,7 @@ export const useSyncHistory = () => {
       params: {
         pageNo: 1,
         pageSize: 40,
-        ...(selectedErpType && { selectedErpType }),
+        ...(erpSystemCode && { erpSystemCode }),
       },
     });
   };
@@ -409,7 +422,7 @@ export const useSyncHistory = () => {
     state,
     setState,
     isOnline,
-    selectedErpType,
+    erpSystemCode,
     calendarRef,
     handleSelect,
     config,

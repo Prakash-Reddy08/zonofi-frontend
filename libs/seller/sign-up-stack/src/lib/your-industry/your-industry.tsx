@@ -107,7 +107,9 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                   )}
                 </span>
                 <div>
-                  <h3>{ind.title}</h3>
+                  <div className="industry_sec-title primary-font-semibold">
+                    {ind.title}
+                  </div>
                   <p>{ind.description}</p>
                 </div>
               </div>
