@@ -326,9 +326,7 @@ export const MyAccount: React.FC = () => {
   };
 
   const areCompanyDetailsValid = () => {
-    if (_.isEmpty(firmDetails.gstin)) {
-      return setErrorMessage('gstNumber', "Gst Number can't be empty.");
-    } else if (_.isEmpty(firmDetails.firmEmail)) {
+    if (_.isEmpty(firmDetails.firmEmail)) {
       return setErrorMessage('firmEmail', "Firm Email can't be empty.");
     } else if (!validateEmail(firmDetails.firmEmail)) {
       return setErrorMessage('firmEmail', 'Please enter a valid email.');
