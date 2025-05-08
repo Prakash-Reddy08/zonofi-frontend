@@ -320,10 +320,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
+<<<<<<< HEAD
 
                       dispatch(updateChecklistItemCompleted('Create Campaign'));
                       isChecklistSidebarRendering &&
                       navigate(ALL_ROUTES.HOME_PAGE.path);
+=======
+>>>>>>> 1520170b82 (create-campaign-hot-fix)
                       onButtonClick();
                     }
                   },
