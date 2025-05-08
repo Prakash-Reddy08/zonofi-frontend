@@ -443,31 +443,11 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             }}
                           >
                             <ZoInputText
-                              name={
-                                index === 0
-                                  ? createSchemeData?.schemeType ==
-                                    'freeProduct'
-                                    ? 'Max Order Quantity'
-                                    : 'Discount(%)'
-                                  : ''
-                              }
-                              title={
-                                index === 0
-                                  ? createSchemeData?.schemeType ==
-                                    'freeProduct'
-                                    ? 'Max Order Quantity'
-                                    : 'Discount(%)'
-                                  : ''
-                              }
+                              name={index === 0 ? 'Max Order Quantity' : ''}
+                              title={index === 0 ? 'Max Order Quantity' : ''}
                               value={value}
                               inputFieldProps={{
-                                name:
-                                  index === 0
-                                    ? createSchemeData?.schemeType ==
-                                      'freeProduct'
-                                      ? 'Max Order Quantity'
-                                      : 'Discount(%)'
-                                    : '',
+                                name: index === 0 ? 'Max Order Quantity' : '',
                                 value: value,
                                 onChange: (e) => {
                                   const maxOrderQtyArray =
@@ -475,20 +455,10 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   maxOrderQtyArray[index] = Number(
                                     e.target.value
                                   );
-                                  const discountPercentageArray =
-                                    createSchemeData?.slabs?.discountPercentage;
-                                  discountPercentageArray[index] = Number(
-                                    e.target.value
-                                  );
+
                                   onChange('slabs', {
                                     ...createSchemeData?.slabs,
-                                    ...(createSchemeData?.schemeType ==
-                                    'freeProduct'
-                                      ? { maxOrderQuantity: maxOrderQtyArray }
-                                      : {
-                                          discountPercentage:
-                                            discountPercentageArray,
-                                        }),
+                                    maxOrderQuantity: maxOrderQtyArray,
                                   });
                                 },
                                 type: 'number',
@@ -521,11 +491,31 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             }}
                           >
                             <ZoInputText
-                              name={index === 0 ? 'Free Product' : ''}
-                              title={index === 0 ? 'Free Product' : ''}
+                              name={
+                                index === 0
+                                  ? createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                    ? 'Free Product'
+                                    : 'Discount(%)'
+                                  : ''
+                              }
+                              title={
+                                index === 0
+                                  ? createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                    ? 'Free Product'
+                                    : 'Discount(%)'
+                                  : ''
+                              }
                               value={value}
                               inputFieldProps={{
-                                name: index === 0 ? 'Free Product' : '',
+                                name:
+                                  index === 0
+                                    ? createSchemeData?.schemeType ==
+                                      'freeProduct'
+                                      ? 'Free Product'
+                                      : 'Discount(%)'
+                                    : '',
                                 value: value,
                                 onChange: (e) => {
                                   const freeProductArray =
@@ -533,9 +523,21 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   freeProductArray[index] = Number(
                                     e.target.value
                                   );
+                                  const discountPercentageArray =
+                                    createSchemeData?.slabs?.discountPercentage;
+                                  discountPercentageArray[index] = Number(
+                                    e.target.value
+                                  );
                                   onChange('slabs', {
                                     ...createSchemeData?.slabs,
-                                    freeProduct: freeProductArray,
+
+                                    ...(createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                      ? { freeProduct: freeProductArray }
+                                      : {
+                                          discountPercentage:
+                                            discountPercentageArray,
+                                        }),
                                   });
                                 },
                                 type: 'number',
