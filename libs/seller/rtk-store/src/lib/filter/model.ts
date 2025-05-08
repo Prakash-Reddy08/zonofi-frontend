@@ -88,11 +88,19 @@ export enum ListInputItemOptions {
   TemplateCategory = 'Template Category',
   sourceFilter = 'Order Source',
   userType = 'User Type',
+  pinCode = 'Pin Code',
+  district = 'District',
+  salesmen = 'Salesmen',
+  fulfillments = 'Fulfillments',
 }
 
 export enum TreeInputItemOptions {
   threadRoutes = 'Routes',
   threadSegments = 'Segments',
+}
+
+export enum ListInputItemOptionsWithSearch {
+  customers = 'Customers',
 }
 
 export enum StringInputItemOptions {
@@ -130,8 +138,12 @@ export interface FilterInputs {
   calendarInputItem?: CalendarInputItem;
   sortField: SortField;
   treeInputItem?: TreeInputItem;
+  listInputItemWithSearch?: ListInputItemWithSearch;
 }
 
+export type ListInputItemWithSearch = {
+  [key in ListInputItemOptionsWithSearch]: InputItem[];
+};
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
