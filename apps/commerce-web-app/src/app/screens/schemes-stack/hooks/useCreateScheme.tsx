@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CreateSchemeInitialState,
+  DivisionDaum,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
   useAppSelector,
+  useCreateBuyXGetYMutation,
+  useCreateProductDiscountMutation,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
@@ -17,6 +20,7 @@ const schemeInitialState = {
     minOrderQuantity: [0],
     maxOrderQuantity: [0],
     freeProduct: [0],
+    discountPercentage: [0],
   },
   startDate: '',
   startTime: '',
@@ -26,6 +30,7 @@ const schemeInitialState = {
   isSpecific: false,
   customers: [],
   cfas: [],
+  stateCodes: [],
 };
 
 export const useCreateScheme = () => {
@@ -40,6 +45,10 @@ export const useCreateScheme = () => {
     useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [createSchemeFreeProduct, createSchemeFreeProductResponse] =
+    useCreateBuyXGetYMutation();
+  const [createSchemeDiscount, createSchemeDiscountResponse] =
+    useCreateProductDiscountMutation();
 
   const getProductDetails = () => {
     productDetailsAPI({
@@ -79,13 +88,110 @@ export const useCreateScheme = () => {
     navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
   };
 
+  const onSubmit = () => {
+    let cfaDivisionCodes: any[] = [];
+    createSchemeData?.cfas?.forEach((cfa) => {
+      const temp = cfa?.divisionData?.map((division: DivisionDaum) => {
+        return {
+          cfaCode: cfa?.fulfillmentLocationCode,
+          divisionCode: division?.code,
+        };
+      });
+      cfaDivisionCodes?.push(...temp);
+    });
+
+    const customerCodes = createSchemeData?.customers?.map(
+      (customer) => customer?.distributorCode
+    );
+
+    const slabsLength = createSchemeData?.slabs?.minOrderQuantity?.length;
+    const sku = [
+      productDetailsAPIResponse?.data?.products?.[0]?.productVariants?.[0]
+        ?.sku || '',
+    ];
+
+    if (createSchemeData?.schemeType === 'freeProduct') {
+      createSchemeFreeProduct({
+        workspaceId: workspaceId,
+        name: createSchemeData?.schemeName,
+        enabled: true,
+        startsAt: createSchemeData?.startDate,
+        endsAt: createSchemeData?.endDate,
+        promotionCode: createSchemeData?.schemeCode,
+        cfaDivisionCodes: cfaDivisionCodes,
+        customerCodes: customerCodes,
+        stateCodes: createSchemeData?.stateCodes,
+        slabs: Array(slabsLength)
+          .fill(0)
+          .map((_, index) => {
+            return {
+              qtyXFrom: String(
+                createSchemeData?.slabs?.minOrderQuantity[index]
+              ),
+              qtyXTo: String(createSchemeData?.slabs?.maxOrderQuantity[index]),
+              qtyY: String(createSchemeData?.slabs?.freeProduct[index]),
+              type: 'inclusive',
+              SkusX: sku,
+              SkusY: sku,
+            };
+          }),
+      });
+    } else {
+      createSchemeDiscount({
+        workspaceId: workspaceId,
+        name: createSchemeData?.schemeName,
+        enabled: true,
+        startsAt: createSchemeData?.startDate,
+        endsAt: createSchemeData?.endDate,
+        promotionCode: createSchemeData?.schemeCode,
+        cfaDivisionCodes: cfaDivisionCodes,
+        customerCodes: customerCodes,
+        stateCodes: createSchemeData?.stateCodes,
+        skus: sku,
+        slabs: Array(slabsLength)
+          .fill(0)
+          .map((_, index) => {
+            return {
+              minimumQty: createSchemeData?.slabs?.minOrderQuantity[index],
+              maximumQty: createSchemeData?.slabs?.maxOrderQuantity[index],
+              discountPercentage:
+                createSchemeData?.slabs?.discountPercentage[index],
+              entity: 'product',
+            };
+          }),
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (createSchemeFreeProductResponse?.isSuccess) {
+      onClose()
+    }
+  }, [createSchemeFreeProductResponse]);
+
+  useEffect(() => {
+    if (createSchemeDiscountResponse?.isSuccess) {
+      onClose()
+    }
+  }, [createSchemeDiscountResponse]);
+
+  const isLoading = useMemo(() => {
+    return (
+      createSchemeDiscountResponse?.isLoading ||
+      createSchemeFreeProductResponse?.isLoading
+    );
+  }, [createSchemeDiscountResponse, createSchemeFreeProductResponse]);
+
   return {
     createSchemeData,
-    selectedProduct: productDetailsAPIResponse?.data?.products?.[0]?.productVariants?.[0],
+    selectedProduct:
+      productDetailsAPIResponse?.data?.products?.[0]?.productVariants?.[0],
     onChange,
     currentStep,
     setCurrentStep,
     steps,
     onClose,
+    onSubmit,
+    isLoading
   };
 };

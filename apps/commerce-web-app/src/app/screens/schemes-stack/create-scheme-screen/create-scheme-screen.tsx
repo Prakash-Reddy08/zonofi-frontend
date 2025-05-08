@@ -17,6 +17,8 @@ export const CreateSchemeScreen: React.FC = () => {
     steps,
     onClose,
     selectedProduct,
+    onSubmit,
+    isLoading
   } = useCreateScheme();
 
   return (
@@ -27,6 +29,8 @@ export const CreateSchemeScreen: React.FC = () => {
         steps={steps}
         onClose={onClose}
         setCurrentStep={setCurrentStep}
+        onSubmit={onSubmit}
+        isLoading={isLoading}
       />
       <CreateSchemeDetails
         createSchemeData={createSchemeData}
