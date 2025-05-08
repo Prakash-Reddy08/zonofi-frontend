@@ -74,9 +74,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </h3>
               <span>
                 Valid till{' '}
-                {moment(
-                  planAndSubscriptionDetails?.subscription?.nextBillingAt || ''
-                ).format('DD MMM YYYY')}
+                {planAndSubscriptionDetails?.subscription?.nextBillingAt
+                  ? moment(
+                      planAndSubscriptionDetails?.subscription?.nextBillingAt ||
+                        ''
+                    ).format('DD MMM YYYY')
+                  : '-'}
               </span>
             </div>
           </div>
