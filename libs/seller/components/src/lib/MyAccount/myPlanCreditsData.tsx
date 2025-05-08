@@ -354,7 +354,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               <span className="icon"></span>Price per order:{' '}
               {`${getFormattedAmount(
                 Number(planAndSubscriptionDetails?.perOrderPrice) ?? 0
-              )}/message`}
+              )}`}
             </span>
           </span>
         </div>
