@@ -97,6 +97,7 @@ export const MyAccount: React.FC = () => {
   const [details, setDetails] = useState({
     timeZone: '',
     currency: '',
+    language: '',
   });
   const [firmDetails, setFirmDetails] = useState({
     gstin: '',
@@ -167,6 +168,7 @@ export const MyAccount: React.FC = () => {
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
       currency: workspaceData?.defaultCurrencyCode ?? undefined,
+      language: workspaceData?.isoLanguageCode === 'hi' ? 'Hindi' : 'English',
     });
   };
 
@@ -285,9 +287,10 @@ export const MyAccount: React.FC = () => {
         spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
         gstin: firmDetails.gstin,
-        ...(firmDetails?.language
-          ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
-          : {}),
+        isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
+        // ...(firmDetails?.language
+        //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
+        //   : {}),
       });
     }
   };
@@ -307,6 +310,7 @@ export const MyAccount: React.FC = () => {
       workspaceId,
       defaultCurrencyCode: details.currency,
       timeZone: details.timeZone,
+      isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
     });
   };
   const { accountBalance } = useMemo(() => {
@@ -423,6 +427,7 @@ export const MyAccount: React.FC = () => {
                 onEdit={openOtherDetailsEdit}
                 timeZone={workspaceData?.timeZone}
                 currency={workspaceData?.defaultCurrencyCode}
+                language={workspaceData?.isoLanguageCode}
               />
             </div>
           </div>
