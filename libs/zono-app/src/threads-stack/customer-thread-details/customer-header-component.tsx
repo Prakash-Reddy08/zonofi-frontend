@@ -128,7 +128,7 @@ export const CustomerHeaderComponent: React.FC<
                 visible={!isShowLoader}
                 height={ACTUAL_HEIGHT * 0.02}
                 width={ACTUAL_WIDTH * 0.3}
-                shimmerStyle={[globalStyles.mT6,globalStyles.borderRd6]}
+                shimmerStyle={[globalStyles.mT6, globalStyles.borderRd6]}
               >
                 <Text
                   style={[
@@ -137,9 +137,12 @@ export const CustomerHeaderComponent: React.FC<
                     { color: colors['lightTheme'].black },
                   ]}
                 >
-                  {`+91 ${customerInfo?.phone?.slice(3) ?? ''}`}{' '}
+                  {customerInfo?.phone && `+91 ${customerInfo.phone.slice(3)}`}
+                  {customerInfo?.phone &&
+                    address?.address1 &&
+                    ` ${Strings.DOT_SEPERATOR_M} `}
                   {address?.address1 || address?.address2
-                    ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
+                    ? formatAddress(address)
                     : ''}
                 </Text>
               </ShimmerView>
