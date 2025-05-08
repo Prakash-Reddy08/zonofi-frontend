@@ -28,6 +28,7 @@
 
     .heading {
       color: #262626;
+      font-size: 20px;
     }
 
     .sub-heading {
@@ -90,4 +91,12 @@
   flex: 1;
   text-align: center;
   color: #595959;
+}
+.gstErrorMsg {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: #dd360c;
+  font-size: 12px;
+  margin-top: 2px;
 }
