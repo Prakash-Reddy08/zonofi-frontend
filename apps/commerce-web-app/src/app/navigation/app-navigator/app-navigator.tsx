@@ -48,6 +48,7 @@ import {
   CampaignDetailScreen,
   ProductsUploadHistory,
   CustomersUploadHistory,
+  CreateSchemeScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -257,7 +258,7 @@ export const AppNavigator = () => {
           element: permissionWrapper([], ProductsUploadHistory),
         }))
       )}
-      
+
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY].map(
           (path) => ({
@@ -387,6 +388,20 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW,
+          CUSTOMER_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW.permissions,
+            CreateSchemeScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map((path) => ({
           path,

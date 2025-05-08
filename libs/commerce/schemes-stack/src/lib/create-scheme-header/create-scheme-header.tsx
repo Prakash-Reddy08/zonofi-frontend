@@ -6,31 +6,21 @@ import {
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { DualButton, GetString } from '@zonofi/zo-components';
-import {
-  dispatch,
-  updateSearchActive,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
 import { ScreenStepper } from '@zonofi/shared';
 
 interface CampaignHeaderProps {
-  steps?: string[];
+  steps: string[];
   currentStep: string;
-  onClick?: () => void;
   onClose: () => void;
-  error: string;
-  onCloseDrawer?: () => void;
-  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
+  setCurrentStep: React.Dispatch<React.SetStateAction<string>>;
   getPrimaryButtonStatus: () => boolean;
 }
 export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
   steps,
   currentStep,
-  onClick,
   onClose,
-  onCloseDrawer,
   setCurrentStep,
   getPrimaryButtonStatus,
 }) => {
@@ -38,13 +28,10 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
     <Hoverable>
       {(isHovered) => (
         <div
-          className="create-scheme-header-coin-close-btn"
+          className="create-scheme-header-close-btn"
           style={{ backgroundColor: isHovered ? '#ebf6fd' : 'transparent' }}
           onClick={() => {
-            onCloseDrawer && onCloseDrawer();
-            onClose();
-            dispatch(updateSearchActive(false));
-            dispatch(updateSearchKey(''));
+            onClose && onClose();
           }}
         >
           <CustomSvg
@@ -65,7 +52,7 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
         }}
       >
           <>
-            <div className="create-scheme-header-back-icon-header">
+            <div className="create-scheme-header-back-icon">
               {currentStep !== 'Details' ? (
                 <img
                   alt="back-btn"
@@ -73,7 +60,7 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
                   height={'20px'}
                   width={'20px'}
                   onClick={() => {
-                      onClick && onClick();
+                    setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
                   }}
                   style={{
                     cursor: 'pointer',
@@ -104,7 +91,9 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
           text: currentStep === 'Details' ? 'Next' : 'Publish Scheme',
           onClick: () => {
             if (currentStep === 'Details') {
+              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
             } else {
+              
             }
           },
           styles: { padding: '0px 16px' },
