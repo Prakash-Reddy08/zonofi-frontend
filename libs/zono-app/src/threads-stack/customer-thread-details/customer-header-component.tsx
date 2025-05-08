@@ -34,26 +34,18 @@ export const CustomerHeaderComponent: React.FC<
   const { customerInfo, channelName } = channel || {};
 
   // Safely parse address with fallback
-  const address = React.useMemo(() => {
-    try {
-      return customerInfo?.physicalAddress
-        ? JSON.parse(customerInfo.physicalAddress)
-        : {};
-    } catch {
-      return {};
-    }
-  }, [customerInfo?.physicalAddress]);
+  const address = customerInfo?.physicalAddress;
 
   const formattedPhone = React.useMemo(() => {
-    if (!customerInfo?.phone) return '';
+    if (!customerInfo?.telephone) return '';
     try {
-      const cleanedPhone = customerInfo.phone.replace(/\D/g, '');
+      const cleanedPhone = customerInfo.telephone.replace(/\D/g, '');
       const phoneDigits = cleanedPhone.slice(-10);
       return phoneDigits.length === 10 ? `+91 ${phoneDigits}` : '';
     } catch {
       return '';
     }
-  }, [customerInfo?.phone]);
+  }, [customerInfo?.telephone]);
 
   const addressText = React.useMemo(() => {
     try {
@@ -175,27 +167,28 @@ export const CustomerHeaderComponent: React.FC<
               >
                 {customerInfo?.companyName ?? channelName}
               </Text>
-
-              <ShimmerView
-                visible={!isShowLoader}
-                height={ACTUAL_HEIGHT * 0.02}
-                width={ACTUAL_WIDTH * 0.3}
-                shimmerStyle={[globalStyles.mT6, globalStyles.borderRd6]}
-              >
-                {infoText && (
-                  <Text
-                    style={[
-                      globalStyles.ttHovesRegular14,
-                      globalStyles.mT6,
-                      { color: colors['lightTheme'].black },
-                    ]}
-                    numberOfLines={2}
-                    ellipsizeMode="tail"
-                  >
-                    {infoText}
-                  </Text>
-                )}
-              </ShimmerView>
+              {isShowLoader ? (
+                <ShimmerView
+                  visible={false}
+                  height={ACTUAL_HEIGHT * 0.02}
+                  width={ACTUAL_WIDTH * 0.3}
+                  shimmerStyle={[globalStyles.mT6, globalStyles.borderRd6]}
+                />
+              ) : infoText ? (
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular14,
+                    globalStyles.mT6,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                  numberOfLines={2}
+                  ellipsizeMode="tail"
+                >
+                  {infoText}
+                </Text>
+              ) : (
+                <></>
+              )}
             </View>
 
             <Avatar
