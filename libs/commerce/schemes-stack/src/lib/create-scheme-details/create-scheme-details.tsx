@@ -81,7 +81,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
 
   return (
     <div className="create-scheme">
-      <div style={{width: '64%', minWidth: 550}}>
+      <div style={{ width: '64%', minWidth: 550 }}>
         {currentStep === 'Details' ? (
           <GetString
             text="Scheme Details"
@@ -182,13 +182,14 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                     overrideCellWidth={true}
                     customStyles={{
                       borderBottom: '1px solid #EEEFF2',
+                      backgroundColor: '#fff',
                     }}
                     tableContainerStyles={{
                       border: '1px solid #D9D9D9',
                       borderTopWidth: '0px',
                       borderRadius: 8,
                     }}
-                    wrapperClassName={'custom-table'}
+                    wrapperClassName={'fixActionColumn custom-table'}
                   />
                 </div>
 
@@ -406,6 +407,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   minOrderQtyArray[index] = Number(
                                     e.target.value
                                   );
+
                                   onChange('slabs', {
                                     ...createSchemeData?.slabs,
                                     minOrderQuantity: minOrderQtyArray,
@@ -441,11 +443,31 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             }}
                           >
                             <ZoInputText
-                              name={index === 0 ? 'Max Order Quantity' : ''}
-                              title={index === 0 ? 'Max Order Quantity' : ''}
+                              name={
+                                index === 0
+                                  ? createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                    ? 'Max Order Quantity'
+                                    : 'Discount(%)'
+                                  : ''
+                              }
+                              title={
+                                index === 0
+                                  ? createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                    ? 'Max Order Quantity'
+                                    : 'Discount(%)'
+                                  : ''
+                              }
                               value={value}
                               inputFieldProps={{
-                                name: index === 0 ? 'Max Order Quantity' : '',
+                                name:
+                                  index === 0
+                                    ? createSchemeData?.schemeType ==
+                                      'freeProduct'
+                                      ? 'Max Order Quantity'
+                                      : 'Discount(%)'
+                                    : '',
                                 value: value,
                                 onChange: (e) => {
                                   const maxOrderQtyArray =
@@ -453,9 +475,20 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   maxOrderQtyArray[index] = Number(
                                     e.target.value
                                   );
+                                  const discountPercentageArray =
+                                    createSchemeData?.slabs?.discountPercentage;
+                                  discountPercentageArray[index] = Number(
+                                    e.target.value
+                                  );
                                   onChange('slabs', {
                                     ...createSchemeData?.slabs,
-                                    maxOrderQuantity: maxOrderQtyArray,
+                                    ...(createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                      ? { maxOrderQuantity: maxOrderQtyArray }
+                                      : {
+                                          discountPercentage:
+                                            discountPercentageArray,
+                                        }),
                                   });
                                 },
                                 type: 'number',
