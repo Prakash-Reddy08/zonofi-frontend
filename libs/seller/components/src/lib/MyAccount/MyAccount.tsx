@@ -1,11 +1,8 @@
-import React, { useState, useEffect, useContext, useRef, useMemo } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   useAppSelector,
   getWorkspace,
-  useLazyGetWorkspaceQuery,
   getUserData,
-  useLazyGetHierarchyListQuery,
   useUpdateWorkspaceDetailsMutation,
   useUpdateUserMutation,
   dispatch,
@@ -15,23 +12,10 @@ import {
   BillingAndPlanDetailsResponse,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
-import { Text, View, ScrollView, Dimensions } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
-import {
-  LinearGradientCard,
-  NewSwitchTabs,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
-import { Button } from 'react-native-paper';
+import { Dimensions } from 'react-native';
+import { NewSwitchTabs } from '@zonofi/shared';
 import _ from 'lodash';
-import { FirmDetails } from './FirmDetails';
-import { UserProfile } from './UserProfile';
-import { TimeZoneAndHierarchyDetails } from './TimeZoneAndHierarchyDetails';
-import { FirmAddress } from './FirmAddress';
-import { FirmLicense } from './FirmLicense';
 import './myAccount.scss';
-import { display } from '@mui/system';
 import { useMyAccount } from './hooks/useMyAccout';
 import { Profile } from './Profile';
 import { MyPlanCreditsData } from './myPlanCreditsData';
@@ -52,20 +36,11 @@ export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const sellerWorkspaceId = searchParams.get('workspaceId');
   const hostedPageId = searchParams.get('hostedpage_id');
   const [isSaveActive, setIsSaveActive] = useState(false);
-  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const workspaceId = workspaceData.id;
   const { user } = workspaceData;
   const userData = useAppSelector(getUserData);
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-  const [modal, setModal] = useState<boolean>(false);
-  const [showState, setShowState] = useState(false);
-  const [getHierarchyList] = useLazyGetHierarchyListQuery();
-  const [isUserUpdated, setIsUserUpdated] = useState(false);
-  const [isworkspaceUpdated, setIsworkspaceUpdated] = useState(false);
   const [screenWidth, setScreenWidth] = useState(
     Dimensions.get('window').width
   );
@@ -74,7 +49,6 @@ export const MyAccount: React.FC = () => {
     selectedTab,
     setSelectedTab,
     modalState,
-    setModalState,
     onCloseModal,
     openCompanyEdit,
     openContactEdit,
@@ -82,6 +56,7 @@ export const MyAccount: React.FC = () => {
     getCreditAndBillilngAPICall,
     getCreditAndBillilngAPIResponse,
   } = useMyAccount();
+
   useEffect(() => {
     const handleScreenResize = () => {
       setScreenWidth(Dimensions.get('window').width);
@@ -119,16 +94,6 @@ export const MyAccount: React.FC = () => {
   const [updateWorkspaceDetails, updateWorkspaceDetailsResponse] =
     useUpdateWorkspaceDetailsMutation();
   const [updateUserToServer, updateUserResponse] = useUpdateUserMutation();
-  const [hierarchy, setHierarchy] = useState({
-    communicationHierarchy: '',
-    routeHierarchy: '',
-  });
-  const [effects, setEffects] = useState({
-    showCurrency: false,
-    showTimeZone: false,
-    showHierarchy: false,
-    showRoutesHierarchy: false,
-  });
   const [details, setDetails] = useState({
     timeZone: '',
     currency: '',
@@ -162,29 +127,16 @@ export const MyAccount: React.FC = () => {
     return emailPattern.test(email);
   };
 
-  const validateGSTNumber = (gstNumber) => {
-    const regex =
-      /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/;
-    const trimmedGSTNumber = gstNumber.replace(/\s/g, '');
-    if (regex.test(trimmedGSTNumber)) {
-      return true;
-    } else {
-      return false;
-    }
-  };
-
   const retryPayment = () => {
     setPaymentStatusModal(false);
     setIsTopUpModalOpen(true);
   };
 
   const isGstinDisabled =
-    (_.isEmpty(workspaceData?.businessDetails?.gstin) ||
-      _.isUndefined(workspaceData?.businessDetails?.gstin) ||
-      _.isNull(workspaceData?.businessDetails?.gstin) ||
-      addressErrorMsg?.gstNumber.isShow) &&
-    workspaceResponse?.isSuccess &&
-    !_.isEmpty(workspaceResponse?.data)
+    _.isEmpty(workspaceData?.businessDetails?.gstin) ||
+    _.isUndefined(workspaceData?.businessDetails?.gstin) ||
+    _.isNull(workspaceData?.businessDetails?.gstin) ||
+    addressErrorMsg?.gstNumber.isShow
       ? false
       : true;
 
@@ -266,41 +218,7 @@ export const MyAccount: React.FC = () => {
   }, [paymentStatusRes]);
 
   useEffect(() => {
-    const firmDetaisLanguageConfig =
-      firmDetails.language === 'English' ? 'en' : 'hi';
-    if (
-      firmDetails.gstin !== workspaceData?.businessDetails?.gstin ||
-      firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
-      firmDetails.firmName !== workspaceData?.businessDetails?.legalName ||
-      firmDetails.companyRefCode !==
-        workspaceData?.businessDetails?.companyRefCode ||
-      firmDetails.spaceName !== workspaceData?.spaceName ||
-      firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
-      firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
-      firmDetails.physicalAddress.city !== physicalAddress?.city ||
-      firmDetails.physicalAddress.state !== physicalAddress?.state ||
-      details.timeZone !== workspaceData?.timeZone ||
-      details.currency !== workspaceData?.defaultCurrencyCode ||
-      firmDetaisLanguageConfig !== workspaceData?.isoLanguageCode ||
-      _.isNull(physicalAddress)
-    ) {
-      setIsworkspaceUpdated(true);
-    } else {
-      setIsworkspaceUpdated(false);
-    }
-  }, [firmDetails, details]);
-
-  useEffect(() => {
-    if (userData.firstName !== userDetails.username) {
-      setIsUserUpdated(true);
-    } else {
-      setIsUserUpdated(false);
-    }
-  }, [userDetails]);
-
-  useEffect(() => {
     setFirmDetailsValues();
-    setIsSaveActive(false);
   }, []);
 
   const setErrorMessage = (key: string, msg: string) => {
@@ -366,10 +284,8 @@ export const MyAccount: React.FC = () => {
         companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
-        communicationHierarchy: hierarchy.communicationHierarchy,
         spaceName: firmDetails.spaceName,
         companyEmail: firmDetails.firmEmail,
-        routeHierarchy: hierarchy.routeHierarchy,
         gstin: firmDetails.gstin,
         ...(firmDetails?.language
           ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
@@ -395,12 +311,7 @@ export const MyAccount: React.FC = () => {
       timeZone: details.timeZone,
     });
   };
-  const {
-    planAndSubscriptionDetails,
-    accountBalance,
-    messageConsumption,
-    orderConsumption,
-  } = useMemo(() => {
+  const { accountBalance } = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
     return {
@@ -431,7 +342,6 @@ export const MyAccount: React.FC = () => {
         })
       );
       onCloseModal();
-      setIsworkspaceUpdated(false);
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
         showToast({
@@ -455,7 +365,6 @@ export const MyAccount: React.FC = () => {
         })
       );
       onCloseModal();
-      setIsUserUpdated(false);
     } else if (updateUserResponse?.isError) {
       dispatch(
         showToast({
@@ -468,77 +377,16 @@ export const MyAccount: React.FC = () => {
     }
   }, [updateUserResponse]);
 
-  const renderButton = () => {
-    const gradientColor = isSaveActive
-      ? Object.values(theme.gradientButton)
-      : ['#999', '#999'];
-    return (
-      <LinearGradient
-        colors={gradientColor}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 0.0, x: 1.0 }}
-        style={styles.linearGradient}
-      >
-        <Button
-          uppercase={false}
-          style={[styles.button]}
-          disabled={!isSaveActive}
-          onPress={() => {
-            if (isUserUpdated && isworkspaceUpdated) {
-              saveUserProfile();
-              saveFirmDetails();
-            } else if (isUserUpdated) {
-              saveUserProfile();
-            } else if (isworkspaceUpdated) {
-              saveFirmDetails();
-            }
-          }}
-        >
-          <Text
-            style={{
-              color: colors.white.color,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            }}
-          >
-            Save Changes
-          </Text>
-        </Button>
-      </LinearGradient>
-    );
-  };
-
-  useEffect(() => {
-    fetchWorkspace();
-    getHierarchyList({ workspaceId: workspaceId });
-  }, []);
-
   useEffect(() => {
     console.log('paymentProcessing: ', paymentProcessing);
     console.log('paymentSuccess: ', paymentSuccess);
   }, [paymentProcessing, paymentSuccess]);
 
-  const myAccountSection = () => {
+  const MyAccountSection = () => {
     return (
-      <div className="myAccountSection">
+      <div className="my-account-section">
         <div className="cards-container">
           <div className="cardstyle_sec">
-            {/* <ScrollView
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="always"
-          contentContainerStyle={[styles.container]}
-          scrollEnabled={
-            (effects.showCurrency && !_.isEmpty(details.currency)) ||
-              (effects.showHierarchy &&
-                !_.isEmpty(hierarchy.communicationHierarchy)) ||
-              (effects.showRoutesHierarchy &&
-                !_.isEmpty(hierarchy.routeHierarchy)) ||
-              (showState && !_.isEmpty(firmDetails.physicalAddress.state)) ||
-              (effects.showTimeZone && !_.isEmpty(details.timeZone)) ||
-              modal
-              ? false
-              : true
-          }
-        > */}
             <div className="companyDetails_sec">
               <div className="company-profile">
                 <Profile
@@ -546,34 +394,9 @@ export const MyAccount: React.FC = () => {
                   setDetails={setUserDetails}
                   details={userDetails}
                   setIsSaveActive={setIsSaveActive}
-                  setModal={setModal}
                 />
               </div>
-              {/* <FirmDetails
-              firmDetails={firmDetails}
-              setFirmDetails={setFirmDetails}
-              setIsSaveActive={setIsSaveActive}
-              addressErrorMsg={addressErrorMsg}
-              setAddressErrorMsg={setAddressErrorMsg}
-              screenWidth={screenWidth}
-              isGstinDisabled={isGstinDisabled}
-            />
-            <FirmAddress
-              workspaceData={workspaceData}
-              firmDetails={firmDetails}
-              setFirmDetails={setFirmDetails}
-              setEffects={setEffects}
-              setIsSaveActive={setIsSaveActive}
-              setShowState={setShowState}
-              showState={showState}
-              addressErrorMsg={addressErrorMsg}
-              setAddressErrorMsg={setAddressErrorMsg}
-              screenWidth={screenWidth}
-            />
-            <FirmLicense
-              workspaceData={workspaceData}
-              screenWidth={screenWidth}
-            /> */}
+
               <CompanyDetails
                 companyName={workspaceData?.businessDetails?.legalName}
                 tradeName={workspaceData?.spaceName}
@@ -586,15 +409,6 @@ export const MyAccount: React.FC = () => {
               />
             </div>
             <div className="contactDetails_sec">
-              {/* <UserProfile
-              setIsSaveActive={setIsSaveActive}
-              userDetails={userDetails}
-              setUserDetails={setUserDetails}
-              setModal={setModal}
-              addressErrorMsg={addressErrorMsg}
-              setAddressErrorMsg={setAddressErrorMsg}
-              screenWidth={screenWidth}
-            /> */}
               <ContactDetails
                 name={user?.firstName || '-'}
                 phoneNumber={`+${user?.mobile?.slice(
@@ -607,25 +421,12 @@ export const MyAccount: React.FC = () => {
               />
             </div>
             <div className="otherDetails_sec">
-              {/* <TimeZoneAndHierarchyDetails
-              workspaceData={workspaceData}
-              setEffects={setEffects}
-              setDetails={setDetails}
-              details={details}
-              setHierarchy_={setHierarchy}
-              setShowState={setShowState}
-              setIsSaveActive={setIsSaveActive}
-              screenWidth={screenWidth}
-            /> */}
               <OtherDetails
                 onEdit={openOtherDetailsEdit}
                 timeZone={workspaceData?.timeZone}
                 currency={workspaceData?.defaultCurrencyCode}
               />
             </div>
-
-            {/* </ScrollView> */}
-            {/* {renderButton()} */}
           </div>
           <div className="myPlanCredit_sec">
             <MyPlanCreditsData
@@ -654,7 +455,6 @@ export const MyAccount: React.FC = () => {
               setIsSaveActive={setIsSaveActive}
               userDetails={userDetails}
               setUserDetails={setUserDetails}
-              setModal={setModal}
               addressErrorMsg={addressErrorMsg}
               setAddressErrorMsg={setAddressErrorMsg}
               isOpen={true}
@@ -721,7 +521,7 @@ export const MyAccount: React.FC = () => {
   const renderTab = () => {
     switch (selectedTab) {
       case 0:
-        return myAccountSection();
+        return <MyAccountSection />;
       case 1:
         return <ManageAccount />;
       default:
@@ -746,35 +546,3 @@ export const MyAccount: React.FC = () => {
     </div>
   );
 };
-
-const styles = EStyleSheet.create({
-  linearGradient: {
-    borderRadius: '5rem',
-    marginVertical: '30rem',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 56,
-    width: 281,
-  },
-  button: {
-    height: '56rem',
-    borderRadius: '6rem',
-    justifyContent: 'center',
-  },
-  cardStyle: {
-    // marginLeft: 10,
-    // marginTop: 10,
-    // paddingHorizontal: 20,
-    width: '50%',
-    height: '99%',
-    maxWidth: '110vw',
-    maxHeight: '89.5vh',
-    // maxWidth: '110vh',
-    borderRadius: 4,
-    position: 'relative',
-    zIndex: 0,
-  },
-  // container: {
-
-  // },
-});
