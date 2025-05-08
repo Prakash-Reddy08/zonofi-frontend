@@ -35,21 +35,19 @@ export const WorkspaceItem: React.FC<WorkspaceItemProps> = ({
 
   const onWorkspaceSelection = () => {
     dispatch(selectWorkspace(workspace));
-    dispatch(clearSession());
-    dispatch(removeEvents());
-    navigate(ALL_ROUTES.HOME_PAGE.path);
     regenerateToken({
       token,
       refreshToken,
       workspaceId: workspace.id,
     });
-    onClick();
   };
 
   useEffect(() => {
     if (regenerateTokenResponse?.isSuccess) {
       getUserPermissions();
       clearDataOnWorkspaceSwitch();
+      navigate(ALL_ROUTES.HOME_PAGE.path);
+      onClick();
     }
   }, [regenerateTokenResponse.isSuccess]);
 

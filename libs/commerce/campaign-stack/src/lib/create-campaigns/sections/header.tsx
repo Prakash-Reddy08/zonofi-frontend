@@ -11,10 +11,12 @@ import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import {
   CampaignActionType,
   dispatch,
+  getShowChecklistSidebar,
   PublishStatus,
   updateChecklistItemCompleted,
   updateSearchActive,
   updateSearchKey,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
@@ -74,6 +76,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setPublishNow,
 }) => {
   const navigate = useNavigate();
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -315,7 +318,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       dispatch(updateSearchKey(''));
                     } else {
                       dispatch(updateChecklistItemCompleted('Create Campaign'));
-                      navigate(ALL_ROUTES.HOME_PAGE.path);
+                      isChecklistSidebarRendering &&
+                        navigate(ALL_ROUTES.HOME_PAGE.path);
                       onButtonClick();
                     }
                   },

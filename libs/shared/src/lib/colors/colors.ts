@@ -394,36 +394,32 @@ export const colors = {
   zonoBlurBlue: {
     color: '#E8F4FA',
   },
-  avatarColor1: {
-    color: '#C8FAF9',
-  },
-  avatarColor2: {
-    color: '#E8D6FE',
-  },
-  avatarColor3: {
-    color: '#FEE2BE',
-  },
-  avatarColor4: {
-    color: '#E5F9B3',
-  },
-  avatarColor5: {
-    color: '#CDFAE4',
-  },
-  avatarColor6: {
-    color: '#F9D5FE',
-  },
-  avatarColor7: {
-    color: '#BEEBFC',
-  },
-  avatarColor8: {
-    color: '#FFDAEE',
-  },
-  avatarColor9: {
-    color: '#FDF7BC',
-  },
-  avatarColor10: {
-    color: '#DDDEFF',
-  },
+  avatarColors: [
+    '#C2DBFF',
+    '#C8FAF9',
+    '#E8D6FE',
+    '#FEE2BE',
+    '#E5F9B3',
+    '#CDFAE4',
+    '#F9D5FE',
+    '#BEEBFC',
+    '#FFDAEE',
+    '#FDF7BC',
+    '#DDDEFF',
+  ],
+  avatarTextColors: [
+    '#0058D9',
+    '#007F7E',
+    '#6A3FBF',
+    '#B37400',
+    '#5A8F00',
+    '#007F5E',
+    '#A03FBF',
+    '#0073A0',
+    '#BF3F8F',
+    '#B39F00',
+    '#3F3FBF',
+  ],
   tagColors: [
     { background: '#DBD1F5', color: '#24118A' },
     { background: '#EFFBDA', color: '#7AA049' },
