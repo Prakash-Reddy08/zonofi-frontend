@@ -34,26 +34,18 @@ export const CustomerHeaderComponent: React.FC<
   const { customerInfo, channelName } = channel || {};
 
   // Safely parse address with fallback
-  const address = React.useMemo(() => {
-    try {
-      return customerInfo?.physicalAddress
-        ? JSON.parse(customerInfo.physicalAddress)
-        : {};
-    } catch {
-      return {};
-    }
-  }, [customerInfo?.physicalAddress]);
+  const address = customerInfo?.physicalAddress;
 
   const formattedPhone = React.useMemo(() => {
-    if (!customerInfo?.phone) return '';
+    if (!customerInfo?.telephone) return '';
     try {
-      const cleanedPhone = customerInfo.phone.replace(/\D/g, '');
+      const cleanedPhone = customerInfo.telephone.replace(/\D/g, '');
       const phoneDigits = cleanedPhone.slice(-10);
       return phoneDigits.length === 10 ? `+91 ${phoneDigits}` : '';
     } catch {
       return '';
     }
-  }, [customerInfo?.phone]);
+  }, [customerInfo?.telephone]);
 
   const addressText = React.useMemo(() => {
     try {
