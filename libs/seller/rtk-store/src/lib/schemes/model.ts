@@ -1,4 +1,6 @@
+import { CustomerData } from '../customers';
 import { ProductVariants } from '../products';
+import { Location } from '../cfa';
 
 export interface CreateSchemeDiscountRequest {
   workspaceId: string;
@@ -287,4 +289,24 @@ export interface FetchSchemesSearchParams {
     pageSize: number;
     searchKey: string;
   };
+}
+
+
+export interface CreateSchemeInitialState {
+  schemeName: string;
+  schemeCode: string;
+  schemeType: string;
+  slabs: {
+    minOrderQuantity: number[];
+    maxOrderQuantity: number[];
+    freeProduct: number[];
+  };
+  startDate: any;
+  endDate: any;
+  startTime: any;
+  endTime: any;
+  applySchemeFor: string;
+  isSpecific: boolean;
+  cfas: Location[];
+  customers: CustomerData[];
 }
