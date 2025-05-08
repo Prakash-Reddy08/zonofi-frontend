@@ -18,14 +18,15 @@ export const CreateSchemeScreen: React.FC = () => {
     onClose,
     selectedProduct,
     onSubmit,
-    isLoading
+    isLoading,
+    getPrimaryButtonStatus
   } = useCreateScheme();
 
   return (
     <div className="create-scheme-screen">
       <CreateSchemeHeader
         currentStep={currentStep}
-        getPrimaryButtonStatus={() => true}
+        getPrimaryButtonStatus={getPrimaryButtonStatus}
         steps={steps}
         onClose={onClose}
         setCurrentStep={setCurrentStep}
