@@ -209,18 +209,53 @@ export const WabaAddNewAccountDrawer: React.FC<
               'Email ID'
             )}
           </div>
-          {!embeddedSignupLink && (
-            <ZoButton
-              variant="primary"
-              label="Generate"
-              onClick={() => {
-                generateEmbeddedSignupLink({
-                  sellerWorkspaceId: sellerWorkspaceId,
-                });
-              }}
-              type="button"
-            />
-          )}
+          <div>
+            <div>
+              {embeddedSignupLink && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px',
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: '4px',
+                    width: 'fit-content',
+                  }}
+                >
+                  <div
+                    className="font-primary-regular"
+                    style={{ fontSize: '14px', color: '#000000' }}
+                  >
+                    {embeddedSignupLink}
+                  </div>
+                  <img
+                    src={Z_SVGS.Copy}
+                    alt="copy-link"
+                    width={16}
+                    height={16}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() =>
+                      navigator.clipboard.writeText(embeddedSignupLink)
+                    }
+                  />
+                </div>
+              )}
+            </div>
+            {!embeddedSignupLink && (
+              <ZoButton
+                variant="primary"
+                label="Generate Link"
+                onClick={() => {
+                  generateEmbeddedSignupLink({
+                    sellerWorkspaceId: sellerWorkspaceId,
+                  });
+                  dispatch(updateChecklistItemCompleted('Generate WABA Link'));
+                }}
+                type="button"
+              />
+            )}
+          </div>
         </div>
       </div>
     </DrawerWrapperNew>
