@@ -313,6 +313,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             src={SHARED_LOTTIES.OfferDiscountLottie}
                             loop
                             autoplay
+                            style={{ transform: 'scale(1.3)' }}
                           />
                         </div>
                         <Radio
@@ -366,6 +367,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                     style={{
                       ...globalStyles.displayFlex,
                       ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                      ...globalStyles.mB12
                     }}
                   >
                     <div
