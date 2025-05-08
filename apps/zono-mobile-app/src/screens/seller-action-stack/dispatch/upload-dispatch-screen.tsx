@@ -437,7 +437,7 @@ export const UploadDispatchScreen: React.FC<
         onPress={onSubmitButtonPress}
       >
         {isSubmitButtonLoading ? (
-          <ActivityIndicator color={colors['lightTheme'].white} />
+          <ActivityIndicator color={colors['lightTheme'].white} size={"small"}/>
         ) : (
           <Text
             style={[

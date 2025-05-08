@@ -83,7 +83,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.001}
         ListFooterComponent={
-          paginatedLoading ? <ActivityIndicator size={'large'} /> : null
+          paginatedLoading ? <ActivityIndicator size={'small'} /> : null
         }
         ListEmptyComponent={() => (
           <EmptyStateView
