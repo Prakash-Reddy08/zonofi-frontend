@@ -48,7 +48,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     <SignUpContainer otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-bold seller-font-size-heading heading">
+          <span className="primary-font-semibold seller-font-size-heading heading">
             Join ZöTok in Seconds
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
