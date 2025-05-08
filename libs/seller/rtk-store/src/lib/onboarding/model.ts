@@ -116,6 +116,7 @@ export interface ShareInviteRequest {
 export interface CreateSellerRequest {
   gstIn?: string;
   companyName: string;
+  spaceName: string;
   address: {
     address1: string;
     address2: string;
