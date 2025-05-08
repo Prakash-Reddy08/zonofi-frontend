@@ -195,8 +195,8 @@ export const MyAccount: React.FC = () => {
     setFirmDetails({
       gstin: workspaceData?.businessDetails?.gstin,
       firmEmail: workspaceData?.businessDetails?.companyEmail ?? '',
-      firmName: workspaceData?.businessDetails?.legalName ?? '',
-      spaceName: workspaceData?.spaceName ?? '',
+      firmName: workspaceData?.spaceName ?? '',
+      spaceName: workspaceData?.businessDetails?.legalName ?? '',
       companyRefCode: workspaceData?.code ?? '',
       physicalAddress: {
         postcode: physicalAddress?.postcode ?? initialAddress?.postcode,
@@ -271,10 +271,10 @@ export const MyAccount: React.FC = () => {
     if (
       firmDetails.gstin !== workspaceData?.businessDetails?.gstin ||
       firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
-      firmDetails.firmName !== workspaceData?.businessDetails?.legalName ||
+      firmDetails.firmName !== workspaceData?.spaceName ||
       firmDetails.companyRefCode !==
         workspaceData?.businessDetails?.companyRefCode ||
-      firmDetails.spaceName !== workspaceData?.spaceName ||
+      firmDetails.spaceName !== workspaceData?.businessDetails?.legalName ||
       firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
       firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
       firmDetails.physicalAddress.city !== physicalAddress?.city ||
@@ -362,12 +362,12 @@ export const MyAccount: React.FC = () => {
       updateWorkspaceDetails({
         physicalAddress: firmDetails.physicalAddress,
         workspaceId,
-        legalName: firmDetails.firmName,
+        legalName: firmDetails.spaceName,
         companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
         communicationHierarchy: hierarchy.communicationHierarchy,
-        spaceName: firmDetails.spaceName,
+        spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
         routeHierarchy: hierarchy.routeHierarchy,
         gstin: firmDetails.gstin,
@@ -576,8 +576,8 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <CompanyDetails
-                companyName={workspaceData?.businessDetails?.legalName}
-                tradeName={workspaceData?.spaceName}
+                companyName={workspaceData?.spaceName}
+                tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
                 address={address}
