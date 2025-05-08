@@ -175,27 +175,28 @@ export const CustomerHeaderComponent: React.FC<
               >
                 {customerInfo?.companyName ?? channelName}
               </Text>
-
-              <ShimmerView
-                visible={!isShowLoader}
-                height={ACTUAL_HEIGHT * 0.02}
-                width={ACTUAL_WIDTH * 0.3}
-                shimmerStyle={[globalStyles.mT6, globalStyles.borderRd6]}
-              >
-                {infoText && (
-                  <Text
-                    style={[
-                      globalStyles.ttHovesRegular14,
-                      globalStyles.mT6,
-                      { color: colors['lightTheme'].black },
-                    ]}
-                    numberOfLines={2}
-                    ellipsizeMode="tail"
-                  >
-                    {infoText}
-                  </Text>
-                )}
-              </ShimmerView>
+              {isShowLoader ? (
+                <ShimmerView
+                  visible={false}
+                  height={ACTUAL_HEIGHT * 0.02}
+                  width={ACTUAL_WIDTH * 0.3}
+                  shimmerStyle={[globalStyles.mT6, globalStyles.borderRd6]}
+                />
+              ) : infoText ? (
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular14,
+                    globalStyles.mT6,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                  numberOfLines={2}
+                  ellipsizeMode="tail"
+                >
+                  {infoText}
+                </Text>
+              ) : (
+                <></>
+              )}
             </View>
 
             <Avatar
