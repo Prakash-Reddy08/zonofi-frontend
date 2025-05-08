@@ -1,0 +1,174 @@
+// This file provides mock implementations for React Native components
+// to allow the web app to build without errors
+
+const emptyComponent = () => null;
+const emptyObject = {};
+const emptyFunction = () => {};
+
+// Mock for codegenNativeComponent
+export function codegenNativeComponent(componentName) {
+  return componentName;
+}
+
+// Mock common React Native components and APIs
+export const View = emptyComponent;
+export const Text = emptyComponent;
+export const Image = emptyComponent;
+export const ScrollView = emptyComponent;
+export const FlatList = emptyComponent;
+export const TouchableOpacity = emptyComponent;
+export const KeyboardAwareScrollView = emptyComponent;
+export const KeyboardAwareInterface = {};
+export const withDecay = emptyFunction;
+export const WithDecayConfig = {};
+
+// SVG components
+export const Svg = emptyComponent;
+export const Circle = emptyComponent;
+export const Rect = emptyComponent;
+export const Path = emptyComponent;
+export const G = emptyComponent;
+export const Defs = emptyComponent;
+export const LinearGradient = emptyComponent;
+export const Stop = emptyComponent;
+
+// React Native Utilities
+export const StyleSheet = {
+  create: (styles) => styles,
+  flatten: (styles) => styles,
+};
+
+export const Animated = {
+  View: emptyComponent,
+  createAnimatedComponent: (component) => component,
+  timing: emptyFunction,
+  spring: emptyFunction,
+  Value: function() { return { interpolate: emptyFunction }; },
+};
+
+export const Dimensions = {
+  get: () => ({ width: 0, height: 0 }),
+};
+
+export const Platform = {
+  OS: 'web',
+  select: (obj) => obj.web || obj.default || emptyObject,
+};
+
+// For react-native-svg
+export const RNSVGSvgViewManager = {};
+export const RNSVGPathManager = {};
+export const RNSVGCircleManager = {};
+export const RNSVGRectManager = {};
+
+// For React Navigation
+export const createDrawerNavigator = () => ({
+  Navigator: emptyComponent,
+  Screen: emptyComponent,
+});
+
+export const useNavigation = () => ({
+  navigate: emptyFunction,
+  goBack: emptyFunction,
+  setOptions: emptyFunction,
+});
+
+export const useRoute = () => ({
+  params: {},
+});
+
+export const NavigationContainer = emptyComponent;
+
+// For react-native-screens
+export const Screen = emptyComponent;
+export const ScreenContainer = emptyComponent;
+export const ScreenStack = emptyComponent;
+export const ScreenStackHeaderConfig = emptyComponent;
+
+// Add these exports for react-native-vector-icons
+export const createIconSet = () => {
+  const EmptyComponent = () => null;
+  EmptyComponent.Button = () => null;
+  return EmptyComponent;
+};
+
+export const createIconSetFromFontello = () => {
+  const EmptyComponent = () => null;
+  EmptyComponent.Button = () => null;
+  return EmptyComponent;
+};
+
+export const createMultiStyleIconSet = () => {
+  const EmptyComponent = () => null;
+  EmptyComponent.Button = () => null;
+  return EmptyComponent;
+};
+
+export const createIconButtonComponent = () => {
+  return () => null;
+};
+
+// Export common icon sets
+export const AntDesign = () => null;
+export const Entypo = () => null;
+export const EvilIcons = () => null;
+export const Feather = () => null;
+export const FontAwesome = () => null;
+export const FontAwesome5 = () => null;
+export const Fontisto = () => null;
+export const Foundation = () => null;
+export const Ionicons = () => null;
+export const MaterialCommunityIcons = () => null;
+export const MaterialIcons = () => null;
+export const Octicons = () => null;
+export const SimpleLineIcons = () => null;
+export const Zocial = () => null;
+
+// Add Button components to each icon set
+AntDesign.Button = () => null;
+Entypo.Button = () => null;
+EvilIcons.Button = () => null;
+Feather.Button = () => null;
+FontAwesome.Button = () => null;
+FontAwesome5.Button = () => null;
+Fontisto.Button = () => null;
+Foundation.Button = () => null;
+Ionicons.Button = () => null;
+MaterialCommunityIcons.Button = () => null;
+MaterialIcons.Button = () => null;
+Octicons.Button = () => null;
+SimpleLineIcons.Button = () => null;
+Zocial.Button = () => null;
+
+// Keep only one default export at the end
+const EmptyDefault = () => null;
+EmptyDefault.Button = () => null;
+
+const iconSets = {
+  AntDesign,
+  Entypo,
+  EvilIcons,
+  Feather,
+  FontAwesome,
+  FontAwesome5,
+  Fontisto,
+  Foundation,
+  Ionicons,
+  MaterialCommunityIcons,
+  MaterialIcons,
+  Octicons,
+  SimpleLineIcons,
+  Zocial
+};
+
+Object.entries(iconSets).forEach(([name, component]) => {
+  component.displayName = name;
+  component.Button = () => null;
+
+  // Ensure ESM compatibility for imports like `import MaterialCommunityIcons from ...`
+  Object.defineProperty(component, '__esModule', { value: true });
+  Object.defineProperty(component, 'default', { value: component });
+});
+
+
+export default EmptyDefault; 

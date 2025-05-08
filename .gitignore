@@ -12,7 +12,7 @@
 /apps/seller-native-app/node_modules
 /apps/zono-mobile-app/node_modules
 
-# project json 
+# project json
 
 # /apps/commerce-web-app/project.json
 # /apps/support-web-app/project.json
@@ -166,3 +166,6 @@ apps/zono-mobile-app-e2e/artifacts
 ## Nested node_modules
 
 node_modules/
+
+vite.config.*.timestamp*
+vitest.config.*.timestamp*

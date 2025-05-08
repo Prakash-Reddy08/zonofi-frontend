@@ -1,13 +1,9 @@
 {
   "presets": [
-    [
-      "@nx/react/babel",
-      {
-        "runtime": "automatic"
-      }
-    ],
+    ["@babel/preset-react", {
+      "runtime": "automatic"
+    }],
     ["@babel/preset-env", { "useBuiltIns": "entry" }],
-    "@babel/preset-react",
     "@babel/preset-flow",
     "@babel/preset-typescript"
   ],

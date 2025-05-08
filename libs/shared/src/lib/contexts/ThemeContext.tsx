@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode } from 'react';
+import  { createContext, ReactNode, useState, useEffect } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '@zonofi/common';
@@ -1555,14 +1555,14 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const { children } = props;
   const env = getConfigValue('ENV');
 
-  const [currentTheme, setCurrentTheme] = React.useState<Theme>(
+  const [currentTheme, setCurrentTheme] = useState<Theme>(
     env === Environment.PHARM_CONNECT
       ? appTheme.light
       : appTheme.zonoDigital.light
   );
 
   // Retrieve the data from localStorage on initial load
-  React.useEffect(() => {
+  useEffect(() => {
     const currentThemeString = localStorage.getItem('currentTheme');
     if (currentThemeString !== null) {
       setCurrentTheme(

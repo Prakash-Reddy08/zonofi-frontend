@@ -5,7 +5,7 @@ import { FlatList } from 'react-native';
 import { View, StyleSheet, Text, TouchableOpacity, Image } from 'react-native';
 import { Divider } from 'react-native-paper';
 
-import { InVoiceItem } from 'libs/commerce/common/src/lib/download-button/invoice-item';
+import { InVoiceItem } from '@zonofi/commerce-common';
 
 import { isEmpty } from 'lodash';
 

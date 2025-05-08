@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect } from 'react';
+import { Suspense, useCallback, useEffect } from 'react';
 import moment from 'moment-timezone';
 import {
   TrackEventType,
@@ -51,7 +51,7 @@ function Routes() {
     trackEventAPI({ eventType: TrackEventType.SESSION_END });
   }, [trackEventAPI]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (isAuthenticated && !loginTracked && !isSessionStarted) {
       trackSessionStart();
     }

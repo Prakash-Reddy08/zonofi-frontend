@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState } from 'react';
 import { Text, Platform, TouchableOpacity } from 'react-native';
 import { useLinkProps } from '@react-navigation/native';
 
@@ -6,7 +6,7 @@ const TouchableOpacityWithLink = ({ to, action, children, ...rest }) => {
   const { onPress, ...props } = useLinkProps({ to, action });
   const { containerStyle, isSelectedChannelId } = rest;
 
-  const [isHovered, setIsHovered] = React.useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   if (Platform.OS === 'web') {
     // It's important to use a `View` or `Text` on web instead of `TouchableX`

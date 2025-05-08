@@ -3,65 +3,38 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/super-admin-web-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
+      "executor": "@nx/vite:build",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
-        "compiler": "babel",
-        "outputPath": "dist/apps/super-admin-web-app",
-        "index": "apps/super-admin-web-app/src/index.html",
-        "baseHref": "/",
-        "main": "apps/super-admin-web-app/src/main.ts",
-        "polyfills": "apps/super-admin-web-app/src/polyfills.ts",
-        "tsConfig": "apps/super-admin-web-app/tsconfig.app.json",
-        "assets": [
-          "apps/super-admin-web-app/src/favicon.ico",
-          "apps/super-admin-web-app/src/assets"
-        ],
-        "styles": [],
-        "scripts": [],
-        "progress": true
+        "outputPath": "dist/apps/super-admin-web-app"
       },
       "configurations": {
         "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/super-admin-web-app/webpack.config.dev.js"
+          "mode": "development"
         },
         "production": {
-          "fileReplacements": [
-            {
-              "replace": "apps/super-admin-web-app/src/environments/environment.ts",
-              "with": "apps/super-admin-web-app/src/environments/environment.prod.ts"
-            }
-          ],
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/super-admin-web-app/webpack.config.prod.js"
+          "mode": "production"
         }
       }
     },
     "serve": {
-      "executor": "@nx/react:module-federation-dev-server",
+      "executor": "@nx/vite:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "super-admin-web-app:build",
-        "port": 4203
+        "buildTarget": "super-admin-web-app:build"
       },
       "configurations": {
         "development": {
-          "buildTarget": "super-admin-web-app:build:development"
+          "buildTarget": "super-admin-web-app:build:development",
+          "hmr": true
         },
         "production": {
-          "buildTarget": "super-admin-web-app:build:production"
+          "buildTarget": "super-admin-web-app:build:production",
+          "hmr": false
         }
       }
     },
@@ -99,7 +72,22 @@
       "options": {
         "command": "node scripts/compress-build-files.js super-admin && node scripts/rename-build-files.js super-admin"
       }
+    },
+    "preview": {
+      "dependsOn": ["build"],
+      "executor": "@nx/vite:preview-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "super-admin-web-app:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "super-admin-web-app:build:development"
+        },
+        "production": {
+          "buildTarget": "super-admin-web-app:build:production"
+        }
+      }
     }
-  },
-  "tags": []
+  }
 }

@@ -3,64 +3,38 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/comms-web-app",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
+      "executor": "@nx/vite:build",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
-        "compiler": "babel",
-        "outputPath": "dist/apps/comms-web-app",
-        "index": "apps/comms-web-app/src/index.html",
-        "baseHref": "/",
-        "main": "apps/comms-web-app/src/main.tsx",
-        "polyfills": "apps/comms-web-app/src/polyfills.ts",
-        "tsConfig": "apps/comms-web-app/tsconfig.app.json",
-        "assets": [
-          "apps/comms-web-app/src/favicon.ico",
-          "apps/comms-web-app/src/assets"
-        ],
-        "styles": [],
-        "scripts": [],
-        "progress": true
+        "outputPath": "dist/apps/comms-web-app"
       },
       "configurations": {
         "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/comms-web-app/webpack.config.dev.js"
+          "mode": "development"
         },
         "production": {
-          "fileReplacements": [
-            {
-              "replace": "apps/comms-web-app/src/environments/environment.ts",
-              "with": "apps/comms-web-app/src/environments/environment.prod.ts"
-            }
-          ],
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"
+          "mode": "production"
         }
       }
     },
     "serve": {
-      "executor": "@nx/react:module-federation-dev-server",
+      "executor": "@nx/vite:dev-server",
+      "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "comms-web-app:build",
-        "port": 4202
+        "buildTarget": "comms-web-app:build"
       },
       "configurations": {
         "development": {
-          "buildTarget": "comms-web-app:build:development"
+          "buildTarget": "comms-web-app:build:development",
+          "hmr": true
         },
         "production": {
-          "buildTarget": "comms-web-app:build:production"
+          "buildTarget": "comms-web-app:build:production",
+          "hmr": false
         }
       }
     },
@@ -99,7 +73,22 @@
       "options": {
         "command": "node scripts/compress-build-files.js comms && node scripts/rename-build-files.js comms"
       }
+    },
+    "preview": {
+      "dependsOn": ["build"],
+      "executor": "@nx/vite:preview-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "comms-web-app:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "comms-web-app:build:development"
+        },
+        "production": {
+          "buildTarget": "comms-web-app:build:production"
+        }
+      }
     }
-  },
-  "tags": []
+  }
 }
