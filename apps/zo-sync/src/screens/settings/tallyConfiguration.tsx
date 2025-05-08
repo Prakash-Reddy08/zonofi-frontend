@@ -58,6 +58,8 @@ const TallyConfiguration: React.FC<Props> = ({
   handleInvoicedFolderChange,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
+  const lastYear = new Date();
+  lastYear.setFullYear(lastYear.getFullYear() - 2);
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue, configKey }: any, ref) => (
@@ -219,6 +221,11 @@ const TallyConfiguration: React.FC<Props> = ({
                 >
                   <DatePicker
                     selected={productStartDate}
+                    showMonthDropdown
+                    showYearDropdown
+                    maxDate={new Date()}
+                    minDate={lastYear}
+                    dropdownMode="select"
                     onChange={(date: Date | null) => {
                       if (date) {
                         setProductStartDate(date);
@@ -325,6 +332,11 @@ const TallyConfiguration: React.FC<Props> = ({
                   }
                 >
                   <DatePicker
+                    showMonthDropdown
+                    showYearDropdown
+                    maxDate={new Date()}
+                    minDate={lastYear}
+                    dropdownMode="select"
                     selected={voucherProductStartDate}
                     onChange={(date: Date | null) => {
                       if (date) {
@@ -419,6 +431,11 @@ const TallyConfiguration: React.FC<Props> = ({
                   }
                 >
                   <DatePicker
+                    showMonthDropdown
+                    showYearDropdown
+                    maxDate={new Date()}
+                    minDate={lastYear}
+                    dropdownMode="select"
                     selected={customerStartDate}
                     onChange={(date: Date | null) => {
                       if (date) {
@@ -526,6 +543,11 @@ const TallyConfiguration: React.FC<Props> = ({
                   }
                 >
                   <DatePicker
+                    showMonthDropdown
+                    showYearDropdown
+                    maxDate={new Date()}
+                    minDate={lastYear}
+                    dropdownMode="select"
                     selected={voucherCustomerStartDate}
                     onChange={(date: Date | null) => {
                       if (date) {
@@ -618,6 +640,11 @@ const TallyConfiguration: React.FC<Props> = ({
                 >
                   <DatePicker
                     selected={voucherStartDate}
+                    showMonthDropdown
+                    showYearDropdown
+                    maxDate={new Date()}
+                    minDate={lastYear}
+                    dropdownMode="select"
                     onChange={(date: Date | null) => {
                       if (date) {
                         setVoucherStartDate(date);
