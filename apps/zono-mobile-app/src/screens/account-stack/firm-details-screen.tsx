@@ -338,7 +338,7 @@ export const FirmDetailsScreen: React.FC<
         timeZone: timeZone ?? '',
         spaceName: firmDetailsState?.spaceName,
         companyEmail: companyEmail,
-        gstin: gstin,
+        ...(gstin ? { gstin: gstin } : {}),
       };
 
       updateWorkspaceDetails(detailsData);

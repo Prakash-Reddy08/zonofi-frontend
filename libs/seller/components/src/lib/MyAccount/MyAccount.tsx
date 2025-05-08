@@ -321,14 +321,6 @@ export const MyAccount: React.FC = () => {
     };
   }, [getCreditAndBillilngAPIResponse.data]);
 
-  const address = useMemo(() => {
-    const addressObj = workspaceData?.businessDetails?.physicalAddress;
-    const address = `${addressObj?.address1}, ${addressObj?.address2 ?? ''}, ${
-      addressObj?.city
-    }, ${addressObj?.state} - ${addressObj?.pincode}`;
-    return address;
-  }, [workspaceData?.businessDetails?.physicalAddress]);
-
   useEffect(() => {
     if (
       updateWorkspaceDetailsResponse?.data &&
@@ -404,7 +396,7 @@ export const MyAccount: React.FC = () => {
                 tradeName={workspaceData?.spaceName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={address}
+                address={workspaceData?.businessDetails?.physicalAddress?.formatted}
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
