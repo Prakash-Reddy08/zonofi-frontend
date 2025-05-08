@@ -93,7 +93,9 @@ const CFAsTab: React.FC<{
   const [sortby, setSortBy] = useState<string>('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [kebabMenuOpen, setKebabMenuOpen] = useState<boolean>(false);
-  const [kebabMenuHovered, setKebabMenuHovered] = useState<boolean>(false);
+  const [kebabMenuIconHoveredIndex, setKebabMenuIconHoveredIndex] = useState<
+    number | null
+  >(null);
   const [hoveredItemIndex, setHoveredItemIndex] = useState<number | null>(null);
 
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
@@ -417,21 +419,27 @@ const CFAsTab: React.FC<{
                   justifyContent: 'center',
                   padding: 8,
                   borderRadius: '2px',
-                  backgroundColor: kebabMenuHovered ? '#ceeaf9' : 'transparent',
+                  backgroundColor:
+                    kebabMenuIconHoveredIndex === index
+                      ? '#ceeaf9'
+                      : 'transparent',
                   cursor: 'pointer',
                 }}
                 onClick={handleKebabClick}
                 onMouseEnter={() => {
-                  setKebabMenuHovered(true);
+                  setKebabMenuIconHoveredIndex(index);
                 }}
                 onMouseLeave={() => {
-                  setKebabMenuHovered(false);
+                  setKebabMenuIconHoveredIndex(null);
                 }}
               >
                 <CustomSvg
                   svg={SHARED_SVGS.KebabMenuComp}
                   colors={{
-                    fill: kebabMenuHovered ? '#32A7E8' : '#000000',
+                    fill:
+                      kebabMenuIconHoveredIndex === index
+                        ? '#32A7E8'
+                        : '#000000',
                   }}
                   width={20}
                   height={20}
@@ -650,6 +658,8 @@ const CFAsTab: React.FC<{
           wrapperClassName="product-cfa-tab-data-table"
           tableContainerStyles={{
             borderRadius: '12px',
+            borderBottomLeftRadius: '0px',
+            borderBottomRightRadius: '0px',
             border: '1px solid #D9D9D9',
             background: '#FFFFFF',
             boxSizing: 'border-box',
@@ -731,10 +741,25 @@ const CFAsTab: React.FC<{
         {/* </div> */}
 
         {data?.divisionSummary?.length > 0 && (
-          <button className="edit-button" onClick={handleButtonClick}>
-            <span className="edit-icon">✎</span>
-            {isEditing ? 'Save' : 'Add/ Update CFAs'}
-          </button>
+          <div className="cfa-body-footer">
+            <span className="cfa-body-footer-quantity">
+              {cfas?.length} CFAs Added
+            </span>
+            <button
+              className="cfa-body-footer-add-cfa-button"
+              onClick={handleButtonClick}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.AddCFAComponent}
+                width={20}
+                height={20}
+                colors={{ fill: '#32A7E8' }}
+              />
+              <span className="primary-font-semibold cfa-body-footer-add-cfa-button-text">
+                Add CFA to Product
+              </span>
+            </button>
+          </div>
         )}
       </div>
     </div>

@@ -520,6 +520,7 @@ import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDra
 import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
 import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
 import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
+import { ReactComponent as AddCFAComponent } from './svgs/add-cfa-tab.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -612,6 +613,7 @@ export const SHARED_SVGS = {
   RightArrowComp,
   PlaceholderComp,
   ChecklistCompletedComp,
+  AddCFAComponent,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,

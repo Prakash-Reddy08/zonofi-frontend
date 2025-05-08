@@ -23,18 +23,51 @@
   }
 
   .cfa-body {
-    padding: 16px;
+    display: flex;
+    flex-direction: column;
     background-color: #ffffff;
     border-radius: 12px;
     border: 1px solid #d9d9d9;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+
+    &-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 12px;
+      box-sizing: border-box;
+
+      &-quantity {
+        font-size: 12px;
+        line-height: 16px;
+        color: #454545;
+      }
+
+      &-add-cfa-button {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        padding: 6px 12px;
+        box-sizing: border-box;
+        color: var(--primary-cyan-prim-p-c6);
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        &-text {
+          font-size: 16px;
+        }
+      }
+    }
 
     .product-cfa-tab-container {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
+      border-bottom-left-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
       gap: 8px;
       padding-block: 12px;
       box-sizing: border-box;
@@ -79,6 +112,7 @@
     }
     .product-cfa-tab-data-table .generic-table.table tr td {
       background-color: inherit !important;
+      border-bottom: 1px solid #f0f0f0 !important;
     }
     .product-cfa-tab-data-table .generic-table.table tbody tr:hover {
       background-color: #ebf6fd !important;
@@ -177,30 +211,6 @@
           color: #6b7280;
         }
       }
-    }
-  }
-
-  .edit-button {
-    width: 100%;
-    padding: 12px;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    color: #0ea5e9;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    .edit-icon {
-      font-size: 16px;
-    }
-
-    &:hover {
-      background: #f9fafb;
     }
   }
 }
