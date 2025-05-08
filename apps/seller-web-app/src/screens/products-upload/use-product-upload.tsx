@@ -96,9 +96,9 @@ export const useProductUpload = () => {
     return Math.round((mappedValue / totalValue) * 100);
   }, [mappedValue, totalValue]);
 
-  const onUpdateTempColumnMapping = () => {
+  const onUpdateColumnMapping = (isChecked: boolean) => {
     setShowWarning(false);
-    onSubmit(true);
+    onSubmit(isChecked);
   };
 
   const onFileUpload = (uploadedFile: File) => {
@@ -185,7 +185,7 @@ export const useProductUpload = () => {
         erpSyncBatchId: params.get('erpSyncBatchId') || '',
         master: MasterEnum.PRODUCT_MASTER,
         workspaceId,
-        tempColumnMapping: tempColumnMapping,
+        ...(tempColumnMapping ? { tempColumnMapping: tempColumnMapping } : {}),
       },
       body: {
         companyCode: workspaceCode,
@@ -315,6 +315,6 @@ export const useProductUpload = () => {
     percentage,
     showWarning,
     setShowWarning,
-    onUpdateTempColumnMapping,
+    onUpdateColumnMapping,
   };
 };

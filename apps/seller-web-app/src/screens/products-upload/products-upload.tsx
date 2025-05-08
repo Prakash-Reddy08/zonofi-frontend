@@ -1,11 +1,10 @@
 import React from 'react';
+import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import {
-  ScreenStepper,
-  SHARED_SVGS,
-  TableSkeleton,
-  WarningModal,
-} from '@zonofi/shared';
-import { ColumnMapping, ERPProductsPreview } from '@zonofi/seller-erp-stack';
+  ColumnMapping,
+  ColumnMappingWarningModal,
+  ERPProductsPreview,
+} from '@zonofi/seller-erp-stack';
 import { UploadOrder } from '@zonofi/seller-design-system';
 import { useProductUpload } from './use-product-upload';
 import './products-upload.scss';
@@ -25,12 +24,11 @@ export const ProductsUpload: React.FC = () => {
     headerColumnData,
     columnData,
     rowData,
-    onSubmit,
     updateColumnMappingAPIResponse,
     mappedValue,
     totalValue,
     percentage,
-    onUpdateTempColumnMapping,
+    onUpdateColumnMapping,
     showWarning,
     setShowWarning,
   } = useProductUpload();
@@ -79,19 +77,10 @@ export const ProductsUpload: React.FC = () => {
         ) : null}
       </div>
       {showWarning && (
-        <WarningModal
+        <ColumnMappingWarningModal
           open={showWarning}
           onClose={() => setShowWarning(false)}
-          cancelButton={{
-            text: 'Update Column Mapping',
-            onPress: () => onSubmit(false),
-          }}
-          content={'Do you want to use column mapping only for this upload?'}
-          heading="Warning"
-          primaryButton={{
-            text: 'Use only for this upload',
-            onPress: onUpdateTempColumnMapping,
-          }}
+          onSubmit={(isChecked) => onUpdateColumnMapping(isChecked)}
         />
       )}
     </div>
