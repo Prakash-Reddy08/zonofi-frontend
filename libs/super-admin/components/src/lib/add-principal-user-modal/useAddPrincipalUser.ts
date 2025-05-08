@@ -1,4 +1,5 @@
 import {
+  AddPrincipalUserRequest,
   dispatch,
   ErrorVariants,
   SellerDetailsBusinessCategory,
@@ -258,13 +259,14 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     const isValid = validateForm();
 
     if (isValid) {
-      const payload: any = {
+      const payload: AddPrincipalUserRequest = {
         businessCategory:
           categories.find((c) => c.title === formData.businessCategory)?.id ||
           formData.businessCategory,
         companyName: formData.companyName,
         firstName: formData.contactName,
         email: formData.email,
+        companyEmail: formData.email,
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
@@ -277,15 +279,18 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
         },
         isTrialDataNeeded: formData.isTrialDataNeeded,
       };
- 
+
       // Only add GST-related fields if GST toggle is on and GST number exists
       if (gstToggle && formData.gstin) {
         payload.gstIn = formData.gstin;
         if (formData.validTill) {
-          payload.gstValidityEndDate = moment(formData.validTill).format('YYYY-MM-DD');
+          payload.gstValidityEndDate = moment(
+            formData.validTill,
+            'DD/MM/YYYY'
+          ).format('YYYY-MM-DD');
         }
       }
- 
+
       createPrincipalUserAPI(payload);
     }
   };
