@@ -11,7 +11,7 @@ import {
   upsertChannel,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
-  useLazyGetCustomerListSearchQuery,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useUpdateLastVisitedTime } from './update-last-visited-time';
@@ -25,7 +25,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const { onSuccess, onError } = props;
   const workspaceId = getWorkspaceId(store.getState());
   const [fetch, response] = useLazyGetChannelDetailsQuery();
-  const [fetchCustomer, customerResponse] = useLazyGetCustomerListSearchQuery();
+  const [fetchCustomer, customerResponse] = useLazySearchCustomerQuery();
   const allChannels = getAllChannelsAndThreads(store.getState());
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const { updateLastVisit } = useUpdateLastVisitedTime();
@@ -60,7 +60,9 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
           if (data?.customerId) {
             fetchCustomer({
               workspaceId,
-              inviteId: [data?.customerId],
+              inviteId: data?.customerId,
+              includeInactive: true,
+              includeCFA: false,
             });
           }
           onSuccess && onSuccess(data);
@@ -104,7 +106,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
 
   useEffect(() => {
     if (customerResponse?.isSuccess && customerResponse?.data) {
-      const customer = customerResponse?.data?.customers?.[0];
+      const customer = customerResponse?.data;
       const isLockedCustomer = customer?.isActive === 0;
 
       // if (currentChannel?.customerId === customer?.id) {
