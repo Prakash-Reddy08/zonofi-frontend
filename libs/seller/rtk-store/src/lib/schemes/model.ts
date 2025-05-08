@@ -300,6 +300,7 @@ export interface CreateSchemeInitialState {
     minOrderQuantity: number[];
     maxOrderQuantity: number[];
     freeProduct: number[];
+    discountPercentage: number[];
   };
   startDate: any;
   endDate: any;
@@ -309,4 +310,6 @@ export interface CreateSchemeInitialState {
   isSpecific: boolean;
   cfas: Location[];
   customers: CustomerData[];
+  stateCodes: any[];
+
 }
