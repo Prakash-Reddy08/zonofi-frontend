@@ -20,6 +20,7 @@ import {
   isOpenDrawerProps,
   updateChecklistItemCompleted,
   dispatch,
+  getShowChecklistSidebar,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -113,6 +114,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   }, []);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -601,7 +603,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             onClick={() => {
               submitForm(formData);
               dispatch(updateChecklistItemCompleted('Add Customer'));
-              navigate(ALL_ROUTES.HOME_PAGE.path);
+              isChecklistSidebarRendering &&
+                navigate(ALL_ROUTES.HOME_PAGE.path);
             }}
           />
         </div>
