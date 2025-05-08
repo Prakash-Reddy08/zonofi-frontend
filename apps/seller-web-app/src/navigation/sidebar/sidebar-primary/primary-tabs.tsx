@@ -14,6 +14,7 @@ import { PrimarySidebarItem } from '../helpers/types';
 import { isString } from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import { SidebarIcons } from '@zonofi/shared';
+import { Tooltip } from '../tooltip';
 
 export interface PrimaryTabsProps {
   sidebarItems: PrimarySidebarItem[];
@@ -51,18 +52,21 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
         const Icon = SidebarIcons[icon];
         const isSelected = key === selectedKey;
         return (
-          <div
-            key={key}
-            className={`primary-item ${isSelected ? 'is-active-primary' : ''}`}
-            onClick={() => onItemPress(item)}
-          >
-            <Icon />
-            {isSelected && (
-              <div className="primary-font-regular p-item-text">
-                {displayText}
-              </div>
-            )}
-          </div>
+          <Tooltip key={key} title={displayText}>
+            <div
+              className={`primary-item ${
+                isSelected ? 'is-active-primary' : ''
+              }`}
+              onClick={() => onItemPress(item)}
+            >
+              {Icon && <Icon height={24} width={24} />}
+              {isSelected && (
+                <div className="primary-font-regular p-item-text">
+                  {displayText}
+                </div>
+              )}
+            </div>
+          </Tooltip>
         );
       })}
     </div>
