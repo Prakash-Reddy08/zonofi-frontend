@@ -8,7 +8,6 @@ import {
   BooleanFilterKeys,
   ChannelByFolder,
   ChannelDetails,
-  dispatch,
   getMobileAppliedFilterByScreen,
   getUnreadMesssageCount,
   getWorkspaceId,
@@ -19,12 +18,11 @@ import {
   ThreadsFilterRequest,
   ThreadStatusFilterRequest,
   TreeFilterKeys,
-  updateShowRoutes,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetChannelByFolderQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 import { camelCase } from 'lodash';
 
@@ -96,15 +94,6 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
       .unwrap()
       .then((data) => setRoutes(data));
   }, []);
-
-  useEffect(() => {
-    const needToShowRoutes =
-      loggedInUser === 'sales' &&
-      (routesResponse?.isFetching ||
-        routesResponse?.isLoading ||
-        routes.length !== 0);
-    dispatch(updateShowRoutes(needToShowRoutes));
-  }, [loggedInUser, routes, routesResponse]);
 
   return {
     threads,
