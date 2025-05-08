@@ -306,21 +306,11 @@ const AppNavigator: React.FC = () => {
             ))}
           <Route
             path="/admin/survey"
-            element={
-              <BaseLayout
-                component={permissions([], SellerSurveyCreator)}
-                header={false}
-              />
-            }
+            element={<Layout>{permissions([], SellerSurveyCreator)}</Layout>}
           />
           <Route
             path="/admin/surveyform"
-            element={
-              <BaseLayout
-                component={permissions([], SellerSurveyRenderer)}
-                header={false}
-              />
-            }
+            element={<Layout>{permissions([], SellerSurveyRenderer)}</Layout>}
           />
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
