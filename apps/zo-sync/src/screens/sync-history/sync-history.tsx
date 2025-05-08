@@ -24,7 +24,7 @@ export const Synchistory: React.FC = () => {
     appliedFilters,
     state,
     isOnline,
-    selectedErpType,
+    erpSystemCode,
     calendarRef,
     handleSelect,
     config,
@@ -34,7 +34,7 @@ export const Synchistory: React.FC = () => {
 
   return (
     <div className="masters">
-      {selectedErpType === 'TALLY' ? (
+      {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
           <div className="tally_logo">
             <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -146,7 +146,7 @@ export const Synchistory: React.FC = () => {
                 </div>
               )}
             </div>
-            {selectedErpType === 'CUSTOM' && (
+            {erpSystemCode === 'CUSTOM' && (
               <ToolTip
                 title={
                   isSyncing
@@ -167,7 +167,7 @@ export const Synchistory: React.FC = () => {
               </ToolTip>
             )}
 
-            {selectedErpType === 'CUSTOM' && (
+            {erpSystemCode === 'CUSTOM' && (
               <ToolTip
                 title={
                   isSyncing
