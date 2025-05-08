@@ -12,6 +12,7 @@ interface SignUpGSTDetailsProps {
   onUpdateValue: (key: string, value: string) => void;
   validateGST: () => void;
   isValidatingGST: boolean;
+  gstErrorMessage?: string;
 }
 
 export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
@@ -20,6 +21,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
   onUpdateValue,
   validateGST,
   isValidatingGST,
+  gstErrorMessage,
 }) => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -36,7 +38,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
     <SignUpContainer>
       <div className="gstin_screen">
         <div className="gstintop_sec">
-          <span className="primary-font-semibold seller-font-size-medium heading">
+          <span className="primary-font-semibold heading">
             Speed Up Your ZöTok Setup
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
@@ -44,42 +46,57 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
           </span>
         </div>
         <div className="gstin_screen_sec">
-          <ZoInputText
-            title={'GSTIN'}
-            name={'gstin'}
-            required={true}
-            value={sellerDetails?.gstin}
-            onBlur={() => {}}
-            focusInput={true}
-            inputFieldProps={{
-              name: 'gstin',
-              value: sellerDetails?.gstin,
-              onChange: (e: { target: { value: string } }) => {
-                const regex = /^[0-9A-Za-z]{0,15}$/;
-                if (regex.test(e.target.value)) {
-                  onUpdateValue('gstin', e.target.value?.toUpperCase());
-                }
-              },
-              maxLength: 15,
-            }}
-            endAdornment={
-              <span
-                className="text-gray-500"
-                style={{
-                  fontSize: '12px',
-                  lineHeight: '16px',
-                  color: '#8c8c8c',
-                }}
-              >
-                {sellerDetails?.gstin?.length}/15{' '}
-              </span>
-            }
-          />
+          <div>
+            <ZoInputText
+              title={'GSTIN'}
+              name={'gstin'}
+              required={true}
+              value={sellerDetails?.gstin}
+              onBlur={() => {}}
+              focusInput={true}
+              inputFieldProps={{
+                name: 'gstin',
+                value: sellerDetails?.gstin,
+                onChange: (e: { target: { value: string } }) => {
+                  const regex = /^[0-9A-Za-z]{0,15}$/;
+                  if (regex.test(e.target.value)) {
+                    onUpdateValue('gstin', e.target.value?.toUpperCase());
+                  }
+                },
+                maxLength: 15,
+              }}
+              error={!!gstErrorMessage}
+              endAdornment={
+                <span
+                  className="text-gray-500"
+                  style={{
+                    fontSize: '12px',
+                    lineHeight: '16px',
+                    color: '#8c8c8c',
+                  }}
+                >
+                  {sellerDetails?.gstin?.length}/15{' '}
+                </span>
+              }
+            />
+            {gstErrorMessage && (
+              <div className="gstErrorMsg">
+                <img
+                  src={SVGS.ErrorIcon}
+                  width={16}
+                  height={16}
+                  className="ErrorIcon"
+                />
+                {gstErrorMessage}
+              </div>
+            )}
+          </div>
+
           <ZoButton
             onClick={validateGST}
             isLoading={isValidatingGST}
             label={'Validate GSTIN'}
-            className="sign-up-now-btn"
+            className="sign-up-now-btn primary-font-semibold"
             disabled={sellerDetails?.gstin?.length !== 15}
           />
           <span className="dontGstin primary-font-semibold">

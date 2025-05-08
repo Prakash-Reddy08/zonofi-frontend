@@ -147,8 +147,8 @@ export const MyAccount: React.FC = () => {
     setFirmDetails({
       gstin: workspaceData?.businessDetails?.gstin,
       firmEmail: workspaceData?.businessDetails?.companyEmail ?? '',
-      firmName: workspaceData?.businessDetails?.legalName ?? '',
-      spaceName: workspaceData?.spaceName ?? '',
+      firmName: workspaceData?.spaceName ?? '',
+      spaceName: workspaceData?.businessDetails?.legalName ?? '',
       companyRefCode: workspaceData?.code ?? '',
       physicalAddress: {
         postcode: physicalAddress?.postcode ?? initialAddress?.postcode,
@@ -278,11 +278,11 @@ export const MyAccount: React.FC = () => {
       updateWorkspaceDetails({
         physicalAddress: firmDetails.physicalAddress,
         workspaceId,
-        legalName: firmDetails.firmName,
+        legalName: firmDetails.spaceName,
         companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
-        spaceName: firmDetails.spaceName,
+        spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
         gstin: firmDetails.gstin,
         ...(firmDetails?.language
@@ -396,8 +396,8 @@ export const MyAccount: React.FC = () => {
               </div>
 
               <CompanyDetails
-                companyName={workspaceData?.businessDetails?.legalName}
-                tradeName={workspaceData?.spaceName}
+                companyName={workspaceData?.spaceName}
+                tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
                 address={address}

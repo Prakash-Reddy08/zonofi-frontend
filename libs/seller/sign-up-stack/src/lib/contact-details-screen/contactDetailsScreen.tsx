@@ -126,6 +126,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                       onUpdateValue('contactName', value);
                     },
                   }}
+                  error={!!contactNameError}
                 />
                 {contactNameError && (
                   <div className="contactErrorMsg">
@@ -230,6 +231,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                         onChange: (e: { target: { value: string } }) =>
                           onUpdateValue('emailId', e.target.value),
                       }}
+                      error={!!emailIdError}
                     />
                     {emailIdError && (
                       <div className="contactErrorMsg">

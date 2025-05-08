@@ -230,6 +230,7 @@ export const useSignUpNow = ({
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
       if (resendOTPResponse?.data?.sendOtp) {
         setOtpToLogin(resendOTPResponse?.data?.otp?.toString());
+        setResendEnabled(false);
       } else {
         const resendAttemptsLeft = resendOTPResponse?.data?.resendAttemptsLeft;
         const message = resendOTPResponse?.data?.message;
