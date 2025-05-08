@@ -31,6 +31,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const invoiceId = searchParams.get('invoiceId');
   const campaignId = searchParams.get('campaignId');
   const pricelistId = searchParams.get('pricelistId');
+  const surveyFormId = searchParams.get('formId');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
   const esLinkId = searchParams.get('esLinkID');
@@ -121,11 +122,13 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
-          } else if (campaignId)
+          } else if (campaignId) {
             navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
-          else if (pricelistId)
+          } else if (pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
-          else if (target) {
+          } else if (surveyFormId && target === 'survey') {
+            navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
+          } else if (target) {
             if (target === 'catalog') {
               navigate(`${WEBROUTES.CATALOGUE}`);
             } else if (target === 'kyc') {
@@ -157,7 +160,9 @@ export const InviteLoadingScreen: React.FC = () => {
   React.useEffect(() => {
     console.log('targettttttttttttt', target, esLinkId, searchParams);
     if (target === 'es') {
-      navigate(`${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}`);
+      navigate(
+        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}`
+      );
     }
   }, [target]);
 
