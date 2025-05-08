@@ -1,13 +1,18 @@
 import React from 'react';
 import { Workspace } from '@zonofi/seller-rtk-store';
 
-export const WorkspaceAvatar: React.FC<Workspace> = ({
+interface WorkspaceAvatarProps extends Workspace {
+  shadow?: boolean;
+}
+
+export const WorkspaceAvatar: React.FC<WorkspaceAvatarProps> = ({
   profilePic,
   spaceName,
+  shadow = false,
 }) => {
   return (
     <div className="avatar-hover-backdrop">
-      <div className="workspace-avatar">
+      <div className={`workspace-avatar ${shadow ? 'has-shadow' : ''}`}>
         {profilePic ? (
           <img src={profilePic} alt="workspace-profile" />
         ) : (
