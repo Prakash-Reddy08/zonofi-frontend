@@ -161,16 +161,16 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                   : '1px solid #F0F0F0',
               padding: '0px 12px',
               borderRadius: 8,
+              cursor: 'pointer'
             }}
             onClick={() => {
-              () => onChange('applySchemeFor', 'customers');
+              onChange('applySchemeFor', 'customers');
             }}
           >
             <Radio
               checked={createSchemeData.applySchemeFor === 'customers'}
               size="small"
               value={'customers'}
-              onChange={() => onChange('applySchemeFor', 'customers')}
               sx={{
                 height: 20,
                 width: 20,
@@ -203,16 +203,16 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               height: 48,
               padding: '0px 12px',
               borderRadius: 8,
+              cursor: 'pointer'
             }}
             onClick={() => {
-              () => onChange('applySchemeFor', 'cfas');
+              onChange('applySchemeFor', 'cfas');
             }}
           >
             <Radio
               checked={createSchemeData.applySchemeFor === 'cfas'}
               size="small"
               value={'cfas'}
-              onChange={() => onChange('applySchemeFor', 'cfas')}
               sx={{
                 height: 20,
                 width: 20,
@@ -245,16 +245,16 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               height: 48,
               padding: '0px 12px',
               borderRadius: 8,
+              cursor: 'pointer'
             }}
             onClick={() => {
-              () => onChange('applySchemeFor', 'regions');
+              onChange('applySchemeFor', 'regions');
             }}
           >
             <Radio
               checked={createSchemeData.applySchemeFor === 'regions'}
               size="small"
               value={'regions'}
-              onChange={() => onChange('applySchemeFor', 'regions')}
               sx={{
                 height: 20,
                 width: 20,
@@ -298,16 +298,16 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                 : '1px solid #F0F0F0',
               padding: '0px 12px',
               borderRadius: 8,
+              cursor: 'pointer'
             }}
             onClick={() => {
-              () => onChange('isSpecific', false);
+              onChange('isSpecific', false);
             }}
           >
             <Radio
               checked={!createSchemeData?.isSpecific}
               size="small"
               value={`Apply to all ${createSchemeData.applySchemeFor}`}
-              onChange={() => onChange('isSpecific', false)}
               sx={{
                 height: 20,
                 width: 20,
@@ -318,7 +318,6 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               }}
             />
             <GetString
-              onClick={() => onChange('isSpecific', false)}
               text={`Apply to all ${createSchemeData.applySchemeFor}`}
               fontSize="14px"
               style={{ margin: '0px 0px 4px 4px' }}
@@ -336,16 +335,16 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                 : '1px solid #F0F0F0',
               padding: '0px 12px',
               borderRadius: 8,
+              cursor: 'pointer'
             }}
             onClick={() => {
-              () => onChange('isSpecific', true);
+               onChange('isSpecific', true);
             }}
           >
             <Radio
               checked={createSchemeData.isSpecific}
               size="small"
               value={`Apply to specific ${createSchemeData.applySchemeFor}`}
-              onChange={() => onChange('isSpecific', true)}
               sx={{
                 height: 20,
                 width: 20,
@@ -358,7 +357,6 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               }}
             />
             <GetString
-              onClick={() => onChange('isSpecific', true)}
               text={`Apply to specific ${createSchemeData.applySchemeFor}`}
               fontSize="14px"
               style={{ margin: '0px 0px 4px 4px' }}
