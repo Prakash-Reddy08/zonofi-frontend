@@ -222,8 +222,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                           : {}),
                       }}
                       onClick={() => {
-                        console.log('triggered')
-                         onChange('schemeType', 'freeProduct');
+                        console.log('triggered');
+                        onChange('schemeType', 'freeProduct');
                       }}
                     >
                       <div
@@ -296,7 +296,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                           : {}),
                       }}
                       onClick={() => {
-                        console.log('triggered')
+                        console.log('triggered');
                         onChange('schemeType', 'discount');
                       }}
                     >
@@ -555,41 +555,44 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                               onFocus={() => {}}
                               onBlur={() => {}}
                             />
-                            <div
-                              style={{
-                                cursor: 'pointer',
-                                ...globalStyles.mL16,
-                                ...(index === 0 ? globalStyles.mT16 : {}),
-                              }}
-                            >
-                              <CustomSvg
-                                svg={SHARED_SVGS.DeleteIconComponent}
-                                colors={{
-                                  fill: '#DD360C',
+                            {createSchemeData?.slabs?.freeProduct?.length >
+                              1 && (
+                              <div
+                                style={{
+                                  cursor: 'pointer',
+                                  ...globalStyles.mL16,
+                                  ...(index === 0 ? globalStyles.mT16 : {}),
                                 }}
-                                onClick={() => {
-                                  const maxOrderQuantity =
-                                    createSchemeData?.slabs?.maxOrderQuantity?.filter(
-                                      (val, qIndex) => index !== qIndex
-                                    );
-                                  const minOrderQuantity =
-                                    createSchemeData?.slabs?.minOrderQuantity?.filter(
-                                      (val, qIndex) => index !== qIndex
-                                    );
-                                  const freeProduct =
-                                    createSchemeData?.slabs?.freeProduct?.filter(
-                                      (val, qIndex) => index !== qIndex
-                                    );
-                                  onChange('slabs', {
-                                    maxOrderQuantity,
-                                    minOrderQuantity,
-                                    freeProduct,
-                                  });
-                                }}
-                                height={20}
-                                width={20}
-                              />
-                            </div>
+                              >
+                                <CustomSvg
+                                  svg={SHARED_SVGS.DeleteIconComponent}
+                                  colors={{
+                                    fill: '#DD360C',
+                                  }}
+                                  onClick={() => {
+                                    const maxOrderQuantity =
+                                      createSchemeData?.slabs?.maxOrderQuantity?.filter(
+                                        (val, qIndex) => index !== qIndex
+                                      );
+                                    const minOrderQuantity =
+                                      createSchemeData?.slabs?.minOrderQuantity?.filter(
+                                        (val, qIndex) => index !== qIndex
+                                      );
+                                    const freeProduct =
+                                      createSchemeData?.slabs?.freeProduct?.filter(
+                                        (val, qIndex) => index !== qIndex
+                                      );
+                                    onChange('slabs', {
+                                      maxOrderQuantity,
+                                      minOrderQuantity,
+                                      freeProduct,
+                                    });
+                                  }}
+                                  height={20}
+                                  width={20}
+                                />
+                              </div>
+                            )}
                           </div>
                         )
                       )}
