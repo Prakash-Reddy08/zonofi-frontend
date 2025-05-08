@@ -24,6 +24,22 @@ interface SidebarSecondaryProps {
   selectedKey: string;
 }
 
+const groupBySection = (
+  items: SecondarySidebarItem[]
+): SecondarySidebarItem[][] => {
+  const data: Record<string, SecondarySidebarItem[]> = items.reduce(
+    (acc, { section = 'section', ...item }) => {
+      if (!acc[section]) {
+        acc[section] = [];
+      }
+      acc[section].push(item);
+      return acc;
+    },
+    {}
+  );
+  return Object.values(data);
+};
+
 export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   selectedKey,
 }) => {
@@ -62,25 +78,32 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   return (
     <div className="sidebar-secondary">
       <div className="secondary-item-list">
-        {sidebarItems.map((item) => {
-          const { icon, displayText, path, key } = item;
-          const Icon = SidebarIcons?.[icon];
-          const reqPath =
-            typeof path === 'string' ? path : path(selectedPrincipalName);
-          const isSelected = currentPath.includes(reqPath);
+        {groupBySection(sidebarItems).map((items, index) => {
           return (
-            <div
-              key={key}
-              className={`secondary-item ${
-                isSelected ? 'is-active-secondary' : ''
-              }`}
-              onClick={() => onItemPress(item)}
-            >
-              {Icon && <Icon height={24} width={24} />}
-              <div className="primary-font-regular s-item-text">
-                {displayText}
-              </div>
-            </div>
+            <React.Fragment key={index}>
+              {items.map((item) => {
+                const { icon, displayText, path, key } = item;
+                const Icon = SidebarIcons?.[icon];
+                const reqPath =
+                  typeof path === 'string' ? path : path(selectedPrincipalName);
+                const isSelected = currentPath.includes(reqPath);
+                return (
+                  <div
+                    key={key}
+                    className={`secondary-item ${
+                      isSelected ? 'is-active-secondary' : ''
+                    }`}
+                    onClick={() => onItemPress(item)}
+                  >
+                    {Icon && <Icon height={24} width={24} />}
+                    <div className="primary-font-regular s-item-text">
+                      {displayText}
+                    </div>
+                  </div>
+                );
+              })}
+              {index === items.length - 1 && <div className="items-divider" />}
+            </React.Fragment>
           );
         })}
       </div>
