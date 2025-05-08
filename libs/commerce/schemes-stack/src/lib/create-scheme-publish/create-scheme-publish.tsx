@@ -135,7 +135,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         </div>
       </div>
 
-      <div className="create-scheme-form-card" style={{ minHeight: '60vh' }}>
+      <div className="create-scheme-form-card" >
         <GetString
           text={'Apply scheme for'}
           fontSize="14px"
@@ -465,6 +465,17 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                             ),
                           ])
                       )}
+                      customStyles={{
+                        borderBottom: '1px solid #EEEFF2',
+                        backgroundColor: '#fff',
+                        fontSize: '14px'
+                      }}
+                      tableContainerStyles={{
+                        border: '1px solid #D9D9D9',
+                        borderTopWidth: '0px',
+                        borderRadius: 8,
+                      }}
+                      wrapperClassName={'fixActionColumn custom-table'}
                     />
                   </div>
                 )}
@@ -569,6 +580,17 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                           ),
                         ])
                       )}
+                      customStyles={{
+                        borderBottom: '1px solid #EEEFF2',
+                        backgroundColor: '#fff',
+                        fontSize: '14px'
+                      }}
+                      tableContainerStyles={{
+                        border: '1px solid #D9D9D9',
+                        borderTopWidth: '0px',
+                        borderRadius: 8,
+                      }}
+                      wrapperClassName={'fixActionColumn custom-table'}
                     />
                   </div>
                 )}
