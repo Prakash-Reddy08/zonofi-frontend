@@ -340,11 +340,11 @@ export const MyAccount: React.FC = () => {
       return setErrorMessage('address', "Address can't be empty.");
     } else if (firmDetails?.physicalAddress?.formatted?.length <= 3) {
       return setErrorMessage('address', 'Address must be 4 characters.');
-    } else if (_.isEmpty(firmDetails.physicalAddress.postcode)) {
+    } else if (_.isEmpty(firmDetails.physicalAddress.pinCode)) {
       return setErrorMessage('pincode', "Pincode can't be empty.");
     } else if (
-      !isValidPostcode(firmDetails.physicalAddress.postcode) ||
-      firmDetails.physicalAddress.postcode?.length < 6
+      !isValidPostcode(firmDetails.physicalAddress.pinCode) ||
+      firmDetails.physicalAddress.pinCode?.length < 6
     ) {
       return setErrorMessage('pincode', 'Please enter a valid pincode.');
     } else if (_.isEmpty(firmDetails.physicalAddress.city)) {
