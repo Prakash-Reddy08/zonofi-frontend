@@ -102,11 +102,11 @@ export const useCustomerPerformanceReport = () => {
       ?.map((item) => item.value);
     fetchApi({
       ...payload,
-      inviteIds: (customers || []) as any,
       filters: {
         district: (districts || []) as any,
         pinCode: (pincodes || []) as any,
         state: (states || []) as any,
+        customerId: (customers || []) as any,
         salesTeamMemberId: salesTeamMemberId,
       },
     });
