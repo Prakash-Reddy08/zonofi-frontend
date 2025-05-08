@@ -1628,15 +1628,10 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const isProd = process.env['NX_APP_ENV'] === 'PROD';
-        const cronExpression = isProd
-          ? `0 */${frequencyInHours} * * *`
-          : `*/${frequencyInMinutes} * * * *`;
+        const cronExpression = `0 */${frequencyInHours} * * *`;
 
         console.log(
-          `Initializing cron job with frequency: ${
-            isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
-          } for Tally`
+          `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`
         );
 
         if (currentCronJob) {
@@ -1657,9 +1652,7 @@ export default class App {
               `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
             );
             console.log(
-              `Cron job triggered every ${
-                isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
-              } for Tally`
+              `Cron job triggered every ${frequencyInHours} hr for Tally`
             );
 
             isCronRunning = true;
@@ -1730,10 +1723,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const isProd = process.env['NX_APP_ENV'] === 'PROD';
-        const cronExpression = isProd
-          ? `0 */${frequencyInHours} * * *`
-          : `*/${frequencyInMinutes} * * * *`;
+        const cronExpression = `0 */${frequencyInHours} * * *`;
 
         if (currentCronJobTallySalesOrder) {
           console.log(
@@ -1747,9 +1737,7 @@ export default class App {
           cronExpression,
           () => {
             console.log(
-              `Cron job executed at: ${getCurrentISTTime()} | Every ${
-                isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
-              } for Tally Sales Order`
+              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInHours} hr for Tally Sales Order`
             );
             triggerTallySalesOrderSync();
           },
@@ -1808,10 +1796,7 @@ export default class App {
       frequencyInMinutes: number,
       frequencyInHours: number
     ) {
-      const isProd = process.env['NX_APP_ENV'] === 'PROD';
-      const cronExpression = isProd
-        ? `0 */${frequencyInHours} * * *`
-        : `*/${frequencyInMinutes} * * * *`;
+      const cronExpression = `0 */${frequencyInHours} * * *`;
 
       if (currentCronJobCustomSalesOrder) {
         console.log(
@@ -1825,9 +1810,7 @@ export default class App {
         cronExpression,
         () => {
           console.log(
-            `Cron job triggered every ${
-              isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
-            } for Custom Sales Order`
+            `Cron job triggered every ${frequencyInHours} hr for Custom Sales Order`
           );
           triggerCustomSalesOrderSync();
         },
@@ -1876,10 +1859,7 @@ export default class App {
       frequencyInMinutes: number,
       frequencyInHours: number
     ) {
-      const isProd = process.env['NX_APP_ENV'] === 'PROD';
-      const cronExpression = isProd
-        ? `0 */${frequencyInHours} * * *`
-        : `*/${frequencyInMinutes} * * * *`;
+      const cronExpression = `0 */${frequencyInHours} * * *`;
 
       if (currentCronJobSyncNow) {
         console.log(
@@ -1893,9 +1873,7 @@ export default class App {
         cronExpression,
         () => {
           console.log(
-            `Cron job triggered every ${
-              isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
-            } for Custom`
+            `Cron job triggered every ${frequencyInHours} hr for Custom`
           );
           notifyRendererToSyncNow();
         },
