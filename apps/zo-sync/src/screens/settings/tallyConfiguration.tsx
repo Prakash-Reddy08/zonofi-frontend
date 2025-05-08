@@ -811,6 +811,11 @@ const TallyConfiguration: React.FC<Props> = ({
             <div className="datePicker">
               <label htmlFor="salesOrderDate">Order Date:</label>
               <DatePicker
+                showMonthDropdown
+                showYearDropdown
+                maxDate={new Date()}
+                minDate={lastYear}
+                dropdownMode="select"
                 selected={salesOrderDate}
                 onChange={(date: Date | null) => {
                   if (date) {
