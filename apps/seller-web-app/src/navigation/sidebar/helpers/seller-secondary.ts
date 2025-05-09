@@ -211,9 +211,9 @@ export const SecondarySidebar: Record<
     {
       key: 'import',
       section: 'section1',
-      displayText: 'Import',
+      displayText: 'Apps',
       permissions: [],
-      icon: 'Import',
+      icon: 'AppsConsent',
       path: ALL_ROUTES.BULK_IMPORTS.path,
     },
     {

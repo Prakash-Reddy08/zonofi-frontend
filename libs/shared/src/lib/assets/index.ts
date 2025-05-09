@@ -415,6 +415,7 @@ import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import { ReactComponent as DownloadWhite } from './svgs/download-white.svg';
+import DownloadWhiteIcon from './svgs/download-white.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import FallbackIcon from './svgs/FallbackIcon.svg';
@@ -528,7 +529,11 @@ import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.sv
 import { ReactComponent as SurveyIcon } from './svgs/survey-icon.svg';
 import RadioSelected from './svgs/radio-selected.svg';
 import RadioUnselected from './svgs/radio-unselected.svg';
-
+import { ReactComponent as AppsAndConsent } from './svgs/apps-consent.svg';
+import { ReactComponent as Synchronize } from './svgs/synchronize.svg';
+import ZotokAppsLogo from './svgs/zotok-app-logo.svg';
+import TallyLogo from './svgs/tally-logo.svg';
+import ExternalLinkBlueIcon from './svgs/external-link-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1063,6 +1068,12 @@ export const SHARED_SVGS = {
   SurveyIcon,
   RadioSelected,
   RadioUnselected,
+  AppsAndConsent,
+  Synchronize,
+  DownloadWhiteIcon,
+  ZotokAppsLogo,
+  TallyLogo,
+  ExternalLinkBlueIcon,
 };
 
 export * from './svgs/sidebar-icons';
