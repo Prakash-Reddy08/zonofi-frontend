@@ -253,7 +253,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
                 until={locked ? 0 : RESEND_COUNTER_SECONDS}
                 // @ts-ignore
                 digitStyle={styles.digitBackgroundStyle}
-                digitTxtStyle={styles.digitTextStyle}
+                digitTextStyle={styles.digitTextStyle}
                 onFinish={() => {
                   if (!locked) {
                     setResendCodeEnabled(true);
