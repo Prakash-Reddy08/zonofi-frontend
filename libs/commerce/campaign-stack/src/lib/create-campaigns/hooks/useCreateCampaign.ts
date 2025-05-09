@@ -59,6 +59,7 @@ const campaignInitialState: CampaignDataProps = {
   assignedCustomerIds: [],
   assignedProductIds: [],
   assignedParsedCustomerIds: [],
+  assignedParsedProductIds: [],
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
@@ -129,10 +130,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     type: '',
     data: '',
   });
-  const [fetchCampaignCustomer, campaignCustomersResponse] =
-    useLazyGetCampaignCustomersQuery();
-  const [fetchCampaignProduct, campaignProductsResponse] =
-    useGetCampaignProductsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
@@ -151,25 +148,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
   } = useTemplates();
-
-  const getCustomerList = () => {
-    fetchCampaignCustomer({
-      id: campaignId || campaignData?.selectedCampaignId || '',
-      workspaceId: workspace.id,
-      pageNo: 1,
-      pageSize: 2000,
-      sellerWorkspaceId: workspace.id,
-    });
-  };
-
-  const getProductList = () => {
-    fetchCampaignProduct({
-      campaignId: campaignId || campaignData?.selectedCampaignId || '',
-      workspaceId: workspace.id,
-      sellerWorkspaceId: workspace.id,
-    });
-  };
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
@@ -273,27 +254,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[3]);
-      getCustomerList();
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[2]);
-      getProductList();
     }
   }, [actionType]);
-
-  useEffect(() => {
-    if (
-      campaignProductsResponse?.data?.data?.products &&
-      campaignProductsResponse?.isSuccess
-    ) {
-      const assignedProductIds =
-        campaignProductsResponse?.data?.data?.products?.map((x) =>
-          x?.productVariants?.[0]?.id?.toString()
-        );
-
-      setCampaignData({ ...campaignData, assignedProductIds });
-    }
-  }, [campaignProductsResponse]);
 
   useEffect(() => {
     if (
@@ -519,21 +484,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-  useEffect(() => {
-    if (
-      campaignCustomersResponse?.data?.data?.customers &&
-      campaignCustomersResponse?.isSuccess
-    ) {
-      const assignedParsedCustomerIds =
-        campaignCustomersResponse?.data?.data?.customers?.map(
-          (x) => x?.inviteId
-        );
-      setCampaignData({
-        ...campaignData,
-        assignedParsedCustomerIds,
-      });
-    }
-  }, [campaignCustomersResponse]);
 
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
@@ -548,23 +498,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     return new File([blob], filename, { type: 'image/png' });
   };
 
-  const urlToBase64 = async (fileUrl: string) => {
-    try {
-      const response = await fetch(fileUrl);
-      const blob = await response.blob();
-
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = (error: any) =>
-          reject(`Error converting to Base64: ${error}`);
-        reader.readAsDataURL(blob);
-      });
-    } catch (error) {
-      console.error('Error fetching file:', error);
-      return null;
-    }
-  };
 
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
@@ -838,5 +771,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+    handleKeyEnter,
+    isNoRecords
   };
 };

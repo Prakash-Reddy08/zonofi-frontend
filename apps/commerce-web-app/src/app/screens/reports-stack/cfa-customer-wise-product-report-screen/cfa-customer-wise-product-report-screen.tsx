@@ -6,6 +6,8 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   dispatch,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
@@ -120,30 +122,16 @@ export const CFACustomerWiseProductReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Product Title, SKU Code',
             }}
-            filter={{}}
+            filter={{
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+              listInputItemOptions: [ListInputItemOptions.cfa],
+            }}
             SiftScreenType={SiftScreenEnum.ORDER_LINE_SCREEN}
           />
         </div>
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-              // <div
-              //   className="schedule-report-button"
-              //   onClick={() => {
-              //     setDrawerOpen(true);
-              //   }}
-              // >
-              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-              //   <div
-              //     style={theme.fontConfig.semiBold}
-              //     className="schedule-report-text"
-              //   >
-              //     Schedule Report
-              //   </div>
-              // </div>,
-            ],
-          }}
-        />
+        <AppliedSmartFilterView />
         <div className="cfa-customer-wise-product-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (

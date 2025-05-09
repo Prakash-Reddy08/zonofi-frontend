@@ -77,6 +77,7 @@ export const CustomerSelectionScreen: React.FC<
         customerName: '',
         id: '',
         workspaceId: '',
+        spaceName: '',
       })
     );
     navigation.canGoBack() && navigation.goBack();

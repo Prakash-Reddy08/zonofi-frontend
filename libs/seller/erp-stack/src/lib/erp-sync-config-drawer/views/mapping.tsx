@@ -6,7 +6,6 @@ import {
   Select,
   TextField,
 } from '@mui/material';
-import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ListData,
@@ -23,6 +22,7 @@ import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
+import { ColumnMappingDropDown, TextPair } from '../../helpers';
 
 interface MappingProps {
   onMappingComplete: () => any;

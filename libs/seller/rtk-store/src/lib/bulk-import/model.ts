@@ -80,7 +80,7 @@ export interface BulkImportDataRecord {
   customFields: string;
   divisionCFACodes: string;
   collections: string;
-  entityObj: string;
+  // entityObj: string;
   createdAt: string;
   updatedAt: string;
   uploadBatchId: string;
@@ -371,6 +371,7 @@ export interface ErpFileUploadRequest {
     syncType: string;
     erpSystemCode: 'CUSTOM' | 'TALLY';
     companyCode: string;
+    isBulkUpload?: boolean;
   };
   body: FormData;
 }
@@ -425,6 +426,9 @@ export enum ListErpUploadsStatus {
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
   EMPTY = '',
+  EXTRACTED = 'EXTRACTED',
+  TRANSFORMED = 'TRANSFORMED',
+  ANALYSED = 'ANALYSED',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -451,7 +455,7 @@ export interface ErpUploadBatchDetailsResponseRecord {
   successfulRecords: number;
   status: string;
   entity: string;
-  entityObj: ErpUploadBatchDetailsEntityObj;
+  // entityObj: ErpUploadBatchDetailsEntityObj;
   companyCode: string;
   workspaceId: string;
   reprocessCount: number;
@@ -852,6 +856,7 @@ export interface UpdateColumnMappingRequest {
     erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
+    tempColumnMapping?: boolean;
   };
 }
 

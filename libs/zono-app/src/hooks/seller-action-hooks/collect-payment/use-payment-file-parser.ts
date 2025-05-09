@@ -46,7 +46,7 @@ export const usePaymentFileParser = ({
   const user = getUserData(store.getState());
   const { inviteId } = user || {};
   const workspace = getWorkspace(store.getState());
-  const { spaceName = '', id: workspaceId } = workspace || {};
+  const { id: workspaceId } = workspace || {};
 
   const parsePaymentFile = async () => {
     const file = {
@@ -96,9 +96,7 @@ export const usePaymentFileParser = ({
         if (field.key === PaymentFieldKeys.PAYMENT_MODE) {
           extractedData[field.key] = mode;
         } else if (field.key === PaymentFieldKeys.PAYMENT_REFERENCE_CODE) {
-          const prefix = spaceName.slice(0, 3).toUpperCase();
-          const timestamp = String(Date.now()).slice(0, 10);
-          extractedData[field.key] = `${prefix}${timestamp}`;
+          extractedData[field.key] = String(Date.now());
         } else if (
           field.key === PaymentFieldKeys.AMOUNT_PAID &&
           res[field.key]

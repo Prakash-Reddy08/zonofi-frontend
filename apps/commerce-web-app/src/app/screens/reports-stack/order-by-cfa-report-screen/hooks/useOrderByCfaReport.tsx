@@ -14,6 +14,7 @@ import {
   SiftScreenEnum,
   useSupplyTrackerReportFilterMutation,
   getAppliedFiltersByScreen,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -29,9 +30,6 @@ export const useOrderByCfaReport = () => {
   const { theme } = useContext(ThemeContext);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
-  );
-  const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
@@ -53,9 +51,19 @@ export const useOrderByCfaReport = () => {
   const [selectedId, setSelectedId] = useState('');
 
   const fetchReport = (type?: string) => {
-    const cfaIds = appliedSiftFilters?.fulfillments;
-    const tags = appliedSiftFilters?.tags;
-
+    const cfaIds = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.fulfillments
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const tags = appliedFilters?.listInputItem?.[ListInputItemOptions.tags]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const customer = appliedFilters?.listInputItemWithSearch?.[
+      ListInputItemOptionsWithSearch.customers
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
     const apiRequest =
       type === 'search'
         ? reportSearchReq

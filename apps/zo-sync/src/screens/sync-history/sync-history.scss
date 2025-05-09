@@ -289,6 +289,10 @@
     background-repeat: no-repeat;
     background-position: 16px 54%;
 
+    &-disabled {
+      background-color: #999999;
+    }
+
     span {
       font-weight: 500;
       white-space: nowrap;

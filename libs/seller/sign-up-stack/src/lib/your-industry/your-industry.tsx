@@ -80,6 +80,9 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
         <h2 className="primary-font-semibold seller-font-size-heading">
           What is your industry?
         </h2>
+        <p className="primary-font-regular">
+          Select the industry that best represents your business operations.
+        </p>
         {showWarning && (
           <span className="primary-font-regular" style={{ color: 'red' }}>
             Please select an industry
@@ -104,7 +107,9 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                   )}
                 </span>
                 <div>
-                  <h3>{ind.title}</h3>
+                  <div className="industry_sec-title primary-font-semibold">
+                    {ind.title}
+                  </div>
                   <p>{ind.description}</p>
                 </div>
               </div>

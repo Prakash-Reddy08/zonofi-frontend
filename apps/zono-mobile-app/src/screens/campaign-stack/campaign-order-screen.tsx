@@ -235,7 +235,7 @@ export const CampaignOrderScreen: React.FC<
           ListFooterComponent={
             config.paginatedLoading && pageNo !== 1 ? (
               <ActivityIndicator
-                size={'large'}
+                size={'small'}
                 color={colors['lightTheme'].secondaryBlack}
               />
             ) : null

@@ -46,6 +46,7 @@ import {
   store,
   TreeInputItem,
   Folder,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -68,9 +69,11 @@ import { useDummySmartFilter } from './use-dummy-smart-filter';
 import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
+import { ListItemWithSearchFilter } from './list-item-with-search-filter';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
+  listInputItemOptionsWithSearch?: ListInputItemOptionsWithSearch[];
   stringInputItemOptions?: StringInputItemOptions[];
   treeInputItemOptions?: TreeInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
@@ -88,6 +91,7 @@ interface SmartFilterProps {
 
 export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
+  listInputItemOptionsWithSearch,
   booleanInputItemOptions,
   stringInputItemOptions,
   treeInputItemOptions,
@@ -128,6 +132,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     arithmeticInputItemOptions,
     listInputItemOptions,
     treeInputItemOptions,
+    listInputItemOptionsWithSearch,
   });
   console.log(selectedFilterTab, 'selectedFilterTab');
   const importSource = [
@@ -1124,14 +1129,31 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   onChange={(e) => {
                     setLocalSearchkey(e.target.value);
                   }}
+                  placeholder={`Search ${key}`}
                   style={{
                     display: 'flex',
                     justifyContent: 'center',
                     flex: 1,
-                    margin: '10px 12px 10px 4px',
+                    margin: '4px 12px 0px 4px',
                     width: '230px',
                     border: '1px solid #D9D9D9',
                     borderRadius: 6,
+                  }}
+                  inputProps={{
+                    style: {
+                      fontSize: '14px',
+                      color: '#000', // Actual input text color
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF',
+                    },
+                  }}
+                  sx={{
+                    '& input::placeholder': {
+                      color: '#595959',
+                      fontSize: '14px',
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF',
+                    },
                   }}
                   disableUnderline={true}
                   startAdornment={
@@ -1191,12 +1213,26 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
+  const getListInputItemWithSearch = () => {
+    return (
+      listInputItemOptionsWithSearch
+        ?.filter((key) => key === selectedFilterTab)
+        .map((key) => {
+          return {
+            title: key,
+            type: 'listInputWithSearch',
+            contents: <ListItemWithSearchFilter type={key} />,
+          };
+        }) || []
+    );
+  };
+
   const accordionList = () => {
     const stringArray = getStringInputItem();
 
     const operationArray = getArithmaticInputItem();
     const treeArray = getTreeInputItem();
-
+    const listInputItemWithSearch = getListInputItemWithSearch();
     if (selectedFilterTab === 'Others') {
       return [...stringArray].length > 0 ? [...stringArray] : [];
     } else if (
@@ -1216,6 +1252,14 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       treeInputItemOptions?.includes(selectedFilterTab as TreeInputItemOptions)
     ) {
       return [...treeArray].length > 0 ? [...treeArray] : [];
+    } else if (
+      listInputItemOptionsWithSearch?.includes(
+        selectedFilterTab as ListInputItemOptionsWithSearch
+      )
+    ) {
+      return listInputItemWithSearch.length > 0
+        ? [...listInputItemWithSearch]
+        : [];
     }
     return [...operationArray].length > 0 ? [...operationArray] : [];
   };

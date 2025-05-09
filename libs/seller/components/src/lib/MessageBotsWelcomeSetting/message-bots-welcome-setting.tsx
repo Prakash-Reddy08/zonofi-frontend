@@ -128,6 +128,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     selectedLanguage,
     setSelectedLanguage,
     languageOptions,
+    isSaveDisabled,
   } = useMessageBotWelcomeSetting();
 
   const sensors = useSensors(
@@ -182,6 +183,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
             onClick={onSaveChanges}
             label={'Save'}
             disabled={
+              isSaveDisabled ||
               fetchBotDetailsAPIResponse?.isLoading ||
               fetchBotDetailsAPIResponse?.isFetching
             }
@@ -243,11 +245,16 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
 
                 <div className="message-bots-welcome-setting-body-container-message">
                   <MarkdownEditor
-                    text={botDetails?.message}
+                    text={botDetails?.message?.[selectedLanguage]}
                     setText={(val) => updateValue('message', val)}
                     variableOptions={variableOptions}
                     title="Message"
                     description="Enter the text for your message in the language that you've selected."
+                    placeholder={
+                      selectedLanguage === 'en'
+                        ? 'Enter text in English'
+                        : 'Enter text in Hindi'
+                    }
                   />
                 </div>
                 <MessageBotSettingContainer

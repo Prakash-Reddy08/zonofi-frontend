@@ -115,7 +115,8 @@ export interface ShareInviteRequest {
 
 export interface CreateSellerRequest {
   gstIn?: string;
-  companyName: string;
+  spaceName: string;
+  companyName?: string;
   address: {
     address1: string;
     address2: string;
@@ -148,6 +149,22 @@ export interface SellerDetails {
   gstValidTill: string;
   planCode: string;
   selectedPlan: string;
+}
+
+export enum SignUpStepEnum {
+  PHONE = 'PHONE',
+  OTP = 'OTP',
+  GST_DETAILS = 'GST_DETAILS',
+  WITHOUT_GSTIN = 'WITHOUT_GSTIN',
+  COMPANY_DETAILS = 'COMPANY_DETAILS',
+  CONTACT_DETAILS = 'CONTACT_DETAILS',
+  BUSINESS_CATEGORY = 'BUSINESS_CATEGORY',
+  YOUR_INDUSTRY = 'YOUR_INDUSTRY',
+  PLAN_BUSINESS = 'PLAN_BUSINESS',
+  LOADING = 'LOADING',
+  LAUNCH = 'LAUNCH',
+  ERROR = 'ERROR',
+  CONTACT_US = 'CONTACT_US',
 }
 
 export enum SellerDetailsBusinessCategory {

@@ -27,8 +27,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
+  EmptyViewNew,
   LinearGradientCard,
   PricingStrategy,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -360,17 +362,31 @@ export const PriceList: React.FC = () => {
       </div>
 
       <AppliedSmartFilterView />
-      <div style={{ zIndex: -1, flex: 1, overflow: 'auto' }}>
+      <div
+        style={{
+          zIndex: -1,
+          flex: 1,
+          overflow: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         {!searchKey && priceListResonse.isLoading ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
-        ) : (
+        ) : tableData?.length > 0 ? (
           <PriceListTable
             priceListApiCall={priceListApiCall}
             configName={getConfigName()}
             priceListData={tableData}
             columnConFig={columnConfig}
+          />
+        ) : (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoPriceListsImage}
+            text="No price list added yet, would you like to add now?"
+            button={<CreatePriceList />}
           />
         )}
       </div>

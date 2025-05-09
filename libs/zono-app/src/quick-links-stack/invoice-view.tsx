@@ -227,7 +227,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       ListFooterComponent={
         config.paginatedLoading ? (
           <ActivityIndicator
-            size={'large'}
+            size={'small'}
             color={colors['lightTheme'].black}
           />
         ) : null

@@ -450,6 +450,14 @@ export const ALL_ROUTES: any = {
     path: '/admin/divisions/bulk/upload',
     permissions: [],
   },
+  SURVEYS_SCREEN: {
+    path: '/admin/surveys',
+    permissions: [],
+  },
+  SURVEYS_DETAILS_SCREEN: {
+    path: '/admin/survey/details',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -478,6 +486,14 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/schemes',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/schemes`,
+    permissions: ['promotion_read'],
+  },
+  CREATE_SCHEME_VIEW: {
+    path: '/admin/principal/:principal/schemes/create',
+    method: (id: string, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/schemes/create?id=${id}`,
     permissions: ['promotion_read'],
   },
   ORDERS_LIST: {

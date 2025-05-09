@@ -1,51 +1,28 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, Check } from 'lucide-react';
 import {
-  Select,
-  MenuItem,
-  ListSubheader,
-  FormControl,
-  InputLabel,
-  Tooltip,
   SelectChangeEvent,
-  Autocomplete,
-  TextField,
-  Chip,
-  Paper,
-  Checkbox,
-  Box,
   Tab,
   Tabs,
   Switch,
   FormControlLabel,
-  styled,
 } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import {
-  useLazyGetDivisionsQuery,
-  useLazyGetHeadDivisionsQuery,
   useAppSelector,
   getPrincipalWorkspaceDetails,
   useLazyGetAllLocationsQuery,
   Location,
-  CustomerFormDetails,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteCustomerFormData } from '../../types';
-import {
-  AvatarNameStatus,
-  taxOptions,
-  uomOptions,
-  SHARED_SVGS,
-} from '@zonofi/shared';
-import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
-import { number } from 'prop-types';
-import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-accordion-section';
 import CfaDivision from './CfaDivision';
-import { textTransform } from '@mui/system';
-import { FirmDetails } from '@zonofi/seller-components';
 import { PriceListDropdown } from '@zonofi/shared';
+import { CustomFieldsTab } from './custom-fields-tab';
 
 // Sample segments data
 const segments = [
@@ -505,6 +482,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       >
         <Tab label="Details" />
         <Tab label="CFA's/Divisions" />
+        <Tab label="Custom Fields" />
       </Tabs>
       {selectedTab === 0 && (
         <div className="form-content scrollable">
@@ -1073,6 +1051,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </section>
         </div>
       )}
+      {selectedTab === 2 && <CustomFieldsTab />}
 
       {/* Add form actions footer */}
       <div

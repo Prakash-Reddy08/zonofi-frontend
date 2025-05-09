@@ -24,23 +24,44 @@ import RegistredImage from './svgs/registredImage.svg';
 import CheckIcon from './svgs/Check.svg';
 import Loader from './pngs/loader.png';
 import LoaderGif from './gifs/loading-animation.gif';
+import ErrorWhite from './svgs/error-white.svg';
+import CloseWhite from './svgs/close-white.svg';
+import InfoGreyFillIcon from './svgs/info-grey-fill.svg';
+import { ReactComponent as InfoGreyFillIconComponent } from './svgs/info-grey-fill.svg';
+import { ReactComponent as CompanyNameIconComponent } from './svgs/CompanyIcon.svg';
+import { ReactComponent as CalendarIconComponent } from './svgs/calendar.svg';
+import { ReactComponent as GstinIconComponent } from './svgs/GST_doc.svg';
+import { ReactComponent as TradeIconComponent } from './svgs/TradeIcon.svg';
+import { ReactComponent as LocationIconComponent } from './svgs/Location.svg';
+import { ReactComponent as UserIconComponent } from './svgs/user.svg';
+import { ReactComponent as EmailIconComponent } from './svgs/email.svg';
+import { ReactComponent as PhoneIconComponent } from './svgs/Phone.svg';
+
 export const SVGS = {
   ZotokLogo: ZotokLogo,
   InfoIcon: InfoIcon,
   RightArrow: RightArrow,
   RightArrowIcon: RightArrowIcon,
   CompanyNameIcon: CompanyNameIcon,
+  CompanyNameIconComponent: CompanyNameIconComponent,
   GstinIcon: GstinIcon,
+  GstinIconComponent: GstinIconComponent,
   CalendarIcon: CalendarIcon,
+  CalendarIconComponent: CalendarIconComponent,
   TradeIcon: TradeIcon,
+  TradeIconComponent: TradeIconComponent,
   Info: Info,
   Location: Location,
+  LocationIconComponent: LocationIconComponent,
   ArrowRight: ArrowRight,
   ArrowLeft: ArrowLeft,
   SuccessTick: SuccessTick,
   PhoneIcon: PhoneIcon,
+  PhoneIconComponent: PhoneIconComponent,
   UserIcon: UserIcon,
+  UserIconComponent: UserIconComponent,
   EmailIcon: EmailIcon,
+  EmailIconComponent: EmailIconComponent,
   ErrorIcon: ErrorIcon,
   BrandManufacturerIcon: BrandManufacturerIcon,
   DistributionIcon: DistributionIcon,
@@ -49,6 +70,10 @@ export const SVGS = {
   RadioCheckedIcon: RadioCheckedIcon,
   RegistredImage: RegistredImage,
   CheckIcon: CheckIcon,
+  ErrorWhite,
+  CloseWhite,
+  InfoGreyFillIcon,
+  InfoGreyFillIconComponent,
 };
 export const PNGS = {
   Loader,

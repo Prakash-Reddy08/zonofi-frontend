@@ -29,10 +29,9 @@ import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import {
   DropDown,
   MappingStatusTag,
-  SVGS,
   TextPair,
   confirmModalDataCustomer,
-} from '@zonofi/seller-components';
+} from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getTaskTag } from './getTaskStatus';
 

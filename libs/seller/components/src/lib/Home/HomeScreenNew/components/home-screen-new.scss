@@ -80,6 +80,14 @@
         }
       }
 
+      &-progress-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: flex-start;
+        width: 100%;
+      }
+
       &-completion {
         @include flexGap(column, 4px);
 
@@ -116,6 +124,7 @@
           display: flex;
           flex-direction: column;
           padding: 3px;
+          flex: 1;
           border-radius: 8px;
           background: linear-gradient(
             140.86deg,
@@ -133,6 +142,7 @@
           justify-content: space-between;
           gap: 32px;
           flex: 1;
+          cursor: pointer;
           padding: 16px;
           box-sizing: border-box;
           border-radius: 8px;
@@ -197,13 +207,13 @@
             background-color: white;
             color: black;
 
+            &:disabled {
+              background-color: white !important;
+            }
+
             &:hover {
               background-color: white;
               color: black;
-            }
-
-            &:disabled {
-              background: white !important;
             }
           }
 
@@ -225,16 +235,17 @@
             line-height: 20px;
 
             &:hover {
-              background: #32a7e8;
+              background: #32a7e8 !important;
               color: white;
             }
           }
 
           .button-completed {
-            background: #2abb7f;
+            background: #2abb7f !important;
             color: #ffffff;
             width: 100%;
             border: none !important;
+            cursor: none !important;
             border-radius: 4px;
             font-size: 14px;
             line-height: 20px;

@@ -81,7 +81,7 @@ export const useNotificationServices = () => {
       screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
     });
   };
-  
+
   // Handle the action when a notification is pressed
   const handleNotificationPress = (data: any) => {
     if (data?.status) {

@@ -12,6 +12,8 @@ import {
   CreatePrincipalWorkspaceResponse,
   BillingAndPlanDetailsRequest,
   BillingAndPlanDetailsResponse,
+  DataFlushResponse,
+  DataFlushRequest,
 } from './model';
 import { addWorkspace } from './slice';
 import { updateUserProfile } from '../auth/slice';
@@ -187,6 +189,17 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    dataFlush: builder.query<DataFlushResponse, DataFlushRequest>({
+      query(args) {
+        return {
+          url: `/hub/orgs/api/data-flush`,
+          method: 'DELETE',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    
   }),
 });
 
@@ -203,4 +216,5 @@ export const {
   useCreatePrincipalWorkspaceMutation,
   useLazyGetSignedUrlListQuery,
   useLazyGetBillingAndPlanDetailsQuery,
+  useLazyDataFlushQuery,
 } = workspaceApi;
