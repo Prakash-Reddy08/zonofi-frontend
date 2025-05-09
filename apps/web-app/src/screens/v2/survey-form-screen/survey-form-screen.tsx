@@ -41,6 +41,7 @@ export const SurveyFormScreen: React.FC = () => {
       formId: formId,
       params: {
         sellerWorkspaceId: workspaceId,
+        customerId: customerId,
       },
     });
   }, [formId]);
