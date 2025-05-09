@@ -10,6 +10,8 @@ import {
   ErrorVariants,
   useLazyGetPaymentStatusQuery,
   BillingAndPlanDetailsResponse,
+  useLazyGetWorkspaceQuery,
+  useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Dimensions } from 'react-native';
@@ -86,6 +88,8 @@ export const MyAccount: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
+  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
+  const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [selectedMessageAmount, setSelectedMessageAmount] = useState<
     string | null
   >(null);
@@ -208,6 +212,10 @@ export const MyAccount: React.FC = () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, [hostedPageId, workspaceId]);
+  useEffect(() => {
+    fetchWorkspace();
+    getHierarchyList({ workspaceId: workspaceId });
+  }, []);
 
   useEffect(() => {
     if (paymentStatusRes?.data?.status === 'paid') {
