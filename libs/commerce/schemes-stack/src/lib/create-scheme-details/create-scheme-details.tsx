@@ -81,7 +81,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
 
   return (
     <div className="create-scheme">
-      <div style={{ width: '64%', minWidth: 550 }}>
+      <div style={{ width: '70%', minWidth: 550 }}>
         {currentStep === 'Details' ? (
           <GetString
             text="Scheme Details"
