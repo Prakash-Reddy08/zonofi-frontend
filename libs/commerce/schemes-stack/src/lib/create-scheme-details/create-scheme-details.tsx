@@ -186,7 +186,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                       backgroundColor: '#fff',
                     }}
                     tableContainerStyles={{
-                      border: '1px solid #32a7e8',
+                      border: '1px solid #D9D9D9',
                       borderTopWidth: '0px',
                       borderRadius: 8,
                     }}
@@ -216,7 +216,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         cursor: 'pointer',
                         ...(createSchemeData.schemeType !== 'freeProduct'
                           ? {
-                              borderColor: '#32a7e8',
+                              borderColor: '#D9D9D9',
                             }
                           : { backgroundColor: '#ebf6fd' }),
                       }}
@@ -281,7 +281,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         cursor: 'pointer',
                         ...(createSchemeData.schemeType !== 'discount'
                           ? {
-                              borderColor: '#32a7e8',
+                              borderColor: '#D9D9D9',
                             }
                           : { backgroundColor: '#ebf6fd' }),
                       }}
