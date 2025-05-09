@@ -1,8 +1,7 @@
 import React from 'react';
 import './apps-integration.scss';
-import { IntegrationCard } from './components/integration-cards';
 import { useIntegrations } from './hooks/useIntegrations';
-import { IntegrationDetail } from './components/integration-detail';
+import { IntegrationCard, IntegrationDetail } from '@zonofi/seller-erp-stack';
 export const AppsIntegration = () => {
   const {
     availableIntegrations,

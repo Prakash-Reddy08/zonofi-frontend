@@ -534,6 +534,7 @@ import { ReactComponent as Synchronize } from './svgs/synchronize.svg';
 import ZotokAppsLogo from './svgs/zotok-app-logo.svg';
 import TallyLogo from './svgs/tally-logo.svg';
 import ExternalLinkBlueIcon from './svgs/external-link-blue.svg';
+import SuccessTickMedium from './svgs/success-tick-medium.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1074,6 +1075,7 @@ export const SHARED_SVGS = {
   ZotokAppsLogo,
   TallyLogo,
   ExternalLinkBlueIcon,
+  SuccessTickMedium,
 };
 
 export * from './svgs/sidebar-icons';

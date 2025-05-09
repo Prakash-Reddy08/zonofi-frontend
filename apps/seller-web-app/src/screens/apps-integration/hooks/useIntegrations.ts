@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { IntegrationCardProps } from '../components/integration-cards';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { IntegrationCardProps } from '@zonofi/seller-erp-stack';
 
 const initialIntegrations: Omit<IntegrationCardProps, 'onInstall'>[] = [
   {
