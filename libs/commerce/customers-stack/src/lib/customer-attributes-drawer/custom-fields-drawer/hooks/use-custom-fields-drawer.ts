@@ -65,6 +65,7 @@ export const useCustomFieldsDrawer = ({
   return {
     columns,
     attributes,
+    isLoading: fetchAllAttributesRes?.isFetching,
     length: attributes?.length,
   };
 };

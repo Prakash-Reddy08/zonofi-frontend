@@ -1,5 +1,5 @@
 import { Drawer } from '@mui/material';
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
 import './custom-fields-drawer.scss';
 import { useCustomFieldsDrawer } from './hooks/use-custom-fields-drawer';
@@ -21,7 +21,7 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
   setEditDetails,
   setDisplayListDrawer,
 }) => {
-  const { columns, attributes, length } = useCustomFieldsDrawer({
+  const { columns, attributes, length, isLoading } = useCustomFieldsDrawer({
     displayListDrawer: displayListDrawer,
   });
 
@@ -85,12 +85,16 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
           </div>
         </div>
         <div className="custom-fields-drawer-body-table">
-          <AllInclusiveTable
-            columns={columns}
-            data={getFieldsData() || []}
-            wrapperClassName="fixActionColumn"
-            isLastColumnFixed={true}
-          />
+          {isLoading ? (
+            <TableSkeleton columnCount={2} />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getFieldsData() || []}
+              wrapperClassName="fixActionColumn"
+              isLastColumnFixed={true}
+            />
+          )}
         </div>
       </div>
     </div>

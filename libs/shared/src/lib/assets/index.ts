@@ -487,6 +487,7 @@ import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg'
 import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
+import { ReactComponent as SettingsIconComponent } from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import EnterIcon from './svgs/enter_mac_key.svg';
@@ -1041,6 +1042,7 @@ export const SHARED_SVGS = {
   Sent,
   StartIcon,
   SettingsBlack,
+  SettingsIconComponent,
   ExternalBlack,
   SearchIcon,
   EnterIcon,
