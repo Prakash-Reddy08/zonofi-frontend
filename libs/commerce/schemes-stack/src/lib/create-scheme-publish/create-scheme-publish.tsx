@@ -154,13 +154,13 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             width: '100%',
           }}
         >
-          <Hoverable>
+          <Hoverable style={{ width: '27.5%' }}>
             {(hovered) => (
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  width: '27.5%',
+                  width: '100%',
                   height: 48,
                   ...(createSchemeData.applySchemeFor === 'customers'
                     ? {
@@ -207,13 +207,13 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             )}
           </Hoverable>
 
-          <Hoverable>
+          <Hoverable style={{ width: '27.5%' }}>
             {(hovered) => (
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  width: '27.5%',
+                  width: '100%',
                   ...(createSchemeData.applySchemeFor === 'cfas'
                     ? {
                         border: '1.5px solid #32A7E8',
@@ -258,13 +258,13 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               </div>
             )}
           </Hoverable>
-          <Hoverable>
+          <Hoverable style={{ width: '27.5%' }}>
             {(hovered) => (
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  width: '27.5%',
+                  width: '100%',
                   ...(createSchemeData.applySchemeFor === 'regions'
                     ? {
                         border: '1.5px solid #32A7E8',
@@ -322,13 +322,13 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             width: '100%',
           }}
         >
-          <Hoverable>
+          <Hoverable style={{ width: '44.5%' }}>
             {(hovered) => (
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  width: '44.5%',
+                  width: '100%',
                   height: 48,
                   ...(!createSchemeData?.isSpecific
                     ? {
@@ -372,13 +372,13 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             )}
           </Hoverable>
 
-          <Hoverable>
+          <Hoverable style={{ width: '44.5%' }}>
             {(hovered) => (
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  width: '44.5%',
+                  width: '100%',
                   height: 48,
                   ...(createSchemeData?.isSpecific
                     ? {
