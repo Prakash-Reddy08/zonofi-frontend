@@ -128,7 +128,7 @@ export const PaymentCard: React.FC<Props> = ({
             />
             <HeaderWithSub
               header={Strings.TYPE_OF_X.replace('X', 'Payment')}
-              sub={item?.paymentType || 'N/A'}
+              sub={item?.paymentMode || 'N/A'}
             />
             <HeaderWithSub
               header={

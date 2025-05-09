@@ -239,7 +239,7 @@ export const DispatchDetailsScreen: React.FC<
           loading ? '....' : dispatchDetailsRes.data?.dispatchDocNumber
         }
         subHeaderText={Strings.DISPATCH_NOTE}
-        onCrossPress={() => {
+        onGoBack={() => {
           navigation.canGoBack() && navigation.goBack();
         }}
         containerStyles={{ elevation: 2 }}
