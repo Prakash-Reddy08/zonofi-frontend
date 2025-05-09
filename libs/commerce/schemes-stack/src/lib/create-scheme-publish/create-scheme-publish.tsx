@@ -151,7 +151,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
-            width: '100%',
+            width: '95%',
           }}
         >
           <Hoverable style={{ width: '27.5%' }}>
@@ -319,7 +319,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
-            width: '100%',
+            width: '95%',
           }}
         >
           <Hoverable style={{ width: '44.5%' }}>
