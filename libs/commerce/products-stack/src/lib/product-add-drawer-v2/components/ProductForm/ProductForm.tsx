@@ -15,6 +15,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
+  getShowChecklistSidebar,
   getWorkspaceId,
   Product,
   updateChecklistItemCompleted,
@@ -78,6 +79,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   }, []);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -519,7 +521,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             onClick={() => {
               dispatch(updateChecklistItemCompleted('Add Product'));
               onSubmit(formData);
-              navigate(ALL_ROUTES.HOME_PAGE.path);
+              isChecklistSidebarRendering &&
+                navigate(ALL_ROUTES.HOME_PAGE.path);
             }}
           />
         </div>
