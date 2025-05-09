@@ -11,10 +11,12 @@ import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import {
   CampaignActionType,
   dispatch,
+  getShowChecklistSidebar,
   PublishStatus,
   updateChecklistItemCompleted,
   updateSearchActive,
   updateSearchKey,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
@@ -74,6 +76,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setPublishNow,
 }) => {
   const navigate = useNavigate();
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -303,19 +306,20 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
                         _.isEmpty(campaignData.startDate) ? true : false
-                      );
+                      );  
                       setPublishNow &&
                         setPublishNow(
                           _.isEmpty(campaignData.startDate) ? true : false
                         );
+                        dispatch(updateChecklistItemCompleted('Create Campaign'));
+                        isChecklistSidebarRendering &&
+                          navigate(ALL_ROUTES.HOME_PAGE.path);
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
-                      dispatch(updateChecklistItemCompleted('Create Campaign'));
-                      navigate(ALL_ROUTES.HOME_PAGE.path);
                       onButtonClick();
                     }
                   },

@@ -22,7 +22,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+
 import {
   ListInputItemOptions,
   getSelectedFilterIds,
@@ -76,6 +76,7 @@ import {
 } from '@zonofi/commerce-common';
 import { ZoToast, ZoTooltip } from '@zonofi/zo-components';
 import { Tooltip } from '@mui/material';
+import { principalInvoiceScreenConfig } from '../principalInvoiceConfig';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -217,7 +218,7 @@ export const InvoicesScreen: React.FC = () => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
-  const invoiceConfig = UseTableConfigSelector('Invoice');
+  const invoiceConfig =principalInvoiceScreenConfig
   const columnKey =
     loggedInUserType === 'distributor'
       ? 'customerInvoice'

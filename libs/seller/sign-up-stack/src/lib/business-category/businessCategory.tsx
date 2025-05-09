@@ -83,7 +83,9 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
                   <img src={cat.icon} width={48} height={48} />
                 </span>
                 <div>
-                  <h3>{cat.title}</h3>
+                  <div className="primary-font-semibold cat_list-title">
+                    {cat.title}
+                  </div>
                   <p>{cat.description}</p>
                 </div>
               </div>

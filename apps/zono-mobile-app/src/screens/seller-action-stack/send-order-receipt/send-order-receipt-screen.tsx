@@ -130,7 +130,7 @@ export const SendOrderReceiptScreen: FC<
       </View>
 
       <OrdersView
-        needFilter
+        ignoreDraftFilter
         paddingTop={0}
         paddingBottom={100}
         isSelectable={true}

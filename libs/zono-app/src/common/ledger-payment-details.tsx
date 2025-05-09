@@ -25,7 +25,7 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
     <View>
       {paymentDetailsResponse?.isLoading ? (
         <ActivityIndicator
-          size={'large'}
+          size={'small'}
           style={[
             {
               ...globalStyles?.height32,
