@@ -15,8 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { io, Socket } from 'socket.io-client';
 import hash from 'object-hash';
-
-const USERTOUR_SOCKET_URL = 'https://api.usertour.io';
+import { getSocket } from '@zonofi/shared';
 
 interface StepState {
   id: string;
@@ -86,13 +85,11 @@ export const useChecklistDrawer = () => {
 
   // Initialize socket and create session when component mounts
   useEffect(() => {
+    console.log('socketRef : ', socketRef.current);
     // Only initialize socket if not already connected
     if (!socketRef.current) {
-      socketRef.current = io(USERTOUR_SOCKET_URL, {
-        // Add reconnection options
-        reconnectionAttempts: 5,
-        reconnectionDelay: 1000,
-      });
+      console.log('socketRef is null : ', socketRef.current);
+      socketRef.current = getSocket();
 
       socketRef.current.on('connect', () => {
         console.log('Socket connected:', socketRef.current?.id);
@@ -122,11 +119,6 @@ export const useChecklistDrawer = () => {
         console.log('Socket disconnected');
       });
     }
-
-    return () => {
-      // Don't disconnect the socket when component unmounts
-      // We want to maintain the connection between page navigations
-    };
   }, [userID]);
 
   const fetchChecklistData = () => {
@@ -331,16 +323,19 @@ export const useChecklistDrawer = () => {
     };
 
     // Emit events
-    socketRef.current.emit('track-event', {
-      userId: userID,
-      token: USERTOUR_ENV_TOKEN,
-      sessionId,
-      eventData,
-      eventName: 'checklist_task_completed',
-    });
-
-    // Optionally refresh data from server
-    fetchChecklistData();
+    socketRef.current.emit(
+      'track-event',
+      {
+        userId: userID,
+        token: USERTOUR_ENV_TOKEN,
+        sessionId,
+        eventData,
+        eventName: 'checklist_task_completed',
+      },
+      () => {
+        fetchChecklistData();
+      }
+    );
   };
 
   const getCompletionPercentage = () => {

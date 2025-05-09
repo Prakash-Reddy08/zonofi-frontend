@@ -154,7 +154,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     selectedLanguage,
     setSelectedLanguage,
     handleKeyEnter,
-    isNoRecords
+    isNoRecords,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -239,7 +239,18 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         ) : (
           <>
-            <div className="create-campaign-main-conatiner">
+            <div
+              className="create-campaign-main-conatiner"
+              style={{
+                ...(currentStep === 'Products' || currentStep === 'customers'
+                  ? { marginLeft: '-40px' }
+                  : {
+                      ...(currentStep === 'Preview'
+                        ? { marginLeft: '-26px' }
+                        : {}),
+                    }),
+              }}
+            >
               <Campaign
                 currentStep={currentStep ?? ''}
                 campaignData={campaignData}
