@@ -37,9 +37,11 @@ export default class App {
   static BrowserWindow;
 
   public static isDevelopmentMode() {
-    const isEnvironmentSet: boolean = 'NX_ELECTRON_IS_DEV' in process.env;
-    console.log('NX_ELECTRON_IS_DEV', isEnvironmentSet);
-    return isEnvironmentSet;
+    const isEnvironmentSet: boolean = 'ELECTRON_IS_DEV' in process.env;
+    const getFromEnvironment: boolean =
+      parseInt(process.env.ELECTRON_IS_DEV, 10) === 1;
+
+    return isEnvironmentSet ? getFromEnvironment : !environment.production;
   }
 
   private static onWindowAllClosed() {
