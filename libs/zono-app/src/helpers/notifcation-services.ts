@@ -81,9 +81,10 @@ export const useNotificationServices = () => {
       screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
     });
   };
-  
+
   // Handle the action when a notification is pressed
   const handleNotificationPress = (data: any) => {
+    console.log('Notification data:', data);
     if (data?.status) {
       navigateToOrdersList(data.status);
     }
@@ -102,6 +103,7 @@ export const useNotificationServices = () => {
   // Set up an event listener for foreground notifications
   const foregroundEventListener = () => {
     return notifee.onForegroundEvent(({ type, detail }) => {
+      console.log('Foreground event:', type, detail);
       if (type === EventType.PRESS) {
         handleNotificationPress(detail.notification?.data);
       }
@@ -111,6 +113,7 @@ export const useNotificationServices = () => {
   // Handle incoming messages when the app is in the foreground
   const onNotificationListener = () => {
     return messaging().onMessage(async (remoteMessage) => {
+      console.log('Notification received in foreground:', remoteMessage);
       await displayNotification(
         remoteMessage.notification?.title || '',
         remoteMessage.notification?.body || '',
@@ -127,6 +130,7 @@ export const useNotificationServices = () => {
   //Handle initial Firebase notification when the app is opened from a quit state
   const onMessagingInitialNotification = async () => {
     const notification = await messaging().getInitialNotification();
+    console.log('Initial notification:', notification);
     if (notification?.data) {
       handleNotificationPress(notification.data);
     }
@@ -135,12 +139,14 @@ export const useNotificationServices = () => {
   // Handle notifications when the app is in the background
   const onBackgroundNotification = () => {
     return messaging().onNotificationOpenedApp(async (remoteMessage) => {
+      console.log('Notification opened from background:', remoteMessage);
       handleNotificationPress(remoteMessage.data);
     });
   };
 
   const backgroundEventListener = () => {
     return notifee.onBackgroundEvent(async ({ type, detail }) => {
+      console.log('Background event:', type, detail);
       if (type === EventType.PRESS) {
         handleNotificationPress(detail.notification?.data);
       }
