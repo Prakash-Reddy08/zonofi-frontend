@@ -12,7 +12,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { ThemeContext } from '@zonofi/shared';
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 
@@ -189,7 +188,6 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   const [val, setVal] = useState<string | number>(
     inputType === 'number' && value ? Number(value) : value || ''
   );
-  const { theme } = useContext(ThemeContext);
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
