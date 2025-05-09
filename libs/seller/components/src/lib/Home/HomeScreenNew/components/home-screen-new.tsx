@@ -302,7 +302,15 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                           );
                         }
                       }}
-                      className={`home-screen-new-container-body-steps-item-button ${toKebabCase(
+                      startIcon={
+                        completionStatus[item.name] && (
+                          <SHARED_SVGS.ChecklistCompletedComp
+                            width={20}
+                            height={20}
+                          />
+                        )
+                      }
+                      className={`home-screen-new-container-body-steps-item-button primary-font-semibold ${toKebabCase(
                         item?.name
                       )} ${
                         activeChecklistItem === idx ? 'button-selected' : ''

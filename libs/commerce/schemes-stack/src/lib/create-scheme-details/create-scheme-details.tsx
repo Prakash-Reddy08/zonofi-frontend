@@ -81,7 +81,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
 
   return (
     <div className="create-scheme">
-      <div style={{width: '64%', minWidth: 550}}>
+      <div style={{ width: '64%', minWidth: 550 }}>
         {currentStep === 'Details' ? (
           <GetString
             text="Scheme Details"
@@ -143,7 +143,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         inputFieldProps={{
                           name: 'Scheme Code',
                           value: createSchemeData.schemeCode,
-                          onChange: (e) => onChange('postId', e.target.value),
+                          onChange: (e) =>
+                            onChange('schemeCode', e.target.value),
                           type: 'text',
                         }}
                         placeholder="Enter"
@@ -152,7 +153,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         onBlur={() => {}}
                         extraTitle={
                           <div>
-                            <Tooltip title="scheme Id">
+                            <Tooltip title="Unique identifier for your scheme. Use letters and numbers only (no spaces). This code helps track and manage your scheme easily.">
                               <img src={SHARED_SVGS?.InfoGrey} />
                             </Tooltip>
                           </div>
@@ -182,13 +183,14 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                     overrideCellWidth={true}
                     customStyles={{
                       borderBottom: '1px solid #EEEFF2',
+                      backgroundColor: '#fff',
                     }}
                     tableContainerStyles={{
                       border: '1px solid #D9D9D9',
                       borderTopWidth: '0px',
                       borderRadius: 8,
                     }}
-                    wrapperClassName={'custom-table'}
+                    wrapperClassName={'fixActionColumn custom-table'}
                   />
                 </div>
 
@@ -219,6 +221,10 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             }
                           : {}),
                       }}
+                      onClick={() => {
+                        console.log('triggered');
+                        onChange('schemeType', 'freeProduct');
+                      }}
                     >
                       <div
                         style={{
@@ -226,9 +232,9 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                           ...globalStyles.flexRowAlFlexStartJcSpaceBetn,
                           width: '100%',
                         }}
-                        onClick={() => {
-                          () => onChange('schemeType', 'freeProduct');
-                        }}
+                        // onClick={() => {
+                        //   () => onChange('schemeType', 'freeProduct');
+                        // }}
                       >
                         <div
                           style={{
@@ -250,7 +256,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                           }
                           size="small"
                           value={'freeProduct'}
-                          onChange={() => onChange('schemeType', 'freeProduct')}
+                          // onChange={() => onChange('schemeType', 'freeProduct')}
                           sx={{
                             height: 20,
                             width: 20,
@@ -268,7 +274,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
 
                       <div
                         className="create-scheme-form-radio-text"
-                        onClick={() => onChange('schemeType', 'freeProduct')}
+                        // onClick={() => onChange('schemeType', 'freeProduct')}
                       >
                         <GetString text="freeProduct" fontStyle="semibold" />
                         <GetString
@@ -289,15 +295,16 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             }
                           : {}),
                       }}
+                      onClick={() => {
+                        console.log('triggered');
+                        onChange('schemeType', 'discount');
+                      }}
                     >
                       <div
                         style={{
                           ...globalStyles.displayFlex,
                           ...globalStyles.flexRowAlFlexStartJcSpaceBetn,
                           width: '100%',
-                        }}
-                        onChange={() => {
-                          onChange('schemeType', 'discount');
                         }}
                       >
                         <div
@@ -312,15 +319,16 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             src={SHARED_LOTTIES.OfferDiscountLottie}
                             loop
                             autoplay
+                            style={{ transform: 'scale(1.3)' }}
                           />
                         </div>
                         <Radio
                           checked={createSchemeData.schemeType === 'discount'}
                           size="small"
                           value="discount"
-                          onChange={() => {
-                            onChange('schemeType', 'discount');
-                          }}
+                          // onChange={() => {
+                          //   onChange('schemeType', 'discount');
+                          // }}
                           sx={{
                             height: 20,
                             width: 20,
@@ -338,9 +346,9 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
 
                       <div
                         className="create-scheme-form-radio-text"
-                        onClick={() => {
-                          onChange('schemeType', 'discount');
-                        }}
+                        // onClick={() => {
+                        //   onChange('schemeType', 'discount');
+                        // }}
                       >
                         <GetString text="Offer Discount" fontStyle="semibold" />
                         <GetString
@@ -365,6 +373,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                     style={{
                       ...globalStyles.displayFlex,
                       ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                      ...globalStyles.mB12,
                     }}
                   >
                     <div
@@ -406,6 +415,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   minOrderQtyArray[index] = Number(
                                     e.target.value
                                   );
+
                                   onChange('slabs', {
                                     ...createSchemeData?.slabs,
                                     minOrderQuantity: minOrderQtyArray,
@@ -453,6 +463,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   maxOrderQtyArray[index] = Number(
                                     e.target.value
                                   );
+
                                   onChange('slabs', {
                                     ...createSchemeData?.slabs,
                                     maxOrderQuantity: maxOrderQtyArray,
@@ -488,11 +499,31 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             }}
                           >
                             <ZoInputText
-                              name={index === 0 ? 'Free Product' : ''}
-                              title={index === 0 ? 'Free Product' : ''}
+                              name={
+                                index === 0
+                                  ? createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                    ? 'Free Product'
+                                    : 'Discount(%)'
+                                  : ''
+                              }
+                              title={
+                                index === 0
+                                  ? createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                    ? 'Free Product'
+                                    : 'Discount(%)'
+                                  : ''
+                              }
                               value={value}
                               inputFieldProps={{
-                                name: index === 0 ? 'Free Product' : '',
+                                name:
+                                  index === 0
+                                    ? createSchemeData?.schemeType ==
+                                      'freeProduct'
+                                      ? 'Free Product'
+                                      : 'Discount(%)'
+                                    : '',
                                 value: value,
                                 onChange: (e) => {
                                   const freeProductArray =
@@ -500,9 +531,21 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   freeProductArray[index] = Number(
                                     e.target.value
                                   );
+                                  const discountPercentageArray =
+                                    createSchemeData?.slabs?.discountPercentage;
+                                  discountPercentageArray[index] = Number(
+                                    e.target.value
+                                  );
                                   onChange('slabs', {
                                     ...createSchemeData?.slabs,
-                                    freeProduct: freeProductArray,
+
+                                    ...(createSchemeData?.schemeType ==
+                                    'freeProduct'
+                                      ? { freeProduct: freeProductArray }
+                                      : {
+                                          discountPercentage:
+                                            discountPercentageArray,
+                                        }),
                                   });
                                 },
                                 type: 'number',
@@ -512,41 +555,44 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                               onFocus={() => {}}
                               onBlur={() => {}}
                             />
-                            <div
-                              style={{
-                                cursor: 'pointer',
-                                ...globalStyles.mL16,
-                                ...(index === 0 ? globalStyles.mT16 : {}),
-                              }}
-                            >
-                              <CustomSvg
-                                svg={SHARED_SVGS.DeleteIconComponent}
-                                colors={{
-                                  fill: '#DD360C',
+                            {createSchemeData?.slabs?.freeProduct?.length >
+                              1 && (
+                              <div
+                                style={{
+                                  cursor: 'pointer',
+                                  ...globalStyles.mL16,
+                                  ...(index === 0 ? globalStyles.mT16 : {}),
                                 }}
-                                onClick={() => {
-                                  const maxOrderQuantity =
-                                    createSchemeData?.slabs?.maxOrderQuantity?.filter(
-                                      (val, qIndex) => index !== qIndex
-                                    );
-                                  const minOrderQuantity =
-                                    createSchemeData?.slabs?.minOrderQuantity?.filter(
-                                      (val, qIndex) => index !== qIndex
-                                    );
-                                  const freeProduct =
-                                    createSchemeData?.slabs?.freeProduct?.filter(
-                                      (val, qIndex) => index !== qIndex
-                                    );
-                                  onChange('slabs', {
-                                    maxOrderQuantity,
-                                    minOrderQuantity,
-                                    freeProduct,
-                                  });
-                                }}
-                                height={20}
-                                width={20}
-                              />
-                            </div>
+                              >
+                                <CustomSvg
+                                  svg={SHARED_SVGS.DeleteIconComponent}
+                                  colors={{
+                                    fill: '#DD360C',
+                                  }}
+                                  onClick={() => {
+                                    const maxOrderQuantity =
+                                      createSchemeData?.slabs?.maxOrderQuantity?.filter(
+                                        (val, qIndex) => index !== qIndex
+                                      );
+                                    const minOrderQuantity =
+                                      createSchemeData?.slabs?.minOrderQuantity?.filter(
+                                        (val, qIndex) => index !== qIndex
+                                      );
+                                    const freeProduct =
+                                      createSchemeData?.slabs?.freeProduct?.filter(
+                                        (val, qIndex) => index !== qIndex
+                                      );
+                                    onChange('slabs', {
+                                      maxOrderQuantity,
+                                      minOrderQuantity,
+                                      freeProduct,
+                                    });
+                                  }}
+                                  height={20}
+                                  width={20}
+                                />
+                              </div>
+                            )}
                           </div>
                         )
                       )}

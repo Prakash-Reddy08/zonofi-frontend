@@ -7,11 +7,13 @@ interface OtherDetailsProps {
   onEdit: () => void;
   currency: string;
   timeZone: string;
+  language: string;
 }
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
   onEdit,
   currency,
   timeZone,
+  language,
 }) => {
   return (
     <div className="other-details-card">
@@ -44,6 +46,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </div>
           <div className="other-details-timezone-value primary-font-regular">
             {timeZone}
+          </div>
+        </div>
+        <div className="other-details-timezone">
+          <div className="other-details-timezone-title primary-font-regular">
+            Language
+          </div>
+          <div className="other-details-timezone-value primary-font-regular">
+            {language === 'en' ? 'English' : 'Hindi'}
           </div>
         </div>
       </div>

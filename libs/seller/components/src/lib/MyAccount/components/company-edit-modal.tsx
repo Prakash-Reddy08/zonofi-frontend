@@ -150,7 +150,6 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
               title="GSTIN"
               value={firmDetails?.gstin}
               disabled={true}
-              required={true}
               onBlur={() => {}} // Remove highlight on blur
               inputFieldProps={{
                 onChange: (e) => {

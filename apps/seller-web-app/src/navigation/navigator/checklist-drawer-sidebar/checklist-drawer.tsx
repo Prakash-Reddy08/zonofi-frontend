@@ -100,7 +100,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
     } else {
       setExpanded(null);
     }
-  }, []);
+  }, [currentRoute]);
 
   useEffect(() => {
     setCompleted(getCompletionPercentage());
@@ -127,6 +127,13 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
       default:
         return false;
     }
+  };
+
+  const getActiveChecklistItem = (item: any) => {
+    const isActive =
+      updatedCachedChecklistItems?.find((it) => !it?.isCompleted)?.name ===
+      item?.name;
+    return isActive;
   };
 
   console.log(
@@ -509,7 +516,19 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                   height={16}
                                 />
                               </div>
-                              <span className="primary-font-regular">
+                              <span
+                                className={`primary-font-${
+                                  item?.isCompleted ||
+                                  getActiveChecklistItem(item)
+                                    ? 'semibold'
+                                    : 'regular'
+                                }`}
+                                style={{
+                                  color: getActiveChecklistItem(item)
+                                    ? '#32A7E8'
+                                    : '#595959',
+                                }}
+                              >
                                 {item?.name}
                               </span>
                               <div
@@ -599,7 +618,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: 'black',
+                        fill: 'white',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -687,51 +706,73 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         <div
                           style={{
                             display: 'flex',
-                            gap: '6px',
                             padding: '2px 0px 2px 0px',
                             boxSizing: 'border-box',
-                            justifyContent: 'flex-start',
+                            justifyContent: 'space-between',
                           }}
                         >
                           <div
                             style={{
                               display: 'flex',
+                              flexDirection: 'row',
+                              gap: '6px',
                               alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '20px',
-                              height: '20px',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={
-                                item?.isCompleted
-                                  ? SHARED_SVGS.Task_Done
-                                  : SHARED_SVGS.PlaceholderComp
-                              }
-                              width={16}
-                              height={16}
-                            />
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '20px',
+                                height: '20px',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={
+                                  item?.isCompleted
+                                    ? SHARED_SVGS.Task_Done
+                                    : SHARED_SVGS.PlaceholderComp
+                                }
+                                width={16}
+                                height={16}
+                              />
+                            </div>
+                            <span
+                              className={`primary-font-${
+                                item?.isCompleted ||
+                                getActiveChecklistItem(item)
+                                  ? 'semibold'
+                                  : 'regular'
+                              }`}
+                              style={{
+                                color: getActiveChecklistItem(item)
+                                  ? '#32A7E8'
+                                  : '#595959',
+                              }}
+                            >
+                              {item?.name}
+                            </span>
                           </div>
-                          <span className="primary-font-regular">
-                            {item?.name}
-                          </span>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              padding: '2px 0px 2px 0px',
-                              boxSizing: 'border-box',
-                            }}
-                          >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={SHARED_SVGS.RightArrowComp}
-                              width={16}
-                              height={16}
-                            />
-                          </div>
+                          {getActiveChecklistItem(item) && (
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: '2px 0px 2px 0px',
+                                boxSizing: 'border-box',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={SHARED_SVGS.RightArrowComp}
+                                width={16}
+                                height={16}
+                              />
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -932,7 +973,19 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                   height={16}
                                 />
                               </div>
-                              <span className="primary-font-regular">
+                              <span
+                                className={`primary-font-${
+                                  item?.isCompleted ||
+                                  getActiveChecklistItem(item)
+                                    ? 'semibold'
+                                    : 'regular'
+                                }`}
+                                style={{
+                                  color: getActiveChecklistItem(item)
+                                    ? '#32A7E8'
+                                    : '#595959',
+                                }}
+                              >
                                 {item?.name}
                               </span>
                               <div
@@ -1019,7 +1072,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: 'black',
+                        fill: 'white',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -1110,48 +1163,71 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             gap: '6px',
                             padding: '2px 0px 2px 0px',
                             boxSizing: 'border-box',
-                            justifyContent: 'flex-start',
+                            justifyContent: 'space-between',
                           }}
                         >
                           <div
                             style={{
                               display: 'flex',
+                              flexDirection: 'row',
+                              gap: '6px',
                               alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '20px',
-                              height: '20px',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={
-                                item?.isCompleted
-                                  ? SHARED_SVGS.Task_Done
-                                  : SHARED_SVGS.PlaceholderComp
-                              }
-                              width={16}
-                              height={16}
-                            />
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '20px',
+                                height: '20px',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={
+                                  item?.isCompleted
+                                    ? SHARED_SVGS.Task_Done
+                                    : SHARED_SVGS.PlaceholderComp
+                                }
+                                width={16}
+                                height={16}
+                              />
+                            </div>
+                            <span
+                              className={`primary-font-${
+                                item?.isCompleted ||
+                                getActiveChecklistItem(item)
+                                  ? 'semibold'
+                                  : 'regular'
+                              }`}
+                              style={{
+                                color: getActiveChecklistItem(item)
+                                  ? '#32A7E8'
+                                  : '#595959',
+                              }}
+                            >
+                              {item?.name}
+                            </span>
                           </div>
-                          <span className="primary-font-regular">
-                            {item?.name}
-                          </span>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              padding: '2px 0px 2px 0px',
-                              boxSizing: 'border-box',
-                            }}
-                          >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={SHARED_SVGS.RightArrowComp}
-                              width={16}
-                              height={16}
-                            />
-                          </div>
+                          {getActiveChecklistItem(item) && (
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: '2px 0px 2px 0px',
+                                boxSizing: 'border-box',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={SHARED_SVGS.RightArrowComp}
+                                width={16}
+                                height={16}
+                              />
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -1339,7 +1415,19 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                   height={16}
                                 />
                               </div>
-                              <span className="primary-font-regular">
+                              <span
+                                className={`primary-font-${
+                                  item?.isCompleted ||
+                                  getActiveChecklistItem(item)
+                                    ? 'semibold'
+                                    : 'regular'
+                                }`}
+                                style={{
+                                  color: getActiveChecklistItem(item)
+                                    ? '#32A7E8'
+                                    : '#595959',
+                                }}
+                              >
                                 {item?.name}
                               </span>
                               <div
@@ -1425,7 +1513,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: 'black',
+                        fill: 'white',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -1510,51 +1598,74 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         <div
                           style={{
                             display: 'flex',
-                            gap: '6px',
                             padding: '2px 0px 2px 0px',
                             boxSizing: 'border-box',
-                            justifyContent: 'flex-start',
+                            justifyContent: 'space-between',
                           }}
                         >
                           <div
                             style={{
                               display: 'flex',
+                              flexDirection: 'row',
+                              gap: '6px',
                               alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '20px',
-                              height: '20px',
                             }}
                           >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={
-                                item?.isCompleted
-                                  ? SHARED_SVGS.Task_Done
-                                  : SHARED_SVGS.PlaceholderComp
-                              }
-                              width={16}
-                              height={16}
-                            />
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '20px',
+                                height: '20px',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={
+                                  item?.isCompleted
+                                    ? SHARED_SVGS.Task_Done
+                                    : SHARED_SVGS.PlaceholderComp
+                                }
+                                width={16}
+                                height={16}
+                              />
+                            </div>
+
+                            <span
+                              className={`primary-font-${
+                                item?.isCompleted ||
+                                getActiveChecklistItem(item)
+                                  ? 'semibold'
+                                  : 'regular'
+                              }`}
+                              style={{
+                                color: getActiveChecklistItem(item)
+                                  ? '#32A7E8'
+                                  : '#595959',
+                              }}
+                            >
+                              {item?.name}
+                            </span>
                           </div>
-                          <span className="primary-font-regular">
-                            {item?.name}
-                          </span>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              padding: '2px 0px 2px 0px',
-                              boxSizing: 'border-box',
-                            }}
-                          >
-                            <CustomSvg
-                              colors={{ fill: '#32A7E8' }}
-                              svg={SHARED_SVGS.RightArrowComp}
-                              width={16}
-                              height={16}
-                            />
-                          </div>
+                          {getActiveChecklistItem(item) && (
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: '2px 0px 2px 0px',
+                                boxSizing: 'border-box',
+                              }}
+                            >
+                              <CustomSvg
+                                colors={{ fill: '#32A7E8' }}
+                                svg={SHARED_SVGS.RightArrowComp}
+                                width={16}
+                                height={16}
+                              />
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -1726,51 +1837,73 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             <div
                               style={{
                                 display: 'flex',
-                                gap: '6px',
                                 padding: '2px 0px 2px 0px',
                                 boxSizing: 'border-box',
-                                justifyContent: 'flex-start',
+                                justifyContent: 'space-between',
                               }}
                             >
                               <div
                                 style={{
                                   display: 'flex',
+                                  flexDirection: 'row',
+                                  gap: '6px',
                                   alignItems: 'center',
-                                  justifyContent: 'center',
-                                  width: '20px',
-                                  height: '20px',
                                 }}
                               >
-                                <CustomSvg
-                                  colors={{ fill: '#32A7E8' }}
-                                  svg={
-                                    item?.isCompleted
-                                      ? SHARED_SVGS.Task_Done
-                                      : SHARED_SVGS.PlaceholderComp
-                                  }
-                                  width={16}
-                                  height={16}
-                                />
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: '20px',
+                                    height: '20px',
+                                  }}
+                                >
+                                  <CustomSvg
+                                    colors={{ fill: '#32A7E8' }}
+                                    svg={
+                                      item?.isCompleted
+                                        ? SHARED_SVGS.Task_Done
+                                        : SHARED_SVGS.PlaceholderComp
+                                    }
+                                    width={16}
+                                    height={16}
+                                  />
+                                </div>
+                                <span
+                                  className={`primary-font-${
+                                    item?.isCompleted ||
+                                    getActiveChecklistItem(item)
+                                      ? 'semibold'
+                                      : 'regular'
+                                  }`}
+                                  style={{
+                                    color: getActiveChecklistItem(item)
+                                      ? '#32A7E8'
+                                      : '#595959',
+                                  }}
+                                >
+                                  {item?.name}
+                                </span>
                               </div>
-                              <span className="primary-font-regular">
-                                {item?.name}
-                              </span>
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  padding: '2px 0px 2px 0px',
-                                  boxSizing: 'border-box',
-                                }}
-                              >
-                                <CustomSvg
-                                  colors={{ fill: '#32A7E8' }}
-                                  svg={SHARED_SVGS.RightArrowComp}
-                                  width={16}
-                                  height={16}
-                                />
-                              </div>
+                              {getActiveChecklistItem(item) && (
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    padding: '2px 0px 2px 0px',
+                                    boxSizing: 'border-box',
+                                  }}
+                                >
+                                  <CustomSvg
+                                    colors={{ fill: '#32A7E8' }}
+                                    svg={SHARED_SVGS.RightArrowComp}
+                                    width={16}
+                                    height={16}
+                                  />
+                                </div>
+                              )}
                             </div>
                           ))}
                       </div>
@@ -1839,7 +1972,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
                     '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
                       {
-                        fill: 'black',
+                        fill: 'white',
                         transition: 'fill 0.3s ease-in-out',
                       },
                   }}
@@ -1955,7 +2088,19 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                 height={16}
                               />
                             </div>
-                            <span className="primary-font-regular">
+                            <span
+                              className={`primary-font-${
+                                item?.isCompleted ||
+                                getActiveChecklistItem(item)
+                                  ? 'semibold'
+                                  : 'regular'
+                              }`}
+                              style={{
+                                color: getActiveChecklistItem(item)
+                                  ? '#32A7E8'
+                                  : '#595959',
+                              }}
+                            >
                               {item?.name}
                             </span>
                             <div

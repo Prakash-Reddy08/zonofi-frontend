@@ -16,6 +16,8 @@ interface CampaignHeaderProps {
   onClose: () => void;
   setCurrentStep: React.Dispatch<React.SetStateAction<string>>;
   getPrimaryButtonStatus: () => boolean;
+  onSubmit: () => void;
+  isLoading: boolean
 }
 export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -23,6 +25,8 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
   onClose,
   setCurrentStep,
   getPrimaryButtonStatus,
+  onSubmit,
+  isLoading
 }) => {
   const renderColseIcon = () => (
     <Hoverable>
@@ -93,7 +97,7 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
             if (currentStep === 'Details') {
               setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
             } else {
-              
+              onSubmit && onSubmit()
             }
           },
           styles: { padding: '0px 16px' },

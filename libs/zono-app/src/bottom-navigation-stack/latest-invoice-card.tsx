@@ -39,7 +39,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
         },
       ]}
     >
-      <ActivityIndicator />
+      <ActivityIndicator size={'small'} />
     </View>
   ) : (
     <ThreeVerticalSectionsCard

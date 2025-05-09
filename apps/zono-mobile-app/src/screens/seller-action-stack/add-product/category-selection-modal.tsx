@@ -367,7 +367,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
               return categoriesResponse.isLoading ||
                 categoriesResponse.isUninitialized ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
                   style={[globalStyles.mT5]}
                 />
