@@ -186,7 +186,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     ref = useRef<HTMLInputElement>(null);
   }
 
-  const [val, setVal] = useState<string | number>(
+  const [val, setVal] = useState<string | number | null>(
     inputType === 'number' && value ? Number(value) : value || ''
   );
   const { theme } = useContext(ThemeContext);
@@ -206,7 +206,11 @@ export const ZoInputText: React.FC<InputTextProps> = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue =
-      inputType === 'number' ? Number(e.target.value) : e.target.value;
+      inputType === 'number'
+        ? Number(e.target.value) === 0
+          ? null
+          : Number(e.target.value)
+        : e.target.value;
     setVal(inputValue);
   };
 
