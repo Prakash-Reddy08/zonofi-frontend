@@ -454,7 +454,7 @@ export default ({
               height: null,
               width: null,
             }}
-            digitTextStyle={{ color: 'white' }}
+            digitTxtStyle={{ color: 'white' }}
             timeToShow={['M', 'S']}
             showSeparator
             timeLabels={{ m: '', s: '' }}

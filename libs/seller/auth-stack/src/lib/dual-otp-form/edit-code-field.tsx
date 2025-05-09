@@ -137,7 +137,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
                     until={locked ? 0 : RESEND_COUNTER_SECONDS}
                     // @ts-ignore
                     digitStyle={styles.digitBackgroundStyle}
-                    digitTextStyle={styles.digitTextStyle}
+                    digitTxtStyle={styles.digitTxtStyle}
                     onFinish={() => {
                       if (!locked) {
                         setResendCodeEnabled(true);
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     width: 'auto',
     height: 'auto',
   },
-  digitTextStyle: {
+  digitTxtStyle: {
     color: colors.eerieBlack.teritiary,
     ...fontConfig.default.segoeRegular,
   },
