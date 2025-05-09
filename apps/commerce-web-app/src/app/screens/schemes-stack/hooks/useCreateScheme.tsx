@@ -16,12 +16,12 @@ import _ from 'lodash';
 const schemeInitialState = {
   schemeName: '',
   schemeCode: '',
-  schemeType: '',
+  schemeType: 'freeProduct',
   slabs: {
-    minOrderQuantity: [0],
-    maxOrderQuantity: [0],
-    freeProduct: [0],
-    discountPercentage: [0],
+    minOrderQuantity: [null],
+    maxOrderQuantity: [null],
+    freeProduct: [null],
+    discountPercentage: [null],
   },
   startDate: '',
   startTime: '',
@@ -189,10 +189,10 @@ export const useCreateScheme = () => {
         !_.isEmpty(createSchemeData?.schemeName) &&
         !_.isEmpty(createSchemeData?.schemeCode) &&
         !_.isEmpty(createSchemeData?.schemeType) &&
-        createSchemeData?.slabs?.maxOrderQuantity?.every((x) => x !== 0) &&
-        createSchemeData?.slabs?.minOrderQuantity?.every((x) => x !== 0) &&
-        (createSchemeData?.slabs?.freeProduct?.every((x) => x !== 0) ||
-          createSchemeData?.slabs?.discountPercentage?.every((x) => x !== 0))
+        createSchemeData?.slabs?.maxOrderQuantity?.every((x) => x !== 0 && x !== null) &&
+        createSchemeData?.slabs?.minOrderQuantity?.every((x) => x !== 0 && x !== null) &&
+        (createSchemeData?.slabs?.freeProduct?.every((x) => x !== 0 && x !== null) ||
+          createSchemeData?.slabs?.discountPercentage?.every((x) => x !== 0 && x !== null))
       );
     } else {
       return (

@@ -12,6 +12,8 @@ import {
   useComponentDidUpdate,
   TableSkeleton,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
+  EmptyViewNew,
 } from '@zonofi/shared';
 
 import React, { useContext, useState, useEffect, useMemo } from 'react';
@@ -334,8 +336,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
             Number(tagId)
           ),
-          sourceFilter: getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
- 
+          sourceFilter:
+            getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
         },
         skip: pageNo,
       },
@@ -718,15 +720,15 @@ export const PrincipalOrderScreen: React.FC = () => {
               bulkImportsResponse={importsResponse?.data}
             />
           ) : (
-            <EmptyView
-              image={SVGS.NoProducts}
-              minHeight={'75vh'}
-              header={
-                filterEmpty
-                  ? 'Sorry, we couldn’t find any orders.'
-                  : 'No matching orders for the applied filter.'
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoOrdersImage}
+              text={'No orders to show'}
+              button={
+                <CreateOrderDropdown
+                  setHandleCheckBox={setHandleCheckBox}
+                  showCheckbox={handleCheckBox}
+                />
               }
-              subHeader={''}
             />
           )}
         </View>
