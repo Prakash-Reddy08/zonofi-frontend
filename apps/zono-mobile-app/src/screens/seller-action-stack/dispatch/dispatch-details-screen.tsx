@@ -29,6 +29,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import moment from 'moment';
+import { camelCase, startCase } from 'lodash';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 const getFileExtension = (url: string) => {
@@ -114,38 +115,38 @@ export const DispatchDetailsScreen: React.FC<
   );
 
   const dispatchInfo = {
-    title: 'Dispatch Details',
+    title: startCase(camelCase(Strings.DISPATCH_DETAILS)),
     value: [
       {
         icon: <SVGS.DispatchNumber />,
-        title: 'AWR/LR/Docket Number',
+        title: Strings.DOCKET_NUMBER,
         value: dispatchDetailsRes.data?.dispatchDocNumber || 'N/A',
       },
       {
         icon: <SVGS.DispatchUser />,
-        title: 'Customer Name',
+        title: Strings.CUSTOMER_NAME,
         value: 'N/A',
       },
       {
         icon: <SVGS.DispatchBox />,
-        title: 'Box',
+        title: Strings.BOX,
         value: dispatchDetailsRes.data?.numOfBoxes || 'N/A',
       },
       {
         icon: <SVGS.DispatchWeight />,
-        title: 'Total Weight',
+        title: Strings.TOTAL_WEIGHT,
         value: dispatchDetailsRes.data?.totalWeightINKg || 'N/A',
       },
       {
         icon: <SVGS.DispatchCalendar />,
-        title: 'Dispatch Date',
+        title: Strings.DISPATCH_DATE,
         value: dispatchDetailsRes.data?.dispatchDate
           ? moment(dispatchDetailsRes.data?.dispatchDate).format('DD/MM/YYYY')
           : 'N/A',
       },
       {
         icon: <SVGS.DispatchCalendar />,
-        title: 'Delivery Date',
+        title: Strings.DELIVERY_DATE,
         value: dispatchDetailsRes.data?.deliveryDate
           ? moment(dispatchDetailsRes.data?.deliveryDate).format('DD/MM/YYYY')
           : 'N/A',
@@ -154,68 +155,68 @@ export const DispatchDetailsScreen: React.FC<
   };
 
   const transporterInfo = {
-    title: 'Transporter & Vehicle Details ',
+    title: startCase(camelCase(Strings.TRANSPORTER_VEHICLE_DETAILS)),
     value: [
       {
         icon: <SVGS.DispatchTransit />,
-        title: 'Transporter Name',
+        title: Strings.TRANSPORTER_NAME,
         value: dispatchDetailsRes.data?.transporterName || 'N/A',
       },
       {
         icon: <SVGS.DispatchWheel />,
-        title: 'Vehicle Number',
+        title: Strings.VEHICLE_NUMBER,
         value: dispatchDetailsRes.data?.vehicleNumber || 'N/A',
       },
       {
         icon: <SVGS.DispatchDriver />,
-        title: 'Driver Name',
+        title: Strings.DRIVER_NAME,
         value: dispatchDetailsRes.data?.driverName || 'N/A',
       },
       {
         icon: <SVGS.DispatchPhone />,
-        title: 'Phone Number',
+        title: Strings.PHONE_NUMBER,
         value: dispatchDetailsRes.data?.driverPhone || 'N/A',
       },
     ],
   };
 
   const destinationInfo = {
-    title: 'Transporter & Vehicle Details ',
+    title: Strings.DESTINATION,
     value: [
       {
         icon: <SVGS.DispatchMap />,
-        title: 'City Name',
+        title: Strings.CITY_NAME,
         value: dispatchDetailsRes.data?.destinationCity || 'N/A',
       },
       {
         icon: <SVGS.DispatchPhone />,
-        title: 'Pin code',
+        title: Strings.PIN_CODE,
         value: dispatchDetailsRes.data?.destinationZipCode || 'N/A',
       },
       {
         icon: <SVGS.DispatchAddress />,
-        title: 'Address',
+        title: Strings.ADDRESS,
         value: dispatchDetailsRes.data?.destinationAddress || 'N/A',
       },
     ],
   };
 
   const termsOfDeliveryInfo = {
-    title: 'Terms of Delivery',
+    title: Strings.TERMS_OF_DELIVERY,
     value: dispatchDetailsRes.data?.termsOfDelivery || 'N/A',
   };
 
   const referenceInfo = {
-    title: 'Reference',
+    title: Strings.REFERENCE,
     value: [
       {
         icon: <SVGS.DispatchOrder />,
-        title: 'Order',
+        title: Strings.ORDER,
         value: dispatchDetailsRes.data?.orders?.[0]?.refOrderNumber || 'N/A',
       },
       {
         icon: <SVGS.DispatchInvoice />,
-        title: 'Invoice',
+        title: Strings.INVOICE,
         value: dispatchDetailsRes.data?.invoice?.docNumber || 'N/A',
       },
     ],
@@ -238,7 +239,7 @@ export const DispatchDetailsScreen: React.FC<
           loading ? '....' : dispatchDetailsRes.data?.dispatchDocNumber
         }
         subHeaderText={Strings.DISPATCH_NOTE}
-        onCrossPress={() => {
+        onGoBack={() => {
           navigation.canGoBack() && navigation.goBack();
         }}
         containerStyles={{ elevation: 2 }}
@@ -276,7 +277,7 @@ export const DispatchDetailsScreen: React.FC<
             {dispatchDetailsRes.data?.docs &&
               (downloadLoading ? (
                 <ActivityIndicator
-                  size={'small'}
+                  size={22}
                   color={colors['lightTheme'].secondaryBlack}
                 />
               ) : (

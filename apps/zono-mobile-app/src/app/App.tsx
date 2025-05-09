@@ -13,7 +13,6 @@ import {
   FallbackWithoutNavigation,
 } from '@zonofi/zono-app';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import messaging from '@react-native-firebase/messaging';
 
 const theme = {
   ...DefaultTheme,
@@ -24,10 +23,6 @@ const theme = {
 };
 
 const App = () => {
-  messaging()
-    .getToken()
-    .then((token) => console.log('FCM --> ', token));
-
   const {
     foregroundEventListener,
     onNotificationListener,

@@ -7,6 +7,7 @@ import {
   TrackEventType,
   getAllSelectedItems,
   getCurrentChannel,
+  getMobileAppliedFilterByScreen,
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -24,6 +25,7 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  hasAppliedFilters,
 } from '@zonofi/zono-app';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { MessagePayload, MessageType } from '@zonofi/common';
@@ -107,6 +109,15 @@ export const SendPaymentReceiptScreen: React.FC<
       .finally(() => setLoading(false));
   };
 
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS)
+  );
+  const isFilterApplied = hasAppliedFilters(
+    MobileSiftScreen.PAYMENTS,
+    appliedFilters,
+    [ListFilterKeys.PaymentStatus]
+  );
+
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].background }}
@@ -149,7 +160,7 @@ export const SendPaymentReceiptScreen: React.FC<
         ref={ref}
         screen={MobileSiftScreen.PAYMENTS}
         listFilterFields={[ListFilterKeys.PaymentStatus]}
-        hideFilters={[ListFilterKeys.PaymentStatus]}
+        hideFilters={isFilterApplied ? [] : [ListFilterKeys.PaymentStatus]}
       />
     </ScreenWrapper>
   );
