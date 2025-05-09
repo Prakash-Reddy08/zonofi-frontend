@@ -39,7 +39,7 @@
   }
   .create-scheme {
     display: flex;
-    width: 80%;
+    width: 75%;
     align-self: center;
     &-form {
       &-wrapper {
@@ -126,7 +126,8 @@
       flex-direction: column;
       gap: 8px;
       min-width: 328px;
-      max-width: 328px;
+      width: 29%;
+      max-width: 29%;
       max-height: fit-content;
       margin-top: 46px;
       &-title {
