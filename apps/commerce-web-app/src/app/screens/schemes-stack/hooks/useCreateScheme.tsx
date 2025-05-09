@@ -16,12 +16,12 @@ import _ from 'lodash';
 const schemeInitialState = {
   schemeName: '',
   schemeCode: '',
-  schemeType: '',
+  schemeType: 'freeProduct',
   slabs: {
-    minOrderQuantity: [0],
-    maxOrderQuantity: [0],
-    freeProduct: [0],
-    discountPercentage: [0],
+    minOrderQuantity: [null],
+    maxOrderQuantity: [null],
+    freeProduct: [null],
+    discountPercentage: [null],
   },
   startDate: '',
   startTime: '',
