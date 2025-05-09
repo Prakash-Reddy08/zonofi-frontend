@@ -187,7 +187,7 @@ export const DispatchNoteTableScreen = () => {
         />
         <AppliedSmartFilterView />
       </div>
-      <div style={{ flex: 1, overflow: 'hidden' }}>
+      <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
         {dispatchNoteListRes.isFetching ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
