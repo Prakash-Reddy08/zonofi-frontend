@@ -34,4 +34,3 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
 
 export const { useLazyGetSurveyFormByIdQuery, useSubmitSurveyFormMutation } =
   SurveyFormsApi;
-//http://localhost:4200/survey/e1449693-2a5c-11f0-8592-02b2e930e7e7

@@ -22,6 +22,7 @@ import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import CfaDivision from './CfaDivision';
 import { PriceListDropdown } from '@zonofi/shared';
+import { CustomFieldsTab } from './custom-fields-tab';
 
 // Sample segments data
 const segments = [
@@ -461,14 +462,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <button
           className="close-button"
           onClick={onClose}
-        // style={{
-        //   backgroundColor: '#d9d9d9',
-        //   borderRadius: '50%',
-        //   padding: '4px',
-        //   display: 'flex',
-        //   alignItems: 'center',
-        //   justifyContent: 'center',
-        // }}
+          // style={{
+          //   backgroundColor: '#d9d9d9',
+          //   borderRadius: '50%',
+          //   padding: '4px',
+          //   display: 'flex',
+          //   alignItems: 'center',
+          //   justifyContent: 'center',
+          // }}
         >
           <img src={SHARED_SVGS.CloseIconNew} />
         </button>
@@ -481,6 +482,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       >
         <Tab label="Details" />
         <Tab label="CFA's/Divisions" />
+        <Tab label="Custom Fields" />
       </Tabs>
       {selectedTab === 0 && (
         <div className="form-content scrollable">
@@ -1049,6 +1051,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </section>
         </div>
       )}
+      {selectedTab === 2 && <CustomFieldsTab />}
 
       {/* Add form actions footer */}
       <div
@@ -1091,8 +1094,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             isLoading
               ? 'Adding...'
               : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
+              ? 'Update Customer'
+              : 'Add Customer'
           }
           variant="primary"
           size="medium"

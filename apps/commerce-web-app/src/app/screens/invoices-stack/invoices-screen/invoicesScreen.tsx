@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, Platform } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   InvoicesList,
   CustomerDetails_,
@@ -31,7 +30,6 @@ import {
   getAppliedFilters,
   getSearchKey,
   Invoice,
-  PaymentInvoicesPayloadProps,
   updateSearchKey,
   useAppSelector,
   useLazyGetDaybookSummaryQuery,
@@ -40,14 +38,12 @@ import {
   getPrincipalWorkspaceDetails,
   useGetLoggedInUserType,
   InvoiceRequest,
-  TrackEventType,
   useTrackEventMutation,
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
   ColumnConfig,
   updateChatActionDrawer,
-  actionToastContent,
   MultiToastType,
   updateActionToastData,
   updateActionToastDataVisibility,
@@ -57,24 +53,20 @@ import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
-  SendPaymentRequest,
   MultiToast,
 } from '@zonofi/seller-design-system';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './invoice.scss';
 import DispatchNoteScreen from '../dispatch-note/dispatch-note-screen';
-import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
-import uuid from 'react-native-uuid';
+import { ChatActionType, MessageType } from '@zonofi/common';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { custom } from 'zod';
 import {
   ChatActionViewInvoiceDrawer,
   ChatActionSendPaymentRequest,
   PaymentReminderDrawer,
   SendInvoiceDrawer,
 } from '@zonofi/commerce-common';
-import { ZoToast, ZoTooltip } from '@zonofi/zo-components';
+import { ZoToast } from '@zonofi/zo-components';
 import { Tooltip } from '@mui/material';
 import { principalInvoiceScreenConfig } from '../principalInvoiceConfig';
 interface searchInvoice {
@@ -218,7 +210,7 @@ export const InvoicesScreen: React.FC = () => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
-  const invoiceConfig =principalInvoiceScreenConfig
+  const invoiceConfig = principalInvoiceScreenConfig;
   const columnKey =
     loggedInUserType === 'distributor'
       ? 'customerInvoice'

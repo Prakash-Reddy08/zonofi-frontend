@@ -1,0 +1,87 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.custom-fields-tab {
+  @include flexGap(column, 0px);
+  background-color: #ecf0f5;
+  flex: 1;
+
+  &-form {
+    @include flexGap(column, 8px);
+    flex: 1;
+    overflow-y: scroll;
+    padding: 16px;
+    padding-right: 10px;
+
+    &-warning {
+      @include flexGap(row, 8px);
+      align-items: center;
+
+      &-icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      &-text {
+        font-size: 12px;
+        line-height: 16px;
+
+        .text-btn {
+          text-decoration: underline;
+          cursor: pointer;
+        }
+      }
+    }
+
+    &-body {
+      @include flexGap(column, 20px);
+      border: 1px solid #d9d9d9;
+      border-radius: 12px;
+      padding: 16px;
+      background-color: #ffffff;
+
+      &-checkbox-section {
+        @include flexGap(column, 12px);
+
+        .section-header {
+          font-size: 12px;
+          line-height: 16px;
+        }
+
+        .section-body {
+          @include flexGap(column, 12px);
+
+          &-item {
+            @include flexGap(row, 8px);
+
+            &-checkbox {
+              width: 20px;
+              height: 20px;
+            }
+
+            &-text {
+              line-height: 16px;
+              font-size: 12px;
+            }
+          }
+        }
+      }
+
+      &-time-section {
+        @include flexGap(column, 4px);
+
+        .section-header {
+          font-size: 12px;
+          line-height: 16px;
+        }
+
+        .section-body {
+          @include flexGap(row, 8px);
+        }
+      }
+    }
+  }
+}
