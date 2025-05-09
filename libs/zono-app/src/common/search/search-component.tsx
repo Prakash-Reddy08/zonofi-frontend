@@ -110,6 +110,7 @@ const styles = StyleSheet.create({
     ...globalStyles.ttHovesRegular16,
     marginTop: 2,
     color: colors['lightTheme'].black,
+    paddingVertical: 0,
   },
   cancel: {
     ...globalStyles.ttHovesMedium16,

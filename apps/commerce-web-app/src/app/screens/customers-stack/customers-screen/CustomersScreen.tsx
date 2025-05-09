@@ -5,6 +5,7 @@ import {
   CustomerDetailsDrawer,
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
+  CustomerAttributesDrawer,
 } from '@zonofi/commerce-customers-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
@@ -62,6 +63,9 @@ import {
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
+  updateIsSidebarStateChanged,
+  updateChecklistItemCompleted,
+  updateChecklistSidebarCompletionStatus,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -76,6 +80,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  Tooltip,
   colors,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -202,6 +207,8 @@ const Customers: React.FC = () => {
     open: false,
     type: 'new',
   });
+  const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
+    useState<boolean>(false);
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
@@ -247,6 +254,39 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
+
+  // useEffect(() => {
+  //   let changedChecklistItems = {};
+  //   const reviewCustomerListChecklistData = JSON.parse(
+  //     localStorage.getItem('cachedChecklistItemsSidebar')
+  //   )?.[userId]?.map((item) => {
+  //     changedChecklistItems =
+  //       item?.name === 'Review Customer List'
+  //         ? { ...changedChecklistItems, ...item }
+  //         : {};
+  //     return item?.name === 'Review Customer List'
+  //       ? { ...item, isCompleted: true }
+  //       : item;
+  //   });
+
+  //   console.log(
+  //     'review customer list checklist data : ',
+  //     reviewCustomerListChecklistData
+  //   );
+  //   if (reviewCustomerListChecklistData) {
+  //     console.log('Setting review customer list task as completed : ');
+  //     localStorage.setItem(
+  //       'cachedChecklistItemsSidebar',
+  //       JSON.stringify({ [userId]: reviewCustomerListChecklistData })
+  //     );
+  //     dispatch(updateIsSidebarStateChanged(true));
+  //     dispatch(updateChecklistItemCompleted(changedChecklistItems));
+  //   }
+  // }, []);
+
+  useEffect(() => {
+    dispatch(updateChecklistItemCompleted('Review Customer List'));
+  }, []);
 
   useEffect(() => {
     (window as any).setIsCustomerDetailsDrawerOpen =
@@ -329,6 +369,14 @@ const Customers: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
+  };
+
+  const openCustomFieldsDrawer = () => {
+    setIsCustomFieldsDrawerOpen(true);
+  };
+
+  const closeCustomFieldsDrawer = () => {
+    setIsCustomFieldsDrawerOpen(false);
   };
 
   React.useEffect(() => {
@@ -696,6 +744,40 @@ const Customers: React.FC = () => {
   const goToUploadCustomersHistory = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
+
+  // useEffect(() => {
+  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
+  //     'cachedChecklistItemsSidebar'
+  //   );
+  //   try {
+  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
+  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
+  //       : {};
+  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
+  //       const updatedCurrentChecklistSidebarStatus =
+  //         currentChecklistSidebarStatus[userId]?.map((item) => {
+  //           return item?.name === 'Review Customer List'
+  //             ? { ...item, isCompleted: true }
+  //             : item;
+  //         });
+  //       console.log(
+  //         'Updating sidebar review customer list status : ',
+  //         updatedCurrentChecklistSidebarStatus
+  //       );
+  //       localStorage.setItem(
+  //         'cachedChecklistItemsSidebar',
+  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
+  //       );
+  //       dispatch(
+  //         updateChecklistSidebarCompletionStatus({
+  //           [userId]: updatedCurrentChecklistSidebarStatus,
+  //         })
+  //       );
+  //     }
+  //   } catch (e) {
+  //     console.error('Error setting the local state: ', e);
+  //   }
+  // }, []);
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
@@ -1517,6 +1599,7 @@ const Customers: React.FC = () => {
     'search',
     'filter',
     'download',
+    'customComponent',
     'break',
     'other',
     'break',
@@ -1851,6 +1934,19 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
+            customComponents={[
+              <Tooltip title="Custom Fields">
+                <img
+                  src={SHARED_SVGS.SettingsBlack}
+                  onClick={openCustomFieldsDrawer}
+                  style={{
+                    width: '27px',
+                    height: '27px',
+                    padding: '0px 8px',
+                  }}
+                />
+              </Tooltip>,
+            ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
@@ -2086,6 +2182,12 @@ const Customers: React.FC = () => {
         eachCustomerCode={selectedCustomerCode}
       />
 
+      <CustomerAttributesDrawer
+        drawerOpen={isCustomFieldsDrawerOpen}
+        onCloseDrawer={() => {
+          closeCustomFieldsDrawer();
+        }}
+      />
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

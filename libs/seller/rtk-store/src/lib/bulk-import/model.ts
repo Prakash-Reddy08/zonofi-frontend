@@ -856,6 +856,7 @@ export interface UpdateColumnMappingRequest {
     erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
+    tempColumnMapping?: boolean;
   };
 }
 

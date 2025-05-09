@@ -51,3 +51,4 @@ export * from './get-checked-value';
 export * from './map-order-source-with-type';
 export * from './get-filename-from-url';
 export * from './get-iso-date-time';
+export * from './dispatch';

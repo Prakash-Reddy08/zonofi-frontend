@@ -40,7 +40,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   ],
   loaderStyle,
   loaderColor = colors['lightTheme'].white,
-  loaderSize = 'small',
+  loaderSize = 20,
   eventType,
 }) => {
   return (

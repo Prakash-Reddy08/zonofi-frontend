@@ -17,9 +17,7 @@
 
   .yourIndustry {
     margin: 32px 0;
-    border: 1px solid #d9d9d9;
     border-radius: 12px;
-    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -49,7 +47,7 @@
           top: 32%;
         }
 
-        h3 {
+        .industry_sec-title {
           font-size: 14px;
           line-height: 20px;
           color: #000;
@@ -63,6 +61,9 @@
           color: #8c8c8c;
           padding: 0;
           margin: 0;
+        }
+        &:hover {
+          border: 1px solid #32a7e8;
         }
       }
 

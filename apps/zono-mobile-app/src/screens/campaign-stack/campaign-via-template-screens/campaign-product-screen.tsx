@@ -297,7 +297,7 @@ export const CampaignProductScreen: React.FC<
                 ListFooterComponent={
                   isPaginatedLoading ? (
                     <ActivityIndicator
-                      size={'large'}
+                      size={'small'}
                       color={colors['lightTheme'].secondaryBlack}
                     />
                   ) : null

@@ -6,6 +6,8 @@ import {
   getWorkspaceId,
   AssignedTeamMemberAction,
   useAddCustomersMutation,
+  dispatch,
+  updateChecklistItemCompleted,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -362,6 +364,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       <Drawer
         open={openDrawer}
         onClose={() => {
+          dispatch(updateChecklistItemCompleted('View and Edit Customer'));
           setOpenDrawer(false);
           setCustomerDetails({});
           closeDrawer();
@@ -500,7 +503,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       }}
                       onClick={() => {
                         setOpenDrawer(false);
-                        closeDrawer();
+                        // closeDrawer();
                         onClickEdit &&
                           onClickEdit(selectedId, customerCode ?? '');
                       }}
@@ -508,13 +511,20 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   </div>
                 ) : null}
 
-                <div className="customer-details-drawer-close-icon">
+                <div
+                  className="customer-details-drawer-close-icon"
+                  onClick={() => {
+                    dispatch(
+                      updateChecklistItemCompleted('View and Edit Customer')
+                    );
+                  }}
+                >
                   <img
                     src={SHARED_SVGS.CloseIconNew}
                     alt="close-icon"
                     onMouseLeave={handlePressOut}
                     onClick={() => {
-                      closeDrawer();
+                      // closeDrawer();
                       setOpenDrawer(false);
                     }}
                     className="close-button"

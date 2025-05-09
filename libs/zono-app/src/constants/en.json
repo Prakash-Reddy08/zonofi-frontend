@@ -632,6 +632,9 @@
   "CHECKIN": "Check In",
   "YOU_SURE_CHECK_IN_X": "Are you sure want to check in at X",
   "CHECKINS": "Checkins",
+  "DISPATCH_NOTE": "Dispatch Note",
+  "DISPATCHED": "Dispatched",
+  "TRANSPORTER": "Transporter",
   "BUY": "Buy",
   "SELL": "Sell",
   "THREADS": "Threads",
@@ -1160,6 +1163,7 @@
   "CAMPAIGN_SENT": "This Campaign is successfully sent.",
   "SEEN": "Seen",
   "DELIVERED": "Delivered",
+  "DELIVERY_DATE": "Delivery Date",
   "MESSAGE_INFO": "Message Info",
   "IMAGE_SIZE_ERROR": "Image size is larger than expected 5MB",
   "FACEBOOK_AD_ID": "Facebook Ad ID",
@@ -1222,6 +1226,7 @@
   "NO_INVOICES_FOUND": "No Invoices Found",
   "NO_TRANSACTIONS_FOUND": "No Transactions Found",
   "SORRY_NO_PAYMENT_FOUND": "Sorry! We couldn't find any payment",
+  "SORRY_NO_DISPATCH_FOUND": "Sorry! We couldn't find any dispatch note",
   "MISSING_CLOCK_IN": "Missing Clock In",
   "CANNOT_CHECK_IN_WITHOUT_CLOCKING_IN": "You cannot check in without clocking in. Please go to Home to clock in.",
   "MISSING_TRIP_STOCK": "Missing Trip Stock",
@@ -1332,5 +1337,9 @@
   "FILE_DOWNLOAD_FAIL": "File download failed. Please try again.",
   "SEND_ORDER_RECEIPT": "Send Order Receipt",
   "SEND_PAYMENT_RECEIPT": "Send Payment Receipt",
-  "SELECT_CUSTOMER_TO_CREATE": "Select a customer to create"
+  "SELECT_CUSTOMER_TO_CREATE": "Select a customer to create",
+  "BOXES": "Boxes",
+  "KG": "KG",
+  "SEND_DISPATCH_NOTE": "Send Dispatch Note",
+  "SUCCESS_DOWNLOAD": "Successfully downloaded"
 }

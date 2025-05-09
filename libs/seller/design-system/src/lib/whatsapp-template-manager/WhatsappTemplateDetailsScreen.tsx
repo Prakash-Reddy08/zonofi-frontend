@@ -629,7 +629,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                       textColor: '#8C8C8C',
                       fontSize: 12,
                     }}
-                    right={['pagination']}
+                    right={[]}
                     headingStyle={{
                       fontFamily: 'Segoe-UI-SemiBold',
                       fontSize: 16,

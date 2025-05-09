@@ -1,11 +1,16 @@
 .card-spotlight {
   position: relative;
   border-radius: 6px;
+  width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.4);
   overflow: hidden;
   --mouse-x: 50%;
   --mouse-y: 50%;
   --spotlight-color: rgba(255, 255, 255, 0.05);
+
+  &-completed {
+    border: none !important;
+  }
 }
 
 .card-spotlight::before {

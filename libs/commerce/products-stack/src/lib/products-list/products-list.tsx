@@ -15,6 +15,7 @@ import {
   CustomSvg,
   globalStyles,
   Tooltip,
+  CFA_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -28,6 +29,8 @@ import {
   EditLineData,
   useGetLoggedInUserType,
   CategoryFilterItem,
+  updateChecklistItemCompleted,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -47,6 +50,7 @@ import { ProductTitleWithImage } from '../product-title-with-image/product-title
 import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
 import { fontSize } from '@mui/system';
+import { useNavigate } from 'react-router-dom';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -108,6 +112,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     open: false,
     id: 0,
   });
+  const navigate = useNavigate();
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -482,6 +487,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         size: 24,
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
+
+          navigate(
+            `${CFA_COMMERCE_ROUTES_VARIABLES.CREATE_SCHEME_VIEW(
+              product?.id
+            )}`,
+          );
         },
         fontColor: 'black',
       },

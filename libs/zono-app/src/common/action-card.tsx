@@ -117,7 +117,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
             ]}
           >
             {isLoading ? (
-              <ActivityIndicator color={color} />
+              <ActivityIndicator color={color} size={'small'} />
             ) : (
               <Text
                 style={[

@@ -154,7 +154,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.0001}
         ListFooterComponent={
-          config.paginatedLoading ? <ActivityIndicator size={'large'} /> : null
+          config.paginatedLoading ? <ActivityIndicator size={'small'} /> : null
         }
         ListEmptyComponent={() => (
           <EmptyStateView

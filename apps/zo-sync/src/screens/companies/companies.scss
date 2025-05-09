@@ -262,12 +262,15 @@
             background: #ccefe0;
             padding: 2px 12px;
             line-height: 30px;
-            border-radius: 50px;
             font-size: 14px;
-            font-weight: 600;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
             display: flex;
             align-items: center;
             gap: 10px;
+            border-radius: 50px;
           }
           .statusicon {
             width: 8px;
@@ -398,8 +401,28 @@
             color: #454545;
             margin: 0;
             display: flex;
-            gap: 8px;
+            align-items: center;
+            gap: 4px;
             font-weight: 100;
+            white-space: nowrap;
+
+            img {
+              flex-shrink: 0;
+              width: 14px;
+              height: 14px;
+
+              &:last-child {
+                margin-left: 4px;
+                width: 16px;
+                height: 16px;
+              }
+            }
+            .textOverflow {
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              max-width: 400px;
+            }
           }
         }
         .progress-container {

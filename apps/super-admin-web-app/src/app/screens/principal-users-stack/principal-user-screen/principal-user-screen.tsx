@@ -44,7 +44,7 @@ export const PrincipalUserScreen: React.FC = () => {
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
   const [openAddPrincipalModal, setOpenAddPrincipalModal] =
-    React.useState(true);
+    React.useState(false);
   console.log(principalsRes, 'return the principalsREsponse');
   const payloadParams = {
     pageNo,
