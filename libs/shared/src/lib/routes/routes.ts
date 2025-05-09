@@ -454,6 +454,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/surveys',
     permissions: [],
   },
+  SURVEYS_DETAILS_SCREEN: {
+    path: '/admin/survey/details',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
