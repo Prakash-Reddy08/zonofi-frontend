@@ -521,6 +521,7 @@ import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDra
 import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
 import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
 import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
+import { ReactComponent as SurveyIcon } from './svgs/survey-icon.svg';
 import RadioSelected from './svgs/radio-selected.svg';
 import RadioUnselected from './svgs/radio-unselected.svg';
 
@@ -1051,6 +1052,7 @@ export const SHARED_SVGS = {
   BulkUploadSuccess,
   HourGlass,
   SignUpBg,
+  SurveyIcon,
   RadioSelected,
   RadioUnselected,
 };
