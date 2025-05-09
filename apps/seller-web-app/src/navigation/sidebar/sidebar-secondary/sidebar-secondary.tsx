@@ -102,7 +102,7 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
                   </div>
                 );
               })}
-              {index === items.length - 1 && <div className="items-divider" />}
+              {index !== items.length - 1 && <div className="items-divider" />}
             </React.Fragment>
           );
         })}
