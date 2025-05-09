@@ -1254,3 +1254,91 @@ export interface NewCreateCustomerResponse {
     inviteId: string;
   };
 }
+
+export interface FetchAllAttributesRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+  };
+  body?: {
+    workspaceId: string;
+  };
+}
+
+export interface Attribute {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  displayName: string;
+  description: string;
+  dataType: string;
+  isRequired: boolean;
+  isActive: boolean;
+  defaultValue: string;
+  isSystem: boolean;
+  validationRules: ValidationRules;
+  workspaceId: string;
+  attributeKey: string;
+  attributeOptions: AttributeOption[];
+}
+
+export type FetchAllAttributesResponse = Attribute[];
+
+export interface FetchSingleAttributeRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export type FetchSingleAttributeResponse = Attribute;
+
+export interface ValidationRules {
+  min?: number;
+  max?: number;
+  minLength?: number;
+  maxLength?: number;
+  minDate?: string;
+  maxDate?: string;
+  pattern?: string;
+}
+
+export interface AttributeOption {
+  id?: string;
+  textOptionValue: string;
+}
+export interface CreateAttributeRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+  };
+  body: {
+    id?: string;
+    createdDate?: string;
+    updatedDate?: string;
+    name: string;
+    displayName: string;
+    description: string;
+    dataType: string;
+    isRequired: boolean;
+    isActive?: boolean;
+    defaultValue?: string;
+    isSystem?: boolean;
+    validationRules?: ValidationRules;
+    workspaceId: string;
+    attributeKey: string;
+    attributeOptions?: AttributeOption[];
+  };
+}
+
+export interface CreateAttributeResponse {}
+
+export enum DataTypeEnum {
+  Text = 'text',
+  Number = 'number',
+  Date = 'date',
+  Dropdown = 'picklist',
+  Checkbox = 'multi_picklist',
+  Time = 'time',
+}

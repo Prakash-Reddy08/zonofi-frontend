@@ -18,7 +18,7 @@ export const RegistredScreen: React.FC<RegistredScreenProps> = ({
   isLoading,
 }) => {
   return (
-    <SignUpContainer customClass="custom">
+    <SignUpContainer customClass="custom register-screen">
       <div className="registredScreen">
         <div className="registred">
           <img src={SVGS.RegistredImage} width={130} height={129} />

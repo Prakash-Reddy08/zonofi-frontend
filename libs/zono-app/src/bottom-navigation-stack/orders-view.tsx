@@ -190,9 +190,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 .format(),
           filterModel: {
             cfaIds,
-            status: ignoreDraftFilter
-              ? ['SubmittedByCustomer', 'Dispatched', 'Approved']
-              : status,
+            status:
+              status && status.length > 0
+                ? status
+                : ignoreDraftFilter
+                ? ['SubmittedByCustomer', 'Dispatched', 'Approved']
+                : [],
             divisionIds,
             customerIds,
             importSource,
