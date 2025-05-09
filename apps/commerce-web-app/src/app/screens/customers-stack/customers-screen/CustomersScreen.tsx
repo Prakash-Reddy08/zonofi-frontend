@@ -5,6 +5,7 @@ import {
   CustomerDetailsDrawer,
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
+  CustomerAttributesDrawer,
 } from '@zonofi/commerce-customers-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
@@ -79,6 +80,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  Tooltip,
   colors,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -205,6 +207,8 @@ const Customers: React.FC = () => {
     open: false,
     type: 'new',
   });
+  const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
+    useState<boolean>(false);
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
@@ -365,6 +369,14 @@ const Customers: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
+  };
+
+  const openCustomFieldsDrawer = () => {
+    setIsCustomFieldsDrawerOpen(true);
+  };
+
+  const closeCustomFieldsDrawer = () => {
+    setIsCustomFieldsDrawerOpen(false);
   };
 
   React.useEffect(() => {
@@ -1587,6 +1599,7 @@ const Customers: React.FC = () => {
     'search',
     'filter',
     'download',
+    'customComponent',
     'break',
     'other',
     'break',
@@ -1921,6 +1934,19 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
+            customComponents={[
+              <Tooltip title="Custom Fields">
+                <img
+                  src={SHARED_SVGS.SettingsBlack}
+                  onClick={openCustomFieldsDrawer}
+                  style={{
+                    width: '27px',
+                    height: '27px',
+                    padding: '0px 8px',
+                  }}
+                />
+              </Tooltip>,
+            ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
@@ -2156,6 +2182,12 @@ const Customers: React.FC = () => {
         eachCustomerCode={selectedCustomerCode}
       />
 
+      <CustomerAttributesDrawer
+        drawerOpen={isCustomFieldsDrawerOpen}
+        onCloseDrawer={() => {
+          closeCustomFieldsDrawer();
+        }}
+      />
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

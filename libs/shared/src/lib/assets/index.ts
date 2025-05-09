@@ -487,6 +487,7 @@ import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg'
 import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
+import { ReactComponent as SettingsIconComponent } from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import EnterIcon from './svgs/enter_mac_key.svg';
@@ -521,6 +522,8 @@ import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
 import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
 import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
 import { ReactComponent as SurveyIcon } from './svgs/survey-icon.svg';
+import RadioSelected from './svgs/radio-selected.svg';
+import RadioUnselected from './svgs/radio-unselected.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1040,6 +1043,7 @@ export const SHARED_SVGS = {
   Sent,
   StartIcon,
   SettingsBlack,
+  SettingsIconComponent,
   ExternalBlack,
   SearchIcon,
   EnterIcon,
@@ -1049,6 +1053,8 @@ export const SHARED_SVGS = {
   HourGlass,
   SignUpBg,
   SurveyIcon,
+  RadioSelected,
+  RadioUnselected,
 };
 
 export * from './svgs/sidebar-icons';
