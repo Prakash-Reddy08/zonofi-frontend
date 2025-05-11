@@ -82,6 +82,7 @@ import {
   ThemeContext,
   Tooltip,
   colors,
+  driverObj,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -283,6 +284,8 @@ const Customers: React.FC = () => {
   //     dispatch(updateChecklistItemCompleted(changedChecklistItems));
   //   }
   // }, []);
+
+  driverObj.drive();
 
   useEffect(() => {
     dispatch(updateChecklistItemCompleted('Review Customer List'));

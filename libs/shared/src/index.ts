@@ -127,3 +127,4 @@ export * from './lib/erp-import-status/erp-upload-history-status';
 export * from './lib/custom-search-component/custom-search-component';
 export * from './lib/empty-view-new';
 export * from './lib/spotlight-card/SpotlightCard';
+export * from './lib/driverjs-tour--guide/tour-guide';

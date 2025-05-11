@@ -522,12 +522,15 @@ import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
 import { ReactComponent as CheckComp } from './svgs/Check.svg';
 import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-list.svg';
 import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDrawerBackground.svg';
+import RightArrow from './svgs/right_arrow.svg';
 import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
 import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
 import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
 import { ReactComponent as SurveyIcon } from './svgs/survey-icon.svg';
 import RadioSelected from './svgs/radio-selected.svg';
 import RadioUnselected from './svgs/radio-unselected.svg';
+import ThreeDotMenu from './svgs/3dot_menu_comp.svg';
+import { ReactComponent as ThreeDotMenuComp } from './svgs/3dot_menu_comp.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -621,9 +624,12 @@ export const SHARED_SVGS = {
   BuildCustomerListComp,
   ChecklistDrawerBackground,
   ChecklistCloseComp,
+  RightArrow,
   RightArrowComp,
   PlaceholderComp,
   ChecklistCompletedComp,
+  ThreeDotMenu,
+  ThreeDotMenuComp,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,
