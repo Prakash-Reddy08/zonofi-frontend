@@ -1004,6 +1004,7 @@ export interface CreateCustomerRequest {
   cfa?: CreateCustomerCfa[];
   location?: number[];
   priceListCode?: string;
+  customAttributes?: Record<string, string | string[] | number>;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1258,9 +1259,6 @@ export interface NewCreateCustomerResponse {
 export interface FetchAllAttributesRequest {
   params: {
     sellerWorkspaceId: string;
-    workspaceId: string;
-  };
-  body?: {
     workspaceId: string;
   };
 }
