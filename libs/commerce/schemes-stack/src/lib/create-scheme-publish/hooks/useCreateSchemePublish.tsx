@@ -40,7 +40,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
       workspaceId: workspaceId,
       pageNo: 1,
       pageSize: 10,
-      searchKey: val,
+      ...(val && val?.length > 0 ? { searchKey: val } : {}),
     });
   };
 
@@ -50,7 +50,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
       workspaceId: workspaceId,
       pageNo: 1,
       pageSize: 10,
-      searchKey: val,
+      ...(val && val?.length > 0 ? { searchKey: val } : {}),
     });
   };
 
@@ -113,9 +113,9 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     if (createSchemeData?.customers?.length !== 0) {
       setSelectedConfig('customer');
     }
-    // if (createSchemeData?.stateCodes?.length !== 0) {
-    //   setSelectedConfig('region');
-    // }
+    if (createSchemeData?.stateCodes?.length !== 0) {
+      setSelectedConfig('region');
+    }
   }, [createSchemeData]);
 
   const columnConfig: Record<any, ColumnConfig> = useMemo(() => {
@@ -126,6 +126,15 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
   }, [selectedConfig]);
 
   const columns = useReactTableCell(columnConfig);
+
+  useEffect(() => {
+    if (selectedConfig === 'cfa') {
+      onSearchCfas('');
+    } else if (selectedConfig === 'customers') {
+      onSearchCustomers('');
+    } else if (selectedConfig === 'region') {
+    }
+  }, [selectedConfig, isInputFocused]);
 
   return {
     fetchCfasResponse,
@@ -141,6 +150,6 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     setIsInputFocused,
     getCustomerData,
     getCfaData,
-    columns
+    columns,
   };
 };
