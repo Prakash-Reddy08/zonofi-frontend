@@ -2,12 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import './survey-details-screen.scss';
 import {
   ColumnConfig,
+  FormJson,
+  ListSurveyFormType,
+  SurveyDetailsResponseFormAnswer,
   getWorkspaceId,
   useAppSelector,
   useLazySurveyDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
 export const useSurveyDetailsScreen = () => {
   const [params] = useSearchParams();
@@ -15,7 +19,15 @@ export const useSurveyDetailsScreen = () => {
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [openDrawer, setOpenDrawer] = useState(false);
+  const [drawerInfo, setDrawerInfo] = useState<{
+    isOpen: boolean;
+    formJson: FormJson;
+    formAnswers: SurveyDetailsResponseFormAnswer;
+  }>({
+    isOpen: false,
+    formJson: undefined,
+    formAnswers: undefined,
+  });
 
   const [fetchSurveyDetailsAPI, fetchSurveyDetailsAPIResponse] =
     useLazySurveyDetailsQuery();
@@ -28,7 +40,7 @@ export const useSurveyDetailsScreen = () => {
   }, [fetchSurveyDetailsAPIResponse]);
 
   const dynamicColumnConfig = useMemo(() => {
-    const allData = fetchSurveyDetailsAPIResponse?.data || [];
+    const allData = fetchSurveyDetailsAPIResponse?.data?.formAnswers || [];
 
     const dynamicKeys = new Set<string>();
     allData.forEach((item) => {
@@ -48,19 +60,24 @@ export const useSurveyDetailsScreen = () => {
     () => [
       {
         title: 'Type',
-        value: '-',
-      },
-      {
-        title: 'Total Responses',
-        value: fetchSurveyDetailsAPIResponse?.data?.length,
+        value:
+          ListSurveyFormType[fetchSurveyDetailsAPIResponse?.data?.formType] ??
+          '-',
       },
       {
         title: 'Created by',
-        value: '-',
+        value: fetchSurveyDetailsAPIResponse?.data?.createdBy ?? '-',
       },
       {
         title: 'Created on',
-        value: '-',
+        value:
+          moment(fetchSurveyDetailsAPIResponse?.data?.createdOn).format(
+            'DD-MM-YYYY'
+          ) ?? '-',
+      },
+      {
+        title: 'Total Responses',
+        value: fetchSurveyDetailsAPIResponse?.data?.totalResponses ?? '-',
       },
     ],
     [fetchSurveyDetailsAPIResponse]
@@ -80,8 +97,16 @@ export const useSurveyDetailsScreen = () => {
     ''
   );
 
+  const onClickNavigate = (index: number) => {
+    setDrawerInfo({
+      isOpen: true,
+      formJson: fetchSurveyDetailsAPIResponse?.data?.formJson,
+      formAnswers: fetchSurveyDetailsAPIResponse?.data?.formAnswers?.[index],
+    });
+  };
+
   const getData = useCallback(() => {
-    const allData = fetchSurveyDetailsAPIResponse?.data || [];
+    const allData = fetchSurveyDetailsAPIResponse?.data?.formAnswers || [];
 
     return allData.map((item, index) => {
       const row: Record<string, any> = {
@@ -90,7 +115,7 @@ export const useSurveyDetailsScreen = () => {
           title: item?.customerId,
           isHyperLink: true,
           navigate: () => {
-            setOpenDrawer(true);
+            onClickNavigate(index);
           },
         },
       };
@@ -120,7 +145,7 @@ export const useSurveyDetailsScreen = () => {
     columns,
     getData,
     fetchSurveyDetailsAPIResponse,
-    openDrawer,
-    setOpenDrawer,
+    drawerInfo,
+    setDrawerInfo,
   };
 };

@@ -17,7 +17,7 @@ export const SurveyFormsApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/bot/api/v1/survey-forms/${arg?.formId}`,
+          url: `/hub/bot/api/v1/forms/${arg?.formId}`,
           params: arg?.params,
           method: 'GET',
         };
@@ -26,7 +26,7 @@ export const SurveyFormsApi = Api.injectEndpoints({
     submitSurveyForm: builder.mutation<any, SubmitSurveyFormRequest>({
       query(arg) {
         return {
-          url: `/hub/bot/api/v1/survey-forms/${arg?.formId}/answers`,
+          url: `/hub/bot/api/v1/forms/${arg?.formId}/answers`,
           body: arg?.body,
           params: arg?.params,
           method: 'POST',
@@ -34,21 +34,21 @@ export const SurveyFormsApi = Api.injectEndpoints({
       },
     }),
     listSurveyForms: builder.query<
-      ListSurveyFormsResponse[],
+      ListSurveyFormsResponse,
       ListSurveyFormsRequest
     >({
       query(arg) {
         return {
-          url: '/hub/bot/api/v1/survey-forms',
+          url: '/hub/bot/api/v1/forms',
           params: arg?.params,
         };
       },
     }),
-    surveyDetails: builder.query<SurveyDetailsResponse[], SurveyDetailsRequest>(
+    surveyDetails: builder.query<SurveyDetailsResponse, SurveyDetailsRequest>(
       {
         query(arg) {
           return {
-            url: `/hub/bot/api/v1/survey-forms/${arg?.formId}/answers`,
+            url: `/hub/bot/api/v1/forms/${arg?.formId}/answers`,
             method: 'GET',
             params: arg?.params,
           };
