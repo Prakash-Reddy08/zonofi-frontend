@@ -10,10 +10,11 @@ import {
   ColumnConfig,
   CreateSchemeInitialState,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg, useReactTableCell } from '@zonofi/shared';
+import { CustomSvg, TexWithTruncate, useReactTableCell } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { cfaColumnConfig } from '../../configs/cfas';
 import { customerColumnConfig } from '../../configs/customers';
+import { Chips, ChipsListItem } from '../components/chips';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;
@@ -69,11 +70,38 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     onRemove: (val: CustomerData) => any
   ) => {
     return cfas?.map((item) => {
+      const routeChips: ChipsListItem[] =
+      item?.routes && item?.routes.length > 0
+        ? item.routes.map((segment) => ({
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: segment.channelName,
+          }))
+        : [
+            {
+              backgroundColor: 'transparent',
+              color: '#000',
+              text: 'N.A',
+            },
+          ];
+       const segmentsChips: ChipsListItem[] =
+        item?.customer_segment && item?.customer_segment.length > 0
+          ? item.customer_segment.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.channelName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
       return {
-        customer: item?.companyName || '-',
-        status: {
-          isActive: item.isActive,
-        },
+        customer: item?.companyName ?  <TexWithTruncate title={item?.companyName} truncateValue={18} /> : '-',
+        routes: <Chips tags={routeChips} />,
+        segments: <Chips tags={segmentsChips} />,
         code: item?.distributorCode || '-',
         mobile: item?.phone,
         action: (
@@ -119,10 +147,15 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
   }, [createSchemeData]);
 
   const columnConfig: Record<any, ColumnConfig> = useMemo(() => {
-    if (createSchemeData.applySchemeFor === 'cfas') return cfaColumnConfig;
-    if (createSchemeData.applySchemeFor === 'customers')
-      return customerColumnConfig;
-    return {};
+    if (createSchemeData.applySchemeFor === 'customers') {
+      return customerColumnConfig
+    } else if (createSchemeData.applySchemeFor === 'cfas'){
+      return cfaColumnConfig
+    } else {
+      return cfaColumnConfig;
+    }
+
+
   }, [selectedConfig]);
 
   const columns = useReactTableCell(columnConfig);
