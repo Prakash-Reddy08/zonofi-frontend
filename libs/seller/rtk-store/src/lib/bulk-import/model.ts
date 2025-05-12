@@ -429,6 +429,7 @@ export enum ListErpUploadsStatus {
   EXTRACTED = 'EXTRACTED',
   TRANSFORMED = 'TRANSFORMED',
   ANALYSED = 'ANALYSED',
+  NO_DATA_FOUND = 'NO_DATA_FOUND',
 }
 
 export interface ErpUploadBatchDetailsRequest {
