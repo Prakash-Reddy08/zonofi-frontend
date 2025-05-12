@@ -19,8 +19,8 @@ import {
   useUpdateAttributeMutation,
   ValidationRules,
 } from '@zonofi/seller-rtk-store';
-import dayjs from 'dayjs';
 import { SHARED_SVGS } from '@zonofi/shared';
+import moment from 'moment';
 
 const customFieldsFormInitialState = {
   displayName: '',
@@ -359,12 +359,12 @@ export const useAddNewCustomFields = ({
       } else if (customFieldsFormData.fieldType.value === 'date') {
         validationRules = {
           ...(customFieldsFormData.fieldProps.startDate && {
-            minDate: dayjs(customFieldsFormData.fieldProps.startDate).format(
+            minDate: moment(customFieldsFormData.fieldProps.startDate).format(
               'YYYY-MM-DD'
             ),
           }),
           ...(customFieldsFormData.fieldProps.endDate && {
-            maxDate: dayjs(customFieldsFormData.fieldProps.endDate).format(
+            maxDate: moment(customFieldsFormData.fieldProps.endDate).format(
               'YYYY-MM-DD'
             ),
           }),
@@ -525,9 +525,9 @@ export const useAddNewCustomFields = ({
         fieldProps = {
           isRequired: data?.isRequired,
           startDate:
-            dayjs(data?.validationRules?.minDate).format('DD-MM-YYYY') || '',
+            moment(data?.validationRules?.minDate).format('DD-MM-YYYY') || '',
           endDate:
-            dayjs(data?.validationRules?.maxDate).format('DD-MM-YYYY') || '',
+            moment(data?.validationRules?.maxDate).format('DD-MM-YYYY') || '',
         };
       } else if (data.dataType === FieldTypeEnum.TIME) {
         const timeFormat = data?.validationRules?.timeFormat || '';
