@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import './zo-toast.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
 
 interface ToastMessageProps {
   /**
@@ -68,10 +67,8 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
           } as React.CSSProperties
         }
       >
-        {startAdornment ? (
+        {startAdornment && (
           <span className="zo-toast-start-adornment">{startAdornment}</span>
-        ) : (
-          <SHARED_SVGS.VerificationSuccess className="zo-toast-start-adornment" />
         )}
         <span className="primary-font-regular zo-toast-message">
           {toastMessage}
