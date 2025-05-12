@@ -23,7 +23,7 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
     });
   }, []);
   return <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%'}}>
-  <CreditsMetrics />
+  <CreditsMetrics billingSummary={billingSummary?.data} />
   <CreditsTable billingSummary={billingSummary?.data} />
    </div> ;
 };
