@@ -24,17 +24,17 @@ export const Synchistory: React.FC = () => {
     appliedFilters,
     state,
     isOnline,
-    selectedErpType,
+    erpSystemCode,
     calendarRef,
     handleSelect,
     config,
   } = useSyncHistory();
 
-  const { syncNow, SyncOrderCustom, isSyncing } = useSyncNowCustom();
+  const { syncNow, SyncOrderCustom, isSyncing, isOrder } = useSyncNowCustom();
 
   return (
     <div className="masters">
-      {selectedErpType === 'TALLY' ? (
+      {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
           <div className="tally_logo">
             <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -146,7 +146,7 @@ export const Synchistory: React.FC = () => {
                 </div>
               )}
             </div>
-            {selectedErpType === 'CUSTOM' && (
+            {erpSystemCode === 'CUSTOM' && (
               <ToolTip
                 title={
                   isSyncing
@@ -155,16 +155,19 @@ export const Synchistory: React.FC = () => {
                 }
               >
                 <button
-                  className="sync-now-btn"
+                  className={`sync-now-btn ${
+                    isSyncing && 'sync-now-btn-disabled'
+                  }`}
                   onClick={syncNow}
                   type="button"
+                  disabled={isSyncing}
                 >
                   {isSyncing ? 'Syncing...' : 'Import Data'}
                 </button>
               </ToolTip>
             )}
 
-            {selectedErpType === 'CUSTOM' && (
+            {erpSystemCode === 'CUSTOM' && (
               <ToolTip
                 title={
                   isSyncing
@@ -173,9 +176,12 @@ export const Synchistory: React.FC = () => {
                 }
               >
                 <button
-                  className="sync-now-btn"
+                  className={`sync-now-btn ${
+                    isOrder && 'sync-now-btn-disabled'
+                  }`}
                   onClick={() => SyncOrderCustom(true)}
                   type="button"
+                  disabled={isOrder}
                 >
                   {isSyncing ? 'Exporting Order...' : 'Export Order'}
                 </button>

@@ -176,7 +176,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           <View style={[globalStyles.flexRowAlCenter]}>
             {loading && item?.id === selectedCustomer ? (
               <ActivityIndicator
-                size={'large'}
+                size={'small'}
                 color={colors['lightTheme'].mistGray}
                 style={[globalStyles.mH12]}
               />

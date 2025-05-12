@@ -1,19 +1,18 @@
 import React, { useContext } from 'react';
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import {
-  TableSkeleton,
-  ThemeContext,
-  globalStyles,
-} from '@zonofi/shared';
+import { TableSkeleton, ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -68,7 +67,7 @@ export const InvoiceReportScreen: React.FC = () => {
     setIsCustomerDetailsDrawerOpen,
     isCustomerDetailsDrawerOpen,
     selectedId,
-    setSelectedId
+    setSelectedId,
   } = useInvoiceReport();
 
   return (
@@ -80,7 +79,6 @@ export const InvoiceReportScreen: React.FC = () => {
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -128,33 +126,24 @@ export const InvoiceReportScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Customer Name',
             }}
-            filter={{}}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.dispatchDate,
+                ListInputItemOptions.orderNumber,
+                ListInputItemOptions.dueDate,
+                ListInputItemOptions.invoiceStatus,
+              ],
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+            }}
             SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
           />
         </div>
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-                           // <div
-              //   className="schedule-report-button"
-              //   onClick={() => {
-              //     setDrawerOpen(true);
-              //   }}
-              // >
-              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-              //   <div
-              //     style={theme.fontConfig.semiBold}
-              //     className="schedule-report-text"
-              //   >
-              //     Schedule Report
-              //   </div>
-              // </div>,
-            ],
-          }}
-        />
+        <AppliedSmartFilterView />
         <div className="invoice-report-table-view">
           {isReportFetching?.isDataLoading ||
-            isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ? (
             <div className="invoice-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
@@ -169,8 +158,8 @@ export const InvoiceReportScreen: React.FC = () => {
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
               setSelectedId={(id: string) => {
-                setSelectedId(id)
-                setIsCustomerDetailsDrawerOpen(true)
+                setSelectedId(id);
+                setIsCustomerDetailsDrawerOpen(true);
               }}
             />
           )}

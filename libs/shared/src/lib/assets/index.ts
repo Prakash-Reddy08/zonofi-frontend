@@ -52,11 +52,6 @@ import { ReactComponent as ConfigIconSVG } from './svgs/configIcon.svg';
 import { ReactComponent as DeactivateIcon } from './svgs/deactivate.svg';
 import { ReactComponent as ExecuteIcon } from './svgs/execute.svg';
 import PhotoIcon from './svgs/photo.svg';
-import {
-  brandLogo,
-  brandLogoWhite,
-  brandLogoPoweredBy,
-} from './svgs/brand-logos';
 import PlusIconBlack from './svgs/plusIconBlack.svg';
 import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
@@ -218,6 +213,7 @@ import ColumnIcon from './svgs/column-icon.svg';
 import CloseBlueIcon from './svgs/close_blue.svg';
 import CloseWhiteIcon from './svgs/close_white.svg';
 import { ReactComponent as CloseCross } from './svgs/close.svg';
+import { ReactComponent as ChecklistCloseComp } from './svgs/Close.svg';
 import { ReactComponent as AddIconComponent } from './svgs/addIconComponent.svg';
 import { ReactComponent as CloseGrey } from './svgs/closeGrey.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -458,7 +454,6 @@ import AddBlueIcon from './svgs/add-blue.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
-import SignUpBg from './pngs/sign-up-bg.png';
 import UploadOrder from './pngs/upload-order.png';
 import InfoBlue3d from './pngs/info-blue-3d.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
@@ -493,13 +488,16 @@ import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
+import SearchIcon from './svgs/searchIcon.svg';
+import EnterIcon from './svgs/enter_mac_key.svg';
+import DiscountOfferSVG from './svgs/discount_offer.svg';
+import FreeOfferSVG from './svgs/free_offer.svg';
 import LoadingAnimationGif from './gifs/loading-animation.gif';
 import BookOrderView from './svgs/book-order-view.svg';
 import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
-import SignUpBgWebp from './webps/sign-up-bg.webp';
 import NoTemplates from './svgs/no-templates.svg';
 import ThankYou from './pngs/thank-you.png';
 import HourGlass from './svgs/hour-glass.svg';
@@ -510,6 +508,18 @@ import NoPriceListsImage from './pngs/no-pricelist-image.png';
 import NoReturnsImage from './pngs/no-returns-image.png';
 import NoSchemesImage from './pngs/no-schemes-image.png';
 import NoLedgersImage from './pngs/no-ledgers-image.png';
+import SignUpBg from './svgs/signup-bg.svg';
+import { ReactComponent as HomeComp } from './svgs/Home.svg';
+import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
+import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
+import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
+import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
+import { ReactComponent as CheckComp } from './svgs/Check.svg';
+import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-list.svg';
+import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDrawerBackground.svg';
+import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
+import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
+import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -520,10 +530,6 @@ export const SHARED_LOTTIES = {
 
 export const SHARED_GIFS = {
   LoadingAnimationGif,
-};
-
-export const SHARED_WEBPS = {
-  SignUpBgWebp,
 };
 
 export const SHARED_PNGS = {
@@ -545,7 +551,6 @@ export const SHARED_PNGS = {
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
-  SignUpBg,
   UploadOrder,
   InfoBlue3d,
   DiscountIconNew,
@@ -595,6 +600,18 @@ export const SHARED_SVGS = {
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
+  HomeComp,
+  ManageCatalogueComp,
+  PublishCampaignComp,
+  SetupWABA,
+  Task_Done,
+  CheckComp,
+  BuildCustomerListComp,
+  ChecklistDrawerBackground,
+  ChecklistCloseComp,
+  RightArrowComp,
+  PlaceholderComp,
+  ChecklistCompletedComp,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,
@@ -736,9 +753,6 @@ export const SHARED_SVGS = {
   PromotionPurple,
   PromotionPurplePath,
   AddButton,
-  brandLogo,
-  brandLogoWhite,
-  brandLogoPoweredBy,
   TickIcon,
   KebabMenuIcon,
   KebabMenuIconFC: KebabMenuIconFC,
@@ -1026,6 +1040,13 @@ export const SHARED_SVGS = {
   StartIcon,
   SettingsBlack,
   ExternalBlack,
+  SearchIcon,
+  EnterIcon,
+  DiscountOfferSVG,
+  FreeOfferSVG,
   BulkUploadSuccess,
   HourGlass,
+  SignUpBg,
 };
+
+export * from './svgs/sidebar-icons';

@@ -4,6 +4,8 @@ export * from './lib/erp-sync-config-drawer/erp-sync-config-drawer';
 export * from './lib/column-mapping/column-mapping';
 export * from './lib/erp-order-list/erp-order-list';
 export * from './lib/erp-order-list/erp-order-list-column-config';
+export * from './lib/helpers';
 export * from './lib/erp-loading/erp-loading';
 export * from './lib/erp-products-preview/erp-products-preview';
 export * from './lib/erp-customers-preview/erp-customers-preview';
+export * from './lib/mapping-warning-modal/mapping-warning-modal';

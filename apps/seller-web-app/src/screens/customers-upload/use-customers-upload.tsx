@@ -23,6 +23,7 @@ export const useCustomersUpload = () => {
   const workspaceCode = useAppSelector(getWorkspace)?.code;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const [showWarning, setShowWarning] = useState(false);
   const [listData, setListData] = useState<ListData[]>([]);
   const [activeStep, setActiveStep] = useState<Steps>('Upload File');
   const [options, setOptions] = useState<
@@ -96,6 +97,11 @@ export const useCustomersUpload = () => {
     return Math.round((mappedValue / totalValue) * 100);
   }, [mappedValue, totalValue]);
 
+  const onUpdateColumnMapping = (isChecked: boolean) => {
+    setShowWarning(false);
+    onSubmit(isChecked);
+  };
+
   const onFileUpload = (uploadedFile: File) => {
     const formData = new FormData();
     formData.append('files', uploadedFile, `customer-${uploadedFile?.name}`);
@@ -147,7 +153,7 @@ export const useCustomersUpload = () => {
     });
   };
 
-  const onSubmit = () => {
+  const onSubmit = (tempColumnMapping: boolean) => {
     // Check all required fields mapped
     let requiredFieldsMapped = true;
     let temp = [...listData];
@@ -180,6 +186,7 @@ export const useCustomersUpload = () => {
         erpSyncBatchId: params.get('erpSyncBatchId') || '',
         master: MasterEnum.CUSTOMER_MASTER,
         workspaceId,
+        ...(tempColumnMapping ? { tempColumnMapping: tempColumnMapping } : {}),
       },
       body: {
         companyCode: workspaceCode,
@@ -187,7 +194,7 @@ export const useCustomersUpload = () => {
       },
     });
   };
-  
+
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
       // navigateToCustomersPage();
@@ -253,21 +260,25 @@ export const useCustomersUpload = () => {
         setListData(() => {
           return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
             (i, index) => {
+              let selectedVal = null;
+              if (
+                getErpColumnMappingResponse?.data?.columnMapping?.[i] &&
+                getErpColumnMappingResponse?.data?.fileColumnNames?.includes(
+                  getErpColumnMappingResponse?.data?.columnMapping?.[i]
+                )
+              ) {
+                selectedVal = {
+                  label:
+                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
+                  value:
+                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
+                };
+              }
               return {
                 id: index,
                 masterColumn: i,
                 masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: getErpColumnMappingResponse?.data
-                  ?.columnMapping[i]
-                  ? {
-                      label:
-                        getErpColumnMappingResponse?.data?.columnMapping[i] ||
-                        '',
-                      value:
-                        getErpColumnMappingResponse?.data?.columnMapping[i] ||
-                        '',
-                    }
-                  : null,
+                selectedFileColumn: selectedVal,
                 // type: 'Type: Value - 13 Char',
                 type: '',
                 required: requiredColumns?.includes(i),
@@ -302,5 +313,8 @@ export const useCustomersUpload = () => {
     mappedValue,
     totalValue,
     percentage,
+    showWarning,
+    setShowWarning,
+    onUpdateColumnMapping,
   };
 };

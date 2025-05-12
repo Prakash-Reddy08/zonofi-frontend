@@ -7,3 +7,4 @@ export * from './reorder-screen/reorder-screen';
 export * from './unauthorized-screen/unauthorized-screee';
 export * from './order-successfull/order-successfull';
 export * from './embedded-signup-screen/embedded-signup-screen';
+export * from './survey-form-screen/survey-form-screen';

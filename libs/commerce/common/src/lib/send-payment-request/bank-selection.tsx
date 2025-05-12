@@ -1,16 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './send-payment.scss';
-import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { GetString } from '@zonofi/zo-components';
 import {
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
-import {
-  BankAccountsEmptyState,
-  UpiIdsEmptyState,
-} from '@zonofi/bank-details-stack';
+import { BankAccountsEmptyState } from '@zonofi/bank-details-stack';
 
 // Define TypeScript Interfaces
 export interface BankSelectionUPIAccount {

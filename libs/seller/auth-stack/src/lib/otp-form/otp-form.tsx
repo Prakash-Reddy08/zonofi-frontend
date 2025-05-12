@@ -535,9 +535,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
           <img
-            src={
-              isPharmConnect ? SHARED_SVGS.brandLogo : SHARED_SVGS.ZotokCircle
-            }
+            src={SHARED_SVGS.ZotokCircle}
             // @ts-ignore
             style={{
               ...styles.brandLogo,

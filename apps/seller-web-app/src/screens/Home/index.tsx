@@ -35,17 +35,7 @@ declare global {
 }
 
 export const HomeLayout = () => {
-  const {
-    handleUpdate,
-    checklistItem,
-    sessionId,
-    emitChecklistEvents,
-    cachedChecklistItems,
-    setCachedChecklistItems,
-    stepStates,
-    setStepStates,
-    userID,
-  } = useHome();
+  const { userID } = useHome();
 
   const userType = useGetLoggedInUserType();
   const USER_ID = useAppSelector(getUserId);
@@ -120,15 +110,6 @@ export const HomeLayout = () => {
         process.env.NX_APP_ENV,
         process.env.NX_USERTOUR_ENV_TOKEN_QA
       );
-      if (isAuthenticated) {
-        usertour.identify(USER_ID).then((res) => {
-          console.log('usertour identify response : ', res);
-          console.log(
-            'usertour is user identified : ',
-            usertour.isIdentified()
-          );
-        });
-      }
     } else {
       usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
       console.log('triggered prod');
@@ -138,11 +119,6 @@ export const HomeLayout = () => {
         process.env.NX_APP_ENV,
         process.env.NX_USERTOUR_ENV_TOKEN_PROD
       );
-      if (isAuthenticated) {
-        usertour.identify(USER_ID).then((res) => {
-          console.log('usertour indentify response : ', res);
-        });
-      }
       console.log('usertour is user identified : ', usertour.isIdentified());
     }
   }, [USER_ID]);
@@ -155,8 +131,21 @@ export const HomeLayout = () => {
         workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
       if (shouldNewHomePageBeRendered) {
         setNewHomeScreen(true);
+        if (isAuthenticated) {
+          usertour
+            .identify(USER_ID, { isSelfOnboarded: true, isSellerOwner: true })
+            .then((res) => {
+              console.log('usertour indentify response : ', res);
+            });
+        }
+        console.log('usertour is user identified : ', usertour.isIdentified());
       } else {
         setNewHomeScreen(false);
+        if (isAuthenticated) {
+          usertour.identify(USER_ID).then((res) => {
+            console.log('usertour indentify response : ', res);
+          });
+        }
       }
     }
   }, [workspaces]);
@@ -166,18 +155,7 @@ export const HomeLayout = () => {
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
       ) : newHomeScreen ? (
-        <HomeScreenNew
-          onClick={handleUpdate}
-          checklistItem={checklistItem}
-          sessionId={sessionId}
-          emitChecklistEvents={emitChecklistEvents}
-          newSellerName={newSellerName}
-          cachedChecklistItems={cachedChecklistItems}
-          setCachedChecklistItems={setCachedChecklistItems}
-          stepStates={stepStates}
-          setStepStates={setStepStates}
-          userId={userID}
-        />
+        <HomeScreenNew userId={userID} newSellerName={newSellerName} />
       ) : (
         <CompanyHome />
       )}

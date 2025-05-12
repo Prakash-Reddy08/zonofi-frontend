@@ -7,17 +7,20 @@ import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
+import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string | boolean) => void;
   checkingExistingUser: () => void;
+  sellerDetails: SellerDetails;
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
   isWorkspaceApiLoading,
   onUpdateValue,
   checkingExistingUser,
+  sellerDetails,
 }) => {
   const {
     loginVal,
@@ -33,24 +36,23 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     verifyOtpAPIResponse,
     timer,
     formatTime,
-    showResendOtpButton,
     resendEnabled,
     errorMessage,
     resendOTPInput,
     setErrorMessage,
     inputErrors,
     validateInput,
-  } = useSignUpNow({ checkingExistingUser, onUpdateValue });
+  } = useSignUpNow({ checkingExistingUser, onUpdateValue, sellerDetails });
 
   return (
     <SignUpContainer otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-bold seller-font-size-heading heading">
-            Get started with your email or phone number
+          <span className="primary-font-semibold seller-font-size-heading heading">
+            Join ZöTok in Seconds
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
-            Try it free for 15 days. Continue for 3 months at ₹20,000
+            Just enter your email or phone number. Try it free for 15 days.
           </span>
         </div>
         <div className="sign-up-now-inputs">
@@ -73,12 +75,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 onChange: (e: { target: { value: string } }) => {
                   let value;
                   if (!isEmail) {
-                    value = e.target.value.replace(/[^0-9\s]/g, '');
+                    value = e.target.value.replace(/\D/g, '');
                   } else {
                     value = e.target.value;
                   }
                   setLoginVal(value);
-                  validateInput(value);
                 },
                 maxLength: !isEmail ? 10 : undefined,
               }}
@@ -101,7 +102,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     setErrorMessage('');
                   }}
                 >
-                  Change
+                  <span className="primary-font-regular">Change</span>
                 </Button>
               </div>
             </div>
@@ -117,7 +118,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 onClick={onGenerateOtp}
                 isLoading={sendOtpAPIResponse?.isLoading}
                 label={'Generate OTP'}
-                className="sign-up-now-btn"
+                className="sign-up-now-btn primary-font-semibold"
                 disabled={
                   isEmail
                     ? isEmpty(loginVal)
@@ -130,7 +131,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             <>
               <div className="otp-input-container">
                 <span>
-                  Please enter 4 digit code sent to your mobile number
+                  {`Please enter 4 digit code sent to your ${
+                    isEmail ? 'email id' : 'mobile number'
+                  }`}
                 </span>
                 <OtpInput
                   value={otpToLogin}
@@ -146,32 +149,35 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   }}
                   inputStyle={{
                     flex: 1,
-                    height: 55,
-                    borderRadius: 5,
+                    height: 42,
+                    borderRadius: 6,
                     border: '1px solid #bebebe',
                     fontSize: 16,
+                    fontFamily: 'Segoe-UI-VF',
+                    fontWeight: '600',
                   }}
                 />
               </div>
               <div className="otp-resend-timer-wrapper">
                 {timer > 0 ? (
-                  <span className="otp-resend-timer-wrapper-text primary-font-semibold seller-font-size-medium">
+                  <span className="otp-resend-timer-wrapper-text primary-font-regular seller-font-size-regular">
                     Resend OTP in: {formatTime(timer)}
                   </span>
                 ) : (
-                  <span className="primary-font-semibold seller-font-size-medium">
+                  <span
+                    className="primary-font-regular seller-font-size-regular"
+                    style={{ color: '#8c8c8c' }}
+                  >
                     Resend OTP in 0:00
                   </span>
                 )}
-                {showResendOtpButton && (
-                  <ZoButton
-                    onClick={resendOTPInput}
-                    disabled={!resendEnabled}
-                    label={'Resend OTP'}
-                    className="resend-otp-btn"
-                    variant="secondary"
-                  />
-                )}
+                <ZoButton
+                  onClick={resendOTPInput}
+                  disabled={!resendEnabled}
+                  label={'Resend OTP'}
+                  className="resend-otp-btn primary-font-semibold"
+                  variant="secondary"
+                />
               </div>
               {errorMessage && (
                 <span className="error-message primary-font-semibold">
@@ -184,7 +190,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   verifyOtpAPIResponse?.isLoading || isWorkspaceApiLoading
                 }
                 label={'Verify OTP'}
-                className="sign-up-now-btn"
+                className="sign-up-now-btn primary-font-semibold"
                 disabled={
                   isEmpty(otpToLogin) || verifyOtpAPIResponse?.isLoading
                 }

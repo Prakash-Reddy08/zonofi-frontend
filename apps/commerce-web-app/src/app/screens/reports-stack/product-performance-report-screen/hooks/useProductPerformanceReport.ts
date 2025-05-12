@@ -1,6 +1,9 @@
 import {
   EpochScreenType,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
+  getAppliedFilters,
   getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
@@ -31,9 +34,7 @@ export const useProductPerformanceReport = () => {
     getConfigByTableKey('productPerformanceReport')
   );
 
-  const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS)
-  );
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [productPerformanceReportAPI, productPerformanceReportAPIResponse] =
     useTopProductsByQuantitySoldMutation();
@@ -49,8 +50,23 @@ export const useProductPerformanceReport = () => {
     useProductPerformanceReportFilterMutation();
 
   const fetchReport = (type?: string) => {
-    const category = appliedSiftFilters?.category;
-    const division = appliedSiftFilters?.division;
+    // const category = appliedSiftFilters?.category;
+    // const division = appliedSiftFilters?.division;
+    const category = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.categories
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const division = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.divisions
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const customers = appliedFilters?.listInputItemWithSearch?.[
+      ListInputItemOptionsWithSearch.customers
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
     const fetchApi =
       type === 'search'
         ? productPerformanceReportSearchAPI

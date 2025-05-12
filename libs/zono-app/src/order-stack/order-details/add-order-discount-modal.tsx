@@ -336,11 +336,11 @@ export const AddOrderDiscountModal = React.forwardRef(
             ) : (
               <OrderLedgerDetails
                 legderData={{
-                  totalOrderValue:
-                    Number(orderSummary?.total) +
-                    Number(orderSummary?.discount),
+                  totalOrderValue: Number(orderSummary?.total),
                   schemeSavings: Number(orderSummary?.discount),
-                  grossOrderValue: Number(orderSummary?.total),
+                  grossOrderValue:
+                    Number(orderSummary?.total) -
+                    Number(orderSummary?.discount),
                   netOrderValue: Number(orderSummary?.totalWithTax),
                   tax: Number(orderSummary?.tax),
                 }}

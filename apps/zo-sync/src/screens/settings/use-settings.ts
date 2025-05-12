@@ -44,7 +44,7 @@ export const useSettings = () => {
     frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
     folderPath: '',
     salesFolderPath: '',
-    invoicedFolderPath: 'C:/zotok/invoices',
+    invoicedFolderPath: '',
     invoicedFolderPathCustom: '',
     startDate: '',
     customerStartDate: '',
@@ -76,6 +76,7 @@ export const useSettings = () => {
     voucherCustomerAlterId: '0',
     isTallyConnected: false,
     companyName: '',
+    companyNamePrev: '',
     totalBatches: '0',
     uploadedBatches: '0',
   });
@@ -161,8 +162,7 @@ export const useSettings = () => {
           totalBatches: pref?.settings?.totalBatches,
           uploadedBatches: pref?.settings?.uploadedBatches,
           salesFolderPath: pref?.settings?.salesFolderPath,
-          invoicedFolderPath:
-            pref?.settings?.invoicedFolderPath || 'C:/zotok/invoices',
+          invoicedFolderPath: pref?.settings?.invoicedFolderPath,
           invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
           isSyncCustomer: pref?.settings?.isSyncCustomer,
           isSyncProducts: pref?.settings?.isSyncProducts,
@@ -171,6 +171,7 @@ export const useSettings = () => {
           isSyncLedger: pref?.settings?.isSyncLedger,
           isAll: pref?.settings?.isAll,
           companyName: pref?.settings?.companyName,
+          companyNamePrev: pref?.settings?.companyNamePrev,
           isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId: pref?.CUSTOMER_ALTERID?.[workspaceId],
           productAlterId: pref?.PRODUCT_ALTERID?.[workspaceId],
@@ -289,6 +290,7 @@ export const useSettings = () => {
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
             companyName: config?.companyName,
+            companyNamePrev: config?.companyNamePrev,
           },
         });
       }
@@ -501,8 +503,7 @@ export const useSettings = () => {
       totalBatches: getSettingsConfig?.totalBatches,
       uploadedBatches: getSettingsConfig?.uploadedBatches,
       salesFolderPath: getSettingsConfig?.salesFolderPath,
-      invoicedFolderPath:
-        getSettingsConfig?.invoicedFolderPath || 'C:/zotok/invoices',
+      invoicedFolderPath: getSettingsConfig?.invoicedFolderPath,
       invoicedFolderPathCustom: getSettingsConfig?.invoicedFolderPathCustom,
       isSyncCustomer: getSettingsConfig?.isSyncCustomer,
       isSyncProducts: getSettingsConfig?.isSyncProducts,
@@ -517,6 +518,7 @@ export const useSettings = () => {
       voucherCustomerAlterId: getSettingsConfig?.voucherCustomerAlterId,
       isTallyConnected: getSettingsConfig?.isTallyConnected,
       companyName: getSettingsConfig?.companyName,
+      companyNamePrev: getSettingsConfig?.companyNamePrev,
     });
   }, [getSettingsConfig, location?.pathname]);
 

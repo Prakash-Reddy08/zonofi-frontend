@@ -193,7 +193,7 @@ export const ForwardMessageBottomModal = forwardRef(
         if (searchResponse?.isFetching || searchResponse?.isLoading) {
           return (
             <ActivityIndicator
-              size={'large'}
+              size={'small'}
               color={colors['lightTheme'].secondaryTextBlack}
               style={[globalStyles.mT20]}
             />

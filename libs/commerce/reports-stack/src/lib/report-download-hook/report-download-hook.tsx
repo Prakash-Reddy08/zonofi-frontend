@@ -259,6 +259,12 @@ export function useReportDownloadHook({
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
+      orderBy: [
+        {
+          column: sortBy || '',
+          order: sortDirection || '',
+        },
+      ],
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -304,6 +310,7 @@ export function useReportDownloadHook({
       case ReportType.SALES_LEADERBOARD_REPORT:
         salesLeaderboardReportDownload({
           ...commomParams,
+          noPagination: true,
           filters: [{ range: pageSize ?? 20 }],
         });
         break;
@@ -377,6 +384,7 @@ export function useReportDownloadHook({
         const teamMemberIds = appliedSiftFilters?.teamMemberIds;
         salesTeamCheckinReportDownload({
           ...commomParams,
+          noPagination: true,
           filters: {
             customerIds: customer,
             teamMemberIds: teamMemberIds,

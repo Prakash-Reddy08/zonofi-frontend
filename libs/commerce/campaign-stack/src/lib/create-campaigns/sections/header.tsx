@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ALL_ROUTES,
   CustomSvg,
   globalStyles,
   Hoverable,
@@ -7,7 +8,16 @@ import {
   TexWithTruncate,
 } from '@zonofi/shared';
 import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
-import { CampaignActionType, dispatch, PublishStatus, updateSearchActive, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  dispatch,
+  getShowChecklistSidebar,
+  PublishStatus,
+  updateChecklistItemCompleted,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
 import { CampaignDataProps } from '../CreateCampaigns';
@@ -16,6 +26,7 @@ import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
+import { useNavigate } from 'react-router-dom';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -64,6 +75,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setShowTemplateSelectWarning,
   setPublishNow,
 }) => {
+  const navigate = useNavigate();
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -301,9 +314,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
-                        dispatch(updateSearchActive(false));
-                        dispatch(updateSearchKey('')); 
+                      dispatch(updateSearchActive(false));
+                      dispatch(updateSearchKey(''));
                     } else {
+                      dispatch(updateChecklistItemCompleted('Create Campaign'));
+                      isChecklistSidebarRendering &&
+                        navigate(ALL_ROUTES.HOME_PAGE.path);
                       onButtonClick();
                     }
                   },

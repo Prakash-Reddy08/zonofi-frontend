@@ -14,6 +14,7 @@ import {
   getAppliedFiltersByScreen,
   useCfaCustomerWiseProductReportMutation,
   useGetLoggedInUserType,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -42,13 +43,21 @@ export const useCFACustomerWiseProductReport = () => {
     useCfaCustomerWiseProductReportMutation();
   const [reportEnterhReq, reportEnterResponse] =
     useCfaCustomerWiseProductReportMutation();
-  const [cfaCustomerProductReportFilterApi] = useCfaCustomerWiseProductReportFilterMutation()  
+  const [cfaCustomerProductReportFilterApi] =
+    useCfaCustomerWiseProductReportFilterMutation();
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.ORDER_LINE_SCREEN)
   );
-
   const fetchReport = (type?: string) => {
+    const cfa = appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const customers = appliedFilters?.listInputItemWithSearch?.[
+      ListInputItemOptionsWithSearch.customers
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
@@ -67,8 +76,8 @@ export const useCFACustomerWiseProductReport = () => {
         },
       ],
       filters: {
-        inviteIds: appliedSiftFilters?.customer,
-        cfaIds: appliedSiftFilters?.cfa,
+        inviteIds: customers,
+        cfaIds: cfa,
       },
     };
 
@@ -109,7 +118,6 @@ export const useCFACustomerWiseProductReport = () => {
     initialSortValue: 'orderdate',
     SiftScreenType: SiftScreenEnum.ORDER_LINE_SCREEN,
   });
- 
 
   useEffect(() => {
     cfaCustomerProductReportFilterApi({
