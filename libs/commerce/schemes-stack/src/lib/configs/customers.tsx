@@ -3,19 +3,19 @@ import { ColumnConfig } from "@zonofi/seller-rtk-store";
 export const customerColumnConfig: Record<any, ColumnConfig> = {
     customer: {
       name: 'Customer Name',
+      isComponent: true
     },
-    status: {
-      name: 'Status',
-      field: 'customerListStatusTag',
+    routes: {
+      name: 'Routes',
+      isComponent: true
     },
-    code: {
-      name: 'Customer Code',
-    },
-    mobile: {
-      name: 'Mobile Number',
+    segment: {
+      name: 'Segments',
+      isComponent: true
     },
     action: {
       name: '',
+      alignment: 'flex-end',
       isComponent: true,
     },
   };
