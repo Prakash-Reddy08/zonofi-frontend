@@ -506,6 +506,19 @@ import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
 import NoTemplates from './svgs/no-templates.svg';
 import ThankYou from './pngs/thank-you.png';
 import HourGlass from './svgs/hour-glass.svg';
+import SignUpBg from './svgs/signup-bg.svg';
+import { ReactComponent as HomeComp } from './svgs/Home.svg';
+import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
+import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
+import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
+import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
+import { ReactComponent as CheckComp } from './svgs/Check.svg';
+import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-list.svg';
+import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDrawerBackground.svg';
+import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
+import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
+import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
+import HourGlass from './svgs/hour-glass.svg';
 import NoInvoicesImage from './pngs/no-invoices-image.png';
 import NoCustomersImage from './pngs/no-customers-image.png';
 import NoPaymentsImage from './pngs/no-payments-image.png';
@@ -604,6 +617,18 @@ export const SHARED_SVGS = {
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
+  HomeComp,
+  ManageCatalogueComp,
+  PublishCampaignComp,
+  SetupWABA,
+  Task_Done,
+  CheckComp,
+  BuildCustomerListComp,
+  ChecklistDrawerBackground,
+  ChecklistCloseComp,
+  RightArrowComp,
+  PlaceholderComp,
+  ChecklistCompletedComp,
   HomeComp,
   ManageCatalogueComp,
   PublishCampaignComp,

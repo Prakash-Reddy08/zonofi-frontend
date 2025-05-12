@@ -732,40 +732,6 @@ const Customers: React.FC = () => {
   const goToUploadCustomersHistory = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
-
-  useEffect(() => {
-    const currentChecklistSidebarStatusLocal = localStorage.getItem(
-      'cachedChecklistItemsSidebar'
-    );
-    try {
-      const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-        ? JSON.parse(currentChecklistSidebarStatusLocal)
-        : {};
-      if (!_.isEmpty(currentChecklistSidebarStatus)) {
-        const updatedCurrentChecklistSidebarStatus =
-          currentChecklistSidebarStatus[userId]?.map((item) => {
-            return item?.name === 'Review Customer List'
-              ? { ...item, isCompleted: true }
-              : item;
-          });
-        console.log(
-          'Updating sidebar review customer list status : ',
-          updatedCurrentChecklistSidebarStatus
-        );
-        localStorage.setItem(
-          'cachedChecklistItemsSidebar',
-          JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-        );
-        dispatch(
-          updateChecklistSidebarCompletionStatus({
-            [userId]: updatedCurrentChecklistSidebarStatus,
-          })
-        );
-      }
-    } catch (e) {
-      console.error('Error setting the local state: ', e);
-    }
-  }, []);
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
@@ -1144,73 +1110,48 @@ const Customers: React.FC = () => {
                   {({ hovered }) => (
                     <Pressable
                       onPress={() => {
-                        setSelectedAction(
-                          selectedAction === CustomerActions.AssignSegments
-                            ? ''
-                            : CustomerActions.AssignSegments
-                        );
-                        setAssignSegments(
-                          selectedAction === CustomerActions.AssignSegments
-                            ? false
-                            : true
-                        );
-                        setBulkInvite(false);
-                        setRemoveSegments(false);
-                        setPopup(false);
+                        goToUploadCustomersHistory();
                       }}
                       style={{
                         backgroundColor:
-                          selectedAction === CustomerActions.AssignSegments ||
-                          hovered
+                          selectedAction ===
+                            CustomerActions.DownloadCustomers || hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
                     >
                       <View style={[styles.listItem]}>
-                        <View>
-                          {/* <SVGS.Pencil /> */}
-                          {/* <img src={SVGS.EditPencilIcon} /> */}
-                          <CustomSvg
-                            svg={SVGS.EditPencilBlackIcon}
-                            width={18}
-                            height={18}
-                            colors={{
-                              fill:
-                                selectedAction ===
-                                  CustomerActions.AssignSegments || hovered
-                                  ? '#000'
-                                  : '#000',
-                            }}
-                          />
-                        </View>
+                        <CustomSvg
+                          svg={SVGS.UploadHistory}
+                          height={18.5}
+                          width={18.5}
+                          colors={{
+                            fill:
+                              selectedAction ===
+                                CustomerActions.DownloadCustomers || hovered
+                                ? '#3E3C3C'
+                                : '#3E3C3C',
+                          }}
+                        />
                         <Text
                           style={[
                             styles.listText,
                             {
                               color:
                                 selectedAction ===
-                                  CustomerActions.AssignSegments || hovered
+                                  CustomerActions.DownloadCustomers || hovered
                                   ? theme.text.primary
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
                             },
                           ]}
                         >
-                          Assign Segments/Routes
+                          Bulk Upload History
                         </Text>
                       </View>
                     </Pressable>
                   )}
                 </Hoverable>
-                <div
-                  style={{
-                    height: '1px',
-                    width: '100%',
-                    marginBlock: '4px',
-                    backgroundColor: 'rgb(240, 240, 240)',
-                  }}
-                ></div>
                 <Hoverable>
                   {({ hovered }) => (
                     <Pressable

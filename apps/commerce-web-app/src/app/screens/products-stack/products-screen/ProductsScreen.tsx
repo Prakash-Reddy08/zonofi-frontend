@@ -14,10 +14,15 @@ import {
   dispatch,
   getSearchActive,
   getSearchKey,
+  getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
   updateChecklistItemCompleted,
+<<<<<<< HEAD
+=======
+  updateChecklistSidebarCompletionStatus,
+>>>>>>> ef3a1105f4e57aef8915cfbb5e7c83f82127f9d3
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -48,6 +53,8 @@ import LinearGradient from 'react-native-linear-gradient';
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const userId = useAppSelector(getUserId);
 
   const {
     selectedTab,
@@ -136,6 +143,43 @@ export const ProductsScreen: React.FC = () => {
     dispatch(updateChecklistItemCompleted('Review Product List'));
   }, []);
 
+<<<<<<< HEAD
+=======
+  // useEffect(() => {
+  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
+  //     'cachedChecklistItemsSidebar'
+  //   );
+  //   try {
+  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
+  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
+  //       : {};
+  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
+  //       const updatedCurrentChecklistSidebarStatus =
+  //         currentChecklistSidebarStatus[userId]?.map((item) => {
+  //           return item?.name === 'Review Product List'
+  //             ? { ...item, isCompleted: true }
+  //             : item;
+  //         });
+  //       console.log(
+  //         'Updating sidebar review product list status : ',
+  //         updatedCurrentChecklistSidebarStatus
+  //       );
+  //       localStorage.setItem(
+  //         'cachedChecklistItemsSidebar',
+  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
+  //       );
+  //       dispatch(
+  //         updateChecklistSidebarCompletionStatus({
+  //           [userId]: updatedCurrentChecklistSidebarStatus,
+  //         })
+  //       );
+  //     }
+  //   } catch (e) {
+  //     console.error('Error setting the local state: ', e);
+  //   }
+  // }, []);
+
+>>>>>>> ef3a1105f4e57aef8915cfbb5e7c83f82127f9d3
   const renderSearchCard = (
     item: any,
     searchKey: string,

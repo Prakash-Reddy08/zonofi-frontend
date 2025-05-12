@@ -62,7 +62,11 @@ export const useSignUpNow = ({
       return emailRegex.test(email);
     };
 
+<<<<<<< HEAD
     if (sellerDetails.isEmail) {
+=======
+    if (isEmail) {
+>>>>>>> ef3a1105f4e57aef8915cfbb5e7c83f82127f9d3
       const isValid = isValidEmail(val);
       setInputErrors({
         isError: !isValid,

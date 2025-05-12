@@ -596,12 +596,21 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <ContactDetails
+<<<<<<< HEAD
                 name={user?.firstName || '-'}
                 phoneNumber={`+${user?.mobile?.slice(
                   1,
                   user?.mobile?.length - 10
                 )} ${user?.mobile?.slice(3)}`}
                 email={user?.email}
+=======
+                name={spaceName}
+                phoneNumber={`+${userData?.mobile?.slice(
+                  1,
+                  userData?.mobile?.length - 10
+                )} ${userData?.mobile?.slice(3)}`}
+                email={userData?.email}
+>>>>>>> ef3a1105f4e57aef8915cfbb5e7c83f82127f9d3
                 isVerified={true}
                 onEdit={openContactEdit}
               />

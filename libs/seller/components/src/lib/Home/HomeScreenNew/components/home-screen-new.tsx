@@ -287,6 +287,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         completionStatus[item?.name]
                           ? 'Completed'
                           : item?.buttonName
+<<<<<<< HEAD
                       }
                       disabled={
                         !(activeChecklistItem === idx) ||
@@ -303,6 +304,32 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         }
                       }}
                       className={`home-screen-new-container-body-steps-item-button ${toKebabCase(
+=======
+                      }
+                      disabled={
+                        !(activeChecklistItem === idx) ||
+                        completionStatus[item?.name]
+                      }
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        dispatch(updateShowChecklistSidebar(true));
+                        if (_.startCase(item.name) in RedirectChecklistRoutes) {
+                          navigate(
+                            RedirectChecklistRoutes[_.startCase(item.name)]
+                              .route
+                          );
+                        }
+                      }}
+                      startIcon={
+                        completionStatus[item.name] && (
+                          <SHARED_SVGS.ChecklistCompletedComp
+                            width={20}
+                            height={20}
+                          />
+                        )
+                      }
+                      className={`home-screen-new-container-body-steps-item-button primary-font-semibold ${toKebabCase(
+>>>>>>> ef3a1105f4e57aef8915cfbb5e7c83f82127f9d3
                         item?.name
                       )} ${
                         activeChecklistItem === idx ? 'button-selected' : ''
