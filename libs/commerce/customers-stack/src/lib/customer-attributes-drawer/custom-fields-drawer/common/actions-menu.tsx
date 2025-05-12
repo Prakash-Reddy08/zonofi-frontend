@@ -1,3 +1,4 @@
+import { Tooltip } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
@@ -11,18 +12,22 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
 }) => {
   return (
     <div className="actions-menu">
-      <img
-        src={SHARED_SVGS.EditPencilBlack}
-        alt=""
-        className="actions-menu-edit"
-        onClick={onEditClick}
-      />
-      <img
-        src={SHARED_SVGS.DeleteIconRed}
-        alt=""
-        className="actions-menu-delete"
-        onClick={onDeleteClick}
-      />
+      <Tooltip title={'Edit Field'}>
+        <img
+          src={SHARED_SVGS.EditPencilBlack}
+          alt=""
+          className="actions-menu-edit"
+          onClick={onEditClick}
+        />
+      </Tooltip>
+      <Tooltip title={'Delete Field'}>
+        <img
+          src={SHARED_SVGS.DeleteIconRed}
+          alt=""
+          className="actions-menu-delete"
+          onClick={onDeleteClick}
+        />
+      </Tooltip>
     </div>
   );
 };

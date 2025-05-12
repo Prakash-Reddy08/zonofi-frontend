@@ -1,15 +1,21 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
-import { CustomFieldsForm, InputTypeEnum } from '../interface';
+import {
+  CustomFieldsForm,
+  CustomFieldsFormErrors,
+  InputTypeEnum,
+} from '../interface';
 import { ZoInputText } from '@zonofi/zo-components';
 
 interface FieldInputTypeProps {
   customFieldsFormData: CustomFieldsForm;
+  customFieldsFormErrors: CustomFieldsFormErrors;
   updateFieldProps: (key: string, value: any) => void;
 }
 
 export const FieldInputType: React.FC<FieldInputTypeProps> = ({
   customFieldsFormData,
+  customFieldsFormErrors,
   updateFieldProps,
 }) => {
   return (
@@ -66,6 +72,18 @@ export const FieldInputType: React.FC<FieldInputTypeProps> = ({
         />
         <span className="field-input-type-item-text">Textbox</span>
       </div>
+      {customFieldsFormErrors?.fieldProps?.inputType?.isError && (
+        <div className="field-input-type-error">
+          <img
+            src={SHARED_SVGS.Danger}
+            alt=""
+            className="field-input-type-error-icon"
+          />
+          <span className="field-input-type-error-text">
+            Input type is required
+          </span>
+        </div>
+      )}
       {customFieldsFormData.fieldProps.inputType === InputTypeEnum.TEXTBOX && (
         <ZoInputText
           name=""

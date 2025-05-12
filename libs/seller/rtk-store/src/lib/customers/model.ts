@@ -1300,6 +1300,7 @@ export interface ValidationRules {
   minDate?: string;
   maxDate?: string;
   pattern?: string;
+  timeFormat?: TimeFormatEnum;
 }
 
 export interface AttributeOption {
@@ -1325,7 +1326,7 @@ export interface CreateAttributeRequest {
     isSystem?: boolean;
     validationRules?: ValidationRules;
     workspaceId: string;
-    attributeKey: string;
+    attributeKey?: string;
     attributeOptions?: AttributeOption[];
   };
 }
@@ -1339,4 +1340,9 @@ export enum DataTypeEnum {
   Dropdown = 'picklist',
   Checkbox = 'multi_picklist',
   Time = 'time',
+}
+
+export enum TimeFormatEnum {
+  TWELVE_HOUR = 'hh:mm A',
+  TWENTY_FOUR_HOUR = 'HH:mm',
 }
