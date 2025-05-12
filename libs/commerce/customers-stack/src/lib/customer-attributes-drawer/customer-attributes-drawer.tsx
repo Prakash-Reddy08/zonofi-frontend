@@ -4,6 +4,7 @@ import { useCustomerAttributesDrawer } from './hooks/use-customer-attributes-dra
 import { CustomFieldsDrawer } from './custom-fields-drawer';
 import { AddNewCustomFieldsDrawer } from './add-new-custom-fields-drawer';
 import { ZoToast } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface CustomAttributesDrawerProps {
   drawerOpen: boolean;
@@ -63,6 +64,7 @@ export const CustomerAttributesDrawer: React.FC<
       <ZoToast
         displayToast={toastObj.displayToast}
         toastMessage={toastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
       />
     </Drawer>
   );
