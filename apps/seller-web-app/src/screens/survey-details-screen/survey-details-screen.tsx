@@ -19,8 +19,8 @@ export const SurveyDetailsScreen: React.FC = () => {
     columns,
     getData,
     fetchSurveyDetailsAPIResponse,
-    openDrawer,
-    setOpenDrawer,
+    drawerInfo,
+    setDrawerInfo,
   } = useSurveyDetailsScreen();
 
   return (
@@ -67,7 +67,7 @@ export const SurveyDetailsScreen: React.FC = () => {
         <div className="survey-details-screen-body-table">
           {isLoading ? (
             <TableSkeleton columnCount={5} />
-          ) : fetchSurveyDetailsAPIResponse?.data?.length === 0 ? (
+          ) : fetchSurveyDetailsAPIResponse?.data?.formAnswers?.length === 0 ? (
             <EmptyView
               header="No responses found"
               image={SHARED_SVGS.InfoIcon}
@@ -78,8 +78,16 @@ export const SurveyDetailsScreen: React.FC = () => {
         </div>
       </div>
       <SurveyDetailsDrawer
-        isOpen={openDrawer}
-        onClose={() => setOpenDrawer(false)}
+        isOpen={drawerInfo?.isOpen}
+        onClose={() => {
+          setDrawerInfo({
+            isOpen: false,
+            formAnswers: undefined,
+            formJson: undefined,
+          });
+        }}
+        selectedFormJson={drawerInfo?.formJson}
+        selectedFormAnswers={drawerInfo?.formAnswers}
       />
     </div>
   );

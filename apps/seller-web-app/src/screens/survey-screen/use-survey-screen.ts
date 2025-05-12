@@ -50,7 +50,7 @@ export const useSurveyScreen = () => {
   );
 
   const getData = () => {
-    return listSurveyFormsAPIResponse?.data?.map((item, index) => {
+    return listSurveyFormsAPIResponse?.data?.data?.map((item, index) => {
       return {
         sNo: '-',
         title: {

@@ -45,6 +45,11 @@ export enum ListSurveyFormType {
 }
 
 export interface ListSurveyFormsResponse {
+  data: ListSurveyFormsResponseData[];
+  filters: ListSurveyFormsFilters;
+}
+
+export interface ListSurveyFormsResponseData {
   id: string;
   title: string;
   description: string;
@@ -80,6 +85,17 @@ export interface Choice {
   value: string;
 }
 
+export interface ListSurveyFormsFilters {
+  types: string[];
+  statuses: string[];
+  customers: FiltersCustomer[];
+}
+
+export interface FiltersCustomer {
+  id: string;
+  name: string;
+}
+
 export interface SurveyDetailsRequest {
   params: {
     workspaceId: string;
@@ -89,12 +105,21 @@ export interface SurveyDetailsRequest {
 }
 
 export interface SurveyDetailsResponse {
+  formId: string;
+  formType: string;
+  formJson: FormJson;
+  createdBy: string;
+  createdOn: string;
+  totalResponses: number;
+  formAnswers: SurveyDetailsResponseFormAnswer[];
+}
+
+export interface SurveyDetailsResponseFormAnswer {
   id: string;
   formId: string;
   customerId: string;
-  typebotId: any;
+  typebotId?: string;
   resultId: string;
   answers: any;
-  metadata: any;
   submittedAt: string;
 }
