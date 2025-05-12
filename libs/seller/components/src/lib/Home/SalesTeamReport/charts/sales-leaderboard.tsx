@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
@@ -43,18 +43,7 @@ export const SalesLeaderboard: React.FC<{
     }
   }, [startDate, endDate]);
 
-  const backGrounds = [
-    colors.avatarColor1.color,
-    colors.avatarColor2.color,
-    colors.avatarColor3.color,
-    colors.avatarColor4.color,
-    colors.avatarColor5.color,
-    colors.avatarColor6.color,
-    colors.avatarColor7.color,
-    colors.avatarColor8.color,
-    colors.avatarColor9.color,
-    colors.avatarColor10.color,
-  ];
+  const backGrounds = colors.avatarColors;
 
   const icons = [SVGS.Star1, SVGS.Star2, SVGS.Star3];
 
@@ -63,10 +52,12 @@ export const SalesLeaderboard: React.FC<{
   };
 
   return (
-    <HomeCard title="Sales Leaderboard" headerBtnText="View Full Report"
-    onClickTitleBtn={() => {
-      navigate('/admin/sales-leaderboard-reports');
-    }}
+    <HomeCard
+      title="Sales Leaderboard"
+      headerBtnText="View Full Report"
+      onClickTitleBtn={() => {
+        navigate('/admin/sales-leaderboard-reports');
+      }}
     >
       {fetchSalesLeaderboardResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">

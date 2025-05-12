@@ -1,0 +1,69 @@
+.integration-card {
+  background: radial-gradient(
+    98.63% 73.25% at 111.08% -21.04%,
+    #e6f0ff 0%,
+    #ffffff 100%
+  );
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border: 1px solid #d9d9d9;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__title-container {
+    flex: 1;
+  }
+
+  &__title {
+    font-size: 16px;
+    color: #262626;
+  }
+
+  &__subtitle {
+    font-size: 12px;
+    color: #595959;
+  }
+
+  &__description {
+    font-size: 14px;
+    color: #595959;
+    line-height: 20px;
+    flex-grow: 1;
+  }
+
+  &__button {
+    width: 130px;
+    font-weight: 600;
+    height: max-content;
+    padding: 12px 16px;
+    background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+  }
+  &__installed-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+    &-left,
+    &-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 14px;
+    }
+    &-left {
+      color: #454545;
+    }
+    &-right {
+      color: #32a7e8;
+      cursor: pointer;
+    }
+  }
+}

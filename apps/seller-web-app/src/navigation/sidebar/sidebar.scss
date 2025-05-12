@@ -3,6 +3,7 @@
   border-radius: 8px;
   display: flex;
   flex-direction: row;
+  margin-right: 0;
 
   .sidebar-primary {
     display: flex;
@@ -42,12 +43,16 @@
       flex: 1;
       justify-content: space-between;
       padding: 12px 0;
+      overflow: scroll;
+      scrollbar-width: none;
 
       .primary-items-list {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 12px;
+        overflow: scroll;
+        scrollbar-width: none;
 
         .primary-item {
           padding: 6px;
@@ -56,7 +61,7 @@
           justify-content: center;
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 16px;
           cursor: pointer;
 
           &.is-active-primary {
@@ -73,7 +78,7 @@
           .p-item-text {
             writing-mode: vertical-lr;
             color: #ffffff;
-            font-size: 10px;
+            font-size: 12px;
             transform: rotate(180deg);
           }
 
@@ -100,6 +105,8 @@
       flex-direction: column;
       align-items: center;
       width: 100%;
+      overflow: scroll;
+      scrollbar-width: none;
 
       .secondary-item {
         padding: 8px 0;
@@ -115,7 +122,7 @@
         box-sizing: border-box;
 
         .s-item-text {
-          font-size: 10px;
+          font-size: 12px;
           line-height: 14px;
           text-align: center;
         }
@@ -124,6 +131,18 @@
           color: #32a7e8;
           border-right-color: #32a7e8;
         }
+      }
+
+      .items-divider {
+        background: linear-gradient(
+          270deg,
+          #ffffff 0%,
+          #333333 47.8%,
+          #ffffff 100%
+        );
+        height: 1px;
+        width: 80%;
+        margin: 2px 0;
       }
     }
   }
@@ -144,7 +163,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: #c2dbff66 0px 2px 0px 0px;
+
+  &.has-shadow {
+    box-shadow: #c2dbff66 0px 2px 0px 0px;
+  }
 
   img {
     width: 32px;
@@ -261,6 +283,7 @@
     background-color: #dffbef;
     border-radius: 4px;
     padding: 2px 4px;
+    width: fit-content;
 
     .tag-text {
       font-size: 12px;

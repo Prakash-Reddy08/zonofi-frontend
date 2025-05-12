@@ -415,6 +415,7 @@ import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import { ReactComponent as DownloadWhite } from './svgs/download-white.svg';
+import DownloadWhiteIcon from './svgs/download-white.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import FallbackIcon from './svgs/FallbackIcon.svg';
@@ -487,6 +488,7 @@ import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg'
 import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
+import { ReactComponent as SettingsIconComponent } from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import EnterIcon from './svgs/enter_mac_key.svg';
@@ -508,6 +510,10 @@ import NoPriceListsImage from './pngs/no-pricelist-image.png';
 import NoReturnsImage from './pngs/no-returns-image.png';
 import NoSchemesImage from './pngs/no-schemes-image.png';
 import NoLedgersImage from './pngs/no-ledgers-image.png';
+import NoProductsImage from './pngs/no-product-image.png';
+import NoCategoryImage from './pngs/no-category-image.png';
+import NoOrdersImage from './pngs/no-order-image.png';
+import NoDispatchImage from './pngs/no-dispatch-image.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -519,7 +525,16 @@ import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-
 import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDrawerBackground.svg';
 import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
 import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
-
+import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
+import { ReactComponent as SurveyIcon } from './svgs/survey-icon.svg';
+import RadioSelected from './svgs/radio-selected.svg';
+import RadioUnselected from './svgs/radio-unselected.svg';
+import { ReactComponent as AppsAndConsent } from './svgs/apps-consent.svg';
+import { ReactComponent as Synchronize } from './svgs/synchronize.svg';
+import ZotokAppsLogo from './svgs/zotok-app-logo.svg';
+import TallyLogo from './svgs/tally-logo.svg';
+import ExternalLinkBlueIcon from './svgs/external-link-blue.svg';
+import SuccessTickMedium from './svgs/success-tick-medium.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -568,6 +583,10 @@ export const SHARED_PNGS = {
   NoReturnsImage,
   NoSchemesImage,
   NoLedgersImage,
+  NoProductsImage,
+  NoCategoryImage,
+  NoOrdersImage,
+  NoDispatchImage,
 };
 
 export const SHARED_SVGS = {
@@ -610,6 +629,7 @@ export const SHARED_SVGS = {
   ChecklistCloseComp,
   RightArrowComp,
   PlaceholderComp,
+  ChecklistCompletedComp,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,
@@ -1037,6 +1057,7 @@ export const SHARED_SVGS = {
   Sent,
   StartIcon,
   SettingsBlack,
+  SettingsIconComponent,
   ExternalBlack,
   SearchIcon,
   EnterIcon,
@@ -1045,6 +1066,16 @@ export const SHARED_SVGS = {
   BulkUploadSuccess,
   HourGlass,
   SignUpBg,
+  SurveyIcon,
+  RadioSelected,
+  RadioUnselected,
+  AppsAndConsent,
+  Synchronize,
+  DownloadWhiteIcon,
+  ZotokAppsLogo,
+  TallyLogo,
+  ExternalLinkBlueIcon,
+  SuccessTickMedium,
 };
 
 export * from './svgs/sidebar-icons';

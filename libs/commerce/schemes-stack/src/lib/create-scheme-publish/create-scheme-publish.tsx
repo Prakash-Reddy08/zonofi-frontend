@@ -1,5 +1,10 @@
 import { CreateSchemeInitialState } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  Hoverable,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import { GetString, ZoDatePicker, ZoTimePicker } from '@zonofi/zo-components';
 import { Radio } from '@mui/material';
 import React from 'react';
@@ -135,7 +140,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         </div>
       </div>
 
-      <div className="create-scheme-form-card" >
+      <div className="create-scheme-form-card">
         <GetString
           text={'Apply scheme for'}
           fontSize="14px"
@@ -146,122 +151,164 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
-            width: '100%',
+            width: '95%',
           }}
         >
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcSpaceBetn,
-              width: '27.5%',
-              height: 48,
-              border:
-                createSchemeData.applySchemeFor === 'customers'
-                  ? '1.5px solid #32A7E8'
-                  : '1px solid #F0F0F0',
-              padding: '0px 12px',
-              borderRadius: 8,
-            }}
-            onClick={() => {
-              () => onChange('applySchemeFor', 'customers');
-            }}
-          >
-            <Radio
-              checked={createSchemeData.applySchemeFor === 'customers'}
-              size="small"
-              value={'customers'}
-              onChange={() => onChange('applySchemeFor', 'customers')}
-              sx={{
-                height: 20,
-                width: 20,
-              }}
-              style={{
-                padding: '0px',
-                color: `${
-                  createSchemeData.applySchemeFor !== 'customers'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
-              }}
-            />
-            <GetString text={'customers'} fontSize="14px" />
-          </div>
+          <Hoverable style={{ width: '27.5%' }}>
+            {(hovered) => (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  height: 48,
+                  ...(createSchemeData.applySchemeFor === 'customers'
+                    ? {
+                        border: '1.5px solid #32A7E8',
+                        backgroundColor: '#ebf6fd',
+                      }
+                    : {
+                        border: hovered
+                          ? '1.5px solid #32A7E8'
+                          : '1px solid #F0F0F0',
+                      }),
+                  padding: '0px 12px',
+                  borderRadius: 8,
 
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcSpaceBetn,
-              width: '27.5%',
-              border:
-                createSchemeData.applySchemeFor === 'cfas'
-                  ? '1.5px solid #32A7E8'
-                  : '1px solid #F0F0F0',
-              height: 48,
-              padding: '0px 12px',
-              borderRadius: 8,
-            }}
-            onClick={() => {
-              () => onChange('applySchemeFor', 'cfas');
-            }}
-          >
-            <Radio
-              checked={createSchemeData.applySchemeFor === 'cfas'}
-              size="small"
-              value={'cfas'}
-              onChange={() => onChange('applySchemeFor', 'cfas')}
-              sx={{
-                height: 20,
-                width: 20,
-              }}
-              style={{
-                padding: '0px',
-                color: `${
-                  createSchemeData.applySchemeFor !== 'cfas'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
-              }}
-            />
-            <GetString text={'CFAs'} fontSize="14px" />
-          </div>
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  onChange('applySchemeFor', 'customers');
+                }}
+              >
+                <Radio
+                  checked={createSchemeData.applySchemeFor === 'customers'}
+                  size="small"
+                  value={'customers'}
+                  sx={{
+                    height: 20,
+                    width: 20,
+                  }}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      createSchemeData.applySchemeFor !== 'customers'
+                        ? '#758195'
+                        : '#32A7E8'
+                    }`,
+                  }}
+                />
+                <GetString
+                  text={'customers'}
+                  fontSize="14px"
+                  style={{ margin: '0px 0px 4px 4px' }}
+                />
+              </div>
+            )}
+          </Hoverable>
 
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcSpaceBetn,
-              width: '27.5%',
-              border:
-                createSchemeData.applySchemeFor === 'regions'
-                  ? '1.5px solid #32A7E8'
-                  : '1px solid #F0F0F0',
-              height: 48,
-              padding: '0px 12px',
-              borderRadius: 8,
-            }}
-            onClick={() => {
-              () => onChange('applySchemeFor', 'regions');
-            }}
-          >
-            <Radio
-              checked={createSchemeData.applySchemeFor === 'regions'}
-              size="small"
-              value={'regions'}
-              onChange={() => onChange('applySchemeFor', 'regions')}
-              sx={{
-                height: 20,
-                width: 20,
-              }}
-              style={{
-                padding: '0px',
-                color: `${
-                  createSchemeData.applySchemeFor !== 'regions'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
-              }}
-            />
-            <GetString text={'Regions'} fontSize="14px" />
-          </div>
+          <Hoverable style={{ width: '27.5%' }}>
+            {(hovered) => (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  ...(createSchemeData.applySchemeFor === 'cfas'
+                    ? {
+                        border: '1.5px solid #32A7E8',
+                        backgroundColor: '#ebf6fd',
+                      }
+                    : {
+                        border: hovered
+                          ? '1.5px solid #32A7E8'
+                          : '1px solid #F0F0F0',
+                      }),
+                  height: 48,
+                  padding: '0px 12px',
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  onChange('applySchemeFor', 'cfas');
+                }}
+              >
+                <Radio
+                  checked={createSchemeData.applySchemeFor === 'cfas'}
+                  size="small"
+                  value={'cfas'}
+                  sx={{
+                    height: 20,
+                    width: 20,
+                  }}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      createSchemeData.applySchemeFor !== 'cfas'
+                        ? '#758195'
+                        : '#32A7E8'
+                    }`,
+                  }}
+                />
+                <GetString
+                  text={'CFAs'}
+                  fontSize="14px"
+                  style={{ margin: '0px 0px 4px 4px' }}
+                />
+              </div>
+            )}
+          </Hoverable>
+          <Hoverable style={{ width: '27.5%' }}>
+            {(hovered) => (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  ...(createSchemeData.applySchemeFor === 'regions'
+                    ? {
+                        border: '1.5px solid #32A7E8',
+                        backgroundColor: '#ebf6fd',
+                      }
+                    : {
+                        border: hovered
+                          ? '1.5px solid #32A7E8'
+                          : '1px solid #F0F0F0',
+                      }),
+                  height: 48,
+                  padding: '0px 12px',
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  onChange('applySchemeFor', 'regions');
+                }}
+              >
+                <Radio
+                  checked={createSchemeData.applySchemeFor === 'regions'}
+                  size="small"
+                  value={'regions'}
+                  sx={{
+                    height: 20,
+                    width: 20,
+                  }}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      createSchemeData.applySchemeFor !== 'regions'
+                        ? '#758195'
+                        : '#32A7E8'
+                    }`,
+                  }}
+                />
+                <GetString
+                  text={'Regions'}
+                  fontSize="14px"
+                  style={{ margin: '0px 0px 4px 4px' }}
+                />
+              </div>
+            )}
+          </Hoverable>
         </div>
 
         <GetString
@@ -272,84 +319,108 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
-            width: '100%',
+            width: '95%',
           }}
         >
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcSpaceBetn,
-              width: '44.5%',
-              height: 48,
-              border: !createSchemeData?.isSpecific
-                ? '1.5px solid #32A7E8'
-                : '1px solid #F0F0F0',
-              padding: '0px 12px',
-              borderRadius: 8,
-            }}
-            onClick={() => {
-              () => onChange('isSpecific', false);
-            }}
-          >
-            <Radio
-              checked={!createSchemeData?.isSpecific}
-              size="small"
-              value={`Apply to all ${createSchemeData.applySchemeFor}`}
-              onChange={() => onChange('isSpecific', false)}
-              sx={{
-                height: 20,
-                width: 20,
-              }}
-              style={{
-                padding: '0px',
-                color: `${createSchemeData.isSpecific ? '#758195' : '#32A7E8'}`,
-              }}
-            />
-            <GetString
-              onClick={() => onChange('isSpecific', false)}
-              text={`Apply to all ${createSchemeData.applySchemeFor}`}
-              fontSize="14px"
-            />
-          </div>
+          <Hoverable style={{ width: '44.5%' }}>
+            {(hovered) => (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  height: 48,
+                  ...(!createSchemeData?.isSpecific
+                    ? {
+                        border: '1.5px solid #32A7E8',
+                        backgroundColor: '#ebf6fd',
+                      }
+                    : {
+                        border: hovered
+                          ? '1.5px solid #32A7E8'
+                          : '1px solid #F0F0F0',
+                      }),
+                  padding: '0px 12px',
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  onChange('isSpecific', false);
+                }}
+              >
+                <Radio
+                  checked={!createSchemeData?.isSpecific}
+                  size="small"
+                  value={`Apply to all ${createSchemeData.applySchemeFor}`}
+                  sx={{
+                    height: 20,
+                    width: 20,
+                  }}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      createSchemeData.isSpecific ? '#758195' : '#32A7E8'
+                    }`,
+                  }}
+                />
+                <GetString
+                  text={`Apply to all ${createSchemeData.applySchemeFor}`}
+                  fontSize="14px"
+                  style={{ margin: '0px 0px 4px 4px' }}
+                />
+              </div>
+            )}
+          </Hoverable>
 
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcSpaceBetn,
-              width: '44.5%',
-              height: 48,
-              border: createSchemeData?.isSpecific
-                ? '1.5px solid #32A7E8'
-                : '1px solid #F0F0F0',
-              padding: '0px 12px',
-              borderRadius: 8,
-            }}
-            onClick={() => {
-              () => onChange('isSpecific', true);
-            }}
-          >
-            <Radio
-              checked={createSchemeData.isSpecific}
-              size="small"
-              value={`Apply to specific ${createSchemeData.applySchemeFor}`}
-              onChange={() => onChange('isSpecific', true)}
-              sx={{
-                height: 20,
-                width: 20,
-              }}
-              style={{
-                padding: '0px',
-                color: `${
-                  !createSchemeData.isSpecific ? '#758195' : '#32A7E8'
-                }`,
-              }}
-            />
-            <GetString
-              onClick={() => onChange('isSpecific', true)}
-              text={`Apply to specific ${createSchemeData.applySchemeFor}`}
-              fontSize="14px"
-            />
-          </div>
+          <Hoverable style={{ width: '44.5%' }}>
+            {(hovered) => (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  height: 48,
+                  ...(createSchemeData?.isSpecific
+                    ? {
+                        border: '1.5px solid #32A7E8',
+                        backgroundColor: '#ebf6fd',
+                      }
+                    : {
+                        border: hovered
+                          ? '1.5px solid #32A7E8'
+                          : '1px solid #F0F0F0',
+                      }),
+                  padding: '0px 12px',
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  onChange('isSpecific', true);
+                }}
+              >
+                <Radio
+                  checked={createSchemeData.isSpecific}
+                  size="small"
+                  value={`Apply to specific ${createSchemeData.applySchemeFor}`}
+                  sx={{
+                    height: 20,
+                    width: 20,
+                  }}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      !createSchemeData.isSpecific ? '#758195' : '#32A7E8'
+                    }`,
+                  }}
+                />
+                <GetString
+                  text={`Apply to specific ${createSchemeData.applySchemeFor}`}
+                  fontSize="14px"
+                  style={{ margin: '0px 0px 4px 4px' }}
+                />
+              </div>
+            )}
+          </Hoverable>
         </div>
 
         {createSchemeData.isSpecific ? (
@@ -468,7 +539,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       customStyles={{
                         borderBottom: '1px solid #EEEFF2',
                         backgroundColor: '#fff',
-                        fontSize: '14px'
+                        fontSize: '14px',
                       }}
                       tableContainerStyles={{
                         border: '1px solid #D9D9D9',
@@ -583,7 +654,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       customStyles={{
                         borderBottom: '1px solid #EEEFF2',
                         backgroundColor: '#fff',
-                        fontSize: '14px'
+                        fontSize: '14px',
                       }}
                       tableContainerStyles={{
                         border: '1px solid #D9D9D9',

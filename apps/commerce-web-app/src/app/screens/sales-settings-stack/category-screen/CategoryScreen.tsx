@@ -1,8 +1,10 @@
 import {
   Button,
   CustomPopUp,
+  EmptyViewNew,
   Environment,
   LinearGradientCard,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -715,11 +717,10 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             <TableSkeleton columnCount={5} />
           </View>
         ) : isListEmpty() ? (
-          <EmptyView
-            image={SVGS.NoProducts}
-            header={'No Categories Available.'}
-            subHeader={''}
-            minHeight="83vh"
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoCategoryImage}
+            text={'No categories added yet, would you like to add now?'}
+            button={createCategoryPopup()}
           />
         ) : (
           <CategoryList

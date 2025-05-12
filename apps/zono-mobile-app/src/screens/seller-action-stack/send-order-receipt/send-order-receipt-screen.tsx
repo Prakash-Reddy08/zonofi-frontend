@@ -23,6 +23,7 @@ import {
   ListFilterKeys,
   MobileSiftScreen,
   OrderData,
+  TrackEventType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { MessagePayload, MessageType } from '@zonofi/common';
@@ -130,7 +131,7 @@ export const SendOrderReceiptScreen: FC<
       </View>
 
       <OrdersView
-        needFilter
+        ignoreDraftFilter
         paddingTop={0}
         paddingBottom={100}
         isSelectable={true}
@@ -153,6 +154,7 @@ export const SendOrderReceiptScreen: FC<
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={selectedIds?.length === 0}
           isLoading={loading}
+          eventType={TrackEventType.SEND_ORDER_RECEIPT}
         />
       </View>
       <SmartFilter

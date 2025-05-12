@@ -13,6 +13,11 @@
     ),
     radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
 
+  .my-account-section {
+    display: flex;
+    overflow: scroll;
+  }
+
   .cards-container {
     display: flex;
     flex-direction: row;

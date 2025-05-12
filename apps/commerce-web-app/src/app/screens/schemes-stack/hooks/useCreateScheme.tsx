@@ -11,16 +11,17 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import _ from 'lodash';
 
 const schemeInitialState = {
   schemeName: '',
   schemeCode: '',
-  schemeType: '',
+  schemeType: 'freeProduct',
   slabs: {
-    minOrderQuantity: [0],
-    maxOrderQuantity: [0],
-    freeProduct: [0],
-    discountPercentage: [0],
+    minOrderQuantity: [null],
+    maxOrderQuantity: [null],
+    freeProduct: [null],
+    discountPercentage: [null],
   },
   startDate: '',
   startTime: '',
@@ -165,13 +166,13 @@ export const useCreateScheme = () => {
 
   useEffect(() => {
     if (createSchemeFreeProductResponse?.isSuccess) {
-      onClose()
+      onClose();
     }
   }, [createSchemeFreeProductResponse]);
 
   useEffect(() => {
     if (createSchemeDiscountResponse?.isSuccess) {
-      onClose()
+      onClose();
     }
   }, [createSchemeDiscountResponse]);
 
@@ -181,6 +182,29 @@ export const useCreateScheme = () => {
       createSchemeFreeProductResponse?.isLoading
     );
   }, [createSchemeDiscountResponse, createSchemeFreeProductResponse]);
+
+  const getPrimaryButtonStatus = () => {
+    if (currentStep === 'Details') {
+      return (
+        !_.isEmpty(createSchemeData?.schemeName) &&
+        !_.isEmpty(createSchemeData?.schemeCode) &&
+        !_.isEmpty(createSchemeData?.schemeType) &&
+        createSchemeData?.slabs?.maxOrderQuantity?.every((x) => x !== 0 && x !== null) &&
+        createSchemeData?.slabs?.minOrderQuantity?.every((x) => x !== 0 && x !== null) &&
+        (createSchemeData?.slabs?.freeProduct?.every((x) => x !== 0 && x !== null) ||
+          createSchemeData?.slabs?.discountPercentage?.every((x) => x !== 0 && x !== null))
+      );
+    } else {
+      return (
+        !_.isEmpty(createSchemeData?.startDate) &&
+        !_.isEmpty(createSchemeData?.endDate) &&
+        (!createSchemeData?.isSpecific ||
+          (!_.isEmpty(createSchemeData?.cfas) ||
+          !_.isEmpty(createSchemeData?.customers) ||
+          !_.isEmpty(createSchemeData?.stateCodes)))
+      );
+    }
+  };
 
   return {
     createSchemeData,
@@ -192,6 +216,7 @@ export const useCreateScheme = () => {
     steps,
     onClose,
     onSubmit,
-    isLoading
+    isLoading,
+    getPrimaryButtonStatus
   };
 };

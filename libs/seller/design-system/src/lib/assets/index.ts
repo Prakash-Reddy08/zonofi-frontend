@@ -156,6 +156,7 @@ import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import InfoIcon2 from './svgs/infoIcon2.svg';
+import InfoIcon3 from './svgs/infoIcon3.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
@@ -450,6 +451,7 @@ export const Z_SVGS = {
   TickGreenRound,
   TickBlueRound,
   InfoIcon2,
+  InfoIcon3,
   NewCustomer,
   NewProduct,
   XLSFile,

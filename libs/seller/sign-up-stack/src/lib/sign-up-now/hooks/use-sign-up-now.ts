@@ -81,7 +81,6 @@ export const useSignUpNow = ({
 
   const onGenerateOtp = useCallback(() => {
     const isValid = validateInput(loginVal || '');
-    validateInput(loginVal || '');
     let payload = {};
     if (sellerDetails.isEmail) {
       payload = {
@@ -99,7 +98,7 @@ export const useSignUpNow = ({
     if (isValid) {
       sendOtpAPI({ ...payload });
     }
-  }, [loginVal]);
+  }, [loginVal, sellerDetails.isEmail]);
 
   const onVerifyOtp = useCallback(() => {
     if (sellerDetails.isEmail) {
@@ -156,6 +155,11 @@ export const useSignUpNow = ({
           setResendEnabled(false);
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
+        }else if (sendOtpAPIResponse?.data?.message){
+          setInputErrors({
+            isError:true,
+            errorMsg:sendOtpAPIResponse?.data?.message
+          });
         }
       } else {
         navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
@@ -193,6 +197,9 @@ export const useSignUpNow = ({
     }
   }, [showOtpInput]);
   useEffect(() => {
+    if (!showOtpInput) {
+      return () => {};
+    }
     let interval: NodeJS.Timeout | null = null;
     if (timer > 0 && !resendEnabled) {
       //@ts-ignore
@@ -209,7 +216,7 @@ export const useSignUpNow = ({
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [timer, resendEnabled]);
+  }, [timer, resendEnabled, showOtpInput]);
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Enter') {
@@ -230,6 +237,7 @@ export const useSignUpNow = ({
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
       if (resendOTPResponse?.data?.sendOtp) {
         setOtpToLogin(resendOTPResponse?.data?.otp?.toString());
+        setResendEnabled(false);
       } else {
         const resendAttemptsLeft = resendOTPResponse?.data?.resendAttemptsLeft;
         const message = resendOTPResponse?.data?.message;

@@ -8,6 +8,7 @@ import OtpInput from 'react-otp-input';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -22,6 +23,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   checkingExistingUser,
   sellerDetails,
 }) => {
+  const navigator = useNavigate();
   const {
     loginVal,
     setLoginVal,
@@ -48,7 +50,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     <SignUpContainer otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-bold seller-font-size-heading heading">
+          <span className="primary-font-semibold seller-font-size-heading heading">
             Join ZöTok in Seconds
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
@@ -196,6 +198,15 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 }
               />
             </>
+          )}
+          {sendOtpAPIResponse?.data?.message && (
+            <button
+              type="button"
+              className="login-container"
+              onClick={() => navigator('/login')}
+            >
+              <span className="login-container-text">Login</span>
+            </button>
           )}
         </div>
       </div>

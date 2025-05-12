@@ -532,7 +532,8 @@ export interface ActivityData {
 
 export type AddPrincipalUserRequest = {
   gstIn?: string;
-  companyName: string;
+  companyName?: string;
+  spaceName: string;
   mobile: string;
   address?: {
     address1: string;

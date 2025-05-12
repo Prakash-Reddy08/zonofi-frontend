@@ -629,7 +629,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                       textColor: '#8C8C8C',
                       fontSize: 12,
                     }}
-                    right={['pagination']}
+                    right={[]}
                     headingStyle={{
                       fontFamily: 'Segoe-UI-SemiBold',
                       fontSize: 16,
@@ -646,7 +646,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                     }}
                   />
                 </div>
-                <div>
+                <div className="allInclusive-templateDetails-screen">
                   <AllInclusiveTable
                     columns={metricsConfig}
                     data={getConsumptionMetric() || []}
