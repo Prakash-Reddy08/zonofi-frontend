@@ -73,7 +73,9 @@ export const IntegrationModal: React.FC<ModalProps> = ({
           </div>
         )}
 
-        <div className={`integration-modal-body ${modalConfig.bodyClass}`}>
+        <div
+          className={`integration-modal-body primary-font-regular ${modalConfig.bodyClass}`}
+        >
           {modalConfig.showSuccessIcon && (
             <img
               src={SHARED_SVGS.SuccessTickMedium}
@@ -85,22 +87,30 @@ export const IntegrationModal: React.FC<ModalProps> = ({
           {!modalConfig.showHeader && (
             <div className="primary-font-semibold">{modalConfig.title}</div>
           )}
-          {modalConfig.subtitle && <p>{modalConfig.subtitle}</p>}
+          {modalConfig.subtitle && (
+            <div className="primary-font-regular integration-modal-success-subtitle">
+              {modalConfig.subtitle}
+            </div>
+          )}
 
           <div className="app-info">
             <div className="app-icon">
               <img src={integration?.logoSrc} alt={integration?.title} />
             </div>
             <div className="app-details">
-              <div className="app-title">{integration?.title}</div>
-              <div className="app-vendor">Zötok</div>
+              <div className="app-title primary-font-semibold">
+                {integration?.title}
+              </div>
+              <div className="app-vendor primary-font-regular">
+                {integration?.subtitle}
+              </div>
             </div>
           </div>
         </div>
 
         <div className="integration-modal-footer">
           <ZoButton
-            className={'integration-button'}
+            className={'integration-button primary-font-semibold'}
             onClick={onPrimaryAction}
             variant="primary"
             label={modalConfig.primaryButtonText}
@@ -112,7 +122,7 @@ export const IntegrationModal: React.FC<ModalProps> = ({
           />
           {modalConfig.showSecondaryButton && (
             <ZoButton
-              className={'integration-button'}
+              className={'integration-button primary-font-semibold'}
               onClick={() => onSecondaryAction?.()}
               variant="secondary"
               startIcon={<img src={modalConfig.secondaryButtonIcon} />}
