@@ -9,10 +9,8 @@ export const cfaColumnConfig: Record<any, ColumnConfig> = {
       name: 'Mobile Number',
     },
     city: {
-      name: 'City',
-    },
-    state: {
-      name: 'State',
+      name: 'City & State',
+      field: 'multiLine',
     },
     pincode: {
       name: 'Pincode',
