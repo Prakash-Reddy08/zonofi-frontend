@@ -662,7 +662,6 @@ export const customersApi = Api.injectEndpoints({
         return {
           url: '/hub/orgs/api/customer-attributes/',
           method: 'GET',
-          body: args.body,
           params: args.params,
         };
       },
