@@ -102,4 +102,31 @@ export interface CompleteCustomerFormData {
     criteria: string;
   };
   priceListDisable?: boolean;
+  customAttributes?: Record<string, string | number | string[]>;
+}
+
+export interface CustomerAttribute {
+  id?: string;
+  displayName?: string;
+  description?: string;
+  min?: number;
+  max?: number;
+  minLength?: number;
+  maxLength?: number;
+  minDate?: string;
+  maxDate?: string;
+  pattern?: string;
+  fieldType?: string;
+  attributeOptions?: AttributeOption[];
+  isRequired?: boolean;
+  value: string | number | AttributeOptionValue[];
+}
+
+export interface AttributeOptionValue extends AttributeOption {
+  isSelected: boolean;
+}
+
+export interface AttributeOption {
+  optionId?: string;
+  textOptionValue: string;
 }

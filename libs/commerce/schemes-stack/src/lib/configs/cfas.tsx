@@ -5,10 +5,6 @@ export const cfaColumnConfig: Record<any, ColumnConfig> = {
       name: 'CFA Name & Code',
       field: 'multiLine',
     },
-    status: {
-      name: 'Status',
-      field: 'customerListStatusTag',
-    },
     mobile: {
       name: 'Mobile Number',
     },
@@ -23,6 +19,7 @@ export const cfaColumnConfig: Record<any, ColumnConfig> = {
     },
     action: {
       name: '',
+      alignment: 'flex-end',
       isComponent: true,
     },
 };

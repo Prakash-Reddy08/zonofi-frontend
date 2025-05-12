@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+import { IntegrationCardProps } from '../integration-cards/integration-cards';
+interface UseIntegrationDetailProps {
+  availableIntegrations: Omit<IntegrationCardProps, 'onInstall'>[];
+  handleBack: () => void;
+  id: string;
+}
+export const useIntegrationDetail = ({
+  availableIntegrations,
+  id,
+  handleBack,
+}: UseIntegrationDetailProps) => {
+  const [activeTab, setActiveTab] = useState(0);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+
+  const integration = availableIntegrations.find((item) => item.id === id);
+
+  const metadata = (() => {
+    switch (id) {
+      case 'zotok-api':
+        return {
+          deploymentType: 'API & Integrations',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.20',
+          category: 'Dev',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+      case 'tally':
+        return {
+          deploymentType: 'Windows app',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.20',
+          category: 'Sales & Marketing',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+      default:
+        return {
+          deploymentType: 'Desktop app',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.0',
+          category: 'Integration',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+    }
+  })();
+
+  const handleGoBack = () => {
+    handleBack();
+  };
+
+  const handleInstall = () => {
+    setIsInstallModalOpen(true);
+  };
+
+  const handleConfirmInstall = () => {
+    setIsInstallModalOpen(false);
+    setIsSuccessModalOpen(true);
+  };
+
+  const handleCancelInstall = () => {
+    setIsInstallModalOpen(false);
+  };
+
+  const handleSuccessDone = () => {
+    setIsSuccessModalOpen(false);
+    handleBack();
+  };
+
+  const getDescription = () => {
+    switch (id) {
+      case 'zotok-api':
+        return (
+          <p className="primary-font-regular">
+            Manage and generate secure API keys to connect your applications
+            with the Zōtok platform. Control access levels, monitor usage, and
+            integrate seamlessly with orders, invoices, payments, and customer
+            data APIs. Easily create, revoke, or rotate keys to ensure safe and
+            reliable connectivity for your business.
+          </p>
+        );
+      case 'tally':
+        return (
+          <>
+            <p className="primary-font-semibold">
+              The Tally sync platform that helps you connect your data
+              seamlessly with Zotok.
+            </p>
+            <p className="primary-font-regular">
+              Sync your Tally data effortlessly with Zotok's smart integration.
+              Our TDL-based solution keeps your business in sync by
+              automatically pushing orders, invoices, payments, ledgers, and
+              customer details from Tally to the Zotok web app. This ensures
+              your accounts and operations are always up to date, reducing
+              manual work and errors. Get started by connecting your Tally with
+              Zotok for smooth and real-time data flow.
+            </p>
+            <div className="key-features primary-font-regular">
+              <p className="primary-font-semibold">Key features:</p>
+              <ul>
+                <li>
+                  Sync sales and purchase orders from Tally to your Zotok
+                  dashboard
+                </li>
+                <li>
+                  Automatically push invoices and payment records for real-time
+                  tracking
+                </li>
+                <li>
+                  Keep your customer and supplier databases updated across both
+                  platforms
+                </li>
+                <li>
+                  Sync ledger balances and transactions to maintain financial
+                  accuracy
+                </li>
+                <li>
+                  Save time with automated, scheduled syncs—no manual exports
+                  needed
+                </li>
+              </ul>
+            </div>
+          </>
+        );
+      default:
+        return (
+          <p className="primary-font-regular">{integration?.description}</p>
+        );
+    }
+  };
+
+  const tabOptions = (() => {
+    if (id === 'zotok-api' || id === 'tally' || id === 'zosync') {
+      return [{ tabName: 'Details' }];
+    }
+    return [];
+  })();
+
+  return {
+    integration,
+    metadata,
+    activeTab,
+    setActiveTab,
+    tabOptions,
+    handleGoBack,
+    handleInstall,
+    getDescription,
+    isInstallModalOpen,
+    isSuccessModalOpen,
+    handleConfirmInstall,
+    handleCancelInstall,
+    handleSuccessDone,
+  };
+};

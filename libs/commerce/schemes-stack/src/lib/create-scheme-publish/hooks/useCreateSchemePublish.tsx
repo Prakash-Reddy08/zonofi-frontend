@@ -14,6 +14,7 @@ import { CustomSvg, useReactTableCell } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { cfaColumnConfig } from '../../configs/cfas';
 import { customerColumnConfig } from '../../configs/customers';
+import { Chips, ChipsListItem } from '../components/chips';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;
@@ -40,7 +41,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
       workspaceId: workspaceId,
       pageNo: 1,
       pageSize: 10,
-      searchKey: val,
+      ...(val && val?.length > 0 ? { searchKey: val } : {}),
     });
   };
 
@@ -50,7 +51,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
       workspaceId: workspaceId,
       pageNo: 1,
       pageSize: 10,
-      searchKey: val,
+      ...(val && val?.length > 0 ? { searchKey: val } : {}),
     });
   };
 
@@ -69,11 +70,38 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     onRemove: (val: CustomerData) => any
   ) => {
     return cfas?.map((item) => {
+      const routeChips: ChipsListItem[] =
+      item?.routes && item?.routes.length > 0
+        ? item.routes.map((segment) => ({
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: segment.channelName,
+          }))
+        : [
+            {
+              backgroundColor: 'transparent',
+              color: '#000',
+              text: 'N.A',
+            },
+          ];
+       const segmentsChips: ChipsListItem[] =
+        item?.customer_segment && item?.customer_segment.length > 0
+          ? item.customer_segment.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.channelName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
       return {
         customer: item?.companyName || '-',
-        status: {
-          isActive: item.isActive,
-        },
+        routes: <Chips tags={routeChips} />,
+        segments: <Chips tags={segmentsChips} />,
         code: item?.distributorCode || '-',
         mobile: item?.phone,
         action: (
@@ -113,9 +141,9 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     if (createSchemeData?.customers?.length !== 0) {
       setSelectedConfig('customer');
     }
-    // if (createSchemeData?.stateCodes?.length !== 0) {
-    //   setSelectedConfig('region');
-    // }
+    if (createSchemeData?.stateCodes?.length !== 0) {
+      setSelectedConfig('region');
+    }
   }, [createSchemeData]);
 
   const columnConfig: Record<any, ColumnConfig> = useMemo(() => {
@@ -126,6 +154,15 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
   }, [selectedConfig]);
 
   const columns = useReactTableCell(columnConfig);
+
+  useEffect(() => {
+    if (selectedConfig === 'cfa') {
+      onSearchCfas('');
+    } else if (selectedConfig === 'customers') {
+      onSearchCustomers('');
+    } else if (selectedConfig === 'region') {
+    }
+  }, [selectedConfig, isInputFocused]);
 
   return {
     fetchCfasResponse,
@@ -141,6 +178,6 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     setIsInputFocused,
     getCustomerData,
     getCfaData,
-    columns
+    columns,
   };
 };

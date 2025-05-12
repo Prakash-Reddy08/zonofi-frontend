@@ -1,4 +1,4 @@
-import  React, { useContext } from 'react';
+import React, { useContext } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -8,8 +8,10 @@ import {
   ListInputItemOptions,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { 
+import {
   AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -185,11 +187,16 @@ export const DispatchNoteTableScreen = () => {
         />
         <AppliedSmartFilterView />
       </div>
-      <div style={{ flex: 1, overflow: 'hidden' }}>
+      <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
         {dispatchNoteListRes.isFetching ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
+        ) : dispatchNoteData?.length === 0 ? (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoDispatchImage}
+            text={'No dispatch note to show'}
+          />
         ) : (
           <AllInclusiveTable
             customStyles={{

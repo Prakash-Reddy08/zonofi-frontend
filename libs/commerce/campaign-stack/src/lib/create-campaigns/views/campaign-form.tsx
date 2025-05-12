@@ -473,8 +473,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               className="campaign-form-radio-btn"
               style={
                 campaignData.campaignType !== 'ORDER'
-                  ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
-                  : {}
+                  ? { borderColor: '#D9D9D9' }
+                  : { backgroundColor: '#ebf6fd' }
               }
             >
               <img
@@ -519,8 +519,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               className="campaign-form-radio-btn"
               style={
                 campaignData.campaignType !== 'ENQUIRY'
-                  ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
-                  : {}
+                  ? { borderColor: '#D9D9D9' }
+                  : { backgroundColor: '#ebf6fd' }
               }
             >
               <img

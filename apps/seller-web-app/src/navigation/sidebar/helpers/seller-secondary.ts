@@ -101,6 +101,14 @@ export const SecondarySidebar: Record<
       icon: 'Pricelist',
       section: 'section3',
     },
+    {
+      key: 'surveys',
+      path: ALL_ROUTES.SURVEYS_SCREEN.path,
+      permissions: ALL_ROUTES.SURVEYS_SCREEN.permissions,
+      displayText: 'Surveys',
+      icon: 'Surveys',
+      section: 'section3',
+    },
   ],
   [SellerPrimarySidebarKeys.Reports]: [
     {
@@ -203,9 +211,9 @@ export const SecondarySidebar: Record<
     {
       key: 'import',
       section: 'section1',
-      displayText: 'Import',
+      displayText: 'Apps',
       permissions: [],
-      icon: 'Import',
+      icon: 'AppsConsent',
       path: ALL_ROUTES.BULK_IMPORTS.path,
     },
     {

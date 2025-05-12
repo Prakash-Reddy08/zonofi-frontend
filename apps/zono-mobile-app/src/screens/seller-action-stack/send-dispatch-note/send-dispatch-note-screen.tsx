@@ -19,6 +19,7 @@ import {
 import {
   ListFilterKeys,
   MobileSiftScreen,
+  TrackEventType,
   getAllSelectedItems,
   getCurrentChannel,
   getMobileAppliedFilterByScreen,
@@ -145,6 +146,7 @@ export const SendDispatchNoteScreen: React.FC<
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={allDispatchNoteItems.length === 0}
           isLoading={loading}
+          eventType={TrackEventType.SEND_DISPATCH_NOTES}
         />
       </View>
       <SmartFilter
