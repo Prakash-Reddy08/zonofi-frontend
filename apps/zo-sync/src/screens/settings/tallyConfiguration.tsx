@@ -89,9 +89,7 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
     )
   );
-  const [mydate, setMyDate] = useState(new Date());
-  const [opens, setOpens] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [openProduct, setOpenProduct] = useState(false);
   const [openVoucherProduct, setOpenVoucherProduct] = useState(false);
   const [openCustomer, setOpenCustomer] = useState(false);
   const [openVoucherCustomer, setOpenVoucherCustomer] = useState(false);
@@ -254,7 +252,10 @@ const TallyConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <div className="my-date-container">
+                  <div
+                    className="my-date-container"
+                    onClick={() => setOpenProduct(!openProduct)}
+                  >
                     <DatePicker
                       selected={productStartDate}
                       showMonthDropdown
@@ -290,9 +291,9 @@ const TallyConfiguration: React.FC<Props> = ({
                       }}
                       dateFormat="yyyy-MM-dd"
                       placeholderText="YYYY-MM-DD"
-                      open={opens}
-                      onInputClick={() => setOpens(!opens)}
-                      onClickOutside={() => setOpens(false)}
+                      open={openProduct}
+                      onInputClick={() => setOpenProduct(!openProduct)}
+                      onClickOutside={() => setOpenProduct(false)}
                       disabled={
                         !config.isProductMaster ||
                         config?.isVoucherProductMaster ||
@@ -304,7 +305,6 @@ const TallyConfiguration: React.FC<Props> = ({
                     <img
                       src={ZO_SVGS.Calendar}
                       alt="Calendar Icon"
-                      onClick={() => setOpens(!opens)}
                       className="calendar-icon"
                     />
                   </div>
@@ -378,7 +378,10 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config?.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 >
-                  <div className="my-date-container">
+                  <div
+                    className="my-date-container"
+                    onClick={() => setOpenVoucherProduct(!openVoucherProduct)}
+                  >
                     <DatePicker
                       selected={voucherProductStartDate}
                       showMonthDropdown
@@ -425,7 +428,6 @@ const TallyConfiguration: React.FC<Props> = ({
                     <img
                       src={ZO_SVGS.Calendar}
                       alt="Calendar Icon"
-                      onClick={() => setOpenVoucherProduct(!openVoucherProduct)}
                       className="calendar-icon"
                     />
                   </div>
@@ -501,7 +503,10 @@ const TallyConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <div className="my-date-container">
+                  <div
+                    className="my-date-container"
+                    onClick={() => setOpenCustomer(!openCustomer)}
+                  >
                     <DatePicker
                       selected={customerStartDate}
                       showMonthDropdown
@@ -550,7 +555,6 @@ const TallyConfiguration: React.FC<Props> = ({
                     <img
                       src={ZO_SVGS.Calendar}
                       alt="Calendar Icon"
-                      onClick={() => setOpenCustomer(!openCustomer)}
                       className="calendar-icon"
                     />
                   </div>
@@ -624,7 +628,10 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
                   }
                 >
-                  <div className="my-date-container">
+                  <div
+                    className="my-date-container"
+                    onClick={() => setOpenVoucherCustomer(!openVoucherCustomer)}
+                  >
                     <DatePicker
                       selected={voucherCustomerStartDate}
                       showMonthDropdown
@@ -671,9 +678,6 @@ const TallyConfiguration: React.FC<Props> = ({
                     <img
                       src={ZO_SVGS.Calendar}
                       alt="Calendar Icon"
-                      onClick={() =>
-                        setOpenVoucherCustomer(!openVoucherCustomer)
-                      }
                       className="calendar-icon"
                     />
                   </div>
@@ -749,7 +753,10 @@ const TallyConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <div className="my-date-container">
+                  <div
+                    className="my-date-container"
+                    onClick={() => setOpenVoucher(!openVoucher)}
+                  >
                     <DatePicker
                       selected={voucherStartDate}
                       showMonthDropdown
@@ -797,7 +804,6 @@ const TallyConfiguration: React.FC<Props> = ({
                     <img
                       src={ZO_SVGS.Calendar}
                       alt="Calendar Icon"
-                      onClick={() => setOpenVoucher(!openVoucher)}
                       className="calendar-icon"
                     />
                   </div>
@@ -951,7 +957,10 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 Order Date:
               </label>
-              <div className="my-date-container">
+              <div
+                className="my-date-container"
+                onClick={() => setOpenSalesOrder(!openSalesOrder)}
+              >
                 <DatePicker
                   showMonthDropdown
                   showYearDropdown
@@ -1018,7 +1027,6 @@ const TallyConfiguration: React.FC<Props> = ({
                 <img
                   src={ZO_SVGS.Calendar}
                   alt="Calendar Icon"
-                  onClick={() => setOpenSalesOrder(!openSalesOrder)}
                   className="calendar-icon"
                 />
               </div>

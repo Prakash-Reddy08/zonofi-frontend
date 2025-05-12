@@ -393,7 +393,10 @@ const CustomConfiguration: React.FC<Props> = ({
               {/* Sales Order Date Picker */}
               <div className="form-group">
                 <label htmlFor="salesOrderDate">Sales Order Date:</label>
-                <div className="my-date-container">
+                <div
+                  className="my-date-container"
+                  onClick={() => setOpenSalesOrder(!openSalesOrder)}
+                >
                   <DatePicker
                     showMonthDropdown
                     showYearDropdown
@@ -460,7 +463,6 @@ const CustomConfiguration: React.FC<Props> = ({
                   <img
                     src={ZO_SVGS.Calendar}
                     alt="Calendar Icon"
-                    onClick={() => setOpenSalesOrder(!openSalesOrder)}
                     className="calendar-icon"
                   />
                 </div>
