@@ -1,23 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   colors,
   globalStyles,
   SellerActionStackNavProps,
   TopHeader,
-  DispatchCard,
-  DispatchTransportCard,
-  Divider,
-  ACTUAL_WIDTH,
-  ACTUAL_HEIGHT,
   ScreenWrapper,
   Strings,
   useDownloadFile,
+  getDispatchStatus,
+  Text,
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  DispatchSectionCard,
+  SVGS,
 } from '@zonofi/zono-app';
 import {
   ErrorVariants,
   dispatch,
-  getUserData,
   getWorkspaceId,
   showToast,
   useAppSelector,
@@ -28,14 +28,20 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
+import moment from 'moment';
+import { camelCase, startCase } from 'lodash';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+const getFileExtension = (url: string) => {
+  const match = url.match(/\.([a-zA-Z0-9]+)(?=\?|$)/);
+  return match?.[1];
+};
 
 export const DispatchDetailsScreen: React.FC<
   SellerActionStackNavProps<'DispatchDetailsScreen'>
 > = ({ navigation, route }) => {
   const dispatchId = route.params?.id;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const userData = useAppSelector(getUserData);
   const [getDocuments, getDocumentsRes] = useLazyGetDocumentsQuery();
 
   const [fetchDispatchDetails, dispatchDetailsRes] =
@@ -50,6 +56,7 @@ export const DispatchDetailsScreen: React.FC<
 
   const [downloadLoading, setDownloadLoading] = useState<boolean>(false);
   const [fileExtensionState, setFileExtensionState] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
 
   const { downloadFile, isFileExists } = useDownloadFile({
     downloadFormat: fileExtensionState,
@@ -80,11 +87,6 @@ export const DispatchDetailsScreen: React.FC<
     });
   };
 
-  const getFileExtension = (url: string) => {
-    const match = url.match(/\.([a-zA-Z0-9]+)(?=\?|$)/);
-    return match?.[1];
-  };
-
   useEffect(() => {
     if (getDocumentsRes.isSuccess && getDocumentsRes.data) {
       const fileExtension = getFileExtension(getDocumentsRes.data[0]?.url);
@@ -102,30 +104,131 @@ export const DispatchDetailsScreen: React.FC<
     }
   }, [getDocumentsRes, fileExtensionState]);
 
-  const dispatchDetailsInfo = React.useMemo(
-    () => ({
-      numOfBoxes: dispatchDetailsRes.data?.numOfBoxes,
-      totalWeightINKg: dispatchDetailsRes.data?.totalWeightINKg,
-      status: dispatchDetailsRes.data?.status,
-      destination: `${dispatchDetailsRes.data?.destinationAddress || ''}, ${
-        dispatchDetailsRes.data?.destinationCity || ''
-      } ${dispatchDetailsRes.data?.destinationZipCode || ''}`,
-      termsOfDelivery: dispatchDetailsRes.data?.termsOfDelivery,
-      invoiceInfo: {
-        id: dispatchDetailsRes.data?.invoice?.id || '',
-        refInvoiceNumber: dispatchDetailsRes.data?.invoice?.docNumber || '',
-      },
-      orderInfo: {
-        id: dispatchDetailsRes.data?.orderIds?.[0] || '',
-        refOrderNumber:
-          dispatchDetailsRes.data?.orders?.[0]?.refOrderNumber || '',
-      },
-      dispatchDate: dispatchDetailsRes.data?.dispatchDate,
-      dispatchBy: `Dispatch by ${userData?.firstName || 'N/A'}`,
-      dispatchDocNumber: dispatchDetailsRes?.data?.dispatchDocNumber,
-    }),
-    [dispatchDetailsRes]
+  useEffect(() => {
+    if (dispatchDetailsRes.isSuccess && dispatchDetailsRes.data) {
+      setLoading(false);
+    }
+  }, [dispatchDetailsRes]);
+
+  const dispatchStatusObj = getDispatchStatus(
+    String(dispatchDetailsRes.data?.status)
   );
+
+  const dispatchInfo = {
+    title: startCase(camelCase(Strings.DISPATCH_DETAILS)),
+    value: [
+      {
+        icon: <SVGS.DispatchNumber />,
+        title: Strings.DOCKET_NUMBER,
+        value: dispatchDetailsRes.data?.dispatchDocNumber || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchUser />,
+        title: Strings.CUSTOMER_NAME,
+        value: 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchBox />,
+        title: Strings.BOX,
+        value: dispatchDetailsRes.data?.numOfBoxes || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchWeight />,
+        title: Strings.TOTAL_WEIGHT,
+        value: dispatchDetailsRes.data?.totalWeightINKg || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchCalendar />,
+        title: Strings.DISPATCH_DATE,
+        value: dispatchDetailsRes.data?.dispatchDate
+          ? moment(dispatchDetailsRes.data?.dispatchDate).format('DD/MM/YYYY')
+          : 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchCalendar />,
+        title: Strings.DELIVERY_DATE,
+        value: dispatchDetailsRes.data?.deliveryDate
+          ? moment(dispatchDetailsRes.data?.deliveryDate).format('DD/MM/YYYY')
+          : 'N/A',
+      },
+    ],
+  };
+
+  const transporterInfo = {
+    title: startCase(camelCase(Strings.TRANSPORTER_VEHICLE_DETAILS)),
+    value: [
+      {
+        icon: <SVGS.DispatchTransit />,
+        title: Strings.TRANSPORTER_NAME,
+        value: dispatchDetailsRes.data?.transporterName || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchWheel />,
+        title: Strings.VEHICLE_NUMBER,
+        value: dispatchDetailsRes.data?.vehicleNumber || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchDriver />,
+        title: Strings.DRIVER_NAME,
+        value: dispatchDetailsRes.data?.driverName || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchPhone />,
+        title: Strings.PHONE_NUMBER,
+        value: dispatchDetailsRes.data?.driverPhone || 'N/A',
+      },
+    ],
+  };
+
+  const destinationInfo = {
+    title: Strings.DESTINATION,
+    value: [
+      {
+        icon: <SVGS.DispatchMap />,
+        title: Strings.CITY_NAME,
+        value: dispatchDetailsRes.data?.destinationCity || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchPhone />,
+        title: Strings.PIN_CODE,
+        value: dispatchDetailsRes.data?.destinationZipCode || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchAddress />,
+        title: Strings.ADDRESS,
+        value: dispatchDetailsRes.data?.destinationAddress || 'N/A',
+      },
+    ],
+  };
+
+  const termsOfDeliveryInfo = {
+    title: Strings.TERMS_OF_DELIVERY,
+    value: dispatchDetailsRes.data?.termsOfDelivery || 'N/A',
+  };
+
+  const referenceInfo = {
+    title: Strings.REFERENCE,
+    value: [
+      {
+        icon: <SVGS.DispatchOrder />,
+        title: Strings.ORDER,
+        value: dispatchDetailsRes.data?.orders?.[0]?.refOrderNumber || 'N/A',
+      },
+      {
+        icon: <SVGS.DispatchInvoice />,
+        title: Strings.INVOICE,
+        value: dispatchDetailsRes.data?.invoice?.docNumber || 'N/A',
+      },
+    ],
+  };
+
+  const allInfosections = [
+    dispatchInfo,
+    transporterInfo,
+    destinationInfo,
+    termsOfDeliveryInfo,
+    referenceInfo,
+  ];
 
   return (
     <ScreenWrapper
@@ -133,85 +236,85 @@ export const DispatchDetailsScreen: React.FC<
     >
       <TopHeader
         headerText={
-          dispatchDetailsRes?.isLoading
-            ? '....'
-            : dispatchDetailsRes.data?.dispatchDocNumber
+          loading ? '....' : dispatchDetailsRes.data?.dispatchDocNumber
         }
         subHeaderText={Strings.DISPATCH_NOTE}
-        onCrossPress={() => {
+        onGoBack={() => {
           navigation.canGoBack() && navigation.goBack();
         }}
+        containerStyles={{ elevation: 2 }}
         showBorderBottom
         extraAction={
-          dispatchDetailsRes.data?.docs ? (
-            downloadLoading ? (
-              <ActivityIndicator
-                size={'small'}
-                color={colors['lightTheme'].secondaryBlack}
+          <>
+            {loading ? (
+              <ShimmerView
+                height={ACTUAL_HEIGHT * 0.026}
+                width={ACTUAL_WIDTH * 0.24}
+                visible={false}
+                shimmerStyle={[globalStyles.borderRd6]}
               />
             ) : (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => onDownloadClick?.()}
+              <View
+                style={[
+                  globalStyles.pV2,
+                  globalStyles.pH8,
+                  globalStyles.borderRd3,
+                  { backgroundColor: dispatchStatusObj?.background },
+                ]}
               >
-                <Icon
-                  name={isFileExists ? 'eye' : 'download'}
-                  type="feather"
-                  size={24}
-                  color={colors['lightTheme'].black}
+                <Text
+                  style={[
+                    globalStyles.textAlignCenter,
+                    globalStyles.ttHovesMedium14,
+                    { color: dispatchStatusObj?.color },
+                  ]}
+                >
+                  {dispatchStatusObj?.text}
+                </Text>
+              </View>
+            )}
+
+            {dispatchDetailsRes.data?.docs &&
+              (downloadLoading ? (
+                <ActivityIndicator
+                  size={22}
+                  color={colors['lightTheme'].secondaryBlack}
                 />
-              </TouchableOpacity>
-            )
-          ) : undefined
+              ) : (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => onDownloadClick?.()}
+                  hitSlop={globalStyles.hitSlopStyle}
+                >
+                  <Icon
+                    name={isFileExists ? 'eye' : 'download'}
+                    type="feather"
+                    size={22}
+                    color={colors['lightTheme'].black}
+                  />
+                </TouchableOpacity>
+              ))}
+          </>
         }
       />
-      {dispatchDetailsRes?.isLoading ? (
-        <Loader />
-      ) : (
-        <ScrollView
-          style={[globalStyles.p16, globalStyles.mB20]}
-          contentContainerStyle={[globalStyles.gap16]}
-        >
-          <DispatchCard {...dispatchDetailsInfo} />
-          <DispatchTransportCard data={dispatchDetailsRes.data} />
-        </ScrollView>
-      )}
+
+      <ScrollView
+        contentContainerStyle={[
+          globalStyles.gap12,
+          globalStyles.p16,
+          globalStyles.pB50,
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        {allInfosections.map((section, index) => (
+          <DispatchSectionCard
+            key={index}
+            sectionTitle={section.title}
+            sectionData={section.value}
+            isLoading={loading}
+          />
+        ))}
+      </ScrollView>
     </ScreenWrapper>
   );
 };
-
-const Loader = () => (
-  <View>
-    <View style={styles.container}>
-      {Array(4)
-        .fill(0)
-        .map((_, index) => (
-          <>
-            <ShimmerView shimmerStyle={styles.shimmerStyle} />
-            {index !== 3 && <Divider style={globalStyles.divider} />}
-          </>
-        ))}
-    </View>
-    <View style={styles.container}>
-      <ShimmerView shimmerStyle={styles.shimmerStyle} />
-    </View>
-  </View>
-);
-
-const styles = StyleSheet.create({
-  container: {
-    ...globalStyles.mT20,
-    ...globalStyles.mH16,
-    ...globalStyles.gap20,
-    ...globalStyles.p16,
-    ...globalStyles.borderRd12,
-    ...globalStyles.borderWidth1,
-    backgroundColor: colors['lightTheme'].white,
-    borderColor: colors['lightTheme'].snowColor,
-  },
-  shimmerStyle: {
-    height: ACTUAL_HEIGHT * 0.04,
-    width: ACTUAL_WIDTH * 0.8,
-    ...globalStyles.borderRd12,
-  },
-});

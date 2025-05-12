@@ -9,3 +9,6 @@ export * from './lib/erp-loading/erp-loading';
 export * from './lib/erp-products-preview/erp-products-preview';
 export * from './lib/erp-customers-preview/erp-customers-preview';
 export * from './lib/mapping-warning-modal/mapping-warning-modal';
+export * from './lib/detail-wrapper/detail-wrapper';
+export * from './lib/integration-cards/integration-cards';
+export * from './lib/integration-detail/integration-detail';

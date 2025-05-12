@@ -1,6 +1,7 @@
 export interface GetSurveyFormByIdRequest {
   params: {
     sellerWorkspaceId: string;
+    customerId: string;
   };
   formId: string;
 }

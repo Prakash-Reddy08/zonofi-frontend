@@ -86,6 +86,11 @@ export const SalesTeamCheckinReportScreen: React.FC<
         sortDirection={sortDirection}
         pageNo={pageNo}
         pageSize={pageSize}
+        totalRecords={
+          isSearchShow
+            ? onEnterPagination?.totalRecords
+            : pagination?.totalRecords ?? 0
+        }
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}

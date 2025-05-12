@@ -66,8 +66,10 @@ import {
   updateIsSidebarStateChanged,
   updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
+  getShowChecklistSidebar,
 } from '@zonofi/seller-rtk-store';
 import {
+  ALL_ROUTES,
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
@@ -87,7 +89,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { Hoverable } from 'react-native-web-hover';
-import { isEmpty } from 'lodash';
+import { get, isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
@@ -187,6 +189,7 @@ const Customers: React.FC = () => {
   );
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -288,9 +291,14 @@ const Customers: React.FC = () => {
     dispatch(updateChecklistItemCompleted('Review Customer List'));
   }, []);
 
+  const navigateBackToHome = () => {
+    isChecklistSidebarRendering && navigate(ALL_ROUTES.HOME_PAGE.path);
+  };
+
   useEffect(() => {
     (window as any).setIsCustomerDetailsDrawerOpen =
       setIsCustomerDetailsDrawerOpen;
+    (window as any).navigateBackToHome = navigateBackToHome;
   }, []);
 
   useEffect(() => {

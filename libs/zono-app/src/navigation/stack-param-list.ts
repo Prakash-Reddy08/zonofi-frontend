@@ -681,6 +681,7 @@ export type SellerActionStackParamList = {
   };
   SendOrderReceiptScreen: undefined;
   SendDispatchNoteScreen: undefined;
+  SendPaymentReceiptScreen: undefined;
 };
 
 /**

@@ -39,7 +39,8 @@ type SalesItemsKeys =
   | 'channels'
   | 'schemes'
   | 'pricelist'
-  | 'returns';
+  | 'returns'
+  | 'surveys';
 
 type ReportKey =
   | 'customerAnalysis'
