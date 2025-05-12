@@ -27,6 +27,7 @@ import {
   UpdateErpSyncSettingsResponse,
   UpdateErpSyncSettingsRequest,
   GetErpSyncSettingResponse,
+  GetAppsListResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -259,6 +260,39 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getAppsList: builder.query<
+      GetAppsListResponse[],
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: '/mdm-integration/erp-systems',
+          method: 'GET',
+          params: { sellerWorkspaceId: '5695683f-17bc-4054-bbfd-9aaac092d301' },
+        };
+      },
+    }),
+    installApp: builder.mutation<
+      any,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          appId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/install`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -275,4 +309,6 @@ export const {
   useGetErpColumnMappingMutation,
   useUpdateErpSyncSettingsMutation,
   useLazyGetErpSyncSettingsQuery,
+  useLazyGetAppsListQuery,
+  useInstallAppMutation,
 } = bulkImportApi;

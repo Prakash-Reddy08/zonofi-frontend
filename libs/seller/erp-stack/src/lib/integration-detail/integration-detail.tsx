@@ -6,6 +6,7 @@ import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
 import { ZoButton } from '@zonofi/zo-components';
+import { AppListCodes } from '@zonofi/seller-rtk-store';
 
 interface MetadataItemProps {
   label: string;
@@ -22,15 +23,20 @@ const MetadataItem: React.FC<MetadataItemProps> = ({ label, value }) => {
 };
 
 interface IntegrationDetailProps {
-  availableIntegrations: Omit<IntegrationCardProps, 'onInstall'>[];
+  availableIntegrations: Omit<
+    IntegrationCardProps,
+    'onInstall' | 'onViewDetails'
+  >[];
   handleBack: () => void;
-  id: string;
+  id: AppListCodes;
   isInstallView?: boolean;
+  appId?: string;
 }
 export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   availableIntegrations,
   handleBack,
   id,
+  appId,
   isInstallView,
 }) => {
   const {
@@ -52,7 +58,9 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     openFileSelector,
     isDragOver,
     setIsDragOver,
-  } = useIntegrationDetail({ availableIntegrations, id, handleBack });
+    installed,
+    installAppAPIResponse,
+  } = useIntegrationDetail({ availableIntegrations, id, handleBack, appId });
   return (
     <>
       <DetailWrapper
@@ -62,6 +70,10 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         isInstallView={isInstallView || false}
         onGoBack={handleGoBack}
         onInstall={handleInstall}
+        showPrimaryButton={!isInstallView && !installed}
+        showSecondaryButton={isInstallView || installed}
+        primaryButtonText={'Install'}
+        secondaryButtonText="Uninstall"
       >
         <div className="integration-detail__content">
           <div className="integration-detail__main">
@@ -95,7 +107,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             <MetadataItem label="For Support Request" value="Report an issue" />
           </div>
         </div>
-        {isInstallView && id === 'tally' && (
+        {isInstallView && AppListCodes.TALLY === id && (
           <div className="tally-integration-setup-wrapper">
             <div className="tally-integration-setup-wrapper-header primary-font-semibold">
               Choose how you want to configure your Tally setup below.
@@ -173,6 +185,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         <IntegrationModal
           isOpen={isInstallModalOpen}
           type="install"
+          isLoading={installAppAPIResponse?.isLoading}
           integration={integration}
           onPrimaryAction={handleConfirmInstall}
           onSecondaryAction={handleCancelInstall}

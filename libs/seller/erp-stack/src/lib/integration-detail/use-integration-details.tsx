@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { IntegrationCardProps } from '../integration-cards/integration-cards';
 import {
+  AppListCodes,
   dispatch,
   ErrorVariants,
   getWorkspace,
@@ -8,18 +9,24 @@ import {
   showToast,
   useAppSelector,
   useErpFileUploadMutation,
+  useInstallAppMutation,
 } from '@zonofi/seller-rtk-store';
 import { getDocumentAsync } from '@zonofi/shared';
 interface UseIntegrationDetailProps {
-  availableIntegrations: Omit<IntegrationCardProps, 'onInstall'>[];
+  availableIntegrations: Omit<
+    IntegrationCardProps,
+    'onInstall' | 'onViewDetails'
+  >[];
   handleBack: () => void;
-  id: string;
+  id: AppListCodes;
+  appId?: string;
 }
 const allowedExtensions = ['application/xml'];
 export const useIntegrationDetail = ({
   availableIntegrations,
   id,
   handleBack,
+  appId,
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -30,12 +37,13 @@ export const useIntegrationDetail = ({
   const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [isDragOver, setIsDragOver] = useState(false);
-
+  const [installed, setInstalled] = useState(false);
+  const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const integration = availableIntegrations.find((item) => item.id === id);
 
-  const metadata = (() => {
+  const metadata = useMemo(() => {
     switch (id) {
-      case 'zotok-api':
+      case AppListCodes.ZOTOKAPIS:
         return {
           deploymentType: 'API & Integrations',
           publishedDate: 'Feb 26, 2020',
@@ -44,7 +52,8 @@ export const useIntegrationDetail = ({
           pricing: 'Free',
           compatibleEditions: 'Starter & Pro',
         };
-      case 'tally':
+      case AppListCodes.TALLY:
+      case AppListCodes.CUSTOM:
         return {
           deploymentType: 'Windows app',
           publishedDate: 'Feb 26, 2020',
@@ -63,7 +72,7 @@ export const useIntegrationDetail = ({
           compatibleEditions: 'Starter & Pro',
         };
     }
-  })();
+  }, [id]);
 
   const openFileSelector = () => {
     getDocumentAsync({
@@ -129,8 +138,13 @@ export const useIntegrationDetail = ({
   };
 
   const handleConfirmInstall = () => {
-    setIsInstallModalOpen(false);
-    setIsSuccessModalOpen(true);
+    if (!appId) return;
+    installAppAPI({
+      body: {
+        appId: appId || '',
+        sellerWorkspaceId: workspaceId,
+      },
+    });
   };
 
   const handleCancelInstall = () => {
@@ -144,7 +158,7 @@ export const useIntegrationDetail = ({
 
   const getDescription = () => {
     switch (id) {
-      case 'zotok-api':
+      case AppListCodes.ZOTOKAPIS:
         return (
           <p className="primary-font-regular">
             Manage and generate secure API keys to connect your applications
@@ -154,7 +168,7 @@ export const useIntegrationDetail = ({
             reliable connectivity for your business.
           </p>
         );
-      case 'tally':
+      case AppListCodes.TALLY:
         return (
           <>
             <p className="primary-font-semibold">
@@ -205,12 +219,23 @@ export const useIntegrationDetail = ({
   };
 
   const tabOptions = (() => {
-    if (id === 'zotok-api' || id === 'tally' || id === 'zosync') {
+    if (
+      id === AppListCodes.ZOTOKAPIS ||
+      id === AppListCodes.ZOSYNC ||
+      id === AppListCodes.TALLY
+    ) {
       return [{ tabName: 'Details' }];
     }
     return [];
   })();
 
+  useEffect(() => {
+    if (installAppAPIResponse?.isSuccess) {
+      setIsInstallModalOpen(false);
+      setIsSuccessModalOpen(true);
+      setInstalled(true);
+    }
+  }, [installAppAPIResponse]);
   return {
     integration,
     metadata,
@@ -230,5 +255,7 @@ export const useIntegrationDetail = ({
     handleDrop,
     isDragOver,
     setIsDragOver,
+    installed,
+    installAppAPIResponse,
   };
 };

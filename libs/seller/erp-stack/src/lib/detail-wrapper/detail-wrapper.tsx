@@ -11,6 +11,10 @@ interface DetailWrapperProps {
   onGoBack: () => void;
   onInstall: () => void;
   children: ReactNode;
+  showPrimaryButton?: boolean;
+  showSecondaryButton?: boolean;
+  primaryButtonText?: string;
+  secondaryButtonText?: string;
 }
 
 export const DetailWrapper: React.FC<DetailWrapperProps> = ({
@@ -21,6 +25,10 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
   onGoBack,
   onInstall,
   children,
+  showPrimaryButton,
+  showSecondaryButton,
+  primaryButtonText,
+  secondaryButtonText,
 }) => {
   return (
     <div className="integration-detail-wrapper">
@@ -48,13 +56,23 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
               </div>
             </div>
             <div className="integration-detail-wrapper__actions">
-              <ZoButton
-                className={`integration-detail-wrapper__install-button primary-font-semibold`}
-                variant="primary"
-                onClick={onInstall}
-                label={'Install'}
-                startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} alt="" />}
-              />
+              {showPrimaryButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button primary-font-semibold`}
+                  variant="primary"
+                  onClick={onInstall}
+                  label={primaryButtonText || 'Install'}
+                  startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} alt="" />}
+                />
+              )}
+              {showSecondaryButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button primary-font-semibold`}
+                  variant="secondary"
+                  onClick={onInstall}
+                  label={secondaryButtonText || 'Uninstall'}
+                />
+              )}
             </div>
           </div>
           <div className="integration-detail-wrapper__content">{children}</div>

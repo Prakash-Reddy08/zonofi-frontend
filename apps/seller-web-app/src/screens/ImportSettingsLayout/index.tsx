@@ -1,16 +1,42 @@
-import React, { useContext, useState } from 'react';
-import { NewSwitchTabs, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
+import {
+  NewSwitchTabs,
+  NewSwitchTabsProps,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { BulkImports } from '../BulkImports';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
 import './index.scss';
 import { useLocation } from 'react-router-dom';
 import { AppsIntegration } from '../apps-integration/apps-integration';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetAppsListQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  availableIntegrationApps,
+  IntegrationDetail,
+} from '@zonofi/seller-erp-stack';
 
 export const ImportSettingsLayout: React.FC = () => {
   const location = useLocation();
+  const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
   const [selectedTab, setSelectedTab] = useState(2);
-
+  const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
+  const [tabs, setTabs] = useState<NewSwitchTabsProps['tabs']>([
+    {
+      tabName: 'Data Sync',
+      tabIcon: SHARED_SVGS.Synchronize,
+    },
+    { tabName: 'Imports' },
+    {
+      tabName: 'Apps',
+      tabIcon: SHARED_SVGS.AppsAndConsent,
+    },
+  ]);
   // useEffect(() => {
   //   const value = location?.state;
   //   if (value === 'erp') {
@@ -19,7 +45,32 @@ export const ImportSettingsLayout: React.FC = () => {
   //     setSelectedTab(0);
   //   }
   // }, []);
+  useEffect(() => {
+    appsListAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
 
+  useEffect(() => {
+    if (appsListAPTResponse.isSuccess) {
+      if (appsListAPTResponse.data.length > 0) {
+        const installedAppsCodes = appsListAPTResponse.data
+          .filter((app) => app.isSubscribed)
+          .map((app) => app.code);
+        const appNames = availableIntegrationApps
+          .filter((app) => installedAppsCodes.includes(app.id))
+          .map((app) => app.title);
+        setTabs((prev) => [
+          ...prev,
+          ...appNames.map((appName) => ({
+            tabName: appName,
+          })),
+        ]);
+      }
+    }
+  }, [appsListAPTResponse]);
   return (
     <div className="import-setting">
       <div
@@ -27,17 +78,7 @@ export const ImportSettingsLayout: React.FC = () => {
         style={{ ...theme.fontConfig.semiBold }}
       >
         <NewSwitchTabs
-          tabs={[
-            {
-              tabName: 'Data Sync',
-              tabIcon: SHARED_SVGS.Synchronize,
-            },
-            { tabName: 'Imports' },
-            {
-              tabName: 'Apps',
-              tabIcon: SHARED_SVGS.AppsAndConsent,
-            },
-          ]}
+          tabs={tabs}
           selectedTab={selectedTab}
           setSelectedTab={setSelectedTab}
         />
@@ -47,8 +88,30 @@ export const ImportSettingsLayout: React.FC = () => {
         <ERPDataSync />
       ) : selectedTab === 1 ? (
         <BulkImports />
+      ) : selectedTab === 2 ? (
+        <AppsIntegration
+          appListData={appsListAPTResponse.data}
+          tabs={tabs}
+          setSelectedTab={setSelectedTab}
+        />
       ) : (
-        <AppsIntegration />
+        <div className="integrated-app">
+          <IntegrationDetail
+            availableIntegrations={availableIntegrationApps}
+            id={
+              availableIntegrationApps.find(
+                (app) => app.title === tabs[selectedTab]?.tabName
+              )?.id
+            }
+            appId={
+              appsListAPTResponse.data.find(
+                (app) => app.name === tabs[selectedTab]?.tabName
+              )?.id
+            }
+            handleBack={() => {}}
+            isInstallView
+          />
+        </div>
       )}
     </div>
   );

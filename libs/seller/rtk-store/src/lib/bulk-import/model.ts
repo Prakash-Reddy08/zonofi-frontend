@@ -941,3 +941,31 @@ export interface GetErpSyncSettingResponse {
   erpSystemCode: string;
   includeProductCategories: boolean;
 }
+
+export enum AppListCodes {
+  ZOHO = 'ZOHO',
+  CUSTOM = 'CUSTOM',
+  ZOSYNC = 'ZOSYNC',
+  TALLY = 'TALLY',
+  SHOPIFY = 'SHOPIFY',
+  ODOO = 'ODOO',
+  RAZORPAY = 'RAZORPAY',
+  GOOGLESHEETS = 'GOOGLESHEETS',
+  ZOTOKAPIS = 'ZOTOKAPIS',
+}
+export interface GetAppsListResponse {
+  id: string;
+  subscriptionId: string;
+  name: string;
+  code: string;
+  subtitle?: string;
+  logo: string;
+  description?: string;
+  landingPage: any;
+  attributes: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy: string;
+  isSubscribed: boolean;
+}
