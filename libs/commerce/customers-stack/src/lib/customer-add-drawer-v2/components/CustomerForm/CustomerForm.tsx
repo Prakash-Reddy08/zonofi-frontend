@@ -546,7 +546,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 selection
               </p>
             </div>
-            <ChevronRight color="#32A7E8" size={24} />
+            <ChevronRight className="chevron-icon" size={24} />
           </button>
         </div>
         <div style={{ height: '200px' }} />
@@ -602,8 +602,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading
                 ? 'Adding...'
                 : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
+                  ? 'Update Customer'
+                  : 'Add Customer'
             }
             variant="primary"
             size="medium"

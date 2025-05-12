@@ -92,7 +92,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
   {
     path: ALL_ROUTES.SURVEYS_SCREEN.path,
     permissions: ALL_ROUTES.SURVEYS_SCREEN.permissions,
-    displayText: 'Surveys',
+    displayText: 'Forms',
     icon: SHARED_SVGS.SurveyIcon,
   },
   // {

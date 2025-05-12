@@ -121,10 +121,8 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
           isActive: item?.isActive,
         },
         mobile: item.phone ?? '-',
-        city: item?.cityName ?? '-',
-        state: titleTruncate(item?.state ?? '-', 15),
+        city: [item?.cityName ?? '-',item?.state ?? '-'],
         pincode: item?.postalCode ?? '-',
-
         action: (
           <div onClick={() => onRemote(item)} style={{ cursor: 'pointer' }}>
             <CustomSvg svg={SVGS.DeleteIcon} colors={{ fill: 'red' }} />
@@ -156,7 +154,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     }
 
 
-  }, [selectedConfig]);
+  }, [createSchemeData.applySchemeFor]);
 
   const columns = useReactTableCell(columnConfig);
 

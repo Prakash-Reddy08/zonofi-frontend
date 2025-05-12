@@ -24,10 +24,13 @@ interface ModalConfigs {
 
 interface ModalProps {
   isOpen: boolean;
-  integration: Omit<IntegrationCardProps, 'onInstall'> | undefined;
+  integration:
+    | Omit<IntegrationCardProps, 'onInstall' | 'onViewDetails'>
+    | undefined;
   type: ModalType;
   onPrimaryAction: () => void;
   onSecondaryAction?: () => void;
+  isLoading?: boolean;
 }
 
 export const IntegrationModal: React.FC<ModalProps> = ({
@@ -36,6 +39,7 @@ export const IntegrationModal: React.FC<ModalProps> = ({
   type,
   onPrimaryAction,
   onSecondaryAction,
+  isLoading,
 }) => {
   if (!isOpen) return null;
 
@@ -119,6 +123,7 @@ export const IntegrationModal: React.FC<ModalProps> = ({
                 <img src={modalConfig.primaryButtonIcon} />
               ) : undefined
             }
+            isLoading={isLoading}
           />
           {modalConfig.showSecondaryButton && (
             <ZoButton

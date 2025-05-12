@@ -542,6 +542,7 @@ import { ReactComponent as FieldTypeTimeIconComponent } from './svgs/field-type-
 import { ReactComponent as FieldTypeDropdownIconComponent } from './svgs/field-type-dropdown.svg';
 import { ReactComponent as FieldTypeCheckboxIconComponent } from './svgs/field-type-checkbox.svg';
 import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-date.svg';
+import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1091,6 +1092,7 @@ export const SHARED_SVGS = {
   FieldTypeDropdownIconComponent,
   FieldTypeTextIconComponent,
   FieldTypeNumberIconComponent,
+  UploadIconFillBlue,
 };
 
 export * from './svgs/sidebar-icons';

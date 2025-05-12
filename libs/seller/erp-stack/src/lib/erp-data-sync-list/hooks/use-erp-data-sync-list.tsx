@@ -178,6 +178,7 @@ export const useErpDataSyncList = () => {
           </span>
         );
       case ListErpUploadsStatus.FAILED:
+      case ListErpUploadsStatus.NO_DATA_FOUND:
         return (
           <span
             style={{
@@ -189,7 +190,7 @@ export const useErpDataSyncList = () => {
               ...theme.fontConfig.medium,
             }}
           >
-            FAILED
+            {status.replace(/_/g, ' ')}
           </span>
         );
       default:
