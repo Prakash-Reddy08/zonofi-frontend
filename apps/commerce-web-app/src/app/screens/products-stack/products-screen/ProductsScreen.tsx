@@ -108,6 +108,8 @@ export const ProductsScreen: React.FC = () => {
     setIsOpenDeatilsDrawer,
     popup,
     setPopup,
+    popupEmpty,
+    setPopupEmpty,
     goToUploadProduct,
     setCategoryActionType,
     downloadProductList,
@@ -428,8 +430,8 @@ export const ProductsScreen: React.FC = () => {
                   }
                   button={
                     <CreateProductDropdown
-                      popup={popup}
-                      setPopup={setPopup}
+                      popup={popupEmpty}
+                      setPopup={setPopupEmpty}
                       isOpenDrawer={isOpenDrawer}
                       setIsOpenDrawer={setIsOpenDrawer}
                       goToUploadProduct={goToUploadProduct}
@@ -450,8 +452,8 @@ export const ProductsScreen: React.FC = () => {
                   }
                   button={
                     <CreateProductDropdown
-                      popup={popup}
-                      setPopup={setPopup}
+                      popup={popupEmpty}
+                      setPopup={setPopupEmpty}
                       isOpenDrawer={isOpenDrawer}
                       setIsOpenDrawer={setIsOpenDrawer}
                       goToUploadProduct={goToUploadProduct}
