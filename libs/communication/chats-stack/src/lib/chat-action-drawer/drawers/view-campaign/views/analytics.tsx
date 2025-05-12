@@ -97,10 +97,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
         dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
       };
       const footerText =
-      campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
 
       const isfooterIncludes =
-      !_.isUndefined(footerText) && !_.isEmpty(footerText);
+        !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
       const buttons =
         campaign?.components
@@ -124,8 +124,6 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           const productDescription =
             x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
 
-
-
           return {
             imgUrl,
             productDescription: productDescription,
@@ -136,26 +134,26 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           };
         }) ?? [];
 
-        const messages = campaignBody?.example?.body_text?.[0]
-          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-              id: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : CampaignMessage.CUSTOM_MESSAGE,
-              value: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : value?.replace('{{', '')?.replace('}}', ''),
-              msgId: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                :`customTemplate${index}`,
-              isActive: false,
-            }))
-          : [];
+      const messages = campaignBody?.example?.body_text?.[0]
+        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+            id: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : CampaignMessage.CUSTOM_MESSAGE,
+            value: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : value?.replace('{{', '')?.replace('}}', ''),
+            msgId: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : `customTemplate${index}`,
+            isActive: false,
+          }))
+        : [];
 
       let dateError = '';
       const start = !_.isEmpty(data_?.startDate)
@@ -322,7 +320,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           <div className="view-campaign-analytics-mobile-preview-header-title primary-font-semibold">
             Template Preview
           </div>
-          <div className="view-campaign-analytics-mobile-preview-header-chip primary-font-regular"   style={{
+          <div
+            className="view-campaign-analytics-mobile-preview-header-chip primary-font-regular"
+            style={{
               backgroundColor: data?.data?.productView
                 ? data?.data?.productView === 'LIST'
                   ? '#8C3CFF'
@@ -337,8 +337,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
                   ? '#000'
                   : '#fff'
                 : '#fff',
-            }}>
-             
+            }}
+          >
             {data?.data?.productView
               ? data?.data?.productView === 'LIST'
                 ? 'One Frame'
@@ -690,7 +690,10 @@ const MobilePreview = ({
       ))}
     </div>
   ) : (
-    <div>
+    <div
+      className="view-campaign-mobile-preview-msg-template"
+      style={{ backgroundColor: 'transparent' }}
+    >
       <div className="campaign-mobile-preview-carousel-name">
         <div>
           {processText(

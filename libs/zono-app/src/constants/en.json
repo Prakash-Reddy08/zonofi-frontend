@@ -1341,5 +1341,15 @@
   "BOXES": "Boxes",
   "KG": "KG",
   "SEND_DISPATCH_NOTE": "Send Dispatch Note",
-  "SUCCESS_DOWNLOAD": "Successfully downloaded"
+  "SUCCESS_DOWNLOAD": "Successfully downloaded",
+  "DOCKET_NUMBER": "AWR/LR/Docket Number",
+  "TOTAL_WEIGHT": "Total Weight",
+  "DISPATCH_DATE": "Dispatch Date",
+  "TRANSPORTER_NAME": "Transporter Name",
+  "VEHICLE_NUMBER": "Vehicle Number",
+  "DRIVER_NAME": "Driver Name",
+  "DESTINATION": "Destination",
+  "CITY_NAME": "City Name",
+  "TERMS_OF_DELIVERY": "Terms of Delivery",
+  "REFERENCE": "Reference"
 }

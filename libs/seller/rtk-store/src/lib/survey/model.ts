@@ -79,3 +79,22 @@ export interface Choice {
   text: string;
   value: string;
 }
+
+export interface SurveyDetailsRequest {
+  params: {
+    workspaceId: string;
+    sellerWorkspaceId: string;
+  };
+  formId: string;
+}
+
+export interface SurveyDetailsResponse {
+  id: string;
+  formId: string;
+  customerId: string;
+  typebotId: any;
+  resultId: string;
+  answers: any;
+  metadata: any;
+  submittedAt: string;
+}

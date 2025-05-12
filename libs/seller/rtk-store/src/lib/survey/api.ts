@@ -5,6 +5,8 @@ import {
   ListSurveyFormsRequest,
   ListSurveyFormsResponse,
   SubmitSurveyFormRequest,
+  SurveyDetailsRequest,
+  SurveyDetailsResponse,
 } from './model';
 
 export const SurveyFormsApi = Api.injectEndpoints({
@@ -42,6 +44,17 @@ export const SurveyFormsApi = Api.injectEndpoints({
         };
       },
     }),
+    surveyDetails: builder.query<SurveyDetailsResponse[], SurveyDetailsRequest>(
+      {
+        query(arg) {
+          return {
+            url: `/hub/bot/api/v1/survey-forms/${arg?.formId}/answers`,
+            method: 'GET',
+            params: arg?.params,
+          };
+        },
+      }
+    ),
   }),
 });
 
@@ -49,4 +62,5 @@ export const {
   useLazyGetSurveyFormByIdQuery,
   useSubmitSurveyFormMutation,
   useLazyListSurveyFormsQuery,
+  useLazySurveyDetailsQuery,
 } = SurveyFormsApi;
