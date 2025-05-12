@@ -17,6 +17,7 @@ import {
   QueryBizUserResponse,
   useLazyGetWorkspaceQuery,
   getWorkspaces,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -55,6 +56,7 @@ export const HomeLayout = () => {
   const [newHomeScreen, setNewHomeScreen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
+  const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
@@ -126,7 +128,7 @@ export const HomeLayout = () => {
   useEffect(() => {
     if (workspaces) {
       console.log('workspaces response : ', workspaces);
-      setNewSellerName(workspaces?.[0]?.businessDetails?.companyName);
+      setNewSellerName(workspace?.spaceName);
       const shouldNewHomePageBeRendered =
         workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
       if (shouldNewHomePageBeRendered) {
