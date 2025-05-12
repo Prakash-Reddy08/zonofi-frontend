@@ -140,7 +140,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         </div>
       </div>
       Apply scheme to all Customer or only to specific Customers?
-      <div className="create-scheme-form-card" style={{ minHeight: '55vh' }}>
+      <div className="create-scheme-form-card" style={{ height: '55vh', minHeight: '700px' }}>
         <GetString
           text={'Apply scheme for'}
           fontSize="14px"
