@@ -19,6 +19,7 @@ import {
   useSupplyTrackerReportDownloadMutation,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ReportType } from '../../model';
@@ -29,6 +30,7 @@ interface IReportDownloadHookProps {
   sortDirection?: string;
   pageNo?: number;
   pageSize?: number;
+  totalRecords?: number;
 }
 
 interface ReportDownloadHookReturnInterface {
@@ -58,7 +60,11 @@ export function useReportDownloadHook({
   sortDirection,
   pageNo,
   pageSize,
+  totalRecords,
 }: IReportDownloadHookProps): ReportDownloadHookReturnInterface {
+  const customerAnalysisReportColumnConfig = useAppSelector(
+    getConfigByTableKey('customerPerformanceReport')
+  );
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
@@ -152,10 +158,7 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      downloadXLSX(
-        downloadCfaReportsResponse?.data,
-        `order_Items_report`
-      );
+      downloadXLSX(downloadCfaReportsResponse?.data, `order_Items_report`);
     }
   }, [downloadCfaReportsResponse]);
 
@@ -258,6 +261,12 @@ export function useReportDownloadHook({
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
+      orderBy: [
+        {
+          column: sortBy || '',
+          order: sortDirection || '',
+        },
+      ],
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -303,7 +312,9 @@ export function useReportDownloadHook({
       case ReportType.SALES_LEADERBOARD_REPORT:
         salesLeaderboardReportDownload({
           ...commomParams,
-          filters: [{ range: pageSize ?? 20 }],
+          pageNo: 1,
+          pageSize: totalRecords,
+          filters: [{ range: totalRecords ?? 20 }],
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
@@ -311,6 +322,11 @@ export function useReportDownloadHook({
         const pincodes = appliedSiftFilters?.pincode;
         const districts = appliedSiftFilters?.district;
         const states = appliedSiftFilters?.state;
+        const optionalFields = Object.entries(
+          customerAnalysisReportColumnConfig || {}
+        )
+          .filter(([key, value]) => value.isVisible)
+          .map(([key, val]) => val.name);
         customerPerformanceReportDownload({
           ...commomParams,
           filters: {
@@ -319,6 +335,7 @@ export function useReportDownloadHook({
             state: states,
             salesTeamMemberId: salesTeamMemberId,
           },
+          optionalFields: optionalFields,
         });
         break;
       case ReportType.PRODUCT_PERFORMANCE_REPORT:
@@ -370,9 +387,12 @@ export function useReportDownloadHook({
         const teamMemberIds = appliedSiftFilters?.teamMemberIds;
         salesTeamCheckinReportDownload({
           ...commomParams,
+          pageNo: 1,
+          pageSize: totalRecords,
           filters: {
             customerIds: customer,
             teamMemberIds: teamMemberIds,
+            range: totalRecords ?? 20,
           },
         });
         break;

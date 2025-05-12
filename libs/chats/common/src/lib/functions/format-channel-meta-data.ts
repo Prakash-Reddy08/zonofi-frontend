@@ -12,7 +12,7 @@ import {
   ThreadTagTypes,
 } from '@zonofi/seller-rtk-store';
 import { ChannelMetaData } from '../types';
-import { camelCase, isString, startCase } from 'lodash';
+import { camelCase, isNil, isString, omitBy, startCase } from 'lodash';
 import { ChatSVGS } from '../assets';
 
 export const formatChannelMetaData = (
@@ -26,7 +26,7 @@ export const formatChannelMetaData = (
     description,
     sellerWorkspaceId = '',
     id,
-    // customer_id,
+    customer_id,
     customer_code,
     customer_name,
     customer_companyName,
@@ -52,7 +52,7 @@ export const formatChannelMetaData = (
   const channel = getChannelById(id)(store.getState());
   const { customerId: customerIdFromChannelData } = channel || {};
 
-  // const customerId = customer_id || customerIdFromChannelData;
+  const customerId = customer_id || customerIdFromChannelData;
   const customerName = customer_name;
   const companyName = getCompanyName(customer_companyName, seller);
   const threadTags =
@@ -63,13 +63,13 @@ export const formatChannelMetaData = (
       : type === 'issuethread'
       ? getIssueTagList(issueStatus)
       : [];
-  // console.log('customerId this is not working', customerId, customer_id, customerIdFromChannelData, channel);
-  return {
+
+  const channelData = {
     ...restMetaData,
     type: channelType,
     channelName,
     profilePic,
-    // customerId,
+    customerId,
     customerName,
     companyName,
     sellerWorkspaceId,
@@ -78,6 +78,10 @@ export const formatChannelMetaData = (
     threadTags,
     customerCode: customer_code,
   };
+
+  const cleanedChannelData = omitBy(channelData, isNil);
+
+  return cleanedChannelData;
 };
 
 const getTypeFromCustomMetadata = (type: string): string => {

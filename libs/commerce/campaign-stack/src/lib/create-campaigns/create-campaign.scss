@@ -144,9 +144,13 @@
     gap: 8px;
     margin-top: 10px;
     padding: 12px;
-    border-radius: 8px;
-    border: 1px solid #32a7e8;
+    border-radius: 12px;
+    border: 1.5px solid #32a7e8;
     width: 43%;
+  }
+
+  &-radio-btn:hover {
+    border: 1.5px solid #32a7e8!important;
   }
 
   &-radio-text {
@@ -301,11 +305,11 @@
     flex-direction: column;
     width: 90%;
     justify-content: space-between;
-    padding-bottom: 24px;
     .campaign-template-list {
       width: 100%;
       column-count: 4;
       column-gap: 16px;
+      margin-bottom: 126px;
       .campaign-template-list-item {
         break-inside: avoid;
         margin-bottom: 16px;
@@ -632,4 +636,26 @@
   padding: 12px;
   display: flex;
   align-items: center;
+}
+
+.campaign-template-empty-state-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 65vh
+}
+
+.campaign-template-empty-state-image {
+    height: 100%;
+    object-fit: contain;
+}
+
+.campaign-template-empty-state-heading {
+  margin-bottom: 6px;
+}
+
+.campaign-template-empty-state-description {
+  max-width: 360px;
 }

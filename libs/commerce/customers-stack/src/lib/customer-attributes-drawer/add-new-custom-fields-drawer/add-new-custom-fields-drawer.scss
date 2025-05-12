@@ -1,0 +1,379 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+%section {
+  @include flexGap(column, 16px);
+  border: 1px solid #d9d9d9;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.add-new-custom-fields-drawer {
+  @include flexGap(column, 0px);
+  background-color: #ecf0f5;
+  flex: 1;
+  overflow-y: hidden;
+
+  &-header {
+    @include flexGap(row, 0px);
+    border-bottom: 1px solid #d9d9d9;
+    background-color: #ffffff;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+
+    &-left {
+      @include flexGap(row, 8px);
+
+      &-back-btn {
+        width: 20px;
+        height: 20px;
+        padding: 2px;
+        border-radius: 2px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #d5eefd;
+        }
+      }
+
+      &-text {
+        line-height: 22px;
+        font-size: 16px;
+      }
+    }
+
+    &-right {
+      &-close {
+        width: 20px;
+        height: 20px;
+        padding: 2px;
+        border-radius: 2px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #d5eefd;
+        }
+      }
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 8px);
+    padding: 16px;
+    padding-right: 10px;
+    overflow-y: scroll;
+    flex: 1;
+
+    &-warning {
+      @include flexGap(row, 8px);
+      align-items: center;
+
+      &-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      &-text {
+        font-size: 12px;
+        line-height: 16px;
+        color: #262626;
+      }
+    }
+
+    &-details {
+      @extend %section;
+
+      &-header {
+        @include flexGap(column, 0px);
+        &-heading {
+          font-size: 14px;
+          line-height: 20px;
+          color: #000000;
+        }
+
+        &-subheading {
+          font-size: 12px;
+          line-height: 16px;
+          color: #8c8c8c;
+        }
+      }
+
+      .input-tooltip {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    &-fieldtype {
+      @extend %section;
+      gap: 20px;
+
+      &-header {
+        @include flexGap(column, 0px);
+        &-heading {
+          font-size: 14px;
+          line-height: 20px;
+          color: #000000;
+        }
+
+        &-subheading {
+          font-size: 12px;
+          line-height: 16px;
+          color: #8c8c8c;
+        }
+      }
+
+      .field-dropdown-options {
+        @include flexGap(column, 8px);
+        background-color: #fcfcfc;
+        border: 1px solid #d9d9d9;
+        padding: 12px 16px;
+        border-radius: 8px;
+
+        &-header {
+          line-height: 16px;
+          font-size: 12px;
+        }
+
+        &-buttons {
+          @include flexGap(row, 20px);
+          padding: 0px 30px;
+
+          .add-options-btn {
+            @include flexGap(row, 8px);
+            cursor: pointer;
+
+            &-icon {
+              width: 16px;
+              height: 16px;
+            }
+
+            &-text {
+              font-size: 12px;
+              line-height: 16px;
+              color: #32a7e8;
+            }
+          }
+
+          .clear-options-btn {
+            @include flexGap(row, 8px);
+            cursor: pointer;
+
+            &-icon {
+              width: 16px;
+              height: 16px;
+            }
+
+            &-text {
+              font-size: 12px;
+              line-height: 16px;
+              color: #dd360c;
+            }
+          }
+        }
+      }
+
+      .field-checkbox-options {
+        @include flexGap(column, 8px);
+        background-color: #fcfcfc;
+        border: 1px solid #d9d9d9;
+        padding: 12px 16px;
+        border-radius: 8px;
+
+        &-header {
+          line-height: 16px;
+          font-size: 12px;
+        }
+
+        &-buttons {
+          @include flexGap(row, 20px);
+          padding: 0px 30px;
+
+          .add-options-btn {
+            @include flexGap(row, 8px);
+
+            &-icon {
+              width: 16px;
+              height: 16px;
+            }
+
+            &-text {
+              font-size: 12px;
+              line-height: 16px;
+              color: #32a7e8;
+            }
+          }
+
+          .clear-options-btn {
+            @include flexGap(row, 8px);
+
+            &-icon {
+              width: 16px;
+              height: 16px;
+            }
+
+            &-text {
+              font-size: 12px;
+              line-height: 16px;
+              color: #dd360c;
+            }
+          }
+        }
+      }
+
+      .field-draggable-option {
+        @include flexGap(row, 8px);
+        background-color: transparent;
+
+        &-close {
+          cursor: pointer;
+        }
+      }
+
+      &-container {
+        @include flexGap(column, 16px);
+      }
+
+      .field-validation-rules {
+        @include flexGap(column, 16px);
+
+        &-header {
+          &-heading {
+            font-size: 14px;
+            line-height: 20px;
+            color: #000000;
+          }
+        }
+
+        &-body {
+          &-required {
+            @include flexGap(row, 8px);
+            align-items: center;
+
+            &-checkbox {
+              cursor: pointer;
+            }
+
+            &-text {
+              font-size: 14px;
+              line-height: 20px;
+            }
+          }
+        }
+      }
+
+      &-seperator {
+        width: 100%;
+        height: 1px;
+        background-color: #d9d9d9;
+      }
+
+      .field-input-type {
+        @include flexGap(column, 8px);
+
+        &-heading {
+          font-size: 12px;
+          line-height: 16px;
+
+          span {
+            color: #dd360c;
+          }
+        }
+
+        &-item {
+          @include flexGap(row, 8px);
+
+          &-radio {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+          }
+
+          &-text {
+            font-size: 14px;
+            line-height: 20px;
+            color: #262626;
+
+            span {
+              color: #8c8c8c;
+            }
+          }
+        }
+      }
+
+      .field-character-limit {
+        @include flexGap(column, 16px);
+
+        &-toggle {
+          @include flexGap(row, 8px);
+          align-items: center;
+        }
+
+        &-inputs {
+          @include flexGap(row, 16px);
+        }
+      }
+
+      .field-time-format {
+        @include flexGap(column, 16px);
+
+        &-heading {
+          font-size: 12px;
+          line-height: 16px;
+          color: #262626;
+        }
+
+        &-body {
+          @include flexGap(row, 20px);
+          align-items: center;
+
+          &-item {
+            @include flexGap(row, 8px);
+            align-items: center;
+
+            &-radio {
+              width: 20px;
+              height: 20px;
+            }
+
+            &-text {
+              font-size: 14px;
+              line-height: 20px;
+              color: #262626;
+            }
+          }
+        }
+      }
+
+      .field-minmax-inputs {
+        @include flexGap(row, 20px);
+      }
+    }
+  }
+
+  &-footer {
+    @include flexGap(row, 16px);
+    padding: 12px 24px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    background-color: #132c45;
+
+    &-cancel {
+      background-color: transparent;
+      color: #dd360c;
+      border: 1px solid #dd360c;
+
+      &:hover {
+        background-color: rgb(253, 221, 213);
+      }
+    }
+
+    &-save {
+      color: #ffffff;
+    }
+  }
+}

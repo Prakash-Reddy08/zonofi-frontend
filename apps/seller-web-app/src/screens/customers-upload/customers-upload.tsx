@@ -1,6 +1,10 @@
 import React from 'react';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import { ColumnMapping, ErpOrderCustomersList } from '@zonofi/seller-erp-stack';
+import {
+  ColumnMapping,
+  ERPCustomersPreview,
+  ColumnMappingWarningModal,
+} from '@zonofi/seller-erp-stack';
 import { UploadOrder } from '@zonofi/seller-design-system';
 import { useCustomersUpload } from './use-customers-upload';
 import './customers-upload.scss';
@@ -8,37 +12,25 @@ import './customers-upload.scss';
 export const CustomersUpload: React.FC = () => {
   const {
     activeStep,
-    setActiveStep,
-    setSteps,
     steps,
     onFileUpload,
     onClickBack,
     uploadFileResponse,
     columns,
     listData,
-    setListData,
     onSelectValue,
     isScreenLoading,
     options,
-    setOptions,
     headerColumnData,
     columnData,
     rowData,
-    onSubmit,
     updateColumnMappingAPIResponse,
     mappedValue,
     totalValue,
     percentage,
-    pageNo,
-    pageSize,
-    setPageNo,
-    setPageSize,
-    fetchRecordsAPIResponse,
-    createBulkProduct,
-    updateRecordAPIResponse,
-    erpBatchDetailsAPIResponse,
-    customersColumn,
-    getCustomerListData,
+    onUpdateColumnMapping,
+    showWarning,
+    setShowWarning,
   } = useCustomersUpload();
 
   return (
@@ -63,44 +55,34 @@ export const CustomersUpload: React.FC = () => {
             />
           </div>
         ) : activeStep === 'Column Mapping' ? (
-          isScreenLoading ? (
-            <TableSkeleton columnCount={5} />
-          ) : (
-            <ColumnMapping
-              onSubmit={onSubmit}
-              columns={columns}
-              listData={listData}
-              onSelectValue={onSelectValue}
-              activeMaster={'Customers'}
-              options={options}
-              headerColumnData={headerColumnData}
-              columnData={columnData}
-              rowData={rowData}
-              updatingMap={updateColumnMappingAPIResponse?.isLoading}
-              mappedValue={mappedValue}
-              totalValue={totalValue}
-              percentage={percentage}
-            />
-          )
-        ) : activeStep === 'Customers Mapping' ? (
-          fetchRecordsAPIResponse?.isLoading ||
-          erpBatchDetailsAPIResponse?.isLoading ? (
-            <TableSkeleton columnCount={5} />
-          ) : (
-            <ErpOrderCustomersList
-              pageNo={pageNo}
-              setPageNo={setPageNo}
-              pageSize={pageSize}
-              onSelectPage={setPageSize}
-              columns={customersColumn}
-              fetchRecordsAPIResponse={fetchRecordsAPIResponse}
-              getCustomersListData={getCustomerListData}
-              onClick={createBulkProduct}
-              updateRecordAPIResponse={updateRecordAPIResponse}
-            />
-          )
+          <ColumnMapping
+            onSubmit={() => setShowWarning(true)}
+            columns={columns}
+            listData={listData}
+            onSelectValue={onSelectValue}
+            activeMaster={'Customers'}
+            options={options}
+            headerColumnData={headerColumnData}
+            columnData={columnData}
+            rowData={rowData}
+            updatingMap={updateColumnMappingAPIResponse?.isLoading}
+            mappedValue={mappedValue}
+            totalValue={totalValue}
+            percentage={percentage}
+          />
+        ) : activeStep === 'Customers' ? (
+          <ERPCustomersPreview erpBatchId={uploadFileResponse?.data?.id} />
+        ) : isScreenLoading ? (
+          <TableSkeleton columnCount={5} />
         ) : null}
       </div>
+      {showWarning && (
+        <ColumnMappingWarningModal
+          open={showWarning}
+          onClose={() => setShowWarning(false)}
+          onSubmit={(isChecked) => onUpdateColumnMapping(isChecked)}
+        />
+      )}
     </div>
   );
 };

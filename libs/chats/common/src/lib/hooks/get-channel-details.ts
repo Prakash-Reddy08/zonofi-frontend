@@ -1,5 +1,6 @@
 import {
   ChannelDetails,
+  ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
   getCurrentChannelId,
@@ -10,11 +11,10 @@ import {
   upsertChannel,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
-  useLazyGetCustomerListSearchQuery,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useUpdateLastVisitedTime } from './update-last-visited-time';
-import { ChannelCustomType } from '../types';
 
 interface GetChannelDetailsProps {
   onSuccess?: (data?: ChannelDetails) => void;
@@ -25,10 +25,10 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const { onSuccess, onError } = props;
   const workspaceId = getWorkspaceId(store.getState());
   const [fetch, response] = useLazyGetChannelDetailsQuery();
-  const [fetchCustomer, customerResponse] = useLazyGetCustomerListSearchQuery();
-  const { updateLastVisit } = useUpdateLastVisitedTime();
+  const [fetchCustomer, customerResponse] = useLazySearchCustomerQuery();
   const allChannels = getAllChannelsAndThreads(store.getState());
   const currentChannelId = useAppSelector(getCurrentChannelId);
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const [isLoading, setIsLoading] = useState(false);
   const [channelId, setChannelId] = useState('');
@@ -52,7 +52,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
         .unwrap()
         .then((data) => {
           const isCustomerThread =
-            data.type === ChannelCustomType.CustomerThread;
+            data.type === 'C' || data.type === ChannelTypeEnum.CUSTOMERTHREAD;
           if (currentChannelId !== channelId)
             updateLastVisit({ channelId: currentChannelId, isCustomerThread });
           updateLastVisit({ channelId, isCustomerThread });
@@ -60,7 +60,9 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
           if (data?.customerId) {
             fetchCustomer({
               workspaceId,
-              inviteId: [data?.customerId],
+              inviteId: data?.customerId,
+              includeInactive: true,
+              includeCFA: false,
             });
           }
           onSuccess && onSuccess(data);
@@ -104,7 +106,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
 
   useEffect(() => {
     if (customerResponse?.isSuccess && customerResponse?.data) {
-      const customer = customerResponse?.data?.customers?.[0];
+      const customer = customerResponse?.data;
       const isLockedCustomer = customer?.isActive === 0;
 
       // if (currentChannel?.customerId === customer?.id) {

@@ -80,6 +80,14 @@
         }
       }
 
+      &-progress-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: flex-start;
+        width: 100%;
+      }
+
       &-completion {
         @include flexGap(column, 4px);
 
@@ -198,6 +206,10 @@
             border: 2px solid #d9d9d9;
             background-color: white;
             color: black;
+
+            &:disabled {
+              background-color: white !important;
+            }
 
             &:hover {
               background-color: white;

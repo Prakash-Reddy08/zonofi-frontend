@@ -105,5 +105,7 @@ export const ZONOAPPROUTES = {
   ASSIGN_TEAM_MEMBER_SCREEN: 'AssignTeamMemberScreen',
   SEGMENTS_SCREEN: 'SegmentsScreen',
   PENDING_INVOICES_SCREEN: 'PendingInvoicesScreen',
-  SEND_ORDER_RECEIPT_SCREEM: 'SendOrderReceiptScreen'
+  SEND_ORDER_RECEIPT_SCREEM: 'SendOrderReceiptScreen',
+  SEND_DISPATCH_NOTE_SCREEN: 'SendDispatchNoteScreen',
+  SEND_PAYMENT_RECEIPT_SCREEN: 'SendPaymentReceiptScreen',
 } as const;

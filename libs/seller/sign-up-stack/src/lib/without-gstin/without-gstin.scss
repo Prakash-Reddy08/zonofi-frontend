@@ -1,7 +1,10 @@
 .without_gstin {
   padding: 0;
   margin: 0;
-
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  overflow: auto;
   h2 {
     padding: 0;
     margin: 0;
@@ -24,12 +27,11 @@
     }
   }
 
-  .detailsSection {
-    margin: 32px 0;
+  .detailsCompanyDetails {
     border-radius: 12px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 16px;
   }
 
   h3 {
@@ -77,10 +79,24 @@
       }
     }
   }
+  .without-gst-form-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: auto;
+  }
+
+  .detailsTrade_sec_wrapper {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    flex: 1;
+  }
 
   .detailsTrade_sec {
     padding: 0;
     margin: 0;
+    flex: 1;
 
     .tradeContent {
       font-size: 12px;
@@ -89,7 +105,6 @@
       display: flex;
       gap: 4px;
       margin-top: 2px;
-      border-bottom: 1px solid #d9d9d9;
       padding-bottom: 20px;
     }
   }
@@ -98,7 +113,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-
+    margin-top: 28px;
     .headingSec {
       display: flex;
       align-items: center;
@@ -136,6 +151,12 @@
         line-height: 22px;
         color: #000;
       }
+    }
+
+    .editableAddressSectionWrapper {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
     }
 
     .editableAddressSection {

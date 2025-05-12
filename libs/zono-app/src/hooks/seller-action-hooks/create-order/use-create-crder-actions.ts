@@ -101,11 +101,11 @@ export const useCreateOrderActions = (onModalClose?: () => void) => {
     try {
       dispatch(
         updateSelectedPrincipal({
-          customerName: String(channel?.customerName),
+          customerName: channel?.channelName || '',
           id: String(channel?.id),
           inviteId: channel?.customerId,
           principalWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
-          spaceName: channel?.companyName,
+          spaceName: channel?.channelName || '',
           workspaceId: String(channel?.workspaceId),
           profilePic: channel?.customerInfo?.profilePic,
           customerCode: channel?.customerInfo?.customerCode,

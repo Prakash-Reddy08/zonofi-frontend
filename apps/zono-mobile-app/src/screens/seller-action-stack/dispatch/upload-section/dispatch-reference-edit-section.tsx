@@ -73,13 +73,20 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
         skip: 1,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
-        startDate: moment(new Date()).format(),
-        endDate: moment(new Date()).subtract(1, 'M').format(),
+        startDate: moment().subtract(1, 'year').startOf('year').format(),
+        endDate: moment().endOf('day').format(),
+        searchKeyword: '',
+        includeSummary: true,
+        includeInvoice: true,
+        includeCustomer: true,
+        includeStatus: true,
+        includeCFA: true,
+        includeDivision: true,
         filterModel: {
           headDivisionIds: [],
           divisionIds: [],
           cfaIds: [],
-          status: ['Approved', 'Billed'],
+          status: ['Approved', 'Billed', 'WaitingForCNF', 'APPROVED BY CFA'],
           customerIds: selectedPrincipal?.inviteId
             ? [selectedPrincipal.inviteId]
             : [],

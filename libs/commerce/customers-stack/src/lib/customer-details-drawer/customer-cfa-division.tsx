@@ -42,7 +42,7 @@ const DivisionComponent = (props: {
   setShowDivisions: (index: number) => void;
   showDivisions: number;
   data: any;
-  updateSelectedCfaDivisionDetails: (updateCfaDivision: any, cfaCode?: string) => void;
+  updateSelectedCfaDivisionDetails: (updateCfaDivision: any,cfaCode?:string) => void;
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -122,6 +122,7 @@ const DivisionComponent = (props: {
     ];
     updateSelectedCfaDivisionDetails(updatedCfa);
   };
+ 
 
 
   const handleDeleteCfaDivision = () => {

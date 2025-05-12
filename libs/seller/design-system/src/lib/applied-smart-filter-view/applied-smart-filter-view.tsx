@@ -18,6 +18,8 @@ import {
   SiftScreenEnum,
   TreeInputItem,
   updateTreeInputItem,
+  ListInputItemOptionsWithSearch,
+  updateListInputItemWithSearch,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
@@ -66,6 +68,22 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     }
     return hasSelectedValues;
   };
+  const getSelectedListItemWithSearchFilters = () => {
+    let hasSelectedValues = false;
+    loopOuter: for (const key in filterInputs.listInputItemWithSearch) {
+      const filter =
+        filterInputs.listInputItemWithSearch[
+          key as ListInputItemOptionsWithSearch
+        ] || [];
+      for (const item of filter) {
+        if (item.selected) {
+          hasSelectedValues = true;
+          break loopOuter;
+        }
+      }
+    }
+    return hasSelectedValues;
+  };
 
   const handleItemsCancellation = (key: string, value: string) => {
     if (value === 'Applied Date') {
@@ -101,10 +119,19 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           : false,
       };
     });
-    if (!inputItem) {
-      const TreeInputITem =
-        filterInputs?.treeInputItem?.[key as keyof TreeInputItem] || [];
-      const treeNewValue = TreeInputITem?.map((item) => {
+
+    if (inputItem) {
+      dispatch(
+        updateListInputItem({
+          value: newValue,
+          key: key,
+        })
+      );
+    }
+    const treeInputITem =
+      filterInputs?.treeInputItem?.[key as keyof TreeInputItem] || [];
+    if (treeInputITem) {
+      const treeNewValue = treeInputITem?.map((item) => {
         const updateTreeDataSelection = (treeData) => {
           return treeData.map((treeItem) => {
             const updatedTreeItem = {
@@ -144,7 +171,6 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
 
         return updatedItem;
       });
-      
 
       dispatch(
         updateTreeInputItem({
@@ -153,10 +179,24 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         })
       );
     }
-    if (inputItem) {
+    const listInputItemWithSearch =
+      filterInputs?.listInputItemWithSearch?.[
+        key as ListInputItemOptionsWithSearch
+      ] || [];
+    if (listInputItemWithSearch) {
+      const listNewValue = listInputItemWithSearch?.map((item) => {
+        return {
+          ...item,
+          selected: !_.isUndefined(id)
+            ? item.id === id
+              ? false
+              : item.selected
+            : false,
+        };
+      });
       dispatch(
-        updateListInputItem({
-          value: newValue,
+        updateListInputItemWithSearch({
+          value: listNewValue,
           key: key,
         })
       );
@@ -636,12 +676,20 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     let appliedStringInputItems = false;
     let appliedCalendarInputItems = false;
     let appliedTreeInputItems = false;
+    let appliedListInputItemsWithSearch = false;
     Object.keys(filterInputs).forEach((input) => {
       if (
         filterInputs.listInputItem &&
         isListInputItem(filterInputs[input as never])
       ) {
         appliedListInputItems = getSelectedListItemFilters();
+      }
+      if (
+        filterInputs.listInputItemWithSearch &&
+        isListInputItem(filterInputs[input as never])
+      ) {
+        appliedListInputItemsWithSearch =
+          getSelectedListItemWithSearchFilters();
       }
       if (
         filterInputs.listInputItem &&
@@ -666,7 +714,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       appliedListInputItems ||
       appliedStringInputItems ||
       appliedCalendarInputItems ||
-      appliedTreeInputItems;
+      appliedTreeInputItems ||
+      appliedListInputItemsWithSearch;
     return showFilters;
   };
 

@@ -68,22 +68,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     metric,
     defaultDrillDown,
   });
-  const getPieChartContainerPosition = (index: number) => {
-    const container = document.querySelector(
-      '.segment-analysis-card-root'
-    ) as HTMLElement;
-    if (!container) return 0;
-    const containerWidth = container.offsetWidth;
-
-    const pieChartWidth = containerWidth * 0.9;
-    const margin = 20;
-
-    const chartLeft = (pieChartWidth + margin) * index;
-    return chartLeft;
-  };
-
-  const chartOffsetX = getPieChartContainerPosition(chartIndex);
-  const chartOffsetY = 0;
 
   useEffect(() => {
     setDrillDown(false);
@@ -100,13 +84,10 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   }
 
   return (
-    <div
-      className="segment-analysis-card-root"
-      style={{ height: '400px' }}
-    >
+    <div className="segment-analysis-card-root">
       <div
         className="segment-analysis-card-header-container"
-        style={{ height: '60px' }}
+        style={{ minHeight: '41px' }}
       >
         <div
           className="segment-analysis-card-header seller-font-size-sub-heading"
@@ -124,7 +105,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
               updateChartToDefaultData();
             }}
           >
-            <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
+            <span className="sub-header-span">
+              {selectedDrilldownObj?.name}
+            </span>
             {subHeaderText}
           </div>
         )}
@@ -167,20 +150,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           </span>
         </div>
       )}
-      {hoveredLabel.show &&
-        hoveredLabel.chartOffsetX === chartOffsetX &&
-        hoveredLabel.chartOffsetY === chartOffsetY && (
-          <div
-            className="rechart-tool-tip"
-            style={{
-              ...theme.fontConfig.regular,
-              left: hoveredLabel.x + chartOffsetX + 10,
-              top: hoveredLabel.y + chartOffsetY + 125,
-            }}
-          >
-            {hoveredLabel?.name}
-          </div>
-        )}
       {/* <HorizantalBarGraph data={pieChartData} /> */}
       <HorizontalBarGraph data={pieChartData} />
     </div>

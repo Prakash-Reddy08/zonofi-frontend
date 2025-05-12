@@ -636,7 +636,7 @@ const MobilePreview = ({
       ))}
     </div>
   ) : (
-    <div>
+    <div className="campaign-mobile-preview-msg-template" style={{ backgroundColor: 'transparent' }}>
       <div className="campaign-mobile-preview-carousel-name">
         <div>
           {processText(
@@ -648,8 +648,9 @@ const MobilePreview = ({
           )}
         </div>
       </div>
-
-      <div className="campaign-mobile-preview-carousel-container">
+      <div
+        className="campaign-mobile-preview-carousel-container"
+      >
         {campaignData?.productList && campaignData?.productList?.length > 0
           ? campaignData?.productList?.map((product) =>
               renderCarousItem(product)

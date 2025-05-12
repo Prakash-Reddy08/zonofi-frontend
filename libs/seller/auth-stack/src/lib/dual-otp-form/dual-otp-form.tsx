@@ -452,7 +452,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         <View style={styles.alignItemCenter}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" /> */}
           <img
-            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            src={Z_SVGS.ZonoLogo}
             // @ts-ignore
             style={{
               ...styles.brandLogo,

@@ -1,0 +1,447 @@
+import React from 'react';
+import { SVGS } from '../Assets';
+import './manage-account.scss';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
+import { useManageAccount } from './hooks/use-manage-account';
+import { DataFlushEnum } from '@zonofi/seller-rtk-store';
+import { DeleteModal } from './common';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { SHARED_SVGS } from '@zonofi/shared';
+
+interface ManageAccountProps {}
+
+export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
+  const {
+    selectedSection,
+    selectedSubType,
+    setSelectedSubType,
+    onSectionClick,
+    onDeleteClick,
+    closeDeleteModal,
+    onOpenDeleteModal,
+    openDeleteModal,
+    companyDetails,
+    dateRange,
+    setDateRange,
+    toastObj,
+    isDataBeingFlushed,
+  } = useManageAccount();
+
+  return (
+    <div className="manage-account-container">
+      <div className="manage-account primary-font-regular">
+        <div className="manage-account-section">
+          <div
+            className="manage-account-section-header"
+            onClick={() => onSectionClick(DataFlushEnum.TRANSACTIONS)}
+          >
+            <div className="manage-account-section-header-left">
+              <img
+                src={SVGS.Transactions}
+                alt=""
+                className="manage-account-section-header-left-icon"
+              />
+              <div className="manage-account-section-header-left-text">
+                <span className="manage-account-section-header-left-text-heading primary-font-semibold">
+                  Transactions
+                </span>
+                <span className="manage-account-section-header-left-text-subheading primary-font-regular">
+                  Delete orders, invoices, payments
+                </span>
+              </div>
+            </div>
+            <div className="manage-account-section-header-right">
+              <img
+                src={
+                  selectedSection === DataFlushEnum.TRANSACTIONS
+                    ? SVGS.ArrowUp
+                    : SVGS.ArrowDown
+                }
+                alt=""
+                className="manage-section-header-right-icon"
+              />
+            </div>
+          </div>
+          {selectedSection === DataFlushEnum.TRANSACTIONS && (
+            <div className="manage-account-section-body">
+              <div className="manage-account-section-body-header">
+                <span className="manage-account-section-body-header-left primary-font-semibold">
+                  Select date range to delete
+                </span>
+                {/* <div className="manage-account-section-body-header-right">
+                  <span className="header-right-text">Total Orders: 12</span>•
+                  <span className="header-right-text">Total Invoices: 12</span>•
+                  <span className="header-right-text">Total Payments: 12</span>
+                </div> */}
+              </div>
+              <div className="manage-account-section-body-content">
+                <DatePicker
+                  selected={dateRange.startDate}
+                  onChange={(date: Date | null) =>
+                    setDateRange((prev) => ({
+                      ...prev,
+                      startDate: date,
+                    }))
+                  }
+                  dateFormat={'dd-MM-yyyy'}
+                  placeholderText="Select start date"
+                  className="custom-date-picker primary-font-regular"
+                />
+                <img src={SVGS.RightArrowBlack} alt="" />
+                <DatePicker
+                  selected={dateRange.endDate}
+                  onChange={(date: Date | null) =>
+                    setDateRange((prev) => ({
+                      ...prev,
+                      endDate: date,
+                    }))
+                  }
+                  dateFormat={'dd-MM-yyyy'}
+                  placeholderText="Select End date"
+                  className="custom-date-picker primary-font-regular"
+                />
+              </div>
+              <div className="manage-account-section-body-warning">
+                <div className="manage-account-section-body-warning-content">
+                  <img
+                    src={SVGS.InfoBlack}
+                    alt=""
+                    className="manage-account-section-body-warning-content-icon"
+                  />
+                  <span className="manage-account-section-body-warning-content-text seller-font-size-regular">
+                    Warning: This will permanently delete all order, invoice,
+                    and payment data for the selected period. This action cannot
+                    be undone.
+                  </span>
+                </div>
+                <ZoButton
+                  onClick={() => {
+                    if (dateRange.startDate && dateRange.endDate)
+                      onOpenDeleteModal();
+                  }}
+                  label={'Delete'}
+                  className="manage-account-section-body-warning-button"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="manage-account-section">
+          <div
+            className="manage-account-section-header"
+            onClick={() => onSectionClick(DataFlushEnum.CUSTOMERS)}
+          >
+            <div className="manage-account-section-header-left">
+              <img
+                src={SVGS.CustomersBlack}
+                alt=""
+                className="manage-account-section-header-left-icon"
+              />
+              <div className="manage-account-section-header-left-text">
+                <span className="manage-account-section-header-left-text-heading primary-font-semibold">
+                  Customers
+                </span>
+                <span className="manage-account-section-header-left-text-subheading primary-font-regular">
+                  Delete Trail/All customers
+                </span>
+              </div>
+            </div>
+            <div className="manage-account-section-header-right">
+              <img
+                src={
+                  selectedSection === DataFlushEnum.CUSTOMERS
+                    ? SVGS.ArrowUp
+                    : SVGS.ArrowDown
+                }
+                alt=""
+                className="manage-section-header-right-icon"
+              />
+            </div>
+          </div>
+          {selectedSection === DataFlushEnum.CUSTOMERS && (
+            <div className="manage-account-section-body">
+              <div className="manage-account-section-body-header">
+                <span className="manage-account-section-body-header-left primary-font-semibold">
+                  Choose which customers you want to delete?
+                </span>
+              </div>
+              <div className="manage-account-section-body-content">
+                <div
+                  className={`manage-account-section-body-content-option${
+                    selectedSubType === DataFlushEnum.TRAILCUSTOMERS
+                      ? '-selected'
+                      : ''
+                  }`}
+                  onClick={() =>
+                    setSelectedSubType(DataFlushEnum.TRAILCUSTOMERS)
+                  }
+                >
+                  <img
+                    src={
+                      selectedSubType === DataFlushEnum.TRAILCUSTOMERS
+                        ? SVGS.SelectedRadio
+                        : SVGS.UnselectedRadio
+                    }
+                    alt=""
+                    className="manage-account-section-body-content-option-radio"
+                  />
+                  <div className="manage-account-section-body-content-option-text">
+                    <span className="heading">{`Trail Customers`}</span>
+                    <span className="sub-heading">
+                      Customers created for demo purposes
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className={`manage-account-section-body-content-option${
+                    selectedSubType === DataFlushEnum.ALLCUSTOMERS
+                      ? '-selected'
+                      : ''
+                  }`}
+                  onClick={() => setSelectedSubType(DataFlushEnum.ALLCUSTOMERS)}
+                >
+                  <img
+                    src={
+                      selectedSubType === DataFlushEnum.ALLCUSTOMERS
+                        ? SVGS.SelectedRadio
+                        : SVGS.UnselectedRadio
+                    }
+                    alt=""
+                    className="manage-account-section-body-content-option-radio"
+                  />
+                  <div className="manage-account-section-body-content-option-text">
+                    <span className="heading">{`All Customers`}</span>
+                    <span className="sub-heading">
+                      Customers created for demo and personal
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="manage-account-section-body-warning">
+                <div className="manage-account-section-body-warning-content">
+                  <img
+                    src={SVGS.InfoBlack}
+                    alt=""
+                    className="manage-account-section-body-warning-content-icon"
+                  />
+                  <span className="manage-account-section-body-warning-content-text seller-font-size-regular">
+                    Warning: This will permanently delete selected customers.
+                    This action cannot be undone.
+                  </span>
+                </div>
+                <ZoButton
+                  onClick={() => {
+                    selectedSubType && onOpenDeleteModal();
+                  }}
+                  label={'Delete'}
+                  className="manage-account-section-body-warning-button"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="manage-account-section">
+          <div
+            className="manage-account-section-header"
+            onClick={() => onSectionClick(DataFlushEnum.PRODUCTS)}
+          >
+            <div className="manage-account-section-header-left">
+              <img
+                src={SVGS.ProductsBlack}
+                alt=""
+                className="manage-account-section-header-left-icon"
+              />
+              <div className="manage-account-section-header-left-text">
+                <span className="manage-account-section-header-left-text-heading primary-font-semibold">
+                  Products
+                </span>
+                <span className="manage-account-section-header-left-text-subheading primary-font-regular">
+                  Delete Trail/All products
+                </span>
+              </div>
+            </div>
+            <div className="manage-account-section-header-right">
+              <img
+                src={
+                  selectedSection === DataFlushEnum.PRODUCTS
+                    ? SVGS.ArrowUp
+                    : SVGS.ArrowDown
+                }
+                alt=""
+                className="manage-section-header-right-icon"
+              />
+            </div>
+          </div>
+          {selectedSection === DataFlushEnum.PRODUCTS && (
+            <div className="manage-account-section-body">
+              <div className="manage-account-section-body-header">
+                <span className="manage-account-section-body-header-left primary-font-semibold">
+                  Choose which products you want to delete?
+                </span>
+              </div>
+              <div className="manage-account-section-body-content">
+                <div
+                  className={`manage-account-section-body-content-option${
+                    selectedSubType === DataFlushEnum.TRAILPRODUCTS
+                      ? '-selected'
+                      : ''
+                  }`}
+                  onClick={() =>
+                    setSelectedSubType(DataFlushEnum.TRAILPRODUCTS)
+                  }
+                >
+                  <img
+                    src={
+                      selectedSubType === DataFlushEnum.TRAILPRODUCTS
+                        ? SVGS.SelectedRadio
+                        : SVGS.UnselectedRadio
+                    }
+                    alt=""
+                    className="manage-account-section-body-content-option-radio"
+                  />
+                  <div className="manage-account-section-body-content-option-text">
+                    <span className="heading">{`Trail Products`}</span>
+                    <span className="sub-heading">
+                      Products created for demo purposes
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className={`manage-account-section-body-content-option${
+                    selectedSubType === DataFlushEnum.ALLPRODUCTS
+                      ? '-selected'
+                      : ''
+                  }`}
+                  onClick={() => setSelectedSubType(DataFlushEnum.ALLPRODUCTS)}
+                >
+                  <img
+                    src={
+                      selectedSubType === DataFlushEnum.ALLPRODUCTS
+                        ? SVGS.SelectedRadio
+                        : SVGS.UnselectedRadio
+                    }
+                    alt=""
+                    className="manage-account-section-body-content-option-radio"
+                  />
+                  <div className="manage-account-section-body-content-option-text">
+                    <span className="heading">{`All Products`}</span>
+                    <span className="sub-heading">
+                      Products created for demo and personal
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="manage-account-section-body-warning">
+                <div className="manage-account-section-body-warning-content">
+                  <img
+                    src={SVGS.InfoBlack}
+                    alt=""
+                    className="manage-account-section-body-warning-content-icon"
+                  />
+                  <span className="manage-account-section-body-warning-content-text seller-font-size-regular">
+                    Warning: This will permanently delete selected products.
+                    This action cannot be undone.
+                  </span>
+                </div>
+                <ZoButton
+                  onClick={() => {
+                    selectedSubType && onOpenDeleteModal();
+                  }}
+                  label={'Delete'}
+                  className="manage-account-section-body-warning-button"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="manage-account-section">
+          <div
+            className="manage-account-section-header"
+            onClick={() => onSectionClick(DataFlushEnum.ALLDATA)}
+          >
+            <div className="manage-account-section-header-left">
+              <img
+                src={SVGS.UserBlack}
+                alt=""
+                className="manage-account-section-header-left-icon"
+              />
+              <div className="manage-account-section-header-left-text">
+                <span className="manage-account-section-header-left-text-heading primary-font-semibold">
+                  Delete Account
+                </span>
+                <span className="manage-account-section-header-left-text-subheading primary-font-regular">
+                  Permanently delete your account
+                </span>
+              </div>
+            </div>
+            <div className="manage-account-section-header-right">
+              <img
+                src={
+                  selectedSection === DataFlushEnum.ALLDATA
+                    ? SVGS.ArrowUp
+                    : SVGS.ArrowDown
+                }
+                alt=""
+                className="manage-section-header-right-icon"
+              />
+            </div>
+          </div>
+          {selectedSection === DataFlushEnum.ALLDATA && (
+            <div className="manage-account-section-body">
+              <div className="manage-account-section-body-warning">
+                <div className="manage-account-section-body-warning-content">
+                  <img
+                    src={SVGS.InfoBlack}
+                    alt=""
+                    className="manage-account-section-body-warning-content-icon"
+                  />
+                  <span className="manage-account-section-body-warning-content-text seller-font-size-regular">
+                    When you delete your account your entire data will be
+                    permanently removed
+                  </span>
+                </div>
+              </div>
+              <div className="manage-account-delete-body-content">
+                <img
+                  src=""
+                  alt=""
+                  className="manage-account-delete-body-content-image"
+                />
+                <div className="manage-account-delete-body-content-text">
+                  <span className="heading primary-font-semibold">
+                    {companyDetails?.companyName}
+                  </span>
+                  <span className="sub-heading primary-font-regular">
+                    {companyDetails?.gstIn ?? '-'}
+                  </span>
+                </div>
+                <ZoButton
+                  label={'Delete'}
+                  onClick={() => {
+                    selectedSection === DataFlushEnum.ALLDATA &&
+                      onOpenDeleteModal();
+                  }}
+                  className="manage-account-delete-body-content-button"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      <ZoToast
+        displayToast={toastObj.displayToast}
+        toastMessage={toastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
+      {openDeleteModal && (
+        <DeleteModal
+          type={selectedSubType ?? selectedSection}
+          onDeleteClick={onDeleteClick}
+          onClose={closeDeleteModal}
+          isLoading={isDataBeingFlushed}
+        />
+      )}
+    </div>
+  );
+};

@@ -9,6 +9,7 @@ interface hookFilterProps {
   arithmeticInputItemOptions: any;
   listInputItemOptions: any;
   treeInputItemOptions: any;
+  listInputItemOptionsWithSearch: any;
 }
 
 export const useDummySmartFilter = ({
@@ -17,9 +18,8 @@ export const useDummySmartFilter = ({
   arithmeticInputItemOptions,
   listInputItemOptions,
   treeInputItemOptions,
+  listInputItemOptionsWithSearch,
 }: hookFilterProps) => {
-  const [selectedFilterTab, setSelectedFilterTab] = useState('Others');
-
   const handleTabChange = (event, newValue) => {
     setSelectedFilterTab(newValue);
   };
@@ -29,6 +29,7 @@ export const useDummySmartFilter = ({
       ...arithmeticInputItemOptions,
       ...treeInputItemOptions,
       ...listInputItemOptions,
+      ...listInputItemOptionsWithSearch,
     ];
     const baseTabs = stringInputItemOptions
       ? [
@@ -39,16 +40,16 @@ export const useDummySmartFilter = ({
             className="filter-tab comms-font-size-regular"
             style={{
               alignItems: 'start',
-              color:'#454545',
-              padding:'8px 16px',
-              minHeight:'36px',
+              color: '#454545',
+              padding: '8px 16px',
+              minHeight: '36px',
             }}
             sx={{
               fontFamily: 'Segoe-UI-VF',
               '&.Mui-selected': {
                 color: '#000000',
                 fontFamily: 'Segoe-UI-SemiBold',
-                fontWeight:'600',
+                fontWeight: '600',
                 alignItems: 'start',
                 backgroundColor: '#EBF6FD',
               },
@@ -68,16 +69,16 @@ export const useDummySmartFilter = ({
             className="filter-tab comms-font-size-regular"
             style={{
               alignItems: 'start',
-              color:'#454545',
-              padding:'8px 16px',
-              minHeight:'36px',
+              color: '#454545',
+              padding: '8px 16px',
+              minHeight: '36px',
             }}
             sx={{
               fontFamily: 'Segoe-UI-VF',
               '&.Mui-selected': {
                 color: '#000000',
                 fontFamily: 'Segoe-UI-SemiBold',
-                fontWeight:'600',
+                fontWeight: '600',
                 alignItems: 'start',
                 backgroundColor: '#EBF6FD',
               },
@@ -93,7 +94,12 @@ export const useDummySmartFilter = ({
     booleanInputItemOptions,
     arithmeticInputItemOptions,
     listInputItemOptions,
+    listInputItemOptionsWithSearch,
   ]);
+  const [selectedFilterTab, setSelectedFilterTab] = useState(
+    tabs?.[0].props.value
+  );
+
   return {
     tabs,
     selectedFilterTab,

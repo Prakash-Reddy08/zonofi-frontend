@@ -993,8 +993,7 @@ export default class App {
 
     ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
       const savedPreferences = loadPreferences();
-      const companyGuid = savedPreferences?.settings?.companyGuid;
-      const selectedErpType = savedPreferences?.settings?.selectedErpType;
+      const companyName = savedPreferences?.settings?.companyName;
 
       const processFilesInFolder = async (finalFolderPath) => {
         if (!fs.existsSync(finalFolderPath)) {
@@ -1070,7 +1069,7 @@ export default class App {
       };
 
       if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
-        if (!companyGuid) {
+        if (!companyName) {
           return {
             success: false,
             message: 'Company GUID not found',
@@ -1079,8 +1078,8 @@ export default class App {
         }
 
         let finalFolderPath = folderPath;
-        if (!folderPath.includes(companyGuid)) {
-          finalFolderPath = path.join(folderPath, companyGuid);
+        if (!folderPath.includes(companyName)) {
+          finalFolderPath = path.join(folderPath, companyName);
         }
 
         console.log('Final folderPath (TALLY): ', finalFolderPath);
@@ -1312,21 +1311,21 @@ export default class App {
     ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
       try {
         const savedPreferences = loadPreferences();
-        const companyGuid = savedPreferences?.settings?.companyGuid;
+        const companyName = savedPreferences?.settings?.companyName;
         const erpSystemCode = savedPreferences?.userData?.selectedErpType;
 
         let finalFolderPath = folderPath;
 
         if (erpSystemCode === 'TALLY') {
-          if (!companyGuid) {
+          if (!companyName) {
             return {
               success: false,
-              message: 'Company GUID not found in settings.',
+              message: 'companyName not found in settings.',
             };
           }
 
-          if (!folderPath.includes(companyGuid)) {
-            finalFolderPath = path.join(folderPath, companyGuid);
+          if (!folderPath.includes(companyName)) {
+            finalFolderPath = path.join(folderPath, companyName);
           }
         }
 
@@ -1410,6 +1409,10 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+      return true;
+    });
+
+    ipcMain.handle('initializeAutomaticSync', () => {
       initializeSyncJob();
       initializeSyncNowJob();
       initializeTallySalesOrderSync();
@@ -1583,8 +1586,6 @@ export default class App {
     let currentCronJobSyncNow: CronJob | null = null;
     let currentCronJobTallySalesOrder: CronJob | null = null;
     let currentCronJobCustomSalesOrder: CronJob | null = null;
-    let currentCronJobUploadS3: CronJob | null = null;
-    let curretnCronJobUploadS3Custom: CronJob | null = null;
     let executionCount = 0;
     let isCronRunning = false;
 

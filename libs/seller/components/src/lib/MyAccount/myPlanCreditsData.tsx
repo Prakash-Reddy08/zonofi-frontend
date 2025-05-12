@@ -24,10 +24,12 @@ interface MyPlanCreditsDataProps {
     typeof useLazyGetBillingAndPlanDetailsQuery
   >[1];
   setIsTopUpModalOpen: (val: boolean) => void;
+  setSelectedTab: (val: number) => void;
 }
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
   setIsTopUpModalOpen,
+  setSelectedTab
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -74,19 +76,22 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </h3>
               <span>
                 Valid till{' '}
-                {moment(
-                  planAndSubscriptionDetails?.subscription?.nextBillingAt || ''
-                ).format('DD MMM YYYY')}
+                {planAndSubscriptionDetails?.subscription?.nextBillingAt
+                  ? moment(
+                      planAndSubscriptionDetails?.subscription?.nextBillingAt ||
+                        ''
+                    ).format('DD MMM YYYY')
+                  : '-'}
               </span>
             </div>
           </div>
-          <Button
+          {/* <Button
             className="managePlan"
             style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             variant="text"
           >
             Manage Plan <img width={20} height={20} src={SVGS.RightArrowIcon} />
-          </Button>
+          </Button> */}
         </div>
         <div className="planName_sec">
           <div className="left_sec">
@@ -166,6 +171,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             className="managePlan"
             style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             variant="text"
+            onClick={() => setSelectedTab(1)}
           >
             View Transactions{' '}
             <img width={20} height={20} src={SVGS.RightArrowIcon} />
@@ -351,7 +357,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               <span className="icon"></span>Price per order:{' '}
               {`${getFormattedAmount(
                 Number(planAndSubscriptionDetails?.perOrderPrice) ?? 0
-              )}/message`}
+              )}`}
             </span>
           </span>
         </div>

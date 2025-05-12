@@ -215,7 +215,7 @@ export const ProductStockScreen: React.FC<
             ListFooterComponent={
               config.paginatedLoading ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
                 />
               ) : null

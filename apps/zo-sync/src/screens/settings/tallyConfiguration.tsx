@@ -200,8 +200,8 @@ const TallyConfiguration: React.FC<Props> = ({
                   htmlFor="startDate"
                   className={`labelStartDate ${
                     !config.isProductMaster ||
-                    productHideAlterId ||
-                    config?.isVoucherProductMaster
+                    (config?.productAlterId &&
+                      Number(config.productAlterId) > 0)
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -211,8 +211,8 @@ const TallyConfiguration: React.FC<Props> = ({
                 <div
                   className={
                     !config.isProductMaster ||
-                    productHideAlterId ||
-                    config?.isVoucherProductMaster
+                    (config?.productAlterId &&
+                      Number(config.productAlterId) > 0)
                       ? 'disabled-field'
                       : ''
                   }
@@ -233,10 +233,18 @@ const TallyConfiguration: React.FC<Props> = ({
                     customInput={
                       <CustomDateInput
                         configKey="productStartDate"
-                        disabled={!config.isProductMaster || productHideAlterId}
+                        disabled={
+                          !config.isProductMaster ||
+                          (config?.productAlterId &&
+                            Number(config.productAlterId) > 0)
+                        }
                       />
                     }
-                    disabled={!config.isProductMaster || productHideAlterId}
+                    disabled={
+                      !config.isProductMaster ||
+                      (config?.productAlterId &&
+                        Number(config.productAlterId) > 0)
+                    }
                   />
                 </div>
               </div>
@@ -298,14 +306,22 @@ const TallyConfiguration: React.FC<Props> = ({
                 <label
                   htmlFor="startDate"
                   className={`labelStartDate ${
-                    !config?.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config?.isVoucherProductMaster ||
+                    (config?.voucherProductAlterID &&
+                      Number(config.voucherProductAlterID) > 0)
+                      ? 'disabled-field'
+                      : ''
                   }`}
                 >
                   Start Date:
                 </label>
                 <div
                   className={
-                    !config?.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config?.isVoucherProductMaster ||
+                    (config?.voucherProductAlterID &&
+                      Number(config.voucherProductAlterID) > 0)
+                      ? 'disabled-field'
+                      : ''
                   }
                 >
                   <DatePicker
@@ -322,9 +338,15 @@ const TallyConfiguration: React.FC<Props> = ({
                     dateFormat="yyyy-MM-dd"
                     placeholderText="YYYY-MM-DD"
                     customInput={
-                      <CustomDateInput configKey="voucherProductStartDate" />
+                      <CustomDateInput
+                        configKey="voucherProductStartDate"
+                        disabled={
+                          !config.isVoucherProductMaster ||
+                          (config?.voucherProductAlterID &&
+                            Number(config.voucherProductAlterID) > 0)
+                        }
+                      />
                     }
-                    disabled={!config.isVoucherProductMaster}
                   />
                 </div>
               </div>
@@ -378,8 +400,8 @@ const TallyConfiguration: React.FC<Props> = ({
                 <label
                   className={`labelStartDate ${
                     !config.isCustomerMaster ||
-                    customerHideAlterId ||
-                    config?.isVoucherCustomerMaster
+                    (config?.customerAlterId &&
+                      Number(config.customerAlterId) > 0)
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -390,8 +412,8 @@ const TallyConfiguration: React.FC<Props> = ({
                 <div
                   className={
                     !config.isCustomerMaster ||
-                    customerHideAlterId ||
-                    config?.isVoucherCustomerMaster
+                    (config?.customerAlterId &&
+                      Number(config.customerAlterId) > 0)
                       ? 'disabled-field'
                       : ''
                   }
@@ -413,11 +435,17 @@ const TallyConfiguration: React.FC<Props> = ({
                       <CustomDateInput
                         configKey="customerStartDate"
                         disabled={
-                          !config.isCustomerMaster || customerHideAlterId
+                          !config.isCustomerMaster ||
+                          (config?.customerAlterId &&
+                            Number(config.customerAlterId) > 0)
                         }
                       />
                     }
-                    disabled={!config.isCustomerMaster || customerHideAlterId}
+                    disabled={
+                      !config.isCustomerMaster ||
+                      (config?.customerAlterId &&
+                        Number(config.customerAlterId) > 0)
+                    }
                   />
                 </div>
               </div>
@@ -478,7 +506,11 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="startDateGap">
                 <label
                   className={`labelStartDate ${
-                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
+                    !config.isVoucherCustomerMaster ||
+                    (config?.voucherCustomerAlterId &&
+                      Number(config.voucherCustomerAlterId) > 0)
+                      ? 'disabled-field'
+                      : ''
                   }`}
                   htmlFor="startDate"
                 >
@@ -486,7 +518,11 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
                 <div
                   className={
-                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
+                    !config.isVoucherCustomerMaster ||
+                    (config?.voucherCustomerAlterId &&
+                      Number(config.voucherCustomerAlterId) > 0)
+                      ? 'disabled-field'
+                      : ''
                   }
                 >
                   <DatePicker
@@ -505,7 +541,11 @@ const TallyConfiguration: React.FC<Props> = ({
                     customInput={
                       <CustomDateInput
                         configKey="voucherCustomerStartDate"
-                        disabled={!config.isVoucherCustomerMaster}
+                        disabled={
+                          !config.isVoucherCustomerMaster ||
+                          (config?.voucherCustomerAlterId &&
+                            Number(config.voucherCustomerAlterId) > 0)
+                        }
                       />
                     }
                   />
@@ -561,7 +601,7 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="startDateGap">
                 <label
                   className={`labelStartDate ${
-                    !config.isSyncVoucher || vouchersAlterId
+                    config?.voucherAlterId && Number(config.voucherAlterId) > 0
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -571,7 +611,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
                 <div
                   className={
-                    !config.isSyncVoucher || vouchersAlterId
+                    config?.voucherAlterId && Number(config.voucherAlterId) > 0
                       ? 'disabled-field'
                       : ''
                   }
@@ -592,10 +632,12 @@ const TallyConfiguration: React.FC<Props> = ({
                     customInput={
                       <CustomDateInput
                         configKey="voucherStartDate"
-                        disabled={!config.isSyncVoucher || vouchersAlterId}
+                        disabled={
+                          config?.voucherAlterId &&
+                          Number(config.voucherAlterId) > 0
+                        }
                       />
                     }
-                    disabled={!config.isSyncVoucher || vouchersAlterId}
                   />
                 </div>
               </div>

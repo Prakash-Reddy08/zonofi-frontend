@@ -101,7 +101,7 @@ export const PriceListSearchScreen: React.FC<
           ListFooterComponent={
             config.paginatedLoading && searchKey === '' ? (
               <ActivityIndicator
-                size={'large'}
+                size={'small'}
                 color={colors['lightTheme'].secondaryBlack}
                 style={[globalStyles.mT5]}
               />

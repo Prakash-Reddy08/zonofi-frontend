@@ -262,7 +262,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.2}
           ListFooterComponent={
-            config.paginatedLoading && <ActivityIndicator size={'large'} />
+            config.paginatedLoading && <ActivityIndicator size={'small'} />
           }
           showsVerticalScrollIndicator={false}
           contentContainerStyle={containerStyle}

@@ -1,4 +1,4 @@
-.myAccountSection {
+.account-page {
   padding: 0;
   width: 98.6%;
   margin: 10px 0 0 10px;
@@ -12,6 +12,11 @@
       transparent 70%
     ),
     radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
+
+  .my-account-section {
+    display: flex;
+    overflow: scroll;
+  }
 
   .cards-container {
     display: flex;

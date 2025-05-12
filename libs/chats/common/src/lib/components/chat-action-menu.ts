@@ -159,15 +159,6 @@ export const useGetChatActions = (
       color: colors.veryPaleOrange,
       disabled: isMember,
     },
-    sendDispatch: {
-      title: 'Send Dispatch Note',
-      icon: 'DispatchNote',
-      onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
-      color: colors.lavender,
-      disabled: isMember,
-      hideInMobile: true,
-      hideInWeb: false,
-    },
     // priceList: {
     //   title: 'Send Price List',
     //   icon: 'Prices',
@@ -177,11 +168,11 @@ export const useGetChatActions = (
     //   hideInMobile: true,
     //   hideInWeb: false,
     // },
-    invoice: {
-      title: 'Send Invoices',
-      icon: 'Invoice',
-      onPress: () => actionPress(ChatActionType.SEND_INVOICES),
-      color: colors.pinkLace,
+    sendDispatch: {
+      title: 'Send Dispatch Note',
+      icon: 'DispatchNote',
+      onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
+      color: colors.buttermilk,
       disabled: isMember,
     },
     sendOrderReceipt: {
@@ -190,8 +181,20 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: false,
-      hideInWeb: false,
+    },
+    sendPaymentReceipt: {
+      title: 'Send Payment Receipt',
+      icon: 'PaymentReceipt',
+      onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
+      color: colors.softCyan,
+      disabled: isMember,
+    },
+    invoice: {
+      title: 'Send Invoices',
+      icon: 'Invoice',
+      onPress: () => actionPress(ChatActionType.SEND_INVOICES),
+      color: colors.pinkLace,
+      disabled: isMember,
     },
     template: {
       title: 'Send Template',
@@ -222,15 +225,6 @@ export const useGetChatActions = (
       color: colors.lemonChiffon,
       disabled: isMember,
       eventType: TrackEventType.SEND_PAYMENT_REQUEST,
-    },
-    sendPaymentReceipt: {
-      title: 'Send Payment Receipt',
-      icon: 'PaymentReceipt',
-      onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
-      color: colors.lavender,
-      disabled: isMember,
-      hideInMobile: true,
-      hideInWeb: false,
     },
     campaign: {
       title: 'Send Campaign',

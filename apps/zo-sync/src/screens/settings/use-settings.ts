@@ -76,6 +76,9 @@ export const useSettings = () => {
     voucherCustomerAlterId: '0',
     isTallyConnected: false,
     companyName: '',
+    companyNamePrev: '',
+    totalBatches: '0',
+    uploadedBatches: '0',
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
@@ -156,6 +159,8 @@ export const useSettings = () => {
           isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
+          totalBatches: pref?.settings?.totalBatches,
+          uploadedBatches: pref?.settings?.uploadedBatches,
           salesFolderPath: pref?.settings?.salesFolderPath,
           invoicedFolderPath: pref?.settings?.invoicedFolderPath,
           invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
@@ -166,6 +171,7 @@ export const useSettings = () => {
           isSyncLedger: pref?.settings?.isSyncLedger,
           isAll: pref?.settings?.isAll,
           companyName: pref?.settings?.companyName,
+          companyNamePrev: pref?.settings?.companyNamePrev,
           isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId: pref?.CUSTOMER_ALTERID?.[workspaceId],
           productAlterId: pref?.PRODUCT_ALTERID?.[workspaceId],
@@ -271,6 +277,8 @@ export const useSettings = () => {
             latestAuditLogDate: isSalesDateUpdated
               ? new Date(config?.salesOrderDate).getTime()
               : config?.latestAuditLogDate,
+            totalBatches: config?.totalBatches,
+            uploadedBatches: config?.uploadedBatches,
             salesFolderPath: config?.salesFolderPath,
             invoicedFolderPath: config?.invoicedFolderPath,
             invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
@@ -282,9 +290,13 @@ export const useSettings = () => {
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
             companyName: config?.companyName,
+            companyNamePrev: config?.companyNamePrev,
           },
         });
       }
+
+      // @ts-ignore
+      window.electron.initializeAutomaticSync();
 
       getDataFromPrefAndUpdateStore();
       localStorage.setItem('settingsSaved', 'true');
@@ -488,6 +500,8 @@ export const useSettings = () => {
       isInvoicedDocumentCustom: getSettingsConfig?.isInvoicedDocumentCustom,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      totalBatches: getSettingsConfig?.totalBatches,
+      uploadedBatches: getSettingsConfig?.uploadedBatches,
       salesFolderPath: getSettingsConfig?.salesFolderPath,
       invoicedFolderPath: getSettingsConfig?.invoicedFolderPath,
       invoicedFolderPathCustom: getSettingsConfig?.invoicedFolderPathCustom,
@@ -504,6 +518,7 @@ export const useSettings = () => {
       voucherCustomerAlterId: getSettingsConfig?.voucherCustomerAlterId,
       isTallyConnected: getSettingsConfig?.isTallyConnected,
       companyName: getSettingsConfig?.companyName,
+      companyNamePrev: getSettingsConfig?.companyNamePrev,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -593,7 +608,7 @@ export const useSettings = () => {
         isVoucherCustomerMaster: false,
       }));
     }
-  }, [config.isCustomerMaster]);
+  }, [config?.isCustomerMaster]);
 
   useEffect(() => {
     if (!config.isProductMaster) {
@@ -602,7 +617,7 @@ export const useSettings = () => {
         isVoucherProductMaster: false,
       }));
     }
-  }, [config.isProductMaster]);
+  }, [config?.isProductMaster]);
 
   useEffect(() => {
     if (!config?.voucherCustomerStartDate) {
@@ -611,7 +626,7 @@ export const useSettings = () => {
         voucherCustomerStartDate: moment().format('YYYYMMDD'),
       }));
     }
-  }, [config]);
+  }, [config?.voucherCustomerStartDate]);
 
   useEffect(() => {
     if (!config?.isSyncVoucher) {
@@ -620,7 +635,7 @@ export const useSettings = () => {
         isInvoicedDocuments: false,
       }));
     }
-  }, [config]);
+  }, [config?.isSyncVoucher]);
 
   return {
     getSettingsConfig,

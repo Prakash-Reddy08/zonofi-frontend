@@ -225,14 +225,13 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           </View>
         )}
         {buttons.map(
-          ({
-            text,
-            onPress,
-            color = theme.text.highlight,
-            disabled = false,
-          }) => {
+          (
+            { text, onPress, color = theme.text.highlight, disabled = false },
+            index
+          ) => {
             return (
               <TouchableEvent
+                key={index}
                 style={[
                   conversationStyles.flexRowAlCenterJcCenter,
                   styles.actionButton,

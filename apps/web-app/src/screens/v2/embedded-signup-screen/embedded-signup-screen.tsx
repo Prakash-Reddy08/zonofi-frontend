@@ -1,14 +1,23 @@
 //@ts-nocheck
-import React, {  useEffect } from 'react';
+import React, { useEffect } from 'react';
 import './embedded-signup-screen.scss';
 import { MessageCircle } from 'lucide-react';
 import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
+import { PNGS } from '@zonofi/zono-money-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
-  const [embeddedSignupCallback, embeddedSignupCallbackResponse] = useEmbeddedSignupCallbackMutation();
+  const appURL = getConfigValue('LOGIN');
+  const [isSuccess, setIsSuccess] = React.useState(false);
+  const [embeddedSignupCallback, embeddedSignupCallbackResponse] =
+    useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
+  const firmName = searchParams.get('firmName');
+  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
+  console.log('esLinkId', esLinkId);
   useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
@@ -60,13 +69,21 @@ export const EmbeddedSignupScreen: React.FC = () => {
     })(document, 'script', 'facebook-jssdk');
 
     window.addEventListener('message', (event) => {
-      if (event.origin !== "https://www.facebook.com" && event.origin !== "https://web.facebook.com") return;
+      if (
+        event.origin !== 'https://www.facebook.com' &&
+        event.origin !== 'https://web.facebook.com'
+      )
+        return;
       try {
         const data = JSON.parse(event.data);
+        if (data.event === 'FINISH') {
+          setIsSuccess(true);
+        }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           console.log('message event: ', data); // remove after testing
           // your code goes here
           embeddedSignupCallback({
+            sellerWorkspaceId: sellerWorkspaceId,
             event: data.event,
             esLinkID: esLinkId,
             data: {
@@ -98,14 +115,14 @@ export const EmbeddedSignupScreen: React.FC = () => {
           console.log(response, 'response ===========>');
           embeddedSignupCallback({
             event: 'START',
-            esLinkID: '893559ed-ba53-4d58-b5ae-b3ab56b096a8',
+            esLinkID: esLinkId,
+            sellerWorkspaceId: sellerWorkspaceId,
             data: {
               phone_number_id: '',
               waba_id: '',
             },
           });
           if (response.authResponse) {
-
             console.log(response, 'response');
           } else {
             console.log('User cancelled login or did not fully authorize.');
@@ -116,8 +133,9 @@ export const EmbeddedSignupScreen: React.FC = () => {
           response_type: 'code',
           override_default_response_type: true,
           extras: {
-            sessionInfoVersion: 2,
-            setup: {solutionId: '973279847657464'}
+            featureType: '',
+            sessionInfoVersion: '3',
+            setup: { solutionID: '973279847657464' },
           },
         }
       );
@@ -128,67 +146,126 @@ export const EmbeddedSignupScreen: React.FC = () => {
 
   return (
     <div className="app-container">
-    {/* Header */}
-    <header className="header">
-      <div className="header__content">
-        <img 
-          src="https://zotok.com/wp-content/uploads/2023/03/zotok-logo.png" 
-          alt="Zotok Logo" 
-          className="header__logo"
-        />
-      </div>
-    </header>
+      {/* Header */}
+      <header className="header">
+        <div className="header__content">
+          <img
+            src={SHARED_SVGS.ZotokLogo}
+            alt="Zotok Logo"
+            className="header__logo"
+          />
+        </div>
+      </header>
 
-    {/* Main Content */}
-    <div className="main-content">
-      <div className="card">
-        {/* WhatsApp Logo */}
-        <div className="card__logo-container">
-          <div className="card__logo-wrapper">
-            <div className="card__logo-wrapper-inner">
-              <div className="card__logo">
-                <MessageCircle size={40} />
+      {/* Main Content */}
+      <div
+        className="main-content"
+        style={{
+          backgroundImage: `url(${PNGS.ESBG1})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          position: 'relative',
+          flexDirection: 'column',
+        }}
+      >
+        <div className="card" style={{ position: 'relative' }}>
+          {/* Gradient Strip */}
+          <div
+            style={{
+              width: '100%',
+              height: '8px',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              background:
+                'linear-gradient(90deg, #8C3CFF -0.88%, #32A7E8 24.28%, #2ABB7F 49.35%, #0067FF 74.08%, #262626 99.16%)',
+            }}
+          ></div>
+
+          {/* WhatsApp Logo */}
+          <div className="card__logo-container">
+            <div className="card__logo-wrapper">
+              <div className="card__logo-wrapper-inner">
+                <div className="card__logo">
+                  <img
+                    src={isSuccess ? SHARED_SVGS.SuccessTick : PNGS.Whatsapp3D}
+                    width={120}
+                    height={120}
+                    alt="WhatsApp Logo"
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Title and Description */}
-        <div className="card__title">
-          <h1>WhatsApp Account Manager</h1>
-          <p>
-            You can get started to sign up with whatsapp business manager
-          </p>
-        </div>
+          {/* Title and Description */}
+          <div className="card__title">
+            <h1>
+              {isSuccess
+                ? 'WhatsApp account created successfully!'
+                : 'WhatsApp Account Manager'}
+            </h1>
+            <p>
+              {isSuccess
+                ? `Now click on "Go to Zotok App" button to navigate back to 
+complete the flow.`
+                : 'You can get started to sign up with WhatsApp business manager'}
+            </p>
+          </div>
 
-        {/* Form */}
-        <div className="card__form">
-          <div className="card__form-input">
-            <div className="card__form-input-prefix">
-              <div className="card__form-input-prefix-initials">
-                { 'NH'}
+          {/* Form */}
+          <div
+            className="card__form"
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              className="card__form-input"
+              style={{
+                display: 'inline-flex',
+                width: 'auto',
+              }}
+            >
+              <div className="card__form-input-prefix">
+                <div className="card__form-input-prefix-initials">
+                  {firmName?.slice(0, 2).toUpperCase()}
+                </div>
+              </div>
+              <div className="card__form-input-content">
+                <div className="card__form-input-content-label">Firm Name</div>
+                <input
+                  type="text"
+                  disabled
+                  value={firmName}
+                  onChange={() => {}}
+                  placeholder="Enter your firm name"
+                />
               </div>
             </div>
-            <div className="card__form-input-content">
-              <div className="card__form-input-content-label">Firm Name</div>
-              <input
-                type="text"
-                disabled
-                value={'FIrm Name'}
-                onChange={() => {}}
-                placeholder="Enter your firm name"
-              />
-            </div>
+          </div>
+
+          {/* Button */}
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <button
+              onClick={() => {
+                if (isSuccess) {
+                  // Open URL in new tab instead of redirecting current page
+                  window.open(appURL, '_blank');
+                } else {
+                  launchWhatsAppSignup();
+                }
+              }}
+              className="card__button"
+              style={{ width: 250, padding: '0.75rem 2rem' }}
+            >
+              {isSuccess ? 'Go to Zotok App' : 'Get Started'}
+            </button>
           </div>
         </div>
-
-        {/* Button */}
-        <button onClick={launchWhatsAppSignup} className="card__button">
-          Get Started
-        </button>
       </div>
     </div>
-  </div>
   );
 };
-

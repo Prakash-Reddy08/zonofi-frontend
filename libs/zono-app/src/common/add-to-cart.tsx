@@ -72,6 +72,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   } = useCart({
     onCloseRemapModal,
   });
+
   let orderLines = useAppSelector(getActivePOOrderLines);
   if (selectedOrder?.poFile) {
     orderLines = flatMap(selectedOrder?.poFileRes?.files, 'lines');
@@ -81,13 +82,16 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const [isEdit, setIsEdit] = useState(false);
 
   const product = useMemo(() => {
-    const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
+    const selectedOrderId =
+      selectedOrder?.id ||
+      selectedOrder?.productVariantId ||
+      selectedOrder?.product?.sku;
     const filteredProduct = orderLines?.find((line: POLineData) => {
-      const isMatching =
+      return (
         line?.productVariantId === selectedOrderId ||
         line?.product?.sku === selectedOrderId ||
-        line?.product?.productVariantId === selectedOrderId;
-      return isMatching;
+        line?.product?.productVariantId === selectedOrderId
+      );
     });
 
     if (variant === AddToCartVariant.CART) {
@@ -112,7 +116,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         poFileId,
         poFileLineId,
       };
-    } else if (filteredProduct) {
+    }
+
+    if (filteredProduct) {
       const {
         quantity,
         orderId,
@@ -133,12 +139,12 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         poFileId,
         poFileLineId,
       };
-    } else {
-      return {
-        quantity: 0,
-        importSource: ImportSourceEnum.WHATSAPP,
-      };
     }
+
+    return {
+      quantity: 0,
+      importSource: ImportSourceEnum.WHATSAPP,
+    };
   }, [variant, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
@@ -211,7 +217,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         text={
           remapLine
             ? remapType?.toUpperCase() || ''
-            : selectedOrder?.productVariantId || selectedOrder?.id
+            : selectedOrder?.productVariantId
             ? Strings.ADD_TO_CART
             : Strings.MAP_PRODUCT
         }
@@ -436,7 +442,6 @@ const styles = (variant: AddToCartVariant) =>
         : globalStyles.flexRowAlCenter,
     linePrice: {
       color: colors['lightTheme'].primaryTextBlack,
-      // ...globalStyles.mR2,
       ...globalStyles.ttHovesMedium12,
       ...(variant !== AddToCartVariant.DETAILS
         ? { ...globalStyles.alignSelfFlexEnd, ...globalStyles.mR4 }

@@ -242,7 +242,7 @@ export const CampaignCustomerScreen: React.FC<
                 ListFooterComponent={
                   paginatedLoading ? (
                     <ActivityIndicator
-                      size={'large'}
+                      size={'small'}
                       color={colors['lightTheme'].secondaryBlack}
                     />
                   ) : null

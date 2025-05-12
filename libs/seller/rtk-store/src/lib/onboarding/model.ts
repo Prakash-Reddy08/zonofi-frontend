@@ -115,7 +115,8 @@ export interface ShareInviteRequest {
 
 export interface CreateSellerRequest {
   gstIn?: string;
-  companyName: string;
+  spaceName: string;
+  companyName?: string;
   address: {
     address1: string;
     address2: string;
@@ -163,6 +164,7 @@ export enum SignUpStepEnum {
   LOADING = 'LOADING',
   LAUNCH = 'LAUNCH',
   ERROR = 'ERROR',
+  CONTACT_US = 'CONTACT_US',
 }
 
 export enum SellerDetailsBusinessCategory {

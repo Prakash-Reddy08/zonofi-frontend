@@ -15,6 +15,8 @@ import {
   CustomersUpload,
   ErpProductsUploadBatchDetails,
   ErpCustomersUploadBatchDetails,
+  SurveyScreen,
+  SurveyDetailsScreen,
 } from '../../../screens';
 
 const nonDistrubutorRoutes = [
@@ -92,6 +94,16 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.path,
     element: ErpCustomersUploadBatchDetails,
     permissions: ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.SURVEYS_SCREEN.path,
+    element: SurveyScreen,
+    permissions: ALL_ROUTES.SURVEYS_SCREEN.permissions,
+  },
+  {
+    value: ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path,
+    element: SurveyDetailsScreen,
+    permissions: ALL_ROUTES.SURVEYS_DETAILS_SCREEN.permissions,
   },
 ];
 
