@@ -139,8 +139,8 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
           </div>
         </div>
       </div>
-
-      <div className="create-scheme-form-card">
+      Apply scheme to all Customer or only to specific Customers?
+      <div className="create-scheme-form-card" style={{ minHeight: '55vh' }}>
         <GetString
           text={'Apply scheme for'}
           fontSize="14px"
@@ -314,6 +314,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         <GetString
           text={'Apply scheme to all Customer or only to specific Customers?'}
           fontSize="12px"
+          style={globalStyles.mT20}
         />
         <div
           style={{
@@ -552,11 +553,8 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                 )}
               {createSchemeData.applySchemeFor === 'cfas' && (
                 <>
-                  <div className="scheme-divider" />
                   <div className="scheme-add-input-wrapper fade-in-bottom">
-                    <span className="scheme-add-input-label primary-font-regular">
-                      Find and select the CFAs
-                    </span>
+                 
                     <div className="scheme-drawer-search">
                       <img src={SVGS.Search} />
                       <input
