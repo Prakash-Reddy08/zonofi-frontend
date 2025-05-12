@@ -15,8 +15,8 @@ export const SurveyScreen: React.FC = () => {
           left={['heading']}
           right={[]}
           heading={{
-            text: 'Surveys',
-            fontSize: 16,
+            text: 'Forms',
+            fontSize: 20,
           }}
         />
       </div>
@@ -24,7 +24,7 @@ export const SurveyScreen: React.FC = () => {
         {isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : listSurveyFormsAPIResponse?.data?.length === 0 ? (
-          <EmptyView header="No surveys found" image={SHARED_SVGS.InfoIcon} />
+          <EmptyView header="No forms found" image={SHARED_SVGS.InfoIcon} />
         ) : (
           <AllInclusiveTable columns={columns} data={getData() || []} />
         )}
