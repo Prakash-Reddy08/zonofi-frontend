@@ -448,7 +448,7 @@ export const MyAccount: React.FC = () => {
                 tradeName={workspaceData?.spaceName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={address}
+                address={workspaceData?.businessDetails?.physicalAddress?.formatted}
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
@@ -487,6 +487,7 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <OtherDetails
+                language={workspaceData?.isoLanguageCode}
                 onEdit={openOtherDetailsEdit}
                 timeZone={workspaceData?.timeZone}
                 currency={workspaceData?.defaultCurrencyCode}
@@ -524,7 +525,7 @@ export const MyAccount: React.FC = () => {
               setIsSaveActive={setIsSaveActive}
               userDetails={userDetails}
               setUserDetails={setUserDetails}
-              setModal={setModal}
+              // setModal={setModal}
               addressErrorMsg={addressErrorMsg}
               setAddressErrorMsg={setAddressErrorMsg}
               isOpen={true}
