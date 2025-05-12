@@ -552,7 +552,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                 )}
               {createSchemeData.applySchemeFor === 'cfas' && (
                 <>
-                  <div className="scheme-divider " />
+                  <div className="scheme-divider" />
                   <div className="scheme-add-input-wrapper fade-in-bottom">
                     <span className="scheme-add-input-label primary-font-regular">
                       Find and select the CFAs
