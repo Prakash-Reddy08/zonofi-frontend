@@ -14,6 +14,7 @@ import { CustomSvg, useReactTableCell } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { cfaColumnConfig } from '../../configs/cfas';
 import { customerColumnConfig } from '../../configs/customers';
+import { Chips, ChipsListItem } from '../components/chips';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;
@@ -69,11 +70,38 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     onRemove: (val: CustomerData) => any
   ) => {
     return cfas?.map((item) => {
+      const routeChips: ChipsListItem[] =
+      item?.routes && item?.routes.length > 0
+        ? item.routes.map((segment) => ({
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: segment.channelName,
+          }))
+        : [
+            {
+              backgroundColor: 'transparent',
+              color: '#000',
+              text: 'N.A',
+            },
+          ];
+       const segmentsChips: ChipsListItem[] =
+        item?.customer_segment && item?.customer_segment.length > 0
+          ? item.customer_segment.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.channelName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
       return {
         customer: item?.companyName || '-',
-        status: {
-          isActive: item.isActive,
-        },
+        routes: <Chips tags={routeChips} />,
+        segments: <Chips tags={segmentsChips} />,
         code: item?.distributorCode || '-',
         mobile: item?.phone,
         action: (
