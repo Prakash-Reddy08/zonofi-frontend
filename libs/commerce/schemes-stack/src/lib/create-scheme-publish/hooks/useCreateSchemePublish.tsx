@@ -99,7 +99,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
               },
             ];
       return {
-        customer: item?.companyName ?  <TexWithTruncate title={item?.companyName} truncateValue={18} />, '-',
+        customer: item?.companyName ?  <TexWithTruncate title={item?.companyName} truncateValue={18} /> : '-',
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
         code: item?.distributorCode || '-',
