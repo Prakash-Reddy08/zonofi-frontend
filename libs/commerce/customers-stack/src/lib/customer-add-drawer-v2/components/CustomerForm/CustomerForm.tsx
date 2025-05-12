@@ -24,7 +24,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
-import { CompleteCustomerFormData } from '../../types';
+import {
+  AttributeOptionValue,
+  CompleteCustomerFormData,
+  CustomerAttribute,
+} from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -41,6 +45,11 @@ interface CustomerFormProps {
   isEdit: boolean;
   isSwitchOn: boolean;
   setIsSwitchOn: (value: boolean) => void;
+  customFields: CustomerAttribute[];
+  updateCustomFieldValue: (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => void;
 }
 
 interface DivisionPropsDetails {
@@ -85,6 +94,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   isEdit,
   isSwitchOn,
   setIsSwitchOn,
+  customFields,
+  updateCustomFieldValue,
 }) => {
   const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
@@ -626,6 +637,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       isSwitchOn={isSwitchOn}
       isLoading={isLoading}
       setIsSwitchOn={setIsSwitchOn}
+      customFields={customFields}
+      updateCustomFieldValue={updateCustomFieldValue}
     />
   );
 };
