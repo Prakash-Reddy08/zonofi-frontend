@@ -415,7 +415,7 @@ export const MyAccount: React.FC = () => {
                   setDetails={setUserDetails}
                   details={userDetails}
                   setIsSaveActive={setIsSaveActive}
-                  setModal={setModal}
+                  // setModal={setModal}
                 />
               </div>
               {/* <FirmDetails
