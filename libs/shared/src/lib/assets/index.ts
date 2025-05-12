@@ -535,6 +535,7 @@ import ZotokAppsLogo from './svgs/zotok-app-logo.svg';
 import TallyLogo from './svgs/tally-logo.svg';
 import ExternalLinkBlueIcon from './svgs/external-link-blue.svg';
 import SuccessTickMedium from './svgs/success-tick-medium.svg';
+import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1076,6 +1077,7 @@ export const SHARED_SVGS = {
   TallyLogo,
   ExternalLinkBlueIcon,
   SuccessTickMedium,
+  UploadIconFillBlue,
 };
 
 export * from './svgs/sidebar-icons';

@@ -1,18 +1,35 @@
 import React, { useState } from 'react';
 import { IntegrationCardProps } from '../integration-cards/integration-cards';
+import {
+  dispatch,
+  ErrorVariants,
+  getWorkspace,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useErpFileUploadMutation,
+} from '@zonofi/seller-rtk-store';
+import { getDocumentAsync } from '@zonofi/shared';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<IntegrationCardProps, 'onInstall'>[];
   handleBack: () => void;
   id: string;
 }
+const allowedExtensions = ['application/xml'];
 export const useIntegrationDetail = ({
   availableIntegrations,
   id,
   handleBack,
 }: UseIntegrationDetailProps) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
+
   const [activeTab, setActiveTab] = useState(0);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const [erpFileUploadAPI] = useErpFileUploadMutation();
+  const [uploadedFile, setUploadedFile] = useState<File>();
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const integration = availableIntegrations.find((item) => item.id === id);
 
@@ -48,6 +65,61 @@ export const useIntegrationDetail = ({
     }
   })();
 
+  const openFileSelector = () => {
+    getDocumentAsync({
+      type: allowedExtensions.join(','),
+      multiple: false,
+    })
+      .then(handleFileResult)
+      .catch(console.log);
+  };
+  const onFileUpload = (uploadedFile: File) => {
+    const formData = new FormData();
+    formData.append('files', uploadedFile, `customer-${uploadedFile?.name}`);
+
+    erpFileUploadAPI({
+      workspaceId,
+      params: {
+        syncType: 'Manual',
+        erpSystemCode: 'TALLY',
+        companyCode: workspaceCode,
+        isBulkUpload: false,
+      },
+      body: formData,
+    });
+  };
+  const handleFileResult = (result: any) => {
+    const file = result?.output?.[0]?.file;
+
+    if (!file) return;
+
+    if (!allowedExtensions.includes(file.type)) {
+      showErrorToast(`Invalid file type uploaded`);
+      return;
+    }
+
+    setUploadedFile(file);
+  };
+  const showErrorToast = (msg: string) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: msg,
+        responseStatus: 'Upload failed!',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  };
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+
+    handleFileResult({ output: [{ file }] });
+  };
   const handleGoBack = () => {
     handleBack();
   };
@@ -153,5 +225,10 @@ export const useIntegrationDetail = ({
     handleConfirmInstall,
     handleCancelInstall,
     handleSuccessDone,
+    openFileSelector,
+    onFileUpload,
+    handleDrop,
+    isDragOver,
+    setIsDragOver,
   };
 };

@@ -23,6 +23,7 @@ export const AppsIntegration = () => {
   ) : (
     <div className="integration-details-screen">
       <IntegrationDetail
+        isInstallView
         id={selectedIntegrationId}
         handleBack={() => setSelectedIntegrationId(null)}
         availableIntegrations={availableIntegrations}

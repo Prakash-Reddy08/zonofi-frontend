@@ -2,9 +2,10 @@ import React from 'react';
 import { DetailWrapper } from '../detail-wrapper/detail-wrapper';
 import './integration-detail.scss';
 import { IntegrationCardProps } from '../integration-cards/integration-cards';
-import { NewSwitchTabs } from '@zonofi/shared';
+import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface MetadataItemProps {
   label: string;
@@ -24,11 +25,13 @@ interface IntegrationDetailProps {
   availableIntegrations: Omit<IntegrationCardProps, 'onInstall'>[];
   handleBack: () => void;
   id: string;
+  isInstallView?: boolean;
 }
 export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   availableIntegrations,
   handleBack,
   id,
+  isInstallView,
 }) => {
   const {
     integration,
@@ -44,6 +47,11 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     handleConfirmInstall,
     handleCancelInstall,
     handleSuccessDone,
+    handleDrop,
+    onFileUpload,
+    openFileSelector,
+    isDragOver,
+    setIsDragOver,
   } = useIntegrationDetail({ availableIntegrations, id, handleBack });
   return (
     <>
@@ -51,7 +59,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         title={integration?.title || ''}
         subtitle={integration?.subtitle || ''}
         logoSrc={integration?.logoSrc || ''}
-        isInstalled={integration?.isInstalled || false}
+        isInstallView={isInstallView || false}
         onGoBack={handleGoBack}
         onInstall={handleInstall}
       >
@@ -87,6 +95,79 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             <MetadataItem label="For Support Request" value="Report an issue" />
           </div>
         </div>
+        {isInstallView && id === 'tally' && (
+          <div className="tally-integration-setup-wrapper">
+            <div className="tally-integration-setup-wrapper-header primary-font-semibold">
+              Choose how you want to configure your Tally setup below.
+            </div>
+            <div className="tally-integration-setup-wrapper-actions">
+              <div className="tally-integration-setup-wrapper-actions-upload-file">
+                <div className="upload-option">
+                  <div className="upload-option-content">
+                    <div className="upload-option-content-header">
+                      <div className="upload-option-content-header-icon">
+                        <img src={SHARED_SVGS.UploadIconFillBlue} alt="" />
+                      </div>
+                      <div className="upload-option-content-header-text">
+                        <div className="upload-option-title primary-font-semibold">
+                          Upload Tally XML File
+                        </div>
+                        <div className="upload-option-description primary-font-regular">
+                          Upload the Tally XML configuration file to set up the
+                          connection manually
+                        </div>
+                      </div>
+                    </div>
+                    <div className="upload-option-dropzone">
+                      <div className="upload-option-dropzone-content">
+                        <img src={SHARED_SVGS.UploadFileBlack} alt="" />
+                        <div className="upload-option-dropzone-text">
+                          <div className="upload-option-dropzone-text primary-font-regular">
+                            Drop file here or{' '}
+                            <span className="browse-link">Browse</span>
+                          </div>
+                          <div className="upload-option-dropzone-hint primary-font-regular">
+                            Upload XML file to process it
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="tally-integration-setup-wrapper-actions-download-exe">
+                <div className="download-option">
+                  <div className="download-option-content-header">
+                    <div className="upload-option-content-header-icon">
+                      <img src={SHARED_SVGS.ZotokCircle} />
+                    </div>
+                    <div className="download-option-content-header-text">
+                      <div className="download-option-title primary-font-semibold">
+                        ZoSync.exe
+                      </div>
+                      <div className="download-option-version primary-font-regular">
+                        v1.20
+                      </div>
+                    </div>
+                  </div>
+                  <div className="download-option-description">
+                    <div className="download-option-description primary-font-regular">
+                      Supported for Windows 10 & above. Download the Windows
+                      app. Install and run it. Follow the on-screen instructions
+                      to connect with Tally.
+                    </div>
+                  </div>
+                  <ZoButton
+                    className="zosync-download-button primary-font-semibold"
+                    label={'Install'}
+                    onClick={() => {}}
+                    startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} />}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </DetailWrapper>
       {isInstallModalOpen && (
         <IntegrationModal

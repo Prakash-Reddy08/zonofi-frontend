@@ -41,7 +41,7 @@ export const useIntegrations = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectedIntegrationId, setSelectedIntegrationId] = useState<
     string | null
-  >(null);
+  >('tally');
   const availableIntegrations = useMemo(
     () => integrations.filter((integration) => integration.isVisible),
     [integrations]
