@@ -247,6 +247,11 @@ export const useIntegrationDetail = ({
       setInstalled(true);
     }
   }, [installAppAPIResponse]);
+  useEffect(() => {
+    if (unInstallAppAPIResponse?.isSuccess) {
+      setInstalled(false);
+    }
+  }, [unInstallAppAPIResponse]);
   return {
     integration,
     metadata,
