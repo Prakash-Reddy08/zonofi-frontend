@@ -110,7 +110,7 @@ const TallyConfiguration: React.FC<Props> = ({
         <h3 className="head">Sync details</h3>
         <div className="tallyDetails">
           <div className="form-group automation">
-            <label htmlFor="ipAddress">My Date:</label>
+            {/* <label htmlFor="ipAddress">My Date:</label>
             <div className="my-date-container">
               <DatePicker
                 selected={mydate}
@@ -126,7 +126,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 onClick={() => setOpen(!open)}
                 className="calendar-icon"
               />
-            </div>
+            </div> */}
           </div>
           <div className="form-group automation">
             <label htmlFor="ipAddress">IP Address:</label>
