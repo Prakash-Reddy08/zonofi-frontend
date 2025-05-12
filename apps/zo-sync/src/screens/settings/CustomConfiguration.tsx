@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
@@ -47,6 +47,8 @@ const CustomConfiguration: React.FC<Props> = ({
   handleInvoicedFolderChangeCustom,
 }) => {
   const [activeTab, setActiveTab] = useState<number>(0);
+  const lastYear = new Date();
+  lastYear.setFullYear(lastYear.getFullYear() - 2);
   const tabs = [
     {
       tabName: 'Configurations',
@@ -59,6 +61,12 @@ const CustomConfiguration: React.FC<Props> = ({
       unselectedIcon: ZO_SVGS.custom_column_onTab,
     },
   ];
+
+  useEffect(() => {
+    if (!salesOrderDate && latestAuditLogDate) {
+      setSalesOrderDate(moment(latestAuditLogDate).toDate());
+    }
+  }, [latestAuditLogDate]);
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue }: any, ref) => (
@@ -104,6 +112,8 @@ const CustomConfiguration: React.FC<Props> = ({
       isMapped: isPriceListMapped,
     },
   ];
+
+  const [openSalesOrder, setOpenSalesOrder] = useState(false);
 
   return (
     <>
@@ -383,39 +393,77 @@ const CustomConfiguration: React.FC<Props> = ({
               {/* Sales Order Date Picker */}
               <div className="form-group">
                 <label htmlFor="salesOrderDate">Sales Order Date:</label>
-                <DatePicker
-                  selected={salesOrderDate}
-                  onChange={(date: Date | null) => {
-                    if (date) {
-                      const selectedDate = moment(date);
-                      setSalesOrderDate(date);
-                      onChangeVal(
-                        'salesOrderDate',
-                        selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
-                      );
-                    }
-                  }}
-                  showTimeSelect
-                  timeFormat="HH:mm:ss"
-                  timeIntervals={1}
-                  dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
-                  placeholderText="YYYY-MM-DD"
-                  customInput={
-                    <CustomDateInput
-                      displayValue={
-                        salesOrderDate
-                          ? moment(salesOrderDate).format(
-                              'YYYY-MM-DD HH:mm:ss.SSS'
-                            )
-                          : latestAuditLogDate
-                          ? moment(latestAuditLogDate).format(
-                              'YYYY-MM-DD HH:mm:ss.SSS'
-                            )
-                          : ''
+                <div className="my-date-container">
+                  <DatePicker
+                    showMonthDropdown
+                    showYearDropdown
+                    maxDate={new Date()}
+                    minDate={lastYear}
+                    dropdownMode="select"
+                    selected={salesOrderDate}
+                    onChange={(date: Date | null) => {
+                      if (date) {
+                        const selectedDate = moment(date);
+                        setSalesOrderDate(date);
+                        onChangeVal(
+                          'salesOrderDate',
+                          selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
+                        );
                       }
-                    />
-                  }
-                />
+                    }}
+                    onChangeRaw={(e) => {
+                      const inputValue = (e.target as HTMLInputElement).value;
+                      const fullFormat = moment(
+                        inputValue,
+                        'YYYY-MM-DD HH:mm:ss.SSS',
+                        true
+                      );
+                      const partialFormats = [
+                        'YYYY',
+                        'YYYY-MM',
+                        'YYYY-MM-DD',
+                        'YYYY-MM-DD HH',
+                        'YYYY-MM-DD HH:mm',
+                        'YYYY-MM-DD HH:mm:ss',
+                      ];
+
+                      if (fullFormat.isValid()) {
+                        setSalesOrderDate(fullFormat.toDate());
+                        onChangeVal(
+                          'salesOrderDate',
+                          fullFormat.format('YYYY-MM-DD HH:mm:ss.SSS')
+                        );
+                      } else {
+                        for (const format of partialFormats) {
+                          const parsed = moment(inputValue, format, true);
+                          if (parsed.isValid()) {
+                            setSalesOrderDate(parsed.toDate());
+                            onChangeVal(
+                              'salesOrderDate',
+                              parsed.format('YYYY-MM-DD HH:mm:ss.SSS')
+                            );
+                            break;
+                          }
+                        }
+                      }
+                    }}
+                    showTimeSelect
+                    timeFormat="HH:mm:ss"
+                    timeIntervals={1}
+                    dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
+                    placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
+                    open={openSalesOrder}
+                    onInputClick={() => setOpenSalesOrder(!openSalesOrder)}
+                    onClickOutside={() => setOpenSalesOrder(false)}
+                  />
+
+                  <img
+                    src={ZO_SVGS.Calendar}
+                    alt="Calendar Icon"
+                    onClick={() => setOpenSalesOrder(!openSalesOrder)}
+                    className="calendar-icon"
+                  />
+                </div>
               </div>
               {/* Export Data Checkbox */}
               <div className="form-group custom">
