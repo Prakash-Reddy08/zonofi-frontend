@@ -25388,7 +25388,7 @@ supports-preserve-symlinks-flag@^1.0.0:
   resolved "https://registry.npmjs.org/supports-preserve-symlinks-flag/-/supports-preserve-symlinks-flag-1.0.0.tgz"
   integrity sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==
 
-survey-core@^2.0.8:
+survey-core@^2.0.7:
   version "2.0.8"
   resolved "https://registry.yarnpkg.com/survey-core/-/survey-core-2.0.8.tgz#1b740963e101af5ccfbf901d281e19551b450f62"
   integrity sha512-qesTLObLkUmeLRwOG+SviRyGqWLYcBXQ0V+bsgvwS1aPQdwNRoxeXHNRTzsVAwvx6Z1ew6mc2bews6an1NchVQ==
@@ -25398,12 +25398,12 @@ survey-creator-core@^2.0.7:
   resolved "https://registry.yarnpkg.com/survey-creator-core/-/survey-creator-core-2.0.8.tgz#0de94e93f7f9de9b4ad85c8d4a912ee3f247cbbb"
   integrity sha512-mLLKmDrRWQd9BlV895doGyvJK/EHdSKytBQs3DhmzTip2GttBtWWxA0i4TbkfDmPkWDJpD7JtFK71vi61e4OFw==
 
-survey-creator-react@^2.0.8:
+survey-creator-react@^2.0.7:
   version "2.0.8"
   resolved "https://registry.yarnpkg.com/survey-creator-react/-/survey-creator-react-2.0.8.tgz#5045a8cd79b29fe5a74bd760fb8d2e27bf61fa3d"
   integrity sha512-JU5cqaWsT9kaH/nJWYj3g29ESmQVMRx6CURLIQ7uokfZJ/ORMiqEc3/txMU8MKet9poaBmRh/URaGVPEf+/k1w==
 
-survey-react-ui@^2.0.8:
+survey-react-ui@^2.0.7:
   version "2.0.8"
   resolved "https://registry.yarnpkg.com/survey-react-ui/-/survey-react-ui-2.0.8.tgz#c09fe446f2a06c2bb406bcf1dc0bf892bdaa92ab"
   integrity sha512-u12wvMXFg3DqEIsFwyqT9mHlGcFKIopmmMl7kcuqoGGi5UO/UfeMIt+0Jk2H4XQOtg2BmGZEo1K2l8XAdmknCQ==

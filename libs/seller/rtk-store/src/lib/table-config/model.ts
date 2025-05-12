@@ -1317,7 +1317,8 @@ export type TableKey =
   | 'wabaUser'
   | 'principalSellerPayments'
   | 'sendInvoicedProducts'
-  | 'productCFATableKey';
+  | 'productCFATableKey'
+  | 'credits';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1326,6 +1327,14 @@ export type BankAccountColumnKey =
   | 'ifscCode'
   | 'alias'
   | 'settings';
+
+export type CreditsColumnKey = 
+| 'date'
+| 'type'
+| 'count'
+| 'credit'
+| 'debit'
+| 'balance'
 
 export type UPIIdColumnKey =
   | 'UPIId'

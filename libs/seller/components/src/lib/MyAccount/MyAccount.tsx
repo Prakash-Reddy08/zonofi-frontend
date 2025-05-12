@@ -47,6 +47,7 @@ import { TopUpStatusModal } from './components/top-up-status-modal';
 import { TopUpModalDetails } from './components/topUpModalDetails';
 import { getFormattedAmount } from '@zonofi/common';
 import { ManageAccount } from '../ManageAccount/manage-account';
+import { Credits } from './Credits/Credits';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -629,6 +630,7 @@ export const MyAccount: React.FC = () => {
           </div>
           <div className="myPlanCredit_sec">
             <MyPlanCreditsData
+              setSelectedTab={setSelectedTab}
               getCreditAndBillilngAPIResponse={getCreditAndBillilngAPIResponse}
               setIsTopUpModalOpen={setIsTopUpModalOpen}
             />
@@ -723,6 +725,8 @@ export const MyAccount: React.FC = () => {
       case 0:
         return myAccountSection();
       case 1:
+        return <Credits />;
+      case 2:
         return <ManageAccount />;
       default:
         return null;
