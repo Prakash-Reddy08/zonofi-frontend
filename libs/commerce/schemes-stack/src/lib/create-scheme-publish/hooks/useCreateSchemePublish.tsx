@@ -10,7 +10,7 @@ import {
   ColumnConfig,
   CreateSchemeInitialState,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg, useReactTableCell } from '@zonofi/shared';
+import { CustomSvg, TexWithTruncate, useReactTableCell } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { cfaColumnConfig } from '../../configs/cfas';
 import { customerColumnConfig } from '../../configs/customers';
@@ -99,7 +99,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
               },
             ];
       return {
-        customer: item?.companyName || '-',
+        customer: item?.companyName ?  <TexWithTruncate title={item?.companyName} truncateValue={18} /> : '-',
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
         code: item?.distributorCode || '-',
@@ -147,10 +147,15 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
   }, [createSchemeData]);
 
   const columnConfig: Record<any, ColumnConfig> = useMemo(() => {
-    if (createSchemeData.applySchemeFor === 'cfas') return cfaColumnConfig;
-    if (createSchemeData.applySchemeFor === 'customers')
-      return customerColumnConfig;
-    return {};
+    if (createSchemeData.applySchemeFor === 'customers') {
+      return customerColumnConfig
+    } else if (createSchemeData.applySchemeFor === 'cfas'){
+      return cfaColumnConfig
+    } else {
+      return cfaColumnConfig;
+    }
+
+
   }, [selectedConfig]);
 
   const columns = useReactTableCell(columnConfig);
