@@ -293,6 +293,23 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    uninstallApp: builder.mutation<
+      any,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          appId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/uninstall`,
+          method: 'DELETE',
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -311,4 +328,5 @@ export const {
   useLazyGetErpSyncSettingsQuery,
   useLazyGetAppsListQuery,
   useInstallAppMutation,
+  useUninstallAppMutation,
 } = bulkImportApi;

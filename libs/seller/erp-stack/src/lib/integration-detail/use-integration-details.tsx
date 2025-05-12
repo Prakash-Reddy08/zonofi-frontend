@@ -10,6 +10,7 @@ import {
   useAppSelector,
   useErpFileUploadMutation,
   useInstallAppMutation,
+  useUninstallAppMutation,
 } from '@zonofi/seller-rtk-store';
 import { getDocumentAsync } from '@zonofi/shared';
 interface UseIntegrationDetailProps {
@@ -39,6 +40,8 @@ export const useIntegrationDetail = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
+  const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
+
   const integration = availableIntegrations.find((item) => item.id === id);
 
   const metadata = useMemo(() => {
@@ -153,9 +156,17 @@ export const useIntegrationDetail = ({
 
   const handleSuccessDone = () => {
     setIsSuccessModalOpen(false);
-    handleBack();
+    // handleBack();
   };
-
+  const onUninstall = () => {
+    if (!appId) return;
+    unInstallAppAPI({
+      body: {
+        appId: appId || '',
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   const getDescription = () => {
     switch (id) {
       case AppListCodes.ZOTOKAPIS:
@@ -257,5 +268,7 @@ export const useIntegrationDetail = ({
     setIsDragOver,
     installed,
     installAppAPIResponse,
+    onUninstall,
+    unInstallAppAPIResponse,
   };
 };

@@ -15,6 +15,8 @@ interface DetailWrapperProps {
   showSecondaryButton?: boolean;
   primaryButtonText?: string;
   secondaryButtonText?: string;
+  onSecondaryButtonClick?: () => void;
+  isSecondaryButtonLoading?: boolean;
 }
 
 export const DetailWrapper: React.FC<DetailWrapperProps> = ({
@@ -29,6 +31,8 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
   showSecondaryButton,
   primaryButtonText,
   secondaryButtonText,
+  onSecondaryButtonClick,
+  isSecondaryButtonLoading,
 }) => {
   return (
     <div className="integration-detail-wrapper">
@@ -69,8 +73,9 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                 <ZoButton
                   className={`integration-detail-wrapper__install-button primary-font-semibold`}
                   variant="secondary"
-                  onClick={onInstall}
+                  onClick={() => onSecondaryButtonClick?.()}
                   label={secondaryButtonText || 'Uninstall'}
+                  isLoading={isSecondaryButtonLoading}
                 />
               )}
             </div>

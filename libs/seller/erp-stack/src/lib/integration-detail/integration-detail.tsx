@@ -60,6 +60,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     setIsDragOver,
     installed,
     installAppAPIResponse,
+    onUninstall,
+    unInstallAppAPIResponse,
   } = useIntegrationDetail({ availableIntegrations, id, handleBack, appId });
   return (
     <>
@@ -74,6 +76,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         showSecondaryButton={isInstallView || installed}
         primaryButtonText={'Install'}
         secondaryButtonText="Uninstall"
+        onSecondaryButtonClick={onUninstall}
+        isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
       >
         <div className="integration-detail__content">
           <div className="integration-detail__main">
