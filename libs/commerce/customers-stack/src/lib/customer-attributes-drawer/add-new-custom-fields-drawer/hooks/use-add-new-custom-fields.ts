@@ -12,16 +12,24 @@ import {
   AttributeOption,
   DataTypeEnum,
   getWorkspaceId,
+  TimeFormatEnum,
   useAppSelector,
   useCreateAttributeMutation,
   useLazyFetchSingleAttributeQuery,
+  useUpdateAttributeMutation,
   ValidationRules,
 } from '@zonofi/seller-rtk-store';
+import dayjs from 'dayjs';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 const customFieldsFormInitialState = {
   displayName: '',
   description: '',
-  fieldType: { label: 'Text', value: 'text' },
+  fieldType: {
+    label: 'Text',
+    value: 'text',
+    icon: SHARED_SVGS.FieldTypeTextIconComponent,
+  },
   fieldProps: {},
 };
 
@@ -40,29 +48,58 @@ interface useAddNewCustomFieldsProps {
     id: string;
     type: 'create' | 'edit';
   };
+  setToastObj: (val: { displayToast: boolean; toastMessage: string }) => void;
 }
 
 export const useAddNewCustomFields = ({
   onCloseDrawer,
   editDetails,
+  setToastObj,
 }: useAddNewCustomFieldsProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [customFieldsFormData, setCustomFieldsFormData] =
     useState<CustomFieldsForm>(customFieldsFormInitialState);
   const [customFieldsFormErrors, setCustomFieldsFormErrors] =
     useState<CustomFieldsFormErrors>(customFieldsFormErrorsInitialState);
+  const [isDisplayNameHover, setIsDisplayNameHover] = useState<boolean>(false);
+  const [isDescriptionHover, setIsDescriptionHover] = useState<boolean>(false);
 
   const [createAttributeReq, createAttributeRes] = useCreateAttributeMutation();
+  const [updateAttributeReq, updateAttributeRes] = useUpdateAttributeMutation();
   const [fetchSingleAttributeReq, fetchSingleAttributeRes] =
     useLazyFetchSingleAttributeQuery();
 
   const fieldTypes = [
-    { label: 'Text', value: 'text' },
-    { label: 'Number', value: 'number' },
-    { label: 'Date', value: 'date' },
-    { label: 'Dropdown', value: 'dropdown' },
-    { label: 'Checkbox', value: 'checkbox' },
-    { label: 'Time', value: 'time' },
+    {
+      label: 'Text',
+      value: 'text',
+      icon: SHARED_SVGS.FieldTypeTextIconComponent,
+    },
+    {
+      label: 'Number',
+      value: 'number',
+      icon: SHARED_SVGS.FieldTypeNumberIconComponent,
+    },
+    {
+      label: 'Date',
+      value: 'date',
+      icon: SHARED_SVGS.FieldTypeDateIconComponent,
+    },
+    {
+      label: 'Dropdown',
+      value: 'dropdown',
+      icon: SHARED_SVGS.FieldTypeDropdownIconComponent,
+    },
+    {
+      label: 'Checkbox',
+      value: 'checkbox',
+      icon: SHARED_SVGS.FieldTypeCheckboxIconComponent,
+    },
+    {
+      label: 'Time',
+      value: 'time',
+      icon: SHARED_SVGS.FieldTypeTimeIconComponent,
+    },
   ];
 
   const requiredFieldPropsMap: Record<string, string[]> = {
@@ -76,14 +113,46 @@ export const useAddNewCustomFields = ({
 
   const apiTypeToFieldTypeMap: Record<
     string,
-    { label: string; value: string }
+    {
+      label: string;
+      value: string;
+      icon: React.FunctionComponent<
+        React.SVGProps<SVGSVGElement> & {
+          title?: string;
+        }
+      >;
+    }
   > = {
-    text: { label: 'Text', value: 'text' },
-    number: { label: 'Number', value: 'number' },
-    date: { label: 'Date', value: 'date' },
-    picklist: { label: 'Dropdown', value: 'dropdown' },
-    multi_picklist: { label: 'Checkbox', value: 'checkbox' },
-    time: { label: 'Time', value: 'time' },
+    text: {
+      label: 'Text',
+      value: 'text',
+      icon: SHARED_SVGS.FieldTypeTextIconComponent,
+    },
+    number: {
+      label: 'Number',
+      value: 'number',
+      icon: SHARED_SVGS.FieldTypeNumberIconComponent,
+    },
+    date: {
+      label: 'Date',
+      value: 'date',
+      icon: SHARED_SVGS.FieldTypeDateIconComponent,
+    },
+    picklist: {
+      label: 'Dropdown',
+      value: 'dropdown',
+      icon: SHARED_SVGS.FieldTypeDropdownIconComponent,
+    },
+    multi_picklist: {
+      label: 'Checkbox',
+      value: 'checkbox',
+      icon: SHARED_SVGS.FieldTypeCheckboxIconComponent,
+    },
+    time: {
+      label: 'Time',
+      value: 'time',
+      icon: SHARED_SVGS.FieldTypeTimeIconComponent,
+    },
   };
 
   const fieldTypeToDataTypeMap: Record<string, DataTypeEnum> = {
@@ -262,6 +331,7 @@ export const useAddNewCustomFields = ({
 
   const onClickSave = () => {
     if (validateForm()) {
+      debugger;
       let validationRules: ValidationRules = {};
       let attributeOptions: AttributeOption[] = [];
       if (customFieldsFormData.fieldType.value === 'text') {
@@ -289,10 +359,14 @@ export const useAddNewCustomFields = ({
       } else if (customFieldsFormData.fieldType.value === 'date') {
         validationRules = {
           ...(customFieldsFormData.fieldProps.startDate && {
-            minDate: customFieldsFormData.fieldProps.startDate,
+            minDate: dayjs(customFieldsFormData.fieldProps.startDate).format(
+              'YYYY-MM-DD'
+            ),
           }),
           ...(customFieldsFormData.fieldProps.endDate && {
-            maxDate: customFieldsFormData.fieldProps.endDate,
+            maxDate: dayjs(customFieldsFormData.fieldProps.endDate).format(
+              'YYYY-MM-DD'
+            ),
           }),
         };
       } else if (customFieldsFormData.fieldType.value === 'checkbox') {
@@ -309,26 +383,53 @@ export const useAddNewCustomFields = ({
               textOptionValue: item.content,
             };
           });
+      } else if (customFieldsFormData.fieldType.value === 'time') {
+        validationRules = {
+          ...(customFieldsFormData.fieldProps.timeFormat && {
+            timeFormat: customFieldsFormData.fieldProps.timeFormat,
+          }),
+        };
+        console.log('data: ', validationRules);
       }
-      createAttributeReq({
-        params: {
-          sellerWorkspaceId: workspaceId,
-          workspaceId: workspaceId,
-        },
-        body: {
-          name: customFieldsFormData.displayName,
-          displayName: customFieldsFormData.displayName,
-          description: customFieldsFormData.description,
-          isRequired: customFieldsFormData.fieldProps.isRequired ?? false,
-          workspaceId: workspaceId,
-          attributeKey: customFieldsFormData.displayName.replace(' ', '_'),
-          dataType:
-            fieldTypeToDataTypeMap[customFieldsFormData.fieldType.value],
-          validationRules: validationRules,
-          attributeOptions: attributeOptions,
-          ...(editDetails.type === 'edit' && { id: customFieldsFormData.id }),
-        },
-      });
+      if (editDetails?.type === 'create') {
+        createAttributeReq({
+          params: {
+            sellerWorkspaceId: workspaceId,
+            workspaceId: workspaceId,
+          },
+          body: {
+            name: customFieldsFormData.displayName,
+            displayName: customFieldsFormData.displayName,
+            description: customFieldsFormData.description,
+            isRequired: customFieldsFormData.fieldProps.isRequired ?? false,
+            workspaceId: workspaceId,
+            attributeKey: customFieldsFormData.displayName.replace(' ', '_'),
+            dataType:
+              fieldTypeToDataTypeMap[customFieldsFormData.fieldType.value],
+            validationRules: validationRules,
+            attributeOptions: attributeOptions,
+          },
+        });
+      } else if (editDetails?.type === 'edit') {
+        updateAttributeReq({
+          params: {
+            sellerWorkspaceId: workspaceId,
+            workspaceId: workspaceId,
+          },
+          body: {
+            id: customFieldsFormData.id,
+            name: customFieldsFormData.displayName,
+            displayName: customFieldsFormData.displayName,
+            description: customFieldsFormData.description,
+            isRequired: customFieldsFormData.fieldProps.isRequired ?? false,
+            workspaceId: workspaceId,
+            dataType:
+              fieldTypeToDataTypeMap[customFieldsFormData.fieldType.value],
+            validationRules: validationRules,
+            attributeOptions: attributeOptions,
+          },
+        });
+      }
     } else {
       console.log('customFieldsFormErrors: ', customFieldsFormErrors);
     }
@@ -351,9 +452,23 @@ export const useAddNewCustomFields = ({
 
   useEffect(() => {
     if (createAttributeRes?.isSuccess && createAttributeRes?.data) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Custom Field Created Successfully',
+      });
       onCloseDrawer();
     }
   }, [createAttributeRes]);
+
+  useEffect(() => {
+    if (updateAttributeRes?.isSuccess && updateAttributeRes?.data) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Custom Field Updated Successfully',
+      });
+      onCloseDrawer();
+    }
+  }, [updateAttributeRes]);
 
   useEffect(() => {
     if (editDetails.type === 'edit') {
@@ -406,6 +521,25 @@ export const useAddNewCustomFields = ({
             };
           }),
         };
+      } else if (data.dataType === FieldTypeEnum.DATE) {
+        fieldProps = {
+          isRequired: data?.isRequired,
+          startDate:
+            dayjs(data?.validationRules?.minDate).format('DD-MM-YYYY') || '',
+          endDate:
+            dayjs(data?.validationRules?.maxDate).format('DD-MM-YYYY') || '',
+        };
+      } else if (data.dataType === FieldTypeEnum.TIME) {
+        const timeFormat = data?.validationRules?.timeFormat || '';
+        fieldProps = {
+          isRequired: data?.isRequired,
+          timeFormat:
+            timeFormat === TimeFormatEnum.TWELVE_HOUR
+              ? TimeFormatEnum.TWELVE_HOUR
+              : timeFormat === TimeFormatEnum.TWENTY_FOUR_HOUR
+              ? TimeFormatEnum.TWENTY_FOUR_HOUR
+              : '',
+        };
       }
       const formData: CustomFieldsForm = {
         id: data?.id || '',
@@ -422,6 +556,10 @@ export const useAddNewCustomFields = ({
   return {
     fieldTypes,
     onClickSave,
+    isDisplayNameHover,
+    isDescriptionHover,
+    setIsDisplayNameHover,
+    setIsDescriptionHover,
     customFieldsFormErrors,
     isAttributeBeingAdded: createAttributeRes?.isLoading,
     updateFormData,

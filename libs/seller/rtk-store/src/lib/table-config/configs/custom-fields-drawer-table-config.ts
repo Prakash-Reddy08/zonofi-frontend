@@ -9,9 +9,11 @@ export const CustomFieldsDrawerTableConfig: Record<
   },
   type: {
     name: 'Type',
+    alignment: 'center',
   },
   actions: {
     name: 'Actions',
+    alignment: 'flex-end',
     isComponent: true,
   },
 };

@@ -64,6 +64,8 @@
     @include flexGap(column, 8px);
     padding: 12px 16px;
     flex: 1;
+    padding-right: 10px;
+    overflow-y: scroll;
 
     &-header {
       @include flexGap(row, 0px);
