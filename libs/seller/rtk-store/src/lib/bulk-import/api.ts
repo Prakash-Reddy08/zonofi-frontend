@@ -30,6 +30,8 @@ import {
   GetAppsListResponse,
   UninstallAppResponse,
   InstallAppResponse,
+  GetCredentialsResponse,
+  GenerateCredentialResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -312,6 +314,38 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getCredentials: builder.query<
+      GetCredentialsResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    generateCredentials: builder.mutation<
+      GenerateCredentialResponse,
+      {
+        body: {
+          workspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -331,4 +365,6 @@ export const {
   useLazyGetAppsListQuery,
   useInstallAppMutation,
   useUninstallAppMutation,
+  useLazyGetCredentialsQuery,
+  useGenerateCredentialsMutation,
 } = bulkImportApi;
