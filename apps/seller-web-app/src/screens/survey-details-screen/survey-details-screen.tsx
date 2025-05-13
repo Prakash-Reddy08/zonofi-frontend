@@ -34,7 +34,7 @@ export const SurveyDetailsScreen: React.FC = () => {
         >
           <img src={SHARED_SVGS.LeftArrow} alt="" />
           <div className="primary-font-semibold seller-font-size-medium">
-            {'Form'}
+            {fetchSurveyDetailsAPIResponse?.data?.title}
           </div>
         </div>
         <div></div>
