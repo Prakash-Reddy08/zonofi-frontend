@@ -12,7 +12,8 @@ import {
   useInstallAppMutation,
   useUninstallAppMutation,
 } from '@zonofi/seller-rtk-store';
-import { getDocumentAsync } from '@zonofi/shared';
+import { ALL_ROUTES, getDocumentAsync } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -22,7 +23,7 @@ interface UseIntegrationDetailProps {
   id: AppListCodes;
   appId?: string;
 }
-const allowedExtensions = ['application/xml'];
+const allowedExtensions = ['text/xml'];
 export const useIntegrationDetail = ({
   availableIntegrations,
   id,
@@ -31,11 +32,12 @@ export const useIntegrationDetail = ({
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
-
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
-  const [erpFileUploadAPI] = useErpFileUploadMutation();
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [isDragOver, setIsDragOver] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -56,11 +58,20 @@ export const useIntegrationDetail = ({
           compatibleEditions: 'Starter & Pro',
         };
       case AppListCodes.TALLY:
-      case AppListCodes.CUSTOM:
         return {
           deploymentType: 'Windows app',
           publishedDate: 'Feb 26, 2020',
           version: 'v 1.20',
+          category: 'Sales & Marketing',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+      case AppListCodes.ZOSYNC:
+      case AppListCodes.CUSTOM:
+        return {
+          deploymentType: 'API-built integrations',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.0',
           category: 'Sales & Marketing',
           pricing: 'Free',
           compatibleEditions: 'Starter & Pro',
@@ -85,7 +96,8 @@ export const useIntegrationDetail = ({
       .then(handleFileResult)
       .catch(console.log);
   };
-  const onFileUpload = (uploadedFile: File) => {
+  const onFileUpload = () => {
+    if (!uploadedFile) return;
     const formData = new FormData();
     formData.append('files', uploadedFile, `customer-${uploadedFile?.name}`);
 
@@ -222,6 +234,38 @@ export const useIntegrationDetail = ({
             </div>
           </>
         );
+      case AppListCodes.ZOSYNC:
+        return (
+          <>
+            <p className="primary-font-semibold">
+              Transform your e-commerce operations and simplify your overall
+              billing management.
+            </p>
+            <p className="primary-font-regular">
+              With this extension, you can seamlessly integrate your Shopify
+              store with Zotok to enhance and automate your workflow. You can
+              sync your customers, items, and payments from Shopify to Zotok.
+              You can also create and send invoices automatically for your
+              customers when they purchase goods from Shopify to ensure smooth
+              billing management.
+            </p>
+            <div className="key-features primary-font-regular">
+              <p className="primary-font-semibold">Key features:</p>
+              <ul>
+                <li>Create items in Zotok when they are added to Shopify.</li>
+                <li>Sync customer information from Shopify to Zotok.</li>
+                <li>
+                  Generate and send invoices to your customers through Zotok
+                  upon purchase from Shopify.
+                </li>
+                <li>
+                  Record payments for the associated invoice in Zotok when a
+                  payment is recorded for orders through Shopify.
+                </li>
+              </ul>
+            </div>
+          </>
+        );
       default:
         return (
           <p className="primary-font-regular">{integration?.description}</p>
@@ -252,6 +296,12 @@ export const useIntegrationDetail = ({
       setInstalled(false);
     }
   }, [unInstallAppAPIResponse]);
+
+  useEffect(() => {
+    if (erpFileUploadAPIResponse?.isSuccess) {
+      navigate(ALL_ROUTES.BULK_IMPORTS.path);
+    }
+  }, [erpFileUploadAPIResponse]);
   return {
     integration,
     metadata,
@@ -275,5 +325,8 @@ export const useIntegrationDetail = ({
     installAppAPIResponse,
     onUninstall,
     unInstallAppAPIResponse,
+    uploadedFile,
+    setUploadedFile,
+    erpFileUploadAPIResponse,
   };
 };
