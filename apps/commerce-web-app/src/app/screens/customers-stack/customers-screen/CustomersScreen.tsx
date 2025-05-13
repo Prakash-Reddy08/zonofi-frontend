@@ -2204,6 +2204,7 @@ const Customers: React.FC = () => {
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
         eachCustomerCode={selectedCustomerCode}
+        openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
       />
 
       {isCustomFieldsDrawerOpen && (

@@ -46,6 +46,7 @@ interface CustomerAddDrawerV2Props {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  openCustomFieldsDrawer?: () => void;
 }
 
 // Add interface for complete form data
@@ -62,6 +63,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   setFormEdited,
   eachCustomerCode,
   setIsCustomerDetailsDrawerOpen,
+  openCustomFieldsDrawer,
 }) => {
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
@@ -976,6 +978,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         setIsSwitchOn={setIsSwitchOn}
         customFields={customFields}
         updateCustomFieldValue={updateCustomFieldValue}
+        openCustomFieldsDrawer={openCustomFieldsDrawer}
       />
       <WarningModal
         open={errorModal.show}

@@ -5,16 +5,13 @@
 }
 
 .custom-fields-tab {
-  @include flexGap(column, 0px);
-  background-color: #ecf0f5;
-  flex: 1;
-  overflow-y: scroll;
-
   &-form {
     @include flexGap(column, 8px);
+    background-color: #ecf0f5;
     flex: 1;
     padding: 16px;
     padding-right: 10px;
+    overflow-y: scroll;
 
     &-warning {
       @include flexGap(row, 8px);
@@ -32,6 +29,10 @@
         .text-btn {
           text-decoration: underline;
           cursor: pointer;
+
+          &:hover {
+            font-weight: 500;
+          }
         }
       }
     }

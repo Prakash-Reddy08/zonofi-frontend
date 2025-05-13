@@ -9,19 +9,19 @@ interface CustomFieldsTabProps {
     id: string,
     value: string | AttributeOptionValue[]
   ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 export const CustomFieldsTab: React.FC<CustomFieldsTabProps> = ({
   customFields,
   updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   return (
-    <div className="custom-fields-tab">
-      <CustomFieldsTabForm
-        customFields={customFields}
-        updateCustomFieldValue={updateCustomFieldValue}
-      />
-      <div style={{ height: '100px' }} />
-    </div>
+    <CustomFieldsTabForm
+      customFields={customFields}
+      updateCustomFieldValue={updateCustomFieldValue}
+      openCustomFieldsDrawer={openCustomFieldsDrawer}
+    />
   );
 };
