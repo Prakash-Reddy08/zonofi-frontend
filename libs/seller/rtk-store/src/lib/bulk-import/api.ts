@@ -28,6 +28,8 @@ import {
   UpdateErpSyncSettingsRequest,
   GetErpSyncSettingResponse,
   GetAppsListResponse,
+  UninstallAppResponse,
+  InstallAppResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -272,12 +274,12 @@ export const bulkImportApi = Api.injectEndpoints({
         return {
           url: '/mdm-integration/erp-systems',
           method: 'GET',
-          params: { sellerWorkspaceId: '5695683f-17bc-4054-bbfd-9aaac092d301' },
+          params: args?.params,
         };
       },
     }),
     installApp: builder.mutation<
-      any,
+      InstallAppResponse,
       {
         body: {
           sellerWorkspaceId: string;
@@ -294,7 +296,7 @@ export const bulkImportApi = Api.injectEndpoints({
       },
     }),
     uninstallApp: builder.mutation<
-      any,
+      UninstallAppResponse,
       {
         body: {
           sellerWorkspaceId: string;

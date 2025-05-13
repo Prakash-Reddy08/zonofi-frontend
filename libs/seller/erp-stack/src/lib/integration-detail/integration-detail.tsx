@@ -62,6 +62,9 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     installAppAPIResponse,
     onUninstall,
     unInstallAppAPIResponse,
+    uploadedFile,
+    setUploadedFile,
+    erpFileUploadAPIResponse,
   } = useIntegrationDetail({ availableIntegrations, id, handleBack, appId });
   return (
     <>
@@ -79,38 +82,43 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         onSecondaryButtonClick={onUninstall}
         isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
       >
-        <div className="integration-detail__content">
-          <div className="integration-detail__main">
-            <div className="integration-detail__tabs">
-              <NewSwitchTabs
-                tabs={tabOptions}
-                selectedTab={activeTab}
-                setSelectedTab={setActiveTab}
+        {!isInstallView && (
+          <div className="integration-detail__content">
+            <div className="integration-detail__main">
+              <div className="integration-detail__tabs">
+                <NewSwitchTabs
+                  tabs={tabOptions}
+                  selectedTab={activeTab}
+                  setSelectedTab={setActiveTab}
+                />
+              </div>
+              <div className="integration-detail__description">
+                {getDescription()}
+              </div>
+            </div>
+            <div className="integration-detail__sidebar">
+              <MetadataItem
+                label="Deployment type"
+                value={metadata.deploymentType}
+              />
+              <MetadataItem
+                label="Published date"
+                value={metadata.publishedDate}
+              />
+              <MetadataItem label="Version" value={metadata.version} />
+              <MetadataItem label="Category" value={metadata.category} />
+              <MetadataItem label="Pricing" value={metadata.pricing} />
+              <MetadataItem
+                label="Compatible Editions"
+                value={metadata.compatibleEditions}
+              />
+              <MetadataItem
+                label="For Support Request"
+                value="Report an issue"
               />
             </div>
-            <div className="integration-detail__description">
-              {getDescription()}
-            </div>
           </div>
-          <div className="integration-detail__sidebar">
-            <MetadataItem
-              label="Deployment type"
-              value={metadata.deploymentType}
-            />
-            <MetadataItem
-              label="Published date"
-              value={metadata.publishedDate}
-            />
-            <MetadataItem label="Version" value={metadata.version} />
-            <MetadataItem label="Category" value={metadata.category} />
-            <MetadataItem label="Pricing" value={metadata.pricing} />
-            <MetadataItem
-              label="Compatible Editions"
-              value={metadata.compatibleEditions}
-            />
-            <MetadataItem label="For Support Request" value="Report an issue" />
-          </div>
-        </div>
+        )}
         {isInstallView && AppListCodes.TALLY === id && (
           <div className="tally-integration-setup-wrapper">
             <div className="tally-integration-setup-wrapper-header primary-font-semibold">
@@ -134,20 +142,66 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                         </div>
                       </div>
                     </div>
-                    <div className="upload-option-dropzone">
-                      <div className="upload-option-dropzone-content">
-                        <img src={SHARED_SVGS.UploadFileBlack} alt="" />
-                        <div className="upload-option-dropzone-text">
-                          <div className="upload-option-dropzone-text primary-font-regular">
-                            Drop file here or{' '}
-                            <span className="browse-link">Browse</span>
-                          </div>
-                          <div className="upload-option-dropzone-hint primary-font-regular">
-                            Upload XML file to process it
+                    <div
+                      className={`upload-option-dropzone ${
+                        isDragOver ? 'drag-over' : ''
+                      }`}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setIsDragOver(true);
+                      }}
+                      onDragLeave={() => setIsDragOver(false)}
+                      onDrop={handleDrop}
+                    >
+                      {!uploadedFile && (
+                        <div className="upload-option-dropzone-content">
+                          <img src={SHARED_SVGS.UploadFileBlack} alt="" />
+                          <div className="upload-option-dropzone-text">
+                            <div className="upload-option-dropzone-text primary-font-regular">
+                              Drop file here or{' '}
+                              <span
+                                className="browse-link"
+                                onClick={openFileSelector}
+                              >
+                                Browse
+                              </span>
+                            </div>
+                            <div className="upload-option-dropzone-hint primary-font-regular">
+                              Upload XML file to process it
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      )}
+                      {uploadedFile && (
+                        <div className="integration-uploaded-file-container">
+                          <div className="file-name primary-font-regular">
+                            {uploadedFile?.name || 'Unknown File Name'}
+                          </div>
+                          <div className="file-actions">
+                            <img
+                              src={SHARED_SVGS.CloseRed}
+                              onClick={() => setUploadedFile(undefined)}
+                              alt=""
+                            />
+                            <img
+                              src={SHARED_SVGS.RefreshIcon}
+                              alt=""
+                              onClick={openFileSelector}
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
+                    <ZoButton
+                      onClick={onFileUpload}
+                      label={'Upload'}
+                      variant="primary"
+                      className="tally-integration-app-upload-btn"
+                      disabled={
+                        !uploadedFile || erpFileUploadAPIResponse?.isLoading
+                      }
+                      isLoading={erpFileUploadAPIResponse?.isLoading}
+                    />
                   </div>
                 </div>
               </div>

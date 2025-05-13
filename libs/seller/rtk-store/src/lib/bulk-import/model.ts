@@ -969,3 +969,37 @@ export interface GetAppsListResponse {
   createdBy: string;
   isSubscribed: boolean;
 }
+
+export interface UninstallAppResponse {
+  id: string;
+  subscriptionId: string;
+  name: string;
+  code: string;
+  subtitle: string;
+  logo: string;
+  description: string;
+  landingPage: any;
+  attributes: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy: string;
+  isSubscribed: boolean;
+}
+
+export interface InstallAppResponse {
+  id: string;
+  subscriptionId: string;
+  name: string;
+  code: string;
+  subtitle: string;
+  logo: string;
+  description: string;
+  landingPage: any;
+  attributes: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy: string;
+  isSubscribed: boolean;
+}
