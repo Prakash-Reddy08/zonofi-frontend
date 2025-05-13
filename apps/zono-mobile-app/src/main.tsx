@@ -7,6 +7,14 @@ import * as appVersion from '../package.json';
 import { Platform } from 'react-native';
 import { getConfigValue } from '@zonofi/common';
 import Bugsnag from '@bugsnag/react-native';
+import messaging from '@react-native-firebase/messaging';
+import notifee, {
+  AndroidCategory,
+  AndroidImportance,
+  AndroidVisibility,
+  EventType,
+} from '@notifee/react-native';
+import { CallScreen } from './screens/call-screen/call-screen';
 
 let appToken;
 
@@ -66,4 +74,71 @@ if (!__DEV__) {
   }
 }
 
+// Register background handler
+messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+  console.log('Message handled in the background!', remoteMessage);
+
+  if (remoteMessage.data?.type === 'call') {
+    await notifee.displayNotification({
+      title: 'Incoming Call',
+      body: 'Someone is calling...',
+      android: {
+        channelId: 'call_channel',
+        category: AndroidCategory.CALL,
+        importance: AndroidImportance.HIGH,
+        visibility: AndroidVisibility.PUBLIC,
+        pressAction: {
+          id: 'default',
+          launchActivity: 'com.zotok.CustomActivity',
+        },
+        actions: [
+          {
+            title: 'Accept',
+            pressAction: {
+              id: 'accept',
+              launchActivity: 'default',
+            },
+          },
+          {
+            title: 'Decline',
+            pressAction: {
+              id: 'reject',
+            },
+          },
+        ],
+        fullScreenAction: {
+          id: 'default',
+          launchActivity: 'com.zotok.CustomActivity',
+        },
+        sound: 'ring',
+        timestamp: Date.now(),
+        showTimestamp: true,
+      },
+    });
+  }
+});
+
+// --- Background event handler (Notifee) ---
+notifee.onBackgroundEvent(async ({ type, detail }) => {
+  const { notification, pressAction } = detail;
+
+  console.log('Notifee background event:', type);
+
+  if (type === EventType.ACTION_PRESS && pressAction?.id === 'answer') {
+    // Handle "answer" action when app is in background/killed
+    console.log('User answered the call');
+    // Possibly launch a call screen or handle logic
+  }
+
+  if (type === EventType.PRESS) {
+    console.log('Notification was pressed');
+    // Navigate or handle tap
+  }
+
+  // Don't forget to remove the notification if
+  if (notification?.id) await notifee.cancelNotification(notification?.id);
+});
+
 AppRegistry.registerComponent('Zotok', () => App);
+
+AppRegistry.registerComponent('custom', () => CallScreen);

@@ -1,4 +1,8 @@
-import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
+import notifee, {
+  AndroidCategory,
+  AndroidImportance,
+  EventType,
+} from '@notifee/react-native';
 import { NavigationService } from './navigation-service';
 import { ZONOAPPROUTES } from '../constants';
 import messaging from '@react-native-firebase/messaging';
@@ -9,47 +13,61 @@ import {
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 
-export const useNotificationServices = () => {
-  // Create a notification channel
-  const createChannel = async () => {
-    return notifee.createChannel({
-      id: 'orders',
-      name: 'Orders',
-      sound: 'default',
+// Create a notification channel
+const getChannel = async (type: string) => {
+  if (type === 'call') {
+    return await notifee.createChannel({
+      id: 'call_channel',
+      name: 'Incoming Calls',
+      sound: 'ring',
       importance: AndroidImportance.HIGH,
       vibration: true,
       vibrationPattern: [300, 500],
     });
-  };
+  }
+  return await notifee.createChannel({
+    id: 'orders',
+    name: 'Orders',
+    sound: 'default',
+    importance: AndroidImportance.HIGH,
+    vibration: true,
+    vibrationPattern: [300, 500],
+  });
+};
 
-  // Display a notification to the user
-  const displayNotification = async (
-    title: string,
-    body: string,
-    data: { [key: string]: string | number | object }
-  ) => {
-    try {
-      const channelId = await createChannel();
-      await notifee.displayNotification({
-        title,
-        body,
-        android: {
-          channelId,
-          smallIcon: 'ic_launcher',
-          pressAction: {
-            id: 'default',
-          },
-          sound: 'default',
-          importance: AndroidImportance.HIGH,
-          vibrationPattern: [300, 500],
+// Display a notification to the user
+export const displayNotification = async (
+  title: string,
+  body: string,
+  data: { [key: string]: string | number | object }
+) => {
+  try {
+    const channelId = await getChannel(String(data?.type));
+    console.log('Channel ID:', channelId);
+    await notifee.displayNotification({
+      title,
+      body,
+      android: {
+        channelId,
+        category: AndroidCategory.CALL,
+        fullScreenAction: {
+          id: 'incoming_call_screen', // this triggers an Intent
         },
-        data,
-      });
-    } catch (error) {
-      console.error('Error displaying notification:', error);
-    }
-  };
+        pressAction: {
+          id: 'default',
+        },
+        sound: 'ring',
+        importance: AndroidImportance.HIGH,
+        autoCancel: false,
+      },
+      data,
+    });
+  } catch (error) {
+    console.error('Error displaying notification:', error);
+  }
+};
 
+export const useNotificationServices = () => {
   // Navigate to the order detail screen
   const navigateToOrderDetailScreen = (
     workspaceId?: string | number | object,
