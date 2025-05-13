@@ -8,6 +8,7 @@ import {
   useAddCustomersMutation,
   dispatch,
   updateChecklistItemCompleted,
+  getShowChecklistSidebar,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -28,6 +29,8 @@ import CustomerDetails from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './customer-details-drawer.scss';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -63,6 +66,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   ellipsisEnabled = true,
   assignActionHandler,
 }) => {
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [isLoading, setIsLoading] = useState(true);
@@ -364,7 +369,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       <Drawer
         open={openDrawer}
         onClose={() => {
-          dispatch(updateChecklistItemCompleted('View and Edit Customer'));
           setOpenDrawer(false);
           setCustomerDetails({});
           closeDrawer();
@@ -504,6 +508,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       onClick={() => {
                         setOpenDrawer(false);
                         // closeDrawer();
+                        isChecklistSidebarRendering &&
+                          dispatch(
+                            updateChecklistItemCompleted(
+                              'View and Edit Customers'
+                            )
+                          );
                         onClickEdit &&
                           onClickEdit(selectedId, customerCode ?? '');
                       }}
@@ -514,9 +524,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 <div
                   className="customer-details-drawer-close-icon"
                   onClick={() => {
-                    dispatch(
-                      updateChecklistItemCompleted('View and Edit Customer')
-                    );
+                    isChecklistSidebarRendering &&
+                      dispatch(
+                        updateChecklistItemCompleted('View and Edit Customers')
+                      );
                   }}
                 >
                   <img
@@ -543,10 +554,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     </Modal>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue } from '@zonofi/common';
-import { CustomersData } from '../customers-data';
 
 const styles = EStyleSheet.create({
   text: {

@@ -289,7 +289,8 @@ const Customers: React.FC = () => {
   // }, []);
 
   useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Customer List'));
+    isChecklistSidebarRendering &&
+      dispatch(updateChecklistItemCompleted('Review Customer List'));
   }, []);
 
   const navigateBackToHome = () => {
