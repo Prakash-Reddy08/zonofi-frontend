@@ -46,7 +46,7 @@ export const CustomFieldTypeDropdown: React.FC<
       onSelectValue={(val) => {
         updateCustomFieldValue(id, val);
       }}
-      placeholder={''}
+      placeholder={'Select'}
       title={displayName}
     />
   );

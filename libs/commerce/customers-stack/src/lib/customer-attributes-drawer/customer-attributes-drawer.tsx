@@ -53,10 +53,7 @@ export const CustomerAttributesDrawer: React.FC<
       ) : (
         <AddNewCustomFieldsDrawer
           onCloseAddNew={onCloseAddNew}
-          onCloseDrawer={() => {
-            onCloseDrawer();
-            setDisplayListDrawer(true);
-          }}
+          onCloseDrawer={onCloseDrawer}
           editDetails={editDetails}
           setToastObj={setToastObj}
         />

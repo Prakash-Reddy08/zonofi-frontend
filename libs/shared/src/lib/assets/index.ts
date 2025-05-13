@@ -543,6 +543,7 @@ import { ReactComponent as FieldTypeDropdownIconComponent } from './svgs/field-t
 import { ReactComponent as FieldTypeCheckboxIconComponent } from './svgs/field-type-checkbox.svg';
 import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-date.svg';
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
+import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -596,6 +597,7 @@ export const SHARED_PNGS = {
   NoCategoryImage,
   NoOrdersImage,
   NoDispatchImage,
+  NoCustomFieldsImage,
 };
 
 export const SHARED_SVGS = {

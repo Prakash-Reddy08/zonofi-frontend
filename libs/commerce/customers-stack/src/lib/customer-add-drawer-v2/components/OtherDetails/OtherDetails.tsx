@@ -174,6 +174,7 @@ interface OtherDetailsProps {
     id: string,
     value: string | AttributeOptionValue[]
   ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 interface DivisionOption {
@@ -215,6 +216,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   setIsSwitchOn,
   customFields,
   updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   // RTK Queries
 
@@ -1034,9 +1036,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div>
             </div>
           </section>
-
-          {/* Add extra space at bottom for footer visibility */}
-          <div style={{ height: '100px' }} />
         </div>
       )}
       {selectedTab === 1 && (
@@ -1066,9 +1065,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <CustomFieldsTab
           customFields={customFields}
           updateCustomFieldValue={updateCustomFieldValue}
+          openCustomFieldsDrawer={openCustomFieldsDrawer}
         />
       )}
 
+      <div style={{ height: '70px' }} />
       {/* Add form actions footer */}
       <div
         className="form-actions"
