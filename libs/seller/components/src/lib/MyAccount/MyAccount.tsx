@@ -213,10 +213,6 @@ export const MyAccount: React.FC = () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, [hostedPageId, workspaceId]);
-  useEffect(() => {
-    fetchWorkspace();
-    getHierarchyList({ workspaceId: workspaceId });
-  }, []);
 
   useEffect(() => {
     if (paymentStatusRes?.data?.status === 'paid') {
@@ -330,7 +326,6 @@ export const MyAccount: React.FC = () => {
     };
   }, [getCreditAndBillilngAPIResponse.data]);
 
-
   useEffect(() => {
     if (
       updateWorkspaceDetailsResponse?.data &&
@@ -346,6 +341,7 @@ export const MyAccount: React.FC = () => {
         })
       );
       onCloseModal();
+      fetchWorkspace();
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
         showToast({
@@ -448,7 +444,9 @@ export const MyAccount: React.FC = () => {
                 tradeName={workspaceData?.spaceName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={workspaceData?.businessDetails?.physicalAddress?.formatted}
+                address={
+                  workspaceData?.businessDetails?.physicalAddress?.formatted
+                }
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
@@ -634,7 +632,9 @@ export const MyAccount: React.FC = () => {
                   tradeName={workspaceData?.businessDetails?.legalName}
                   gstin={workspaceData?.businessDetails?.gstin}
                   validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                  address={workspaceData?.businessDetails?.physicalAddress?.formatted}
+                  address={
+                    workspaceData?.businessDetails?.physicalAddress?.formatted
+                  }
                   email={workspaceData?.businessDetails.companyEmail || '-'}
                   referenceCode={workspaceData?.code || '-'}
                   onEdit={openCompanyEdit}
