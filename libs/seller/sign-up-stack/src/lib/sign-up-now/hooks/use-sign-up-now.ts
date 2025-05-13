@@ -147,6 +147,11 @@ export const useSignUpNow = ({
           setResendEnabled(false);
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
+        }else if (sendOtpAPIResponse?.data?.message){
+          setInputErrors({
+            isError:true,
+            errorMsg:sendOtpAPIResponse?.data?.message
+          });
         }
       } else {
         navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
