@@ -27,7 +27,7 @@ import {
 } from '@zonofi/seller-components';
 // import usertour from 'usertour.js';
 import { useHome } from './useHome';
-import { initializeUserChecklist } from '@zonofi/shared';
+// import { initializeUserChecklist } from '@zonofi/shared';
 
 declare global {
   interface Window {
