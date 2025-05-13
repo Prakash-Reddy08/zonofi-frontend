@@ -18,7 +18,6 @@ interface ContactEditModalProps {
   setIsSaveActive: React.Dispatch<React.SetStateAction<boolean>>;
   userDetails: UserDetails;
   setUserDetails: React.Dispatch<React.SetStateAction<UserDetails>>;
-  setModal: React.Dispatch<React.SetStateAction<boolean>>;
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
   isSaving?: boolean;
@@ -30,7 +29,6 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
   setIsSaveActive,
   userDetails,
   setUserDetails,
-  setModal,
   addressErrorMsg,
   setAddressErrorMsg,
   isSaving,
