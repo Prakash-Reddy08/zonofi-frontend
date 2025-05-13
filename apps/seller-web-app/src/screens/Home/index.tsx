@@ -134,9 +134,9 @@ export const HomeLayout = () => {
       if (shouldNewHomePageBeRendered) {
         setNewHomeScreen(true);
         if (isAuthenticated) {
-          (async () => {
-            await initializeUserChecklist(USER_ID);
-          })();
+          // (async () => {
+          //   await initializeUserChecklist(USER_ID);
+          // })();
         }
       } else {
         setNewHomeScreen(false);
