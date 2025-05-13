@@ -43,9 +43,21 @@ export const useIntegrations = ({
     }
   };
   useEffect(() => {
+    const hasCustomApp = appListData?.some(
+      (app) => app.code === AppListCodes.CUSTOM
+    );
     setIntegrations(
       availableIntegrationApps.map((integration) => {
-        const apiData = appListData?.find((app) => app.code === integration.id);
+        const apiData = appListData?.find((app) => {
+          if (hasCustomApp && integration.id === AppListCodes.ZOSYNC)
+            return undefined;
+          return (
+            app.code ===
+            (hasCustomApp && app.code === AppListCodes.CUSTOM
+              ? AppListCodes.ZOSYNC
+              : integration.id)
+          );
+        });
         return {
           ...integration,
           isInstalled: apiData?.isSubscribed || false,

@@ -331,7 +331,6 @@ export const useAddNewCustomFields = ({
 
   const onClickSave = () => {
     if (validateForm()) {
-      debugger;
       let validationRules: ValidationRules = {};
       let attributeOptions: AttributeOption[] = [];
       if (customFieldsFormData.fieldType.value === 'text') {

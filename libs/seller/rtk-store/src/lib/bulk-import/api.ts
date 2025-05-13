@@ -28,6 +28,10 @@ import {
   UpdateErpSyncSettingsRequest,
   GetErpSyncSettingResponse,
   GetAppsListResponse,
+  UninstallAppResponse,
+  InstallAppResponse,
+  GetCredentialsResponse,
+  GenerateCredentialResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -272,12 +276,12 @@ export const bulkImportApi = Api.injectEndpoints({
         return {
           url: '/mdm-integration/erp-systems',
           method: 'GET',
-          params: { sellerWorkspaceId: '5695683f-17bc-4054-bbfd-9aaac092d301' },
+          params: args?.params,
         };
       },
     }),
     installApp: builder.mutation<
-      any,
+      InstallAppResponse,
       {
         body: {
           sellerWorkspaceId: string;
@@ -294,7 +298,7 @@ export const bulkImportApi = Api.injectEndpoints({
       },
     }),
     uninstallApp: builder.mutation<
-      any,
+      UninstallAppResponse,
       {
         body: {
           sellerWorkspaceId: string;
@@ -306,6 +310,38 @@ export const bulkImportApi = Api.injectEndpoints({
         return {
           url: `/mdm-integration/erp-systems/uninstall`,
           method: 'DELETE',
+          body: arg?.body,
+        };
+      },
+    }),
+    getCredentials: builder.query<
+      GetCredentialsResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    generateCredentials: builder.mutation<
+      GenerateCredentialResponse,
+      {
+        body: {
+          workspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'POST',
           body: arg?.body,
         };
       },
@@ -329,4 +365,6 @@ export const {
   useLazyGetAppsListQuery,
   useInstallAppMutation,
   useUninstallAppMutation,
+  useLazyGetCredentialsQuery,
+  useGenerateCredentialsMutation,
 } = bulkImportApi;

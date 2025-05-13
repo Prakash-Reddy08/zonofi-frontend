@@ -128,7 +128,7 @@
       flex-direction: column;
       gap: 20px;
       justify-content: space-between;
-
+      width: 100%;
       &-content {
         flex: 1;
         display: flex;
@@ -165,8 +165,11 @@
     .upload-option-dropzone {
       border: 1px dashed #32a7e8;
       border-radius: 4px;
-      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       text-align: center;
+      min-height: 98px;
       margin-top: 5px;
       background-color: #ebf6fd;
       &-content {
@@ -204,4 +207,29 @@
   width: max-content;
   padding: 6px 12px;
   height: max-content;
+}
+
+.integration-uploaded-file-container {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  .file-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 50%;
+  }
+  .file-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    cursor: pointer;
+  }
+}
+.upload-option-dropzone.drag-over {
+  border: 2px dashed #007bff;
+  background-color: #f0f8ff;
+}
+.tally-integration-app-upload-btn {
+  width: 100%;
 }
