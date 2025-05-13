@@ -4,16 +4,13 @@ import {
   getChecklistSidebarCompletionStatus,
   getUserId,
   isSidebarStateChanged,
-  updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
-  updateIsSidebarStateChanged,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { io, Socket } from 'socket.io-client';
+import { useLocation } from 'react-router-dom';
+import { Socket } from 'socket.io-client';
 import hash from 'object-hash';
 import { getSocket } from '@zonofi/shared';
 
