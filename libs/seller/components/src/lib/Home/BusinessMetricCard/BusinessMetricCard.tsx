@@ -21,6 +21,7 @@ import {
   Tooltip,
   ReferenceLine,
   ResponsiveContainer,
+  YAxis,
 } from 'recharts';
 import './BusinessMetricCard.scss';
 import { isNull, isUndefined } from 'lodash';
@@ -292,7 +293,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                   dy: 8,
                 }}
               />
-
+              <YAxis yAxisId="left" hide />
               <Tooltip
                 content={<CustomTooltip />}
                 cursor={{ fill: 'transparent' }}
@@ -307,14 +308,14 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 />
               )}
               <Bar
-                yAxisId="right"
+                yAxisId="left"
                 dataKey="currValue"
                 fill="#0067FF"
                 fontFamily="Segoe-UI-VF"
                 cursor="pointer"
               />
               <ReferenceLine
-                yAxisId="right"
+                yAxisId="left"
                 y={
                   metricsData?.data?.avgTotal
                     ? metricsData?.data?.avgTotal?.toFixed(2)
