@@ -290,12 +290,8 @@ export const useGetChatActions = (
         ].includes(k)
       )
       .map(([k, v]) => ({ ...v, id: k as ChatActions }));
-    return isWeb()
-      ? [...reqIssueAction, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...reqIssueAction];
+    return [...reqIssueAction, ...MEDIA_ACTIONS];
   } else {
-    return isWeb()
-      ? [...OTHER_ACTIONS, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...OTHER_ACTIONS];
+    return [...OTHER_ACTIONS, ...MEDIA_ACTIONS];
   }
 };
