@@ -45,6 +45,8 @@ export const CustomFieldTypeNumber: React.FC<CustomFieldTypeNumberProps> = ({
       customZoInputContinaerTitle={{
         fontSize: '12px',
       }}
+      showIcon={description !== '' || description !== undefined}
+      helperText={description && description}
       placeholder="Enter"
     />
   );

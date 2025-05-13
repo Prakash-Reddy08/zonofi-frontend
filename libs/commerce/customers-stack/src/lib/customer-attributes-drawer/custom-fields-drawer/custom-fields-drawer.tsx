@@ -1,10 +1,16 @@
 import { Drawer } from '@mui/material';
-import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  TableSkeleton,
+  Tooltip,
+} from '@zonofi/shared';
 import React from 'react';
 import './custom-fields-drawer.scss';
 import { useCustomFieldsDrawer } from './hooks/use-custom-fields-drawer';
-import { ActionsMenu } from './common';
+import { ActionsMenu, CustomFieldsDrawerEmptyState } from './common';
 import { Attribute } from '@zonofi/seller-rtk-store';
+import { ZoTooltip } from '@zonofi/zo-components';
 
 interface CustomFieldsDrawerProps {
   displayListDrawer: boolean;
@@ -27,8 +33,17 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
 
   const getFieldsData = () => {
     const data = attributes?.map((item) => {
+      const displayName = item?.displayName;
+      const shortenedName =
+        displayName.length > 15
+          ? displayName.slice(0, 15) + '...'
+          : displayName;
       return {
-        displayName: item?.displayName,
+        displayName: (
+          <ZoTooltip title={displayName} placement="left">
+            <span className="table-field">{shortenedName}</span>
+          </ZoTooltip>
+        ),
         type: item?.type,
         actions: (
           <ActionsMenu
@@ -87,13 +102,15 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
         <div className="custom-fields-drawer-body-table">
           {isLoading ? (
             <TableSkeleton columnCount={2} />
-          ) : (
+          ) : length > 0 ? (
             <AllInclusiveTable
               columns={columns}
               data={getFieldsData() || []}
               wrapperClassName="fixActionColumn"
               isLastColumnFixed={true}
             />
+          ) : (
+            <CustomFieldsDrawerEmptyState onClick={onAddNewClick} />
           )}
         </div>
       </div>

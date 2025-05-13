@@ -47,6 +47,8 @@ export const CustomFieldTypeText: React.FC<CustomFieldTypeTextProps> = ({
           updateCustomFieldValue(id, value);
         },
       }}
+      showIcon={description !== '' || description !== undefined}
+      helperText={description && description}
       placeholder="Enter"
     />
   );

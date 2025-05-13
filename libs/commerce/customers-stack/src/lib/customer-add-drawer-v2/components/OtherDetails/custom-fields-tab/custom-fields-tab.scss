@@ -8,11 +8,11 @@
   @include flexGap(column, 0px);
   background-color: #ecf0f5;
   flex: 1;
+  overflow-y: scroll;
 
   &-form {
     @include flexGap(column, 8px);
     flex: 1;
-    overflow-y: scroll;
     padding: 16px;
     padding-right: 10px;
 

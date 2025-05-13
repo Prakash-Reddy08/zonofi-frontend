@@ -21,7 +21,8 @@ export const FieldInputType: React.FC<FieldInputTypeProps> = ({
   return (
     <div className="field-input-type">
       <span className="field-input-type-heading primary-font-semibold">
-        Input Type<span>*</span>
+        Input Type <span className="sub-text">{'(Validation Rules)'}</span>
+        <span>*</span>
       </span>
       <div className="field-input-type-item">
         <img

@@ -5,7 +5,10 @@ import { AttributeOptionValue, CustomerAttribute } from '../../../types';
 
 interface CustomFieldsTabProps {
   customFields: CustomerAttribute[];
-  updateCustomFieldValue: (id: string, value: string | AttributeOptionValue[]) => void;
+  updateCustomFieldValue: (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => void;
 }
 
 export const CustomFieldsTab: React.FC<CustomFieldsTabProps> = ({
@@ -18,6 +21,7 @@ export const CustomFieldsTab: React.FC<CustomFieldsTabProps> = ({
         customFields={customFields}
         updateCustomFieldValue={updateCustomFieldValue}
       />
+      <div style={{ height: '100px' }} />
     </div>
   );
 };

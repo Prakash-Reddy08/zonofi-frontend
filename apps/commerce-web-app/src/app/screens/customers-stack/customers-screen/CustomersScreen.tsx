@@ -2206,12 +2206,14 @@ const Customers: React.FC = () => {
         eachCustomerCode={selectedCustomerCode}
       />
 
-      <CustomerAttributesDrawer
-        drawerOpen={isCustomFieldsDrawerOpen}
-        onCloseDrawer={() => {
-          closeCustomFieldsDrawer();
-        }}
-      />
+      {isCustomFieldsDrawerOpen && (
+        <CustomerAttributesDrawer
+          drawerOpen={isCustomFieldsDrawerOpen}
+          onCloseDrawer={() => {
+            closeCustomFieldsDrawer();
+          }}
+        />
+      )}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

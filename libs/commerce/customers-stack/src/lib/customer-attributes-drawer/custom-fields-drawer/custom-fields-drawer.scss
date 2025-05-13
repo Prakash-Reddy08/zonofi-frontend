@@ -129,4 +129,41 @@
       }
     }
   }
+
+  &-empty-state {
+    @include flexGap(column, 16px);
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 0px 100px;
+
+    .empty-state-image {
+      width: 120px;
+      height: 120px;
+    }
+
+    .empty-state-text {
+      @include flexGap(column, 4px);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+
+      &-heading {
+        font-size: 14px;
+        line-height: 20px;
+        color: #000000;
+      }
+
+      &-subheading {
+        font-size: 14px;
+        line-height: 20px;
+        color: #000000;
+      }
+    }
+
+    .empty-state-btn {
+      width: 120px;
+      height: 44px;
+    }
+  }
 }

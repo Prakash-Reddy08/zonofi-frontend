@@ -3,8 +3,10 @@ import {
   CustomFieldsForm,
   CustomFieldsFormErrors,
   ErrorObj,
+  ErrorToast,
   FieldTypeEnum,
   InputTypeEnum,
+  ToastType,
 } from '../common';
 import { DragEndEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
@@ -63,6 +65,12 @@ export const useAddNewCustomFields = ({
     useState<CustomFieldsFormErrors>(customFieldsFormErrorsInitialState);
   const [isDisplayNameHover, setIsDisplayNameHover] = useState<boolean>(false);
   const [isDescriptionHover, setIsDescriptionHover] = useState<boolean>(false);
+  const [errorToast, setErrorToast] = useState<ErrorToast>({
+    toastTitle: '',
+    toastMsg: '',
+    toastOpen: false,
+    toastType: ToastType.ERROR,
+  });
 
   const [createAttributeReq, createAttributeRes] = useCreateAttributeMutation();
   const [updateAttributeReq, updateAttributeRes] = useUpdateAttributeMutation();
@@ -456,6 +464,13 @@ export const useAddNewCustomFields = ({
         toastMessage: 'Custom Field Created Successfully',
       });
       onCloseDrawer();
+    } else if (createAttributeRes?.isError) {
+      setErrorToast({
+        toastTitle: 'Error',
+        toastMsg: (createAttributeRes?.error as any)?.data.message,
+        toastOpen: true,
+        toastType: ToastType.ERROR,
+      });
     }
   }, [createAttributeRes]);
 
@@ -466,6 +481,13 @@ export const useAddNewCustomFields = ({
         toastMessage: 'Custom Field Updated Successfully',
       });
       onCloseDrawer();
+    } else if (updateAttributeRes?.isError) {
+      setErrorToast({
+        toastTitle: 'Error',
+        toastMsg: (updateAttributeRes?.error as any)?.data.message,
+        toastOpen: true,
+        toastType: ToastType.ERROR,
+      });
     }
   }, [updateAttributeRes]);
 
@@ -559,6 +581,8 @@ export const useAddNewCustomFields = ({
     isDescriptionHover,
     setIsDisplayNameHover,
     setIsDescriptionHover,
+    errorToast,
+    setErrorToast,
     customFieldsFormErrors,
     isAttributeBeingAdded: createAttributeRes?.isLoading,
     updateFormData,
