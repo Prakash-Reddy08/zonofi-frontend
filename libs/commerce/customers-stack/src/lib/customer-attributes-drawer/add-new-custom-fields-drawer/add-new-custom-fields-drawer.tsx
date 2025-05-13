@@ -17,6 +17,7 @@ import {
   FieldTypeTime,
 } from './common';
 import { useAddNewCustomFields } from './hooks/use-add-new-custom-fields';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface AddNewCustomFieldsDrawerProps {
   onCloseAddNew: () => void;
@@ -38,6 +39,8 @@ export const AddNewCustomFieldsDrawer: React.FC<
     isDescriptionHover,
     setIsDisplayNameHover,
     setIsDescriptionHover,
+    errorToast,
+    setErrorToast,
     isAttributeBeingAdded,
     updateFormData,
     updateFieldProps,
@@ -54,7 +57,7 @@ export const AddNewCustomFieldsDrawer: React.FC<
     handleClearAllCheckboxOptions,
     handleCheckboxDragEnd,
   } = useAddNewCustomFields({
-    onCloseDrawer: onCloseDrawer,
+    onCloseDrawer: onCloseAddNew,
     editDetails: editDetails,
     setToastObj: setToastObj,
   });
@@ -284,6 +287,20 @@ export const AddNewCustomFieldsDrawer: React.FC<
           className="add-new-custom-fields-drawer-footer-save"
         />
       </div>
+      <Toast
+        open={errorToast.toastOpen}
+        setToast={() =>
+          setErrorToast({
+            ...errorToast,
+            toastTitle: '',
+            toastMsg: '',
+            toastOpen: false,
+          })
+        }
+        title={errorToast.toastTitle}
+        description={errorToast.toastMsg}
+        toastType={errorToast.toastType}
+      />
     </div>
   );
 };

@@ -1,12 +1,7 @@
 import { Api } from '../api';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 import {
-  ListInputItemOptions,
-  SiftScreenEnum,
-  addListInputItems,
-  mapDataToInputItems,
-  updateSiftByScreen,
-} from '../filter';
-import {
+  CreateSurveyFormRequest,
   GetSurveyFormByIdRequest,
   GetSurveyFormByIdResponse,
   ListSurveyFormsRequest,
@@ -107,6 +102,16 @@ export const SurveyFormsApi = Api.injectEndpoints({
         };
       },
     }),
+    createSurveyForm: builder.mutation<any, CreateSurveyFormRequest>({
+      query(arg) {
+        return {
+          url: '/hub/bot/api/v1/forms',
+          method: 'POST',
+          body: arg.body,
+          params: arg.params
+        };
+      },
+    }),
   }),
 });
 
@@ -115,4 +120,5 @@ export const {
   useSubmitSurveyFormMutation,
   useLazyListSurveyFormsQuery,
   useLazySurveyDetailsQuery,
+  useCreateSurveyFormMutation,
 } = SurveyFormsApi;

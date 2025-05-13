@@ -25,7 +25,6 @@ export const FieldTypeText: React.FC<FieldTypeTextProps> = ({
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}
       />
-      <FieldSeperator color="#f0f0f0" />
       <FieldInputType
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}

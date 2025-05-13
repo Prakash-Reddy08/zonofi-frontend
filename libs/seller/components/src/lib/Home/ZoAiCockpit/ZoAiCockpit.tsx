@@ -193,7 +193,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                         {'% '}
                       </span>
                     </div>
-                  ) : (
+                  ) : compare ? (
                     <div
                       style={{
                         ...globalStyles.displayFlex,
@@ -218,7 +218,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                         {'% '}
                       </span>
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
             );
@@ -246,16 +246,20 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         )}
       </div>
-      <div
-        style={{
-          flex: '1 1 0',
-          borderTop: '1px solid #D9D9D9',
-        }}
-      ></div>
-      <ZoAiAnalysis
-        kpiDetailsList={kpiDetailsList}
-        isKpiLoading={isKpiLoading}
-      />
+      {compare && (
+        <>
+          <div
+            style={{
+              flex: '1 1 0',
+              borderTop: '1px solid #D9D9D9',
+            }}
+          ></div>
+          <ZoAiAnalysis
+            kpiDetailsList={kpiDetailsList}
+            isKpiLoading={isKpiLoading}
+          />
+        </>
+      )}
     </div>
   );
 };
