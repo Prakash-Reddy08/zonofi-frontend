@@ -164,7 +164,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                     ...firmDetails,
                     gstin: newValue,
                   });
-                  setIsSaveActive(isGstinDisabled);
+                  setIsSaveActive(true);
                 },
               }}
             />
@@ -197,7 +197,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             title="Valid Till"
             placeholder="DD-MM-YYYY"
             value={null}
-            disabled={true}
+            disabled={isGstinDisabled}
             onChange={(e) => {
               return;
               //   const formattedDate = e ? e.format('YYYY-MM-DD') : '';

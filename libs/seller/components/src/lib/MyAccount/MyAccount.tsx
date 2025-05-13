@@ -180,12 +180,10 @@ export const MyAccount: React.FC = () => {
   };
 
   const isGstinDisabled =
-    (_.isEmpty(workspaceData?.businessDetails?.gstin) ||
-      _.isUndefined(workspaceData?.businessDetails?.gstin) ||
-      _.isNull(workspaceData?.businessDetails?.gstin) ||
-      addressErrorMsg?.gstNumber.isShow) &&
-    workspaceResponse?.isSuccess &&
-    !_.isEmpty(workspaceResponse?.data)
+    _.isEmpty(workspaceData?.businessDetails?.gstin) ||
+    _.isUndefined(workspaceData?.businessDetails?.gstin) ||
+    _.isNull(workspaceData?.businessDetails?.gstin) ||
+    addressErrorMsg?.gstNumber.isShow
       ? false
       : true;
 
