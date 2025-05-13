@@ -126,7 +126,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     }, [payload]);
 
     if (active && payload && payload?.length) {
-      return (
+      return compare ? (
         <div className="custom-tooltip" style={customTooltipStyles}>
           <span className="primary-font-regular comms-font-size-regular">
             {payload?.[0].payload?.tooltipValue}
@@ -143,6 +143,20 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             className="primary-font-regular comms-font-size-regular"
             style={{ color: payload?.[0].fill }}
           >{`Before: ${
+            isCurrency
+              ? getAmountFormatted(payload?.[0]?.value)
+              : payload?.[0]?.value
+          }`}</span>
+        </div>
+      ) : (
+        <div className="custom-tooltip" style={customTooltipStyles}>
+          <span className="primary-font-regular comms-font-size-regular">
+            {payload?.[0].payload?.tooltipValue}
+          </span>
+          <span
+            className="primary-font-regular font comms-font-size-regular"
+            style={{ color: payload?.[0]?.fill }}
+          >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
               ? getAmountFormatted(payload?.[0]?.value)
               : payload?.[0]?.value
@@ -210,38 +224,41 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 />
               )}
 
-              <span className="tooltip-container">
-                <span>
-                  <span
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      color: isAbs ? '#DD360C' : '#2ABB7F',
-                    }}
-                    className="seller-font-size-small"
-                  >
-                    {Math.abs(
-                      Math.round(
-                        (metricsData?.data?.percentageIncrease
-                          ? metricsData?.data?.percentageIncrease
-                          : 0 + Number.EPSILON) * 100
-                      ) / 100
-                    )}
-                    {'% '}
+              {compare && (
+                <span className="tooltip-container">
+                  <span>
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: isAbs ? '#DD360C' : '#2ABB7F',
+                      }}
+                      className="seller-font-size-small"
+                    >
+                      {Math.abs(
+                        Math.round(
+                          (metricsData?.data?.percentageIncrease
+                            ? metricsData?.data?.percentageIncrease
+                            : 0 + Number.EPSILON) * 100
+                        ) / 100
+                      )}
+                      {'% '}
+                    </span>
+                  </span>
+                  <span className="business-metric-card-tooltip">
+                    <div className="business-metric-card-tooltip-title primary-font-semibold comms-font-size-regular">
+                      Previous {metricsData?.title}
+                    </div>
+                    <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
+                      {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                        ? getAmountFormatted(
+                            metricsData?.data?.prevTotal / 100
+                          ) ?? '0'
+                        : getAmountFormatted(metricsData?.data?.prevTotal) ??
+                          '0'}
+                    </div>
                   </span>
                 </span>
-                <span className="business-metric-card-tooltip">
-                  <div className="business-metric-card-tooltip-title primary-font-semibold comms-font-size-regular">
-                    Previous {metricsData?.title}
-                  </div>
-                  <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
-                    {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                      ? getAmountFormatted(
-                          metricsData?.data?.prevTotal / 100
-                        ) ?? '0'
-                      : getAmountFormatted(metricsData?.data?.prevTotal) ?? '0'}
-                  </div>
-                </span>
-              </span>
+              )}
             </div>
           </div>
         )}
