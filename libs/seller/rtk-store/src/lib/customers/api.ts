@@ -429,6 +429,7 @@ export const customersApi = Api.injectEndpoints({
     searchCustomer: builder.query<
       CustomerSearchResponse,
       {
+        includeAttributes?: boolean;
         includeTeamMembers?: boolean;
         workspaceId: string;
         inviteId: string;
@@ -447,6 +448,7 @@ export const customersApi = Api.injectEndpoints({
             includeCFA: arg.includeCFA,
             customerCode: arg?.customerCode,
             includeTeamMembers: arg?.includeTeamMembers,
+            includeAttributes: arg.includeAttributes,
           },
           method: 'GET',
           ...(arg.isNoCache
