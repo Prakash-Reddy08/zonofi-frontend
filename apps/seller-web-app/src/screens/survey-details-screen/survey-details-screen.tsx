@@ -33,8 +33,8 @@ export const SurveyDetailsScreen: React.FC = () => {
           }}
         >
           <img src={SHARED_SVGS.LeftArrow} alt="" />
-          <div className="erp-product-details">
-            <div>{'Survey Name'}</div>
+          <div className="primary-font-semibold seller-font-size-medium">
+            {'Form'}
           </div>
         </div>
         <div></div>
