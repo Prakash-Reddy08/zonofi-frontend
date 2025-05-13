@@ -6,10 +6,12 @@ import {
   getUserData,
   useAppSelector,
   useLazyGetAllStatesQuery,
+  useLazyValidateGSTDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import './company-edit-modal.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ErrorMessage } from '../ErrroMessage';
+import { SVGS } from '@zonofi/commerce-design-system';
 interface CompanyEditModalProps {
   firmDetails: FirmDetails_;
   setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
@@ -44,9 +46,13 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
       label: string;
     }[]
   >([]);
+  const [validateGSTAPI, validateGSTAPIResponse] =
+    useLazyValidateGSTDetailsQuery();
   useEffect(() => {
     getStatesAPI();
   }, []);
+  const [isValidGst, setIsValidGst] = useState(false);
+  console.log(isValidGst, 'return the validGst');
   useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {
       const list: {
@@ -65,6 +71,15 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
     }
   }, [getStatesAPIResponse]);
   const isDisabled = !user?.workspaceRoles?.includes('adm');
+
+  useEffect(() => {
+    if (validateGSTAPIResponse?.isSuccess) {
+      setIsValidGst(true);
+      setIsSaveActive(true)
+    } 
+  }, [validateGSTAPIResponse]);
+
+  
   return (
     <Modal
       header="Edit Company Details"
@@ -114,7 +129,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                     ...firmDetails,
                     firmName: newValue,
                   });
-                  setIsSaveActive(true);
+                  setIsSaveActive(false);
                 },
               }}
             />
@@ -160,19 +175,54 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                     ...addressErrorMsg,
                     gstNumber: { isShow: false, msg: '' },
                   });
-                  setFirmDetails({
-                    ...firmDetails,
-                    gstin: newValue,
-                  });
+                  if (newValue.length <= 15) {
+                    setFirmDetails({
+                      ...firmDetails,
+                      gstin: newValue,
+                    });
+                  }
+
                   setIsSaveActive(true);
                 },
               }}
+              {...(!isGstinDisabled
+                ? {
+                    endAdornment: (
+                      <div className="gst-container">
+                        {!isValidGst ? (
+                          <div
+                            className="gst-container-verify"
+                            onClick={() => {
+                              validateGSTAPI(firmDetails?.gstin);
+                            }}
+                          >
+                            <span
+                              className={`${
+                                firmDetails?.gstin.length > 14
+                                  ? 'gst-container-verify-active'
+                                  : 'gst-container-verify-Inactive'
+                              }`}
+                            >
+                              verify
+                            </span>
+                          </div>
+                        ) : (
+                          <div>
+                            <img src={SVGS.Approval} alt="" />
+                          </div>
+                        )}
+                      </div>
+                    ),
+                  }
+                : {})}
             />
+
             <ErrorMessage
               message={addressErrorMsg?.gstNumber.msg}
               isShow={addressErrorMsg?.gstNumber.isShow}
             />
           </div>
+
           <div className="input-with-error">
             <ZoInputText
               name="companyRefCode"
