@@ -310,7 +310,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           variant="secondary"
           label={'Sign up'}
           onClick={() => {
-            navigtorLogin('/sign-up');
+            navigtorLogin('/signup');
           }}
           style={{ width: 390, marginTop: 10 }}
           className="login-container"
