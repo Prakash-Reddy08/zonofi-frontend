@@ -133,11 +133,6 @@ export const HomeLayout = () => {
         workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
       if (shouldNewHomePageBeRendered) {
         setNewHomeScreen(true);
-        if (isAuthenticated) {
-          (async () => {
-            await initializeUserChecklist(USER_ID);
-          })();
-        }
       } else {
         setNewHomeScreen(false);
       }
