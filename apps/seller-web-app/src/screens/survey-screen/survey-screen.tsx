@@ -1,5 +1,9 @@
 import React, { useContext } from 'react';
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import {
   ALL_ROUTES,
   AllInclusiveTable,
@@ -96,6 +100,9 @@ export const SurveyScreen: React.FC = () => {
           }}
           extraJSXElements={[<CreateFormBtn />]}
         />
+      </div>
+      <div>
+        <AppliedSmartFilterView />
       </div>
       <div className="survey-screen-table">
         {isLoading ? (

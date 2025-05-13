@@ -38,6 +38,9 @@ export interface ListSurveyFormsRequest {
     sellerWorkspaceId: string;
     pageNo: number;
     pageSize: number;
+    createdBy?: string;
+    type?: string;
+    status?: string;
   };
 }
 
@@ -71,6 +74,7 @@ export interface ListSurveyFormsResponseData {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  totalAnswers: number;
 }
 
 export interface FormJson {
@@ -122,6 +126,7 @@ export interface SurveyDetailsResponse {
   createdBy: string;
   createdOn: string;
   totalResponses: number;
+  title: string;
   formAnswers: SurveyDetailsResponseFormAnswer[];
 }
 
