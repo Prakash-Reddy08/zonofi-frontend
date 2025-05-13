@@ -92,6 +92,9 @@ export enum ListInputItemOptions {
   district = 'District',
   salesmen = 'Salesmen',
   fulfillments = 'Fulfillments',
+  formType = 'Type',
+  formStatus = 'Status',
+  formCustomers = 'Customer',
 }
 
 export enum TreeInputItemOptions {

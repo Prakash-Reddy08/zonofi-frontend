@@ -112,7 +112,7 @@ export const useSurveyDetailsScreen = () => {
       const row: Record<string, any> = {
         sNo: index + 1,
         responseBy: {
-          title: item?.customerId,
+          title: item?.customerName || '<NA>',
           isHyperLink: true,
           navigate: () => {
             onClickNavigate(index);
