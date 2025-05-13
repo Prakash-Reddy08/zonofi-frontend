@@ -48,6 +48,8 @@ import {
   FetchAllAttributesResponse,
   FetchSingleAttributeRequest,
   FetchSingleAttributeResponse,
+  DeleteAttributeRequest,
+  DeleteAttributeResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -704,6 +706,18 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteAttribute: builder.query<
+      DeleteAttributeResponse,
+      DeleteAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.id}`,
+          method: 'DELETE',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -751,6 +765,7 @@ export const {
   useCreateNewCustomerMutation,
   useCreateAttributeMutation,
   useUpdateAttributeMutation,
+  useLazyDeleteAttributeQuery,
   useLazyFetchAllAttributesQuery,
   useLazyFetchSingleAttributeQuery,
 } = customersApi;

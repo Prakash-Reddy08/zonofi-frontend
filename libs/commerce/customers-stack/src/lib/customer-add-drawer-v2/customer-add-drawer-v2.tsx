@@ -888,7 +888,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     fetchCustomerAttributesReq({
       params: {
         sellerWorkspaceId: workspaceId,
-        workspaceId: workspaceId,
       },
     });
   }, []);
