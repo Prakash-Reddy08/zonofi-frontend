@@ -131,23 +131,23 @@ export const HomeLayout = () => {
   useEffect(() => {
     if (workspace && workspaces) {
       console.log('workspaces response : ', workspace);
-    if (workspace && workspaces) {
-      console.log('workspaces response : ', workspace);
-      setNewSellerName(workspace?.spaceName);
-      const shouldNewHomePageBeRendered =
-        workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
-      if (shouldNewHomePageBeRendered) {
-        setNewHomeScreen(true);
-        if (isAuthenticated) {
-          // (async () => {
-          //   await initializeUserChecklist(USER_ID);
-          // })();
+      if (workspace && workspaces) {
+        console.log('workspaces response : ', workspace);
+        setNewSellerName(workspace?.spaceName);
+        const shouldNewHomePageBeRendered =
+          workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
+        if (shouldNewHomePageBeRendered) {
+          setNewHomeScreen(true);
+          if (isAuthenticated) {
+            // (async () => {
+            //   await initializeUserChecklist(USER_ID);
+            // })();
+          }
+        } else {
+          setNewHomeScreen(false);
         }
-      } else {
-        setNewHomeScreen(false);
       }
     }
-  }, [workspaces, workspace]);
   }, [workspaces, workspace]);
 
   return (
