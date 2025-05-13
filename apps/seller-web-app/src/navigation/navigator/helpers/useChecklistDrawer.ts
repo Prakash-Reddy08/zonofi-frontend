@@ -2,20 +2,25 @@ import {
   dispatch,
   getChecklistItemCompleted,
   getChecklistSidebarCompletionStatus,
+  getChecklistTemplateSideabar,
   getUserId,
   isSidebarStateChanged,
-  updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
-  updateIsSidebarStateChanged,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
-import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { io, Socket } from 'socket.io-client';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import hash from 'object-hash';
-import { getSocket } from '@zonofi/shared';
+import {
+  collection,
+  addDoc,
+  getDocs,
+  updateDoc,
+  doc,
+  onSnapshot,
+} from 'firebase/firestore';
+import { TemplateItems } from '@zonofi/shared';
 
 interface StepState {
   id: string;
@@ -24,8 +29,7 @@ interface StepState {
 
 interface ChecklistItemSidebar {
   id: string;
-  name: string;
-  description: string;
+  title: string;
   isCompleted: boolean;
   buttonName: string;
   startCaseName: string;
@@ -34,14 +38,8 @@ interface ChecklistItemSidebar {
 
 export const useChecklistDrawer = () => {
   const userID = useAppSelector(getUserId);
-  const [sessionId, setSessionId] = useState<string | null>(() => {
-    // Try to get sessionId from localStorage on initial render
-    const stored = localStorage.getItem('checklistSessionIdSidebar');
-    return stored ? JSON.parse(stored)[userID] : null;
-  });
   const [checklistItemSidebar, setChecklistItemSidebar] = useState<any>({});
 
-  const isChecklistSidebarStateChanged = useAppSelector(isSidebarStateChanged);
   const completedChecklistItems = useAppSelector(getChecklistItemCompleted);
   const updatedChecklistSidebarItems = useAppSelector(
     getChecklistSidebarCompletionStatus
@@ -72,80 +70,63 @@ export const useChecklistDrawer = () => {
   );
 
   const path = useLocation().pathname;
-  const socketRef = useRef<Socket | null>(null);
-
-  const USERTOUR_ENV_TOKEN =
-    process.env.NX_APP_ENV === 'QA'
-      ? process.env.NX_USERTOUR_ENV_TOKEN_QA
-      : process.env.NX_USERTOUR_ENV_TOKEN_PROD;
 
   const getChecklistHash = (data: any) => {
     return hash(data);
   };
+  const getChecklistItems = async (userId: string) => {
+    const checklistRef = collection(
+      globalThis.sellerFirebasedb,
+      'users',
+      userId,
+      'checklist'
+    );
+    const snapshot = await getDocs(checklistRef);
+    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  };
 
-  // Initialize socket and create session when component mounts
+  const updateChecklistItemStatus = async (
+    userId: string,
+    itemId: string,
+    newStatus: string
+  ) => {
+    const itemRef = doc(
+      globalThis.sellerFirebasedb,
+      'users',
+      userId,
+      'checklist',
+      itemId
+    );
+    await updateDoc(itemRef, {
+      status: newStatus,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+  // Fetch and setup real-time listener for checklist items
   useEffect(() => {
-    console.log('socketRef : ', socketRef.current);
-    // Only initialize socket if not already connected
-    if (!socketRef.current) {
-      console.log('socketRef is null : ', socketRef.current);
-      socketRef.current = getSocket();
+    const fetchChecklistData = async () => {
+      try {
+        // Fetch initial checklist items
+        const checklistItems = await getChecklistItems(userID);
 
-      socketRef.current.on('connect', () => {
-        console.log('Socket connected:', socketRef.current?.id);
+        const checklistItemsSorted = checklistItems?.sort((a, b) => {
+          return (a as any).order - (b as any).order;
+        });
 
-        // Immediately use cached data for UI
-        if ((cachedChecklistItemsSidebar?.[userID]?.length || 0) > 0) {
-          const storedContentId = localStorage.getItem(
-            'cachedContentIdSidebar'
-          );
-          const parsedContentId = storedContentId
-            ? JSON.parse(storedContentId)
-            : {};
-
-          console.log('cachedContentIdSidebar : ', parsedContentId?.[userID]);
-
-          setChecklistItemSidebar({
-            data: { items: cachedChecklistItemsSidebar?.[userID] || [] },
-            contentId: parsedContentId?.[userID],
-          });
-        }
-
-        // Fetch latest data from server
-        fetchChecklistData();
-      });
-
-      socketRef.current.on('disconnect', () => {
-        console.log('Socket disconnected');
-      });
-    }
-  }, [userID]);
-
-  const fetchChecklistData = () => {
-    if (!socketRef.current) return;
-
-    socketRef.current.emit(
-      'list-contents',
-      {
-        token: USERTOUR_ENV_TOKEN,
-        mode: 'normal',
-        userId: userID,
-      },
-      (res) => {
-        console.log('response : ', res);
-        const checklistData = res?.find(
-          (item: any) =>
-            item?.type === 'checklist' &&
-            item?.name === 'JTBD-ZoGrow-Checklist-1'
+        console.log(
+          'checklistTemplateData from useChecklistDrawer: ',
+          checklistItemsSorted
         );
-        if (!checklistData) return;
 
-        const serverItems = checklistData.data?.items || [];
-        const newHash = getChecklistHash(serverItems);
+        console.log('checklistItems from firebase: ', checklistItemsSorted);
+
+        // Process and update local cache
+        const processedItems = processChecklistItems(checklistItemsSorted);
+        const newHash = getChecklistHash(processedItems);
+
+        // Update local cache if needed
         const cachedHash = localStorage.getItem('cachedChecklistHash');
-
-        // Only update if data has changed or we don't have cached data
-        if (
+        const shouldUpdateCache =
           !cachedHash ||
           (() => {
             try {
@@ -153,61 +134,52 @@ export const useChecklistDrawer = () => {
               return newHash !== parsedHash?.[userID];
             } catch (e) {
               console.error('Error parsing cachedChecklistHash:', e);
-              return true; // If parsing fails, update the cache
+              return true;
             }
           })() ||
-          cachedChecklistItemsSidebar?.[userID]?.length === 0
-        ) {
-          console.log('[Checklist] Updating cache with new data');
-          updateLocalCache(checklistData);
-        } else {
-          console.log('[Checklist] Using existing cached data');
-        }
+          cachedChecklistItemsSidebar?.[userID]?.length === 0;
 
-        // Ensure we have a valid session
-        if (!sessionId) {
-          createNewSession(checklistData);
+        if (shouldUpdateCache) {
+          updateLocalCache(processedItems);
         }
+      } catch (error) {
+        console.error('Error fetching checklist data:', error);
       }
+    };
+
+    // Set up real-time listener for checklist items
+    const checklistRef = collection(
+      globalThis.sellerFirebasedb,
+      'users',
+      userID,
+      'checklist'
     );
-  };
 
-  const createNewSession = (checklistData: any) => {
-    if (!socketRef.current) return;
+    const unsubscribe = onSnapshot(
+      checklistRef,
+      (snapshot) => {
+        const checklistItems = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
 
-    socketRef.current.emit(
-      'create-session',
-      {
-        userId: userID,
-        contentId: checklistData?.contentId,
-        token: USERTOUR_ENV_TOKEN,
+        // Process and update local cache
+        const processedItems = processChecklistItems(checklistItems);
+        updateLocalCache(processedItems);
       },
-      (sessionRes) => {
-        const newSessionId = sessionRes?.id;
-        setSessionId(newSessionId);
-        localStorage.setItem(
-          'checklistSessionIdSidebar',
-          JSON.stringify({ [userID]: newSessionId })
-        );
-
-        // Emit checklist_started event
-        socketRef.current?.emit('track-event', {
-          userId: userID,
-          token: USERTOUR_ENV_TOKEN,
-          sessionId: newSessionId,
-          eventData: {
-            checklist_id: checklistData?.contentId,
-            checklist_name: checklistData?.name,
-          },
-          eventName: 'checklist_started',
-        });
+      (error) => {
+        console.error('Error listening to checklist items:', error);
       }
     );
-  };
 
-  const updateLocalCache = (checklistData: any) => {
-    console.log('cached checklist item called again : ', checklistData);
-    const processedItems = processChecklistItems(checklistData);
+    // Initial fetch
+    fetchChecklistData();
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, []);
+
+  const updateLocalCache = (processedItems: ChecklistItemSidebar[]) => {
     const hashValue = getChecklistHash(processedItems);
 
     // Update local state
@@ -215,10 +187,7 @@ export const useChecklistDrawer = () => {
     dispatch(
       updateChecklistSidebarCompletionStatus({ [userID]: processedItems })
     );
-    setChecklistItemSidebar({
-      ...checklistData,
-      data: { items: processedItems },
-    });
+    setChecklistItemSidebar(processedItems);
 
     // Update step states
     const newStepStates = processedItems.map((item) => ({
@@ -240,38 +209,31 @@ export const useChecklistDrawer = () => {
       'cachedChecklistHash',
       JSON.stringify({ [userID]: hashValue })
     );
-    localStorage.setItem(
-      'cachedContentIdSidebar',
-      JSON.stringify({ [userID]: checklistData?.contentId })
-    );
   };
 
   const processChecklistItems = (
-    checklistData: any
+    checklistData: any[]
   ): ChecklistItemSidebar[] => {
-    if (!checklistData?.data?.items) return [];
+    if (!checklistData) return [];
 
-    return checklistData?.data?.items?.map((item: any) => {
-      // Check both server events and local step states for completion status
+    return checklistData?.map((item: any) => {
+      // Check for completion status based on existing data
       const isCompleted =
-        checklistData.events?.some(
-          (e: any) => e.data?.checklist_task_id === item.id
-        ) ||
+        item.status === 'completed' ||
         stepStates[userID]?.some(
           (step) => step.id === item.id && step.isCompleted
         );
 
       const buttonName = isCompleted
         ? 'Completed'
-        : item?.name?.split(' ')?.slice(0, 2)?.join(' ');
+        : item?.title?.split(' ')?.slice(0, 2)?.join(' ');
 
-      const startCaseName = _.startCase(item.name);
+      const startCaseName = _.startCase(item.title);
       const imageKey = startCaseName?.split(' ')?.slice(0, 2)?.join('');
 
       return {
         id: item.id,
-        name: item.name,
-        description: item.description,
+        title: item.title,
         isCompleted,
         buttonName,
         startCaseName,
@@ -281,61 +243,40 @@ export const useChecklistDrawer = () => {
   };
 
   const handleTaskCompleted = async (item: ChecklistItemSidebar) => {
-    console.log('called handle Task completed with ', item);
-    if (!socketRef.current || !sessionId) return;
+    if (!item) return;
 
-    // Update local state immediately for better UX
-    const updatedItems = cachedChecklistItemsSidebar?.[userID]?.map(
-      (cachedItem) =>
-        cachedItem?.id === item?.id
-          ? { ...cachedItem, isCompleted: true, buttonName: 'Completed' }
-          : cachedItem
-    );
+    try {
+      // Update Firestore document status
+      await updateChecklistItemStatus(userID, item.id, 'completed');
 
-    const updatedStepStates = stepStates?.[userID]?.map((step) =>
-      step?.id === item?.id ? { ...step, isCompleted: true } : step
-    );
+      // Update local state immediately for better UX
+      const updatedItems = cachedChecklistItemsSidebar?.[userID]?.map(
+        (cachedItem) =>
+          cachedItem?.id === item?.id
+            ? { ...cachedItem, isCompleted: true, buttonName: 'Completed' }
+            : cachedItem
+      );
 
-    setCachedChecklistItemsSidebar({ [userID]: updatedItems });
-    dispatch(
-      updateChecklistSidebarCompletionStatus({ [userID]: updatedItems })
-    );
-    setStepStates({ [userID]: updatedStepStates });
-    localStorage.setItem(
-      'cachedChecklistItems',
-      JSON.stringify({ [userID]: updatedItems })
-    );
-    localStorage.setItem(
-      'cachedStepStateSidebar',
-      JSON.stringify({ [userID]: updatedStepStates })
-    );
+      const updatedStepStates = stepStates?.[userID]?.map((step) =>
+        step?.id === item?.id ? { ...step, isCompleted: true } : step
+      );
 
-    // Prepare event data
-    const eventData = {
-      checklist_id: checklistItemSidebar?.contentId,
-      checklist_version_number: checklistItemSidebar?.sequence,
-      checklist_version_id: checklistItemSidebar?.id,
-      checklist_task_id: item?.id,
-      checklist_task_name: item?.name,
-      page_url: `http://localhost:4200${path}`,
-      viewport_width: 1920,
-      viewport_height: 596,
-    };
-
-    // Emit events
-    socketRef.current.emit(
-      'track-event',
-      {
-        userId: userID,
-        token: USERTOUR_ENV_TOKEN,
-        sessionId,
-        eventData,
-        eventName: 'checklist_task_completed',
-      },
-      () => {
-        fetchChecklistData();
-      }
-    );
+      setCachedChecklistItemsSidebar({ [userID]: updatedItems });
+      dispatch(
+        updateChecklistSidebarCompletionStatus({ [userID]: updatedItems })
+      );
+      setStepStates({ [userID]: updatedStepStates });
+      localStorage.setItem(
+        'cachedChecklistItems',
+        JSON.stringify({ [userID]: updatedItems })
+      );
+      localStorage.setItem(
+        'cachedStepStateSidebar',
+        JSON.stringify({ [userID]: updatedStepStates })
+      );
+    } catch (error) {
+      console.error('Error completing task:', error);
+    }
   };
 
   const getCompletionPercentage = () => {
@@ -360,7 +301,8 @@ export const useChecklistDrawer = () => {
       );
       const toBeCompletedChecklistEvent = updatedChecklistSidebarItems[
         userID
-      ]?.find((item) => item?.name === completedChecklistItems);
+      ]?.find((item) => item?.title === completedChecklistItems);
+      console.log('tobeCompletedChecklistEvent', toBeCompletedChecklistEvent);
       (async () => {
         await handleTaskCompleted(toBeCompletedChecklistEvent);
       })();
@@ -373,10 +315,11 @@ export const useChecklistDrawer = () => {
       ...checklistItemSidebar,
       data: { items: cachedChecklistItemsSidebar?.[userID] },
     },
-    sessionId,
     cachedChecklistItemsSidebar: cachedChecklistItemsSidebar?.[userID],
     stepStates: stepStates[userID],
     userID,
     getCompletionPercentage,
+    getChecklistItems,
+    updateChecklistItemStatus,
   };
 };

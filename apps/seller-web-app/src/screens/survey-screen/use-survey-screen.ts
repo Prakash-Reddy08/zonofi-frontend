@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ColumnConfig,
+  ListInputItem,
   ListSurveyFormType,
   getAppliedFilters,
   getPaginationKey,
@@ -54,7 +55,7 @@ export const useSurveyScreen = () => {
       return {
         sNo: listSurveyFormsAPIResponse?.data?.pagination?.startRecord + index,
         title: {
-          title: item?.title,
+          title: item?.title || '<NA>',
           isHyperLink: true,
           navigate: () => {
             navigate(
@@ -63,7 +64,7 @@ export const useSurveyScreen = () => {
           },
         },
         type: ListSurveyFormType[item?.formType],
-        totalResponses: '-',
+        totalResponses: item?.totalAnswers ?? 0,
         lastSubmitted: moment(item?.updatedAt).format('DD MM YYYY, hh:mm A'),
         createdBy: item?.createdBy,
         status: getSurveyScreenStatusTag(item?.isActive),
@@ -79,18 +80,46 @@ export const useSurveyScreen = () => {
     );
   }, [listSurveyFormsAPIResponse]);
 
+  const mapFiltersToParams = (
+    filters: ListInputItem
+  ): Record<string, string | string[]> => {
+    const paramMap = {
+      Type: 'type',
+      Status: 'status',
+      Customer: 'createdBy',
+    };
+
+    const result: Record<string, string | string[]> = {};
+
+    Object.entries(filters || {}).forEach(([key, items]) => {
+      const paramKey = paramMap[key];
+      items?.forEach((item) => {
+        if (item.selected) {
+          result[paramKey] = item.id;
+        }
+      });
+    });
+
+    return result;
+  };
+
   useEffect(() => {
+    const filterParams = mapFiltersToParams(appliedFilters?.listInputItem);
+
     listSurveyFormsAPI({
       params: {
         workspaceId: workspaceId,
         sellerWorkspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
+        ...filterParams,
       },
     });
   }, [pageSize, pageNo, appliedFilters]);
 
-  console.log('listSurveyFormsAPIResponse: ', listSurveyFormsAPIResponse?.data);
+  useEffect(() => {
+    setPageNo(1);
+  }, [appliedFilters]);
 
   return {
     columns,

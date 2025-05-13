@@ -545,6 +545,7 @@ import { ReactComponent as FieldTypeCheckboxIconComponent } from './svgs/field-t
 import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-date.svg';
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
+import DeactivateIconRed from './svgs/deactivate.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1097,6 +1098,7 @@ export const SHARED_SVGS = {
   FieldTypeTextIconComponent,
   FieldTypeNumberIconComponent,
   UploadIconFillBlue,
+  DeactivateIconRed,
 };
 
 export * from './svgs/sidebar-icons';

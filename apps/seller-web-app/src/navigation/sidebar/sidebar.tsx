@@ -67,7 +67,9 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           selectedKey={selectedKey}
         />
       )}
-      {selectedKey !== 'home' && <SidebarSecondary selectedKey={selectedKey} />}
+      {selectedKey !== 'home' && !shouldChecklistSidebarBeRendered && (
+        <SidebarSecondary selectedKey={selectedKey} />
+      )}
     </div>
   );
 };

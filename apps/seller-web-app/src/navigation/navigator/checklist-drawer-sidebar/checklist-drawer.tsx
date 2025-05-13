@@ -87,7 +87,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
       (item) =>
         (homeScreenSidebarCompletionStatus = {
           ...homeScreenSidebarCompletionStatus,
-          [item?.name]: item?.isCompleted,
+          [item?.title]: item?.isCompleted,
         })
     );
   }, [cachedChecklistItems]);
@@ -131,8 +131,8 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
 
   const getActiveChecklistItem = (item: any) => {
     const isActive =
-      updatedCachedChecklistItems?.find((it) => !it?.isCompleted)?.name ===
-      item?.name;
+      updatedCachedChecklistItems?.find((it) => !it?.isCompleted)?.title ===
+      item?.title;
     return isActive;
   };
 
@@ -529,7 +529,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                     : '#595959',
                                 }}
                               >
-                                {item?.name}
+                                {item?.title}
                               </span>
                               <div
                                 style={{
@@ -752,7 +752,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                   : '#595959',
                               }}
                             >
-                              {item?.name}
+                              {item?.title}
                             </span>
                           </div>
                           {getActiveChecklistItem(item) && (
@@ -986,7 +986,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                     : '#595959',
                                 }}
                               >
-                                {item?.name}
+                                {item?.title}
                               </span>
                               <div
                                 style={{
@@ -1207,7 +1207,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                   : '#595959',
                               }}
                             >
-                              {item?.name}
+                              {item?.title}
                             </span>
                           </div>
                           {getActiveChecklistItem(item) && (
@@ -1428,7 +1428,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                     : '#595959',
                                 }}
                               >
-                                {item?.name}
+                                {item?.title}
                               </span>
                               <div
                                 style={{
@@ -1645,7 +1645,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                   : '#595959',
                               }}
                             >
-                              {item?.name}
+                              {item?.title}
                             </span>
                           </div>
                           {getActiveChecklistItem(item) && (
@@ -1883,7 +1883,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                       : '#595959',
                                   }}
                                 >
-                                  {item?.name}
+                                  {item?.title}
                                 </span>
                               </div>
                               {getActiveChecklistItem(item) && (
@@ -2101,7 +2101,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                                   : '#595959',
                               }}
                             >
-                              {item?.name}
+                              {item?.title}
                             </span>
                             <div
                               style={{

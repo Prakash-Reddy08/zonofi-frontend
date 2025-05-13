@@ -519,7 +519,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-              dispatch(updateChecklistItemCompleted('Add Product'));
+              isChecklistSidebarRendering &&
+                dispatch(updateChecklistItemCompleted('Add Product'));
               onSubmit(formData);
               isChecklistSidebarRendering &&
                 navigate(ALL_ROUTES.HOME_PAGE.path);

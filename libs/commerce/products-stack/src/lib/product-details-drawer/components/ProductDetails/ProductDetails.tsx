@@ -8,6 +8,7 @@ import {
   dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  getShowChecklistSidebar,
   getWorkspaceId,
   updateChecklistItemCompleted,
   useAppSelector,
@@ -102,6 +103,8 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     }
   }, [fetchProductDetails, selectedId]);
 
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
   const productDetails = React.useMemo(
     () =>
       getForSpecificCustomer
@@ -180,6 +183,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               alt="edit-icon"
               className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
+                isChecklistSidebarRendering &&
+                  dispatch(
+                    updateChecklistItemCompleted('View and Edit Products')
+                  );
                 setDrawerOpen && setDrawerOpen(false);
                 onOpenEditDrawer && onOpenEditDrawer();
               }}
@@ -195,7 +202,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <div
               className="product-details-header-right-close-icon"
               onClick={() => {
-                dispatch(updateChecklistItemCompleted('View And Edit Product'));
+                isChecklistSidebarRendering &&
+                  dispatch(
+                    updateChecklistItemCompleted('View and Edit Products')
+                  );
                 onClose?.();
               }}
             >
