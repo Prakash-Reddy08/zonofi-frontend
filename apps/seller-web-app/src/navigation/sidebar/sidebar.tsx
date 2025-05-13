@@ -25,6 +25,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
     cachedChecklistItemsSidebar,
     stepStates,
     getCompletionPercentage,
+    CHECKLIST_NAV_MAP,
   } = useChecklistDrawer();
 
   const sidebarItems = useMemo(() => {
@@ -59,6 +60,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           cachedChecklistItems={cachedChecklistItemsSidebar}
           stepStates={stepStates}
           getCompletionPercentage={getCompletionPercentage}
+          CHECKLIST_NAV_MAP={CHECKLIST_NAV_MAP}
         />
       ) : (
         <SidebarPrimary

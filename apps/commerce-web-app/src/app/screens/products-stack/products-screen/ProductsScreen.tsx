@@ -9,7 +9,7 @@ import {
   SHARED_PNGS,
   EmptyViewNew,
 } from '@zonofi/shared';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
   dispatch,
@@ -45,6 +45,7 @@ import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
 import { ZoToast } from '@zonofi/zo-components';
 import LinearGradient from 'react-native-linear-gradient';
+import { useLocation } from 'react-router-dom';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -135,14 +136,33 @@ export const ProductsScreen: React.FC = () => {
     ),
   });
 
+  const location = useLocation();
+  const locationStates = location?.state;
+
   const searchActive = useAppSelector(getSearchActive);
 
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
+  const [locationState, setLocationState] = useState<any>(location?.state);
+  const [shouldOpenProductDetailsDrawer, setShouldOpenProductDetailsDrawer] =
+    useState<boolean>(false);
 
   useEffect(() => {
     isChecklistSidebarRendering &&
       dispatch(updateChecklistItemCompleted('Review Product List'));
   }, []);
+
+  useEffect(() => {
+    if (locationStates) {
+      setLocationState(locationStates);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (locationState?.openDrawer && locationState?.openDrawer === 'edit') {
+      setShouldOpenProductDetailsDrawer(true);
+    }
+  }, [locationState]);
 
   // useEffect(() => {
   //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
@@ -425,6 +445,9 @@ export const ProductsScreen: React.FC = () => {
                   onClickDisableEnable={onClickDisableEnable}
                   enableProducts={enableProducts}
                   disableProducts={disableProducts}
+                  shouldOpenProductDetailsDrawer={
+                    shouldOpenProductDetailsDrawer
+                  }
                 />
               ) : filterEmpty ? (
                 <EmptyViewNew
@@ -576,6 +599,7 @@ export const ProductsScreen: React.FC = () => {
           setIsOpenDrawer({ open: true, type: 'edit' });
         }}
         productId={selectedProductId}
+        setShouldOpenProductDetailsDrawer={setShouldOpenProductDetailsDrawer}
       />
       <ProductAddDrawerV2
         setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
@@ -590,6 +614,7 @@ export const ProductsScreen: React.FC = () => {
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
         editOpenedFromList={editOpenedFromList}
         productId={selectedProductId}
+        setShouldOpenProductDetailsDrawer={setShouldOpenProductDetailsDrawer}
       />
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}

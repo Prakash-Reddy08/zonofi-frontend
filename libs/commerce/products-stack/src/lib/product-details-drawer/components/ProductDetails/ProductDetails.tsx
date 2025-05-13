@@ -9,6 +9,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   getShowChecklistSidebar,
+  getUserId,
   getWorkspaceId,
   updateChecklistItemCompleted,
   useAppSelector,
@@ -105,6 +106,8 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
+  const userID = useAppSelector(getUserId);
+
   const productDetails = React.useMemo(
     () =>
       getForSpecificCustomer
@@ -170,6 +173,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   console.log(transformedProduct, 'transformedProduct', productDetails);
 
+  const viewAndEditProductsChecklistItem = localStorage.getItem(
+    'cachedChecklistItemsSidebar'
+  );
+
   return (
     <div className="product-details">
       <div className="product-details-header">
@@ -184,6 +191,9 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
                 isChecklistSidebarRendering &&
+                  !viewAndEditProductsChecklistItem?.[userID]?.find(
+                    (item) => item?.title === 'View and Edit Products'
+                  )?.isCompleted &&
                   dispatch(
                     updateChecklistItemCompleted('View and Edit Products')
                   );

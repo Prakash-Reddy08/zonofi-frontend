@@ -20,7 +20,11 @@ import {
   doc,
   onSnapshot,
 } from 'firebase/firestore';
-import { TemplateItems } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  TemplateItems,
+} from '@zonofi/shared';
 
 interface StepState {
   id: string;
@@ -35,6 +39,52 @@ interface ChecklistItemSidebar {
   startCaseName: string;
   imageKey: string;
 }
+
+const CHECKLIST_NAV_MAP: Record<
+  string,
+  { route: string; params: string; openDrawer: 'add' | 'edit' | null }
+> = {
+  'Review Customer List': {
+    route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    params: '',
+    openDrawer: null,
+  },
+  'View and Edit Customers': {
+    route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    params: '',
+    openDrawer: 'edit',
+  },
+  'Add Customer': {
+    route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    params: '',
+    openDrawer: 'add',
+  },
+  'Review Product List': {
+    route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+    params: '',
+    openDrawer: null,
+  },
+  'View and Edit Products': {
+    route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+    params: '',
+    openDrawer: 'edit',
+  },
+  'Add Product': {
+    route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+    params: '',
+    openDrawer: 'add',
+  },
+  'Generate WABA Link': {
+    route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+    params: '',
+    openDrawer: 'add',
+  },
+  'Review Campaign List': {
+    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    params: '',
+    openDrawer: null,
+  },
+};
 
 export const useChecklistDrawer = () => {
   const userID = useAppSelector(getUserId);
@@ -303,14 +353,14 @@ export const useChecklistDrawer = () => {
         userID
       ]?.find((item) => item?.title === completedChecklistItems);
       console.log('tobeCompletedChecklistEvent', toBeCompletedChecklistEvent);
-      (async () => {
-        await handleTaskCompleted(toBeCompletedChecklistEvent);
-      })();
+      !toBeCompletedChecklistEvent?.isCompleted &&
+        (async () => {
+          await handleTaskCompleted(toBeCompletedChecklistEvent);
+        })();
     }
   }, [completedChecklistItems]);
 
   return {
-    handleUpdate: handleTaskCompleted,
     checklistItem: {
       ...checklistItemSidebar,
       data: { items: cachedChecklistItemsSidebar?.[userID] },
@@ -321,5 +371,6 @@ export const useChecklistDrawer = () => {
     getCompletionPercentage,
     getChecklistItems,
     updateChecklistItemStatus,
+    CHECKLIST_NAV_MAP,
   };
 };
