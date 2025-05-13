@@ -1012,6 +1012,10 @@ export interface GetCredentialsResponse {
     updatedAt: string;
     clientId: string;
     userId: string;
+    teamMember: {
+      employeeName: string;
+      employeeCode: string;
+    };
   }[];
   totalRecords: number;
   startRecord: number;
@@ -1022,4 +1026,26 @@ export interface GenerateCredentialResponse {
   clientId: string;
   clientSecret: string;
   workspaceId: string;
+}
+
+export interface ChangeApiKeyStatusResponse {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  message: {
+    message: string;
+    error: string;
+    statusCode: number;
+  };
+}
+
+export interface DeleteApiKeyResponse {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  message: {
+    message: string;
+    error: string;
+    statusCode: number;
+  };
 }
