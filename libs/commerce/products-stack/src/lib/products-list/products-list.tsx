@@ -50,7 +50,7 @@ import { ProductTitleWithImage } from '../product-title-with-image/product-title
 import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
 import { fontSize } from '@mui/system';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -81,6 +81,7 @@ export interface ProductsListProps {
   onSelect?: (selectedProduct: ProductVariants) => any;
   enableProducts?: boolean;
   disableProducts?: boolean;
+  shouldOpenProductDetailsDrawer?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -105,6 +106,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   onSelect,
   enableProducts,
   disableProducts,
+  shouldOpenProductDetailsDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -112,6 +114,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     open: false,
     id: 0,
   });
+  const location = useLocation();
+  const locationStates = location?.state;
   const navigate = useNavigate();
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
@@ -489,9 +493,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           onClickEdit && onClickEdit(product?.id, product?.productId);
 
           navigate(
-            `${CFA_COMMERCE_ROUTES_VARIABLES.CREATE_SCHEME_VIEW(
-              product?.id
-            )}`,
+            `${CFA_COMMERCE_ROUTES_VARIABLES.CREATE_SCHEME_VIEW(product?.id)}`
           );
         },
         fontColor: 'black',
@@ -549,6 +551,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const discAmt = (orgPrice / 100) * disc;
         discountedPrice = orgPrice - discAmt;
       }
+
+      shouldOpenProductDetailsDrawer &&
+        onOpenDrawer(Number(product?.id), Number(product?.productId));
 
       return {
         id: product.id,

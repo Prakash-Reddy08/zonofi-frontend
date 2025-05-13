@@ -32,6 +32,7 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
     cachedChecklistItemsSidebar,
     stepStates,
     getCompletionPercentage,
+    CHECKLIST_NAV_MAP,
   } = useChecklistDrawer();
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -81,6 +82,7 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
             cachedChecklistItems={cachedChecklistItemsSidebar}
             stepStates={stepStates}
             getCompletionPercentage={getCompletionPercentage}
+            CHECKLIST_NAV_MAP={CHECKLIST_NAV_MAP}
           />
         ) : (
           <SideBarLeft tourRefs={leftSidebarTourRefs} />
