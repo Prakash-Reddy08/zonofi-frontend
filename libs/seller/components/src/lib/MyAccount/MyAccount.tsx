@@ -195,8 +195,8 @@ export const MyAccount: React.FC = () => {
     setFirmDetails({
       gstin: workspaceData?.businessDetails?.gstin,
       firmEmail: workspaceData?.businessDetails?.companyEmail ?? '',
-      firmName: workspaceData?.businessDetails?.legalName ?? '',
-      spaceName: workspaceData?.spaceName ?? '',
+      firmName: workspaceData?.spaceName ?? '',
+      spaceName: workspaceData?.businessDetails?.legalName ?? '',
       companyRefCode: workspaceData?.code ?? '',
       physicalAddress: {
         postcode: physicalAddress?.postcode ?? initialAddress?.postcode,
@@ -271,10 +271,10 @@ export const MyAccount: React.FC = () => {
     if (
       firmDetails.gstin !== workspaceData?.businessDetails?.gstin ||
       firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
-      firmDetails.firmName !== workspaceData?.businessDetails?.legalName ||
+      firmDetails.firmName !== workspaceData?.spaceName ||
       firmDetails.companyRefCode !==
         workspaceData?.businessDetails?.companyRefCode ||
-      firmDetails.spaceName !== workspaceData?.spaceName ||
+      firmDetails.spaceName !== workspaceData?.businessDetails?.legalName ||
       firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
       firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
       firmDetails.physicalAddress.city !== physicalAddress?.city ||
@@ -326,9 +326,7 @@ export const MyAccount: React.FC = () => {
   };
 
   const areCompanyDetailsValid = () => {
-    if (_.isEmpty(firmDetails.gstin)) {
-      return setErrorMessage('gstNumber', "Gst Number can't be empty.");
-    } else if (_.isEmpty(firmDetails.firmEmail)) {
+    if (_.isEmpty(firmDetails.firmEmail)) {
       return setErrorMessage('firmEmail', "Firm Email can't be empty.");
     } else if (!validateEmail(firmDetails.firmEmail)) {
       return setErrorMessage('firmEmail', 'Please enter a valid email.');
@@ -340,11 +338,11 @@ export const MyAccount: React.FC = () => {
       return setErrorMessage('address', "Address can't be empty.");
     } else if (firmDetails?.physicalAddress?.formatted?.length <= 3) {
       return setErrorMessage('address', 'Address must be 4 characters.');
-    } else if (_.isEmpty(firmDetails.physicalAddress.postcode)) {
+    } else if (_.isEmpty(firmDetails.physicalAddress.pinCode)) {
       return setErrorMessage('pincode', "Pincode can't be empty.");
     } else if (
-      !isValidPostcode(firmDetails.physicalAddress.postcode) ||
-      firmDetails.physicalAddress.postcode?.length < 6
+      !isValidPostcode(firmDetails.physicalAddress.pinCode) ||
+      firmDetails.physicalAddress.pinCode?.length < 6
     ) {
       return setErrorMessage('pincode', 'Please enter a valid pincode.');
     } else if (_.isEmpty(firmDetails.physicalAddress.city)) {
@@ -362,12 +360,12 @@ export const MyAccount: React.FC = () => {
       updateWorkspaceDetails({
         physicalAddress: firmDetails.physicalAddress,
         workspaceId,
-        legalName: firmDetails.firmName,
+        legalName: firmDetails.spaceName,
         companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
         communicationHierarchy: hierarchy.communicationHierarchy,
-        spaceName: firmDetails.spaceName,
+        spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
         routeHierarchy: hierarchy.routeHierarchy,
         gstin: firmDetails.gstin,
@@ -576,8 +574,8 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <CompanyDetails
-                companyName={workspaceData?.businessDetails?.legalName}
-                tradeName={workspaceData?.spaceName}
+                companyName={workspaceData?.spaceName}
+                tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
                 address={address}

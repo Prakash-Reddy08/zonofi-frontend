@@ -25,10 +25,10 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
     TRANSACTIONS: 'Transactions',
     CUSTOMERS: 'Customers',
     PRODUCTS: 'Products',
-    TRAILCUSTOMERS: 'Trail Customers',
+    TRAILCUSTOMERS: 'Trial Customers',
     ALLCUSTOMERS: 'All Customers',
     ALLPRODUCTS: 'All Products',
-    TRAILPRODUCTS: 'Trail Products',
+    TRAILPRODUCTS: 'Trial Products',
     ALLDATA: 'All Data',
   };
   return (
