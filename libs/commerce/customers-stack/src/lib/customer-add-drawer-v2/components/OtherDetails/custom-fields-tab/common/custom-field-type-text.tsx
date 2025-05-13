@@ -5,6 +5,7 @@ import { AttributeOptionValue } from '../../../../types';
 
 interface CustomFieldTypeTextProps {
   id: string;
+  isRequired: boolean;
   value: string;
   displayName: string;
   description: string;
@@ -19,6 +20,7 @@ interface CustomFieldTypeTextProps {
 
 export const CustomFieldTypeText: React.FC<CustomFieldTypeTextProps> = ({
   id,
+  isRequired,
   value,
   description,
   displayName,
@@ -42,6 +44,7 @@ export const CustomFieldTypeText: React.FC<CustomFieldTypeTextProps> = ({
           updateCustomFieldValue(id, value);
         },
       }}
+      required={isRequired}
       showIcon={description !== '' || description !== undefined}
       helperText={description && description}
       placeholder="Enter"

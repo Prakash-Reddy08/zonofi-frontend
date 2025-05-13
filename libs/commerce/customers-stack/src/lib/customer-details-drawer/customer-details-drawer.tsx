@@ -116,6 +116,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       includeCFA: true,
       customerCode,
       includeTeamMembers: true,
+      includeAttributes: true,
     };
     const response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
