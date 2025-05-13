@@ -7,6 +7,7 @@ import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
 import { ZoButton } from '@zonofi/zo-components';
 import { AppListCodes } from '@zonofi/seller-rtk-store';
+import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 
 interface MetadataItemProps {
   label: string;
@@ -65,7 +66,17 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     uploadedFile,
     setUploadedFile,
     erpFileUploadAPIResponse,
-  } = useIntegrationDetail({ availableIntegrations, id, handleBack, appId });
+    getCredentialsData,
+    getCredentialsResponse,
+    onGenerateCredentials,
+    generateCredentialsResponse,
+  } = useIntegrationDetail({
+    availableIntegrations,
+    id,
+    handleBack,
+    appId,
+    isInstallView,
+  });
   return (
     <>
       <DetailWrapper
@@ -81,6 +92,9 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         secondaryButtonText="Uninstall"
         onSecondaryButtonClick={onUninstall}
         isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
+        showGenerateButton={id === AppListCodes.ZOTOKAPIS && isInstallView}
+        onGenerateButtonClick={onGenerateCredentials}
+        isGenerateLoading={generateCredentialsResponse?.isLoading}
       >
         {!isInstallView && (
           <div className="integration-detail__content">
@@ -237,6 +251,12 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
               </div>
             </div>
           </div>
+        )}
+        {isInstallView && AppListCodes.ZOTOKAPIS === id && (
+          <ZotokApisInstallView
+            getData={getCredentialsData}
+            isLoading={getCredentialsResponse.isLoading}
+          />
         )}
       </DetailWrapper>
       {isInstallModalOpen && (

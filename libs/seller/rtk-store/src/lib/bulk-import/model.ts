@@ -1003,3 +1003,22 @@ export interface InstallAppResponse {
   createdBy: string;
   isSubscribed: boolean;
 }
+
+export interface GetCredentialsResponse {
+  records: {
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    clientId: string;
+    userId: string;
+  }[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface GenerateCredentialResponse {
+  clientId: string;
+  clientSecret: string;
+  workspaceId: string;
+}
