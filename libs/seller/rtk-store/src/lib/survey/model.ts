@@ -135,3 +135,18 @@ export interface SurveyDetailsResponseFormAnswer {
   answers: any;
   submittedAt: string;
 }
+
+export interface CreateSurveyFormRequest {
+  params: {
+    workspaceId: string;
+    sellerWorkspaceId: string;
+  };
+  body: {
+    title: string;
+    description: string;
+    formJson: FormJson;
+    formType: string;
+    workspaceId: string;
+    isActive: boolean;
+  };
+}

@@ -907,12 +907,12 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           fieldType: item?.dataType || '',
           isRequired: item?.isRequired || false,
           min: item?.validationRules?.min || 0,
-          max: item?.validationRules.max,
-          minLength: item?.validationRules?.minLength,
-          maxLength: item?.validationRules?.maxLength,
-          minDate: item?.validationRules?.minDate,
-          maxDate: item?.validationRules?.maxDate,
-          pattern: item?.validationRules?.pattern,
+          max: item?.validationRules?.max || 0,
+          minLength: item?.validationRules?.minLength || 0,
+          maxLength: item?.validationRules?.maxLength || 0,
+          minDate: item?.validationRules?.minDate || '',
+          maxDate: item?.validationRules?.maxDate || '',
+          pattern: item?.validationRules?.pattern || '',
           attributeOptions:
             item?.attributeOptions?.map((option) => ({
               optionId: option?.id || '',
