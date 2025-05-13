@@ -28,7 +28,7 @@ export const ColumnMappingWarningModal: React.FC<
     <Modal open={open} onClose={onClose}>
       <div className="column-mapping-warning-modal">
         <img src={Z_SVGS.InfoIcon3} />
-        <span className="primary-font-semibold seller-font-size-subheading">
+        <span className="primary-font-semibold seller-font-size-sub-heading">
           Do you want to save this column mapping?
         </span>
         <span className="primary-font-regular seller-font-size-regular column-mapping-warning-modal-grey-text">

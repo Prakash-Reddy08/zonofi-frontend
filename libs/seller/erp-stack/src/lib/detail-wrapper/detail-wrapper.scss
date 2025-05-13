@@ -46,10 +46,15 @@
 
   &__actions {
     margin-left: auto;
+    display: flex;
+    gap: 16px;
   }
 
   &__install-button {
     width: max-content;
+    &.generate-button {
+      background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+    }
   }
 
   &__content {

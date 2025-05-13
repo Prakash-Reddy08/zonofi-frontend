@@ -7,26 +7,46 @@ interface DetailWrapperProps {
   title: string;
   subtitle: string;
   logoSrc: string;
-  isInstalled: boolean;
+  isInstallView: boolean;
   onGoBack: () => void;
   onInstall: () => void;
   children: ReactNode;
+  showPrimaryButton?: boolean;
+  showSecondaryButton?: boolean;
+  primaryButtonText?: string;
+  secondaryButtonText?: string;
+  onSecondaryButtonClick?: () => void;
+  isSecondaryButtonLoading?: boolean;
+  showGenerateButton?: boolean;
+  onGenerateButtonClick?: () => void;
+  isGenerateLoading?: boolean;
 }
 
 export const DetailWrapper: React.FC<DetailWrapperProps> = ({
   title,
   subtitle,
   logoSrc,
-  isInstalled,
+  isInstallView,
   onGoBack,
   onInstall,
   children,
+  showPrimaryButton,
+  showSecondaryButton,
+  primaryButtonText,
+  secondaryButtonText,
+  onSecondaryButtonClick,
+  isSecondaryButtonLoading,
+  onGenerateButtonClick,
+  showGenerateButton,
+  isGenerateLoading,
 }) => {
   return (
     <div className="integration-detail-wrapper">
-      <button className="integration-detail-wrapper__left" onClick={onGoBack}>
-        <img src={SHARED_SVGS.BackArrowLT} alt="" />
-      </button>
+      {!isInstallView && (
+        <button className="integration-detail-wrapper__left" onClick={onGoBack}>
+          <img src={SHARED_SVGS.BackArrowLT} alt="" />
+        </button>
+      )}
       <div className="integration-detail-wrapper__right">
         <div className="integration-detail-wrapper__right-container">
           <div className="integration-detail-wrapper__header">
@@ -46,13 +66,32 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
               </div>
             </div>
             <div className="integration-detail-wrapper__actions">
-              <ZoButton
-                className={`integration-detail-wrapper__install-button primary-font-semibold`}
-                variant="primary"
-                onClick={onInstall}
-                label={'Install'}
-                startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} alt="" />}
-              />
+              {showPrimaryButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button primary-font-semibold`}
+                  variant="primary"
+                  onClick={onInstall}
+                  label={primaryButtonText || 'Install'}
+                  startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} alt="" />}
+                />
+              )}
+              {showSecondaryButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button primary-font-semibold`}
+                  variant="secondary"
+                  onClick={() => onSecondaryButtonClick?.()}
+                  label={secondaryButtonText || 'Uninstall'}
+                  isLoading={isSecondaryButtonLoading}
+                />
+              )}
+              {showGenerateButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                  onClick={() => onGenerateButtonClick?.()}
+                  label={'Generate'}
+                  isLoading={isGenerateLoading}
+                />
+              )}
             </div>
           </div>
           <div className="integration-detail-wrapper__content">{children}</div>

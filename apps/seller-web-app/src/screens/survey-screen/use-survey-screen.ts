@@ -1,27 +1,27 @@
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ColumnConfig,
   ListSurveyFormType,
+  getAppliedFilters,
+  getPaginationKey,
   getWorkspaceId,
   useAppSelector,
   useLazyListSurveyFormsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import {
-  ALL_ROUTES,
-  AllInclusiveTable,
-  SHARED_SVGS,
-  TableSkeleton,
-} from '@zonofi/shared';
-import './survey-screen.scss';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { getSurveyScreenStatusTag } from './survey-screen-tag';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-import { useEffect, useMemo } from 'react';
 
 export const useSurveyScreen = () => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const pagination = useAppSelector(getPaginationKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
 
   const [listSurveyFormsAPI, listSurveyFormsAPIResponse] =
     useLazyListSurveyFormsQuery();
@@ -50,9 +50,9 @@ export const useSurveyScreen = () => {
   );
 
   const getData = () => {
-    return listSurveyFormsAPIResponse?.data?.map((item, index) => {
+    return listSurveyFormsAPIResponse?.data?.data?.map((item, index) => {
       return {
-        sNo: '-',
+        sNo: listSurveyFormsAPIResponse?.data?.pagination?.startRecord + index,
         title: {
           title: item?.title,
           isHyperLink: true,
@@ -84,11 +84,22 @@ export const useSurveyScreen = () => {
       params: {
         workspaceId: workspaceId,
         sellerWorkspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
       },
     });
-  }, []);
+  }, [pageSize, pageNo, appliedFilters]);
 
   console.log('listSurveyFormsAPIResponse: ', listSurveyFormsAPIResponse?.data);
 
-  return { columns, getData, isLoading, listSurveyFormsAPIResponse };
+  return {
+    columns,
+    getData,
+    isLoading,
+    listSurveyFormsAPIResponse,
+    pageSize,
+    setPageSize,
+    pageNo,
+    setPageNo,
+  };
 };

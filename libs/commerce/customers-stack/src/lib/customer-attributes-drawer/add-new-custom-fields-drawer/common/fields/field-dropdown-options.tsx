@@ -21,12 +21,6 @@ interface Item {
   content: string;
 }
 
-const initialItems: Item[] = [
-  { id: '1', content: 'Item One' },
-  { id: '2', content: 'Item Two' },
-  { id: '3', content: 'Item Three' },
-];
-
 interface FieldDropdownOptionsProps {
   customFieldsFormData: CustomFieldsForm;
   updateFieldProps: (key: string, value: any) => void;

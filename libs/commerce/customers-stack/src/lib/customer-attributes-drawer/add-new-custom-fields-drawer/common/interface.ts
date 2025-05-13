@@ -2,7 +2,15 @@ export interface CustomFieldsForm {
   id?: string;
   displayName: string;
   description: string;
-  fieldType: { label: string; value: string };
+  fieldType: {
+    label: string;
+    value: string;
+    icon: React.FunctionComponent<
+      React.SVGProps<SVGSVGElement> & {
+        title?: string;
+      }
+    >;
+  };
   fieldProps: {
     [key: string]: any;
   };
@@ -29,8 +37,8 @@ export enum InputTypeEnum {
 }
 
 export enum TimeFormatEnum {
-  TWELVEHOUR = '12HR',
-  TWENTYFOURHOUR = '24HR',
+  TWELVE_HOUR = 'hh:mm A',
+  TWENTY_FOUR_HOUR = 'HH:mm',
 }
 
 export enum FieldTypeEnum {
@@ -40,4 +48,18 @@ export enum FieldTypeEnum {
   PICKLIST = 'picklist',
   MULTI_PICKLIST = 'multi_picklist',
   TIME = 'time',
+}
+
+export enum ToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+}
+
+export interface ErrorToast {
+  toastTitle: string;
+  toastMsg: string;
+  toastOpen: boolean;
+  toastType: ToastType;
 }

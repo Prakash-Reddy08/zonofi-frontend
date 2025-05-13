@@ -339,6 +339,7 @@ import { ReactComponent as RightIcon } from './svgs/right-blue.svg';
 import PlusOutline from './svgs/plus-outline.svg';
 import InfoNew from './svgs/info-icon-new.svg';
 import InfoIconBlack from './svgs/InfoIcon-black.svg';
+import { ReactComponent as InfoIconComponent } from './svgs/InfoIcon-black.svg';
 import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
@@ -535,6 +536,15 @@ import ZotokAppsLogo from './svgs/zotok-app-logo.svg';
 import TallyLogo from './svgs/tally-logo.svg';
 import ExternalLinkBlueIcon from './svgs/external-link-blue.svg';
 import SuccessTickMedium from './svgs/success-tick-medium.svg';
+import { ReactComponent as FieldTypeTextIconComponent } from './svgs/field-type-text.svg';
+import { ReactComponent as FieldTypeNumberIconComponent } from './svgs/field-type-number.svg';
+import { ReactComponent as FieldTypeTimeIconComponent } from './svgs/field-type-time.svg';
+import { ReactComponent as FieldTypeDropdownIconComponent } from './svgs/field-type-dropdown.svg';
+import { ReactComponent as FieldTypeCheckboxIconComponent } from './svgs/field-type-checkbox.svg';
+import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-date.svg';
+import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
+import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -587,6 +597,7 @@ export const SHARED_PNGS = {
   NoCategoryImage,
   NoOrdersImage,
   NoDispatchImage,
+  NoCustomFieldsImage,
 };
 
 export const SHARED_SVGS = {
@@ -973,6 +984,7 @@ export const SHARED_SVGS = {
   PlusOutline,
   InfoNew,
   InfoIconBlack,
+  InfoIconComponent,
   RightIcon,
   DefaultProduct,
   NoResults,
@@ -1076,6 +1088,13 @@ export const SHARED_SVGS = {
   TallyLogo,
   ExternalLinkBlueIcon,
   SuccessTickMedium,
+  FieldTypeCheckboxIconComponent,
+  FieldTypeDateIconComponent,
+  FieldTypeTimeIconComponent,
+  FieldTypeDropdownIconComponent,
+  FieldTypeTextIconComponent,
+  FieldTypeNumberIconComponent,
+  UploadIconFillBlue,
 };
 
 export * from './svgs/sidebar-icons';

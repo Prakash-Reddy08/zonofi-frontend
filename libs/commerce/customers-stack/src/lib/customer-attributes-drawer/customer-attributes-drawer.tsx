@@ -3,6 +3,8 @@ import React from 'react';
 import { useCustomerAttributesDrawer } from './hooks/use-customer-attributes-drawer';
 import { CustomFieldsDrawer } from './custom-fields-drawer';
 import { AddNewCustomFieldsDrawer } from './add-new-custom-fields-drawer';
+import { ZoToast } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface CustomAttributesDrawerProps {
   drawerOpen: boolean;
@@ -13,6 +15,8 @@ export const CustomerAttributesDrawer: React.FC<
   CustomAttributesDrawerProps
 > = ({ drawerOpen, onCloseDrawer }) => {
   const {
+    toastObj,
+    setToastObj,
     displayListDrawer,
     onOpenAddNew,
     onCloseAddNew,
@@ -23,7 +27,10 @@ export const CustomerAttributesDrawer: React.FC<
   return (
     <Drawer
       open={drawerOpen}
-      onClose={onCloseDrawer}
+      onClose={() => {
+        onCloseDrawer();
+        setDisplayListDrawer(true);
+      }}
       anchor="right"
       PaperProps={{
         sx: {
@@ -45,10 +52,17 @@ export const CustomerAttributesDrawer: React.FC<
         />
       ) : (
         <AddNewCustomFieldsDrawer
-          onCloseDrawer={onCloseAddNew}
+          onCloseAddNew={onCloseAddNew}
+          onCloseDrawer={onCloseDrawer}
           editDetails={editDetails}
+          setToastObj={setToastObj}
         />
       )}
+      <ZoToast
+        displayToast={toastObj.displayToast}
+        toastMessage={toastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </Drawer>
   );
 };

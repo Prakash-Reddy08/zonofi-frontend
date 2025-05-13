@@ -684,8 +684,21 @@ export const customersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/hub/orgs/api/customer-attributes/${args.body.id ?? ''}`,
+          url: `/hub/orgs/api/customer-attributes/`,
           method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    updateAttribute: builder.mutation<
+      CreateAttributeResponse,
+      CreateAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.body.id ?? ''}`,
+          method: 'PUT',
           body: args.body,
           params: args.params,
         };
@@ -737,6 +750,7 @@ export const {
   useLazyGetCustomerFilterQuery,
   useCreateNewCustomerMutation,
   useCreateAttributeMutation,
+  useUpdateAttributeMutation,
   useLazyFetchAllAttributesQuery,
   useLazyFetchSingleAttributeQuery,
 } = customersApi;

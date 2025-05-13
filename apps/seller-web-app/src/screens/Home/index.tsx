@@ -26,6 +26,7 @@ import {
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
 // import usertour from 'usertour.js';
+// import usertour from 'usertour.js';
 import { useHome } from './useHome';
 // import { initializeUserChecklist } from '@zonofi/shared';
 
@@ -106,6 +107,7 @@ export const HomeLayout = () => {
   useEffect(() => {
     if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
       // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
       console.log('triggered');
       console.log(
         'USER_ID, NX_ENV, token : ',
@@ -114,6 +116,7 @@ export const HomeLayout = () => {
         process.env.NX_USERTOUR_ENV_TOKEN_QA
       );
     } else {
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
       // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
       console.log('triggered prod');
       console.log(
@@ -126,6 +129,8 @@ export const HomeLayout = () => {
   }, [USER_ID]);
 
   useEffect(() => {
+    if (workspace && workspaces) {
+      console.log('workspaces response : ', workspace);
     if (workspace && workspaces) {
       console.log('workspaces response : ', workspace);
       setNewSellerName(workspace?.spaceName);
@@ -142,6 +147,7 @@ export const HomeLayout = () => {
         setNewHomeScreen(false);
       }
     }
+  }, [workspaces, workspace]);
   }, [workspaces, workspace]);
 
   return (

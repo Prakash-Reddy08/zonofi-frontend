@@ -1,80 +1,78 @@
 import { useState, useEffect, useMemo } from 'react';
-import { SHARED_SVGS } from '@zonofi/shared';
-import { IntegrationCardProps } from '@zonofi/seller-erp-stack';
+import {
+  availableIntegrationApps,
+  IntegrationCardProps,
+} from '@zonofi/seller-erp-stack';
+import { AppListCodes, GetAppsListResponse } from '@zonofi/seller-rtk-store';
+import { NewSwitchTabsProps } from '@zonofi/shared';
 
-const initialIntegrations: Omit<IntegrationCardProps, 'onInstall'>[] = [
-  {
-    id: 'zotok-api',
-    title: "Zōtok API's",
-    subtitle: 'Last generated on 31 Mar 2025',
-    description:
-      'Securely connect your applications to Zötok with comprehensive API access for smooth data exchange.',
-    logoSrc: SHARED_SVGS.ZotokAppsLogo,
-    isInstalled: false,
-    isVisible: false,
-  },
-  {
-    id: 'zosync',
-    title: 'ZoSync',
-    subtitle: 'Supported for Windows 10',
-    description:
-      'Download the ZoSync tool for seamless custom sync between your local files and the Zötok platform.',
-    logoSrc: SHARED_SVGS.ZotokAppsLogo,
-    isInstalled: false,
-    isVisible: false,
-  },
-  {
-    id: 'tally',
-    title: 'Tally',
-    subtitle: 'Supported for Windows 10',
-    description:
-      'Integrate your Tally ERP data with Zötok for real-time sync of invoices, ledgers, and reports.',
-    logoSrc: SHARED_SVGS.TallyLogo,
-    isInstalled: false,
-    isVisible: false,
-  },
-];
-export const useIntegrations = () => {
-  const [integrations, setIntegrations] =
-    useState<Omit<IntegrationCardProps, 'onInstall'>[]>(initialIntegrations);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [selectedIntegrationId, setSelectedIntegrationId] = useState<
-    string | null
-  >(null);
+export const useIntegrations = ({
+  appListData,
+  tabs,
+  setSelectedTab,
+}: {
+  appListData: GetAppsListResponse[];
+  tabs: NewSwitchTabsProps['tabs'];
+  setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
+}) => {
+  const [integrations, setIntegrations] = useState<
+    Omit<IntegrationCardProps, 'onInstall' | 'onViewDetails'>[]
+  >(availableIntegrationApps);
+  const [selectedIntegrationId, setSelectedIntegrationId] =
+    useState<AppListCodes | null>(null);
+  const [appId, setAppId] = useState<string | null>(null);
   const availableIntegrations = useMemo(
     () => integrations.filter((integration) => integration.isVisible),
     [integrations]
   );
-  useEffect(() => {
-    const fetchIntegrations = async () => {
-      try {
-        setLoading(true);
-        setTimeout(() => {
-          setIntegrations(
-            initialIntegrations.map((i) => ({ ...i, isVisible: true }))
-          );
-          setLoading(false);
-        }, 500);
-      } catch (err) {
-        setError('Failed to load integrations');
-        setLoading(false);
-      }
-    };
 
-    fetchIntegrations();
-  }, []);
-
-  const installIntegration = (id: string) => {
+  const installIntegration = (id: AppListCodes) => {
     setSelectedIntegrationId(id);
+    const appId = appListData?.find((app) => app.code === id)?.id;
+    setAppId(appId);
   };
+
+  const onViewDetails = (id: AppListCodes) => {
+    const code = id === AppListCodes.CUSTOM ? AppListCodes.ZOSYNC : id;
+    const title = availableIntegrationApps.find(
+      (app) => app.id === code
+    )?.title;
+    const tabIndex = tabs.findIndex((tab) => tab.tabName === title);
+    if (tabIndex !== -1) {
+      setSelectedTab(tabIndex);
+    }
+  };
+  useEffect(() => {
+    const hasCustomApp = appListData?.some(
+      (app) => app.code === AppListCodes.CUSTOM
+    );
+    setIntegrations(
+      availableIntegrationApps.map((integration) => {
+        const apiData = appListData?.find((app) => {
+          if (hasCustomApp && integration.id === AppListCodes.ZOSYNC)
+            return undefined;
+          return (
+            app.code ===
+            (hasCustomApp && app.code === AppListCodes.CUSTOM
+              ? AppListCodes.ZOSYNC
+              : integration.id)
+          );
+        });
+        return {
+          ...integration,
+          isInstalled: apiData?.isSubscribed || false,
+          isVisible: Boolean(apiData),
+        };
+      })
+    );
+  }, [appListData]);
 
   return {
     availableIntegrations,
-    loading,
-    error,
     selectedIntegrationId,
     installIntegration,
     setSelectedIntegrationId,
+    onViewDetails,
+    appId,
   };
 };

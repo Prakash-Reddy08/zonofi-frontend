@@ -12,3 +12,4 @@ export * from './lib/mapping-warning-modal/mapping-warning-modal';
 export * from './lib/detail-wrapper/detail-wrapper';
 export * from './lib/integration-cards/integration-cards';
 export * from './lib/integration-detail/integration-detail';
+export * from './lib/helpers/available-apps';

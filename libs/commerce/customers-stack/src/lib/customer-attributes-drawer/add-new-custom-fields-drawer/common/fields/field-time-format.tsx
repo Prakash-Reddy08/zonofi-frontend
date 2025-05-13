@@ -21,14 +21,14 @@ export const FieldTimeFormat: React.FC<FieldTimeProps> = ({
           <img
             src={
               customFieldsFormData.fieldProps.timeFormat ===
-              TimeFormatEnum.TWELVEHOUR
+              TimeFormatEnum.TWELVE_HOUR
                 ? SHARED_SVGS.RadioSelected
                 : SHARED_SVGS.RadioUnselected
             }
             alt=""
             className="field-time-format-body-item-radio"
             onClick={() =>
-              updateFieldProps('timeFormat', TimeFormatEnum.TWELVEHOUR)
+              updateFieldProps('timeFormat', TimeFormatEnum.TWELVE_HOUR)
             }
           />
           <span className="field-time-format-body-item-text">AM/PM</span>
@@ -37,14 +37,14 @@ export const FieldTimeFormat: React.FC<FieldTimeProps> = ({
           <img
             src={
               customFieldsFormData.fieldProps.timeFormat ===
-              TimeFormatEnum.TWENTYFOURHOUR
+              TimeFormatEnum.TWENTY_FOUR_HOUR
                 ? SHARED_SVGS.RadioSelected
                 : SHARED_SVGS.RadioUnselected
             }
             alt=""
             className="field-time-format-body-item-radio"
             onClick={() =>
-              updateFieldProps('timeFormat', TimeFormatEnum.TWENTYFOURHOUR)
+              updateFieldProps('timeFormat', TimeFormatEnum.TWENTY_FOUR_HOUR)
             }
           />
           <span className="field-time-format-body-item-text">24 hrs</span>

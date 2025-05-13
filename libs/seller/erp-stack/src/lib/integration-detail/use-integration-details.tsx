@@ -1,24 +1,63 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { IntegrationCardProps } from '../integration-cards/integration-cards';
+import {
+  AppListCodes,
+  dispatch,
+  ErrorVariants,
+  getWorkspace,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useErpFileUploadMutation,
+  useGenerateCredentialsMutation,
+  useInstallAppMutation,
+  useLazyGetCredentialsQuery,
+  useUninstallAppMutation,
+} from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
+import { KebabMenu } from '@zonofi/zo-components';
 interface UseIntegrationDetailProps {
-  availableIntegrations: Omit<IntegrationCardProps, 'onInstall'>[];
+  availableIntegrations: Omit<
+    IntegrationCardProps,
+    'onInstall' | 'onViewDetails'
+  >[];
   handleBack: () => void;
-  id: string;
+  id: AppListCodes;
+  appId?: string;
+  isInstallView?: boolean;
 }
+const allowedExtensions = ['text/xml'];
 export const useIntegrationDetail = ({
   availableIntegrations,
   id,
   handleBack,
+  appId,
+  isInstallView,
 }: UseIntegrationDetailProps) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
+  const [getCredentials, getCredentialsResponse] = useLazyGetCredentialsQuery();
+  const [generateCredentials, generateCredentialsResponse] =
+    useGenerateCredentialsMutation();
+  const [uploadedFile, setUploadedFile] = useState<File>();
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [installed, setInstalled] = useState(false);
+  const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
+  const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
 
   const integration = availableIntegrations.find((item) => item.id === id);
 
-  const metadata = (() => {
+  const metadata = useMemo(() => {
     switch (id) {
-      case 'zotok-api':
+      case AppListCodes.ZOTOKAPIS:
         return {
           deploymentType: 'API & Integrations',
           publishedDate: 'Feb 26, 2020',
@@ -27,11 +66,21 @@ export const useIntegrationDetail = ({
           pricing: 'Free',
           compatibleEditions: 'Starter & Pro',
         };
-      case 'tally':
+      case AppListCodes.TALLY:
         return {
           deploymentType: 'Windows app',
           publishedDate: 'Feb 26, 2020',
           version: 'v 1.20',
+          category: 'Sales & Marketing',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+      case AppListCodes.ZOSYNC:
+      case AppListCodes.CUSTOM:
+        return {
+          deploymentType: 'API-built integrations',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.0',
           category: 'Sales & Marketing',
           pricing: 'Free',
           compatibleEditions: 'Starter & Pro',
@@ -46,8 +95,64 @@ export const useIntegrationDetail = ({
           compatibleEditions: 'Starter & Pro',
         };
     }
-  })();
+  }, [id]);
 
+  const openFileSelector = () => {
+    getDocumentAsync({
+      type: allowedExtensions.join(','),
+      multiple: false,
+    })
+      .then(handleFileResult)
+      .catch(console.log);
+  };
+  const onFileUpload = () => {
+    if (!uploadedFile) return;
+    const formData = new FormData();
+    formData.append('files', uploadedFile, `customer-${uploadedFile?.name}`);
+
+    erpFileUploadAPI({
+      workspaceId,
+      params: {
+        syncType: 'Manual',
+        erpSystemCode: 'TALLY',
+        companyCode: workspaceCode,
+        isBulkUpload: false,
+      },
+      body: formData,
+    });
+  };
+  const handleFileResult = (result: any) => {
+    const file = result?.output?.[0]?.file;
+
+    if (!file) return;
+
+    if (!allowedExtensions.includes(file.type)) {
+      showErrorToast(`Invalid file type uploaded`);
+      return;
+    }
+
+    setUploadedFile(file);
+  };
+  const showErrorToast = (msg: string) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: msg,
+        responseStatus: 'Upload failed!',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  };
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+
+    handleFileResult({ output: [{ file }] });
+  };
   const handleGoBack = () => {
     handleBack();
   };
@@ -57,8 +162,13 @@ export const useIntegrationDetail = ({
   };
 
   const handleConfirmInstall = () => {
-    setIsInstallModalOpen(false);
-    setIsSuccessModalOpen(true);
+    if (!appId) return;
+    installAppAPI({
+      body: {
+        appId: appId || '',
+        sellerWorkspaceId: workspaceId,
+      },
+    });
   };
 
   const handleCancelInstall = () => {
@@ -67,12 +177,20 @@ export const useIntegrationDetail = ({
 
   const handleSuccessDone = () => {
     setIsSuccessModalOpen(false);
-    handleBack();
+    // handleBack();
   };
-
+  const onUninstall = () => {
+    if (!appId) return;
+    unInstallAppAPI({
+      body: {
+        appId: appId || '',
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   const getDescription = () => {
     switch (id) {
-      case 'zotok-api':
+      case AppListCodes.ZOTOKAPIS:
         return (
           <p className="primary-font-regular">
             Manage and generate secure API keys to connect your applications
@@ -82,7 +200,7 @@ export const useIntegrationDetail = ({
             reliable connectivity for your business.
           </p>
         );
-      case 'tally':
+      case AppListCodes.TALLY:
         return (
           <>
             <p className="primary-font-semibold">
@@ -125,6 +243,38 @@ export const useIntegrationDetail = ({
             </div>
           </>
         );
+      case AppListCodes.ZOSYNC:
+        return (
+          <>
+            <p className="primary-font-semibold">
+              Transform your e-commerce operations and simplify your overall
+              billing management.
+            </p>
+            <p className="primary-font-regular">
+              With this extension, you can seamlessly integrate your Shopify
+              store with Zotok to enhance and automate your workflow. You can
+              sync your customers, items, and payments from Shopify to Zotok.
+              You can also create and send invoices automatically for your
+              customers when they purchase goods from Shopify to ensure smooth
+              billing management.
+            </p>
+            <div className="key-features primary-font-regular">
+              <p className="primary-font-semibold">Key features:</p>
+              <ul>
+                <li>Create items in Zotok when they are added to Shopify.</li>
+                <li>Sync customer information from Shopify to Zotok.</li>
+                <li>
+                  Generate and send invoices to your customers through Zotok
+                  upon purchase from Shopify.
+                </li>
+                <li>
+                  Record payments for the associated invoice in Zotok when a
+                  payment is recorded for orders through Shopify.
+                </li>
+              </ul>
+            </div>
+          </>
+        );
       default:
         return (
           <p className="primary-font-regular">{integration?.description}</p>
@@ -133,12 +283,86 @@ export const useIntegrationDetail = ({
   };
 
   const tabOptions = (() => {
-    if (id === 'zotok-api' || id === 'tally' || id === 'zosync') {
+    if (
+      id === AppListCodes.ZOTOKAPIS ||
+      id === AppListCodes.ZOSYNC ||
+      id === AppListCodes.TALLY
+    ) {
       return [{ tabName: 'Details' }];
     }
     return [];
   })();
+  const onCopyToClipboard = (id: string) => {
+    navigator.clipboard.writeText(id);
+  };
+  const onGenerateCredentials = () => {
+    generateCredentials({
+      body: {
+        workspaceId: workspaceId,
+      },
+    });
+  };
+  const getCredentialsData = () => {
+    return (
+      getCredentialsResponse?.data?.records?.map((item, index) => {
+        return {
+          sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
+          apiKey: item.clientId,
+          createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
+          createdBy: <></>,
+          actions: (
+            <KebabMenu
+              styles={{ width: '100%' }}
+              options={[
+                {
+                  icon: SHARED_SVGS.CloneIcon,
+                  text: 'Copy Key',
+                  onClick: () => onCopyToClipboard(item?.clientId),
+                },
+              ]}
+            />
+          ),
+        };
+      }) || []
+    );
+  };
+  useEffect(() => {
+    if (installAppAPIResponse?.isSuccess) {
+      setIsInstallModalOpen(false);
+      setIsSuccessModalOpen(true);
+      setInstalled(true);
+    }
+  }, [installAppAPIResponse]);
+  useEffect(() => {
+    if (unInstallAppAPIResponse?.isSuccess) {
+      setInstalled(false);
+    }
+  }, [unInstallAppAPIResponse]);
 
+  useEffect(() => {
+    if (erpFileUploadAPIResponse?.isSuccess) {
+      navigate(ALL_ROUTES.BULK_IMPORTS.path);
+    }
+  }, [erpFileUploadAPIResponse]);
+  useEffect(() => {
+    if (isInstallView && id === AppListCodes.ZOTOKAPIS) {
+      getCredentials({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [isInstallView, id]);
+
+  useEffect(() => {
+    if (generateCredentialsResponse.isSuccess) {
+      getCredentials({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [generateCredentialsResponse]);
   return {
     integration,
     metadata,
@@ -153,5 +377,21 @@ export const useIntegrationDetail = ({
     handleConfirmInstall,
     handleCancelInstall,
     handleSuccessDone,
+    openFileSelector,
+    onFileUpload,
+    handleDrop,
+    isDragOver,
+    setIsDragOver,
+    installed,
+    installAppAPIResponse,
+    onUninstall,
+    unInstallAppAPIResponse,
+    uploadedFile,
+    setUploadedFile,
+    erpFileUploadAPIResponse,
+    getCredentialsData,
+    getCredentialsResponse,
+    onGenerateCredentials,
+    generateCredentialsResponse,
   };
 };
