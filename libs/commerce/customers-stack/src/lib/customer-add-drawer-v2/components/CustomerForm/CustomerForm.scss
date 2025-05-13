@@ -362,6 +362,15 @@ $font-family: 'Segoe-UI-VF';
   font-family: $font-family;
   // margin: 1rem 0;
 
+  .chevron-icon {
+    color: #000;
+    transition: color 0.3s;
+  }
+
+  &:hover .chevron-icon {
+    color: #32A7E8;
+  }
+
   &:hover {
     background-color: $background-color;
     border-color: darken($border-color, 10%);
@@ -384,10 +393,10 @@ $font-family: 'Segoe-UI-VF';
     }
   }
 
-  svg {
-    color: $primary-color;
-    flex-shrink: 0;
-  }
+  // svg {
+  //   color: $primary-color;
+  //   flex-shrink: 0;
+  // }
 }
 
 // .usertour-widget-popper-block {

@@ -17,9 +17,7 @@
 
   .businessCategory {
     margin: 32px 0;
-    border: 1px solid #d9d9d9;
     border-radius: 12px;
-    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -47,7 +45,7 @@
           right: 10px;
         }
 
-        h3 {
+        .cat_list-title {
           font-size: 14px;
           line-height: 20px;
           color: #000;
@@ -58,15 +56,18 @@
         p {
           font-size: 14px;
           line-height: 20px;
-          color: #8C8C8C;
+          color: #8c8c8c;
           padding: 0;
           margin: 0;
+        }
+        &:hover {
+          border: 2px solid #32a7e8;
         }
       }
 
       .cat_list.active {
-        border: 2px solid #32A7E8;
-        background-color: #EBF6FD;
+        border: 2px solid #32a7e8;
+        background-color: #ebf6fd;
       }
     }
   }
@@ -81,8 +82,8 @@
       text-transform: capitalize;
       font-size: 14px;
       font-weight: 600;
-      color: #32A7E8;
-      font-family: "Segoe-UI-semiBold";
+      color: #32a7e8;
+      font-family: 'Segoe-UI-semiBold';
       display: flex;
       align-items: center;
       gap: 8px;

@@ -89,6 +89,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     displayText: 'Price List',
     icon: SHARED_SVGS.PriceListIcon,
   },
+  {
+    path: ALL_ROUTES.SURVEYS_SCREEN.path,
+    permissions: ALL_ROUTES.SURVEYS_SCREEN.permissions,
+    displayText: 'Forms',
+    icon: SHARED_SVGS.SurveyIcon,
+  },
   // {
   //   path: CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
   //   permissions: CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,

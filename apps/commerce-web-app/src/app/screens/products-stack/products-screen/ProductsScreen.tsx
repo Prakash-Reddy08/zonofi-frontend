@@ -6,26 +6,28 @@ import {
   TableSkeleton,
   highlight,
   KeyboardItemMetaData,
+  SHARED_PNGS,
+  EmptyViewNew,
 } from '@zonofi/shared';
 import React, { useContext, useEffect } from 'react';
-import _ from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  dispatch,
   getSearchActive,
-  getSearchKey,
+  getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
+  updateChecklistItemCompleted,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text } from 'react-native';
+import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
+import { Text } from 'react-native';
 import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
   CustomHeader,
   SegmentActionsFooter,
-  Toast,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,
@@ -46,6 +48,8 @@ import LinearGradient from 'react-native-linear-gradient';
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const userId = useAppSelector(getUserId);
 
   const {
     selectedTab,
@@ -104,6 +108,8 @@ export const ProductsScreen: React.FC = () => {
     setIsOpenDeatilsDrawer,
     popup,
     setPopup,
+    popupEmpty,
+    setPopupEmpty,
     goToUploadProduct,
     setCategoryActionType,
     downloadProductList,
@@ -129,6 +135,44 @@ export const ProductsScreen: React.FC = () => {
   });
 
   const searchActive = useAppSelector(getSearchActive);
+
+  useEffect(() => {
+    dispatch(updateChecklistItemCompleted('Review Product List'));
+  }, []);
+
+  // useEffect(() => {
+  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
+  //     'cachedChecklistItemsSidebar'
+  //   );
+  //   try {
+  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
+  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
+  //       : {};
+  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
+  //       const updatedCurrentChecklistSidebarStatus =
+  //         currentChecklistSidebarStatus[userId]?.map((item) => {
+  //           return item?.name === 'Review Product List'
+  //             ? { ...item, isCompleted: true }
+  //             : item;
+  //         });
+  //       console.log(
+  //         'Updating sidebar review product list status : ',
+  //         updatedCurrentChecklistSidebarStatus
+  //       );
+  //       localStorage.setItem(
+  //         'cachedChecklistItemsSidebar',
+  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
+  //       );
+  //       dispatch(
+  //         updateChecklistSidebarCompletionStatus({
+  //           [userId]: updatedCurrentChecklistSidebarStatus,
+  //         })
+  //       );
+  //     }
+  //   } catch (e) {
+  //     console.error('Error setting the local state: ', e);
+  //   }
+  // }, []);
 
   const renderSearchCard = (
     item: any,
@@ -379,21 +423,47 @@ export const ProductsScreen: React.FC = () => {
                   disableProducts={disableProducts}
                 />
               ) : filterEmpty ? (
-                <EmptyView
-                  minHeight={'85.5vh'}
-                  image={SVGS.NoProducts}
-                  header={'No products available.'}
-                  subHeader={
-                    'Kindly contact your Principal or support team to enable product catalogue.'
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoProductsImage}
+                  text={
+                    'No product added yet, would you like to add products now?'
+                  }
+                  button={
+                    <CreateProductDropdown
+                      popup={popupEmpty}
+                      setPopup={setPopupEmpty}
+                      isOpenDrawer={isOpenDrawer}
+                      setIsOpenDrawer={setIsOpenDrawer}
+                      goToUploadProduct={goToUploadProduct}
+                      setCategoryEdit={setCategoryEdit}
+                      setCategoryActionType={setCategoryActionType}
+                      downloadProductList={downloadProductList}
+                      setEnableProducts={setEnableProducts}
+                      setDisableProducts={setDisableProducts}
+                      goToUploadProductHistory={goToUploadProductHistory}
+                    />
                   }
                 />
               ) : (
-                <EmptyView
-                  minHeight="85.5vh"
-                  image={SVGS.NoProducts}
-                  header={'No filtered products available.'}
-                  subHeader={
-                    'Kindly contact your Principal or support team to enable product catalogue.'
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoProductsImage}
+                  text={
+                    'No product added yet, would you like to add products now?'
+                  }
+                  button={
+                    <CreateProductDropdown
+                      popup={popupEmpty}
+                      setPopup={setPopupEmpty}
+                      isOpenDrawer={isOpenDrawer}
+                      setIsOpenDrawer={setIsOpenDrawer}
+                      goToUploadProduct={goToUploadProduct}
+                      setCategoryEdit={setCategoryEdit}
+                      setCategoryActionType={setCategoryActionType}
+                      downloadProductList={downloadProductList}
+                      setEnableProducts={setEnableProducts}
+                      setDisableProducts={setDisableProducts}
+                      goToUploadProductHistory={goToUploadProductHistory}
+                    />
                   }
                 />
               )

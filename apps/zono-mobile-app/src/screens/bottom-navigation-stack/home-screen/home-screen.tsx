@@ -160,8 +160,11 @@ export const HomeScreen: React.FC<
     if (userData?.newUser) {
       ref.current?.showTeamInviteModal();
     }
-    dispatch(updateShowRoutes(loggedInUserType === 'sales'));
   }, [userData?.newUser, loggedInUserType]);
+
+  React.useEffect(() => {
+    dispatch(updateShowRoutes(loggedInUserType === 'sales'));
+  }, []);
 
   return (
     <ScreenWrapper

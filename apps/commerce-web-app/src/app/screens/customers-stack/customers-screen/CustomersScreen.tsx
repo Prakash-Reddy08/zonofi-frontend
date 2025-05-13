@@ -5,6 +5,7 @@ import {
   CustomerDetailsDrawer,
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
+  CustomerAttributesDrawer,
 } from '@zonofi/commerce-customers-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
@@ -62,8 +63,13 @@ import {
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
+  updateIsSidebarStateChanged,
+  updateChecklistItemCompleted,
+  updateChecklistSidebarCompletionStatus,
+  getShowChecklistSidebar,
 } from '@zonofi/seller-rtk-store';
 import {
+  ALL_ROUTES,
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
@@ -76,13 +82,14 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  Tooltip,
   colors,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { Hoverable } from 'react-native-web-hover';
-import { isEmpty } from 'lodash';
+import { get, isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
@@ -174,6 +181,7 @@ const Customers: React.FC = () => {
     null | 'remove' | 'assign'
   >(null);
   const [tab, setTab] = useState(0);
+  const [isSettingsHover, setIsSettingsHover] = useState<boolean>(false);
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -182,6 +190,7 @@ const Customers: React.FC = () => {
   );
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -202,6 +211,8 @@ const Customers: React.FC = () => {
     open: false,
     type: 'new',
   });
+  const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
+    useState<boolean>(false);
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
@@ -248,9 +259,47 @@ const Customers: React.FC = () => {
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
 
+  // useEffect(() => {
+  //   let changedChecklistItems = {};
+  //   const reviewCustomerListChecklistData = JSON.parse(
+  //     localStorage.getItem('cachedChecklistItemsSidebar')
+  //   )?.[userId]?.map((item) => {
+  //     changedChecklistItems =
+  //       item?.name === 'Review Customer List'
+  //         ? { ...changedChecklistItems, ...item }
+  //         : {};
+  //     return item?.name === 'Review Customer List'
+  //       ? { ...item, isCompleted: true }
+  //       : item;
+  //   });
+
+  //   console.log(
+  //     'review customer list checklist data : ',
+  //     reviewCustomerListChecklistData
+  //   );
+  //   if (reviewCustomerListChecklistData) {
+  //     console.log('Setting review customer list task as completed : ');
+  //     localStorage.setItem(
+  //       'cachedChecklistItemsSidebar',
+  //       JSON.stringify({ [userId]: reviewCustomerListChecklistData })
+  //     );
+  //     dispatch(updateIsSidebarStateChanged(true));
+  //     dispatch(updateChecklistItemCompleted(changedChecklistItems));
+  //   }
+  // }, []);
+
+  useEffect(() => {
+    dispatch(updateChecklistItemCompleted('Review Customer List'));
+  }, []);
+
+  const navigateBackToHome = () => {
+    isChecklistSidebarRendering && navigate(ALL_ROUTES.HOME_PAGE.path);
+  };
+
   useEffect(() => {
     (window as any).setIsCustomerDetailsDrawerOpen =
       setIsCustomerDetailsDrawerOpen;
+    (window as any).navigateBackToHome = navigateBackToHome;
   }, []);
 
   useEffect(() => {
@@ -329,6 +378,14 @@ const Customers: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
+  };
+
+  const openCustomFieldsDrawer = () => {
+    setIsCustomFieldsDrawerOpen(true);
+  };
+
+  const closeCustomFieldsDrawer = () => {
+    setIsCustomFieldsDrawerOpen(false);
   };
 
   React.useEffect(() => {
@@ -696,6 +753,40 @@ const Customers: React.FC = () => {
   const goToUploadCustomersHistory = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
+
+  // useEffect(() => {
+  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
+  //     'cachedChecklistItemsSidebar'
+  //   );
+  //   try {
+  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
+  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
+  //       : {};
+  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
+  //       const updatedCurrentChecklistSidebarStatus =
+  //         currentChecklistSidebarStatus[userId]?.map((item) => {
+  //           return item?.name === 'Review Customer List'
+  //             ? { ...item, isCompleted: true }
+  //             : item;
+  //         });
+  //       console.log(
+  //         'Updating sidebar review customer list status : ',
+  //         updatedCurrentChecklistSidebarStatus
+  //       );
+  //       localStorage.setItem(
+  //         'cachedChecklistItemsSidebar',
+  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
+  //       );
+  //       dispatch(
+  //         updateChecklistSidebarCompletionStatus({
+  //           [userId]: updatedCurrentChecklistSidebarStatus,
+  //         })
+  //       );
+  //     }
+  //   } catch (e) {
+  //     console.error('Error setting the local state: ', e);
+  //   }
+  // }, []);
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
@@ -1517,6 +1608,7 @@ const Customers: React.FC = () => {
     'search',
     'filter',
     'download',
+    'customComponent',
     'break',
     'other',
     'break',
@@ -1851,6 +1943,34 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
+            customComponents={[
+              <Tooltip title="Custom Fields">
+                <div
+                  onClick={openCustomFieldsDrawer}
+                  onMouseEnter={() => setIsSettingsHover(true)}
+                  onMouseLeave={() => setIsSettingsHover(false)}
+                  style={{
+                    padding: '2px',
+                    margin: '0px 8px',
+                    transition: 'filter 0.2s ease',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: '2px',
+                    ...(isSettingsHover ? { backgroundColor: '#EBF6FD' } : {}),
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.SettingsIconComponent}
+                    width={28}
+                    height={28}
+                    colors={{
+                      fill: isSettingsHover ? '#32a7e8' : '#000000',
+                    }}
+                  />
+                </div>
+              </Tooltip>,
+            ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
@@ -2086,6 +2206,12 @@ const Customers: React.FC = () => {
         eachCustomerCode={selectedCustomerCode}
       />
 
+      <CustomerAttributesDrawer
+        drawerOpen={isCustomFieldsDrawerOpen}
+        onCloseDrawer={() => {
+          closeCustomFieldsDrawer();
+        }}
+      />
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

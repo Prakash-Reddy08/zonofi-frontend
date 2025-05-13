@@ -1,10 +1,13 @@
 import React from 'react';
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   dispatch,
   updateSearchKey,
@@ -129,30 +132,19 @@ export const OrderDetailsReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by RefOrder Number',
             }}
-            filter={{}}
+            filter={{
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+              listInputItemOptions: [
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.salesmen,
+              ],
+            }}
             SiftScreenType={SiftScreenEnum.ORDER_DETAILS_REPORT}
           />
         </div>
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-              // <div
-              //   className="schedule-report-button"
-              //   onClick={() => {
-              //     setDrawerOpen(true);
-              //   }}
-              // >
-              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-              //   <div
-              //     style={theme.fontConfig.semiBold}
-              //     className="schedule-report-text"
-              //   >
-              //     Schedule Report
-              //   </div>
-              // </div>,
-            ],
-          }}
-        />
+        <AppliedSmartFilterView />
         <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (

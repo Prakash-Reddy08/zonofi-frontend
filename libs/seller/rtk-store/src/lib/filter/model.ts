@@ -88,11 +88,22 @@ export enum ListInputItemOptions {
   TemplateCategory = 'Template Category',
   sourceFilter = 'Order Source',
   userType = 'User Type',
+  pinCode = 'Pin Code',
+  district = 'District',
+  salesmen = 'Salesmen',
+  fulfillments = 'Fulfillments',
+  formType = 'Type',
+  formStatus = 'Status',
+  formCustomers = 'Customer',
 }
 
 export enum TreeInputItemOptions {
   threadRoutes = 'Routes',
   threadSegments = 'Segments',
+}
+
+export enum ListInputItemOptionsWithSearch {
+  customers = 'Customers',
 }
 
 export enum StringInputItemOptions {
@@ -116,8 +127,6 @@ export enum ArithmeticOperatorInputOptions {
   receivedAmount = 'receivedAmount',
 }
 
-
-
 export enum Operator {
   less_than = 'lt',
   equal_to = 'eq',
@@ -132,8 +141,12 @@ export interface FilterInputs {
   calendarInputItem?: CalendarInputItem;
   sortField: SortField;
   treeInputItem?: TreeInputItem;
+  listInputItemWithSearch?: ListInputItemWithSearch;
 }
 
+export type ListInputItemWithSearch = {
+  [key in ListInputItemOptionsWithSearch]: InputItem[];
+};
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
@@ -235,7 +248,7 @@ export enum EpochScreenType {
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
-  CONSUMPTION_METRICS='CONSUMPTION_METRICS'
+  CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
 }
 
 export interface Epoch {
@@ -300,6 +313,7 @@ export enum MobileSiftScreen {
   INVOICES = 'Invoices',
   PAYMENTS = 'Payments',
   CAMPAIGNS = 'Campaigns',
+  DISPATCH = 'Dispatch',
   LEDGER = 'Ledger',
   PRODUCTS = 'Products',
   SCHEMES = 'Schemes',
@@ -340,6 +354,7 @@ export enum ListFilterKeys {
   Status = 'Status',
   PaymentMode = 'Payment Mode',
   PaymentType = 'Payment Type',
+  DispatchStatus = 'Dispatch Status',
 }
 
 export enum SectionFilterKeys {

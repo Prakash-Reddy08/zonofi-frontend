@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Divider, EmptyStateView, SectionList, Text } from '../../common';
@@ -22,6 +23,7 @@ import { RouteItem } from './route-item';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGetThreadsList } from '../../hooks';
 import { ActivityIndicator } from 'react-native-paper';
+import { isNull } from 'lodash';
 
 export interface ThreadsSection {
   title: string;
@@ -82,7 +84,7 @@ const ListHeaderComponent: React.FC<{
   type: ThreadsScreenTabs | null;
   isArchive: boolean;
 }> = ({ type, isArchive }) => {
-  if (type === ThreadsScreenTabs.Issues && !isArchive)
+  if ((isNull(type) || type === ThreadsScreenTabs.Issues) && !isArchive)
     return <ClosedThreadActionHeader />;
   return null;
 };
@@ -116,6 +118,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
     return threads.length;
   }, [routes.length, threads.length, type]);
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
+  const loggedInUserType = useGetLoggedInUserType();
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -123,7 +126,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   }, []);
 
   const fetchData = ({ refresh }: { refresh: boolean }) => {
-    if (type === ThreadsScreenTabs.Routes) {
+    if (loggedInUserType === 'sales' && type === ThreadsScreenTabs.Routes) {
       getRoutes();
     } else {
       fetchThreadsList({

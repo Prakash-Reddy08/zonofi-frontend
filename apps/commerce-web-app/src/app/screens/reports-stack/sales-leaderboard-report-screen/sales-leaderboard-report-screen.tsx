@@ -78,6 +78,11 @@ export const SalesLeaderboardReportScreen: React.FC<
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
+        totalRecords={
+          isSearchShow
+            ? onEnterPagination?.totalRecords
+            : pagination?.totalRecords ?? 0
+        }
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}

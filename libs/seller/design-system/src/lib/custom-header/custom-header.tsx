@@ -10,7 +10,7 @@ import {
   globalStyles,
   SHARED_SVGS,
   Tooltip,
-  Hoverable
+  Hoverable,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import {
@@ -41,6 +41,7 @@ import {
   updateRefreshTemplateList,
   clearAppliedFilter,
   getIsTemplateListLoading,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -77,7 +78,8 @@ export type HeaderFeatures =
   | 'add'
   | 'text'
   | 'download'
-  | 'scheduler';
+  | 'scheduler'
+  | 'newDownload';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -119,6 +121,7 @@ export interface CustomHeaderProps {
     listInputItemOptions?: ListInputItemOptions[];
     stringInputItemOptions?: StringInputItemOptions[];
     treeInputItemOptions?: TreeInputItemOptions[];
+    listInputItemOptionsWithSearch?: ListInputItemOptionsWithSearch[];
     sales?: boolean;
   };
   columnsFilter?: {
@@ -401,7 +404,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 <TouchableOpacity
                   style={[
                     {
-                      backgroundColor:isHovered ? '#EBF6FD' : 'transparent',
+                      backgroundColor: isHovered ? '#EBF6FD' : 'transparent',
                       borderColor: iconViewColor,
                       borderRadius: 4,
                       padding: 5,
@@ -451,9 +454,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   paddingHorizontal: 8,
                 }}
               >
-                {!['CUSTOMER_SCREEN', 'PRODUCTS_SCREEN'].includes(
-                  SiftScreenType!
-                ) ? (
+                {![
+                  SiftScreenEnum.CUSTOMER_SCREEN,
+                  SiftScreenEnum.PRODUCTS_SCREEN,
+                  SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+                  SiftScreenEnum.ORDER_DETAILS_REPORT,
+                  SiftScreenEnum.ORDER_LINE_SCREEN,
+                  SiftScreenEnum.INVOICE_REPORTS,
+                  SiftScreenEnum.PAYMENTS_REPORT,
+                  SiftScreenEnum.SUPPLY_TRACKER,
+                  SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+                ].includes(SiftScreenType!) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}
                     stringInputItemOptions={filter.stringInputItemOptions}
@@ -469,6 +480,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     listInputItemOptions={filter.listInputItemOptions}
                     stringInputItemOptions={filter.stringInputItemOptions}
                     treeInputItemOptions={filter.treeInputItemOptions}
+                    listInputItemOptionsWithSearch={
+                      filter.listInputItemOptionsWithSearch
+                    }
                     // highlight={highlight}
                     highlight={hovered}
                     setHighlight={setHighlight}
@@ -490,7 +504,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: (
         <Tooltip title="Refresh">
           <Hoverable>
-            {( hovered) => (
+            {(hovered) => (
               <TouchableOpacity
                 style={[
                   // {
@@ -618,6 +632,36 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   height={24}
                   width={24}
                 />
+              </div>
+            </Tooltip>
+          )}
+        </Hoverable>
+      ),
+    },
+    {
+      id: 'newDownload',
+      content: (
+        <Hoverable>
+          {(hovered) => (
+            <Tooltip title="Download">
+              <div
+                onClick={download?.onClick}
+                style={{
+                  display: 'flex',
+                  padding: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
+                }}
+              >
+                <img src={SHARED_SVGS.Download} style={{ width: 24, height: 24 }} alt="download" />
+                {/* <CustomSvg
+                  svg={SHARED_SVGS.DownloadIcon}
+                  colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
+                  height={24}
+                  width={24}
+                /> */}
               </div>
             </Tooltip>
           )}

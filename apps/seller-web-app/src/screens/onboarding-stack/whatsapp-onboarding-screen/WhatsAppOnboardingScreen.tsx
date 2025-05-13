@@ -12,7 +12,9 @@ import { MultiToast } from '@zonofi/seller-design-system';
 import {
   MultiToastType,
   dispatch,
+  getShowChecklistSidebar,
   updateActionToastDataVisibility,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 interface Props {}
@@ -94,6 +96,10 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isAddNewWabaDrawerOpen, setIsAddNewWabaDrawerOpen] =
     useState<boolean>(false);
 
+  const shouldChecklistSidebarBeRendered = useAppSelector(
+    getShowChecklistSidebar
+  );
+
   // const handleError = () => {
   //   setIsShowBackGroundBlur(false);
   //   setIsToastOpen(true);
@@ -143,7 +149,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   }, [isWabaDrawerOpen]);
 
   useEffect(() => {
-    const baseLayoutComponent = document.getElementById('base-layout');
+    const baseLayoutComponent = document.getElementById('layout');
+    console.log('baseLayout div element : ', baseLayoutComponent);
     if (isShowBackgroundBlur)
       baseLayoutComponent.style.setProperty('filter', 'blur(4px)');
     else {

@@ -203,6 +203,7 @@ export interface CustomersByOrderValueRequest {
     district?: [];
     pinCode?: [];
     salesTeamMemberId?: [];
+    customerId?: [];
   };
   orderBy?: {
     column: string;
@@ -1084,6 +1085,7 @@ export interface SalesTeamCheckinReportDownloadRequest {
   filters: {
     customerIds: string[];
     teamMemberIds: string[];
+    range: number;
   };
 }
 

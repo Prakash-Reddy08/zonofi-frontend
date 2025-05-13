@@ -232,6 +232,7 @@ import SelectedRadio from './svgs/selected-radio.svg';
 import TrashCan from './pngs/trash-can.png';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
 import { ReactComponent as ManageAccount } from './svgs/manage-account.svg';
+import { ReactComponent as WalletIconComponent } from './svgs/WalletIcon.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -442,7 +443,8 @@ export const SVGS = {
   RightArrowIcon,
   CheckIcon,
   VisaIcon,
-  WalletIcon,
+  WalletIcon: WalletIcon,
+  WalletIconComponent: WalletIconComponent,
   CompanyLogo,
   Approval,
   LeftUpIcon,

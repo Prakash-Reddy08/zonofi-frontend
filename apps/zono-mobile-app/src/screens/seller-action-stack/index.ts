@@ -9,3 +9,5 @@ export * from './collect-payment';
 export * from './add-product';
 export * from './dispatch';
 export * from './send-order-receipt';
+export * from './send-dispatch-note';
+export * from './send-payment-receipt';

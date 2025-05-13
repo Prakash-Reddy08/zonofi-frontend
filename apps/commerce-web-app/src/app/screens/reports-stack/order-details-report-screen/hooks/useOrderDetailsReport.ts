@@ -16,6 +16,8 @@ import {
   updateSearchKey,
   updateSearchActive,
   updateHeaderVisible,
+  ListInputItemOptionsWithSearch,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   reportSummaryCurrencyValue,
@@ -64,10 +66,20 @@ export const useOrderDetailsReport = () => {
   const [orderReportFilterAPI] = useOrderDetailsReportFilterMutation();
 
   const fetchReport = (type?: string) => {
-    const customer = appliedSiftFilters?.customer;
-    const cfa = appliedSiftFilters?.cfa;
+    const customer = appliedFilters?.listInputItemWithSearch?.[
+      ListInputItemOptionsWithSearch.customers
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
+    const cfa = appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
     const tags = appliedSiftFilters?.tags;
-    const salesmen = appliedSiftFilters?.salesmen;
+    const salesmen = appliedFilters?.listInputItem?.[
+      ListInputItemOptions.salesmen
+    ]
+      ?.filter((item) => item.selected)
+      ?.map((item) => item.value);
     const checkinIds = appliedSiftFilters?.checkinIds;
     const productVariantIds = appliedSiftFilters?.productVariantIds;
 

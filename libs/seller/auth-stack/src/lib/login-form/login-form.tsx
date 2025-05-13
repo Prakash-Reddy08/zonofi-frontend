@@ -10,6 +10,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
+import { useNavigate } from 'react-router-dom';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
@@ -25,6 +26,7 @@ import {
   valueRequired,
 } from '@zonofi/common';
 import { LoginFormInputField } from './login-form-input-field';
+import { ZoButton } from '@zonofi/zo-components';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -48,6 +50,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [value, setValue] = useState('');
   const [isMobile, setIsMobile] = useState(!_.isNaN(Number(value[0])));
   const [error, setError] = useState('');
+  const [newUserErrorHandler, setNewUserErrorHandler] = useState('');
+  const navigtorLogin = useNavigate();
+
   const [post, response] = useSendOTPMutation();
   const [locked, setLocked] = useState(false);
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
@@ -207,13 +212,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   }, []);
 
+  useEffect(() => {
+    if (response?.data?.message) {
+      setNewUserErrorHandler(response?.data?.message);
+    }
+  }, [response?.data]);
+
   const isBtnDisabled = useMemo(() => {
     return (
       response?.isLoading ||
       locked ||
-      (isMobile ? !mobileNumberRegex.test(value) : !isValid)
+      (isMobile ? !mobileNumberRegex.test(value) : !isValid) ||
+      newUserErrorHandler.length > 0
     );
-  }, [response, locked, value, isValid]);
+  }, [response, locked, value, isValid, newUserErrorHandler]);
 
   return (
     <View style={styles.outerContainer}>
@@ -221,9 +233,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
           <img
-            src={
-              isPharmConnect ? SHARED_SVGS.brandLogo : SHARED_SVGS.ZotokCircle
-            }
+            src={SHARED_SVGS.ZotokCircle}
             // @ts-ignore
             style={{ ...styles.svg, width: isPharmConnect ? '15vw' : '8vw' }}
             alt="logo"
@@ -259,6 +269,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
+        {!_.isEmpty(newUserErrorHandler) && (
+          <Text style={{ ...styles.error, maxWidth: 330 }}>
+            {newUserErrorHandler}
+          </Text>
+        )}
         {!_.isEmpty(error) && (
           <View style={[styles.center, { width: wp(20) }]}>
             {locked ? (
@@ -290,6 +305,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         ]}
         onPress={onSubmit}
       />
+      {!_.isEmpty(newUserErrorHandler) && (
+        <ZoButton
+          variant="secondary"
+          label={'Sign up'}
+          onClick={() => {
+            navigtorLogin('/sign-up');
+          }}
+          style={{ width: 390, marginTop: 10 }}
+          className="login-container"
+        ></ZoButton>
+      )}
     </View>
   );
 };

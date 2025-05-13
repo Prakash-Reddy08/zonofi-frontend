@@ -189,8 +189,8 @@ const OptionsList: React.FC<OptionsListProps> = ({ options, onClose }) => {
       ))}
       {Array.from({
         length: ITEM_PER_LINE - (options.length % ITEM_PER_LINE),
-      }).map((_) => (
-        <View />
+      }).map((_, i) => (
+        <View key={i} />
       ))}
     </View>
   );

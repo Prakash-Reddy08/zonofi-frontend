@@ -23,7 +23,7 @@ export const useCompanies = () => {
   const config = useAppSelector(getSettingsPreference);
   const [Refreshing, setRefreshing] = useState(false);
   const [companyInfo, setCompanyInfo] = useState(false);
-  const [previousGuid, setPreviuiosGuid] = useState('');
+  const [previousGuid, setPreviousGuid] = useState('');
   const [showSyncConfirmation, setShowSyncConfirmation] = useState({
     open: false,
     type: 'order',
@@ -121,8 +121,8 @@ export const useCompanies = () => {
 
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
-        const previousCompanyGuid = pref?.settings?.companyGuid || '';
-        setPreviuiosGuid(previousCompanyGuid);
+        const previousCompanyGuid = pref?.settings?.companyGuidPrev || '';
+        setPreviousGuid(previousCompanyGuid);
         const activeCompanyGUID =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
             ?.textContent || '';
@@ -130,8 +130,25 @@ export const useCompanies = () => {
         const activeCompanyName =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > NAME')
             ?.textContent || '';
-
-        if (previousGuid !== activeCompanyGUID) {
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            isTallyConnected: true,
+            companyName: activeCompanyName,
+            companyGuid: activeCompanyGUID,
+          },
+        });
+        dispatch(
+          updatePreferences({
+            ...pref?.settings,
+            isTallyConnected: true,
+            companyName: activeCompanyName,
+            companyGuid: activeCompanyGUID,
+          })
+        );
+        if (previousCompanyGuid && previousCompanyGuid !== activeCompanyGUID) {
           console.log('Different company');
           setCompanyInfo(true);
         } else {
@@ -147,23 +164,6 @@ export const useCompanies = () => {
           }
           return company;
         });
-
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            isTallyConnected: true,
-            companyName: activeCompanyName,
-          },
-        });
-        dispatch(
-          updatePreferences({
-            ...pref?.settings,
-            isTallyConnected: true,
-            companyName: activeCompanyName,
-          })
-        );
 
         setCompaniesList(updatedCompanies);
         setRefreshing(false);

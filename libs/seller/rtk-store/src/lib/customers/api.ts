@@ -42,6 +42,12 @@ import {
   CreateCusomerBlukRequest,
   // NewCustomerRequest,
   NewCreateCustomerResponse,
+  CreateAttributeRequest,
+  CreateAttributeResponse,
+  FetchAllAttributesRequest,
+  FetchAllAttributesResponse,
+  FetchSingleAttributeRequest,
+  FetchSingleAttributeResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -648,6 +654,56 @@ export const customersApi = Api.injectEndpoints({
         body,
       }),
     }),
+    fetchAllAttributes: builder.query<
+      FetchAllAttributesResponse,
+      FetchAllAttributesRequest
+    >({
+      query: (args) => {
+        return {
+          url: '/hub/orgs/api/customer-attributes/',
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    fetchSingleAttribute: builder.query<
+      FetchSingleAttributeResponse,
+      FetchSingleAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.id}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    createAttribute: builder.mutation<
+      CreateAttributeResponse,
+      CreateAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    updateAttribute: builder.mutation<
+      CreateAttributeResponse,
+      CreateAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.body.id ?? ''}`,
+          method: 'PUT',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -693,4 +749,8 @@ export const {
   useAddCustomersMutation,
   useLazyGetCustomerFilterQuery,
   useCreateNewCustomerMutation,
+  useCreateAttributeMutation,
+  useUpdateAttributeMutation,
+  useLazyFetchAllAttributesQuery,
+  useLazyFetchSingleAttributeQuery,
 } = customersApi;

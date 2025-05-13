@@ -178,7 +178,7 @@ export const useWhatsappTemplate = () => {
         {
           label: 'Marketing Credits',
           value: consumptionMetricsData?.total_marketing_conversation_count,
-          charge: `₹${consumptionMetricsData?.total_auth_conversation_charge}`,
+          charge: `₹${consumptionMetricsData?.total_marketing_conversation_charge}`,
         },
         {
           label: 'Utility Credits',

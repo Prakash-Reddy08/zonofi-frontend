@@ -1,23 +1,11 @@
-import { Environment, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { Image, Text, View } from 'react-native';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Text, View } from 'react-native';
 import React from 'react';
-import { getConfigValue } from '@zonofi/common';
 
 export const PoweredBy = () => {
   const { theme } = React.useContext(ThemeContext);
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  if (isPharmConnect) {
-    return (
-      <img
-        src={SHARED_SVGS.brandLogoWhite}
-        style={{ width: 55 }}
-        alt="powered-by"
-      />
-    );
-  }
 
   return (
-    // @ts-ignore
     <View style={{ gap: 2 }}>
       <Text
         style={[

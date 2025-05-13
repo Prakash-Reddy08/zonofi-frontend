@@ -371,7 +371,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <Icon
                   name="download"
                   type="feather"
-                  size={28}
+                  size={24}
                   color={colors['lightTheme'].black}
                 />
               </TouchableOpacity>

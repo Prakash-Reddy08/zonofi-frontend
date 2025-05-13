@@ -1,11 +1,14 @@
 import { SuccessModal } from '@zonofi/commerce-common';
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
   dispatch,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
@@ -43,6 +46,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     pagination,
     pageNo,
     pageSize,
+    sortBy,
     onSelectPage,
     setPageNo,
     handleKeyEnter,
@@ -110,6 +114,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         reportHeadingLabel={'Customer Analysis Report'}
         pageNo={pageNo}
         pageSize={pageSize}
+        sortBy={sortBy}
         sortDirection={sortDirection}
       />
       <div
@@ -169,30 +174,19 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             //   onCancelSearch: () => dispatch(updateSearchKey('')),
             //   placeholderText: 'Search by Customer Name',
             // }}
-            filter={{}}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.states,
+                ListInputItemOptions.pinCode,
+              ],
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+            }}
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-              // <div
-              //   className="schedule-report-button"
-              //   onClick={() => {
-              //     setDrawerOpen(true);
-              //   }}
-              // >
-              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-              //   <div
-              //     style={theme.fontConfig.semiBold}
-              //     className="schedule-report-text"
-              //   >
-              //     Schedule Report
-              //   </div>
-              // </div>,
-            ],
-          }}
-        />
+        <AppliedSmartFilterView />
         <div className="customer-performance-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (

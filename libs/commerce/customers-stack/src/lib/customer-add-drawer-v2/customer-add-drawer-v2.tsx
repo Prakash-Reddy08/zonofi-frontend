@@ -16,14 +16,20 @@ import {
   useAddCustomersMutation,
   useCreateNewCustomerMutation,
   OrderImportSourceEnum,
+  useLazyFetchAllAttributesQuery,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
 import dayjs from 'dayjs';
-import { CompleteCustomerFormData } from './types';
+import {
+  AttributeOptionValue,
+  CompleteCustomerFormData,
+  CustomerAttribute,
+} from './types';
 import { number } from 'prop-types';
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
+import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -64,6 +70,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     useCreateNewCustomerMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
+  const [fetchCustomerAttributesReq, fetchCustomerAttributesRes] =
+    useLazyFetchAllAttributesQuery();
   const [isSwitchOn, setIsSwitchOn] = useState(true);
 
   // Selectors
@@ -117,7 +125,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     allCfa: [],
     language: '',
     priceListDisable: false,
+    customAttributes: {},
   });
+  const [customFields, setCustomFields] = useState<CustomerAttribute[]>([]);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -232,6 +242,93 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       return false;
     }
 
+    for (const item of customFields) {
+      if (item?.fieldType === FieldTypeEnum.TEXT) {
+        const value = item?.value as string;
+        if (item?.isRequired && !value.trim()) {
+          setErrorModal({
+            show: true,
+            message: `${item?.displayName} is required`,
+          });
+          return false;
+        }
+        if (value?.trim()) {
+          if (item?.minLength && value.length < item?.minLength) {
+            setErrorModal({
+              show: true,
+              message: `${item?.displayName} should be at least ${item?.minLength} characters.`,
+            });
+            return false;
+          }
+
+          if (item?.maxLength && value.length > item?.maxLength) {
+            setErrorModal({
+              show: true,
+              message: `${item?.displayName} should not exceed ${item?.maxLength} characters.`,
+            });
+            return false;
+          }
+        }
+      }
+      if (item?.fieldType === FieldTypeEnum.NUMBER) {
+        if (
+          item?.isRequired &&
+          (item.value === '' || item.value === null || item.value === undefined)
+        ) {
+          setErrorModal({
+            show: true,
+            message: `${item.displayName} is required`,
+          });
+          return false;
+        }
+        if (
+          item.value !== '' &&
+          item.value !== null &&
+          item.value !== undefined
+        ) {
+          const value = Number(item.value);
+          if (!isNaN(value)) {
+            if (typeof item?.min === 'number' && value < item?.min) {
+              setErrorModal({
+                show: true,
+                message: `${item.displayName} should be greater than or equal to ${item.min}`,
+              });
+              return false;
+            }
+
+            if (typeof item?.max === 'number' && value > item?.max) {
+              setErrorModal({
+                show: true,
+                message: `${item.displayName} should not be greater than ${item.max}`,
+              });
+              return false;
+            }
+          }
+        }
+      }
+      if (item.fieldType === FieldTypeEnum.MULTI_PICKLIST && item.isRequired) {
+        const selected = (item.value as AttributeOptionValue[]).filter(
+          (opt) => opt.isSelected
+        );
+        if (selected.length === 0) {
+          setErrorModal({
+            show: true,
+            message: `${item.displayName} is required`,
+          });
+          return false;
+        }
+      }
+      if (item.fieldType === FieldTypeEnum.PICKLIST) {
+        const value = item?.value as string;
+        if (item.isRequired && !value.trim()) {
+          setErrorModal({
+            show: true,
+            message: `${item?.displayName} is required`,
+          });
+          return false;
+        }
+      }
+    }
     // If all fields are valid
     setErrorModal({
       show: false,
@@ -240,6 +337,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     return true;
   };
   console.log(isOpenDrawer, 'isOpenDraweer');
+
+  const updateCustomFieldValue = (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => {
+    setCustomFields((prevFields) =>
+      prevFields.map((field) => (field.id === id ? { ...field, value } : field))
+    );
+  };
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
     if (!validateFormData()) {
@@ -262,107 +368,169 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       }, {} as Record<string, any>);
     }
 
-    const filterCFAData = Array.isArray(formData?.allCfa)
-      ? formData.allCfa.filter(
-          (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
-        )
-      : [];
-    let newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId: workspaceId || '',
-      phone: '091' + formData?.mobile,
-      phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
-      customerDetails: {
-        name: formData?.name,
-        companyName: formData?.firmName,
-        telephone: '091' + formData?.mobile,
-        email: formData?.email,
-        CSTNumber: formData?.cst,
-        gstin: formData?.gst,
-        // ...(formData?.dlNumber
-        //   ? { dlNumber: formData?.dlNumber }
-        //   : {}),
-        // ...(formData?.dlExpiry
-        //   ? {
-        //       dlExpiry: dayjs(formData.dlExpiry, 'DD/MM/YYYY').format(
-        //         'YYYY-MM-DD'
-        //       ),
-        //     }
-        //   : {}),
-        customerCode: formData?.code,
-        ...(formData?.address1 && {
-          physicalAddress: {
-            address1: formData.address1 || '',
-            address2: formData.address2 || '',
-          },
-        }),
-        ...(isSwitchOn &&{
-          shippingAddress:{
-            shippingAddress1: formData.address1|| '',
-            shippingAddress2: formData.address2|| '',
-            city: formData?.shippingCity || '',
-            state: formData?.stateCode || '',
-            countryCode: 'IN',
-            pincode: formData?.pin,
+    try {
+      const filterCFAData = Array.isArray(formData?.allCfa)
+        ? formData.allCfa.filter(
+            (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
+          )
+        : [];
+      const customAttributes = customFields?.reduce((acc, item) => {
+        const id = item?.id || '';
+        const value = item?.value;
+
+        const hasValue =
+          value !== null &&
+          value !== undefined &&
+          (typeof value === 'string' ? value.trim() !== '' : true);
+
+        if (!item?.isRequired && !hasValue) {
+          return acc;
+        }
+
+        if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
+          const selectedOptions = (value as AttributeOptionValue[])
+            ?.filter((option) => option?.isSelected)
+            .map((option) => option?.textOptionValue);
+
+          if (item?.isRequired || selectedOptions.length > 0) {
+            acc[id] = selectedOptions;
           }
-        }),
-        
-        ...((formData?.shippingAddress1 || formData?.shippingPin) && {
-          shippingAddress: {
-            shippingAddress1: formData?.shippingAddress1 || '',
-            shippingAddress2: formData?.shippingAddress2 || '',
-            city: formData?.shippingCity || '',
-            state: formData?.shippingStateCode || '',
-            countryCode: formData?.shippingCountry || '',
-            pincode: formData?.shippingPin || '',
-          },
-        }),
-        postalCode: formData?.pin,
-        ...(formData?.language
-          ? { languageCode: formData.language === 'English' ? 'en' : 'hi' }
-          : {}),
-        stateCode: formData?.stateCode,
-        countryCode: 'IN',
-        cityName: formData?.city,
-        grossCreditLimit: formData?.creditLimit
-          ? Number(formData.creditLimit)
-          : undefined,
-        creditLimitPeriod: formData?.creditLimitPeriod
-          ? Number(formData.creditLimitPeriod)
-          : undefined,
-      },
-      priceListCode: formData?.priceList?.code || undefined,
-      priceListCriteria: formData?.priceList?.criteria || undefined,
-      ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
-    };
- 
+        } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
+          const numericValue = Number(value);
+          if (item?.isRequired || !isNaN(numericValue)) {
+            acc[id] = isNaN(numericValue) ? 0 : numericValue;
+          }
+        } else {
+          acc[id] = (value as string) || '';
+        }
 
-    if (customerDetails?.id !== '') {
-      newCustomer = {
-        ...newCustomer,
+        return acc;
+      }, {} as Record<string, string | string[] | number>);
+
+      let newCustomer: CreateCustomerRequest = {
+        senderWorkspaceId: workspaceId || '',
+        phone: '091' + formData?.mobile,
+        phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
         customerDetails: {
-          ...newCustomer?.customerDetails,
-          id: customerDetails?.id,
-          inviteId: customerDetails?.inviteId,
-          importSource: OrderImportSourceEnum.MANUAL,
+          name: formData?.name,
+          companyName: formData?.firmName,
+          telephone: '091' + formData?.mobile,
+          email: formData?.email,
+          CSTNumber: formData?.cst,
+          gstin: formData?.gst,
+          // ...(formData?.dlNumber
+          //   ? { dlNumber: formData?.dlNumber }
+          //   : {}),
+          // ...(formData?.dlExpiry
+          //   ? {
+          //       dlExpiry: dayjs(formData.dlExpiry, 'DD/MM/YYYY').format(
+          //         'YYYY-MM-DD'
+          //       ),
+          //     }
+          //   : {}),
+          customerCode: formData?.code,
+          ...(formData?.address1 && {
+            physicalAddress: {
+              address1: formData.address1 || '',
+              address2: formData.address2 || '',
+            },
+          }),
+          ...(isSwitchOn && {
+            shippingAddress: {
+              shippingAddress1: formData.address1 || '',
+              shippingAddress2: formData.address2 || '',
+              city: formData?.shippingCity || '',
+              state: formData?.stateCode || '',
+              countryCode: 'IN',
+              pincode: formData?.pin,
+            },
+          }),
+
+          ...((formData?.shippingAddress1 || formData?.shippingPin) && {
+            shippingAddress: {
+              shippingAddress1: formData?.shippingAddress1 || '',
+              shippingAddress2: formData?.shippingAddress2 || '',
+              city: formData?.shippingCity || '',
+              state: formData?.shippingStateCode || '',
+              countryCode: formData?.shippingCountry || '',
+              pincode: formData?.shippingPin || '',
+            },
+          }),
+          postalCode: formData?.pin,
+          ...(formData?.language
+            ? { languageCode: formData.language === 'English' ? 'en' : 'hi' }
+            : {}),
+          stateCode: formData?.stateCode,
+          countryCode: 'IN',
+          cityName: formData?.city,
+          grossCreditLimit: formData?.creditLimit
+            ? Number(formData.creditLimit)
+            : undefined,
+          creditLimitPeriod: formData?.creditLimitPeriod
+            ? Number(formData.creditLimitPeriod)
+            : undefined,
         },
-      };
-    }
-    newCustomer = cleanObject(newCustomer);
-
-    // createCustomerAPI({
-    //   workspaceId: workspaceId,
-    //   body: newCustomer,
-    // });
-
-    if (isOpenDrawer?.type === 'edit') {
-      const payload = {
-        sellerWorkspaceId: workspaceId,
-        customers: [newCustomer],
+        priceListCode: formData?.priceList?.code || undefined,
+        priceListCriteria: formData?.priceList?.criteria || undefined,
+        ...(filterCFAData &&
+          filterCFAData.length > 0 && { cfa: filterCFAData }),
+        customAttributes: customAttributes,
       };
 
-      await createCustomersAPI(payload);
-    } else {
-      await createNewCustomerAPI(newCustomer);
+      if (customerDetails?.id !== '') {
+        newCustomer = {
+          ...newCustomer,
+          customerDetails: {
+            ...newCustomer?.customerDetails,
+            id: customerDetails?.id,
+            inviteId: customerDetails?.inviteId,
+            importSource: OrderImportSourceEnum.MANUAL,
+          },
+        };
+      }
+      newCustomer = cleanObject(newCustomer);
+
+      // createCustomerAPI({
+      //   workspaceId: workspaceId,
+      //   body: newCustomer,
+      // });
+
+      if (isOpenDrawer?.type === 'edit') {
+        const payload = {
+          sellerWorkspaceId: workspaceId,
+          customers: [newCustomer],
+        };
+
+        await createCustomersAPI(payload)
+          .unwrap()
+          .then((res) => {
+            console.log('res edit customer :', res);
+            dispatch(
+              showToast({
+                message: 'Customer details updated!',
+                type: ErrorVariants.SUCCESS,
+                canDisplay: true,
+                responseStatus: 'Success',
+              })
+            );
+          });
+      } else {
+        await createNewCustomerAPI(newCustomer)
+          .unwrap()
+          .then((res) => {
+            console.log('res create customer :', res);
+            dispatch(
+              showToast({
+                message: 'Customer created successfully!',
+                type: ErrorVariants.SUCCESS,
+                canDisplay: true,
+                responseStatus: 'Success',
+              })
+            );
+          });
+      }
+    } catch (e) {
+      console.log('error creating / editing customer : ', e);
     }
 
     // const isCFAError = formData.division && formData.cfas?.length === 0;
@@ -499,25 +667,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
       ) {
-        if (customerDetails?.id || isOpenDrawer?.type === 'edit') {
-          dispatch(
-            showToast({
-              message: 'Customer details updated!',
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          );
-        } else {
-          dispatch(
-            showToast({
-              message: 'Customer created successfully!',
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          );
-        }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
         setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
@@ -733,6 +882,55 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
 
+  useEffect(() => {
+    fetchCustomerAttributesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    if (
+      fetchCustomerAttributesRes?.isSuccess &&
+      fetchCustomerAttributesRes?.data
+    ) {
+      const data = fetchCustomerAttributesRes?.data;
+      const attributes = data?.map((item) => {
+        return {
+          id: item?.id || '',
+          displayName: item?.displayName || '',
+          description: item?.description || '',
+          fieldType: item?.dataType || '',
+          isRequired: item?.isRequired || false,
+          min: item?.validationRules?.min || 0,
+          max: item?.validationRules.max,
+          minLength: item?.validationRules?.minLength,
+          maxLength: item?.validationRules?.maxLength,
+          minDate: item?.validationRules?.minDate,
+          maxDate: item?.validationRules?.maxDate,
+          pattern: item?.validationRules?.pattern,
+          attributeOptions:
+            item?.attributeOptions?.map((option) => ({
+              optionId: option?.id || '',
+              textOptionValue: option?.textOptionValue || '',
+              isSelected: false, // or 'false' if required
+            })) || [],
+          value:
+            item?.dataType === FieldTypeEnum.MULTI_PICKLIST
+              ? item?.attributeOptions?.map((option) => ({
+                  optionId: option?.id || '',
+                  textOptionValue: option?.textOptionValue || '',
+                  isSelected: false,
+                })) || []
+              : '',
+        };
+      });
+      setCustomFields(attributes);
+    }
+  }, [fetchCustomerAttributesRes]);
+
   React.useEffect(() => {}, [formData]);
 
   //   useEffect(()=>{
@@ -776,6 +974,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         isEdit={isOpenDrawer?.type === 'edit'}
         isSwitchOn={isSwitchOn}
         setIsSwitchOn={setIsSwitchOn}
+        customFields={customFields}
+        updateCustomFieldValue={updateCustomFieldValue}
       />
       <WarningModal
         open={errorModal.show}

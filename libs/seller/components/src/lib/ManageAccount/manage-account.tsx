@@ -25,6 +25,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
     dateRange,
     setDateRange,
     toastObj,
+    isDataBeingFlushed,
   } = useManageAccount();
 
   return (
@@ -354,7 +355,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
             </div>
           )}
         </div>
-        <div className="manage-account-section">
+        {/* <div className="manage-account-section">
           <div
             className="manage-account-section-header"
             onClick={() => onSectionClick(DataFlushEnum.ALLDATA)}
@@ -426,7 +427,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
               </div>
             </div>
           )}
-        </div>
+        </div> */}
       </div>
       <ZoToast
         displayToast={toastObj.displayToast}
@@ -438,6 +439,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
           type={selectedSubType ?? selectedSection}
           onDeleteClick={onDeleteClick}
           onClose={closeDeleteModal}
+          isLoading={isDataBeingFlushed}
         />
       )}
     </div>
