@@ -25,29 +25,22 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
   const allNegative = data.every((i) => i.valueIncrease <= 0);
   const allZero = data.every((i) => i.valueIncrease === 0);
 
-  // Calculate padding factor (10% padding)
-  const paddingFactor = 0.1;
-
   let xAxisMin = 0;
   let xAxisMax = 0;
 
   if (allZero) {
-    // Small range for all zeros
-    xAxisMin = -0.5;
-    xAxisMax = 0.5;
+    xAxisMin = -1;
+    xAxisMax = 1;
   } else if (allPositive) {
-    // Positive values only - start from 0, add padding to max
     xAxisMin = 0;
-    xAxisMax = maxVal * (1 + paddingFactor);
+    xAxisMax = maxVal;
   } else if (allNegative) {
-    // Negative values only - end at 0, add padding to min
-    xAxisMin = minVal * (1 + paddingFactor);
+    xAxisMin = minVal;
     xAxisMax = 0;
   } else {
-    // Mixed values - apply padding to both ends
     const absMax = Math.max(Math.abs(minVal), Math.abs(maxVal));
-    xAxisMin = -absMax * (1 + paddingFactor);
-    xAxisMax = absMax * (1 + paddingFactor);
+    xAxisMin = -absMax;
+    xAxisMax = absMax;
   }
 
   const chartOptions: EChartsOption = {
@@ -140,7 +133,7 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
     <div>
       <ReactECharts
         option={chartOptions}
-        className="segment-analysis-card-pie-chart"
+        className="segment-analysis-card-bar-chart"
       />
     </div>
   );
