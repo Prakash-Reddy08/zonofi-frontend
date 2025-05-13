@@ -14,6 +14,7 @@ export interface workspaceState {
   isSidebarStateChanged: boolean;
   checklistItemCompleted: any;
   checklistSidebarCompletionStatus: any;
+  checklistTemplateSidebar: any;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -59,6 +60,7 @@ export const initialWorkspaceState: workspaceState = {
   isSidebarStateChanged: false,
   checklistItemCompleted: {},
   checklistSidebarCompletionStatus: {},
+  checklistTemplateSidebar: [],
 };
 
 export const workspaceSlice = createSlice({
@@ -123,6 +125,9 @@ export const workspaceSlice = createSlice({
     updateChecklistSidebarCompletionStatus(state, action: PayloadAction<any>) {
       state.checklistSidebarCompletionStatus = action.payload;
     },
+    updateChecklistTemplateSidebar(state, action: PayloadAction<any>) {
+      state.checklistTemplateSidebar = action.payload;
+    },
   },
 });
 
@@ -140,6 +145,7 @@ export const {
   updateIsSidebarStateChanged,
   updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
+  updateChecklistTemplateSidebar,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -202,4 +208,8 @@ export const getChecklistItemCompleted = createSelector(
 export const getChecklistSidebarCompletionStatus = createSelector(
   getWorkspaceState,
   (state) => state.checklistSidebarCompletionStatus
+);
+export const getChecklistTemplateSideabar = createSelector(
+  getWorkspaceState,
+  (state) => state.checklistTemplateSidebar
 );

@@ -180,6 +180,9 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               alt="edit-icon"
               className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
+                dispatch(
+                  updateChecklistItemCompleted('View and Edit Products')
+                );
                 setDrawerOpen && setDrawerOpen(false);
                 onOpenEditDrawer && onOpenEditDrawer();
               }}
@@ -195,7 +198,9 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <div
               className="product-details-header-right-close-icon"
               onClick={() => {
-                dispatch(updateChecklistItemCompleted('View And Edit Product'));
+                dispatch(
+                  updateChecklistItemCompleted('View and Edit Products')
+                );
                 onClose?.();
               }}
             >

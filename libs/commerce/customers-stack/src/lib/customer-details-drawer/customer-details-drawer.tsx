@@ -28,6 +28,8 @@ import CustomerDetails from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './customer-details-drawer.scss';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -364,7 +366,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       <Drawer
         open={openDrawer}
         onClose={() => {
-          dispatch(updateChecklistItemCompleted('View and Edit Customer'));
           setOpenDrawer(false);
           setCustomerDetails({});
           closeDrawer();
@@ -504,6 +505,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       onClick={() => {
                         setOpenDrawer(false);
                         // closeDrawer();
+                        dispatch(
+                          updateChecklistItemCompleted(
+                            'View and Edit Customers'
+                          )
+                        );
                         onClickEdit &&
                           onClickEdit(selectedId, customerCode ?? '');
                       }}
@@ -515,7 +521,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   className="customer-details-drawer-close-icon"
                   onClick={() => {
                     dispatch(
-                      updateChecklistItemCompleted('View and Edit Customer')
+                      updateChecklistItemCompleted('View and Edit Customers')
                     );
                   }}
                 >
@@ -543,10 +549,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     </Modal>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue } from '@zonofi/common';
-import { CustomersData } from '../customers-data';
 
 const styles = EStyleSheet.create({
   text: {
