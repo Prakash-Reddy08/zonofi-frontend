@@ -8,6 +8,7 @@ import {
   useAddCustomersMutation,
   dispatch,
   updateChecklistItemCompleted,
+  getShowChecklistSidebar,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -65,6 +66,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   ellipsisEnabled = true,
   assignActionHandler,
 }) => {
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [isLoading, setIsLoading] = useState(true);
@@ -505,11 +508,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       onClick={() => {
                         setOpenDrawer(false);
                         // closeDrawer();
-                        dispatch(
-                          updateChecklistItemCompleted(
-                            'View and Edit Customers'
-                          )
-                        );
+                        isChecklistSidebarRendering &&
+                          dispatch(
+                            updateChecklistItemCompleted(
+                              'View and Edit Customers'
+                            )
+                          );
                         onClickEdit &&
                           onClickEdit(selectedId, customerCode ?? '');
                       }}
@@ -520,9 +524,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 <div
                   className="customer-details-drawer-close-icon"
                   onClick={() => {
-                    dispatch(
-                      updateChecklistItemCompleted('View and Edit Customers')
-                    );
+                    isChecklistSidebarRendering &&
+                      dispatch(
+                        updateChecklistItemCompleted('View and Edit Customers')
+                      );
                   }}
                 >
                   <img

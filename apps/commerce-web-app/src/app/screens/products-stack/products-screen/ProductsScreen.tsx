@@ -14,6 +14,7 @@ import { CategoryScreen } from '../../sales-settings-stack';
 import {
   dispatch,
   getSearchActive,
+  getShowChecklistSidebar,
   getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
@@ -136,8 +137,11 @@ export const ProductsScreen: React.FC = () => {
 
   const searchActive = useAppSelector(getSearchActive);
 
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
   useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Product List'));
+    isChecklistSidebarRendering &&
+      dispatch(updateChecklistItemCompleted('Review Product List'));
   }, []);
 
   // useEffect(() => {
