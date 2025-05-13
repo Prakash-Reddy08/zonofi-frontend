@@ -180,12 +180,10 @@ export const MyAccount: React.FC = () => {
   };
 
   const isGstinDisabled =
-    (_.isEmpty(workspaceData?.businessDetails?.gstin) ||
-      _.isUndefined(workspaceData?.businessDetails?.gstin) ||
-      _.isNull(workspaceData?.businessDetails?.gstin) ||
-      addressErrorMsg?.gstNumber.isShow) &&
-    workspaceResponse?.isSuccess &&
-    !_.isEmpty(workspaceResponse?.data)
+    _.isEmpty(workspaceData?.businessDetails?.gstin) ||
+    _.isUndefined(workspaceData?.businessDetails?.gstin) ||
+    _.isNull(workspaceData?.businessDetails?.gstin) ||
+    addressErrorMsg?.gstNumber.isShow
       ? false
       : true;
 
@@ -370,7 +368,7 @@ export const MyAccount: React.FC = () => {
         spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
         routeHierarchy: hierarchy.routeHierarchy,
-        gstin: firmDetails.gstin,
+        ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
         // ...(firmDetails?.language
         //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
@@ -411,13 +409,6 @@ export const MyAccount: React.FC = () => {
     };
   }, [getCreditAndBillilngAPIResponse.data]);
 
-  const address = useMemo(() => {
-    const addressObj = workspaceData?.businessDetails?.physicalAddress;
-    const address = `${addressObj?.address1}, ${addressObj?.address2 ?? ''}, ${
-      addressObj?.city
-    }, ${addressObj?.state} - ${addressObj?.pincode}`;
-    return address;
-  }, [workspaceData?.businessDetails?.physicalAddress]);
 
   useEffect(() => {
     if (
@@ -435,6 +426,7 @@ export const MyAccount: React.FC = () => {
       );
       onCloseModal();
       setIsworkspaceUpdated(false);
+      fetchWorkspace();
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
         showToast({
@@ -510,10 +502,6 @@ export const MyAccount: React.FC = () => {
     );
   };
 
-  useEffect(() => {
-    fetchWorkspace();
-    getHierarchyList({ workspaceId: workspaceId });
-  }, []);
 
   useEffect(() => {
     console.log('paymentProcessing: ', paymentProcessing);
@@ -582,7 +570,7 @@ export const MyAccount: React.FC = () => {
                 tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={address}
+                address={workspaceData?.businessDetails?.physicalAddress?.formatted}
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
