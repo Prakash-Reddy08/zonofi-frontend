@@ -42,7 +42,6 @@ export const AppsIntegration: React.FC<AppsIntegrationProps> = ({
         handleBack={() => setSelectedIntegrationId(null)}
         availableIntegrations={availableIntegrations}
         appId={appId}
-        isInstallView
       />
     </div>
   );
