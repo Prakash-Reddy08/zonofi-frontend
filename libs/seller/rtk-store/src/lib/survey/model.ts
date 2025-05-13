@@ -36,6 +36,8 @@ export interface ListSurveyFormsRequest {
   params: {
     workspaceId: string;
     sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
   };
 }
 
@@ -47,6 +49,15 @@ export enum ListSurveyFormType {
 export interface ListSurveyFormsResponse {
   data: ListSurveyFormsResponseData[];
   filters: ListSurveyFormsFilters;
+  pagination: ListSurveyFormsResponsePagination;
+}
+
+export interface ListSurveyFormsResponsePagination {
+  pageNo: number;
+  pageSize: number;
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface ListSurveyFormsResponseData {
@@ -118,6 +129,7 @@ export interface SurveyDetailsResponseFormAnswer {
   id: string;
   formId: string;
   customerId: string;
+  customerName: string;
   typebotId?: string;
   resultId: string;
   answers: any;
