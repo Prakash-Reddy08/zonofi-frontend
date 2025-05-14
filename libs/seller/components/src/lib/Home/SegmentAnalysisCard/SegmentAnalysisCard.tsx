@@ -16,6 +16,7 @@ interface SegmentAnalysisCardProps {
   appliedFiltersData: DashboardAppliedFilter[];
   segmentDimention: SegmentDimension;
   data: SegmentAnalysisResponse[];
+  initialData?: SegmentAnalysisResponse[];
   isLoading: boolean;
   isError: boolean;
   defaultDrillDown?: boolean;
@@ -45,6 +46,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   defaultDrillDown,
   compare,
   setDefaultDrillDown,
+  initialData,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -67,6 +69,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     compare,
     metric,
     defaultDrillDown,
+    initialData,
   });
 
   useEffect(() => {
