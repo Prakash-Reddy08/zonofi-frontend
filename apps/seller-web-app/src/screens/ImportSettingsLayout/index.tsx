@@ -11,6 +11,7 @@ import './index.scss';
 import { useLocation } from 'react-router-dom';
 import { AppsIntegration } from '../apps-integration/apps-integration';
 import {
+  AppListCodes,
   getWorkspaceId,
   useAppSelector,
   useLazyGetAppsListQuery,
@@ -22,6 +23,7 @@ import {
 
 export const ImportSettingsLayout: React.FC = () => {
   const location = useLocation();
+  const tabName = location?.state?.tabName;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
   const [selectedTab, setSelectedTab] = useState(2);
@@ -54,13 +56,24 @@ export const ImportSettingsLayout: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (tabName) {
+      const tabIndex = tabs.findIndex((tab) => tab.tabName === tabName);
+      if (tabIndex !== -1) {
+        setSelectedTab(tabIndex);
+      }
+    }
+  }, [tabName]);
+  useEffect(() => {
     if (appsListAPTResponse.isSuccess) {
       if (appsListAPTResponse.data.length > 0) {
         const installedAppsCodes = appsListAPTResponse.data
           .filter((app) => app.isSubscribed)
-          .map((app) => app.code);
+          .map((app) =>
+            app.code === AppListCodes.CUSTOM ? AppListCodes.ZOSYNC : app.code
+          );
+        const nonDuplicateTabs = Array.from(new Set(installedAppsCodes));
         const appNames = availableIntegrationApps
-          .filter((app) => installedAppsCodes.includes(app.id))
+          .filter((app) => nonDuplicateTabs.includes(app.id))
           .map((app) => app.title);
         setTabs((prev) => [
           ...prev,
