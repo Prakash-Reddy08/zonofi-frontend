@@ -91,6 +91,9 @@ export const CampaignScreen: React.FC<{}> = () => {
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
             isChecklistSidebarRendering &&
+              !updatedChecklistItemsStatus[userId]?.find(
+                (item) => item?.title === 'View and Edit Campaigns'
+              )?.isCompleted &&
               dispatch(updateChecklistItemCompleted('View and Edit Campaign'));
             dispatch(updateActiveChecklistTaskItem('Create Campaign'));
           }}
@@ -262,6 +265,9 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   useEffect(() => {
     isChecklistSidebarRendering &&
+      updatedChecklistItemsStatus[userId]?.find(
+        (item) => item?.title === 'View and Edit Campaigns'
+      )?.isCompleted &&
       dispatch(updateChecklistItemCompleted('Review Campaign List'));
 
     updatedChecklistItemsStatus[userId]?.find(
