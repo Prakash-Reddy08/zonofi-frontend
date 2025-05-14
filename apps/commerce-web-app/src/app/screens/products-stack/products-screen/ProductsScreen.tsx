@@ -58,6 +58,7 @@ export const ProductsScreen: React.FC = () => {
   const userId = useAppSelector(getUserId);
 
   const {
+    searchKey,
     selectedTab,
     userType,
     loggedInUserType,
@@ -460,34 +461,22 @@ export const ProductsScreen: React.FC = () => {
                   disableProducts={disableProducts}
                   setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
                 />
-              ) : filterEmpty ? (
+              ) : searchKey ? (
                 <EmptyViewNew
-                  imageUrl={SHARED_PNGS.NoProductsImage}
+                  imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                  heading={'No Search Results Found'}
                   text={
-                    'No product added yet, would you like to add products now?'
+                    'We couldn’t find any products matching your search. Try a different keyword.'
                   }
-                  button={
-                    <CreateProductDropdown
-                      popup={popupEmpty}
-                      setPopup={setPopupEmpty}
-                      isOpenDrawer={isOpenDrawer}
-                      setIsOpenDrawer={setIsOpenDrawer}
-                      goToUploadProduct={goToUploadProduct}
-                      setCategoryEdit={setCategoryEdit}
-                      setCategoryActionType={setCategoryActionType}
-                      downloadProductList={downloadProductList}
-                      setEnableProducts={setEnableProducts}
-                      setDisableProducts={setDisableProducts}
-                      goToUploadProductHistory={goToUploadProductHistory}
-                    />
-                  }
+                  textContainerStyles={{
+                    width: '320px',
+                  }}
                 />
               ) : (
                 <EmptyViewNew
                   imageUrl={SHARED_PNGS.NoProductsImage}
-                  text={
-                    'No product added yet, would you like to add products now?'
-                  }
+                  heading={'No Product Added'}
+                  text="No products added yet would you like to add now?"
                   button={
                     <CreateProductDropdown
                       popup={popupEmpty}
