@@ -1,0 +1,55 @@
+.sync-whatsapp-customer-group-sidebar-container {
+    width: 240px;
+    border-right: 1px solid #ddd;
+    height: -webkit-fill-available;
+    width: 30%;
+    min-width: 300px;
+}
+
+.sync-whatsapp-group-profile-section {
+    box-sizing: border-box;
+    display: flex;
+    padding: 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    border-bottom: 1px solid #ddd;
+ }
+  
+.sync-whatsapp-customer-group-section {
+     overflow: scroll;
+     height: 78%;
+     display: flex;
+     flex-direction: column;
+     .sync-whatsapp-customer-group-list {
+        display: flex;
+        flex-direction: column;
+        .sync-whatsapp-customer-group-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 16px 8px 8px 16px;
+        }
+        .sync-whatsapp-customer-group-item:hover {
+          background-color: #EBF6FD;
+        }
+        
+     }
+
+      
+  }
+
+
+
+  .sync-whatsapp-search-card {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    background-color: #fff;
+    z-index: 99999999999999;
+    margin-bottom: 12px;
+  }

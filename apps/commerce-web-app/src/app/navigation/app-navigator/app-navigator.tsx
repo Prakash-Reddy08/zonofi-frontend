@@ -49,6 +49,7 @@ import {
   ProductsUploadHistory,
   CustomersUploadHistory,
   CreateSchemeScreen,
+  SyncCustomersFromWhatsapp
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -551,6 +552,15 @@ export const AppNavigator = () => {
           element: permissionWrapper([], BulkUploadScreen),
         }))
       )}
+
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS].map((path) => ({
+          path,
+          element: permissionWrapper([], SyncCustomersFromWhatsapp),
+        }))
+      )}
+
+
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.LEDGER_BULK_FILE_UPLOAD].map((path) => ({
           path,

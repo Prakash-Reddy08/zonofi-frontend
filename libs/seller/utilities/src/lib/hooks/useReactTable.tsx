@@ -292,6 +292,7 @@ export const useReactTableCell = (
                 style={{
                   height: checkboxData?.checkboxHeight || 16,
                   width: checkboxData?.checkboxWidth || 16,
+                  marginRight: '12px'
                 }}
               />
             </TouchableOpacity>
