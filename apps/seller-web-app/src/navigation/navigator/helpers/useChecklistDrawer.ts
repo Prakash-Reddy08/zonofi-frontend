@@ -36,6 +36,7 @@ interface ChecklistItemSidebar {
   title: string;
   isCompleted: boolean;
   buttonName: string;
+  order: number;
   startCaseName: string;
   imageKey: string;
 }
@@ -214,7 +215,9 @@ export const useChecklistDrawer = () => {
         }));
 
         // Process and update local cache
-        const processedItems = processChecklistItems(checklistItems);
+        const processedItems = processChecklistItems(checklistItems)?.sort(
+          (a, b) => a?.order - b?.order
+        );
         updateLocalCache(processedItems);
       },
       (error) => {
@@ -282,10 +285,11 @@ export const useChecklistDrawer = () => {
       const imageKey = startCaseName?.split(' ')?.slice(0, 2)?.join('');
 
       return {
-        id: item.id,
-        title: item.title,
+        id: item?.id,
+        title: item?.title,
         isCompleted,
         buttonName,
+        order: item?.order,
         startCaseName,
         imageKey,
       };
@@ -297,15 +301,16 @@ export const useChecklistDrawer = () => {
 
     try {
       // Update Firestore document status
-      await updateChecklistItemStatus(userID, item.id, 'completed');
+      await updateChecklistItemStatus(userID, item?.id, 'completed');
 
       // Update local state immediately for better UX
-      const updatedItems = cachedChecklistItemsSidebar?.[userID]?.map(
-        (cachedItem) =>
+      const updatedItems = cachedChecklistItemsSidebar?.[userID]
+        ?.map((cachedItem) =>
           cachedItem?.id === item?.id
             ? { ...cachedItem, isCompleted: true, buttonName: 'Completed' }
             : cachedItem
-      );
+        )
+        ?.sort((a, b) => a?.order - b?.order);
 
       const updatedStepStates = stepStates?.[userID]?.map((step) =>
         step?.id === item?.id ? { ...step, isCompleted: true } : step
@@ -317,7 +322,7 @@ export const useChecklistDrawer = () => {
       );
       setStepStates({ [userID]: updatedStepStates });
       localStorage.setItem(
-        'cachedChecklistItems',
+        'cachedChecklistItemsSidebar',
         JSON.stringify({ [userID]: updatedItems })
       );
       localStorage.setItem(
