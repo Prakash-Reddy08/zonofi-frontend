@@ -306,14 +306,17 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
                         _.isEmpty(campaignData.startDate) ? true : false
-                      );  
+                      );
                       setPublishNow &&
                         setPublishNow(
                           _.isEmpty(campaignData.startDate) ? true : false
                         );
-                        dispatch(updateChecklistItemCompleted('Create Campaign'));
-                        isChecklistSidebarRendering &&
-                          navigate(ALL_ROUTES.HOME_PAGE.path);
+                      isChecklistSidebarRendering &&
+                        dispatch(
+                          updateChecklistItemCompleted('Create Campaign')
+                        );
+                      isChecklistSidebarRendering &&
+                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);

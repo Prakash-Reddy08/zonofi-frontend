@@ -1317,6 +1317,7 @@ export interface SegmentAnalysisResponse {
   id: string;
   currPercent: string;
   percentInc: string;
+  companyName?: string;
 }
 
 export interface AppliedFilterItem {

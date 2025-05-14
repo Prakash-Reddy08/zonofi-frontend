@@ -105,7 +105,7 @@ export const SecondarySidebar: Record<
       key: 'surveys',
       path: ALL_ROUTES.SURVEYS_SCREEN.path,
       permissions: ALL_ROUTES.SURVEYS_SCREEN.permissions,
-      displayText: 'Surveys',
+      displayText: 'Forms',
       icon: 'Surveys',
       section: 'section3',
     },

@@ -19,11 +19,13 @@ interface CustomFieldsTabFormProps {
     id: string,
     value: string | AttributeOptionValue[]
   ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
   customFields,
   updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   return (
     <div className="custom-fields-tab-form primary-font-regular">
@@ -35,7 +37,7 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
         />
         <span className="custom-fields-tab-form-warning-text">
           To edit custom fields{' '}
-          <span onClick={() => {}} className="text-btn">
+          <span onClick={openCustomFieldsDrawer} className="text-btn">
             click here
           </span>
         </span>
@@ -47,6 +49,7 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeText
                   id={item?.id || ''}
+                  isRequired={item?.isRequired || false}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}
                   pattern={item?.pattern || ''}
@@ -58,6 +61,7 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeNumber
                   id={item?.id || ''}
+                  isRequired={item?.isRequired || false}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}
@@ -70,6 +74,7 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeDropdown
                   id={item?.id || ''}
+                  isRequired={item?.isRequired || false}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}
@@ -87,6 +92,7 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeCheckbox
                   id={item?.id || ''}
+                  isRequired={item?.isRequired || false}
                   value={(item?.value as AttributeOptionValue[]) || []}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}

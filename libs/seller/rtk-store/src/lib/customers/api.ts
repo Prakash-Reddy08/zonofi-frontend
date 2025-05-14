@@ -48,6 +48,8 @@ import {
   FetchAllAttributesResponse,
   FetchSingleAttributeRequest,
   FetchSingleAttributeResponse,
+  DeleteAttributeRequest,
+  DeleteAttributeResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -427,6 +429,7 @@ export const customersApi = Api.injectEndpoints({
     searchCustomer: builder.query<
       CustomerSearchResponse,
       {
+        includeAttributes?: boolean;
         includeTeamMembers?: boolean;
         workspaceId: string;
         inviteId: string;
@@ -445,6 +448,7 @@ export const customersApi = Api.injectEndpoints({
             includeCFA: arg.includeCFA,
             customerCode: arg?.customerCode,
             includeTeamMembers: arg?.includeTeamMembers,
+            includeAttributes: arg.includeAttributes,
           },
           method: 'GET',
           ...(arg.isNoCache
@@ -684,9 +688,34 @@ export const customersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/hub/orgs/api/customer-attributes/${args.body.id ?? ''}`,
+          url: `/hub/orgs/api/customer-attributes/`,
           method: 'POST',
           body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    updateAttribute: builder.mutation<
+      CreateAttributeResponse,
+      CreateAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.body.id ?? ''}`,
+          method: 'PUT',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    deleteAttribute: builder.query<
+      DeleteAttributeResponse,
+      DeleteAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.id}`,
+          method: 'DELETE',
           params: args.params,
         };
       },
@@ -737,6 +766,8 @@ export const {
   useLazyGetCustomerFilterQuery,
   useCreateNewCustomerMutation,
   useCreateAttributeMutation,
+  useUpdateAttributeMutation,
+  useLazyDeleteAttributeQuery,
   useLazyFetchAllAttributesQuery,
   useLazyFetchSingleAttributeQuery,
 } = customersApi;

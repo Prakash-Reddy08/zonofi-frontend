@@ -17,6 +17,7 @@ import {
   QueryBizUserResponse,
   useLazyGetWorkspaceQuery,
   getWorkspaces,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -24,8 +25,10 @@ import {
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
-import usertour from 'usertour.js';
+// import usertour from 'usertour.js';
+// import usertour from 'usertour.js';
 import { useHome } from './useHome';
+import { initializeUserChecklist } from '@zonofi/shared';
 
 declare global {
   interface Window {
@@ -55,6 +58,7 @@ export const HomeLayout = () => {
   const [newHomeScreen, setNewHomeScreen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
+  const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
@@ -102,7 +106,8 @@ export const HomeLayout = () => {
 
   useEffect(() => {
     if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
-      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
       console.log('triggered');
       console.log(
         'USER_ID, NX_ENV, token : ',
@@ -111,7 +116,8 @@ export const HomeLayout = () => {
         process.env.NX_USERTOUR_ENV_TOKEN_QA
       );
     } else {
-      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
       console.log('triggered prod');
       console.log(
         'USER_ID, NX_ENV, token : ',
@@ -119,36 +125,30 @@ export const HomeLayout = () => {
         process.env.NX_APP_ENV,
         process.env.NX_USERTOUR_ENV_TOKEN_PROD
       );
-      console.log('usertour is user identified : ', usertour.isIdentified());
     }
   }, [USER_ID]);
 
   useEffect(() => {
-    if (workspaces) {
-      console.log('workspaces response : ', workspaces);
-      setNewSellerName(workspaces?.[0]?.businessDetails?.companyName);
-      const shouldNewHomePageBeRendered =
-        workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
-      if (shouldNewHomePageBeRendered) {
-        setNewHomeScreen(true);
-        if (isAuthenticated) {
-          usertour
-            .identify(USER_ID, { isSelfOnboarded: true, isSellerOwner: true })
-            .then((res) => {
-              console.log('usertour indentify response : ', res);
-            });
-        }
-        console.log('usertour is user identified : ', usertour.isIdentified());
-      } else {
-        setNewHomeScreen(false);
-        if (isAuthenticated) {
-          usertour.identify(USER_ID).then((res) => {
-            console.log('usertour indentify response : ', res);
-          });
+    if (workspace && workspaces) {
+      console.log('workspaces response : ', workspace);
+      if (workspace && workspaces) {
+        console.log('workspaces response : ', workspace);
+        setNewSellerName(workspace?.spaceName);
+        const shouldNewHomePageBeRendered =
+          workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
+        if (shouldNewHomePageBeRendered) {
+          setNewHomeScreen(true);
+          if (isAuthenticated) {
+            (async () => {
+              await initializeUserChecklist(USER_ID);
+            })();
+          }
+        } else {
+          setNewHomeScreen(false);
         }
       }
     }
-  }, [workspaces]);
+  }, [workspaces, workspace]);
 
   return (
     <Suspense fallback={<div>Loading...</div>}>

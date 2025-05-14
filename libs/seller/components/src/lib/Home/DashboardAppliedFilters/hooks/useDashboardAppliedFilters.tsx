@@ -25,6 +25,7 @@ export const useDashboardAppliedFilters = ({
   const popupRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.dashboard-popup-content')) return;
     setOpenFilters(false);
+    setSelectedFilter(undefined);
   });
   const [dashboardFiltersSearchList, setDashboardFiltersSearchList] = useState<
     AppliedFilterItem[]

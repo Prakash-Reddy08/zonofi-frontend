@@ -3,17 +3,21 @@ import {
   getConfigByTableKey,
   getWorkspaceId,
   useAppSelector,
+  useLazyDeleteAttributeQuery,
   useLazyFetchAllAttributesQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useState } from 'react';
+import { ErrorToast, ToastType } from '../common';
 
 interface useCustomFieldsDrawerProps {
   displayListDrawer: boolean;
+  setToastObj: (val: { displayToast: boolean; toastMessage: string }) => void;
 }
 
 export const useCustomFieldsDrawer = ({
   displayListDrawer,
+  setToastObj,
 }: useCustomFieldsDrawerProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customFieldsDrawerTableConfig = useAppSelector(
@@ -23,9 +27,19 @@ export const useCustomFieldsDrawer = ({
   const [attributes, setAttributes] = useState<
     { id: string; displayName: string; type: string }[]
   >([]);
+  const [searchKey, setSearchKey] = useState<string>('');
+  const [errorToast, setErrorToast] = useState<ErrorToast>({
+    toastTitle: '',
+    toastMsg: '',
+    toastOpen: false,
+    toastType: ToastType.ERROR,
+  });
+  const [deletePopupIndex, setDeletePopupIndex] = useState<number>(-1);
 
   const [fetchAllAttributesReq, fetchAllAttributesRes] =
     useLazyFetchAllAttributesQuery();
+  const [deleteAttributeReq, deleteAttributeRes] =
+    useLazyDeleteAttributeQuery();
 
   const apiTypeToFieldTypeMap: Record<string, string> = {
     text: 'Text',
@@ -36,14 +50,64 @@ export const useCustomFieldsDrawer = ({
     time: 'Time',
   };
 
+  const searchCustomField = () => {
+    fetchAllAttributesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        ...(searchKey ? { searchKey: searchKey } : {}),
+      },
+    });
+  };
+
+  const handleEnterKeySearch = (
+    e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+    value: string
+  ) => {
+    if (e.key === 'Enter') {
+      searchCustomField();
+    }
+  };
+
+  const deleteAttribute = (id: string) => {
+    deleteAttributeReq({
+      id: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const onDeleteClick = (val: number) => {
+    setDeletePopupIndex(val);
+  };
+
+  const onCloseDeletePopup = () => {
+    setDeletePopupIndex(-1);
+  };
+
   useEffect(() => {
     fetchAllAttributesReq({
       params: {
         sellerWorkspaceId: workspaceId,
-        workspaceId: workspaceId,
       },
     });
   }, [displayListDrawer]);
+
+  useEffect(() => {
+    if (deleteAttributeRes?.isSuccess) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Field Deleted Successfully',
+      });
+    } else if (deleteAttributeRes?.isError) {
+      setErrorToast({
+        toastTitle: 'Error',
+        toastMsg: (deleteAttributeRes?.error as any)?.data?.message?.message,
+        toastOpen: true,
+        toastType: ToastType.ERROR,
+      });
+    }
+  }, [deleteAttributeRes]);
 
   useEffect(() => {
     if (fetchAllAttributesRes?.isSuccess && fetchAllAttributesRes?.data) {
@@ -55,8 +119,6 @@ export const useCustomFieldsDrawer = ({
         };
       });
       setAttributes(attributes);
-      console.log('fetchAllAttributesRes: ', fetchAllAttributesRes?.data);
-      console.log('attributesRes: ', attributes);
     } else {
       //do something like displaying error message or something
     }
@@ -64,8 +126,17 @@ export const useCustomFieldsDrawer = ({
 
   return {
     columns,
+    searchKey,
     attributes,
-    isLoading: fetchAllAttributesRes?.isFetching,
+    errorToast,
+    setSearchKey,
+    setErrorToast,
+    onDeleteClick,
+    deleteAttribute,
+    deletePopupIndex,
+    onCloseDeletePopup,
+    handleEnterKeySearch,
     length: attributes?.length,
+    isLoading: fetchAllAttributesRes?.isFetching,
   };
 };

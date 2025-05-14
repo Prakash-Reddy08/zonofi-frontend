@@ -53,11 +53,11 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   ).spaceName;
 
   const sidebarItems = useMemo(() => {
-    const items = SecondarySidebar[selectedKey as SellerPrimarySidebarKeys];
+    let items = SecondarySidebar[selectedKey as SellerPrimarySidebarKeys];
     if (loggedInUserType === 'cfa' && selectedKey === 'sales') {
-      return items.filter(({ key }) => key !== 'cfa');
+      items = items.filter(({ key }) => key !== 'cfa');
     }
-    return items;
+    return groupBySection(items);
   }, [loggedInUserType, selectedKey]);
 
   const onItemPress = ({ path }: SecondarySidebarItem) => {
@@ -78,7 +78,7 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   return (
     <div className="sidebar-secondary">
       <div className="secondary-item-list">
-        {groupBySection(sidebarItems).map((items, index) => {
+        {sidebarItems.map((items, index) => {
           return (
             <React.Fragment key={index}>
               {items.map((item) => {
@@ -102,7 +102,9 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
                   </div>
                 );
               })}
-              {index !== items.length - 1 && <div className="items-divider" />}
+              {index !== sidebarItems.length - 1 && (
+                <div className="items-divider" />
+              )}
             </React.Fragment>
           );
         })}

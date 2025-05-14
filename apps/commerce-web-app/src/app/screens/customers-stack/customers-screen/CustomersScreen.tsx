@@ -126,6 +126,8 @@ const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
 
   const location = useLocation();
+
+  const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
     useState(false);
@@ -181,6 +183,7 @@ const Customers: React.FC = () => {
     null | 'remove' | 'assign'
   >(null);
   const [tab, setTab] = useState(0);
+  const [isSettingsHover, setIsSettingsHover] = useState<boolean>(false);
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -288,7 +291,8 @@ const Customers: React.FC = () => {
   // }, []);
 
   useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Customer List'));
+    isChecklistSidebarRendering &&
+      dispatch(updateChecklistItemCompleted('Review Customer List'));
   }, []);
 
   const navigateBackToHome = () => {
@@ -419,8 +423,6 @@ const Customers: React.FC = () => {
       }
     }
   }, [response]);
-
-  useEffect(() => {}, []);
 
   useEffect(() => {
     getCustDivisions();
@@ -786,6 +788,7 @@ const Customers: React.FC = () => {
   //     console.error('Error setting the local state: ', e);
   //   }
   // }, []);
+
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
@@ -1841,6 +1844,21 @@ const Customers: React.FC = () => {
     );
   }, [selectedId, isCustomerDetailsDrawerOpen]);
 
+  useEffect(() => {
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates?.openDrawer === 'add'
+    ) {
+      setIsOpenDrawer({ open: true, type: 'new' });
+      setSelectedAction(
+        selectedAction === CustomerActions.AddCustomer
+          ? ''
+          : CustomerActions.AddCustomer
+      );
+    }
+  }, []);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -1944,15 +1962,30 @@ const Customers: React.FC = () => {
             }}
             customComponents={[
               <Tooltip title="Custom Fields">
-                <img
-                  src={SHARED_SVGS.SettingsBlack}
+                <div
                   onClick={openCustomFieldsDrawer}
+                  onMouseEnter={() => setIsSettingsHover(true)}
+                  onMouseLeave={() => setIsSettingsHover(false)}
                   style={{
-                    width: '27px',
-                    height: '27px',
-                    padding: '0px 8px',
+                    padding: '2px',
+                    margin: '0px 8px',
+                    transition: 'filter 0.2s ease',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: '2px',
+                    ...(isSettingsHover ? { backgroundColor: '#EBF6FD' } : {}),
                   }}
-                />
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.SettingsIconComponent}
+                    width={28}
+                    height={28}
+                    colors={{
+                      fill: isSettingsHover ? '#32a7e8' : '#000000',
+                    }}
+                  />
+                </div>
               </Tooltip>,
             ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
@@ -2188,14 +2221,17 @@ const Customers: React.FC = () => {
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
         eachCustomerCode={selectedCustomerCode}
+        openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
       />
 
-      <CustomerAttributesDrawer
-        drawerOpen={isCustomFieldsDrawerOpen}
-        onCloseDrawer={() => {
-          closeCustomFieldsDrawer();
-        }}
-      />
+      {isCustomFieldsDrawerOpen && (
+        <CustomerAttributesDrawer
+          drawerOpen={isCustomFieldsDrawerOpen}
+          onCloseDrawer={() => {
+            closeCustomFieldsDrawer();
+          }}
+        />
+      )}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[
