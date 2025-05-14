@@ -1,22 +1,11 @@
-import React, { Suspense, useEffect, useRef } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
-import {
-  ThemeContextProvider,
-  initializeUserChecklist,
-  loadFacebookSDK,
-} from '@zonofi/shared';
-import {
-  getIsAuthenticated,
-  getUserData,
-  getUserId,
-  persistor,
-  store,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
+import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
@@ -26,6 +15,10 @@ import { getMessaging } from 'firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+import { setChonkyDefaults } from 'chonky';
+import { ChonkyIconFA } from 'chonky-icon-fontawesome';
+
+setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
 const rem = 1;
 EStyleSheet.build({
