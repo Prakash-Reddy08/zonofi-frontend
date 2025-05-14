@@ -17,9 +17,13 @@ import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
 import { ChecklistDrawer } from './checklist-drawer/checklist-drawer';
 import { useChecklistDrawer } from './helpers/use-checklist-drawer';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
+
+  const location = useLocation();
   const {
     checklistItem,
     cachedChecklistItemsSidebar,
@@ -35,9 +39,9 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   }, [loggedInUserType]);
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
-  const shouldChecklistSidebarBeRendered = useAppSelector(
-    getShowChecklistSidebar
-  );
+  const shouldChecklistSidebarBeRendered =
+    useAppSelector(getShowChecklistSidebar) &&
+    location.pathname !== ALL_ROUTES.HOME_PAGE.path;
 
   if (['super-admin', 'support'].includes(loggedInUserType))
     return <AdminSidebar {...props} />;

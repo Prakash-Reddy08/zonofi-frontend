@@ -138,9 +138,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   };
 
   const getActiveChecklistItem = (item: any) => {
-    const isActive =
-      updatedCachedChecklistItems?.find((it) => !it?.isCompleted)?.title ===
-        item?.title || activeChecklistItem === item?.title;
+    const isActive = activeChecklistItem === item?.title;
     return isActive;
   };
 
@@ -180,6 +178,15 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
       },
     });
   };
+
+  useEffect(() => {
+    if (!activeChecklistItem)
+      dispatch(
+        updateActiveChecklistTaskItem(
+          updatedCachedChecklistItems?.find((it) => !it?.isCompleted)?.title
+        )
+      );
+  }, []);
 
   console.log(
     'build Customer list completed',
@@ -635,7 +642,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 1
+                          STEP 1{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Build Customer List'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1014,7 +1024,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 2
+                          STEP 2{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Create Your Digital Catalog'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1258,7 +1271,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               lineHeight: '14px',
                             }}
                           >
-                            STEP 2
+                            STEP 3
                           </span>
                         )}
                         <div style={{ display: 'flex', gap: '4px' }}>
@@ -1380,7 +1393,9 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 3
+                          STEP 3{' '}
+                          {getChecklistItemCompletionStatus('Set Up WABA') &&
+                            '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1628,7 +1643,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               lineHeight: '14px',
                             }}
                           >
-                            STEP 2
+                            STEP 4
                           </span>
                         )}
                         <div style={{ display: 'flex', gap: '4px' }}>
@@ -1754,7 +1769,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 4
+                          STEP 4{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Launch Your Campaign'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>

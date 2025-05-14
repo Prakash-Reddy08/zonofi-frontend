@@ -673,7 +673,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       ) {
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
-        setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
+        setIsCustomerDetailsDrawerOpen?.(true);
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
