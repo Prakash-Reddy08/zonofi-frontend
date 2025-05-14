@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, TextInput, View } from 'react-native';
+import {
+  BackHandler,
+  TextInput,
+  View,
+  KeyboardAvoidingView,
+} from 'react-native';
 import {
   dispatch,
   useAppSelector,
@@ -118,10 +123,14 @@ export const CreateCampaignViaTemplate: React.FC<
   useEffect(() => {
     const updatedHighlightedMessageData = highlightedMessageOptions.filter(
       (data) =>
-        !bodyPartKeysData.some(
-          (templateBodyPart) => templateBodyPart.label === data.value
-        )
+        !bodyPartKeysData.some((templateBodyPart) => {
+          const ignoreEmptyCustom =
+            templateBodyPart.value === 'custom_message' &&
+            templateBodyPart.label === '';
+          return !ignoreEmptyCustom && templateBodyPart.value === data.label;
+        })
     );
+
     setHighlightedMessageData(updatedHighlightedMessageData);
   }, [bodyPartKeysData]);
 
@@ -141,20 +150,26 @@ export const CreateCampaignViaTemplate: React.FC<
       })
     );
     closeModal();
-    if (item.value === 'custom_message') {
-      setStates((prevState) => ({
-        ...prevState,
-        highlightedOptionsModal: false,
-        customMessageModal: true,
-      }));
+
+    if (item.label === 'custom_message') {
+      setTimeout(
+        () => {
+          setStates((prevState) => ({
+            ...prevState,
+            highlightedOptionsModal: false,
+            customMessageModal: true,
+          }));
+        },
+        isIos() ? 500 : 0
+      );
     }
   };
 
   const onCustomMessageChange = (text: string) => {
     if (text) {
       const updatedData = bodyPartKeysData?.map((item) => {
-        if (item.label === 'custom_message') {
-          return { ...item, value: text };
+        if (item.value === 'custom_message') {
+          return { ...item, label: text };
         }
         return item;
       });
@@ -278,24 +293,30 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         </View>
       </KeyboardAwareScrollView>
+
       {states.customMessageModal && (
-        <View style={[globalStyles.posAbsolute, globalStyles.posBottom0]}>
+        <KeyboardAvoidingView
+          style={{ justifyContent: 'flex-end' }}
+          behavior={isIos() ? 'padding' : 'height'}
+          keyboardVerticalOffset={60}
+        >
           <CustomMessageCard
             inputRef={customInputRef}
             value={''}
             label={` Custom Message * `}
             onChangeText={onCustomMessageChange}
             prefix={states.selectedHighlightedKey}
-            onSubmitEditing={() =>
+            onSubmitEditing={() => {
               setStates((prevState) => ({
                 ...prevState,
-                customMessageModal: true,
-              }))
-            }
+                customMessageModal: false,
+              }));
+            }}
           />
-        </View>
+        </KeyboardAvoidingView>
       )}
-      {!states.customMessageModal && (
+
+      {!states.customMessageModal && !states.isKeyboardShow && (
         <View
           style={[
             globalStyles.posAbsolute,

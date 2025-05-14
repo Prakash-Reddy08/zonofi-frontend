@@ -3,6 +3,7 @@ import { Modal, TouchableOpacity, View, Pressable } from 'react-native';
 import { Divider, Text } from '../common';
 import { ACTUAL_HEIGHT } from '../constants';
 import { colors, globalStyles } from '../styles';
+import { camelCase, startCase } from 'lodash';
 
 interface CampaignHighlightOptionModalProps {
   highlightedMessageOptionData: { id: number; label: string; value: string }[];
@@ -14,6 +15,14 @@ interface CampaignHighlightOptionModalProps {
   modalVisible: boolean;
   onRequestClose: () => void;
 }
+
+// Utility function to custom format label
+const formatLabel = (label: string) => {
+  if (label === 'seller_waba_number_wa.me_link') {
+    return 'Seller Waba Number Wa.me Link';
+  }
+  return startCase(camelCase(label));
+};
 
 export const CampaignHighlightOptionModal: React.FC<
   CampaignHighlightOptionModalProps
@@ -61,7 +70,7 @@ export const CampaignHighlightOptionModal: React.FC<
                   { color: colors['lightTheme'].secondaryBlack },
                 ]}
               >
-                {item.label}
+                {formatLabel(item.label)}
               </Text>
               {index < highlightedMessageOptionData.length - 1 && (
                 <Divider
