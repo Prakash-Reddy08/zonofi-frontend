@@ -479,6 +479,7 @@ import NoProductsImage from './pngs/no-product-image.png';
 import NoCategoryImage from './pngs/no-category-image.png';
 import NoOrdersImage from './pngs/no-order-image.png';
 import NoDispatchImage from './pngs/no-dispatch-image.png';
+import NoSearchResultsImage from './pngs/no-search-results.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -562,6 +563,7 @@ export const SHARED_PNGS = {
   NoOrdersImage,
   NoDispatchImage,
   NoCustomFieldsImage,
+  NoSearchResultsImage,
 };
 
 export const SHARED_SVGS = {

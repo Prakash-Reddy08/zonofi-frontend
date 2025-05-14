@@ -152,9 +152,22 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const { theme } = currentTheme;
   const navigateTo = useNavigate();
   const location = useLocation();
+  const locationStates = location?.state;
   const selectedRowIds = useMemo(() => {
     return selectedRows?.map((item) => item?.id) || [];
   }, [selectedRows]);
+
+  useEffect(() => {
+    if (locationStates) {
+      if (locationStates?.openDrawer) {
+        if (
+          locationStates?.openDrawer &&
+          locationStates?.openDrawer === 'add'
+        ) {
+        }
+      }
+    }
+  }, []);
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -463,6 +476,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 text: 'N.A',
               },
             ];
+      locationStates?.openDrawer &&
+        locationStates?.openDrawer === 'edit' &&
+        index === 0 &&
+        (() => {
+          setSelectedId && setSelectedId(item?.id);
+          setIsCustomerDetailsDrawerOpen &&
+            setIsCustomerDetailsDrawerOpen(true);
+        })();
 
       return {
         checkBox: bulkInvite ? (

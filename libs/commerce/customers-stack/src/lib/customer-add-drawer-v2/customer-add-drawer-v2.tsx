@@ -182,6 +182,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         cfaMap: {},
         language: '',
       });
+      setCustomFields([]);
     }
   }, [isOpenDrawer]);
 
@@ -885,13 +886,14 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
 
   useEffect(() => {
-    fetchCustomerAttributesReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        workspaceId: workspaceId,
-      },
-    });
-  }, []);
+    if (isOpenDrawer.open) {
+      fetchCustomerAttributesReq({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [isOpenDrawer]);
 
   useEffect(() => {
     if (
@@ -978,7 +980,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         setIsSwitchOn={setIsSwitchOn}
         customFields={customFields}
         updateCustomFieldValue={updateCustomFieldValue}
-        openCustomFieldsDrawer={openCustomFieldsDrawer}
+        openCustomFieldsDrawer={openCustomFieldsDrawer ?? (() => {})}
       />
       <WarningModal
         open={errorModal.show}

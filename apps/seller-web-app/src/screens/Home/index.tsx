@@ -28,7 +28,7 @@ import {
 // import usertour from 'usertour.js';
 // import usertour from 'usertour.js';
 import { useHome } from './useHome';
-// import { initializeUserChecklist } from '@zonofi/shared';
+import { initializeUserChecklist } from '@zonofi/shared';
 
 declare global {
   interface Window {
@@ -139,9 +139,9 @@ export const HomeLayout = () => {
         if (shouldNewHomePageBeRendered) {
           setNewHomeScreen(true);
           if (isAuthenticated) {
-            // (async () => {
-            //   await initializeUserChecklist(USER_ID);
-            // })();
+            (async () => {
+              await initializeUserChecklist(USER_ID);
+            })();
           }
         } else {
           setNewHomeScreen(false);

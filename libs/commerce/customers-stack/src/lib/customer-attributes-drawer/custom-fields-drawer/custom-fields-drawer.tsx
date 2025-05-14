@@ -8,15 +8,21 @@ import {
 import React from 'react';
 import './custom-fields-drawer.scss';
 import { useCustomFieldsDrawer } from './hooks/use-custom-fields-drawer';
-import { ActionsMenu, CustomFieldsDrawerEmptyState } from './common';
+import {
+  ActionsMenu,
+  CustomFieldsDrawerEmptyState,
+  CustomFieldsDrawerNoSearchResults,
+} from './common';
 import { Attribute } from '@zonofi/seller-rtk-store';
-import { ZoTooltip } from '@zonofi/zo-components';
+import { ZoInputText, ZoTooltip } from '@zonofi/zo-components';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface CustomFieldsDrawerProps {
   displayListDrawer: boolean;
   onCloseDrawer: () => void;
   onAddNewClick: () => void;
   setEditDetails: (val: { id: string; type: 'create' | 'edit' }) => void;
+  setToastObj: (val: { displayToast: boolean; toastMessage: string }) => void;
   setDisplayListDrawer: (val: boolean) => void;
 }
 
@@ -25,14 +31,30 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
   onCloseDrawer,
   onAddNewClick,
   setEditDetails,
+  setToastObj,
   setDisplayListDrawer,
 }) => {
-  const { columns, attributes, length, isLoading } = useCustomFieldsDrawer({
+  const {
+    length,
+    columns,
+    isLoading,
+    searchKey,
+    attributes,
+    errorToast,
+    setSearchKey,
+    setErrorToast,
+    onDeleteClick,
+    deleteAttribute,
+    deletePopupIndex,
+    onCloseDeletePopup,
+    handleEnterKeySearch,
+  } = useCustomFieldsDrawer({
     displayListDrawer: displayListDrawer,
+    setToastObj: setToastObj,
   });
 
   const getFieldsData = () => {
-    const data = attributes?.map((item) => {
+    const data = attributes?.map((item, index) => {
       const displayName = item?.displayName;
       const shortenedName =
         displayName.length > 15
@@ -54,7 +76,14 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
                 type: 'edit',
               });
             }}
-            onDeleteClick={() => {}}
+            onDeleteClick={() => {
+              onDeleteClick(index);
+            }}
+            id={item?.id}
+            deleteAttribute={deleteAttribute}
+            index={index}
+            deletePopupIndex={deletePopupIndex}
+            onCloseDeletePopup={onCloseDeletePopup}
           />
         ),
       };
@@ -98,6 +127,25 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
           <div className="custom-fields-drawer-body-header-left">
             <span className="custom-fields-drawer-body-header-left-text primary-font-semibold">{`Added Fields (${length})`}</span>
           </div>
+          <div className="custom-fields-drawer-body-header-right">
+            <ZoInputText
+              name=""
+              onBlur={() => {}}
+              placeholder="Search"
+              value={searchKey}
+              inputFieldProps={{
+                onChange: (e) => {
+                  const value = e.target.value;
+                  setSearchKey(value);
+                },
+                style: {
+                  height: '16px',
+                },
+              }}
+              onKeyDown={handleEnterKeySearch}
+              startAdornment={<img src={SHARED_SVGS.SearchIcon} />}
+            />
+          </div>
         </div>
         <div className="custom-fields-drawer-body-table">
           {isLoading ? (
@@ -109,11 +157,27 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
               wrapperClassName="fixActionColumn"
               isLastColumnFixed={true}
             />
-          ) : (
+          ) : searchKey.length === 0 ? (
             <CustomFieldsDrawerEmptyState onClick={onAddNewClick} />
+          ) : (
+            <CustomFieldsDrawerNoSearchResults />
           )}
         </div>
       </div>
+      <Toast
+        open={errorToast.toastOpen}
+        setToast={() =>
+          setErrorToast({
+            ...errorToast,
+            toastTitle: '',
+            toastMsg: '',
+            toastOpen: false,
+          })
+        }
+        title={errorToast.toastTitle}
+        description={errorToast.toastMsg}
+        toastType={errorToast.toastType}
+      />
     </div>
   );
 };

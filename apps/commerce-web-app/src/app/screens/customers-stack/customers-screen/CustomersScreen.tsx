@@ -126,6 +126,8 @@ const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
 
   const location = useLocation();
+
+  const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
     useState(false);
@@ -289,7 +291,8 @@ const Customers: React.FC = () => {
   // }, []);
 
   useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Customer List'));
+    isChecklistSidebarRendering &&
+      dispatch(updateChecklistItemCompleted('Review Customer List'));
   }, []);
 
   const navigateBackToHome = () => {
@@ -420,8 +423,6 @@ const Customers: React.FC = () => {
       }
     }
   }, [response]);
-
-  useEffect(() => {}, []);
 
   useEffect(() => {
     getCustDivisions();
@@ -787,6 +788,7 @@ const Customers: React.FC = () => {
   //     console.error('Error setting the local state: ', e);
   //   }
   // }, []);
+
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
@@ -1841,6 +1843,21 @@ const Customers: React.FC = () => {
       isCustomerDetailsDrawerOpen
     );
   }, [selectedId, isCustomerDetailsDrawerOpen]);
+
+  useEffect(() => {
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates?.openDrawer === 'add'
+    ) {
+      setIsOpenDrawer({ open: true, type: 'new' });
+      setSelectedAction(
+        selectedAction === CustomerActions.AddCustomer
+          ? ''
+          : CustomerActions.AddCustomer
+      );
+    }
+  }, []);
 
   return (
     <>

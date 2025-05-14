@@ -16,6 +16,7 @@ import {
   updateActionToastDataVisibility,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { useLocation } from 'react-router-dom';
 
 interface Props {}
 
@@ -81,6 +82,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setErrorHandler,
   } = useWhatsappManager();
 
+  const location = useLocation();
+  const locationStates = location?.state;
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [isOnboarded, setIsOnboarded] = useState(false);
@@ -160,6 +163,16 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
       baseLayoutComponent.style.setProperty('filter', 'blur(0px)');
     };
   }, [isShowBackgroundBlur]);
+
+  useEffect(() => {
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates.openDrawer === 'add'
+    ) {
+      setIsAddNewWabaDrawerOpen(true);
+    }
+  }, []);
 
   return (
     <>

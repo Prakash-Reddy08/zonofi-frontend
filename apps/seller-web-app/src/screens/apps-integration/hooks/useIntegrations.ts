@@ -43,28 +43,25 @@ export const useIntegrations = ({
     }
   };
   useEffect(() => {
+    //consider CUSTOM as ZOSYNC
     const hasCustomApp = appListData?.some(
       (app) => app.code === AppListCodes.CUSTOM
     );
-    setIntegrations(
-      availableIntegrationApps.map((integration) => {
-        const apiData = appListData?.find((app) => {
-          if (hasCustomApp && integration.id === AppListCodes.ZOSYNC)
-            return undefined;
-          return (
-            app.code ===
-            (hasCustomApp && app.code === AppListCodes.CUSTOM
-              ? AppListCodes.ZOSYNC
-              : integration.id)
-          );
-        });
-        return {
-          ...integration,
-          isInstalled: apiData?.isSubscribed || false,
-          isVisible: Boolean(apiData),
-        };
-      })
-    );
+    const integrations = availableIntegrationApps.map((integration) => {
+      const code =
+        integration.id === AppListCodes.ZOSYNC && hasCustomApp
+          ? AppListCodes.CUSTOM
+          : integration.id;
+      const apiData = appListData?.find((app) => {
+        return app.code === code;
+      });
+      return {
+        ...integration,
+        isInstalled: apiData?.isSubscribed || false,
+        isVisible: Boolean(apiData),
+      };
+    });
+    setIntegrations(integrations);
   }, [appListData]);
 
   return {

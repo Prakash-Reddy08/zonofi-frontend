@@ -1259,7 +1259,7 @@ export interface NewCreateCustomerResponse {
 export interface FetchAllAttributesRequest {
   params: {
     sellerWorkspaceId: string;
-    workspaceId: string;
+    searchKey?: string;
   };
 }
 
@@ -1332,6 +1332,15 @@ export interface CreateAttributeRequest {
 }
 
 export interface CreateAttributeResponse {}
+
+export interface DeleteAttributeRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface DeleteAttributeResponse {}
 
 export enum DataTypeEnum {
   Text = 'text',
