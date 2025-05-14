@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import moment from 'moment-timezone';
 import {
   TrackEventType,
@@ -21,12 +21,10 @@ import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 import Intercom from '@intercom/messenger-js-sdk';
 
-
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
-  const user = useAppSelector(getUser);
 
   useEffect(() => {
     if (workspaceTimezone) {
@@ -69,8 +67,8 @@ function Routes() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated)
-      {  getUserChannelGroups({ sellerWorkspaceId: workspaceId });
+    if (isAuthenticated) {
+      getUserChannelGroups({ sellerWorkspaceId: workspaceId });
 
       Intercom({
         app_id: 'orq3qg0n',
@@ -78,11 +76,9 @@ function Routes() {
         name: userData?.firstName + ' ' + userData?.lastName, // IMPORTANT: Replace "user.name" with the variable you use to capture the user's name
         email: userData?.email, // IMPORTANT: Replace "user.email" with the variable you use to capture the user's email
         // created_at: userData?., // IMPORTANT: Replace "user.createdAt" with the variable you use to capture the user's sign-up date in a Unix timestamp (in seconds) e.g. 1704067200
-      });}
+      });
+    }
   }, [workspaceId, isAuthenticated]);
-
-
- 
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),

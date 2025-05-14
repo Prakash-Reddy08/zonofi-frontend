@@ -37,11 +37,6 @@ export const FieldTypeCheckbox: React.FC<FieldTypeCheckboxProps> = ({
         handleDeleteOption={handleDeleteOption}
         handleClearAllOptions={handleClearAllOptions}
       />
-      <FieldSeperator />
-      <FieldValidationRules
-        customFieldsFormData={customFieldsFormData}
-        updateFieldProps={updateFieldProps}
-      />
     </div>
   );
 };

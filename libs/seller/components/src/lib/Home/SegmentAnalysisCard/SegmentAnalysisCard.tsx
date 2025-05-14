@@ -151,7 +151,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         </div>
       )}
       {/* <HorizantalBarGraph data={pieChartData} /> */}
-      <HorizontalBarGraph data={pieChartData} />
+      {compare && <HorizontalBarGraph data={pieChartData} />}
     </div>
   );
 };

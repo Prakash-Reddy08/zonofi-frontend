@@ -30,6 +30,10 @@ import {
   GetAppsListResponse,
   UninstallAppResponse,
   InstallAppResponse,
+  GetCredentialsResponse,
+  GenerateCredentialResponse,
+  ChangeApiKeyStatusResponse,
+  DeleteApiKeyResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -312,6 +316,73 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getCredentials: builder.query<
+      GetCredentialsResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    generateCredentials: builder.mutation<
+      GenerateCredentialResponse,
+      {
+        body: {
+          workspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    changeApiKeyStatus: builder.mutation<
+      ChangeApiKeyStatusResponse,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          clientId: string;
+          isActive: boolean;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials/status',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    deleteApiKey: builder.mutation<
+      DeleteApiKeyResponse,
+      {
+        clientId: string;
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/v1/api/auth/credentials/${arg?.clientId}`,
+          method: 'DELETE',
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -331,4 +402,8 @@ export const {
   useLazyGetAppsListQuery,
   useInstallAppMutation,
   useUninstallAppMutation,
+  useLazyGetCredentialsQuery,
+  useGenerateCredentialsMutation,
+  useChangeApiKeyStatusMutation,
+  useDeleteApiKeyMutation,
 } = bulkImportApi;

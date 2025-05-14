@@ -15,16 +15,21 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
-import { ChecklistDrawer } from '../navigator/checklist-drawer-sidebar/checklist-drawer';
-import { useChecklistDrawer } from '../navigator/helpers/useChecklistDrawer';
+import { ChecklistDrawer } from './checklist-drawer/checklist-drawer';
+import { useChecklistDrawer } from './helpers/use-checklist-drawer';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
+
+  const location = useLocation();
   const {
     checklistItem,
     cachedChecklistItemsSidebar,
     stepStates,
     getCompletionPercentage,
+    CHECKLIST_NAV_MAP,
   } = useChecklistDrawer();
 
   const sidebarItems = useMemo(() => {
@@ -34,9 +39,9 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   }, [loggedInUserType]);
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
-  const shouldChecklistSidebarBeRendered = useAppSelector(
-    getShowChecklistSidebar
-  );
+  const shouldChecklistSidebarBeRendered =
+    useAppSelector(getShowChecklistSidebar) &&
+    location.pathname !== ALL_ROUTES.HOME_PAGE.path;
 
   if (['super-admin', 'support'].includes(loggedInUserType))
     return <AdminSidebar {...props} />;
@@ -59,6 +64,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           cachedChecklistItems={cachedChecklistItemsSidebar}
           stepStates={stepStates}
           getCompletionPercentage={getCompletionPercentage}
+          CHECKLIST_NAV_MAP={CHECKLIST_NAV_MAP}
         />
       ) : (
         <SidebarPrimary
@@ -67,7 +73,9 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           selectedKey={selectedKey}
         />
       )}
-      {selectedKey !== 'home' && <SidebarSecondary selectedKey={selectedKey} />}
+      {selectedKey !== 'home' && !shouldChecklistSidebarBeRendered && (
+        <SidebarSecondary selectedKey={selectedKey} />
+      )}
     </div>
   );
 };

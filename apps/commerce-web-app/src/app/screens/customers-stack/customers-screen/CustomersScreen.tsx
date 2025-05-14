@@ -126,6 +126,8 @@ const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
 
   const location = useLocation();
+
+  const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
     useState(false);
@@ -289,7 +291,8 @@ const Customers: React.FC = () => {
   // }, []);
 
   useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Customer List'));
+    isChecklistSidebarRendering &&
+      dispatch(updateChecklistItemCompleted('Review Customer List'));
   }, []);
 
   const navigateBackToHome = () => {
@@ -420,8 +423,6 @@ const Customers: React.FC = () => {
       }
     }
   }, [response]);
-
-  useEffect(() => {}, []);
 
   useEffect(() => {
     getCustDivisions();
@@ -1842,6 +1843,32 @@ const Customers: React.FC = () => {
     );
   }, [selectedId, isCustomerDetailsDrawerOpen]);
 
+  useEffect(() => {
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates?.openDrawer === 'add'
+    ) {
+      setIsOpenDrawer({ open: true, type: 'new' });
+      setSelectedAction(
+        selectedAction === CustomerActions.AddCustomer
+          ? ''
+          : CustomerActions.AddCustomer
+      );
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
+        state: {
+          ...locationStates,
+          openDrawer: null,
+        },
+        replace: true,
+      });
+    }
+  }, [location]);
+
+  useEffect(() => {
+    console.log('isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
+  }, [isCustomerDetailsDrawerOpen]);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -2204,14 +2231,17 @@ const Customers: React.FC = () => {
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
         eachCustomerCode={selectedCustomerCode}
+        openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
       />
 
-      <CustomerAttributesDrawer
-        drawerOpen={isCustomFieldsDrawerOpen}
-        onCloseDrawer={() => {
-          closeCustomFieldsDrawer();
-        }}
-      />
+      {isCustomFieldsDrawerOpen && (
+        <CustomerAttributesDrawer
+          drawerOpen={isCustomFieldsDrawerOpen}
+          onCloseDrawer={() => {
+            closeCustomFieldsDrawer();
+          }}
+        />
+      )}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

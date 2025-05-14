@@ -11,6 +11,7 @@ import './index.scss';
 import { useLocation } from 'react-router-dom';
 import { AppsIntegration } from '../apps-integration/apps-integration';
 import {
+  AppListCodes,
   getWorkspaceId,
   useAppSelector,
   useLazyGetAppsListQuery,
@@ -20,23 +21,25 @@ import {
   IntegrationDetail,
 } from '@zonofi/seller-erp-stack';
 
+const defaultTabs = [
+  {
+    tabName: 'Data Sync',
+    tabIcon: SHARED_SVGS.Synchronize,
+  },
+  { tabName: 'Imports' },
+  {
+    tabName: 'Apps',
+    tabIcon: SHARED_SVGS.AppsAndConsent,
+  },
+];
 export const ImportSettingsLayout: React.FC = () => {
   const location = useLocation();
+  const tabName = location?.state?.tabName;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
   const [selectedTab, setSelectedTab] = useState(2);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
-  const [tabs, setTabs] = useState<NewSwitchTabsProps['tabs']>([
-    {
-      tabName: 'Data Sync',
-      tabIcon: SHARED_SVGS.Synchronize,
-    },
-    { tabName: 'Imports' },
-    {
-      tabName: 'Apps',
-      tabIcon: SHARED_SVGS.AppsAndConsent,
-    },
-  ]);
+  const [tabs, setTabs] = useState<NewSwitchTabsProps['tabs']>(defaultTabs);
   // useEffect(() => {
   //   const value = location?.state;
   //   if (value === 'erp') {
@@ -46,31 +49,51 @@ export const ImportSettingsLayout: React.FC = () => {
   //   }
   // }, []);
   useEffect(() => {
-    appsListAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  }, []);
+    if (selectedTab === 2) {
+      appsListAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [selectedTab]);
 
+  useEffect(() => {
+    if (tabName) {
+      const tabIndex = tabs.findIndex((tab) => tab.tabName === tabName);
+      if (tabIndex !== -1) {
+        setSelectedTab(tabIndex);
+      }
+    }
+  }, [tabName]);
   useEffect(() => {
     if (appsListAPTResponse.isSuccess) {
       if (appsListAPTResponse.data.length > 0) {
         const installedAppsCodes = appsListAPTResponse.data
           .filter((app) => app.isSubscribed)
-          .map((app) => app.code);
+          .map((app) =>
+            app.code === AppListCodes.CUSTOM ? AppListCodes.ZOSYNC : app.code
+          );
+        const nonDuplicateTabs = Array.from(new Set(installedAppsCodes));
         const appNames = availableIntegrationApps
-          .filter((app) => installedAppsCodes.includes(app.id))
+          .filter((app) => nonDuplicateTabs.includes(app.id))
           .map((app) => app.title);
-        setTabs((prev) => [
-          ...prev,
-          ...appNames.map((appName) => ({
+        setTabs(() => {
+          const newTabs = appNames.map((appName) => ({
             tabName: appName,
-          })),
-        ]);
+          }));
+          return [...defaultTabs, ...newTabs];
+        });
       }
     }
   }, [appsListAPTResponse]);
+  const refreshAppsList = () => {
+    appsListAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   return (
     <div className="import-setting">
       <div
@@ -90,6 +113,7 @@ export const ImportSettingsLayout: React.FC = () => {
         <BulkImports />
       ) : selectedTab === 2 ? (
         <AppsIntegration
+          refreshAppsList={refreshAppsList}
           appListData={appsListAPTResponse.data}
           tabs={tabs}
           setSelectedTab={setSelectedTab}

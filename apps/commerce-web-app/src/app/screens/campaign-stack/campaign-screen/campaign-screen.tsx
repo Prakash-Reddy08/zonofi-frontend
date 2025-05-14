@@ -34,6 +34,8 @@ import {
   dispatch,
   EpochScreenType,
   updateChecklistItemCompleted,
+  getShowChecklistSidebar,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -70,6 +72,8 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   const action = location.state && location.state.action;
 
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
       name: (
@@ -79,7 +83,8 @@ export const CampaignScreen: React.FC<{}> = () => {
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
-            dispatch(updateChecklistItemCompleted('View and Edit Campaign'));
+            isChecklistSidebarRendering &&
+              dispatch(updateChecklistItemCompleted('View and Edit Campaign'));
           }}
         >
           <img
@@ -248,7 +253,8 @@ export const CampaignScreen: React.FC<{}> = () => {
   console.log('successModal', successModal);
 
   useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Campaign List'));
+    isChecklistSidebarRendering &&
+      dispatch(updateChecklistItemCompleted('Review Campaign List'));
   }, []);
 
   return (

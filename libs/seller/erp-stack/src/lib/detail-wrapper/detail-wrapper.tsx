@@ -17,6 +17,9 @@ interface DetailWrapperProps {
   secondaryButtonText?: string;
   onSecondaryButtonClick?: () => void;
   isSecondaryButtonLoading?: boolean;
+  showGenerateButton?: boolean;
+  onGenerateButtonClick?: () => void;
+  isGenerateLoading?: boolean;
 }
 
 export const DetailWrapper: React.FC<DetailWrapperProps> = ({
@@ -33,6 +36,9 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
   secondaryButtonText,
   onSecondaryButtonClick,
   isSecondaryButtonLoading,
+  onGenerateButtonClick,
+  showGenerateButton,
+  isGenerateLoading,
 }) => {
   return (
     <div className="integration-detail-wrapper">
@@ -76,6 +82,14 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                   onClick={() => onSecondaryButtonClick?.()}
                   label={secondaryButtonText || 'Uninstall'}
                   isLoading={isSecondaryButtonLoading}
+                />
+              )}
+              {showGenerateButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                  onClick={() => onGenerateButtonClick?.()}
+                  label={'Generate Key'}
+                  isLoading={isGenerateLoading}
                 />
               )}
             </div>

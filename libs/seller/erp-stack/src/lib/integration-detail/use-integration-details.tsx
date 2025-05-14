@@ -8,12 +8,18 @@ import {
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useChangeApiKeyStatusMutation,
+  useDeleteApiKeyMutation,
   useErpFileUploadMutation,
+  useGenerateCredentialsMutation,
   useInstallAppMutation,
+  useLazyGetCredentialsQuery,
   useUninstallAppMutation,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, getDocumentAsync } from '@zonofi/shared';
+import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
+import { KebabMenu } from '@zonofi/zo-components';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -22,6 +28,7 @@ interface UseIntegrationDetailProps {
   handleBack: () => void;
   id: AppListCodes;
   appId?: string;
+  isInstallView?: boolean;
 }
 const allowedExtensions = ['text/xml'];
 export const useIntegrationDetail = ({
@@ -29,6 +36,7 @@ export const useIntegrationDetail = ({
   id,
   handleBack,
   appId,
+  isInstallView,
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -38,6 +46,12 @@ export const useIntegrationDetail = ({
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
+  const [getCredentials, getCredentialsResponse] = useLazyGetCredentialsQuery();
+  const [generateCredentials, generateCredentialsResponse] =
+    useGenerateCredentialsMutation();
+  const [deleteApiKey, deleteApiKeyResponse] = useDeleteApiKeyMutation();
+  const [changeApiKeyStatus, changeApiKeyStatusResponse] =
+    useChangeApiKeyStatusMutation();
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [isDragOver, setIsDragOver] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -273,6 +287,23 @@ export const useIntegrationDetail = ({
     }
   };
 
+  const onDeleteApiKey = (id: string) => {
+    deleteApiKey({
+      clientId: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+  const onChangeStatus = (id: string, isActive: boolean) => {
+    changeApiKeyStatus({
+      body: {
+        sellerWorkspaceId: workspaceId,
+        clientId: id,
+        isActive,
+      },
+    });
+  };
   const tabOptions = (() => {
     if (
       id === AppListCodes.ZOTOKAPIS ||
@@ -283,7 +314,50 @@ export const useIntegrationDetail = ({
     }
     return [];
   })();
-
+  const onCopyToClipboard = (id: string) => {
+    navigator.clipboard.writeText(id);
+  };
+  const onGenerateCredentials = () => {
+    generateCredentials({
+      body: {
+        workspaceId: workspaceId,
+      },
+    });
+  };
+  const getCredentialsData = () => {
+    return (
+      getCredentialsResponse?.data?.records?.map((item, index) => {
+        return {
+          sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
+          apiKey: item.clientId,
+          createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
+          createdBy: <></>,
+          actions: (
+            <KebabMenu
+              styles={{ width: '100%' }}
+              options={[
+                {
+                  icon: SHARED_SVGS.CloneIcon,
+                  text: 'Copy Key',
+                  onClick: () => onCopyToClipboard(item?.clientId),
+                },
+                {
+                  icon: SHARED_SVGS.DeactivateIconRed,
+                  text: 'Deactivate',
+                  onClick: () => onChangeStatus(item?.clientId, false),
+                },
+                {
+                  icon: SHARED_SVGS.DeleteIconRed,
+                  text: 'Delete',
+                  onClick: () => onDeleteApiKey(item?.clientId),
+                },
+              ]}
+            />
+          ),
+        };
+      }) || []
+    );
+  };
   useEffect(() => {
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
@@ -299,9 +373,40 @@ export const useIntegrationDetail = ({
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
-      navigate(ALL_ROUTES.BULK_IMPORTS.path);
+      navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+        state: {
+          tabName: 'Data Sync',
+        },
+      });
     }
   }, [erpFileUploadAPIResponse]);
+  useEffect(() => {
+    if (isInstallView && id === AppListCodes.ZOTOKAPIS) {
+      getCredentials({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [isInstallView, id]);
+
+  useEffect(() => {
+    if (
+      generateCredentialsResponse.isSuccess ||
+      deleteApiKeyResponse?.isSuccess ||
+      changeApiKeyStatusResponse?.isSuccess
+    ) {
+      getCredentials({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [
+    generateCredentialsResponse,
+    deleteApiKeyResponse,
+    changeApiKeyStatusResponse,
+  ]);
   return {
     integration,
     metadata,
@@ -328,5 +433,9 @@ export const useIntegrationDetail = ({
     uploadedFile,
     setUploadedFile,
     erpFileUploadAPIResponse,
+    getCredentialsData,
+    getCredentialsResponse,
+    onGenerateCredentials,
+    generateCredentialsResponse,
   };
 };

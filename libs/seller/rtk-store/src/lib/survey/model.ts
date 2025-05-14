@@ -36,6 +36,11 @@ export interface ListSurveyFormsRequest {
   params: {
     workspaceId: string;
     sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+    createdBy?: string;
+    type?: string;
+    status?: string;
   };
 }
 
@@ -47,6 +52,15 @@ export enum ListSurveyFormType {
 export interface ListSurveyFormsResponse {
   data: ListSurveyFormsResponseData[];
   filters: ListSurveyFormsFilters;
+  pagination: ListSurveyFormsResponsePagination;
+}
+
+export interface ListSurveyFormsResponsePagination {
+  pageNo: number;
+  pageSize: number;
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface ListSurveyFormsResponseData {
@@ -60,6 +74,7 @@ export interface ListSurveyFormsResponseData {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  totalAnswers: number;
 }
 
 export interface FormJson {
@@ -111,6 +126,7 @@ export interface SurveyDetailsResponse {
   createdBy: string;
   createdOn: string;
   totalResponses: number;
+  title: string;
   formAnswers: SurveyDetailsResponseFormAnswer[];
 }
 
@@ -118,8 +134,24 @@ export interface SurveyDetailsResponseFormAnswer {
   id: string;
   formId: string;
   customerId: string;
+  customerName: string;
   typebotId?: string;
   resultId: string;
   answers: any;
   submittedAt: string;
+}
+
+export interface CreateSurveyFormRequest {
+  params: {
+    workspaceId: string;
+    sellerWorkspaceId: string;
+  };
+  body: {
+    title: string;
+    description: string;
+    formJson: FormJson;
+    formType: string;
+    workspaceId: string;
+    isActive: boolean;
+  };
 }

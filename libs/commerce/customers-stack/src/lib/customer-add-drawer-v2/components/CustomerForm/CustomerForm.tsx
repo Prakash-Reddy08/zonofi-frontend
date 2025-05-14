@@ -50,6 +50,7 @@ interface CustomerFormProps {
     id: string,
     value: string | AttributeOptionValue[]
   ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 interface DivisionPropsDetails {
@@ -96,6 +97,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   setIsSwitchOn,
   customFields,
   updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
@@ -602,8 +604,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading
                 ? 'Adding...'
                 : isEdit
-                  ? 'Update Customer'
-                  : 'Add Customer'
+                ? 'Update Customer'
+                : 'Add Customer'
             }
             variant="primary"
             size="medium"
@@ -613,7 +615,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
               submitForm(formData);
-              dispatch(updateChecklistItemCompleted('Add Customer'));
+              isChecklistSidebarRendering &&
+                dispatch(updateChecklistItemCompleted('Add Customer'));
               isChecklistSidebarRendering &&
                 navigate(ALL_ROUTES.HOME_PAGE.path);
             }}
@@ -639,6 +642,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       setIsSwitchOn={setIsSwitchOn}
       customFields={customFields}
       updateCustomFieldValue={updateCustomFieldValue}
+      openCustomFieldsDrawer={openCustomFieldsDrawer}
     />
   );
 };

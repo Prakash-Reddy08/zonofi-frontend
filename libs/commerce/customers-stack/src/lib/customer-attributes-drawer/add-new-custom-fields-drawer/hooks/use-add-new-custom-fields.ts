@@ -3,8 +3,10 @@ import {
   CustomFieldsForm,
   CustomFieldsFormErrors,
   ErrorObj,
+  ErrorToast,
   FieldTypeEnum,
   InputTypeEnum,
+  ToastType,
 } from '../common';
 import { DragEndEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
@@ -20,7 +22,7 @@ import {
   ValidationRules,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import moment from 'moment';
+import dayjs from 'dayjs';
 
 const customFieldsFormInitialState = {
   displayName: '',
@@ -63,6 +65,12 @@ export const useAddNewCustomFields = ({
     useState<CustomFieldsFormErrors>(customFieldsFormErrorsInitialState);
   const [isDisplayNameHover, setIsDisplayNameHover] = useState<boolean>(false);
   const [isDescriptionHover, setIsDescriptionHover] = useState<boolean>(false);
+  const [errorToast, setErrorToast] = useState<ErrorToast>({
+    toastTitle: '',
+    toastMsg: '',
+    toastOpen: false,
+    toastType: ToastType.ERROR,
+  });
 
   const [createAttributeReq, createAttributeRes] = useCreateAttributeMutation();
   const [updateAttributeReq, updateAttributeRes] = useUpdateAttributeMutation();
@@ -358,29 +366,39 @@ export const useAddNewCustomFields = ({
       } else if (customFieldsFormData.fieldType.value === 'date') {
         validationRules = {
           ...(customFieldsFormData.fieldProps.startDate && {
-            minDate: moment(customFieldsFormData.fieldProps.startDate).format(
+            minDate: dayjs(customFieldsFormData.fieldProps.startDate).format(
               'YYYY-MM-DD'
             ),
           }),
           ...(customFieldsFormData.fieldProps.endDate && {
-            maxDate: moment(customFieldsFormData.fieldProps.endDate).format(
+            maxDate: dayjs(customFieldsFormData.fieldProps.endDate).format(
               'YYYY-MM-DD'
             ),
           }),
         };
       } else if (customFieldsFormData.fieldType.value === 'checkbox') {
-        attributeOptions =
-          customFieldsFormData.fieldProps?.checkboxOptions?.map((item) => {
-            return {
+        attributeOptions = customFieldsFormData.fieldProps?.checkboxOptions
+          ?.filter((item) => item.content && item.content.trim() !== '')
+          .map((item) => {
+            const option: { textOptionValue: string; id?: string } = {
               textOptionValue: item.content,
             };
+            if (item?.attributeId) {
+              option.id = item.attributeId;
+            }
+            return option;
           });
       } else if (customFieldsFormData.fieldType.value === 'dropdown') {
-        attributeOptions =
-          customFieldsFormData.fieldProps?.dropdownOptions?.map((item) => {
-            return {
+        attributeOptions = customFieldsFormData.fieldProps?.dropdownOptions
+          ?.filter((item) => item.content && item.content.trim() !== '')
+          .map((item) => {
+            const option: { textOptionValue: string; id?: string } = {
               textOptionValue: item.content,
             };
+            if (item?.attributeId) {
+              option.id = item.attributeId;
+            }
+            return option;
           });
       } else if (customFieldsFormData.fieldType.value === 'time') {
         validationRules = {
@@ -388,8 +406,8 @@ export const useAddNewCustomFields = ({
             timeFormat: customFieldsFormData.fieldProps.timeFormat,
           }),
         };
-        console.log('data: ', validationRules);
       }
+      console.log('validationRules: ', validationRules);
       if (editDetails?.type === 'create') {
         createAttributeReq({
           params: {
@@ -456,6 +474,13 @@ export const useAddNewCustomFields = ({
         toastMessage: 'Custom Field Created Successfully',
       });
       onCloseDrawer();
+    } else if (createAttributeRes?.isError) {
+      setErrorToast({
+        toastTitle: 'Error',
+        toastMsg: (createAttributeRes?.error as any)?.data?.message?.message,
+        toastOpen: true,
+        toastType: ToastType.ERROR,
+      });
     }
   }, [createAttributeRes]);
 
@@ -466,6 +491,13 @@ export const useAddNewCustomFields = ({
         toastMessage: 'Custom Field Updated Successfully',
       });
       onCloseDrawer();
+    } else if (updateAttributeRes?.isError) {
+      setErrorToast({
+        toastTitle: 'Error',
+        toastMsg: (updateAttributeRes?.error as any)?.data?.message?.message,
+        toastOpen: true,
+        toastType: ToastType.ERROR,
+      });
     }
   }, [updateAttributeRes]);
 
@@ -507,26 +539,30 @@ export const useAddNewCustomFields = ({
             return {
               id: item?.id,
               content: item?.textOptionValue,
+              attributeId: item?.id,
             };
           }),
         };
       } else if (data.dataType === FieldTypeEnum.MULTI_PICKLIST) {
         fieldProps = {
           isRequired: data?.isRequired,
-          dropdownOptions: data?.attributeOptions?.map((item) => {
+          checkboxOptions: data?.attributeOptions?.map((item) => {
             return {
               id: item?.id,
               content: item?.textOptionValue,
+              attributeId: item?.id,
             };
           }),
         };
       } else if (data.dataType === FieldTypeEnum.DATE) {
         fieldProps = {
           isRequired: data?.isRequired,
-          startDate:
-            moment(data?.validationRules?.minDate).format('DD-MM-YYYY') || '',
-          endDate:
-            moment(data?.validationRules?.maxDate).format('DD-MM-YYYY') || '',
+          ...(data?.validationRules?.min && {
+            startDate: dayjs(data?.validationRules?.min).format('DD-MM-YYYY'),
+          }),
+          ...(data?.validationRules?.max && {
+            endDate: dayjs(data?.validationRules?.max).format('DD-MM-YYYY'),
+          }),
         };
       } else if (data.dataType === FieldTypeEnum.TIME) {
         const timeFormat = data?.validationRules?.timeFormat || '';
@@ -559,6 +595,8 @@ export const useAddNewCustomFields = ({
     isDescriptionHover,
     setIsDisplayNameHover,
     setIsDescriptionHover,
+    errorToast,
+    setErrorToast,
     customFieldsFormErrors,
     isAttributeBeingAdded: createAttributeRes?.isLoading,
     updateFormData,

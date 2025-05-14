@@ -858,6 +858,7 @@ export interface CustomerSearchResponse {
   routes: CustomerSegment[];
   segments: CustomerSegment[];
   teamMembers: customerDetailTeamMemberResponse[];
+  attributeValues?: Record<string, string | string[]>;
 }
 
 export interface CustomerPriceList {
@@ -1259,7 +1260,7 @@ export interface NewCreateCustomerResponse {
 export interface FetchAllAttributesRequest {
   params: {
     sellerWorkspaceId: string;
-    workspaceId: string;
+    searchKey?: string;
   };
 }
 
@@ -1332,6 +1333,15 @@ export interface CreateAttributeRequest {
 }
 
 export interface CreateAttributeResponse {}
+
+export interface DeleteAttributeRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface DeleteAttributeResponse {}
 
 export enum DataTypeEnum {
   Text = 'text',

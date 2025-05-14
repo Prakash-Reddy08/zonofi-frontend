@@ -1004,3 +1004,48 @@ export interface InstallAppResponse {
   createdBy: string;
   isSubscribed: boolean;
 }
+
+export interface GetCredentialsResponse {
+  records: {
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    clientId: string;
+    userId: string;
+    teamMember: {
+      employeeName: string;
+      employeeCode: string;
+    };
+  }[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface GenerateCredentialResponse {
+  clientId: string;
+  clientSecret: string;
+  workspaceId: string;
+}
+
+export interface ChangeApiKeyStatusResponse {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  message: {
+    message: string;
+    error: string;
+    statusCode: number;
+  };
+}
+
+export interface DeleteApiKeyResponse {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  message: {
+    message: string;
+    error: string;
+    statusCode: number;
+  };
+}

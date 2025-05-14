@@ -12,6 +12,7 @@ export interface IntegrationCardProps {
   logoSrc: string;
   isInstalled: boolean;
   isVisible?: boolean;
+  isAvailable?: boolean;
   onInstall: (id: AppListCodes) => void;
   onViewDetails: (id: AppListCodes) => void;
 }
@@ -25,13 +26,19 @@ export const IntegrationCard: React.FC<IntegrationCardProps> = ({
   isInstalled,
   onInstall,
   onViewDetails,
+  isAvailable,
 }) => {
   const handleInstall = () => {
     onInstall(id);
   };
 
   return (
-    <div className="integration-card">
+    <div
+      style={{
+        filter: !isAvailable ? 'grayscale(1)' : 'none',
+      }}
+      className={`integration-card ${!isAvailable ? 'card-disable' : ''}`}
+    >
       <div className="integration-card__header">
         <div className="integration-card__logo-container">
           <img
@@ -59,6 +66,7 @@ export const IntegrationCard: React.FC<IntegrationCardProps> = ({
           className={`integration-card__button`}
           onClick={handleInstall}
           label={'Install'}
+          disabled={!isAvailable}
           startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} alt="" />}
         />
       ) : (
@@ -69,7 +77,10 @@ export const IntegrationCard: React.FC<IntegrationCardProps> = ({
           </div>
           <div
             className="integration-card__installed-wrapper-right primary-font-semibold"
-            onClick={() => onViewDetails(id)}
+            onClick={() => {
+              if (!isAvailable) return;
+              onViewDetails(id);
+            }}
           >
             View Details
             <img src={SHARED_SVGS.ExternalLinkBlueIcon} alt="" />

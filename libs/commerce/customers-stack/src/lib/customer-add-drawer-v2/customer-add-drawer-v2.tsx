@@ -17,6 +17,7 @@ import {
   useCreateNewCustomerMutation,
   OrderImportSourceEnum,
   useLazyFetchAllAttributesQuery,
+  TimeFormatEnum,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
@@ -46,6 +47,7 @@ interface CustomerAddDrawerV2Props {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  openCustomFieldsDrawer?: () => void;
 }
 
 // Add interface for complete form data
@@ -62,6 +64,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   setFormEdited,
   eachCustomerCode,
   setIsCustomerDetailsDrawerOpen,
+  openCustomFieldsDrawer,
 }) => {
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
@@ -180,6 +183,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         cfaMap: {},
         language: '',
       });
+      setCustomFields([]);
     }
   }, [isOpenDrawer]);
 
@@ -669,7 +673,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       ) {
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
-        setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
+        setIsCustomerDetailsDrawerOpen?.(true);
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
@@ -883,13 +887,14 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
 
   useEffect(() => {
-    fetchCustomerAttributesReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        workspaceId: workspaceId,
-      },
-    });
-  }, []);
+    if (isOpenDrawer.open) {
+      fetchCustomerAttributesReq({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [isOpenDrawer]);
 
   useEffect(() => {
     if (
@@ -905,12 +910,12 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           fieldType: item?.dataType || '',
           isRequired: item?.isRequired || false,
           min: item?.validationRules?.min || 0,
-          max: item?.validationRules.max,
-          minLength: item?.validationRules?.minLength,
-          maxLength: item?.validationRules?.maxLength,
-          minDate: item?.validationRules?.minDate,
-          maxDate: item?.validationRules?.maxDate,
-          pattern: item?.validationRules?.pattern,
+          max: item?.validationRules?.max || 0,
+          minLength: item?.validationRules?.minLength || 0,
+          maxLength: item?.validationRules?.maxLength || 0,
+          minDate: item?.validationRules?.minDate || '',
+          maxDate: item?.validationRules?.maxDate || '',
+          pattern: item?.validationRules?.pattern || '',
           attributeOptions:
             item?.attributeOptions?.map((option) => ({
               optionId: option?.id || '',
@@ -925,6 +930,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                   isSelected: false,
                 })) || []
               : '',
+          timeFormat: item?.validationRules?.timeFormat as TimeFormatEnum,
         };
       });
       setCustomFields(attributes);
@@ -976,6 +982,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         setIsSwitchOn={setIsSwitchOn}
         customFields={customFields}
         updateCustomFieldValue={updateCustomFieldValue}
+        openCustomFieldsDrawer={openCustomFieldsDrawer ?? (() => {})}
       />
       <WarningModal
         open={errorModal.show}

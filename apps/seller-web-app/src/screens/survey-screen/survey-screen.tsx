@@ -1,5 +1,9 @@
 import React, { useContext } from 'react';
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import {
   ALL_ROUTES,
   AllInclusiveTable,
@@ -12,12 +16,21 @@ import { useSurveyScreen } from './use-survey-screen';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Button } from '@mui/material';
 import { useNavigate } from 'react-router';
+import { ListInputItemOptions, SiftScreenEnum } from '@zonofi/seller-rtk-store';
 
 export const SurveyScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
-  const { columns, getData, isLoading, listSurveyFormsAPIResponse } =
-    useSurveyScreen();
+  const {
+    columns,
+    getData,
+    isLoading,
+    listSurveyFormsAPIResponse,
+    pageSize,
+    setPageSize,
+    pageNo,
+    setPageNo,
+  } = useSurveyScreen();
 
   const CreateFormBtn = () => {
     return (
@@ -57,13 +70,39 @@ export const SurveyScreen: React.FC = () => {
       <div className="survey-screen-header">
         <CustomHeader
           left={['heading']}
-          right={['other']}
+          right={['filter', 'other', 'break', 'pagination']}
           heading={{
             text: 'Forms',
             fontSize: 20,
           }}
+          pagination={{
+            startRecord:
+              listSurveyFormsAPIResponse?.data?.pagination?.startRecord || 0,
+            endRecord:
+              listSurveyFormsAPIResponse?.data?.pagination?.endRecord || 0,
+            totalRecords:
+              listSurveyFormsAPIResponse?.data?.pagination?.totalCount || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (listSurveyFormsAPIResponse?.data?.pagination?.totalCount || 0) /
+                pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.formType,
+              ListInputItemOptions.formStatus,
+              ListInputItemOptions.formCustomers,
+            ],
+          }}
           extraJSXElements={[<CreateFormBtn />]}
         />
+      </div>
+      <div>
+        <AppliedSmartFilterView />
       </div>
       <div className="survey-screen-table">
         {isLoading ? (

@@ -143,7 +143,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                   Customers
                 </span>
                 <span className="manage-account-section-header-left-text-subheading primary-font-regular">
-                  Delete Trail/All customers
+                  Delete Trial/All customers
                 </span>
               </div>
             </div>
@@ -187,7 +187,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                     className="manage-account-section-body-content-option-radio"
                   />
                   <div className="manage-account-section-body-content-option-text">
-                    <span className="heading">{`Trail Customers`}</span>
+                    <span className="heading">{`Trial Customers`}</span>
                     <span className="sub-heading">
                       Customers created for demo purposes
                     </span>
@@ -257,7 +257,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                   Products
                 </span>
                 <span className="manage-account-section-header-left-text-subheading primary-font-regular">
-                  Delete Trail/All products
+                  Delete Trial/All products
                 </span>
               </div>
             </div>
@@ -301,7 +301,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                     className="manage-account-section-body-content-option-radio"
                   />
                   <div className="manage-account-section-body-content-option-text">
-                    <span className="heading">{`Trail Products`}</span>
+                    <span className="heading">{`Trial Products`}</span>
                     <span className="sub-heading">
                       Products created for demo purposes
                     </span>
