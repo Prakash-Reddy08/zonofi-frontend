@@ -545,7 +545,11 @@ import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
 import DeactivateIconRed from './svgs/deactivate.svg';
-
+import ZohoIcon from './svgs/zoho-icon.svg';
+import ShopifyIcon from './svgs/shopify-icon.svg';
+import RazorpayIcon from './svgs/razorpay-icon.svg';
+import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
+import OoduIcon from './svgs/oodu-icon.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1097,6 +1101,11 @@ export const SHARED_SVGS = {
   FieldTypeNumberIconComponent,
   UploadIconFillBlue,
   DeactivateIconRed,
+  ZohoIcon,
+  ShopifyIcon,
+  RazorpayIcon,
+  GoogleSheetIcon,
+  OoduIcon,
 };
 
 export * from './svgs/sidebar-icons';
