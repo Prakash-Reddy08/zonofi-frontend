@@ -52,8 +52,6 @@ export const useIntegrationDetail = ({
   const [deleteApiKey, deleteApiKeyResponse] = useDeleteApiKeyMutation();
   const [changeApiKeyStatus, changeApiKeyStatusResponse] =
     useChangeApiKeyStatusMutation();
-  const [uploadedFile, setUploadedFile] = useState<File>();
-  const [isDragOver, setIsDragOver] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
@@ -102,16 +100,7 @@ export const useIntegrationDetail = ({
     }
   }, [id]);
 
-  const openFileSelector = () => {
-    getDocumentAsync({
-      type: allowedExtensions.join(','),
-      multiple: false,
-    })
-      .then(handleFileResult)
-      .catch(console.log);
-  };
-  const onFileUpload = () => {
-    if (!uploadedFile) return;
+  const onFileUpload = (uploadedFile: File, option?: string) => {
     const formData = new FormData();
     formData.append('files', uploadedFile, `customer-${uploadedFile?.name}`);
 
@@ -126,38 +115,6 @@ export const useIntegrationDetail = ({
       body: formData,
     });
   };
-  const handleFileResult = (result: any) => {
-    const file = result?.output?.[0]?.file;
-
-    if (!file) return;
-
-    if (!allowedExtensions.includes(file.type)) {
-      showErrorToast(`Invalid file type uploaded`);
-      return;
-    }
-
-    setUploadedFile(file);
-  };
-  const showErrorToast = (msg: string) => {
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message: msg,
-        responseStatus: 'Upload failed!',
-        type: ErrorVariants.DANGER,
-      })
-    );
-  };
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragOver(false);
-
-    const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-
-    handleFileResult({ output: [{ file }] });
-  };
   const handleGoBack = () => {
     handleBack();
   };
@@ -167,6 +124,7 @@ export const useIntegrationDetail = ({
   };
 
   const handleConfirmInstall = () => {
+    console.log(appId);
     if (!appId) return;
     installAppAPI({
       body: {
@@ -421,17 +379,11 @@ export const useIntegrationDetail = ({
     handleConfirmInstall,
     handleCancelInstall,
     handleSuccessDone,
-    openFileSelector,
     onFileUpload,
-    handleDrop,
-    isDragOver,
-    setIsDragOver,
     installed,
     installAppAPIResponse,
     onUninstall,
     unInstallAppAPIResponse,
-    uploadedFile,
-    setUploadedFile,
     erpFileUploadAPIResponse,
     getCredentialsData,
     getCredentialsResponse,
