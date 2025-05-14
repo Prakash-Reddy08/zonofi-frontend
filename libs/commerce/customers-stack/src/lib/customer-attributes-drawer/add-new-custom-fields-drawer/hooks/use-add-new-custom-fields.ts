@@ -467,7 +467,7 @@ export const useAddNewCustomFields = ({
     } else if (createAttributeRes?.isError) {
       setErrorToast({
         toastTitle: 'Error',
-        toastMsg: (createAttributeRes?.error as any)?.data.message,
+        toastMsg: (createAttributeRes?.error as any)?.data?.message?.message,
         toastOpen: true,
         toastType: ToastType.ERROR,
       });
@@ -484,7 +484,7 @@ export const useAddNewCustomFields = ({
     } else if (updateAttributeRes?.isError) {
       setErrorToast({
         toastTitle: 'Error',
-        toastMsg: (updateAttributeRes?.error as any)?.data.message,
+        toastMsg: (updateAttributeRes?.error as any)?.data?.message?.message,
         toastOpen: true,
         toastType: ToastType.ERROR,
       });
