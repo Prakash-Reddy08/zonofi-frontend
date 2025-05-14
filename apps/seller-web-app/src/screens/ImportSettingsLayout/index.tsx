@@ -21,6 +21,17 @@ import {
   IntegrationDetail,
 } from '@zonofi/seller-erp-stack';
 
+const defaultTabs = [
+  {
+    tabName: 'Data Sync',
+    tabIcon: SHARED_SVGS.Synchronize,
+  },
+  { tabName: 'Imports' },
+  {
+    tabName: 'Apps',
+    tabIcon: SHARED_SVGS.AppsAndConsent,
+  },
+];
 export const ImportSettingsLayout: React.FC = () => {
   const location = useLocation();
   const tabName = location?.state?.tabName;
@@ -28,17 +39,7 @@ export const ImportSettingsLayout: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [selectedTab, setSelectedTab] = useState(2);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
-  const [tabs, setTabs] = useState<NewSwitchTabsProps['tabs']>([
-    {
-      tabName: 'Data Sync',
-      tabIcon: SHARED_SVGS.Synchronize,
-    },
-    { tabName: 'Imports' },
-    {
-      tabName: 'Apps',
-      tabIcon: SHARED_SVGS.AppsAndConsent,
-    },
-  ]);
+  const [tabs, setTabs] = useState<NewSwitchTabsProps['tabs']>(defaultTabs);
   // useEffect(() => {
   //   const value = location?.state;
   //   if (value === 'erp') {
@@ -77,18 +78,22 @@ export const ImportSettingsLayout: React.FC = () => {
         const appNames = availableIntegrationApps
           .filter((app) => nonDuplicateTabs.includes(app.id))
           .map((app) => app.title);
-        setTabs((prev) => {
-          const tabNamesSet = new Set(prev.map((tab) => tab.tabName));
-          const newTabs = appNames
-            .filter((appName) => !tabNamesSet.has(appName))
-            .map((appName) => ({
-              tabName: appName,
-            }));
-          return [...prev, ...newTabs];
+        setTabs(() => {
+          const newTabs = appNames.map((appName) => ({
+            tabName: appName,
+          }));
+          return [...defaultTabs, ...newTabs];
         });
       }
     }
   }, [appsListAPTResponse]);
+  const refreshAppsList = () => {
+    appsListAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   return (
     <div className="import-setting">
       <div
@@ -108,6 +113,7 @@ export const ImportSettingsLayout: React.FC = () => {
         <BulkImports />
       ) : selectedTab === 2 ? (
         <AppsIntegration
+          refreshAppsList={refreshAppsList}
           appListData={appsListAPTResponse.data}
           tabs={tabs}
           setSelectedTab={setSelectedTab}
