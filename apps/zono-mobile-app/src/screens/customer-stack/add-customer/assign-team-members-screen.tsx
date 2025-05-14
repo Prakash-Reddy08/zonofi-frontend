@@ -21,6 +21,7 @@ import {
   Divider,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
+import { isIos } from '@zonofi/common';
 
 export const AssignTeamMemberScreen: React.FC<
   CustomerStackNavProps<'AssignTeamMemberScreen'>
@@ -122,7 +123,7 @@ export const AssignTeamMemberScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom12,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom20,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}

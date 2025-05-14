@@ -1,5 +1,5 @@
 import React from 'react';
-import { ColorValue, Platform, ViewStyle } from 'react-native';
+import { ColorValue, ViewStyle } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { SearchBar } from './search-bar';
@@ -14,7 +14,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useSearchDebounce } from '../helpers';
-import { isIos } from '@zonofi/common';
 
 interface AnimatedSearchBarProps {
   onPress?: () => void;
@@ -114,16 +113,12 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         showTag={showTag}
         tagText={tagText}
         maxWidth={maxWidth}
-        containerStyle={
-          isIos()
-            ? [globalStyles.p12]
-            : [
-                {
-                  backgroundColor:
-                    searchBarBackGroundColor || colors['lightTheme'].background,
-                },
-              ]
-        }
+        containerStyle={[
+          {
+            backgroundColor:
+              searchBarBackGroundColor || colors['lightTheme'].background,
+          },
+        ]}
         searchParentViewStyle={searchParentViewStyle}
         placeHolderStyle={
           placeHolderStyle || [

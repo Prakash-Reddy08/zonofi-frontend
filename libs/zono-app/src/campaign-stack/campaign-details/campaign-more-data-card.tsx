@@ -104,7 +104,8 @@ export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
         globalStyles.pT16,
         globalStyles.mB12,
         globalStyles.borderRd12,
-        { backgroundColor: colors['lightTheme'].white, elevation: 2 },
+        globalStyles.shadowEffect,
+        { backgroundColor: colors['lightTheme'].white },
       ]}
     >
       {isRowFormat

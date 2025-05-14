@@ -3,6 +3,7 @@ import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { isIos } from '@zonofi/common';
 
 interface MenuOption {
   text: string;
@@ -29,22 +30,17 @@ export const CampaignMenuModal: React.FC<CampaignMenuModalProps> = ({
       onRequestClose={onRequestClose}
     >
       <Pressable
-        style={[
-          {
-            height: ACTUAL_HEIGHT,
-          },
-        ]}
+        style={[{ height: ACTUAL_HEIGHT }]}
         onPressOut={onRequestClose}
       >
         <View
           style={[
-            globalStyles.borderRd16,
-            globalStyles.pV4,
+            globalStyles.borderRd6,
             globalStyles.shadowEffect,
             globalStyles.posAbsolute,
             {
               backgroundColor: colors['lightTheme'].white,
-              top: 20,
+              top: isIos() ? 90 : 20,
               right: 20,
               maxWidth: ACTUAL_WIDTH * 0.8,
             },

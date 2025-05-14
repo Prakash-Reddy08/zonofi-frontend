@@ -74,7 +74,8 @@ export const OfferSchemesView: React.FC<Props> = ({ updateOffersCount }) => {
     <View style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}>
       <Text
         style={[
-          globalStyles.ttHovesMedium16,
+          globalStyles.ttHovesDemiBold18,
+          globalStyles.textAlignCenter,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >

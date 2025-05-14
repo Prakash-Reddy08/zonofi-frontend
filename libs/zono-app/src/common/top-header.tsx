@@ -9,8 +9,6 @@ import {
 import React from 'react';
 import {
   LayoutChangeEvent,
-  Platform,
-  StatusBar,
   StyleProp,
   TouchableOpacity,
   View,
@@ -23,7 +21,7 @@ import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { isAndroid, titleTruncate } from '@zonofi/common';
+import { isAndroid, isIos, titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
 import { getFormattedName } from '../helpers';
@@ -147,7 +145,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          globalStyles.pT16,
+          isIos() ? globalStyles.pT4 : globalStyles.pT12,
           globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,
           {
@@ -165,7 +163,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => onOpenMenuDrawer?.()}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.MenuDrawerIcon />
             </TouchableOpacity>
@@ -174,7 +172,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onGoBack}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.BackIcon />
             </TouchableOpacity>
@@ -183,7 +181,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onCrossPress}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.CrossBlack />
             </TouchableOpacity>
@@ -285,7 +283,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {onImageSearchClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
-                hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+                hitSlop={globalStyles.hitSlopStyle}
                 onPress={() => onImageSearchClick?.()}
               >
                 <SVGS.PlusImage />
@@ -301,9 +299,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
+                    { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
                   {Strings.ADD}

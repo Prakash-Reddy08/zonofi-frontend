@@ -34,8 +34,10 @@ import {
   updateTemplateCampaignData,
   updateTemplateData,
   MobileSiftScreen,
+  getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { DrawerActions } from '@react-navigation/native';
+import { isAndroid } from '@zonofi/common';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -52,6 +54,8 @@ export const PromotionsListScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PROMOTION_LIST_SCREEN];
 
   useEffect(() => {
     dispatch(removeSelectedIds());
@@ -146,7 +150,7 @@ export const PromotionsListScreen: React.FC<
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].background,
-          marginBottom: route?.params?.bottomInsets,
+          marginBottom: isAndroid() ? route?.params?.bottomInsets : 20,
         },
       ]}
     >
@@ -195,10 +199,10 @@ export const PromotionsListScreen: React.FC<
           }}
           headerProps={{
             headerText: Strings.PROMOTIONS,
-            showFilter: true,
-            showSearch: true,
+            showFilter: currentTabIndex === 0,
+            showSearch: currentTabIndex === 0,
             showMenuDrawer: true,
-            showAddIcon: campaignWritePermitted,
+            showAddIcon: currentTabIndex === 0 && campaignWritePermitted,
             subHeaderText: subHeaderText,
           }}
           viewBackgroundColor={colors['lightTheme'].background}

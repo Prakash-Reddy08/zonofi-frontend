@@ -20,12 +20,10 @@ import {
   clearShowDivisionIds,
   dispatch,
   getUserData,
-  ListFilterKeys,
   MobileSiftScreen,
   store,
   updateAllSelectedItem,
   updateSelectedFilterChip,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   CHIP_FILTER_MAP,
@@ -33,8 +31,9 @@ import {
   ZONOAPPROUTES,
 } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
-import { BelowTabHeader, SearchFilterHeader } from '..';
+import { SearchFilterHeader } from '..';
 import { isUndefined } from 'lodash';
+import { isAndroid } from '@zonofi/common';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -201,7 +200,7 @@ export const TabView: React.FC<TabViewProps> = ({
         globalStyles.flex1,
         {
           backgroundColor: viewBackgroundColor,
-          marginBottom: bottomInsets,
+          marginBottom: isAndroid() ? bottomInsets : 20,
         },
       ]}
     >

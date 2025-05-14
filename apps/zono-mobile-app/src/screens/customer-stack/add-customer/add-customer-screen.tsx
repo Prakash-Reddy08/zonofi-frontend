@@ -15,11 +15,7 @@ import {
   useAddCustomer,
   ScreenWrapper,
 } from '@zonofi/zono-app';
-import {
-  mobileNumberValidate,
-  nameLenValidation,
-  valueRequired,
-} from '@zonofi/common';
+import { isIos, mobileNumberValidate, nameLenValidation } from '@zonofi/common';
 import { upperCase } from 'lodash';
 
 export const AddCustomerScreen: React.FC<
@@ -52,7 +48,7 @@ export const AddCustomerScreen: React.FC<
         key: 'mobile',
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
-        prefix: '+91',
+        prefix: `+91 `,
         validationRules: [mobileNumberValidate],
         maxLength: 10,
         placeholder: Strings.ENTER_MOBILE_NUMBER,
@@ -125,12 +121,11 @@ export const AddCustomerScreen: React.FC<
               }}
               placeholder={item?.placeholder}
               placeholderTextColor={colors['lightTheme'].ashGray}
-              textInputheight={50}
+              textInputheight={isIos() ? 28 : 50}
               maxLength={item?.maxLength}
               containerStyle={[
                 globalStyles.width100,
                 globalStyles.alignSelfCenter,
-                globalStyles.height55,
                 globalStyles.pV0,
                 index !== inputs.length - 1 && globalStyles.mB24,
               ]}
@@ -150,9 +145,7 @@ export const AddCustomerScreen: React.FC<
               errorTextStyle={[
                 globalStyles.ttHovesMedium12,
                 globalStyles.textAlignLeft,
-                {
-                  color: colors['lightTheme'].danger,
-                },
+                { color: colors['lightTheme'].danger },
               ]}
               needErrorIcon
             />
@@ -161,7 +154,7 @@ export const AddCustomerScreen: React.FC<
         <View
           style={[
             globalStyles.posAbsolute,
-            globalStyles.posBottom12,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom20,
             globalStyles.posLeft16,
             globalStyles.posRight16,
           ]}

@@ -5,6 +5,9 @@ import { ACTUAL_WIDTH } from '../constants';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
+  flex0: {
+    flex: 0,
+  },
   flex1: {
     flex: 1,
   },
@@ -1595,7 +1598,7 @@ export const globalStyles = StyleSheet.create({
       width: 2,
       height: 2,
     },
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.4,
     shadowRadius: 5,
   },
   tooltip: {

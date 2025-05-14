@@ -1,3 +1,4 @@
+import { isIos } from '@zonofi/common';
 import {
   RecentSearchTypes,
   dispatch,
@@ -31,7 +32,7 @@ export const PromotionsSearchScreen: React.FC<
           globalStyles.flex1,
           {
             backgroundColor: colors['lightTheme'].background,
-            marginTop: insets.top,
+            marginTop: isIos() ? 0 : insets.top,
           },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,
@@ -46,6 +47,10 @@ export const PromotionsSearchScreen: React.FC<
           recentSearchType={RecentSearchTypes.CAMPAIGNS}
           placeholder={'Search By Campaign Name'}
           searchBarBackGroundColor={colors['lightTheme'].white}
+          placeHolderStyle={[
+            globalStyles.height50,
+            globalStyles.pV0,
+          ]}
         />
         <PromotionsSearchView />
       </Animated.View>

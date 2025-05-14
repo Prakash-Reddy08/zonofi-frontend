@@ -60,7 +60,8 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
         globalStyles.pV20,
         globalStyles.pH16,
         globalStyles.borderRd12,
-        { backgroundColor: colors['lightTheme'].white, elevation: 2 },
+        globalStyles.shadowEffect,
+        { backgroundColor: colors['lightTheme'].white },
       ]}
     >
       <Text
