@@ -377,18 +377,28 @@ export const useAddNewCustomFields = ({
           }),
         };
       } else if (customFieldsFormData.fieldType.value === 'checkbox') {
-        attributeOptions =
-          customFieldsFormData.fieldProps?.checkboxOptions?.map((item) => {
-            return {
+        attributeOptions = customFieldsFormData.fieldProps?.checkboxOptions
+          ?.filter((item) => item.content && item.content.trim() !== '')
+          .map((item) => {
+            const option: { textOptionValue: string; id?: string } = {
               textOptionValue: item.content,
             };
+            if (item?.attributeId) {
+              option.id = item.attributeId;
+            }
+            return option;
           });
       } else if (customFieldsFormData.fieldType.value === 'dropdown') {
-        attributeOptions =
-          customFieldsFormData.fieldProps?.dropdownOptions?.map((item) => {
-            return {
+        attributeOptions = customFieldsFormData.fieldProps?.dropdownOptions
+          ?.filter((item) => item.content && item.content.trim() !== '')
+          .map((item) => {
+            const option: { textOptionValue: string; id?: string } = {
               textOptionValue: item.content,
             };
+            if (item?.attributeId) {
+              option.id = item.attributeId;
+            }
+            return option;
           });
       } else if (customFieldsFormData.fieldType.value === 'time') {
         validationRules = {
@@ -529,16 +539,18 @@ export const useAddNewCustomFields = ({
             return {
               id: item?.id,
               content: item?.textOptionValue,
+              attributeId: item?.id,
             };
           }),
         };
       } else if (data.dataType === FieldTypeEnum.MULTI_PICKLIST) {
         fieldProps = {
           isRequired: data?.isRequired,
-          dropdownOptions: data?.attributeOptions?.map((item) => {
+          checkboxOptions: data?.attributeOptions?.map((item) => {
             return {
               id: item?.id,
               content: item?.textOptionValue,
+              attributeId: item?.id,
             };
           }),
         };
