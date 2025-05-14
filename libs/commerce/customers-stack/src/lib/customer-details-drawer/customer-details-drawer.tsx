@@ -382,6 +382,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       <Drawer
         open={openDrawer}
         onClose={() => {
+          dispatch(updateChecklistItemCompleted('View and Edit Customer'));
           setOpenDrawer(false);
           setCustomerDetails({});
           closeDrawer();

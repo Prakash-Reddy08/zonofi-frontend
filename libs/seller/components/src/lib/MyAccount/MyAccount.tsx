@@ -225,6 +225,39 @@ export const MyAccount: React.FC = () => {
   }, [paymentStatusRes]);
 
   useEffect(() => {
+    const firmDetaisLanguageConfig =
+      firmDetails.language === 'English' ? 'en' : 'hi';
+    if (
+      firmDetails.gstin !== workspaceData?.businessDetails?.gstin ||
+      firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
+      firmDetails.firmName !== workspaceData?.spaceName ||
+      firmDetails.companyRefCode !==
+        workspaceData?.businessDetails?.companyRefCode ||
+      firmDetails.spaceName !== workspaceData?.businessDetails?.legalName ||
+      firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
+      firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
+      firmDetails.physicalAddress.city !== physicalAddress?.city ||
+      firmDetails.physicalAddress.state !== physicalAddress?.state ||
+      details.timeZone !== workspaceData?.timeZone ||
+      details.currency !== workspaceData?.defaultCurrencyCode ||
+      firmDetaisLanguageConfig !== workspaceData?.isoLanguageCode ||
+      _.isNull(physicalAddress)
+    ) {
+      setIsworkspaceUpdated(true);
+    } else {
+      setIsworkspaceUpdated(false);
+    }
+  }, [firmDetails, details]);
+
+  useEffect(() => {
+    if (userData.firstName !== userDetails.username) {
+      setIsUserUpdated(true);
+    } else {
+      setIsUserUpdated(false);
+    }
+  }, [userDetails]);
+
+  useEffect(() => {
     setFirmDetailsValues();
   }, []);
 
@@ -289,9 +322,11 @@ export const MyAccount: React.FC = () => {
         companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
+        communicationHierarchy: hierarchy.communicationHierarchy,
         spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
-        ...(firmDetails.gstin ? { gstin: firmDetails.gstin } : {}),
+        routeHierarchy: hierarchy.routeHierarchy,
+        ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
         // ...(firmDetails?.language
         //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
@@ -341,6 +376,7 @@ export const MyAccount: React.FC = () => {
         })
       );
       onCloseModal();
+      setIsworkspaceUpdated(false);
       fetchWorkspace();
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
@@ -377,6 +413,46 @@ export const MyAccount: React.FC = () => {
     }
   }, [updateUserResponse]);
 
+  const renderButton = () => {
+    const gradientColor = isSaveActive
+      ? Object.values(theme.gradientButton)
+      : ['#999', '#999'];
+    return (
+      <LinearGradient
+        colors={gradientColor}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 0.0, x: 1.0 }}
+        style={styles.linearGradient}
+      >
+        <Button
+          uppercase={false}
+          style={[styles.button]}
+          disabled={!isSaveActive}
+          onPress={() => {
+            if (isUserUpdated && isworkspaceUpdated) {
+              saveUserProfile();
+              saveFirmDetails();
+            } else if (isUserUpdated) {
+              saveUserProfile();
+            } else if (isworkspaceUpdated) {
+              saveFirmDetails();
+            }
+          }}
+        >
+          <Text
+            style={{
+              color: colors.white.color,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            }}
+          >
+            Save Changes
+          </Text>
+        </Button>
+      </LinearGradient>
+    );
+  };
+
+
   useEffect(() => {
     console.log('paymentProcessing: ', paymentProcessing);
     console.log('paymentSuccess: ', paymentSuccess);
@@ -411,7 +487,7 @@ export const MyAccount: React.FC = () => {
                   setDetails={setUserDetails}
                   details={userDetails}
                   setIsSaveActive={setIsSaveActive}
-                  // setModal={setModal}
+                  setModal={setModal}
                 />
               </div>
               {/* <FirmDetails
@@ -440,13 +516,11 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <CompanyDetails
-                companyName={workspaceData?.businessDetails?.legalName}
-                tradeName={workspaceData?.spaceName}
+                companyName={workspaceData?.spaceName}
+                tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={
-                  workspaceData?.businessDetails?.physicalAddress?.formatted
-                }
+                address={workspaceData?.businessDetails?.physicalAddress?.formatted}
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
@@ -463,12 +537,12 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <ContactDetails
-                name={user?.firstName || '-'}
-                phoneNumber={`+${user?.mobile?.slice(
+                name={spaceName}
+                phoneNumber={`+${userData?.mobile?.slice(
                   1,
-                  user?.mobile?.length - 10
-                )} ${user?.mobile?.slice(3)}`}
-                email={user?.email}
+                  userData?.mobile?.length - 10
+                )} ${userData?.mobile?.slice(3)}`}
+                email={userData?.email}
                 isVerified={true}
                 onEdit={openContactEdit}
               />
@@ -485,10 +559,10 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <OtherDetails
-                language={workspaceData?.isoLanguageCode}
                 onEdit={openOtherDetailsEdit}
                 timeZone={workspaceData?.timeZone}
                 currency={workspaceData?.defaultCurrencyCode}
+                language={workspaceData?.isoLanguageCode}
               />
             </div>
 
@@ -628,7 +702,7 @@ export const MyAccount: React.FC = () => {
                 </div>
 
                 <CompanyDetails
-                  companyName={workspaceData?.spaceName}
+                  compeanyName={workspaceData?.spaceName}
                   tradeName={workspaceData?.businessDetails?.legalName}
                   gstin={workspaceData?.businessDetails?.gstin}
                   validTill={workspaceData?.gstValidityEndDate ?? '-'}
