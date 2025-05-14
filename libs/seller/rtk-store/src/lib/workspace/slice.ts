@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { Workspace, Principal, WorkSpaceBusinessDetails } from './model';
-import _, { create } from 'lodash';
+import _ from 'lodash';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 
@@ -14,6 +14,8 @@ export interface workspaceState {
   isSidebarStateChanged: boolean;
   checklistItemCompleted: any;
   checklistSidebarCompletionStatus: any;
+  checklistTemplateSidebar: any;
+  activeChecklistTaskItem: string;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -59,6 +61,8 @@ export const initialWorkspaceState: workspaceState = {
   isSidebarStateChanged: false,
   checklistItemCompleted: {},
   checklistSidebarCompletionStatus: {},
+  checklistTemplateSidebar: [],
+  activeChecklistTaskItem: '',
 };
 
 export const workspaceSlice = createSlice({
@@ -123,6 +127,12 @@ export const workspaceSlice = createSlice({
     updateChecklistSidebarCompletionStatus(state, action: PayloadAction<any>) {
       state.checklistSidebarCompletionStatus = action.payload;
     },
+    updateChecklistTemplateSidebar(state, action: PayloadAction<any>) {
+      state.checklistTemplateSidebar = action.payload;
+    },
+    updateActiveChecklistTaskItem(state, action: PayloadAction<string>) {
+      state.activeChecklistTaskItem = action.payload;
+    },
   },
 });
 
@@ -140,6 +150,8 @@ export const {
   updateIsSidebarStateChanged,
   updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
+  updateChecklistTemplateSidebar,
+  updateActiveChecklistTaskItem,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -202,4 +214,12 @@ export const getChecklistItemCompleted = createSelector(
 export const getChecklistSidebarCompletionStatus = createSelector(
   getWorkspaceState,
   (state) => state.checklistSidebarCompletionStatus
+);
+export const getChecklistTemplateSideabar = createSelector(
+  getWorkspaceState,
+  (state) => state.checklistTemplateSidebar
+);
+export const getActiveChecklistTaskItem = createSelector(
+  getWorkspaceState,
+  (state) => state.activeChecklistTaskItem
 );

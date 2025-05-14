@@ -8,6 +8,8 @@ import {
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useChangeApiKeyStatusMutation,
+  useDeleteApiKeyMutation,
   useErpFileUploadMutation,
   useGenerateCredentialsMutation,
   useInstallAppMutation,
@@ -47,6 +49,9 @@ export const useIntegrationDetail = ({
   const [getCredentials, getCredentialsResponse] = useLazyGetCredentialsQuery();
   const [generateCredentials, generateCredentialsResponse] =
     useGenerateCredentialsMutation();
+  const [deleteApiKey, deleteApiKeyResponse] = useDeleteApiKeyMutation();
+  const [changeApiKeyStatus, changeApiKeyStatusResponse] =
+    useChangeApiKeyStatusMutation();
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [isDragOver, setIsDragOver] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -282,6 +287,23 @@ export const useIntegrationDetail = ({
     }
   };
 
+  const onDeleteApiKey = (id: string) => {
+    deleteApiKey({
+      clientId: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+  const onChangeStatus = (id: string, isActive: boolean) => {
+    changeApiKeyStatus({
+      body: {
+        sellerWorkspaceId: workspaceId,
+        clientId: id,
+        isActive,
+      },
+    });
+  };
   const tabOptions = (() => {
     if (
       id === AppListCodes.ZOTOKAPIS ||
@@ -319,6 +341,16 @@ export const useIntegrationDetail = ({
                   text: 'Copy Key',
                   onClick: () => onCopyToClipboard(item?.clientId),
                 },
+                {
+                  icon: SHARED_SVGS.DeactivateIconRed,
+                  text: 'Deactivate',
+                  onClick: () => onChangeStatus(item?.clientId, false),
+                },
+                {
+                  icon: SHARED_SVGS.DeleteIconRed,
+                  text: 'Delete',
+                  onClick: () => onDeleteApiKey(item?.clientId),
+                },
               ]}
             />
           ),
@@ -341,7 +373,11 @@ export const useIntegrationDetail = ({
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
-      navigate(ALL_ROUTES.BULK_IMPORTS.path);
+      navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+        state: {
+          tabName: 'Data Sync',
+        },
+      });
     }
   }, [erpFileUploadAPIResponse]);
   useEffect(() => {
@@ -355,14 +391,22 @@ export const useIntegrationDetail = ({
   }, [isInstallView, id]);
 
   useEffect(() => {
-    if (generateCredentialsResponse.isSuccess) {
+    if (
+      generateCredentialsResponse.isSuccess ||
+      deleteApiKeyResponse?.isSuccess ||
+      changeApiKeyStatusResponse?.isSuccess
+    ) {
       getCredentials({
         params: {
           sellerWorkspaceId: workspaceId,
         },
       });
     }
-  }, [generateCredentialsResponse]);
+  }, [
+    generateCredentialsResponse,
+    deleteApiKeyResponse,
+    changeApiKeyStatusResponse,
+  ]);
   return {
     integration,
     metadata,

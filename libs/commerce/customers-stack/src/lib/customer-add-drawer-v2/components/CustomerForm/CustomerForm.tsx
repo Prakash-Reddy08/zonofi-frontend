@@ -615,7 +615,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
               submitForm(formData);
-              dispatch(updateChecklistItemCompleted('Add Customer'));
+              isChecklistSidebarRendering &&
+                dispatch(updateChecklistItemCompleted('Add Customer'));
               isChecklistSidebarRendering &&
                 navigate(ALL_ROUTES.HOME_PAGE.path);
             }}

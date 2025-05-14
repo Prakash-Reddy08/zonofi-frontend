@@ -15,8 +15,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
-import { ChecklistDrawer } from '../navigator/checklist-drawer-sidebar/checklist-drawer';
-import { useChecklistDrawer } from '../navigator/helpers/useChecklistDrawer';
+import { ChecklistDrawer } from './checklist-drawer/checklist-drawer';
+import { useChecklistDrawer } from './helpers/use-checklist-drawer';
 
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -25,6 +25,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
     cachedChecklistItemsSidebar,
     stepStates,
     getCompletionPercentage,
+    CHECKLIST_NAV_MAP,
   } = useChecklistDrawer();
 
   const sidebarItems = useMemo(() => {
@@ -59,6 +60,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           cachedChecklistItems={cachedChecklistItemsSidebar}
           stepStates={stepStates}
           getCompletionPercentage={getCompletionPercentage}
+          CHECKLIST_NAV_MAP={CHECKLIST_NAV_MAP}
         />
       ) : (
         <SidebarPrimary
@@ -67,7 +69,9 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           selectedKey={selectedKey}
         />
       )}
-      {selectedKey !== 'home' && <SidebarSecondary selectedKey={selectedKey} />}
+      {selectedKey !== 'home' && !shouldChecklistSidebarBeRendered && (
+        <SidebarSecondary selectedKey={selectedKey} />
+      )}
     </div>
   );
 };
