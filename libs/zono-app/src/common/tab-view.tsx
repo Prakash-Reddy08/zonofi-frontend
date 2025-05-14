@@ -1,8 +1,8 @@
+import React from 'react';
 import { StyleProp, TextStyle, View, ViewStyle, Linking } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
-import React from 'react';
 import {
   DateRangeInString,
   FilterSelectionItemOptions,

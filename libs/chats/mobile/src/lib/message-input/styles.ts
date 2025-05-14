@@ -1,4 +1,4 @@
-import { colors, theme } from '@zonofi/common';
+import { colors, isIos, theme } from '@zonofi/common';
 import { StyleSheet } from 'react-native';
 import { ACTUAL_HEIGHT } from '../styles';
 
@@ -34,8 +34,11 @@ export const messageInputStyles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   input: {
-    maxHeight: ACTUAL_HEIGHT * 0.4,
-    textAlignVertical: 'top',
+    minHeight: 50,
+    maxHeight: ACTUAL_HEIGHT * 0.2,
+    paddingVertical: 0,
+    paddingBottom: isIos() ? 10 : 0,
+    paddingTop: isIos() ? 15 : 0,
   },
   quickActionButton: {
     borderRadius: 12,
