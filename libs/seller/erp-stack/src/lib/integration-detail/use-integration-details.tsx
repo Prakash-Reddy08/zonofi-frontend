@@ -373,7 +373,11 @@ export const useIntegrationDetail = ({
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
-      navigate(ALL_ROUTES.BULK_IMPORTS.path);
+      navigate(ALL_ROUTES.BULK_IMPORTS.path, {
+        state: {
+          tabName: 'Data Sync',
+        },
+      });
     }
   }, [erpFileUploadAPIResponse]);
   useEffect(() => {
