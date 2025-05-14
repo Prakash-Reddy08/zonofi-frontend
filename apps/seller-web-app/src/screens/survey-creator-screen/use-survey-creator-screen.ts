@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { SurveyCreator } from 'survey-creator-react';
 import './survey-creator-screen.scss';
 import {
+  ErrorVariants,
+  dispatch,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useCreateSurveyFormMutation,
   useLazySurveyDetailsQuery,
@@ -10,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
 
 export const useSurveyCreatorScreen = () => {
   const navigate = useNavigate();
@@ -52,6 +56,17 @@ export const useSurveyCreatorScreen = () => {
   }, [fetchSurveyDetailsAPIResponse]);
 
   const onSubmit = () => {
+    if (isEmpty(formDetails?.title)) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Please give a form title',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      return;
+    }
     createFormAPI({
       body: {
         title: formDetails?.title || '',
@@ -117,22 +132,31 @@ export const useSurveyCreatorScreen = () => {
   }, [createFormAPIResponse, updateSurveyFormAPIResponse]);
 
   useEffect(() => {
-    fetchSurveyDetailsAPI({
-      formId: formId,
-      params: {
-        sellerWorkspaceId: workspaceId,
-        workspaceId: workspaceId,
-      },
-    });
+    if (formId) {
+      fetchSurveyDetailsAPI({
+        formId: formId,
+        params: {
+          sellerWorkspaceId: workspaceId,
+          workspaceId: workspaceId,
+        },
+      });
+    }
   }, [formId]);
 
   useEffect(() => {
     if (fetchSurveyDetailsAPIResponse?.isSuccess) {
-      let editFormJson = fetchSurveyDetailsAPIResponse?.data?.formJson;
-      creator.JSON = editFormJson;
+      let editFormJson = fetchSurveyDetailsAPIResponse?.data?.formJson || {};
+      let editFormTitle = fetchSurveyDetailsAPIResponse?.data?.title || '';
+      let editFormDescription =
+        fetchSurveyDetailsAPIResponse?.data?.description || '';
+      creator.JSON = {
+        ...editFormJson,
+        title: editFormTitle,
+        description: editFormDescription,
+      };
       setFormDetails({
-        title: fetchSurveyDetailsAPIResponse?.data?.title,
-        description: '',
+        title: editFormTitle,
+        description: editFormDescription,
         surveyJson: editFormJson,
       });
     }
