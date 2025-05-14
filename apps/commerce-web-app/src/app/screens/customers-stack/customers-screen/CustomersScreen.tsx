@@ -67,7 +67,6 @@ import {
   updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
-  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -294,11 +293,7 @@ const Customers: React.FC = () => {
   useEffect(() => {
     isChecklistSidebarRendering &&
       dispatch(updateChecklistItemCompleted('Review Customer List'));
-    setTimeout(
-      () => dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
-      5000
-    );
-  }, [location]);
+  }, []);
 
   const navigateBackToHome = () => {
     isChecklistSidebarRendering && navigate(ALL_ROUTES.HOME_PAGE.path);

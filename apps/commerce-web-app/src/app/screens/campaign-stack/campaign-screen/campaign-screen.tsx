@@ -36,9 +36,6 @@ import {
   updateChecklistItemCompleted,
   getShowChecklistSidebar,
   useAppSelector,
-  updateActiveChecklistTaskItem,
-  getChecklistSidebarCompletionStatus,
-  getUserId,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -75,11 +72,7 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   const action = location.state && location.state.action;
 
-  const userId = useAppSelector(getUserId);
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
@@ -92,7 +85,6 @@ export const CampaignScreen: React.FC<{}> = () => {
             );
             isChecklistSidebarRendering &&
               dispatch(updateChecklistItemCompleted('View and Edit Campaign'));
-            dispatch(updateActiveChecklistTaskItem('Create Campaign'));
           }}
         >
           <img
@@ -263,15 +255,6 @@ export const CampaignScreen: React.FC<{}> = () => {
   useEffect(() => {
     isChecklistSidebarRendering &&
       dispatch(updateChecklistItemCompleted('Review Campaign List'));
-
-    updatedChecklistItemsStatus[userId]?.find(
-      (item) => item?.title === 'View and Edit Campaigns'
-    )?.isCompleted &&
-      setTimeout(
-        () =>
-          dispatch(updateActiveChecklistTaskItem('View and Edit Campaigns')),
-        5000
-      );
   }, []);
 
   return (

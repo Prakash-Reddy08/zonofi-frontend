@@ -21,9 +21,6 @@ import {
   updateChecklistItemCompleted,
   dispatch,
   getShowChecklistSidebar,
-  getChecklistSidebarCompletionStatus,
-  getUserId,
-  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -129,12 +126,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   }, []);
 
-  const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistSidebarStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -621,18 +614,11 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-              isChecklistSidebarRendering &&
-                !updatedChecklistSidebarStatus?.[userId]?.find(
-                  (item) => item?.title === 'Add Customer'
-                )?.isCompleted &&
-                dispatch(updateChecklistItemCompleted('Add Customer'));
               submitForm(formData);
               isChecklistSidebarRendering &&
-                !updatedChecklistSidebarStatus?.[userId]?.find(
-                  (item) => item?.title === 'Add Customer'
-                )?.isCompleted &&
+                dispatch(updateChecklistItemCompleted('Add Customer'));
+              isChecklistSidebarRendering &&
                 navigate(ALL_ROUTES.HOME_PAGE.path);
-              dispatch(updateActiveChecklistTaskItem('Review Product List'));
             }}
           />
         </div>

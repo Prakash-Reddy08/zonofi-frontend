@@ -24,7 +24,6 @@ import {
   updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
   useAppSelector,
-  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -151,11 +150,7 @@ export const ProductsScreen: React.FC = () => {
   useEffect(() => {
     isChecklistSidebarRendering &&
       dispatch(updateChecklistItemCompleted('Review Product List'));
-    setTimeout(
-      () => dispatch(updateActiveChecklistTaskItem('View and Edit Products')),
-      5000
-    );
-  }, [location]);
+  }, []);
 
   useEffect(() => {
     if (
