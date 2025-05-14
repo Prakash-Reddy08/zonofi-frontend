@@ -17,6 +17,7 @@ import {
   useCreateNewCustomerMutation,
   OrderImportSourceEnum,
   useLazyFetchAllAttributesQuery,
+  TimeFormatEnum,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
@@ -672,7 +673,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       ) {
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
-        setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
+        setIsCustomerDetailsDrawerOpen?.(true);
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
@@ -929,6 +930,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                   isSelected: false,
                 })) || []
               : '',
+          timeFormat: item?.validationRules?.timeFormat as TimeFormatEnum,
         };
       });
       setCustomFields(attributes);

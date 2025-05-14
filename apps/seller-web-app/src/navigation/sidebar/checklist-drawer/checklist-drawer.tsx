@@ -11,6 +11,7 @@ import {
   ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
+  RouteCategoryMap,
   SHARED_SVGS,
   SpotlightCard,
 } from '@zonofi/shared';
@@ -45,6 +46,7 @@ const OpenPanelRouteMap: Record<string, Expanded> = {
   [CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST]: 'panel2',
   [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path]: 'panel3',
   [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST]: 'panel4',
+  [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS]: 'panel4',
 };
 export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   checklistItem,
@@ -66,6 +68,9 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   const [activeChecklistItem, setActiveChecklistItem] = useState<string>('');
 
   const userID = useAppSelector(getUserId);
+  const getCurrentActiveChecklistItem = useAppSelector(
+    getActiveChecklistTaskItem
+  );
 
   const navigate = useNavigate();
 
@@ -99,16 +104,22 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   }, [cachedChecklistItems]);
 
   useEffect(() => {
-    const openPanel = OpenPanelRouteMap[currentRoute];
-    console.log('openPanel exists : ', { currentRoute, openPanel });
-    if (openPanel) {
-      setExpanded(openPanel);
+    console.log('routeCategoryMapExists : ', {
+      activeChecklistItem,
+      panel: RouteCategoryMap[getCurrentActiveChecklistItem],
+    });
+    if (
+      activeChecklistItem &&
+      activeChecklistItem?.length > 0 &&
+      RouteCategoryMap[getCurrentActiveChecklistItem]
+    ) {
+      setExpanded(RouteCategoryMap[activeChecklistItem]);
     } else if (currentRoute === ALL_ROUTES.HOME_PAGE.path) {
       setExpanded(getOpenPanelForHomeScreen());
     } else {
       setExpanded(null);
     }
-  }, [currentRoute]);
+  }, [getCurrentActiveChecklistItem]);
 
   useEffect(() => {
     setCompleted(getCompletionPercentage());
@@ -138,9 +149,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   };
 
   const getActiveChecklistItem = (item: any) => {
-    const isActive =
-      updatedCachedChecklistItems?.find((it) => !it?.isCompleted)?.title ===
-        item?.title || activeChecklistItem === item?.title;
+    const isActive = activeChecklistItem === item?.title;
     return isActive;
   };
 
@@ -180,6 +189,15 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
       },
     });
   };
+
+  useEffect(() => {
+    if (!activeChecklistItem)
+      dispatch(
+        updateActiveChecklistTaskItem(
+          updatedCachedChecklistItems?.find((it) => !it?.isCompleted)?.title
+        )
+      );
+  }, []);
 
   console.log(
     'build Customer list completed',
@@ -635,7 +653,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 1
+                          STEP 1{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Build Customer List'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1014,7 +1035,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 2
+                          STEP 2{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Create Your Digital Catalog'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1258,7 +1282,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               lineHeight: '14px',
                             }}
                           >
-                            STEP 2
+                            STEP 3
                           </span>
                         )}
                         <div style={{ display: 'flex', gap: '4px' }}>
@@ -1380,7 +1404,9 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 3
+                          STEP 3{' '}
+                          {getChecklistItemCompletionStatus('Set Up WABA') &&
+                            '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1628,7 +1654,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               lineHeight: '14px',
                             }}
                           >
-                            STEP 2
+                            STEP 4
                           </span>
                         )}
                         <div style={{ display: 'flex', gap: '4px' }}>
@@ -1754,7 +1780,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 4
+                          STEP 4{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Launch Your Campaign'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>

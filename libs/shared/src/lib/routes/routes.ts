@@ -382,6 +382,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/customers/upload',
     permissions: [],
   },
+  SYNC_CUSTOMERS: {
+    path: '/admin/customers/sync',
+    permissions: ['customer_read'],
+  },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 

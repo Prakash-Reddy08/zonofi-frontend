@@ -17,7 +17,7 @@ export const FieldValidationRules: React.FC<FieldValidationRulesProps> = ({
           Validation Rules
         </span>
       </div>
-      <div className="field-validation-rules-body">
+      {/* <div className="field-validation-rules-body">
         <div className="field-validation-rules-body-required">
           <img
             src={
@@ -38,7 +38,7 @@ export const FieldValidationRules: React.FC<FieldValidationRulesProps> = ({
             Is this field required?
           </span>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

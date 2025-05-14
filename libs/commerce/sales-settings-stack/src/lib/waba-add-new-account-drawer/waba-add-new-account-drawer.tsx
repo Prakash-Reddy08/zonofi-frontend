@@ -10,6 +10,7 @@ import {
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateActiveChecklistTaskItem,
   updateChecklistItemCompleted,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
@@ -257,6 +258,7 @@ export const WabaAddNewAccountDrawer: React.FC<
                     dispatch(
                       updateChecklistItemCompleted('Generate WABA Link')
                     );
+                  dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
                 }}
                 type="button"
               />

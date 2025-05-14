@@ -11,6 +11,7 @@ import {
   getShowChecklistSidebar,
   getUserId,
   getWorkspaceId,
+  updateActiveChecklistTaskItem,
   updateChecklistItemCompleted,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -216,6 +217,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   dispatch(
                     updateChecklistItemCompleted('View and Edit Products')
                   );
+                dispatch(updateActiveChecklistTaskItem('Add Product'));
                 onClose?.();
               }}
             >

@@ -16,6 +16,7 @@ import {
   globalStyles,
   Tooltip,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -81,7 +82,7 @@ export interface ProductsListProps {
   onSelect?: (selectedProduct: ProductVariants) => any;
   enableProducts?: boolean;
   disableProducts?: boolean;
-  shouldOpenProductDetailsDrawer?: boolean;
+  setIsOpenDetailsDrawer?: (value: boolean) => void;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -106,7 +107,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   onSelect,
   enableProducts,
   disableProducts,
-  shouldOpenProductDetailsDrawer,
+  setIsOpenDetailsDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -238,6 +239,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       };
     });
   }, []);
+
   const renderLock = (id: number) => (
     <CustomPopUp
       icon={
@@ -552,8 +554,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         discountedPrice = orgPrice - discAmt;
       }
 
-      shouldOpenProductDetailsDrawer &&
-        onOpenDrawer(Number(product?.id), Number(product?.productId));
+      locationStates &&
+        locationStates?.openDrawer === 'edit' &&
+        index === 0 &&
+        (() => {
+          onOpenDrawer(Number(product?.id), Number(product?.productId));
+          navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST, {
+            state: {
+              ...locationStates,
+              openDrawer: null,
+            },
+            replace: true,
+          });
+        })();
 
       return {
         id: product.id,

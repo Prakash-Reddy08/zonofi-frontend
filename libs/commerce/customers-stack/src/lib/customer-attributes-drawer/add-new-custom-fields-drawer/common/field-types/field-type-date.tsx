@@ -22,7 +22,6 @@ export const FieldTypeDate: React.FC<FieldTypeDateProps> = ({
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}
       />
-      <FieldSeperator color="#f0f0f0" />
       <FieldDateRange
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}
