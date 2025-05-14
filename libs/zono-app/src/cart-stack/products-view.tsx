@@ -3,7 +3,7 @@ import { RefreshControl } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   CatalogueView,
@@ -38,7 +38,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   absoluteHeaderHeight,
   paddingbottom,
   paddingTop = 0,
-  shimmerWidth,
+  shimmerWidth = ACTUAL_WIDTH * 0.92,
   shimmerHeight,
   screen = '',
   onTotalProductUpdate = () => {},
@@ -142,19 +142,21 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         estimatedItemSize={180}
         contentContainerStyle={{
           paddingHorizontal: 14,
-          paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
+          paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 10,
           paddingBottom:
             paddingbottom !== undefined
               ? paddingbottom
-              : globalStyles.pB20.paddingBottom,
+              : globalStyles.pB40.paddingBottom,
           backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}
         renderItem={renderItem}
         onEndReached={handleEndReached}
-        onEndReachedThreshold={0.0001}
+        onEndReachedThreshold={0.001}
         ListFooterComponent={
-          config.paginatedLoading ? <ActivityIndicator size={'small'} /> : null
+          config.paginatedLoading ? (
+            <ActivityIndicator size={'small'} style={[globalStyles.mT4]} />
+          ) : null
         }
         ListEmptyComponent={() => (
           <EmptyStateView
