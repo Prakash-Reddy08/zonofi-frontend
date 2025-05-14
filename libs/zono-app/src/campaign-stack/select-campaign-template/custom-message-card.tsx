@@ -26,6 +26,7 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
     <View
       style={[
         globalStyles.p20,
+        globalStyles.shadowEffect,
         {
           backgroundColor: colors['lightTheme'].white,
           width: ACTUAL_WIDTH,
@@ -38,11 +39,10 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
         label={label}
         onChangeText={onChangeText}
         prefix={prefix}
-        textInputheight={50}
         containerStyle={[
           globalStyles.width100,
           globalStyles.alignSelfCenter,
-          globalStyles.height50,
+          globalStyles.height47,
         ]}
         labelText={globalStyles.ttHovesMedium14.fontFamily}
         bordercolor={colors['lightTheme'].textSecondary}
