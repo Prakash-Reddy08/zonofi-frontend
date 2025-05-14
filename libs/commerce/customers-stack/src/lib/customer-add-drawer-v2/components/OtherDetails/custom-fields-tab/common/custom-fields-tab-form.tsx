@@ -13,6 +13,7 @@ import { CustomFieldTypeNumber } from './custom-field-type-number';
 import { CustomFieldTypeDropdown } from './custom-field-type-dropdown';
 import { CustomFieldTypeCheckbox } from './custom-field-type-checkbox';
 import { CustomFieldTypeDate } from './custom-field-type-date';
+import { CustomFieldTypeTime } from './custom-field-type-time';
 
 interface CustomFieldsTabFormProps {
   customFields: CustomerAttribute[];
@@ -108,6 +109,17 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
                   isRequired={item?.isRequired || false}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
+                  updateCustomFieldValue={updateCustomFieldValue}
+                />
+              );
+            case FieldTypeEnum.TIME:
+              return (
+                <CustomFieldTypeTime
+                  id={item?.id || ''}
+                  isRequired={item?.isRequired || false}
+                  value={(item?.value as string) || ''}
+                  displayName={item?.displayName || ''}
+                  timeFormat={item?.timeFormat}
                   updateCustomFieldValue={updateCustomFieldValue}
                 />
               );

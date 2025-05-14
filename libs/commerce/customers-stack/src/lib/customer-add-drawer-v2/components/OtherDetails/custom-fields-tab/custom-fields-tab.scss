@@ -75,15 +75,16 @@
         }
       }
 
-      &-time-section {
+      .custom-field-type-time {
         @include flexGap(column, 4px);
 
-        .section-header {
+        &-header {
           font-size: 12px;
+          color: #262626;
           line-height: 16px;
         }
 
-        .section-body {
+        &-body {
           @include flexGap(row, 8px);
         }
       }
