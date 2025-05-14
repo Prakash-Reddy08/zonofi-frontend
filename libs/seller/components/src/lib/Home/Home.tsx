@@ -420,7 +420,6 @@ const Home = () => {
         />
       ) : null}
       <View style={styles.container}>
-        {/* <AppHeader selectedSidebarKey={'sales'} /> */}
         <DropdownHeader
           linkedWorkSpaces={linkedWorkSpaces}
           selectedLinkedWorkSpace={selectedLinkedWorkSpace}
