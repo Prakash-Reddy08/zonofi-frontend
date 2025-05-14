@@ -359,7 +359,6 @@ export const useChecklistDrawer = () => {
         userID
       ]?.find((item) => item?.title === completedChecklistItems);
       console.log('tobeCompletedChecklistEvent', toBeCompletedChecklistEvent);
-      dispatch(updateActiveChecklistTaskItem(''));
       !toBeCompletedChecklistEvent?.isCompleted &&
         (async () => {
           await handleTaskCompleted(toBeCompletedChecklistEvent);
