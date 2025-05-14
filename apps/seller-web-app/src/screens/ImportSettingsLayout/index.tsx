@@ -48,12 +48,14 @@ export const ImportSettingsLayout: React.FC = () => {
   //   }
   // }, []);
   useEffect(() => {
-    appsListAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  }, []);
+    if (selectedTab === 2) {
+      appsListAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [selectedTab]);
 
   useEffect(() => {
     if (tabName) {
@@ -75,12 +77,15 @@ export const ImportSettingsLayout: React.FC = () => {
         const appNames = availableIntegrationApps
           .filter((app) => nonDuplicateTabs.includes(app.id))
           .map((app) => app.title);
-        setTabs((prev) => [
-          ...prev,
-          ...appNames.map((appName) => ({
-            tabName: appName,
-          })),
-        ]);
+        setTabs((prev) => {
+          const tabNamesSet = new Set(prev.map((tab) => tab.tabName));
+          const newTabs = appNames
+            .filter((appName) => !tabNamesSet.has(appName))
+            .map((appName) => ({
+              tabName: appName,
+            }));
+          return [...prev, ...newTabs];
+        });
       }
     }
   }, [appsListAPTResponse]);
