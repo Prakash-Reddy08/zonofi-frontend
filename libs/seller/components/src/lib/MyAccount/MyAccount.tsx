@@ -243,17 +243,17 @@ export const MyAccount: React.FC = () => {
       firmDetaisLanguageConfig !== workspaceData?.isoLanguageCode ||
       _.isNull(physicalAddress)
     ) {
-      setIsworkspaceUpdated(true);
+      // setIsworkspaceUpdated(true);
     } else {
-      setIsworkspaceUpdated(false);
+      // setIsworkspaceUpdated(false);
     }
   }, [firmDetails, details]);
 
   useEffect(() => {
     if (userData.firstName !== userDetails.username) {
-      setIsUserUpdated(true);
+      // setIsUserUpdated(true);
     } else {
-      setIsUserUpdated(false);
+      // setIsUserUpdated(false);
     }
   }, [userDetails]);
 
@@ -322,10 +322,10 @@ export const MyAccount: React.FC = () => {
         companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
-        communicationHierarchy: hierarchy.communicationHierarchy,
+        // communicationHierarchy: hierarchy.communicationHierarchy,
         spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
-        routeHierarchy: hierarchy.routeHierarchy,
+        // routeHierarchy: hierarchy.routeHierarchy,
         ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
         // ...(firmDetails?.language
@@ -376,7 +376,7 @@ export const MyAccount: React.FC = () => {
         })
       );
       onCloseModal();
-      setIsworkspaceUpdated(false);
+      // setIsworkspaceUpdated(false);
       fetchWorkspace();
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
@@ -413,44 +413,7 @@ export const MyAccount: React.FC = () => {
     }
   }, [updateUserResponse]);
 
-  const renderButton = () => {
-    const gradientColor = isSaveActive
-      ? Object.values(theme.gradientButton)
-      : ['#999', '#999'];
-    return (
-      <LinearGradient
-        colors={gradientColor}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 0.0, x: 1.0 }}
-        style={styles.linearGradient}
-      >
-        <Button
-          uppercase={false}
-          style={[styles.button]}
-          disabled={!isSaveActive}
-          onPress={() => {
-            if (isUserUpdated && isworkspaceUpdated) {
-              saveUserProfile();
-              saveFirmDetails();
-            } else if (isUserUpdated) {
-              saveUserProfile();
-            } else if (isworkspaceUpdated) {
-              saveFirmDetails();
-            }
-          }}
-        >
-          <Text
-            style={{
-              color: colors.white.color,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            }}
-          >
-            Save Changes
-          </Text>
-        </Button>
-      </LinearGradient>
-    );
-  };
+
 
 
   useEffect(() => {
@@ -487,7 +450,7 @@ export const MyAccount: React.FC = () => {
                   setDetails={setUserDetails}
                   details={userDetails}
                   setIsSaveActive={setIsSaveActive}
-                  setModal={setModal}
+                  // setModal={setModal}
                 />
               </div>
               {/* <FirmDetails
@@ -537,7 +500,7 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <ContactDetails
-                name={spaceName}
+                name={userData?.firstName}
                 phoneNumber={`+${userData?.mobile?.slice(
                   1,
                   userData?.mobile?.length - 10
@@ -638,7 +601,7 @@ export const MyAccount: React.FC = () => {
           setSelectedOrderAmount={setSelectedOrderAmount}
           selectedMessageAmount={selectedMessageAmount}
           setSelectedMessageAmount={setSelectedMessageAmount}
-        />
+        />spaceName
         {paymentProcessing && <TopUpPaymentLoader />}
         {paymentStatusModal && (
           <TopUpStatusModal
@@ -702,7 +665,7 @@ export const MyAccount: React.FC = () => {
                 </div>
 
                 <CompanyDetails
-                  compeanyName={workspaceData?.spaceName}
+                  companyName={workspaceData?.spaceName}
                   tradeName={workspaceData?.businessDetails?.legalName}
                   gstin={workspaceData?.businessDetails?.gstin}
                   validTill={workspaceData?.gstValidityEndDate ?? '-'}
