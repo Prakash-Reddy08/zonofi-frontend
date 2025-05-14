@@ -22,7 +22,7 @@ import {
   ValidationRules,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import moment from 'moment';
+import dayjs from 'dayjs';
 
 const customFieldsFormInitialState = {
   displayName: '',
@@ -366,12 +366,12 @@ export const useAddNewCustomFields = ({
       } else if (customFieldsFormData.fieldType.value === 'date') {
         validationRules = {
           ...(customFieldsFormData.fieldProps.startDate && {
-            minDate: moment(customFieldsFormData.fieldProps.startDate).format(
+            minDate: dayjs(customFieldsFormData.fieldProps.startDate).format(
               'YYYY-MM-DD'
             ),
           }),
           ...(customFieldsFormData.fieldProps.endDate && {
-            maxDate: moment(customFieldsFormData.fieldProps.endDate).format(
+            maxDate: dayjs(customFieldsFormData.fieldProps.endDate).format(
               'YYYY-MM-DD'
             ),
           }),
@@ -396,8 +396,8 @@ export const useAddNewCustomFields = ({
             timeFormat: customFieldsFormData.fieldProps.timeFormat,
           }),
         };
-        console.log('data: ', validationRules);
       }
+      console.log('validationRules: ', validationRules);
       if (editDetails?.type === 'create') {
         createAttributeReq({
           params: {
@@ -545,10 +545,12 @@ export const useAddNewCustomFields = ({
       } else if (data.dataType === FieldTypeEnum.DATE) {
         fieldProps = {
           isRequired: data?.isRequired,
-          startDate:
-            moment(data?.validationRules?.minDate).format('DD-MM-YYYY') || '',
-          endDate:
-            moment(data?.validationRules?.maxDate).format('DD-MM-YYYY') || '',
+          ...(data?.validationRules?.min && {
+            startDate: dayjs(data?.validationRules?.min).format('DD-MM-YYYY'),
+          }),
+          ...(data?.validationRules?.max && {
+            endDate: dayjs(data?.validationRules?.max).format('DD-MM-YYYY'),
+          }),
         };
       } else if (data.dataType === FieldTypeEnum.TIME) {
         const timeFormat = data?.validationRules?.timeFormat || '';
