@@ -9,6 +9,7 @@ import {
   dispatch,
   updateChecklistItemCompleted,
   getShowChecklistSidebar,
+  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -535,6 +536,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       dispatch(
                         updateChecklistItemCompleted('View and Edit Customers')
                       );
+                    dispatch(updateActiveChecklistTaskItem('Add Customer'));
                   }}
                 >
                   <img
