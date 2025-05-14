@@ -11,6 +11,7 @@ import {
   ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
+  RouteCategoryMap,
   SHARED_SVGS,
   SpotlightCard,
 } from '@zonofi/shared';
@@ -45,6 +46,7 @@ const OpenPanelRouteMap: Record<string, Expanded> = {
   [CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST]: 'panel2',
   [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path]: 'panel3',
   [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST]: 'panel4',
+  [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS]: 'panel4',
 };
 export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   checklistItem,
@@ -66,6 +68,9 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   const [activeChecklistItem, setActiveChecklistItem] = useState<string>('');
 
   const userID = useAppSelector(getUserId);
+  const getCurrentActiveChecklistItem = useAppSelector(
+    getActiveChecklistTaskItem
+  );
 
   const navigate = useNavigate();
 
@@ -99,16 +104,22 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   }, [cachedChecklistItems]);
 
   useEffect(() => {
-    const openPanel = OpenPanelRouteMap[currentRoute];
-    console.log('openPanel exists : ', { currentRoute, openPanel });
-    if (openPanel) {
-      setExpanded(openPanel);
+    console.log('routeCategoryMapExists : ', {
+      activeChecklistItem,
+      panel: RouteCategoryMap[getCurrentActiveChecklistItem],
+    });
+    if (
+      activeChecklistItem &&
+      activeChecklistItem?.length > 0 &&
+      RouteCategoryMap[getCurrentActiveChecklistItem]
+    ) {
+      setExpanded(RouteCategoryMap[activeChecklistItem]);
     } else if (currentRoute === ALL_ROUTES.HOME_PAGE.path) {
       setExpanded(getOpenPanelForHomeScreen());
     } else {
       setExpanded(null);
     }
-  }, [currentRoute]);
+  }, [getCurrentActiveChecklistItem]);
 
   useEffect(() => {
     setCompleted(getCompletionPercentage());

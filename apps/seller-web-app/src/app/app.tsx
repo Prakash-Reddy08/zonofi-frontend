@@ -42,7 +42,16 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 // Firebase setup for web
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
 globalThis.sellerFirebasedb = getFirestore(globalThis.sellerFirebaseApp);
-globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
+try {
+  (async () => {
+    globalThis.sellerFirebaseMessaging = await getMessaging(
+      globalThis.sellerFirebaseApp
+    );
+  })();
+  console.log('No Error.');
+} catch (error) {
+  console.error('Error initilizing messaging service : ', error);
+}
 
 if (process.env.NX_APP_ENV === 'QA') {
   console.log(
