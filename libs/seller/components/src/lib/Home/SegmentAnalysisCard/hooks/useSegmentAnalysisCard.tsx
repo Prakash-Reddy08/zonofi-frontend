@@ -132,7 +132,7 @@ export const useSegmentAnalysisCard = ({
         segmentData?.map((item) => {
           return {
             id: item?.id,
-            name: item?.name,
+            name: item?.companyName || item?.name,
             value: item?.currPercent ? Number(item?.currPercent) : 0,
             valueIncrease:
               item?.percentInc && item?.percentInc !== 'NaN'
@@ -155,7 +155,7 @@ export const useSegmentAnalysisCard = ({
           source:
             segmentData?.map((data, index) => ({
               value: data?.currPercent ?? '0',
-              name: data?.name,
+              name: data?.companyName || data?.name,
               itemId: data?.id,
               groupId: data?.name,
               index,
@@ -244,7 +244,7 @@ export const useSegmentAnalysisCard = ({
             const subData =
               data?.data?.map((item) => {
                 return {
-                  name: item?.name,
+                  name: item?.companyName || item?.name,
                   value: item?.currPercent ? Number(item?.currPercent) : 0,
                   itemId: item?.id,
                 };
@@ -304,7 +304,7 @@ export const useSegmentAnalysisCard = ({
           source:
             segmentData?.map((data, index) => ({
               value: data?.currPercent ? Number(data?.currPercent) : 0,
-              name: data?.name,
+              name: data?.companyName || data?.name,
               itemId: data?.id,
               groupId: data?.name,
               index,

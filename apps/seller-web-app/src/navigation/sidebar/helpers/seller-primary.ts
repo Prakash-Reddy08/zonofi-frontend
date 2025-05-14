@@ -30,6 +30,8 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.ERP_PRODUCT_UPLOAD_BATCH_DETAILS.path,
       ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.path,
       ALL_ROUTES.SURVEYS_SCREEN.path,
+      ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path,
+      ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path,
     ],
     key: SellerPrimarySidebarKeys.Sales,
     path: ALL_ROUTES.THREAD_BASE_ROUTE.path,

@@ -1,3 +1,5 @@
+import { TimeFormatEnum } from '@zonofi/seller-rtk-store';
+
 interface CFA {
   id: string;
   supplierName: string;
@@ -102,4 +104,32 @@ export interface CompleteCustomerFormData {
     criteria: string;
   };
   priceListDisable?: boolean;
+  customAttributes?: Record<string, string | number | string[]>;
+}
+
+export interface CustomerAttribute {
+  id?: string;
+  displayName?: string;
+  description?: string;
+  min?: number;
+  max?: number;
+  minLength?: number;
+  maxLength?: number;
+  minDate?: string;
+  maxDate?: string;
+  pattern?: string;
+  fieldType?: string;
+  attributeOptions?: AttributeOption[];
+  isRequired?: boolean;
+  value: string | number | AttributeOptionValue[];
+  timeFormat?: TimeFormatEnum;
+}
+
+export interface AttributeOptionValue extends AttributeOption {
+  isSelected: boolean;
+}
+
+export interface AttributeOption {
+  optionId?: string;
+  textOptionValue: string;
 }

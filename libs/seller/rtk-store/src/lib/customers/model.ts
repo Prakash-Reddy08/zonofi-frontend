@@ -859,6 +859,7 @@ export interface CustomerSearchResponse {
   routes: CustomerSegment[];
   segments: CustomerSegment[];
   teamMembers: customerDetailTeamMemberResponse[];
+  attributeValues?: Record<string, string | string[]>;
 }
 
 export interface CustomerPriceList {
@@ -1005,6 +1006,7 @@ export interface CreateCustomerRequest {
   cfa?: CreateCustomerCfa[];
   location?: number[];
   priceListCode?: string;
+  customAttributes?: Record<string, string | string[] | number>;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1259,10 +1261,7 @@ export interface NewCreateCustomerResponse {
 export interface FetchAllAttributesRequest {
   params: {
     sellerWorkspaceId: string;
-    workspaceId: string;
-  };
-  body?: {
-    workspaceId: string;
+    searchKey?: string;
   };
 }
 
@@ -1303,6 +1302,7 @@ export interface ValidationRules {
   minDate?: string;
   maxDate?: string;
   pattern?: string;
+  timeFormat?: TimeFormatEnum;
 }
 
 export interface AttributeOption {
@@ -1328,12 +1328,21 @@ export interface CreateAttributeRequest {
     isSystem?: boolean;
     validationRules?: ValidationRules;
     workspaceId: string;
-    attributeKey: string;
+    attributeKey?: string;
     attributeOptions?: AttributeOption[];
   };
 }
 
 export interface CreateAttributeResponse {}
+
+export interface DeleteAttributeRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface DeleteAttributeResponse {}
 
 export enum DataTypeEnum {
   Text = 'text',
@@ -1342,4 +1351,9 @@ export enum DataTypeEnum {
   Dropdown = 'picklist',
   Checkbox = 'multi_picklist',
   Time = 'time',
+}
+
+export enum TimeFormatEnum {
+  TWELVE_HOUR = 'hh:mm A',
+  TWENTY_FOUR_HOUR = 'HH:mm',
 }

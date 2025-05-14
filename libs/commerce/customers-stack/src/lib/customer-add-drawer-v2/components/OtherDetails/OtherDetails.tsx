@@ -16,7 +16,11 @@ import {
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
-import { CompleteCustomerFormData } from '../../types';
+import {
+  AttributeOptionValue,
+  CompleteCustomerFormData,
+  CustomerAttribute,
+} from '../../types';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
@@ -165,6 +169,12 @@ interface OtherDetailsProps {
   setSelectedDivisions: (value: any) => void;
   isSwitchOn: boolean;
   setIsSwitchOn: (value: boolean) => void;
+  customFields: CustomerAttribute[];
+  updateCustomFieldValue: (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 interface DivisionOption {
@@ -204,6 +214,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   setSelectedDivisions,
   isSwitchOn,
   setIsSwitchOn,
+  customFields,
+  updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   // RTK Queries
 
@@ -1023,9 +1036,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div>
             </div>
           </section>
-
-          {/* Add extra space at bottom for footer visibility */}
-          <div style={{ height: '100px' }} />
         </div>
       )}
       {selectedTab === 1 && (
@@ -1051,8 +1061,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </section>
         </div>
       )}
-      {selectedTab === 2 && <CustomFieldsTab />}
+      {selectedTab === 2 && (
+        <CustomFieldsTab
+          customFields={customFields}
+          updateCustomFieldValue={updateCustomFieldValue}
+          openCustomFieldsDrawer={openCustomFieldsDrawer}
+        />
+      )}
 
+      <div style={{ height: '70px' }} />
       {/* Add form actions footer */}
       <div
         className="form-actions"

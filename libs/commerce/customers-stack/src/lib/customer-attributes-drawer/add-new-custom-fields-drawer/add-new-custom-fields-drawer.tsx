@@ -1,5 +1,5 @@
 import { Drawer } from '@mui/material';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import {
   ZoButton,
   ZoInputText,
@@ -17,21 +17,30 @@ import {
   FieldTypeTime,
 } from './common';
 import { useAddNewCustomFields } from './hooks/use-add-new-custom-fields';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface AddNewCustomFieldsDrawerProps {
+  onCloseAddNew: () => void;
   onCloseDrawer: () => void;
   editDetails: {
     id: string;
     type: 'create' | 'edit';
   };
+  setToastObj: (val: { displayToast: boolean; toastMessage: string }) => void;
 }
 
 export const AddNewCustomFieldsDrawer: React.FC<
   AddNewCustomFieldsDrawerProps
-> = ({ onCloseDrawer, editDetails }) => {
+> = ({ onCloseAddNew, onCloseDrawer, editDetails, setToastObj }) => {
   const {
     onClickSave,
     fieldTypes,
+    isDisplayNameHover,
+    isDescriptionHover,
+    setIsDisplayNameHover,
+    setIsDescriptionHover,
+    errorToast,
+    setErrorToast,
     isAttributeBeingAdded,
     updateFormData,
     updateFieldProps,
@@ -48,8 +57,9 @@ export const AddNewCustomFieldsDrawer: React.FC<
     handleClearAllCheckboxOptions,
     handleCheckboxDragEnd,
   } = useAddNewCustomFields({
-    onCloseDrawer: onCloseDrawer,
+    onCloseDrawer: onCloseAddNew,
     editDetails: editDetails,
+    setToastObj: setToastObj,
   });
 
   const renderFieldType = () => {
@@ -59,6 +69,7 @@ export const AddNewCustomFieldsDrawer: React.FC<
           <FieldTypeText
             customFieldsFormData={customFieldsFormData}
             updateFieldProps={updateFieldProps}
+            customFieldsFormErrors={customFieldsFormErrors}
           />
         );
       case 'Number':
@@ -118,10 +129,12 @@ export const AddNewCustomFieldsDrawer: React.FC<
             src={SHARED_SVGS.LeftArrowIcon}
             alt=""
             className="add-new-custom-fields-drawer-header-left-back-btn"
-            onClick={onCloseDrawer}
+            onClick={onCloseAddNew}
           />
           <span className="add-new-custom-fields-drawer-header-left-text primary-font-semibold">
-            Add New Custom Field
+            {editDetails?.type === 'create'
+              ? 'Add New Custom Field'
+              : 'Update Custom Field'}
           </span>
         </div>
         <div className="add-new-custom-fields-drawer-header-right">
@@ -168,10 +181,22 @@ export const AddNewCustomFieldsDrawer: React.FC<
                 title={'This will appear as a field label'}
                 arrowDirection="right"
               >
-                <img
-                  src={SHARED_SVGS.InfoIconBlack}
+                <div
                   className="input-tooltip"
-                />
+                  onMouseEnter={() => {
+                    setIsDisplayNameHover(true);
+                  }}
+                  onMouseLeave={() => {
+                    setIsDisplayNameHover(false);
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.InfoIconComponent}
+                    colors={{
+                      fill: isDisplayNameHover ? '#32a7e8' : '#000000',
+                    }}
+                  />
+                </div>
               </ZoTooltip>
             }
             inputFieldProps={{
@@ -193,10 +218,22 @@ export const AddNewCustomFieldsDrawer: React.FC<
                 title={'Guide users on what to enter'}
                 arrowDirection="right"
               >
-                <img
-                  src={SHARED_SVGS.InfoIconBlack}
+                <div
                   className="input-tooltip"
-                />
+                  onMouseEnter={() => {
+                    setIsDescriptionHover(true);
+                  }}
+                  onMouseLeave={() => {
+                    setIsDescriptionHover(false);
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.InfoIconComponent}
+                    colors={{
+                      fill: isDescriptionHover ? '#32a7e8' : '#000000',
+                    }}
+                  />
+                </div>
               </ZoTooltip>
             }
             inputFieldProps={{
@@ -221,6 +258,7 @@ export const AddNewCustomFieldsDrawer: React.FC<
           <ZoSelect
             options={fieldTypes}
             value={customFieldsFormData.fieldType.label}
+            startAdornment={<customFieldsFormData.fieldType.icon />}
             onSelectValue={(val) => {
               const selectedFieldType = fieldTypes.find(
                 (opt) => opt.value === val
@@ -249,6 +287,20 @@ export const AddNewCustomFieldsDrawer: React.FC<
           className="add-new-custom-fields-drawer-footer-save"
         />
       </div>
+      <Toast
+        open={errorToast.toastOpen}
+        setToast={() =>
+          setErrorToast({
+            ...errorToast,
+            toastTitle: '',
+            toastMsg: '',
+            toastOpen: false,
+          })
+        }
+        title={errorToast.toastTitle}
+        description={errorToast.toastMsg}
+        toastType={errorToast.toastType}
+      />
     </div>
   );
 };

@@ -17,6 +17,7 @@ import {
   CustomSvg,
   Button,
   Environment,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -152,9 +153,22 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const { theme } = currentTheme;
   const navigateTo = useNavigate();
   const location = useLocation();
+  const locationStates = location?.state;
   const selectedRowIds = useMemo(() => {
     return selectedRows?.map((item) => item?.id) || [];
   }, [selectedRows]);
+
+  useEffect(() => {
+    if (locationStates) {
+      if (locationStates?.openDrawer) {
+        if (
+          locationStates?.openDrawer &&
+          locationStates?.openDrawer === 'add'
+        ) {
+        }
+      }
+    }
+  }, []);
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -463,6 +477,20 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 text: 'N.A',
               },
             ];
+      locationStates?.openDrawer &&
+        locationStates?.openDrawer === 'edit' &&
+        index === 0 &&
+        (() => {
+          setSelectedId && setSelectedId(item?.id);
+          setIsCustomerDetailsDrawerOpen?.(true);
+          navigateTo(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
+            state: {
+              ...locationStates,
+              openDrawer: null,
+            },
+            replace: true,
+          });
+        })();
 
       return {
         checkBox: bulkInvite ? (
@@ -574,8 +602,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
-                setIsCustomerDetailsDrawerOpen &&
-                  setIsCustomerDetailsDrawerOpen(true);
+                setIsCustomerDetailsDrawerOpen?.(true);
               }}
             />
 
@@ -652,8 +679,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           status: item.status,
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
-            setIsCustomerDetailsDrawerOpen &&
-              setIsCustomerDetailsDrawerOpen(true);
+            setIsCustomerDetailsDrawerOpen?.(true);
           },
           textOverflowLimit: 40,
         },

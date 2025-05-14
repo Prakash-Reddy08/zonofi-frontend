@@ -455,7 +455,15 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   SURVEYS_SCREEN: {
-    path: '/admin/surveys',
+    path: '/admin/forms',
+    permissions: [],
+  },
+  SURVEYS_DETAILS_SCREEN: {
+    path: '/admin/form/details',
+    permissions: [],
+  },
+  SURVEYS_CREATOR_SCREEN: {
+    path: '/admin/form/create',
     permissions: [],
   },
 };

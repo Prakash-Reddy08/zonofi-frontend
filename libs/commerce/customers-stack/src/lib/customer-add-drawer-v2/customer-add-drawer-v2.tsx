@@ -16,14 +16,21 @@ import {
   useAddCustomersMutation,
   useCreateNewCustomerMutation,
   OrderImportSourceEnum,
+  useLazyFetchAllAttributesQuery,
+  TimeFormatEnum,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
 import dayjs from 'dayjs';
-import { CompleteCustomerFormData } from './types';
+import {
+  AttributeOptionValue,
+  CompleteCustomerFormData,
+  CustomerAttribute,
+} from './types';
 import { number } from 'prop-types';
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
+import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -40,6 +47,7 @@ interface CustomerAddDrawerV2Props {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  openCustomFieldsDrawer?: () => void;
 }
 
 // Add interface for complete form data
@@ -56,6 +64,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   setFormEdited,
   eachCustomerCode,
   setIsCustomerDetailsDrawerOpen,
+  openCustomFieldsDrawer,
 }) => {
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
@@ -64,6 +73,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     useCreateNewCustomerMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
+  const [fetchCustomerAttributesReq, fetchCustomerAttributesRes] =
+    useLazyFetchAllAttributesQuery();
   const [isSwitchOn, setIsSwitchOn] = useState(true);
 
   // Selectors
@@ -117,7 +128,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     allCfa: [],
     language: '',
     priceListDisable: false,
+    customAttributes: {},
   });
+  const [customFields, setCustomFields] = useState<CustomerAttribute[]>([]);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -170,6 +183,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         cfaMap: {},
         language: '',
       });
+      setCustomFields([]);
     }
   }, [isOpenDrawer]);
 
@@ -232,6 +246,93 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       return false;
     }
 
+    for (const item of customFields) {
+      if (item?.fieldType === FieldTypeEnum.TEXT) {
+        const value = item?.value as string;
+        if (item?.isRequired && !value.trim()) {
+          setErrorModal({
+            show: true,
+            message: `${item?.displayName} is required`,
+          });
+          return false;
+        }
+        if (value?.trim()) {
+          if (item?.minLength && value.length < item?.minLength) {
+            setErrorModal({
+              show: true,
+              message: `${item?.displayName} should be at least ${item?.minLength} characters.`,
+            });
+            return false;
+          }
+
+          if (item?.maxLength && value.length > item?.maxLength) {
+            setErrorModal({
+              show: true,
+              message: `${item?.displayName} should not exceed ${item?.maxLength} characters.`,
+            });
+            return false;
+          }
+        }
+      }
+      if (item?.fieldType === FieldTypeEnum.NUMBER) {
+        if (
+          item?.isRequired &&
+          (item.value === '' || item.value === null || item.value === undefined)
+        ) {
+          setErrorModal({
+            show: true,
+            message: `${item.displayName} is required`,
+          });
+          return false;
+        }
+        if (
+          item.value !== '' &&
+          item.value !== null &&
+          item.value !== undefined
+        ) {
+          const value = Number(item.value);
+          if (!isNaN(value)) {
+            if (typeof item?.min === 'number' && value < item?.min) {
+              setErrorModal({
+                show: true,
+                message: `${item.displayName} should be greater than or equal to ${item.min}`,
+              });
+              return false;
+            }
+
+            if (typeof item?.max === 'number' && value > item?.max) {
+              setErrorModal({
+                show: true,
+                message: `${item.displayName} should not be greater than ${item.max}`,
+              });
+              return false;
+            }
+          }
+        }
+      }
+      if (item.fieldType === FieldTypeEnum.MULTI_PICKLIST && item.isRequired) {
+        const selected = (item.value as AttributeOptionValue[]).filter(
+          (opt) => opt.isSelected
+        );
+        if (selected.length === 0) {
+          setErrorModal({
+            show: true,
+            message: `${item.displayName} is required`,
+          });
+          return false;
+        }
+      }
+      if (item.fieldType === FieldTypeEnum.PICKLIST) {
+        const value = item?.value as string;
+        if (item.isRequired && !value.trim()) {
+          setErrorModal({
+            show: true,
+            message: `${item?.displayName} is required`,
+          });
+          return false;
+        }
+      }
+    }
     // If all fields are valid
     setErrorModal({
       show: false,
@@ -240,6 +341,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     return true;
   };
   console.log(isOpenDrawer, 'isOpenDraweer');
+
+  const updateCustomFieldValue = (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => {
+    setCustomFields((prevFields) =>
+      prevFields.map((field) => (field.id === id ? { ...field, value } : field))
+    );
+  };
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
     if (!validateFormData()) {
@@ -268,6 +378,39 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
           )
         : [];
+      const customAttributes = customFields?.reduce((acc, item) => {
+        const id = item?.id || '';
+        const value = item?.value;
+
+        const hasValue =
+          value !== null &&
+          value !== undefined &&
+          (typeof value === 'string' ? value.trim() !== '' : true);
+
+        if (!item?.isRequired && !hasValue) {
+          return acc;
+        }
+
+        if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
+          const selectedOptions = (value as AttributeOptionValue[])
+            ?.filter((option) => option?.isSelected)
+            .map((option) => option?.textOptionValue);
+
+          if (item?.isRequired || selectedOptions.length > 0) {
+            acc[id] = selectedOptions;
+          }
+        } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
+          const numericValue = Number(value);
+          if (item?.isRequired || !isNaN(numericValue)) {
+            acc[id] = isNaN(numericValue) ? 0 : numericValue;
+          }
+        } else {
+          acc[id] = (value as string) || '';
+        }
+
+        return acc;
+      }, {} as Record<string, string | string[] | number>);
+
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
         phone: '091' + formData?.mobile,
@@ -335,6 +478,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         priceListCriteria: formData?.priceList?.criteria || undefined,
         ...(filterCFAData &&
           filterCFAData.length > 0 && { cfa: filterCFAData }),
+        customAttributes: customAttributes,
       };
 
       if (customerDetails?.id !== '') {
@@ -529,7 +673,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       ) {
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
-        setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
+        setIsCustomerDetailsDrawerOpen?.(true);
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
@@ -742,6 +886,57 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
 
+  useEffect(() => {
+    if (isOpenDrawer.open) {
+      fetchCustomerAttributesReq({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [isOpenDrawer]);
+
+  useEffect(() => {
+    if (
+      fetchCustomerAttributesRes?.isSuccess &&
+      fetchCustomerAttributesRes?.data
+    ) {
+      const data = fetchCustomerAttributesRes?.data;
+      const attributes = data?.map((item) => {
+        return {
+          id: item?.id || '',
+          displayName: item?.displayName || '',
+          description: item?.description || '',
+          fieldType: item?.dataType || '',
+          isRequired: item?.isRequired || false,
+          min: item?.validationRules?.min || 0,
+          max: item?.validationRules?.max || 0,
+          minLength: item?.validationRules?.minLength || 0,
+          maxLength: item?.validationRules?.maxLength || 0,
+          minDate: item?.validationRules?.minDate || '',
+          maxDate: item?.validationRules?.maxDate || '',
+          pattern: item?.validationRules?.pattern || '',
+          attributeOptions:
+            item?.attributeOptions?.map((option) => ({
+              optionId: option?.id || '',
+              textOptionValue: option?.textOptionValue || '',
+              isSelected: false, // or 'false' if required
+            })) || [],
+          value:
+            item?.dataType === FieldTypeEnum.MULTI_PICKLIST
+              ? item?.attributeOptions?.map((option) => ({
+                  optionId: option?.id || '',
+                  textOptionValue: option?.textOptionValue || '',
+                  isSelected: false,
+                })) || []
+              : '',
+          timeFormat: item?.validationRules?.timeFormat as TimeFormatEnum,
+        };
+      });
+      setCustomFields(attributes);
+    }
+  }, [fetchCustomerAttributesRes]);
+
   React.useEffect(() => {}, [formData]);
 
   //   useEffect(()=>{
@@ -785,6 +980,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         isEdit={isOpenDrawer?.type === 'edit'}
         isSwitchOn={isSwitchOn}
         setIsSwitchOn={setIsSwitchOn}
+        customFields={customFields}
+        updateCustomFieldValue={updateCustomFieldValue}
+        openCustomFieldsDrawer={openCustomFieldsDrawer ?? (() => {})}
       />
       <WarningModal
         open={errorModal.show}

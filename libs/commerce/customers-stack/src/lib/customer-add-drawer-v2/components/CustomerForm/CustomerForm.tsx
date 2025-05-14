@@ -21,10 +21,17 @@ import {
   updateChecklistItemCompleted,
   dispatch,
   getShowChecklistSidebar,
+  getChecklistSidebarCompletionStatus,
+  getUserId,
+  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
-import { CompleteCustomerFormData } from '../../types';
+import {
+  AttributeOptionValue,
+  CompleteCustomerFormData,
+  CustomerAttribute,
+} from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -41,6 +48,12 @@ interface CustomerFormProps {
   isEdit: boolean;
   isSwitchOn: boolean;
   setIsSwitchOn: (value: boolean) => void;
+  customFields: CustomerAttribute[];
+  updateCustomFieldValue: (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 interface DivisionPropsDetails {
@@ -85,6 +98,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   isEdit,
   isSwitchOn,
   setIsSwitchOn,
+  customFields,
+  updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
@@ -113,8 +129,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   }, []);
 
+  const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistSidebarStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -535,7 +555,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 selection
               </p>
             </div>
-            <ChevronRight color="#32A7E8" size={24} />
+            <ChevronRight className="chevron-icon" size={24} />
           </button>
         </div>
         <div style={{ height: '200px' }} />
@@ -601,10 +621,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-              submitForm(formData);
-              dispatch(updateChecklistItemCompleted('Add Customer'));
               isChecklistSidebarRendering &&
+                !updatedChecklistSidebarStatus?.[userId]?.find(
+                  (item) => item?.title === 'Add Customer'
+                )?.isCompleted &&
+                dispatch(updateChecklistItemCompleted('Add Customer'));
+              submitForm(formData);
+              isChecklistSidebarRendering &&
+                !updatedChecklistSidebarStatus?.[userId]?.find(
+                  (item) => item?.title === 'Add Customer'
+                )?.isCompleted &&
                 navigate(ALL_ROUTES.HOME_PAGE.path);
+              dispatch(updateActiveChecklistTaskItem('Review Product List'));
             }}
           />
         </div>
@@ -626,6 +654,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       isSwitchOn={isSwitchOn}
       isLoading={isLoading}
       setIsSwitchOn={setIsSwitchOn}
+      customFields={customFields}
+      updateCustomFieldValue={updateCustomFieldValue}
+      openCustomFieldsDrawer={openCustomFieldsDrawer}
     />
   );
 };

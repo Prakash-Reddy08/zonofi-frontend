@@ -130,9 +130,9 @@ export const ProductPerformanceReportScreen: React.FC = () => {
                 ListInputItemOptions.categories,
                 ListInputItemOptions.divisions,
               ],
-              listInputItemOptionsWithSearch: [
-                ListInputItemOptionsWithSearch.customers,
-              ],
+              //   listInputItemOptionsWithSearch: [
+              //     ListInputItemOptionsWithSearch.customers,
+              //   ],
             }}
             SiftScreenType={SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS}
           />

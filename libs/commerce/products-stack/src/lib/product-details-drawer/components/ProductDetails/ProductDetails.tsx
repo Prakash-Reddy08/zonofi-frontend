@@ -8,7 +8,10 @@ import {
   dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  getShowChecklistSidebar,
+  getUserId,
   getWorkspaceId,
+  updateActiveChecklistTaskItem,
   updateChecklistItemCompleted,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -102,6 +105,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     }
   }, [fetchProductDetails, selectedId]);
 
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
+  const userID = useAppSelector(getUserId);
+
   const productDetails = React.useMemo(
     () =>
       getForSpecificCustomer
@@ -167,6 +174,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   console.log(transformedProduct, 'transformedProduct', productDetails);
 
+  const viewAndEditProductsChecklistItem = localStorage.getItem(
+    'cachedChecklistItemsSidebar'
+  );
+
   return (
     <div className="product-details">
       <div className="product-details-header">
@@ -180,6 +191,13 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               alt="edit-icon"
               className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
+                isChecklistSidebarRendering &&
+                  !viewAndEditProductsChecklistItem?.[userID]?.find(
+                    (item) => item?.title === 'View and Edit Products'
+                  )?.isCompleted &&
+                  dispatch(
+                    updateChecklistItemCompleted('View and Edit Products')
+                  );
                 setDrawerOpen && setDrawerOpen(false);
                 onOpenEditDrawer && onOpenEditDrawer();
               }}
@@ -195,7 +213,11 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <div
               className="product-details-header-right-close-icon"
               onClick={() => {
-                dispatch(updateChecklistItemCompleted('View And Edit Product'));
+                isChecklistSidebarRendering &&
+                  dispatch(
+                    updateChecklistItemCompleted('View and Edit Products')
+                  );
+                dispatch(updateActiveChecklistTaskItem('Add Product'));
                 onClose?.();
               }}
             >

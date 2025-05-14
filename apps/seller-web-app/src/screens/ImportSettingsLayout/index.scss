@@ -9,7 +9,6 @@
 }
 
 .import-setting-tabs {
-  display: flex;
   border-bottom: 1px solid #dfe0e0;
 }
 
@@ -22,4 +21,7 @@
 .active-tab {
   color: #34a7e8;
   border-bottom: 2px solid #34a7e8;
+}
+.integrated-app {
+  padding: 16px;
 }

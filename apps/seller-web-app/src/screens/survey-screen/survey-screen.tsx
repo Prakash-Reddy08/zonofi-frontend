@@ -1,97 +1,114 @@
-import React, { useEffect, useMemo } from 'react';
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import React, { useContext } from 'react';
 import {
-  ColumnConfig,
-  ListSurveyFormType,
-  getWorkspaceId,
-  useAppSelector,
-  useLazyListSurveyFormsQuery,
-} from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
+import {
+  ALL_ROUTES,
+  AllInclusiveTable,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import './survey-screen.scss';
-import { getSurveyScreenStatusTag } from './survey-screen-tag';
-import moment from 'moment';
+import { useSurveyScreen } from './use-survey-screen';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { Button } from '@mui/material';
+import { useNavigate } from 'react-router';
+import { ListInputItemOptions, SiftScreenEnum } from '@zonofi/seller-rtk-store';
 
 export const SurveyScreen: React.FC = () => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
+  const {
+    columns,
+    getData,
+    isLoading,
+    listSurveyFormsAPIResponse,
+    pageSize,
+    setPageSize,
+    pageNo,
+    setPageNo,
+  } = useSurveyScreen();
 
-  const [listSurveyFormsAPI, listSurveyFormsAPIResponse] =
-    useLazyListSurveyFormsQuery();
-
-  const columnConfig: Record<any, ColumnConfig> = {
-    sNo: { name: 'S No.' },
-    title: { name: 'Title' },
-    type: { name: 'Type' },
-    totalResponses: { name: 'Total Responses' },
-    lastSubmitted: { name: 'Last Submitted' },
-    createdBy: { name: 'Created By' },
-    status: { name: 'Status' },
-    action: {
-      name: 'Actions',
-      field: 'component',
-      alignment: 'center',
-    },
-  };
-
-  const columns = useReactTableCell(
-    columnConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
-
-  const getData = () => {
-    return listSurveyFormsAPIResponse?.data?.map((item, index) => {
-      return {
-        sNo: '-',
-        title: item?.title,
-        type: ListSurveyFormType[item?.formType],
-        totalResponses: '-',
-        lastSubmitted: moment(item?.updatedAt).format('DD MM YYYY, hh:mm A'),
-        createdBy: item?.createdBy,
-        status: getSurveyScreenStatusTag(item?.isActive),
-        action: <></>,
-      };
-    });
-  };
-
-  const isLoading = useMemo(() => {
+  const CreateFormBtn = () => {
     return (
-      listSurveyFormsAPIResponse?.isFetching ||
-      listSurveyFormsAPIResponse?.isLoading
+      <Button
+        variant="outlined"
+        startIcon={<AddCircleOutlineIcon />} // MUI Icon
+        className="product-button primary-font-bold"
+        onClick={() => {
+          navigate(ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path);
+        }}
+        sx={{
+          color: '#33A7E8',
+          textTransform: 'none',
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          borderColor: 'transparent',
+          '&:hover': {
+            backgroundColor: '#e0f2fe',
+            borderColor: '#33A7E8',
+          },
+          backgroundColor: '#e8f4fb',
+          fontSize: {
+            xs: 14, // Default for extra small screens
+            sm: 14, // Small screens
+            md: 14, // Medium screens
+            lg: 14, // Large screens (up to 1440px)
+            xl: 16, // Extra large screens (1441px and above)
+          },
+        }}
+      >
+        Create Form
+      </Button>
     );
-  }, [listSurveyFormsAPIResponse]);
-
-  useEffect(() => {
-    listSurveyFormsAPI({
-      params: {
-        workspaceId: workspaceId,
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  }, []);
-
-  console.log('listSurveyFormsAPIResponse: ', listSurveyFormsAPIResponse?.data);
+  };
 
   return (
     <div className="survey-screen">
       <div className="survey-screen-header">
         <CustomHeader
           left={['heading']}
-          right={[]}
+          right={['filter', 'other', 'break', 'pagination']}
           heading={{
-            text: 'Surveys',
-            fontSize: 16,
+            text: 'Forms',
+            fontSize: 20,
           }}
+          pagination={{
+            startRecord:
+              listSurveyFormsAPIResponse?.data?.pagination?.startRecord || 0,
+            endRecord:
+              listSurveyFormsAPIResponse?.data?.pagination?.endRecord || 0,
+            totalRecords:
+              listSurveyFormsAPIResponse?.data?.pagination?.totalCount || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (listSurveyFormsAPIResponse?.data?.pagination?.totalCount || 0) /
+                pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.formType,
+              ListInputItemOptions.formStatus,
+              ListInputItemOptions.formCustomers,
+            ],
+          }}
+          extraJSXElements={[<CreateFormBtn />]}
         />
+      </div>
+      <div>
+        <AppliedSmartFilterView />
       </div>
       <div className="survey-screen-table">
         {isLoading ? (
           <TableSkeleton columnCount={5} />
-        ) : listSurveyFormsAPIResponse?.data?.length === 0 ? (
-          <EmptyView header="No surveys found" image={SHARED_SVGS.InfoIcon} />
+        ) : listSurveyFormsAPIResponse?.data?.data?.length === 0 ? (
+          <EmptyView header="No forms found" image={SHARED_SVGS.InfoIcon} />
         ) : (
           <AllInclusiveTable columns={columns} data={getData() || []} />
         )}
