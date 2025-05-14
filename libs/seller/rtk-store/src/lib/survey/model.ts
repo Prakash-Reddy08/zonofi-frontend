@@ -155,3 +155,16 @@ export interface CreateSurveyFormRequest {
     isActive: boolean;
   };
 }
+
+export interface UpdateSurveyFormByIdRequest {
+  formId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    isActive?: boolean;
+    title?: string;
+    description?: string;
+    formJson?: FormJson;
+  };
+}

@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  EmptyView,
 } from '@zonofi/seller-design-system';
 import {
   ALL_ROUTES,
@@ -18,7 +17,8 @@ import { useSurveyScreen } from './use-survey-screen';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Button } from '@mui/material';
 import { useNavigate } from 'react-router';
-import { ListInputItemOptions, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { SurveyPreviewDrawer } from '@zonofi/seller-components';
 import { ZoButton } from '@zonofi/zo-components';
 
 export const SurveyScreen: React.FC = () => {
@@ -33,6 +33,8 @@ export const SurveyScreen: React.FC = () => {
     setPageSize,
     pageNo,
     setPageNo,
+    preview,
+    setPreview,
   } = useSurveyScreen();
 
   const CreateFormBtn = () => {
@@ -139,6 +141,18 @@ export const SurveyScreen: React.FC = () => {
           <AllInclusiveTable columns={columns} data={getData() || []} />
         )}
       </div>
+      {preview?.isOpen && (
+        <SurveyPreviewDrawer
+          isOpen={preview?.isOpen}
+          onClose={() => {
+            setPreview({
+              isOpen: false,
+              selectedForm: undefined,
+            });
+          }}
+          selectedForm={preview?.selectedForm}
+        />
+      )}
     </div>
   );
 };

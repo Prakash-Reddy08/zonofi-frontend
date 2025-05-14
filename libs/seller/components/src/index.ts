@@ -71,3 +71,4 @@ export * from './lib/MessageBotsWelcomeSetting/message-bots-welcome-setting';
 export * from './lib/markdown-editor/markdown-editor';
 export * from './lib/Feeds';
 export * from './lib/survey-details-drawer/survey-details-drawer';
+export * from './lib/survey-preview-drawer/survey-preview-drawer';
