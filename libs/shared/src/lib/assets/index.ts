@@ -92,6 +92,7 @@ import PromotionPurplePath from './svgs/promotionPurple.svg';
 import AddButton from './svgs/addButton.svg';
 import Resize from './svgs/resize.svg';
 import WhatsApp from './svgs/whatsapp-grey.svg';
+import  { ReactComponent as WhatsAppIconComponent }   from './svgs/whatsapp-grey.svg';
 import Instagram from './svgs/instagram.svg';
 import Youtube from './svgs/youtube.svg';
 import Facebook from './svgs/facebook.svg';
@@ -492,6 +493,9 @@ import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDra
 import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
 import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
 import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
+import ConnectSuccess from './svgs/SuccessConnect.svg';
+import ConnectError from './svgs/connect-error.svg';
+import ConnectLoading from './pngs/connect-loading.png';
 import RadioSelected from './svgs/radio-selected.svg';
 import RadioUnselected from './svgs/radio-unselected.svg';
 import { ReactComponent as AppsAndConsent } from './svgs/apps-consent.svg';
@@ -644,6 +648,9 @@ export const SHARED_SVGS = {
   DocIconComp: DocIconComp,
   DownloadComponent,
   CrossIconComponent,
+  ConnectSuccess,
+  ConnectError,
+  ConnectLoading,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   KebabMenuComp,
@@ -850,6 +857,7 @@ export const SHARED_SVGS = {
   InviteSentIcon,
   ClockBlackIcon,
   WhatsAppDisableIcon,
+  WhatsAppIconComponent,
   ArrowRight,
   ArrowLeft,
   LeftArrow,
