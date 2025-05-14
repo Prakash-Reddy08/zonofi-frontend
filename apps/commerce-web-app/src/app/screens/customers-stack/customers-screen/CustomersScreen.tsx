@@ -788,7 +788,6 @@ const Customers: React.FC = () => {
   //     console.error('Error setting the local state: ', e);
   //   }
   // }, []);
-
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>

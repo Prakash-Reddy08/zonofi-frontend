@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { Workspace, Principal, WorkSpaceBusinessDetails } from './model';
-import _ from 'lodash';
+import _, { create } from 'lodash';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 
