@@ -136,11 +136,17 @@ export interface GetBillingSummaryResponse {
   consumptionReport: ConsumptionReport;
   orderConsumptionReport: OrderConsumptionReport;
   perOrderPrice: string;
+  expiresOn: string;
 }
 
 export interface BalanceItem {
-  balanceType: string;
+  balanceType: 'transactions' | 'consumptions';
   amount: number;
+  totalCredit: number;
+  id: string;
+  workspaceId: string;
+  createdDate: string;
+  updatedDate: string;
 }
 
 export interface Transaction {
