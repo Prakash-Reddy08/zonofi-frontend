@@ -527,6 +527,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
               isChecklistSidebarRendering &&
+                !isLoading &&
+                !isEdit &&
                 (() => {
                   !updatedChecklistSidebarStatus?.[userId]?.find(
                     (item) => item?.title === 'Add Product'
@@ -541,6 +543,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               onSubmit(formData);
 
               isChecklistSidebarRendering &&
+                !isLoading &&
+                !isEdit &&
                 !updatedChecklistSidebarStatus?.[userId]?.find(
                   (item) => item?.title === 'Add Product'
                 )?.isCompleted &&

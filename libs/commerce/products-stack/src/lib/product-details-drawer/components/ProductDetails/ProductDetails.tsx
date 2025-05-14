@@ -40,8 +40,6 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   onClose,
   selectedId,
   onOpenEditDrawer,
-  open,
-  setDrawerOpen,
   getForSpecificCustomer,
   productId,
 }) => {
@@ -213,8 +211,8 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                         )
                       : dispatch(updateActiveChecklistTaskItem('Add Product'));
                   })();
-                setDrawerOpen && setDrawerOpen(false);
-                onOpenEditDrawer && onOpenEditDrawer();
+                onClose?.();
+                onOpenEditDrawer?.();
               }}
             />
           </Tooltip>

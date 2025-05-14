@@ -384,7 +384,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       <Drawer
         open={open}
         onClose={() => {
-          dispatch(updateChecklistItemCompleted('View and Edit Customer'));
           setOpenDrawer(false);
           setCustomerDetails({});
           closeDrawer();
@@ -522,8 +521,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         padding: 8,
                       }}
                       onClick={() => {
-                        setOpenDrawer(false);
-                        // closeDrawer();
                         isChecklistSidebarRendering &&
                           (() => {
                             !updatedChecklistItemsStatus[userId]?.find(
@@ -549,6 +546,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                                   updateActiveChecklistTaskItem('Add Customer')
                                 );
                           })();
+                        setIsCustomerDetailsDrawerOpen?.(false);
                         onClickEdit &&
                           onClickEdit(selectedId, customerCode ?? '');
                       }}
@@ -582,17 +580,13 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                               updateActiveChecklistTaskItem('Add Customer')
                             );
                       })();
+                    setIsCustomerDetailsDrawerOpen?.(false);
                   }}
                 >
                   <img
                     src={SHARED_SVGS.CloseIconNew}
                     alt="close-icon"
                     onMouseLeave={handlePressOut}
-                    onClick={() => {
-                      // closeDrawer();
-                      setIsCustomerDetailsDrawerOpen?.(false);
-                      setOpenDrawer(false);
-                    }}
                     className="close-button"
                   />
                 </div>
