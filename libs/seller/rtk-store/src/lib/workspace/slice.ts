@@ -5,6 +5,7 @@ import _, { create } from 'lodash';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 
+export type Expanded = 'panel1' | 'panel2' | 'panel3' | 'panel4' | null;
 export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
@@ -16,6 +17,7 @@ export interface workspaceState {
   checklistSidebarCompletionStatus: any;
   checklistTemplateSidebar: any;
   activeChecklistTaskItem: string;
+  expandPanelFromHomeScreen: Expanded;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -63,6 +65,7 @@ export const initialWorkspaceState: workspaceState = {
   checklistSidebarCompletionStatus: {},
   checklistTemplateSidebar: [],
   activeChecklistTaskItem: '',
+  expandPanelFromHomeScreen: null,
 };
 
 export const workspaceSlice = createSlice({
@@ -133,6 +136,9 @@ export const workspaceSlice = createSlice({
     updateActiveChecklistTaskItem(state, action: PayloadAction<string>) {
       state.activeChecklistTaskItem = action.payload;
     },
+    updateExpandPanelFromHomeScreen(state, action: PayloadAction<Expanded>) {
+      state.expandPanelFromHomeScreen = action.payload;
+    },
   },
 });
 
@@ -152,6 +158,7 @@ export const {
   updateChecklistSidebarCompletionStatus,
   updateChecklistTemplateSidebar,
   updateActiveChecklistTaskItem,
+  updateExpandPanelFromHomeScreen,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -222,4 +229,8 @@ export const getChecklistTemplateSideabar = createSelector(
 export const getActiveChecklistTaskItem = createSelector(
   getWorkspaceState,
   (state) => state.activeChecklistTaskItem
+);
+export const getExpandPanelFromHomeScreen = createSelector(
+  getWorkspaceState,
+  (state) => state.expandPanelFromHomeScreen
 );

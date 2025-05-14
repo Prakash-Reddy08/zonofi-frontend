@@ -719,10 +719,27 @@ export const PrincipalOrderScreen: React.FC = () => {
               handleCheckBox={handleCheckBox}
               bulkImportsResponse={importsResponse?.data}
             />
+          ) : searchTerm ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any orders matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoOrdersImage}
-              text={'No orders to show'}
+              heading={'No Orders Available'}
+              text={
+                'No customer orders have been recorded yet. Order details will appear here to help you track value, volume, and fulfillment status.'
+              }
+              textContainerStyles={{
+                width: '570px',
+              }}
               button={
                 <CreateOrderDropdown
                   setHandleCheckBox={setHandleCheckBox}

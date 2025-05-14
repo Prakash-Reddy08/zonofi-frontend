@@ -103,6 +103,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const [popup, setPopup] = useState(false);
+  const [popupEmpty, setPopupEmpty] = useState<boolean>(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -440,7 +441,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const isButtonEnabled =
     categoryName?.value?.length > 2 && categoryCode?.value?.length > 2;
 
-  const createCategoryPopup = () => (
+  const createCategoryPopup = ({ popup, setPopup }) => (
     <Hoverable>
       {({ hovered }) => (
         <CustomPopUp
@@ -700,7 +701,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           textJsxElement={renderTotalCount()}
           extraJSXElements={
             isZonoDigital &&
-            loggedInUserType === 'principal' && [createCategoryPopup()]
+            loggedInUserType === 'principal' && [
+              createCategoryPopup({ popup, setPopup }),
+            ]
           }
         />
         <AppliedSmartFilterView />
@@ -720,7 +723,10 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           <EmptyViewNew
             imageUrl={SHARED_PNGS.NoCategoryImage}
             text={'No categories added yet, would you like to add now?'}
-            button={createCategoryPopup()}
+            button={createCategoryPopup({
+              popup: popupEmpty,
+              setPopup: setPopupEmpty,
+            })}
           />
         ) : (
           <CategoryList
