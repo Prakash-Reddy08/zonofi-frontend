@@ -110,8 +110,7 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
             style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
             onPress={() => {
               customerId && setSelectedId && setSelectedId(customerId);
-              setIsCustomerDetailsDrawerOpen &&
-                setIsCustomerDetailsDrawerOpen(true);
+              setIsCustomerDetailsDrawerOpen?.(true);
             }}
           >
             <Text
