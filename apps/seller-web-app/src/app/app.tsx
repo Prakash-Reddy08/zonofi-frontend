@@ -22,7 +22,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
 import { collection, getDocs, getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from '../firebase.config';
-import { getMessaging } from 'firebase/messaging';
+import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';

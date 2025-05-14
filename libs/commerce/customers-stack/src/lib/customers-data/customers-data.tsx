@@ -158,17 +158,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     return selectedRows?.map((item) => item?.id) || [];
   }, [selectedRows]);
 
-  useEffect(() => {
-    if (locationStates) {
-      if (locationStates?.openDrawer) {
-        if (
-          locationStates?.openDrawer &&
-          locationStates?.openDrawer === 'add'
-        ) {
-        }
-      }
-    }
-  }, []);
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
