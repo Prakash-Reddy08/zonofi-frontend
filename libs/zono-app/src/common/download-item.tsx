@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Alert,
   PermissionsAndroid,
-  Platform,
   TouchableOpacity,
   View,
 } from 'react-native';

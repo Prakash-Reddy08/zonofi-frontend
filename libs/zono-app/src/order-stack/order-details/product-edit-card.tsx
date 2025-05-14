@@ -15,7 +15,6 @@ import {
   TextInput as RNTextInput,
   TouchableOpacity,
   View,
-  Platform,
 } from 'react-native';
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';

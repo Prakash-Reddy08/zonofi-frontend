@@ -4,7 +4,6 @@ import 'react-native-get-random-values';
 import App from './app/App';
 import NewRelic from 'newrelic-react-native-agent';
 import * as appVersion from '../package.json';
-import { Platform } from 'react-native';
 import { getConfigValue, isIos } from '@zonofi/common';
 import Bugsnag from '@bugsnag/react-native';
 

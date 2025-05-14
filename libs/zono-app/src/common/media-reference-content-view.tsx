@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Platform, TouchableOpacity, View } from 'react-native';
+import { Image, TouchableOpacity, View } from 'react-native';
 import { OrderSourceFiles } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';

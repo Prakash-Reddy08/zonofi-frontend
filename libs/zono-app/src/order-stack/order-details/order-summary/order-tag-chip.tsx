@@ -1,7 +1,7 @@
 import { isIos } from '@zonofi/common';
 import { colors, globalStyles } from '../../../styles';
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   tagName: string;

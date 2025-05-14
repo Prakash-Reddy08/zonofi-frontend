@@ -1,6 +1,6 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
-import { BackHandler, Platform, ToastAndroid } from 'react-native';
+import { BackHandler, ToastAndroid } from 'react-native';
 import { Strings } from '../constants';
 import { isAndroid } from '@zonofi/common';
 

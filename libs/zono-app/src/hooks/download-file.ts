@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
+import { Alert, PermissionsAndroid } from 'react-native';
 import { getConfigValue, isAndroid } from '@zonofi/common';
 import {
   store,

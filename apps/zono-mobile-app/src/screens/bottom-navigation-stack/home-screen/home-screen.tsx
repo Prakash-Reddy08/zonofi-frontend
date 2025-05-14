@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
-import { View, ScrollView, RefreshControl, Platform } from 'react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
   ConfigModule,

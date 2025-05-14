@@ -5,7 +5,6 @@ import {
   TextInput as RNTextInput,
   View,
   ViewStyle,
-  Platform,
   ColorValue,
   TextStyle,
   DimensionValue,

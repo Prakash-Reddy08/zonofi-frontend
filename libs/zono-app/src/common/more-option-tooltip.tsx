@@ -2,7 +2,6 @@ import React from 'react';
 import {
   FlatList,
   Modal,
-  Platform,
   Pressable,
   TouchableOpacity,
   View,

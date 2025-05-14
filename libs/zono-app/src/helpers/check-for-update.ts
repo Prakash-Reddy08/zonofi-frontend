@@ -1,5 +1,4 @@
 import { isAndroid, isIos } from '@zonofi/common';
-import { Platform } from 'react-native';
 import SpInAppUpdates, {
   IAUInstallStatus,
   IAUUpdateKind,
