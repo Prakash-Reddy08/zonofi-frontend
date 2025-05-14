@@ -701,6 +701,17 @@ export const SchemesScreen: React.FC = () => {
               }
               onClickEdit={onClickEdit}
             />
+          ) : isSearchShow ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any schemes matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoSchemesImage}

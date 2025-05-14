@@ -7,6 +7,8 @@ import {
 import {
   ALL_ROUTES,
   AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -17,6 +19,7 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Button } from '@mui/material';
 import { useNavigate } from 'react-router';
 import { ListInputItemOptions, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const SurveyScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -108,7 +111,30 @@ export const SurveyScreen: React.FC = () => {
         {isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : listSurveyFormsAPIResponse?.data?.data?.length === 0 ? (
-          <EmptyView header="No forms found" image={SHARED_SVGS.InfoIcon} />
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoFormsImage}
+            heading="No Forms Available"
+            text="You haven’t created any forms yet. Use forms to capture structured inputs like feedback, Surveys, checklists, or field visit data"
+            textContainerStyles={{
+              width: '570px',
+            }}
+            button={
+              <ZoButton
+                onClick={() => {
+                  navigate(ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path);
+                }}
+                label={'Create Form'}
+                startIcon={
+                  <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                }
+                style={{
+                  width: '140px',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                }}
+              />
+            }
+          />
         ) : (
           <AllInclusiveTable columns={columns} data={getData() || []} />
         )}
