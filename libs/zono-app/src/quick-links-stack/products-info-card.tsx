@@ -444,10 +444,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   ? colors['lightTheme'].dimGray
                   : checkMode === 'both'
                   ? isSelected && isLocalSelected
-                    ? colors['lightTheme'].brandiesBlue
+                    ? colors['lightTheme'].black
                     : colors['lightTheme'].ashGray
                   : isSelected || isLocalSelected
-                  ? colors['lightTheme'].brandiesBlue
+                  ? colors['lightTheme'].black
                   : colors['lightTheme'].ashGray
               }
               size={20}

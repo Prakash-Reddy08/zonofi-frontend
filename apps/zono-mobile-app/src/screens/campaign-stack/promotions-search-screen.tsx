@@ -50,6 +50,7 @@ export const PromotionsSearchScreen: React.FC<
           placeHolderStyle={[
             globalStyles.height50,
             globalStyles.pV0,
+            globalStyles.ttHovesMedium15,
           ]}
         />
         <PromotionsSearchView />

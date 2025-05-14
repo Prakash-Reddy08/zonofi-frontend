@@ -8,6 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../../constants';
 import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
+import { isIos } from '@zonofi/common';
 
 const imagePickerConfig: Options = {
   cropping: true,
@@ -36,21 +37,21 @@ export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
 
     try {
       const media: Image = await ImagePicker.openPicker(imagePickerConfig);
-      setMediaFile({ path: media.path, type: media.mime });
+      setMediaFile({
+        path: isIos() ? String(media.sourceURL) : media.path,
+        type: media.mime,
+      });
     } catch (error) {
       const errorMessage =
         (error as Error)?.message ||
         (typeof error === 'string' ? error : 'Unknown error');
 
-      if (errorMessage.includes('User cancelled image selection')) {
+      if (errorMessage.includes('cancelled')) {
         return;
       }
 
       // Permission error
-      if (
-        errorMessage.includes('permission') ||
-        errorMessage.includes('grant')
-      ) {
+      if (errorMessage.includes('permission')) {
         dispatch(
           showToast({
             type: ErrorVariants.DANGER,

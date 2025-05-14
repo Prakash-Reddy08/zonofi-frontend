@@ -241,6 +241,9 @@ export const globalStyles = StyleSheet.create({
   mB18: {
     marginBottom: 18,
   },
+  mB0: {
+    marginBottom: 0,
+  },
   mB2: {
     marginBottom: 2,
   },

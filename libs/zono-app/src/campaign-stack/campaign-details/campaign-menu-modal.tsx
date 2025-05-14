@@ -40,7 +40,7 @@ export const CampaignMenuModal: React.FC<CampaignMenuModalProps> = ({
             globalStyles.posAbsolute,
             {
               backgroundColor: colors['lightTheme'].white,
-              top: isIos() ? 90 : 20,
+              top: isIos() ? 70 : 20,
               right: 20,
               maxWidth: ACTUAL_WIDTH * 0.8,
             },

@@ -35,6 +35,7 @@ import {
   ScreenWrapper,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { isIos } from '@zonofi/common';
 
 export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>
@@ -281,7 +282,7 @@ export const CampaignCustomerScreen: React.FC<
             globalStyles.posAbsolute,
             globalStyles.posLeft16,
             globalStyles.posRight16,
-            globalStyles.posBottom12,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           ]}
         >
           <GradientButton
