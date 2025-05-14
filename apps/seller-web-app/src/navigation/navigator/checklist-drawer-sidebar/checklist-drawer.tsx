@@ -5,7 +5,6 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  Button,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
@@ -19,8 +18,10 @@ import { ZoButton } from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   dispatch,
+  getActiveChecklistTaskItem,
   getChecklistSidebarCompletionStatus,
   getUserId,
+  updateActiveChecklistTaskItem,
   updateShowChecklistSidebar,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -169,7 +170,9 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   const handleChecklistItemClick = (item: any) => {
     !updatedCachedChecklistItems
       ?.filter((item) => !item?.isCompleted)
-      ?.includes(item?.title) && setActiveChecklistItem(item?.title);
+      ?.map((item) => item?.title)
+      ?.includes(item?.title) &&
+      dispatch(updateActiveChecklistTaskItem(item?.title));
     navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
       state: {
         params: CHECKLIST_NAV_MAP[item?.title]?.params,
@@ -196,6 +199,16 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   //     setExpanded('panel4');
   //   }
   // }, [cachedChecklistItems]);
+
+  const udpatedActiveChecklistTaskItem = useAppSelector(
+    getActiveChecklistTaskItem
+  );
+
+  useEffect(() => {
+    if (udpatedActiveChecklistTaskItem) {
+      setActiveChecklistItem(udpatedActiveChecklistTaskItem);
+    }
+  }, [udpatedActiveChecklistTaskItem]);
 
   return (
     <div
