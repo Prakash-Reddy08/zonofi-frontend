@@ -37,9 +37,13 @@ export const CampaignHighlightOptionModal: React.FC<
         <View
           style={[
             globalStyles.borderRd5,
+            globalStyles.shadowEffect,
             {
               backgroundColor: colors['lightTheme'].white,
-              elevation: 2,
+              shadowOffset: {
+                width: 2,
+                height: 5,
+              },
             },
           ]}
         >
