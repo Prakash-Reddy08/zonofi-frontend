@@ -1351,5 +1351,6 @@
   "DESTINATION": "Destination",
   "CITY_NAME": "City Name",
   "TERMS_OF_DELIVERY": "Terms of Delivery",
-  "REFERENCE": "Reference"
+  "REFERENCE": "Reference",
+  "ENABLE_PERMISSION_FROM_SETTINGS": "Please enable permission from settings"
 }

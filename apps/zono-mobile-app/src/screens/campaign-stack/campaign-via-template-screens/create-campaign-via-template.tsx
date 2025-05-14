@@ -38,6 +38,7 @@ import {
 import { upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { isIos } from '@zonofi/common';
 
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
@@ -300,7 +301,7 @@ export const CreateCampaignViaTemplate: React.FC<
             globalStyles.posAbsolute,
             globalStyles.posLeft16,
             globalStyles.posRight16,
-            globalStyles.posBottom12,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           ]}
         >
           <GradientButton

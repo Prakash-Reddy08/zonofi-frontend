@@ -7,21 +7,23 @@ import {
   showToast,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../../constants';
-import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
 
-const imagePickerConfig = {
+const imagePickerConfig: Options = {
   cropping: true,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
   compressImageQuality: 0.6,
 };
 
+type MediaFile = {
+  path: string;
+  type: string;
+} | null;
+
 export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
   const { source = '' } = campaignDetails ?? {};
-  const [mediaFile, setMediaFile] = useState<{
-    path: string;
-    type: string;
-  } | null>(null);
+  const [mediaFile, setMediaFile] = useState<MediaFile>(null);
 
   useEffect(() => {
     if (source) {
@@ -29,23 +31,53 @@ export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
     }
   }, [source]);
 
-  const onUploadImagePress = () => {
+  const onUploadImagePress = async () => {
     Keyboard.dismiss();
-    ImagePicker.openPicker(imagePickerConfig as Options)
-      .then((media) => {
-        setMediaFile({ path: media.path, type: media.mime });
-      })
-      .catch(() => {
+
+    try {
+      const media: Image = await ImagePicker.openPicker(imagePickerConfig);
+      setMediaFile({ path: media.path, type: media.mime });
+    } catch (error) {
+      const errorMessage =
+        (error as Error)?.message ||
+        (typeof error === 'string' ? error : 'Unknown error');
+
+      if (errorMessage.includes('User cancelled image selection')) {
+        return;
+      }
+
+      // Permission error
+      if (
+        errorMessage.includes('permission') ||
+        errorMessage.includes('grant')
+      ) {
         dispatch(
           showToast({
             type: ErrorVariants.DANGER,
-            message: Strings.SOMETHING_WENT_WRONG,
+            message: Strings.ENABLE_PERMISSION_FROM_SETTINGS,
             canDisplay: true,
             responseStatus: 'Error',
           })
         );
-      });
+        // Linking.openSettings();
+        return;
+      }
+
+      // Any other error
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message: Strings.SOMETHING_WENT_WRONG,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
   };
 
-  return { mediaFile, setMediaFile, onUploadImagePress };
+  return {
+    mediaFile,
+    setMediaFile,
+    onUploadImagePress,
+  };
 };

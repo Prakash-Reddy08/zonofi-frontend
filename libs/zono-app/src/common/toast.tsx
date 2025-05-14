@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View, TouchableOpacity, Platform } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
@@ -43,7 +43,7 @@ export interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({
   position = {
-    top: isIos() ? 60 : 90,
+    top: isIos() ? 50 : 90,
   },
 }) => {
   const toast = useAppSelector(getToast);
