@@ -9,11 +9,13 @@ interface AppsIntegrationProps {
   appListData: GetAppsListResponse[];
   tabs: NewSwitchTabsProps['tabs'];
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
+  refreshAppsList: () => void;
 }
 export const AppsIntegration: React.FC<AppsIntegrationProps> = ({
   appListData,
   tabs,
   setSelectedTab,
+  refreshAppsList,
 }) => {
   const {
     availableIntegrations,
@@ -39,7 +41,10 @@ export const AppsIntegration: React.FC<AppsIntegrationProps> = ({
     <div className="integration-details-screen">
       <IntegrationDetail
         id={selectedIntegrationId}
-        handleBack={() => setSelectedIntegrationId(null)}
+        handleBack={() => {
+          setSelectedIntegrationId(null);
+          refreshAppsList();
+        }}
         availableIntegrations={availableIntegrations}
         appId={appId}
       />

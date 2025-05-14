@@ -16,11 +16,13 @@ import {
   dispatch,
   getSearchActive,
   getShowChecklistSidebar,
+  getSearchKey,
   getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
   updateChecklistItemCompleted,
+  updateChecklistSidebarCompletionStatus,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
