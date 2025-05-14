@@ -4,6 +4,7 @@ import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { renderTextWithLinks } from '@zonofi/chats-native';
 import { getBodyPartKeysData, useAppSelector } from '@zonofi/seller-rtk-store';
+import { isIos } from '@zonofi/common';
 
 interface CampaignTemplateMessageBodyProps {
   text: string;
@@ -123,6 +124,8 @@ const styles = StyleSheet.create({
   highlight: {
     ...globalStyles.ttHovesMedium12,
     color: colors['lightTheme'].lynxBlue,
+    marginLeft: isIos() ? 5 : 0,
+    marginTop: isIos() ? 5 : 0,
   },
   regular: {
     ...globalStyles.ttHovesRegular12,

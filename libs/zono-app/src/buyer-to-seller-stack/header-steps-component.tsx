@@ -9,7 +9,7 @@ import {
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH } from '../constants';
 import { getFormattedName } from '../helpers';
-import { titleTruncate } from '@zonofi/common';
+import { isIos, titleTruncate } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar, Divider, Text, Toast } from '../common';
 
@@ -64,11 +64,15 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   return (
     <View
       style={[
-        globalStyles.mT28,
+        globalStyles.shadowEffect,
         {
           backgroundColor: colors['lightTheme'].white,
-          elevation: 5,
           zIndex: 99,
+          shadowOffset: {
+            width: 2,
+            height: 8,
+          },
+          shadowOpacity: 0.3,
         },
       ]}
     >
@@ -76,7 +80,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          globalStyles.mT20,
+          isIos() ? globalStyles.mT6 : globalStyles.mT12,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
