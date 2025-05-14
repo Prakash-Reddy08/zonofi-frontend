@@ -624,19 +624,7 @@ export const MyAccount: React.FC = () => {
     );
   };
 
-  const renderTab = () => {
-    switch (selectedTab) {
-      case 0:
-        return myAccountSection();
-      case 1:
-        return <Credits />;
-      case 2:
-        return <ManageAccount />;
-      default:
-        return null;
-    }
-  };
-
+ 
   return (
     <div className="account-page">
       <div className="tabs-wrapper">
@@ -789,7 +777,32 @@ export const MyAccount: React.FC = () => {
           )}
         </div>
       ) : selectedTab === 1 ? (
-        <Credits />
+        <div>
+        <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
+        <TopUpModalDetails
+            isOpen={isTopUpModalOpen}
+            onClose={() => setIsTopUpModalOpen(false)}
+            onConfirm={(amount) => {
+              console.log('Top up with:', amount);
+              setIsTopUpModalOpen(false);
+              // handle actual top-up logic
+            }}
+            amount={topUpAmount}
+            setAmount={setTopUpAmount}
+            availableMessageCredits={getFormattedAmount(
+              accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                ?.amount
+            )}
+            availableOrderCredits={getFormattedAmount(
+              accountBalance?.find((x) => x?.balanceType === 'transactions')
+                ?.amount
+            )}
+            selectedOrderAmount={selectedOrderAmount}
+            setSelectedOrderAmount={setSelectedOrderAmount}
+            selectedMessageAmount={selectedMessageAmount}
+            setSelectedMessageAmount={setSelectedMessageAmount}
+          />
+        </div>
       ) : (
         <ManageAccount />
       )}
