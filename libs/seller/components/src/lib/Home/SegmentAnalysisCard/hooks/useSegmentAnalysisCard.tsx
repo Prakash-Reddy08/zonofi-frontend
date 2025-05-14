@@ -155,7 +155,7 @@ export const useSegmentAnalysisCard = ({
       dataset: [
         {
           source:
-            (initialData.length > 0 ? initialData : segmentData)?.map(
+            (initialData?.length > 0 ? initialData : segmentData)?.map(
               (data, index) => ({
                 value: data?.currPercent ?? '0',
                 name: data?.companyName || data?.name,
@@ -190,7 +190,7 @@ export const useSegmentAnalysisCard = ({
       ],
     });
     setPieChartData(
-      generateBarChartData(initialData.length > 0 ? initialData : segmentData)
+      generateBarChartData(initialData?.length > 0 ? initialData : segmentData)
     );
   }, [mainColors, segmentData, initialData]);
 
@@ -301,7 +301,7 @@ export const useSegmentAnalysisCard = ({
   );
   useEffect(() => {
     setChartOptions({
-      color: mainColors,
+      color: defaultDrillDown ? generateColors(mainColors[0]) : mainColors,
       tooltip: {
         trigger: 'item',
       },
