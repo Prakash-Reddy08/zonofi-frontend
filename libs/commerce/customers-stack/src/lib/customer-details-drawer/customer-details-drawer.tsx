@@ -31,6 +31,7 @@ import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './customer-details-drawer.scss';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { CustomFieldsView } from './common';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -160,6 +161,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         shippingCityName: data?.cityName,
         ShippingState: data?.stateDetails?.name,
         shippingPincode: data?.shippingAddress?.pincode,
+        attributeValues: data?.attributeValues || {},
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);
@@ -290,6 +292,16 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           isLoading={false}
           type={'Customer'}
           updateSelectedCfaDivisionDetails={updateSelectedCfaDivisionDetails}
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab focused={focus} text={'Custom Fields'} icon={<></>} />
+      ),
+      tabView: (
+        <CustomFieldsView
+          attributeValues={customerDetails?.attributeValues || {}}
         />
       ),
     },

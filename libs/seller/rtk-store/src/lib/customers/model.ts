@@ -858,6 +858,7 @@ export interface CustomerSearchResponse {
   routes: CustomerSegment[];
   segments: CustomerSegment[];
   teamMembers: customerDetailTeamMemberResponse[];
+  attributeValues?: Record<string, string | string[]>;
 }
 
 export interface CustomerPriceList {
