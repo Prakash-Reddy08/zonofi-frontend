@@ -22,7 +22,6 @@ export const FieldTypeNumber: React.FC<FieldTypeNumberProps> = ({
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}
       />
-      <FieldSeperator color="#f0f0f0" />
       <FieldMinmaxInputs
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}

@@ -6,7 +6,6 @@ import dayjs from 'dayjs';
 
 interface CustomFieldTypeDateProps {
   id: string;
-  isRequired: boolean;
   value: string;
   displayName: string;
   updateCustomFieldValue: (
@@ -17,7 +16,6 @@ interface CustomFieldTypeDateProps {
 
 export const CustomFieldTypeDate: React.FC<CustomFieldTypeDateProps> = ({
   id,
-  isRequired,
   value,
   displayName,
   updateCustomFieldValue,
@@ -29,7 +27,6 @@ export const CustomFieldTypeDate: React.FC<CustomFieldTypeDateProps> = ({
         onChange={(val) => {
           updateCustomFieldValue(id, dayjs(val).format('YYYY-MM-DD'));
         }}
-        isRequired={isRequired}
         title={displayName}
         value={value}
         endAdornment={

@@ -51,7 +51,6 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeText
                   id={item?.id || ''}
-                  isRequired={item?.isRequired || false}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}
                   pattern={item?.pattern || ''}
@@ -63,7 +62,6 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeNumber
                   id={item?.id || ''}
-                  isRequired={item?.isRequired || false}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}
@@ -76,7 +74,6 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeDropdown
                   id={item?.id || ''}
-                  isRequired={item?.isRequired || false}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}
@@ -94,7 +91,6 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeCheckbox
                   id={item?.id || ''}
-                  isRequired={item?.isRequired || false}
                   value={(item?.value as AttributeOptionValue[]) || []}
                   displayName={item?.displayName || ''}
                   description={item?.description || ''}
@@ -106,7 +102,6 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeDate
                   id={item?.id || ''}
-                  isRequired={item?.isRequired || false}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
                   updateCustomFieldValue={updateCustomFieldValue}
@@ -116,7 +111,6 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
               return (
                 <CustomFieldTypeTime
                   id={item?.id || ''}
-                  isRequired={item?.isRequired || false}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
                   timeFormat={item?.timeFormat}

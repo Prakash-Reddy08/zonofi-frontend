@@ -6,7 +6,6 @@ import { ZoSelect } from '@zonofi/zo-components';
 
 interface CustomFieldTypeTimeProps {
   id: string;
-  isRequired: boolean;
   value: string;
   displayName: string;
   updateCustomFieldValue: (
@@ -18,7 +17,6 @@ interface CustomFieldTypeTimeProps {
 
 export const CustomFieldTypeTime: React.FC<CustomFieldTypeTimeProps> = ({
   id,
-  isRequired,
   value,
   displayName,
   updateCustomFieldValue,
@@ -72,6 +70,7 @@ export const CustomFieldTypeTime: React.FC<CustomFieldTypeTimeProps> = ({
   useEffect(() => {
     updateCustomFieldValue(id, convertedTime());
   }, [timeObject]);
+
   return (
     <div className="custom-field-type-time">
       <span className="custom-field-type-time-header primary-font-regular">
