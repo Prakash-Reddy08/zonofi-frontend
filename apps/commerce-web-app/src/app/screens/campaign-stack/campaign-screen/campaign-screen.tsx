@@ -94,8 +94,12 @@ export const CampaignScreen: React.FC<{}> = () => {
               !updatedChecklistItemsStatus[userId]?.find(
                 (item) => item?.title === 'View and Edit Campaigns'
               )?.isCompleted &&
-              dispatch(updateChecklistItemCompleted('View and Edit Campaign'));
-            dispatch(updateActiveChecklistTaskItem('Create Campaign'));
+              (() => {
+                dispatch(
+                  updateChecklistItemCompleted('View and Edit Campaign')
+                );
+                dispatch(updateActiveChecklistTaskItem('Create Campaign'));
+              })();
           }}
         >
           <img
@@ -268,16 +272,14 @@ export const CampaignScreen: React.FC<{}> = () => {
       updatedChecklistItemsStatus[userId]?.find(
         (item) => item?.title === 'View and Edit Campaigns'
       )?.isCompleted &&
-      dispatch(updateChecklistItemCompleted('Review Campaign List'));
-
-    updatedChecklistItemsStatus[userId]?.find(
-      (item) => item?.title === 'View and Edit Campaigns'
-    )?.isCompleted &&
-      setTimeout(
-        () =>
-          dispatch(updateActiveChecklistTaskItem('View and Edit Campaigns')),
-        5000
-      );
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Campaign List'));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Campaigns')),
+        //   5000
+        // );
+      })();
   }, []);
 
   return (

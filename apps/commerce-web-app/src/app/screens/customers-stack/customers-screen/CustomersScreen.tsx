@@ -295,11 +295,14 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     isChecklistSidebarRendering &&
-      dispatch(updateChecklistItemCompleted('Review Customer List'));
-    setTimeout(
-      () => dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
-      5000
-    );
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Customer List'));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
+        //   5000
+        // );
+      })();
   }, [location]);
 
   const navigateBackToHome = () => {
