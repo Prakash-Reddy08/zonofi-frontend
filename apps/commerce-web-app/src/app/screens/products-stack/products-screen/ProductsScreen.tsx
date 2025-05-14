@@ -150,11 +150,14 @@ export const ProductsScreen: React.FC = () => {
 
   useEffect(() => {
     isChecklistSidebarRendering &&
-      dispatch(updateChecklistItemCompleted('Review Product List'));
-    setTimeout(
-      () => dispatch(updateActiveChecklistTaskItem('View and Edit Products')),
-      5000
-    );
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Product List'));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Products')),
+        //   5000
+        // );
+      })();
   }, [location]);
 
   useEffect(() => {

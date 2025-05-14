@@ -10,6 +10,9 @@ import {
   updateChecklistItemCompleted,
   getShowChecklistSidebar,
   updateActiveChecklistTaskItem,
+  getChecklistSidebarCompletionStatus,
+  getUserId,
+  getActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -68,7 +71,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   ellipsisEnabled = true,
   assignActionHandler,
 }) => {
+  const userId = useAppSelector(getUserId);
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistItemsStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
+  const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -517,11 +525,30 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         setOpenDrawer(false);
                         // closeDrawer();
                         isChecklistSidebarRendering &&
-                          dispatch(
-                            updateChecklistItemCompleted(
-                              'View and Edit Customers'
-                            )
-                          );
+                          (() => {
+                            !updatedChecklistItemsStatus[userId]?.find(
+                              (item) =>
+                                item?.title === 'View and Edit Customers'
+                            )?.isCompleted &&
+                              (() => {
+                                dispatch(
+                                  updateChecklistItemCompleted(
+                                    'View and Edit Customers'
+                                  )
+                                );
+                                // dispatch(updateActiveChecklistTaskItem('Add Customer'));
+                              })();
+                            currentActiveChecklistItem ===
+                            'Review Customer List'
+                              ? dispatch(
+                                  updateActiveChecklistTaskItem(
+                                    'View and Edit Customers'
+                                  )
+                                )
+                              : dispatch(
+                                  updateActiveChecklistTaskItem('Add Customer')
+                                );
+                          })();
                         onClickEdit &&
                           onClickEdit(selectedId, customerCode ?? '');
                       }}
@@ -533,10 +560,28 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   className="customer-details-drawer-close-icon"
                   onClick={() => {
                     isChecklistSidebarRendering &&
-                      dispatch(
-                        updateChecklistItemCompleted('View and Edit Customers')
-                      );
-                    dispatch(updateActiveChecklistTaskItem('Add Customer'));
+                      (() => {
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'View and Edit Customers'
+                        )?.isCompleted &&
+                          (() => {
+                            dispatch(
+                              updateChecklistItemCompleted(
+                                'View and Edit Customers'
+                              )
+                            );
+                            // dispatch(updateActiveChecklistTaskItem('Add Customer'));
+                          })();
+                        currentActiveChecklistItem === 'Review Customer List'
+                          ? dispatch(
+                              updateActiveChecklistTaskItem(
+                                'View and Edit Customers'
+                              )
+                            )
+                          : dispatch(
+                              updateActiveChecklistTaskItem('Add Customer')
+                            );
+                      })();
                   }}
                 >
                   <img

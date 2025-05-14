@@ -622,17 +622,26 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
               isChecklistSidebarRendering &&
-                !updatedChecklistSidebarStatus?.[userId]?.find(
-                  (item) => item?.title === 'Add Customer'
-                )?.isCompleted &&
-                dispatch(updateChecklistItemCompleted('Add Customer'));
+                (() => {
+                  !updatedChecklistSidebarStatus?.[userId]?.find(
+                    (item) => item?.title === 'Add Customer'
+                  )?.isCompleted &&
+                    (() => {
+                      dispatch(updateChecklistItemCompleted('Add Customer'));
+                      // dispatch(
+                      //   updateActiveChecklistTaskItem('Review Product List')
+                      // );
+                    })();
+                  dispatch(
+                    updateActiveChecklistTaskItem('Review Product List')
+                  );
+                })();
               submitForm(formData);
               isChecklistSidebarRendering &&
                 !updatedChecklistSidebarStatus?.[userId]?.find(
                   (item) => item?.title === 'Add Customer'
                 )?.isCompleted &&
                 navigate(ALL_ROUTES.HOME_PAGE.path);
-              dispatch(updateActiveChecklistTaskItem('Review Product List'));
             }}
           />
         </div>
