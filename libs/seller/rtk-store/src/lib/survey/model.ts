@@ -127,6 +127,7 @@ export interface SurveyDetailsResponse {
   createdOn: string;
   totalResponses: number;
   title: string;
+  description: string;
   formAnswers: SurveyDetailsResponseFormAnswer[];
 }
 

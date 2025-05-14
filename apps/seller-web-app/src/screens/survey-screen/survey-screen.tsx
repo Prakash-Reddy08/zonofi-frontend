@@ -112,7 +112,8 @@ export const SurveyScreen: React.FC = () => {
       <div className="survey-screen-table">
         {isLoading ? (
           <TableSkeleton columnCount={5} />
-        ) : listSurveyFormsAPIResponse?.data?.data?.length === 0 ? (
+        ) : listSurveyFormsAPIResponse?.data?.data?.length === 0 ||
+          listSurveyFormsAPIResponse?.isError ? (
           <EmptyViewNew
             imageUrl={SHARED_PNGS.NoFormsImage}
             heading="No Forms Available"
