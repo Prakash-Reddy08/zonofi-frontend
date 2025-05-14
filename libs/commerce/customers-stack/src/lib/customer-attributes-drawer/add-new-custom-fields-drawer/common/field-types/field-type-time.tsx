@@ -22,7 +22,6 @@ export const FieldTypeTime: React.FC<FieldTypeTimeProps> = ({
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}
       />
-      <FieldSeperator />
       <FieldTimeFormat
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}

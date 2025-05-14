@@ -37,11 +37,6 @@ export const FieldTypeDropdown: React.FC<FieldTypeDropdownProps> = ({
         handleDeleteOption={handleDeleteOption}
         handleClearAllOptions={handleClearAllOptions}
       />
-      <FieldSeperator />
-      <FieldValidationRules
-        customFieldsFormData={customFieldsFormData}
-        updateFieldProps={updateFieldProps}
-      />
     </div>
   );
 };

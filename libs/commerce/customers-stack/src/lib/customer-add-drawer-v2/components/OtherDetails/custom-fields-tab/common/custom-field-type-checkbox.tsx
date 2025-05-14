@@ -5,7 +5,6 @@ import { string } from 'prop-types';
 
 interface CustomFieldTypeCheckboxProps {
   id: string;
-  isRequired: boolean;
   value: AttributeOptionValue[];
   displayName: string;
   description: string;
@@ -20,7 +19,6 @@ export const CustomFieldTypeCheckbox: React.FC<
   CustomFieldTypeCheckboxProps
 > = ({
   id,
-  isRequired,
   value,
   displayName,
   description,
@@ -38,10 +36,7 @@ export const CustomFieldTypeCheckbox: React.FC<
   };
   return (
     <div className="custom-fields-tab-form-body-checkbox-section">
-      <span className="section-header">
-        {displayName}
-        <span>{isRequired && '*'}</span>
-      </span>
+      <span className="section-header">{displayName}</span>
       <div className="section-body">
         {value.map((item: AttributeOptionValue, index) => {
           return (

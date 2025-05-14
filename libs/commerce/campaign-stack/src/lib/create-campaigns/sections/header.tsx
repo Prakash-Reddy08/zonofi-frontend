@@ -306,7 +306,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
                         _.isEmpty(campaignData.startDate) ? true : false
-                      );
+                      );  
                       setPublishNow &&
                         setPublishNow(
                           _.isEmpty(campaignData.startDate) ? true : false
@@ -323,6 +323,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
+
+                      dispatch(updateChecklistItemCompleted('Create Campaign'));
+                      isChecklistSidebarRendering &&
+                      navigate(ALL_ROUTES.HOME_PAGE.path);
                       onButtonClick();
                     }
                   },

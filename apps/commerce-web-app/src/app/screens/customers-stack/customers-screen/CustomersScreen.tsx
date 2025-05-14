@@ -788,7 +788,6 @@ const Customers: React.FC = () => {
   //     console.error('Error setting the local state: ', e);
   //   }
   // }, []);
-
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
@@ -1856,8 +1855,19 @@ const Customers: React.FC = () => {
           ? ''
           : CustomerActions.AddCustomer
       );
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
+        state: {
+          ...locationStates,
+          openDrawer: null,
+        },
+        replace: true,
+      });
     }
-  }, []);
+  }, [location]);
+
+  useEffect(() => {
+    console.log('isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
+  }, [isCustomerDetailsDrawerOpen]);
 
   return (
     <>

@@ -88,7 +88,7 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                 <ZoButton
                   className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
                   onClick={() => onGenerateButtonClick?.()}
-                  label={'Generate'}
+                  label={'Generate Key'}
                   isLoading={isGenerateLoading}
                 />
               )}

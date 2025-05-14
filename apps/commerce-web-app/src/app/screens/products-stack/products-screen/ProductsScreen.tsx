@@ -8,6 +8,7 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
@@ -15,11 +16,13 @@ import {
   dispatch,
   getSearchActive,
   getShowChecklistSidebar,
+  getSearchKey,
   getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
   updateChecklistItemCompleted,
+  updateChecklistSidebarCompletionStatus,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
@@ -45,7 +48,7 @@ import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
 import { ZoToast } from '@zonofi/zo-components';
 import LinearGradient from 'react-native-linear-gradient';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -136,6 +139,7 @@ export const ProductsScreen: React.FC = () => {
     ),
   });
 
+  const navigate = useNavigate();
   const location = useLocation();
   const locationStates = location?.state;
 
@@ -143,26 +147,30 @@ export const ProductsScreen: React.FC = () => {
 
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
-  const [locationState, setLocationState] = useState<any>(location?.state);
-  const [shouldOpenProductDetailsDrawer, setShouldOpenProductDetailsDrawer] =
-    useState<boolean>(false);
-
   useEffect(() => {
     isChecklistSidebarRendering &&
       dispatch(updateChecklistItemCompleted('Review Product List'));
   }, []);
 
   useEffect(() => {
-    if (locationStates) {
-      setLocationState(locationStates);
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates?.openDrawer === 'add'
+    ) {
+      setIsOpenDrawer({
+        open: true,
+        type: 'new',
+      });
+      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST, {
+        state: {
+          ...locationStates,
+          openDrawer: null,
+        },
+        replace: true,
+      });
     }
-  }, []);
-
-  useEffect(() => {
-    if (locationState?.openDrawer && locationState?.openDrawer === 'edit') {
-      setShouldOpenProductDetailsDrawer(true);
-    }
-  }, [locationState]);
+  }, [location]);
 
   // useEffect(() => {
   //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
@@ -445,9 +453,7 @@ export const ProductsScreen: React.FC = () => {
                   onClickDisableEnable={onClickDisableEnable}
                   enableProducts={enableProducts}
                   disableProducts={disableProducts}
-                  shouldOpenProductDetailsDrawer={
-                    shouldOpenProductDetailsDrawer
-                  }
+                  setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
                 />
               ) : filterEmpty ? (
                 <EmptyViewNew
@@ -599,7 +605,6 @@ export const ProductsScreen: React.FC = () => {
           setIsOpenDrawer({ open: true, type: 'edit' });
         }}
         productId={selectedProductId}
-        setShouldOpenProductDetailsDrawer={setShouldOpenProductDetailsDrawer}
       />
       <ProductAddDrawerV2
         setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
@@ -614,7 +619,6 @@ export const ProductsScreen: React.FC = () => {
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
         editOpenedFromList={editOpenedFromList}
         productId={selectedProductId}
-        setShouldOpenProductDetailsDrawer={setShouldOpenProductDetailsDrawer}
       />
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}

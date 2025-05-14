@@ -101,13 +101,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     };
   }, []);
 
-  useEffect(() => {
-    console.log('open: ', open);
-    if (open) {
-      setOpenDrawer(open);
-    }
-  }, [open]);
-
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
     let requestObject: any = {
@@ -316,10 +309,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   };
 
   useEffect(() => {
-    if (openDrawer) {
+    if (open) {
       handleGetCustomerDetails();
     }
-  }, [open, openDrawer]);
+  }, [open]);
 
   const renderContext = (color: string, status: string, icon: any[]) => (
     <div style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -378,10 +371,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   };
 
   return (
-    <Modal visible={openDrawer} transparent animationType="fade">
+    <Modal visible={open} transparent animationType="fade">
       <Drawer
-        open={openDrawer}
+        open={open}
         onClose={() => {
+          dispatch(updateChecklistItemCompleted('View and Edit Customer'));
           setOpenDrawer(false);
           setCustomerDetails({});
           closeDrawer();
@@ -549,6 +543,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     onMouseLeave={handlePressOut}
                     onClick={() => {
                       // closeDrawer();
+                      setIsCustomerDetailsDrawerOpen?.(false);
                       setOpenDrawer(false);
                     }}
                     className="close-button"
@@ -568,128 +563,4 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   );
 };
 
-const styles = EStyleSheet.create({
-  text: {
-    fontSize: 13,
-    color: colors.manatee.color,
-    lineHeight: 18,
-  },
-  container: {
-    height: '78%',
-    width: '100%',
-  },
-  drawer: {
-    width: '35%',
-    zIndex: 999999,
-    paddingHorizontal: '3%',
-  },
-  productName: {
-    marginLeft: '6.5%',
-    marginRight: '5%',
-    marginBottom: '3%',
-    marginTop: '1.5%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  regular: {
-    fontSize: 20,
-  },
-  divider: {
-    height: 2,
-    backgroundColor: colors.manatee.opacity20,
-    marginHorizontal: '3.5%',
-  },
-  rowStyle: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    width: '31vw',
-  },
-  flex: { flex: 2 },
-  span2: {
-    borderLeftWidth: 1,
-    borderColor: colors.white.color,
-    color: colors.white.color,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 24,
-  },
-  toggleStyle: {
-    borderRadius: 3,
-    backgroundColor: '#2D2F39',
-    height: 19,
-    width: 24,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  rowStyle2: {
-    display: 'flex',
-    flexDirection: 'row',
-    marginBottom: 20,
-  },
-  borderStyle: {
-    borderRadius: 8,
-    width: '15vw',
-    height: 'auto',
-    minHeight: 50,
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    padding: 6,
-    marginRight: 12,
-    borderWidth: 1,
-    borderColor: '#34353E',
-    paddingLeft: '3%',
-  },
-  borderStyle2: {
-    borderRadius: 8,
-    minWidth: '15vw',
-    minHeight: 50,
-    height: 'auto',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    padding: 6,
-    flexWrap: 'wrap',
-    borderWidth: 1,
-    borderColor: '#34353E',
-    paddingLeft: '3%',
-  },
-  text2: {
-    color: colors.white.color,
-    fontSize: 18,
-  },
-  facetValue: {
-    width: 'auto',
-    maxWidth: '100%',
-    height: 19,
-    borderRadius: 3,
-    backgroundColor: colors.tealBlue.color,
-    marginRight: 8,
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  span1: {
-    color: colors.white.color,
-    fontSize: 13,
-  },
-  white: { color: colors.white.color },
-  margin: { marginTop: '3%', marginLeft: '1%' },
-  dropDown: { marginTop: '1%', width: '15vw' },
-  icon: {
-    height: 24,
-    width: 24,
-    borderRadius: 12,
-    backgroundColor: '#9295A51A',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-  },
-  subContainer: { justifyContent: 'space-between', marginLeft: 10 },
-});
 export default CustomerDetailsDrawer;

@@ -9,6 +9,7 @@ import {
   SurveyDetailsResponseFormAnswer,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { useSurveyDetailsDrawer } from './use-survey-details-drawer';
 
 interface SurveyDetailsDrawerProps {
   isOpen: boolean;
@@ -23,40 +24,10 @@ export const SurveyDetailsDrawer: React.FC<SurveyDetailsDrawerProps> = ({
   selectedFormJson,
   selectedFormAnswers,
 }) => {
-  const formNameTitleMap = useMemo(() => {
-    let res = {};
-
-    selectedFormJson?.pages?.forEach((page) => {
-      page?.elements?.forEach((element) => {
-        res[element?.title] = element?.name;
-      });
-    });
-
-    return res;
-  }, [selectedFormJson]);
-
-  const prefilledAnswers = useMemo(() => {
-    let inputTitles: string[] = [];
-
-    selectedFormJson?.pages?.forEach((page) => {
-      page?.elements?.forEach((element) => {
-        inputTitles?.push(element?.title);
-      });
-    });
-
-    let answers = {};
-
-    inputTitles?.forEach((inputTitle) => {
-      answers[formNameTitleMap?.[inputTitle]] =
-        selectedFormAnswers?.answers?.[inputTitle];
-    });
-
-    return answers;
-  }, [selectedFormAnswers, selectedFormJson]);
-
-  const survey = new Model(selectedFormJson);
-  survey.data = prefilledAnswers;
-  survey.mode = 'display';
+  const { survey } = useSurveyDetailsDrawer(
+    selectedFormJson,
+    selectedFormAnswers
+  );
 
   return (
     <Drawer
@@ -76,8 +47,8 @@ export const SurveyDetailsDrawer: React.FC<SurveyDetailsDrawerProps> = ({
           <div className="survey-details-drawer-header-left">
             <Avatar title={'Sridhar Inc'} size={40} />
             <div className="survey-details-drawer-header-left-title">
-              <span className="primary-font-bold seller-font-size-medium">
-                {selectedFormAnswers?.customerId}
+              <span className="primary-font-semibold seller-font-size-medium">
+                {selectedFormAnswers?.customerName}
               </span>
               <span className="primary-font-regular seller-font-size-small">
                 {selectedFormAnswers?.submittedAt
