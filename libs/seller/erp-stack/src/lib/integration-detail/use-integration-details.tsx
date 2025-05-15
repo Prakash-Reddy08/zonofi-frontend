@@ -57,7 +57,7 @@ export const useIntegrationDetail = ({
   const [installed, setInstalled] = useState(isInstallView);
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
-
+  const [openConfigSettings, setOpenConfigSettings] = useState(false);
   const integration = availableIntegrations.find((item) => item.id === id);
 
   const metadata = useMemo(() => {
@@ -405,5 +405,7 @@ export const useIntegrationDetail = ({
     getCredentialsResponse,
     onGenerateCredentials,
     generateCredentialsResponse,
+    openConfigSettings,
+    setOpenConfigSettings,
   };
 };
