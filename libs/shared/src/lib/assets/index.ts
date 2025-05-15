@@ -92,7 +92,7 @@ import PromotionPurplePath from './svgs/promotionPurple.svg';
 import AddButton from './svgs/addButton.svg';
 import Resize from './svgs/resize.svg';
 import WhatsApp from './svgs/whatsapp-grey.svg';
-import  { ReactComponent as WhatsAppIconComponent }   from './svgs/whatsapp-grey.svg';
+import { ReactComponent as WhatsAppIconComponent } from './svgs/whatsapp-grey.svg';
 import Instagram from './svgs/instagram.svg';
 import Youtube from './svgs/youtube.svg';
 import Facebook from './svgs/facebook.svg';
@@ -519,6 +519,7 @@ import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
+import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -602,6 +603,7 @@ export const SHARED_SVGS = {
   ListView: ListView,
   offerIcon,
   TemplatePreviewBottom: TemplatePreviewBottom,
+  ThreeDotIconComp: ThreeDotIconComp,
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
