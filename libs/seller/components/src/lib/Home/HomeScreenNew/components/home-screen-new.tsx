@@ -201,7 +201,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   }, [completionStatus]);
 
   useEffect(() => {
-    console.log('useEffect running');
+    console.log('useEffect running eventListener');
     let ctrl = new AbortController();
     const fetchData = async () => {
       try {
@@ -216,7 +216,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
             },
             signal: ctrl.signal,
             onopen: async (res) => {
-              console.log('connection established');
+              console.log('connection established eventListener');
               console.log('res: ', res);
               const contentType = res.headers.get('content-type');
               console.log('contentType: ', contentType);
@@ -228,8 +228,8 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
             },
             onmessage(event) {
               console.log('received event');
-              console.log('event: ', event);
-              console.log('event.data: ', event?.data);
+              console.log('event: eventListener ', event);
+              console.log('event.data: eventListener ', event?.data);
               if (!event?.data?.length) {
                 return;
               }
@@ -243,22 +243,22 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               // onRefreshList();
             },
             onclose() {
-              console.log('Connection closed by the server');
-              console.log('aborting connection');
+              console.log('Connection closed by the server eventListener');
+              console.log('aborting connection eventListener');
               ctrl.abort();
               // New instance of ctrl will discard the earlier connection completely
               ctrl = new AbortController();
             },
             onerror(err) {
-              console.log('onerror triggered');
+              console.log('onerror triggered eventListener');
               console.log('err', err);
               throw new Error(err);
             },
           }
         );
       } catch (error) {
-        console.log('error: ', error);
-        console.log('aborting connection');
+        console.log('error: eventListener ', error);
+        console.log('aborting connection eventListener');
         ctrl.abort();
         // New instance of ctrl will discard the earlier connection completely
         ctrl = new AbortController();
