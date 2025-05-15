@@ -545,6 +545,7 @@ import OoduIcon from './svgs/oodu-icon.svg';
 import MetaIcon from './pngs/meta-logo.png';
 import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
+import FailedImage from './pngs/failed-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -625,6 +626,7 @@ export const SHARED_PNGS = {
   NoCampaignsImage,
   NoCampaignRevenue,
   NoRevenueBreakdown,
+  FailedImage,
 };
 
 export const SHARED_SVGS = {
