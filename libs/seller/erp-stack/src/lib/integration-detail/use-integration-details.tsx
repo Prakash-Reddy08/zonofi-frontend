@@ -30,6 +30,7 @@ interface UseIntegrationDetailProps {
   appId?: string;
   isInstallView?: boolean;
   navigateToDataSyncTab?: () => void;
+  navigateToAppsTab?: () => void;
 }
 
 export const useIntegrationDetail = ({
@@ -39,6 +40,7 @@ export const useIntegrationDetail = ({
   appId,
   isInstallView,
   navigateToDataSyncTab,
+  navigateToAppsTab,
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -155,6 +157,7 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
+    navigateToAppsTab?.();
   };
   const getDescription = () => {
     switch (id) {
@@ -340,14 +343,8 @@ export const useIntegrationDetail = ({
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
       setIsSuccessModalOpen(true);
-      setInstalled(true);
     }
   }, [installAppAPIResponse]);
-  useEffect(() => {
-    if (unInstallAppAPIResponse?.isSuccess) {
-      setInstalled(false);
-    }
-  }, [unInstallAppAPIResponse]);
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
