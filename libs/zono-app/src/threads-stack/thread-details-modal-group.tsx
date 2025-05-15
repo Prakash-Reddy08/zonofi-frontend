@@ -192,7 +192,7 @@ export const ThreadDetailsModalGroup = forwardRef(
 
     const filteredList: { title: string; data: ThreadMemberItem[] }[] =
       React.useMemo(() => {
-        const filteredMembers = !!searchText
+        const filteredMembers = !searchText
           ? membersList.filter((member) =>
               member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
             )
@@ -239,7 +239,8 @@ export const ThreadDetailsModalGroup = forwardRef(
           onSearchChangeText={(text: string) => handleSearchChange(text)}
           onBackdropPress={onBackdropPress}
           onRightPress={() => {
-            onRightPress(), setSearchText('');
+            onRightPress();
+            setSearchText('');
           }}
           requireSearchBar
           onCrossIconPress={() => setSearchText('')}
@@ -250,22 +251,18 @@ export const ThreadDetailsModalGroup = forwardRef(
                 height={ACTUAL_HEIGHT * 0.09}
                 width={ACTUAL_WIDTH * 0.9}
               />
+            ) : filteredList?.[0]?.data?.length > 0 ? (
+              <ThreadMemberList
+                selectedIds={[...selectedMmeberIds]}
+                onItemPress={onItemPress}
+                showSpace={filteredList.length - 1}
+                list={filteredList}
+              />
             ) : (
-              <>
-                {filteredList?.[0]?.data?.length > 0 ? (
-                  <ThreadMemberList
-                    selectedIds={[...selectedMmeberIds]}
-                    onItemPress={onItemPress}
-                    showSpace={filteredList.length - 1}
-                    list={filteredList}
-                  />
-                ) : (
-                  <EmptyStateView
-                    icon={<SVGS.NoProduct />}
-                    headerText={Strings.SORRY_NO_MEMBERS}
-                  />
-                )}
-              </>
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.SORRY_NO_MEMBERS}
+              />
             )
           }
         />
