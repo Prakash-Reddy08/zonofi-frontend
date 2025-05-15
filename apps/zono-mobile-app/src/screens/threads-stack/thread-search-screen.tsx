@@ -15,6 +15,7 @@ import {
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
+import { isIos } from '@zonofi/common';
 
 export const ThreadSearchScreen: React.FC<
   ThreadsStackNavProps<'ThreadSearchScreen'>
@@ -28,9 +29,10 @@ export const ThreadSearchScreen: React.FC<
 
   return (
     <ScreenWrapper
+      statusColor={colors['lightTheme'].background}
       containerStyle={{
         backgroundColor: colors['lightTheme'].background,
-        marginTop: insets.top,
+        marginTop: isIos() ? 0 : insets.top,
       }}
     >
       <Animated.View
@@ -48,6 +50,12 @@ export const ThreadSearchScreen: React.FC<
           recentSearchType={RecentSearchTypes.THREADS}
           placeholder={Strings.SEARCH_BY_THREAD_NAME}
           searchBarBackGroundColor={colors['lightTheme'].white}
+          placeHolderStyle={[
+            globalStyles.ttHovesMedium16,
+            globalStyles.pH6,
+            globalStyles.height47,
+            globalStyles.pV0,
+          ]}
         />
 
         <ThreadSearchView />
