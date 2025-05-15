@@ -29,14 +29,16 @@ interface UseIntegrationDetailProps {
   id: AppListCodes;
   appId?: string;
   isInstallView?: boolean;
+  navigateToDataSyncTab?: () => void;
 }
-const allowedExtensions = ['text/xml'];
+
 export const useIntegrationDetail = ({
   availableIntegrations,
   id,
   handleBack,
   appId,
   isInstallView,
+  navigateToDataSyncTab,
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -52,9 +54,7 @@ export const useIntegrationDetail = ({
   const [deleteApiKey, deleteApiKeyResponse] = useDeleteApiKeyMutation();
   const [changeApiKeyStatus, changeApiKeyStatusResponse] =
     useChangeApiKeyStatusMutation();
-  const [uploadedFile, setUploadedFile] = useState<File>();
-  const [isDragOver, setIsDragOver] = useState(false);
-  const [installed, setInstalled] = useState(false);
+  const [installed, setInstalled] = useState(isInstallView);
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
 
@@ -102,61 +102,23 @@ export const useIntegrationDetail = ({
     }
   }, [id]);
 
-  const openFileSelector = () => {
-    getDocumentAsync({
-      type: allowedExtensions.join(','),
-      multiple: false,
-    })
-      .then(handleFileResult)
-      .catch(console.log);
-  };
-  const onFileUpload = () => {
-    if (!uploadedFile) return;
+  const onFileUpload = (uploadedFile: File, option?: string) => {
     const formData = new FormData();
-    formData.append('files', uploadedFile, `customer-${uploadedFile?.name}`);
-
+    if (id === AppListCodes.TALLY) {
+      formData.append('files', uploadedFile);
+    } else {
+      formData.append('files', uploadedFile, `${option}-${uploadedFile?.name}`);
+    }
     erpFileUploadAPI({
       workspaceId,
       params: {
         syncType: 'Manual',
-        erpSystemCode: 'TALLY',
+        erpSystemCode: id === AppListCodes.TALLY ? 'TALLY' : 'CUSTOM',
         companyCode: workspaceCode,
-        isBulkUpload: false,
+        isBulkUpload: id === AppListCodes.TALLY ? false : true,
       },
       body: formData,
     });
-  };
-  const handleFileResult = (result: any) => {
-    const file = result?.output?.[0]?.file;
-
-    if (!file) return;
-
-    if (!allowedExtensions.includes(file.type)) {
-      showErrorToast(`Invalid file type uploaded`);
-      return;
-    }
-
-    setUploadedFile(file);
-  };
-  const showErrorToast = (msg: string) => {
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message: msg,
-        responseStatus: 'Upload failed!',
-        type: ErrorVariants.DANGER,
-      })
-    );
-  };
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragOver(false);
-
-    const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-
-    handleFileResult({ output: [{ file }] });
   };
   const handleGoBack = () => {
     handleBack();
@@ -167,6 +129,7 @@ export const useIntegrationDetail = ({
   };
 
   const handleConfirmInstall = () => {
+    console.log(appId);
     if (!appId) return;
     installAppAPI({
       body: {
@@ -182,7 +145,7 @@ export const useIntegrationDetail = ({
 
   const handleSuccessDone = () => {
     setIsSuccessModalOpen(false);
-    // handleBack();
+    handleBack();
   };
   const onUninstall = () => {
     if (!appId) return;
@@ -308,7 +271,8 @@ export const useIntegrationDetail = ({
     if (
       id === AppListCodes.ZOTOKAPIS ||
       id === AppListCodes.ZOSYNC ||
-      id === AppListCodes.TALLY
+      id === AppListCodes.TALLY ||
+      id === AppListCodes.CUSTOM
     ) {
       return [{ tabName: 'Details' }];
     }
@@ -373,11 +337,7 @@ export const useIntegrationDetail = ({
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
-      navigate(ALL_ROUTES.BULK_IMPORTS.path, {
-        state: {
-          tabName: 'Data Sync',
-        },
-      });
+      navigateToDataSyncTab?.();
     }
   }, [erpFileUploadAPIResponse]);
   useEffect(() => {
@@ -421,17 +381,11 @@ export const useIntegrationDetail = ({
     handleConfirmInstall,
     handleCancelInstall,
     handleSuccessDone,
-    openFileSelector,
     onFileUpload,
-    handleDrop,
-    isDragOver,
-    setIsDragOver,
     installed,
     installAppAPIResponse,
     onUninstall,
     unInstallAppAPIResponse,
-    uploadedFile,
-    setUploadedFile,
     erpFileUploadAPIResponse,
     getCredentialsData,
     getCredentialsResponse,
