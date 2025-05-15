@@ -115,6 +115,26 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     );
   };
 
+  const formatPhoneNumber = (number: string) => {
+    // Convert to string to work with digits
+    let numStr = number.toString();
+    
+    // Check if it's a 13-digit number
+    if (numStr.length === 13) {
+      // Remove first digit
+      numStr = numStr.substring(1);
+      
+      // Add + at beginning
+      numStr = "+" + numStr;
+      
+      // Add spacing after first two digits
+      numStr = numStr.substring(0, 3) + " " + numStr.substring(3);
+    }
+    
+    return numStr;
+  }
+  
+
   const renderFirmDetails = () => {
     return (
       <div
@@ -147,7 +167,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
               Mobile Number:
             </div>
             <div className="font-14-bold-tertiary">
-              {userData?.mobile || ''}{' '}
+              {formatPhoneNumber(userData?.mobile || '')}{' '}
               <img
                 src={SHARED_SVGS.AcceptTick}
                 width={12}
