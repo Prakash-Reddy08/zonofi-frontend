@@ -824,10 +824,27 @@ export const LedgerScreen: React.FC = () => {
                 navigateToPaymentDetails(id);
               }}
             />
+          ) : searchKey ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any ledgers matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoLedgersImage}
-              text={'No ledgers to show'}
+              heading={'No Ledger Records Available'}
+              text={
+                'No ledger records to show. Once transactions are linked, this section will reflect balances and running statements.'
+              }
+              textContainerStyles={{
+                width: '630px',
+              }}
             />
           )}
         </>

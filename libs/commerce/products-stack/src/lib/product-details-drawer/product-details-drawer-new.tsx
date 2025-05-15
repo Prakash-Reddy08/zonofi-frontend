@@ -16,7 +16,6 @@ interface ProductDetailsDrawerProps {
   onOpenEditDrawer?: () => void;
   getForSpecificCustomer?: boolean;
   productId?: number;
-  setShouldOpenProductDetailsDrawer?: (val: boolean) => void;
 }
 
 export const ProductDetailsDrawer = ({
@@ -30,10 +29,8 @@ export const ProductDetailsDrawer = ({
   onOpenEditDrawer,
   getForSpecificCustomer,
   productId,
-  setShouldOpenProductDetailsDrawer,
 }: ProductDetailsDrawerProps) => {
   const [activeTab, setActiveTab] = React.useState('details');
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const tabs = [
     { id: 'details', label: 'Details' },
@@ -41,19 +38,17 @@ export const ProductDetailsDrawer = ({
     { id: 'cfas', label: 'CFAs' },
   ];
 
-  React.useEffect(() => {
-    if (open) {
-      setDrawerOpen(open);
-    }
-  }, [open]);
+  // React.useEffect(() => {
+  //   if (open) {
+  //     setDrawerOpen(open);
+  //   }
+  // }, [open]);
 
   return (
-    <Modal visible={drawerOpen} transparent animationType="fade">
+    <Modal visible={open} transparent animationType="fade">
       <Drawer
-        open={drawerOpen}
+        open={open}
         onClose={() => {
-          setDrawerOpen(false);
-          setShouldOpenProductDetailsDrawer?.(false);
           closeDrawer();
         }}
         direction="right"
@@ -65,11 +60,8 @@ export const ProductDetailsDrawer = ({
       >
         <ProductDetails
           onOpenEditDrawer={onOpenEditDrawer}
-          setDrawerOpen={setDrawerOpen}
           selectedId={selectedId?.toString()}
           onClose={() => {
-            setDrawerOpen(false);
-            setShouldOpenProductDetailsDrawer?.(false);
             closeDrawer();
           }}
           open={open}

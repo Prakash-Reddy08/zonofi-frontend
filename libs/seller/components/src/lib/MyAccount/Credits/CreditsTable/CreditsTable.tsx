@@ -6,6 +6,7 @@ import * as React from 'react';
 import { useState } from 'react';
   import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 interface ICreditsTableProps {
   billingSummary: GetBillingSummaryResponse;
 }
@@ -112,9 +113,9 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
         type: item?.transactionType === 'CR' ? 'Credit' : 'Debit',
         count:
           item?.additionalTransactionDetails?.total_conversation_count ?? '-',
-        credit: item?.absoluteAmount,
-        debit: item?.absoluteAmount,
-        balance: item?.absoluteAmount,
+        credit: <div style={{textAlign: 'right', color: '#DD360C'}} className='font-14-regular-primary'>{getFormattedAmount(item?.absoluteAmount)}</div>,
+        debit: <div style={{textAlign: 'right', color: '#2ABB7F'  }} className='font-14-regular-primary'>{getFormattedAmount(item?.absoluteAmount)}</div>,
+        balance: <div style={{textAlign: 'right'}} className='font-14-regular-primary'>{getFormattedAmount(item?.absoluteAmount)}</div>,
         date: moment(item?.transactionDate).format('DD-MM-YYYY'),
       };
     });

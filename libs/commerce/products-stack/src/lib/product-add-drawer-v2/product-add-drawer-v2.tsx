@@ -41,7 +41,6 @@ interface ProductAddDrawerV2Props {
   setIsOpenDeatilsDrawer: (val: boolean) => void;
   editOpenedFromList: boolean;
   productId?: number;
-  setShouldOpenProductDetailsDrawer?: (val: boolean) => void;
 }
 
 // Add interface for complete form data
@@ -56,7 +55,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   setIsOpenDeatilsDrawer,
   editOpenedFromList,
   productId,
-  setShouldOpenProductDetailsDrawer,
 }) => {
   // RTK Queries
   const [createProduct, createProductResponse] =
@@ -450,7 +448,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       open={openAddDrawer}
       onClose={() => {
         onCloseAddProductDrawer(false);
-        setShouldOpenProductDetailsDrawer?.(false);
         setOpenAddDrawer(false);
       }}
       anchor="right"

@@ -77,18 +77,20 @@ export const SurveyDetailsScreen: React.FC = () => {
           )}
         </div>
       </div>
-      <SurveyDetailsDrawer
-        isOpen={drawerInfo?.isOpen}
-        onClose={() => {
-          setDrawerInfo({
-            isOpen: false,
-            formAnswers: undefined,
-            formJson: undefined,
-          });
-        }}
-        selectedFormJson={drawerInfo?.formJson}
-        selectedFormAnswers={drawerInfo?.formAnswers}
-      />
+      {drawerInfo?.isOpen && (
+        <SurveyDetailsDrawer
+          isOpen={drawerInfo?.isOpen}
+          onClose={() => {
+            setDrawerInfo({
+              isOpen: false,
+              formAnswers: undefined,
+              formJson: undefined,
+            });
+          }}
+          selectedFormJson={drawerInfo?.formJson}
+          selectedFormAnswers={drawerInfo?.formAnswers}
+        />
+      )}
     </div>
   );
 };

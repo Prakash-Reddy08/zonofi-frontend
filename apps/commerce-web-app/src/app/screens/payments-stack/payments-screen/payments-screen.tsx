@@ -615,10 +615,27 @@ export const PaymentsScreen: React.FC = () => {
               handleNavigate={navigateDetailPage}
               onOpenDetails={onOpenDetails}
             />
+          ) : isSearchShow ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any payments matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoPaymentsImage}
-              text={'No payments to show'}
+              heading={'No Payments Availble'}
+              text={
+                'No payments available. Recorded payments will be listed here to help reconcile collections and invoice status'
+              }
+              textContainerStyles={{
+                width: '570px',
+              }}
             />
           )}
         </View>

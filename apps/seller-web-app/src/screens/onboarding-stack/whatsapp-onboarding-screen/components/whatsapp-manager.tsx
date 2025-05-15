@@ -174,7 +174,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     );
   };
 
-  const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+  const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum, id: string) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -184,7 +184,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           {
             text: 'Make As Default',
             icon: SHARED_SVGS.RightBlack,
-            onClick: (id) => {
+            onClick: (sessionId) => {
               makeWabaAsDefaultApi(id, true);
             },
           },
@@ -194,7 +194,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: isActive ? 'Disconnect' : 'Connect',
         icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
         fontColor: isActive ? '#DD360C' : '#262626',
-        onClick: (id) => {
+        onClick: (sessionId) => {
           if (isActive) {
             setWarningModal({
               open: true,
@@ -214,7 +214,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     ];
   };
 
-  const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+  const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum, id: string) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -223,7 +223,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: isActive ? 'Disconnect' : 'Connect',
         fontColor: isActive ? '#DD360C' : '#262626',
         icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.connectIcon,
-        onClick: (id, payload) => {
+        onClick: (sessionId, payload) => {
           if (isActive) {
             setWarningModal({
               open: true,
@@ -366,7 +366,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wabakebabMenuOptions(item?.status)}
+              options={wabakebabMenuOptions(item?.status, item?.id)}
               CamId={item?.id}
             />
           </div>
@@ -384,7 +384,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wahakebabMenuOptions(item?.status)}
+              options={wahakebabMenuOptions(item?.status, item?.id)}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
             />

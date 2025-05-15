@@ -160,21 +160,26 @@ export const ReportList: React.FC<ReportListProps> = ({
         typeof item?.customername === 'string' ||
         typeof item?.customerName === 'string' ? (
           <div>
-            <TexWithTruncate
-              title={
-                item?.customerFirmName ||
-                item?.companyName ||
-                item?.customername ||
-                item?.customerName
-              }
-              color={colors.vividSkyBlue.color}
-              textWithHyperLink={!item?.isFooter && true}
-              onClickAction={() => {
+            <span
+              className="primary-font-regular"
+              style={{
+                ...(!item?.isFooter
+                  ? {
+                      color: '#32A7E8',
+                      textDecoration: 'underline',
+                    }
+                  : {}),
+              }}
+              onClick={() => {
                 setSelectedId &&
                   setSelectedId(item?.customerId || item?.inviteid);
               }}
-              truncateValue={20}
-            />
+            >
+              {item?.customerFirmName ||
+                item?.companyName ||
+                item?.customername ||
+                item?.customerName}
+            </span>
           </div>
         ) : (
           item?.customerFirmName ||
@@ -196,13 +201,11 @@ export const ReportList: React.FC<ReportListProps> = ({
             setSelectedId && setSelectedId(item?.productvariantid);
           }}
         >
-          <Tooltip title={item?.sku}>
-            {item?.sku?.toString().substring(0, 10)}
-          </Tooltip>
+          <Tooltip title={item?.sku}>{item?.sku?.toString()}</Tooltip>
         </div>
       ),
       productTitle: (
-        <TexWithTruncate title={item?.productname} truncateValue={20} />
+        <span className="primary-font-regular">{item?.productName}</span>
       ),
       orderDate:
         item?.orderdate && !_.isEmpty(item?.orderdate)
@@ -553,18 +556,8 @@ export const ReportList: React.FC<ReportListProps> = ({
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
-      sku:
-        typeof item?.sku === 'string' ? (
-          <TexWithTruncate title={item?.sku} truncateValue={20} />
-        ) : (
-          item?.sku
-        ),
-      productName:
-        typeof item?.productname === 'string' ? (
-          <TexWithTruncate title={item?.productname} truncateValue={20} />
-        ) : (
-          item?.productname
-        ),
+      sku: item?.sku,
+      productName: item?.productname,
       category: item?.Category,
       division: item?.Division ?? '-',
       totalQty: item?.quantity,
