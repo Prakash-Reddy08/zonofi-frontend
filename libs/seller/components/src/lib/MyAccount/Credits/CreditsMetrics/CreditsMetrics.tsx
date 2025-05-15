@@ -188,7 +188,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       className="font-14-regular-tertiary"
       style={{ marginBottom: '8px' }}
       >
-        Used {orderUsed} / {orderCredit}
+        Used {getFormattedAmount(orderUsed)} / {getFormattedAmount(orderCredit)}
     </div>
     <LinearProgress
       variant="determinate"

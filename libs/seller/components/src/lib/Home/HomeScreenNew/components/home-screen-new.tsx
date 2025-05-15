@@ -15,6 +15,8 @@ import {
   dispatch,
   Expanded,
   getChecklistSidebarCompletionStatus,
+  getToken,
+  getWorkspaceId,
   updateActiveChecklistTaskItem,
   updateExpandPanelFromHomeScreen,
   updateShowChecklistSidebar,
@@ -23,16 +25,39 @@ import {
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import WabaSetupDrawer from '../waba-setup-drawer/wabaSetupDrawer';
+import { getConfigValue } from '@zonofi/common';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
+
 
 export interface HomeScreenNewProps {
   userId: string;
   newSellerName: string;
 }
 
+export interface ERPEventResponse {
+  sellerWorkspaceId: string;
+  data: Data;
+  eventType: string;  
+  entityName: string;
+}
+
+export interface Data {
+  fileName: string;
+  workspaceId: string;
+  erpSyncBatchId: string;
+  message: string;
+  requestId: string;
+}
+
+
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   userId,
   newSellerName,
 }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const accessToken = useAppSelector(getToken);
+  const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+
   const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
     0
   );
@@ -175,6 +200,79 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     }
   }, [completionStatus]);
 
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              console.log('event.data: ', event?.data);
+              if (!event?.data?.length) {
+                return;
+              }
+              const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+              // const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+
+              console.log('eventResponse: ', eventResponse);
+              if(eventResponse?.eventType === 'START'){
+                setWabaSetupStarted(true);
+              }
+              // onRefreshList();
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, []);
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
