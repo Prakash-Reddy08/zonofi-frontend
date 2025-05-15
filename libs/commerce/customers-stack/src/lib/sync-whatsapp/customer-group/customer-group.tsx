@@ -198,7 +198,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
       mobileNumber: item?.phone ?? '-',
       groupStatus: getGroupStatus(
         item?.exists,
-        typeof item?.name_match === 'boolean'
+        typeof item?.name_match !== 'boolean'
       ),
     }));
   };

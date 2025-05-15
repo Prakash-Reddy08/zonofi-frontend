@@ -25,9 +25,9 @@ export const CustomerGroupHeader: React.FC<CustomerGroupHeaderProps> = ({
           fontSize="18px"
         />
         <GetString
-          text={`Total Members:${
+          text={`Total Members: ${
             wahaGroupMembers?.length ?? 0
-          } •  Existing Members:${existingMembers} • New Members • ${currentMembers}`}
+          } •  Existing Members: ${existingMembers} • New Members: ${currentMembers}`}
           fontSize="12px"
           fontColor="#7A7A7A"
         />
