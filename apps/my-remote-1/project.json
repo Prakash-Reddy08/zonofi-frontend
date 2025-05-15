@@ -1,0 +1,103 @@
+{
+  "name": "my-remote-1",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/my-remote-1/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/my-remote-1",
+        "index": "apps/my-remote-1/src/index.html",
+        "baseHref": "/",
+        "main": "apps/my-remote-1/src/main.ts",
+        "tsConfig": "apps/my-remote-1/tsconfig.app.json",
+        "assets": [
+          "apps/my-remote-1/src/favicon.ico",
+          "apps/my-remote-1/src/assets"
+        ],
+        "styles": ["apps/my-remote-1/src/styles.css"],
+        "scripts": [],
+        "isolatedConfig": true,
+        "webpackConfig": "apps/my-remote-1/webpack.config.ts"
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "outputHashing": "none"
+        },
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/my-remote-1/src/environments/environment.ts",
+              "with": "apps/my-remote-1/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "webpackConfig": "apps/my-remote-1/webpack.config.prod.ts"
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/react:module-federation-dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "my-remote-1:build",
+        "hmr": true,
+        "port": 4201
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "my-remote-1:build:development"
+        },
+        "production": {
+          "buildTarget": "my-remote-1:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/my-remote-1/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "serve-static": {
+      "executor": "@nx/web:file-server",
+      "defaultConfiguration": "production",
+      "options": {
+        "buildTarget": "my-remote-1:build",
+        "watch": false,
+        "port": 4201
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "my-remote-1:build:development"
+        },
+        "production": {
+          "buildTarget": "my-remote-1:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/my-remote-1/jest.config.ts"
+      }
+    }
+  },
+  "tags": []
+}
