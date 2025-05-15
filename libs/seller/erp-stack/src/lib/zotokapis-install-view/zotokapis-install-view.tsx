@@ -16,15 +16,17 @@ export const ZotokApisInstallView: React.FC<ZotokApisInstallViewProps> = ({
   getData,
 }) => {
   const columns = useReactTableCell(zotokApisTableConfig);
-  return isLoading ? (
-    <TableSkeleton columnCount={5} />
-  ) : (
+  return (
     <div className="zotokapis-install-view">
-      <AllInclusiveTable
-        columns={columns}
-        data={getData()}
-        wrapperClassName="fixActionColumn"
-      />
+      {isLoading ? (
+        <TableSkeleton columnCount={5} />
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getData()}
+          wrapperClassName="fixActionColumn"
+        />
+      )}
     </div>
   );
 };

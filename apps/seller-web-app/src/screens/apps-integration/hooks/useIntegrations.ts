@@ -28,7 +28,10 @@ export const useIntegrations = ({
 
   const installIntegration = (id: AppListCodes) => {
     setSelectedIntegrationId(id);
-    const appId = appListData?.find((app) => app.code === id)?.id;
+    const appId = appListData?.find(
+      (app) =>
+        app.code === (id === AppListCodes.ZOSYNC ? AppListCodes.CUSTOM : id)
+    )?.id;
     setAppId(appId);
   };
 
@@ -39,6 +42,11 @@ export const useIntegrations = ({
     )?.title;
     const tabIndex = tabs.findIndex((tab) => tab.tabName === title);
     if (tabIndex !== -1) {
+      const appId = appListData?.find(
+        (app) =>
+          app.code === (id === AppListCodes.ZOSYNC ? AppListCodes.CUSTOM : id)
+      )?.id;
+      setAppId(appId);
       setSelectedTab(tabIndex);
     }
   };
