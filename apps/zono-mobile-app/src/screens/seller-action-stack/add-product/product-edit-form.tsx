@@ -18,7 +18,7 @@ import {
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ValidationRule, valueRequired } from '@zonofi/common';
+import { ValidationRule, isIos, valueRequired } from '@zonofi/common';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;
@@ -107,9 +107,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
           globalStyles.gap16,
           globalStyles.p16,
           globalStyles.borderRd12,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
         ]}
       >
         {inputs.map((inputProps) => {
@@ -157,30 +155,31 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
               textFontStyle={globalStyles.ttHovesMedium16}
               errorTextStyle={globalStyles.textAlignLeft}
               checkFocus={false}
+              containerStyle={[
+                globalStyles.flex1,
+                isIos() ? globalStyles.pV2 : globalStyles.pV0,
+              ]}
               {...inputProps}
             />
           );
         })}
       </View>
       <TouchableOpacity
+        activeOpacity={0.7}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.gap16,
           globalStyles.p16,
           globalStyles.borderRd12,
           globalStyles.mB16,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
         ]}
         onPress={() => onPushScreen(AddProductScreenEnum.OTHER_DETAILS)}
       >
         <Text
           style={[
             globalStyles.ttHovesMedium16,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-            },
+            { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
           {Strings.OTHER_DETAILS_OPTIONAL}

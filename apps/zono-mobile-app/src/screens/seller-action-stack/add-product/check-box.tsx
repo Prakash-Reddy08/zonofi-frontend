@@ -21,7 +21,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   isDisable = false,
   onPress,
   type = 'circle',
-  selectedColor = colors['lightTheme'].brandiesBlue,
+  selectedColor = colors['lightTheme'].black,
   unselectedBorderColor = colors['lightTheme'].midGrey,
   unselectedborderWidth = 2,
   unselectedBoxSize = 20,

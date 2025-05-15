@@ -70,6 +70,11 @@ export const AddCustomerHeader: React.FC<AddCustomerHeaderProps> = ({
             placeholder={searchBarPlaceholder}
             hideCancel
             showSearchIcon
+            placeHolderStyle={[
+              globalStyles.height47,
+              globalStyles.pV0,
+              globalStyles.ttHovesMedium15,
+            ]}
           />
         )}
       </View>

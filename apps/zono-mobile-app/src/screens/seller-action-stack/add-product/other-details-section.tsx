@@ -14,6 +14,7 @@ import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { AssignCfaItem } from './assigned-cfa-item';
 import { RouteProp, useRoute } from '@react-navigation/native';
+import { isIos } from '@zonofi/common';
 
 interface Props {
   onAssignCfaBtnPress: () => void;
@@ -194,7 +195,10 @@ export const OtherDetailsSection: React.FC<Props> = ({
                   labeltextColor={colors['lightTheme'].textSecondary}
                   textFontStyle={globalStyles.ttHovesMedium16}
                   checkFocus={false}
-                  containerStyle={[globalStyles.flex1]}
+                  containerStyle={[
+                    globalStyles.flex1,
+                    isIos() ? globalStyles.pV2 : globalStyles.pV0,
+                  ]}
                 />
               );
             })}
@@ -240,9 +244,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
             globalStyles.p16,
             globalStyles.pV60,
             globalStyles.borderRd12,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
           <TouchableOpacity
@@ -261,9 +263,7 @@ export const OtherDetailsSection: React.FC<Props> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,
-                  {
-                    color: colors['lightTheme'].brandiesBlue,
-                  },
+                  { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
                 Assign

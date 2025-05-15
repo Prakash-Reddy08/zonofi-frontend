@@ -45,9 +45,7 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
-            {
-              color: colors['lightTheme'].brandiesBlue,
-            },
+            { color: colors['lightTheme'].brandiesBlue },
           ]}
         >
           {Strings.CLOSE}
@@ -59,9 +57,7 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
           globalStyles.flex1,
           globalStyles.ttHovesDemiBold18,
           globalStyles.textAlignCenter,
-          {
-            color: colors['lightTheme'].primaryTextBlack,
-          },
+          { color: colors['lightTheme'].primaryTextBlack },
           headerStyle,
         ]}
       >
@@ -76,9 +72,7 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
-              {
-                color: colors['lightTheme'].brandiesBlue,
-              },
+              { color: colors['lightTheme'].brandiesBlue },
             ]}
           >
             {rightBtnText}

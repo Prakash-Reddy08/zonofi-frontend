@@ -1,6 +1,10 @@
+import React from 'react';
+import { View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import {
-  AddCustomerHeader,
+  ACTUAL_WIDTH,
+  AnimatedSearchBar,
+  BottomSheetModalHeader,
   BottomSheetModalWrapper,
   CFAWithMOQ,
   colors,
@@ -10,12 +14,16 @@ import {
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import React from 'react';
-import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssignCfaItem } from './assigned-cfa-item';
-import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getSearchKey,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { FlashList } from '@shopify/flash-list/src';
+import { isIos } from '@zonofi/common';
 
 interface CfaSelectionModalProps {}
 
@@ -92,13 +100,32 @@ export const CfaSelectionModal = React.forwardRef<
       onBackAction={() => {}}
     >
       <BottomSheetView style={[globalStyles.flex1]}>
-        <AddCustomerHeader
-          mainTitle={Strings.ADD_CFAS_DIVISION}
-          leftButtonPress={() => {
-            onClose?.();
+        <BottomSheetModalHeader
+          isContainerFlex={false}
+          onClose={onClose}
+          headerText={Strings.ADD_CFAS_DIVISION}
+          headerStyle={{ minWidth: ACTUAL_WIDTH * 0.4 }}
+          containerStyle={[
+            {
+              borderBottomWidth: 0,
+              paddingBottom: 5,
+              paddingTop: 10,
+            },
+          ]}
+        />
+        <AnimatedSearchBar
+          onPress={() => {
+            dispatch(updateSearchKey(''));
+            onClose();
           }}
-          searchBarPlaceholder={Strings.SEARCH_WITH_CFA}
-          showSearch
+          showSearchIcon={true}
+          placeholder={Strings.SEARCH_WITH_CFA}
+          hideCancel={true}
+          placeHolderStyle={[
+            globalStyles.height47,
+            globalStyles.pV0,
+            globalStyles.ttHovesMedium15,
+          ]}
         />
         <View
           style={[
@@ -138,7 +165,6 @@ export const CfaSelectionModal = React.forwardRef<
                   isSelected={!!foundItem}
                   isDefault={!!foundItem?.isDefault}
                   isEditFlow={false}
-                  // containerStyle={globalStyles.pV12}
                   containerStyle={[
                     {
                       borderRadius: 0,
@@ -164,7 +190,7 @@ export const CfaSelectionModal = React.forwardRef<
         <View
           style={[
             globalStyles.posAbsolute,
-            globalStyles.posBottom10,
+            isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
             globalStyles.posLeft16,
             globalStyles.posRight16,
           ]}
@@ -175,7 +201,7 @@ export const CfaSelectionModal = React.forwardRef<
             gradientColor={Object.values(
               colors['lightTheme'].secondaryGradient
             )}
-            disabled={false}
+            disabled={selectedCfaWithMOQ?.length === 0}
           />
         </View>
       </BottomSheetView>

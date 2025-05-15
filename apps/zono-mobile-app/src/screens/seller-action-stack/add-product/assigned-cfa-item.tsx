@@ -9,8 +9,15 @@ import {
   Text,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  StyleProp,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { Checkbox } from './check-box';
+import { isIos } from '@zonofi/common';
 interface Props {
   id: string;
   name: string;
@@ -83,14 +90,14 @@ export const AssignCfaItem: React.FC<Props> = ({
   ];
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.7}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
+        { backgroundColor: colors['lightTheme'].white },
         containerStyle,
       ]}
+      onPress={() => onCheckboxPress?.(item)}
     >
       <View style={[globalStyles.flexRow, globalStyles.gap12]}>
         <View
@@ -111,9 +118,7 @@ export const AssignCfaItem: React.FC<Props> = ({
               index + 1 !== containerLength && globalStyles.borderBWith1,
               globalStyles.pB16,
               globalStyles.pR16,
-              {
-                borderBottomColor: colors['lightTheme'].lightGreyOpacity50,
-              },
+              { borderBottomColor: colors['lightTheme'].lightGreyOpacity50 },
             ],
           ]}
         >
@@ -122,9 +127,7 @@ export const AssignCfaItem: React.FC<Props> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
-                  {
-                    color: colors['lightTheme'].primaryTextBlack,
-                  },
+                  { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
                 {name}
@@ -133,9 +136,7 @@ export const AssignCfaItem: React.FC<Props> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].textPrimaryGrey,
-                    },
+                    { color: colors['lightTheme'].textPrimaryGrey },
                   ]}
                 >
                   {`MOQ: ${moq ? moq : '-'}`}
@@ -151,7 +152,7 @@ export const AssignCfaItem: React.FC<Props> = ({
               onChangeText={(text) => {
                 onUpdateMOQ(id, text);
               }}
-              keyboardType={InputKeyboardType.NUMBER}
+              keyboardType={InputKeyboardType.PHONE}
               labelText={globalStyles.ttHovesMedium14.fontFamily}
               bordercolor={colors['lightTheme'].textSecondary}
               labeltextColor={colors['lightTheme'].textSecondary}
@@ -162,7 +163,7 @@ export const AssignCfaItem: React.FC<Props> = ({
           )}
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
