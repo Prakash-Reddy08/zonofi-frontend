@@ -23,7 +23,6 @@ interface UploadWithZosyncDownloadProps {
   header?: string;
   uploadConfig: UploadOptionConfig;
   onFileUpload: (file: File, selectedOption?: string) => void;
-  onDropdownChange?: (value: string) => void;
   onZoSyncDownload: () => void;
   isUploadLoading?: boolean;
   zoSyncVersion?: string;
@@ -34,7 +33,6 @@ export const UploadWithZosyncDownload: React.FC<
   header,
   uploadConfig,
   onFileUpload,
-  onDropdownChange,
   onZoSyncDownload,
   isUploadLoading = false,
   zoSyncVersion = 'v1.20',
@@ -90,11 +88,9 @@ export const UploadWithZosyncDownload: React.FC<
     handleFileResult({ output: [{ file }] });
   };
   const handleDropdownSelect = (value: string) => {
+    console.log(value);
     setSelectedDropdownOption(value);
-    setIsDropdownOpen(false);
-    if (onDropdownChange) {
-      onDropdownChange(value);
-    }
+    openFileSelector();
   };
 
   const handleUploadClick = () => {
@@ -144,7 +140,9 @@ export const UploadWithZosyncDownload: React.FC<
                         <span
                           className="browse-link"
                           onClick={() => {
-                            if (uploadConfig.dropdownOptions) {
+                            if (
+                              (uploadConfig?.dropdownOptions || [])?.length > 0
+                            ) {
                               setIsDropdownOpen(true);
                             } else {
                               openFileSelector();
@@ -184,7 +182,7 @@ export const UploadWithZosyncDownload: React.FC<
                     {uploadConfig?.dropdownOptions?.map((option) => (
                       <div
                         key={option.value}
-                        className="dropdown-option"
+                        className="dropdown-option primary-font-regular"
                         onClick={() => handleDropdownSelect(option.value)}
                       >
                         {option.label}

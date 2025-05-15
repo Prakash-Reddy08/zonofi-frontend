@@ -47,6 +47,7 @@ interface IntegrationDetailProps {
   id: AppListCodes;
   isInstallView?: boolean;
   appId?: string;
+  navigateToDataSyncTab?: () => void;
 }
 export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   availableIntegrations,
@@ -54,6 +55,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   id,
   appId,
   isInstallView,
+  navigateToDataSyncTab,
 }) => {
   const {
     integration,
@@ -85,6 +87,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     handleBack,
     appId,
     isInstallView,
+    navigateToDataSyncTab,
   });
   return (
     <>
@@ -92,20 +95,20 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         title={integration?.title || ''}
         subtitle={integration?.subtitle || ''}
         logoSrc={integration?.logoSrc || ''}
-        isInstallView={isInstallView || false}
+        isInstallView={installed || false}
         onGoBack={handleGoBack}
         onInstall={handleInstall}
-        showPrimaryButton={!isInstallView && !installed}
-        showSecondaryButton={isInstallView || installed}
+        showPrimaryButton={!installed}
+        showSecondaryButton={installed}
         primaryButtonText={'Install'}
         secondaryButtonText="Uninstall"
         onSecondaryButtonClick={onUninstall}
         isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
-        showGenerateButton={id === AppListCodes.ZOTOKAPIS && isInstallView}
+        showGenerateButton={id === AppListCodes.ZOTOKAPIS && installed}
         onGenerateButtonClick={onGenerateCredentials}
         isGenerateLoading={generateCredentialsResponse?.isLoading}
       >
-        {!isInstallView && (
+        {!installed && (
           <div className="integration-detail__content">
             <div className="integration-detail__main">
               <div className="integration-detail__tabs">
@@ -142,7 +145,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             </div>
           </div>
         )}
-        {isInstallView && AppListCodes.TALLY === id && (
+        {installed && AppListCodes.TALLY === id && (
           <UploadWithZosyncDownload
             onFileUpload={onFileUpload}
             onZoSyncDownload={() => {}}
@@ -154,15 +157,20 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                 'Upload the Tally XML configuration file to set up the connection manually',
               hint: 'Upload XML file to process it.',
             }}
+            isUploadLoading={erpFileUploadAPIResponse?.isLoading}
           />
         )}
-        {isInstallView && AppListCodes.ZOSYNC === id && (
+        {installed && [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) && (
           <UploadWithZosyncDownload
             onFileUpload={onFileUpload}
             onZoSyncDownload={() => {}}
             header={'Choose how you want to sync your data.'}
             uploadConfig={{
-              acceptedFileTypes: ['text/xml'],
+              acceptedFileTypes: [
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/vnd.ms-excel',
+                'text/csv',
+              ],
               title: 'New Data Sync',
               description: 'Bulk upload the custom master files',
               hint: 'Upload CSV, XLS or XLXS file to process it.',
@@ -190,9 +198,10 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                 },
               ],
             }}
+            isUploadLoading={erpFileUploadAPIResponse?.isLoading}
           />
         )}
-        {isInstallView && AppListCodes.ZOTOKAPIS === id && (
+        {installed && AppListCodes.ZOTOKAPIS === id && (
           <ZotokApisInstallView
             getData={getCredentialsData}
             isLoading={getCredentialsResponse.isLoading}
