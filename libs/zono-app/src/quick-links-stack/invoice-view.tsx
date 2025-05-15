@@ -97,7 +97,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
         sortBy: sortField?.field,
         sortDirection: sortField?.direction,
         ...(searchKey ? { searchKey } : {}),
-        dispatchFilter: dispatchFilter,
+        ...(pageNo === 1 ? { dispatchFilter } : {}),
       });
     },
     [pageNo, JSON.stringify(appliedFilters)]

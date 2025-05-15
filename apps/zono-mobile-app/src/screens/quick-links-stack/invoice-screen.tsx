@@ -53,7 +53,7 @@ export const InvoiceScreen: React.FC<
       <View style={[globalStyles.mV6]}>
         <InvoiceSummary />
       </View>
-      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
+      <View style={[globalStyles.mB10, globalStyles.pH12]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,

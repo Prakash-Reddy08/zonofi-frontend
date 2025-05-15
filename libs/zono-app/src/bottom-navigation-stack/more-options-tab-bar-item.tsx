@@ -27,9 +27,7 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
     >
       <View
         style={[
-          {
-            backgroundColor: colors['lightTheme'].secondary,
-          },
+          { backgroundColor: colors['lightTheme'].secondary },
           globalStyles.alignItemsCenter,
           globalStyles.justifyContentCenter,
           styles.container,

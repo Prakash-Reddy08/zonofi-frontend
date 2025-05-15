@@ -15,7 +15,7 @@ interface InvoiceSearchModalProps {}
 
 export const InvoiceSearchModal = forwardRef(
   (props: InvoiceSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['97%'], []);
+    const snapPoints = React.useMemo(() => ['93%'], []);
     const activeOffsetY = [-250, 250];
 
     return (
@@ -30,8 +30,7 @@ export const InvoiceSearchModal = forwardRef(
         <View
           style={[
             { backgroundColor: colors['lightTheme'].white },
-            globalStyles.bottomBorderR12,
-            globalStyles.pT10,
+            globalStyles.borderRdTop12,
           ]}
         >
           <AnimatedSearchBar
@@ -42,6 +41,11 @@ export const InvoiceSearchModal = forwardRef(
             }}
             recentSearchType={RecentSearchTypes.Invoice}
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
+            placeHolderStyle={[
+              globalStyles.height50,
+              globalStyles.pV0,
+              globalStyles.ttHovesMedium15,
+            ]}
           />
         </View>
         <InvoiceSearchView searchRef={ref} />
