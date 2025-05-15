@@ -153,10 +153,6 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     };
   }, [searchKey]);
 
-  useEffect(() => {
-    console.log('teamList: ', teamsList);
-  }, [teamsList]);
-
   return (
     <LinearGradientCard
       colors={Object.values(theme.table.linearGradient)}
