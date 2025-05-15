@@ -19,11 +19,15 @@ import EmbeddedLinkCard from '../components/embedded-signup-link';
 interface WabaSetupDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  wabaSetupStarted: boolean;
+  setWabaSetupStarted: (value: boolean) => void;
 }
 
 export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   isOpen,
   onClose,
+  wabaSetupStarted,
+  setWabaSetupStarted
 }) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
@@ -33,66 +37,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
-  const renderEntityIsAvailable = (
-    entityValue: string,
-    entityLabel: string
-  ) => {
-    return (
-      <>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginRight: 4,
-          }}
-        >
-          <img
-            src={SHARED_SVGS.CheckBoxGreenSVG}
-            alt="check-box-green"
-            width={16}
-            height={16}
-          />
-        </div>
-        <div
-          className="font-primary-regular"
-          style={{
-            fontSize: '12px',
-            fontWeight: '400',
-            marginRight: '4px',
-            color: '#000000',
-            fontFamily: 'Segoe-UI-VF',
-          }}
-        >
-          {entityLabel}
-        </div>
-        <div
-          className="font-primary-regular"
-          style={{
-            fontSize: '12px',
-            fontWeight: '600',
-            marginRight: '4px',
-            color: '#000000',
-            fontFamily: 'Segoe-UI-VF',
-          }}
-        >
-          {entityValue}
-        </div>
-        <div
-          className="font-primary-regular"
-          style={{
-            fontSize: '12px',
-            fontWeight: '400',
-            color: '#000000',
-            fontFamily: 'Segoe-UI-VF',
-          }}
-        >
-          is avaialable
-        </div>
-      </>
-    );
-  };
+
 
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
 
@@ -197,6 +142,16 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     );
   };
 
+  const renderLoader = () => {
+    return (
+    <div className='waba-setup-loader-container' style={{ marginBottom: '16px'}}>
+ <div className='waba-setup-loader-container-loader'>
+ 
+ </div>
+    </div>
+    );
+  };
+
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
       <div className="add-waba-account-drawer">
@@ -227,14 +182,15 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
           }}
         >
           {renderIcons()}
+          {wabaSetupStarted && renderLoader()}
 
           <div
             style={{
               marginBottom: '10px',
             }}
-            className="font-16-bold-tertiary"
+            className={`font-16-bold-tertiary ${wabaSetupStarted ? 'font-16-bold-tertiary-waba-setup-started' : ''}`}
           >
-            WABA Creation
+            {wabaSetupStarted ? 'WABA Creation in progress...' : 'WABA Creation'}
           </div>
           <div
             className="font-14-regular-primary"
@@ -243,13 +199,12 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
               marginRight: '36px',
               marginLeft: '36px',
               textAlign: 'center',
+              width: '400px',
             }}
           >
-            To register a WABA number, a Facebook Business Manager and a
-            Whatsapp Business Account are required.Both can be created during
-            embedded signup.
+           {wabaSetupStarted   ? 'The setup is continuing in a new tab. Please follow the steps there to complete your WABA embedded sign up.' : 'To register a WABA number, a Facebook Business Manager and a Whatsapp Business Account are required.Both can be created during embedded signup.'}
           </div>
-          <div
+          {!wabaSetupStarted && <div
             style={{
               marginRight: '38px',
               marginLeft: '38px',
@@ -271,8 +226,8 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
             >
               Choose the Service provider
             </div>
-          </div>
-          <div
+          </div>}
+         {!wabaSetupStarted && <div
             style={{
               marginBottom: '32px',
               width: '100%',
@@ -305,84 +260,15 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                 backgroundColor: '#F0F0F0',
               }}
             />
-          </div>
-          {renderFirmDetails()}
-          {/* <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '12px 0px',
-            }}
-          >
-            {renderEntityIsAvailable(
-              workspaceDetails?.businessDetails?.companyName || '',
-              'Firm Name'
-            )}
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '12px 0px',
-            }}
-          >
-            {renderEntityIsAvailable(userData?.mobile || '', 'Mobile Number')}
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '12px 0px',
-              marginBottom: '32px',
-            }}
-          >
-            {renderEntityIsAvailable(
-              workspaceDetails?.businessDetails?.companyEmail || '',
-              'Email ID'
-            )}
-          </div> */}
-          <div>
-            <div>
-              {/* {embeddedSignupLink && (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '12px',
-                    backgroundColor: '#F0F0F0',
-                    borderRadius: '4px',
-                    width: 'fit-content',
-                  }}
-                >
-                  <div
-                    className="font-primary-regular"
-                    style={{ fontSize: '14px', color: '#000000' }}
-                  >
-                    {embeddedSignupLink}
-                  </div>
-                  <img
-                    src={Z_SVGS.Copy}
-                    alt="copy-link"
-                    width={16}
-                    height={16}
-                    style={{ cursor: 'pointer' }}
-                    onClick={() =>
-                      navigator.clipboard.writeText(embeddedSignupLink)
-                    }
-                  />
-                </div>
-              )} */}
-              {embeddedSignupLink && (
-                <EmbeddedLinkCard link={embeddedSignupLink} />
+          </div>}
+          {!wabaSetupStarted && renderFirmDetails()}
+          
+          {embeddedSignupLink && !wabaSetupStarted && (
+                <EmbeddedLinkCard onClick={() => {
+                  setWabaSetupStarted(true);
+                }} link={embeddedSignupLink} />
               )}
-            </div>
+           
             {!embeddedSignupLink && (
               <ZoButton
                 variant="primary"
@@ -401,7 +287,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                 type="button"
               />
             )}
-          </div>
+         
         </div>
       </div>
     </DrawerWrapperNew>
