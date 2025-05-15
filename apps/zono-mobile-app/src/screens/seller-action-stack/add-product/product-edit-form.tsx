@@ -15,10 +15,11 @@ import {
   useAddProductContext,
   SellerActionStackParamList,
 } from '@zonofi/zono-app';
-import React from 'react';
+import React, { useRef } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ValidationRule, isIos, valueRequired } from '@zonofi/common';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;
@@ -40,6 +41,8 @@ interface InputItem {
 export const ProductEditForm: React.FC<ProductEditFormProps> = ({
   onCategoryInputPress,
 }) => {
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+
   const { product, setProduct, onPushScreen } = useAddProductContext();
   const { params } =
     useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
@@ -101,96 +104,105 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
   );
 
   return (
-    <View style={[globalStyles.gap16, globalStyles.pH16]}>
-      <View
-        style={[
-          globalStyles.gap16,
-          globalStyles.p16,
-          globalStyles.borderRd12,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        {inputs.map((inputProps) => {
-          if (inputProps.keyVal === 'category') {
-            return (
-              <SelectInput
-                key={inputProps.keyVal}
-                onPress={onCategoryInputPress}
-                isEmpty={!product.category.length}
-                placeholderText=" Category* "
-                borderColor={colors['lightTheme'].textSecondary}
-                labeltextColor={colors['lightTheme'].textSecondary}
-                labelTextStyle={globalStyles.ttHovesMedium14.fontFamily}
-                children={product.category.map((item, index) => {
-                  const categoryName =
-                    item?.categoryHeirarchy?.split('-')?.at(-1) || '';
-                  const bg = getBackgroundColor(categoryName);
-                  return (
-                    <Tag
-                      key={index}
-                      text={categoryName}
-                      textColor="#00000099"
-                      backgroundColor={bg}
-                    />
-                  );
-                })}
-              />
-            );
-          }
-
-          return (
-            <AnimatedTextInput
-              key={inputProps.keyVal}
-              value={
-                product?.[
-                  inputProps.keyVal as keyof Omit<IAddProduct, 'category'>
-                ]
-              }
-              onChangeText={(text) => {
-                onUpdateProductInfo(inputProps.keyVal, text);
-              }}
-              labelText={globalStyles.ttHovesMedium14.fontFamily}
-              bordercolor={colors['lightTheme'].textSecondary}
-              labeltextColor={colors['lightTheme'].textSecondary}
-              textFontStyle={globalStyles.ttHovesMedium16}
-              errorTextStyle={globalStyles.textAlignLeft}
-              checkFocus={false}
-              containerStyle={[
-                globalStyles.flex1,
-                isIos() ? globalStyles.pV2 : globalStyles.pV0,
-              ]}
-              {...inputProps}
-            />
-          );
-        })}
-      </View>
-      <TouchableOpacity
-        activeOpacity={0.7}
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.gap16,
-          globalStyles.p16,
-          globalStyles.borderRd12,
-          globalStyles.mB16,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-        onPress={() => onPushScreen(AddProductScreenEnum.OTHER_DETAILS)}
-      >
-        <Text
+    <KeyboardAwareScrollView
+      ref={scrollViewRef}
+      keyboardShouldPersistTaps="handled"
+      extraScrollHeight={150}
+      enableOnAndroid={true}
+      enableAutomaticScroll={true}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={[globalStyles.gap16, globalStyles.pH16]}>
+        <View
           style={[
-            globalStyles.ttHovesMedium16,
-            { color: colors['lightTheme'].primaryTextBlack },
+            globalStyles.gap16,
+            globalStyles.p16,
+            globalStyles.borderRd12,
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
-          {Strings.OTHER_DETAILS_OPTIONAL}
-        </Text>
-        <Icon
-          type={'antdesign'}
-          name="right"
-          size={18}
-          color={colors['lightTheme'].midGrey}
-        />
-      </TouchableOpacity>
-    </View>
+          {inputs.map((inputProps) => {
+            if (inputProps.keyVal === 'category') {
+              return (
+                <SelectInput
+                  key={inputProps.keyVal}
+                  onPress={onCategoryInputPress}
+                  isEmpty={!product.category.length}
+                  placeholderText=" Category* "
+                  borderColor={colors['lightTheme'].textSecondary}
+                  labeltextColor={colors['lightTheme'].textSecondary}
+                  labelTextStyle={globalStyles.ttHovesMedium14.fontFamily}
+                  children={product.category.map((item, index) => {
+                    const categoryName =
+                      item?.categoryHeirarchy?.split('-')?.at(-1) || '';
+                    const bg = getBackgroundColor(categoryName);
+                    return (
+                      <Tag
+                        key={index}
+                        text={categoryName}
+                        textColor="#00000099"
+                        backgroundColor={bg}
+                      />
+                    );
+                  })}
+                />
+              );
+            }
+
+            return (
+              <AnimatedTextInput
+                key={inputProps.keyVal}
+                value={
+                  product?.[
+                    inputProps.keyVal as keyof Omit<IAddProduct, 'category'>
+                  ]
+                }
+                onChangeText={(text) => {
+                  onUpdateProductInfo(inputProps.keyVal, text);
+                }}
+                labelText={globalStyles.ttHovesMedium14.fontFamily}
+                bordercolor={colors['lightTheme'].textSecondary}
+                labeltextColor={colors['lightTheme'].textSecondary}
+                textFontStyle={globalStyles.ttHovesMedium16}
+                errorTextStyle={globalStyles.textAlignLeft}
+                checkFocus={false}
+                containerStyle={[
+                  globalStyles.flex1,
+                  isIos() ? globalStyles.pV2 : globalStyles.pV0,
+                ]}
+                {...inputProps}
+              />
+            );
+          })}
+        </View>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.gap16,
+            globalStyles.p16,
+            globalStyles.borderRd12,
+            globalStyles.mB16,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+          onPress={() => onPushScreen(AddProductScreenEnum.OTHER_DETAILS)}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].primaryTextBlack },
+            ]}
+          >
+            {Strings.OTHER_DETAILS_OPTIONAL}
+          </Text>
+          <Icon
+            type={'antdesign'}
+            name="right"
+            size={18}
+            color={colors['lightTheme'].midGrey}
+          />
+        </TouchableOpacity>
+      </View>
+    </KeyboardAwareScrollView>
   );
 };
