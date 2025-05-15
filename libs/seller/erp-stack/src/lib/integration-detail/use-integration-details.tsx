@@ -19,7 +19,7 @@ import {
 import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { KebabMenu } from '@zonofi/zo-components';
+import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -294,8 +294,22 @@ export const useIntegrationDetail = ({
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
           apiKey: item.clientId,
+          status: (
+            <div
+              className={`primary-font-regular api-key-status ${
+                item.isActive ? 'active' : 'inactive'
+              }`}
+            >
+              {item.isActive ? 'Active' : 'Inactive'}
+            </div>
+          ),
           createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
-          createdBy: <></>,
+          createdBy: (
+            <div className="apps-integration-customer-detail primary-font-regular">
+              <ZoAvatar title={item.teamMember.employeeName || 'Unknown'} />
+              {item.teamMember.employeeName || 'Unknown'}
+            </div>
+          ),
           actions: (
             <KebabMenu
               styles={{ width: '100%' }}
@@ -307,8 +321,8 @@ export const useIntegrationDetail = ({
                 },
                 {
                   icon: SHARED_SVGS.DeactivateIconRed,
-                  text: 'Deactivate',
-                  onClick: () => onChangeStatus(item?.clientId, false),
+                  text: item.isActive ? 'Deactivate' : 'Activate',
+                  onClick: () => onChangeStatus(item?.clientId, !item.isActive),
                 },
                 {
                   icon: SHARED_SVGS.DeleteIconRed,
