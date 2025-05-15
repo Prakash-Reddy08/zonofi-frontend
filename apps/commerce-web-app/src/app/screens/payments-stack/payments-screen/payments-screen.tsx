@@ -605,7 +605,7 @@ export const PaymentsScreen: React.FC = () => {
                 columnCount={5}
               />
             </View>
-          ) : paymentsResponse?.data?.payments?.length > 0 ? (
+          ) : listData?.length > 0 ? (
             <PaymentsList
               paymentsList={listData}
               columnConfig={columnConfig}
