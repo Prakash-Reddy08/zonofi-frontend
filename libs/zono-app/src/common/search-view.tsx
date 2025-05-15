@@ -1,6 +1,7 @@
+import React, { PropsWithChildren } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import {
@@ -13,7 +14,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SearchEmptyView } from './search-empty-view';
-import React, { PropsWithChildren } from 'react';
 import { FlashList } from '@shopify/flash-list/src';
 import Icon from 'react-native-easy-icon';
 import { Text } from './text';

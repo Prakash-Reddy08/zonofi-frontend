@@ -289,9 +289,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   <Text
                     style={[
                       globalStyles.ttHovesMedium12,
-                      {
-                        color: colors['lightTheme'].brandiesBlue,
-                      },
+                      { color: colors['lightTheme'].brandiesBlue },
                     ]}
                   >
                     {Strings.PLUS_DISCOUNT}
@@ -464,9 +462,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             ]}
             source={
               sortedAssets?.[0]?.redirectUrl
-                ? {
-                    uri: `${sortedAssets[0].redirectUrl}`,
-                  }
+                ? { uri: `${sortedAssets[0].redirectUrl}` }
                 : (PNGS.DefaultProductImg as ImageSourcePropType)
             }
             resizeMode="cover"
