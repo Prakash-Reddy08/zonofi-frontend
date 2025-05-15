@@ -285,6 +285,7 @@ export const useProductPerformanceReport = () => {
   }, [startDate, endDate]);
 
   return {
+    searchText,
     lastUpdatedAt,
     showSearchedResults,
     onEnterPagination,

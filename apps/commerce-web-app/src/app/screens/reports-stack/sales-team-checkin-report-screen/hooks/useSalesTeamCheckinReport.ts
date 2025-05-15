@@ -313,6 +313,7 @@ export const useSalesTeamCheckinReport = () => {
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

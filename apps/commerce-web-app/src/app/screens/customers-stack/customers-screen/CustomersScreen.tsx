@@ -1028,6 +1028,7 @@ const Customers: React.FC = () => {
                   {(hovered) => (
                     <div
                       onClick={() => {
+                        goToUploadOrder();
                         setSelectedAction(
                           selectedAction === CustomerActions.BulkUpload
                             ? ''
@@ -2136,7 +2137,7 @@ const Customers: React.FC = () => {
             }}
           />
         </div>
-        {response?.isFetching ? (
+        {response?.isFetching || response?.isLoading ? (
           <View
             // @ts-ignore
             style={{ height: '83vh' }}
@@ -2146,47 +2147,13 @@ const Customers: React.FC = () => {
               columnCount={5}
             />
           </View>
-        ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
-          response?.isSuccess && isSearchShow ? (
+        ) : listData?.length === 0 ? (
+          searchText.length !== 0 ? (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoSearchResultsImage}
               heading={'No Search Results Found'}
               text={
                 'We couldn’t find any customers matching your search. Try a different keyword.'
-              }
-              textContainerStyles={{
-                width: '320px',
-              }}
-            />
-          ) : (
-            <EmptyViewNew
-              imageUrl={SHARED_PNGS.NoCustomersImage}
-              text={'No customers added yet, would you like to add now?'}
-              button={
-                <ZoButton
-                  onClick={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
-                  }}
-                  label={'Add Customer'}
-                  startIcon={
-                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
-                  }
-                  style={{
-                    width: '150px',
-                    color: '#ffffff',
-                    fontSize: '14px',
-                  }}
-                />
-              }
-            />
-          )
-        ) : isEmptyView || isSearchShow ? (
-          isSearchShow ? (
-            <EmptyViewNew
-              imageUrl={SHARED_PNGS.NoSearchResultsImage}
-              heading={'No Search Results Found'}
-              text={
-                'We couldn’t find any schemes matching your search. Try a different keyword.'
               }
               textContainerStyles={{
                 width: '320px',

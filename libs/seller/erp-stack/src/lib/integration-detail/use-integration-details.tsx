@@ -19,7 +19,7 @@ import {
 import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { KebabMenu } from '@zonofi/zo-components';
+import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -29,14 +29,18 @@ interface UseIntegrationDetailProps {
   id: AppListCodes;
   appId?: string;
   isInstallView?: boolean;
+  navigateToDataSyncTab?: () => void;
+  navigateToAppsTab?: () => void;
 }
-const allowedExtensions = ['text/xml'];
+
 export const useIntegrationDetail = ({
   availableIntegrations,
   id,
   handleBack,
   appId,
   isInstallView,
+  navigateToDataSyncTab,
+  navigateToAppsTab,
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -52,12 +56,10 @@ export const useIntegrationDetail = ({
   const [deleteApiKey, deleteApiKeyResponse] = useDeleteApiKeyMutation();
   const [changeApiKeyStatus, changeApiKeyStatusResponse] =
     useChangeApiKeyStatusMutation();
-  const [uploadedFile, setUploadedFile] = useState<File>();
-  const [isDragOver, setIsDragOver] = useState(false);
-  const [installed, setInstalled] = useState(false);
+  const [installed, setInstalled] = useState(isInstallView);
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
-
+  const [openConfigSettings, setOpenConfigSettings] = useState(false);
   const integration = availableIntegrations.find((item) => item.id === id);
 
   const metadata = useMemo(() => {
@@ -102,61 +104,23 @@ export const useIntegrationDetail = ({
     }
   }, [id]);
 
-  const openFileSelector = () => {
-    getDocumentAsync({
-      type: allowedExtensions.join(','),
-      multiple: false,
-    })
-      .then(handleFileResult)
-      .catch(console.log);
-  };
-  const onFileUpload = () => {
-    if (!uploadedFile) return;
+  const onFileUpload = (uploadedFile: File, option?: string) => {
     const formData = new FormData();
-    formData.append('files', uploadedFile, `customer-${uploadedFile?.name}`);
-
+    if (id === AppListCodes.TALLY) {
+      formData.append('files', uploadedFile);
+    } else {
+      formData.append('files', uploadedFile, `${option}-${uploadedFile?.name}`);
+    }
     erpFileUploadAPI({
       workspaceId,
       params: {
         syncType: 'Manual',
-        erpSystemCode: 'TALLY',
+        erpSystemCode: id === AppListCodes.TALLY ? 'TALLY' : 'CUSTOM',
         companyCode: workspaceCode,
-        isBulkUpload: false,
+        isBulkUpload: id === AppListCodes.TALLY ? false : true,
       },
       body: formData,
     });
-  };
-  const handleFileResult = (result: any) => {
-    const file = result?.output?.[0]?.file;
-
-    if (!file) return;
-
-    if (!allowedExtensions.includes(file.type)) {
-      showErrorToast(`Invalid file type uploaded`);
-      return;
-    }
-
-    setUploadedFile(file);
-  };
-  const showErrorToast = (msg: string) => {
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message: msg,
-        responseStatus: 'Upload failed!',
-        type: ErrorVariants.DANGER,
-      })
-    );
-  };
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragOver(false);
-
-    const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-
-    handleFileResult({ output: [{ file }] });
   };
   const handleGoBack = () => {
     handleBack();
@@ -167,6 +131,7 @@ export const useIntegrationDetail = ({
   };
 
   const handleConfirmInstall = () => {
+    console.log(appId);
     if (!appId) return;
     installAppAPI({
       body: {
@@ -182,7 +147,7 @@ export const useIntegrationDetail = ({
 
   const handleSuccessDone = () => {
     setIsSuccessModalOpen(false);
-    // handleBack();
+    handleBack();
   };
   const onUninstall = () => {
     if (!appId) return;
@@ -192,6 +157,7 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
+    navigateToAppsTab?.();
   };
   const getDescription = () => {
     switch (id) {
@@ -308,7 +274,8 @@ export const useIntegrationDetail = ({
     if (
       id === AppListCodes.ZOTOKAPIS ||
       id === AppListCodes.ZOSYNC ||
-      id === AppListCodes.TALLY
+      id === AppListCodes.TALLY ||
+      id === AppListCodes.CUSTOM
     ) {
       return [{ tabName: 'Details' }];
     }
@@ -330,8 +297,22 @@ export const useIntegrationDetail = ({
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
           apiKey: item.clientId,
+          status: (
+            <div
+              className={`primary-font-regular api-key-status ${
+                item.isActive ? 'active' : 'inactive'
+              }`}
+            >
+              {item.isActive ? 'Active' : 'Inactive'}
+            </div>
+          ),
           createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
-          createdBy: <></>,
+          createdBy: (
+            <div className="apps-integration-customer-detail primary-font-regular">
+              <ZoAvatar title={item.teamMember.employeeName || 'Unknown'} />
+              {item.teamMember.employeeName || 'Unknown'}
+            </div>
+          ),
           actions: (
             <KebabMenu
               styles={{ width: '100%' }}
@@ -343,8 +324,8 @@ export const useIntegrationDetail = ({
                 },
                 {
                   icon: SHARED_SVGS.DeactivateIconRed,
-                  text: 'Deactivate',
-                  onClick: () => onChangeStatus(item?.clientId, false),
+                  text: item.isActive ? 'Deactivate' : 'Activate',
+                  onClick: () => onChangeStatus(item?.clientId, !item.isActive),
                 },
                 {
                   icon: SHARED_SVGS.DeleteIconRed,
@@ -362,22 +343,12 @@ export const useIntegrationDetail = ({
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
       setIsSuccessModalOpen(true);
-      setInstalled(true);
     }
   }, [installAppAPIResponse]);
-  useEffect(() => {
-    if (unInstallAppAPIResponse?.isSuccess) {
-      setInstalled(false);
-    }
-  }, [unInstallAppAPIResponse]);
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
-      navigate(ALL_ROUTES.BULK_IMPORTS.path, {
-        state: {
-          tabName: 'Data Sync',
-        },
-      });
+      navigateToDataSyncTab?.();
     }
   }, [erpFileUploadAPIResponse]);
   useEffect(() => {
@@ -421,21 +392,17 @@ export const useIntegrationDetail = ({
     handleConfirmInstall,
     handleCancelInstall,
     handleSuccessDone,
-    openFileSelector,
     onFileUpload,
-    handleDrop,
-    isDragOver,
-    setIsDragOver,
     installed,
     installAppAPIResponse,
     onUninstall,
     unInstallAppAPIResponse,
-    uploadedFile,
-    setUploadedFile,
     erpFileUploadAPIResponse,
     getCredentialsData,
     getCredentialsResponse,
     onGenerateCredentials,
     generateCredentialsResponse,
+    openConfigSettings,
+    setOpenConfigSettings,
   };
 };

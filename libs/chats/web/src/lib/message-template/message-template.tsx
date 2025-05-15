@@ -76,6 +76,7 @@ const MessageTemplateView = forwardRef(
       tagValue,
       subTagValue,
       channelId,
+      msgType,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -127,7 +128,7 @@ const MessageTemplateView = forwardRef(
     return (
       <div
         ref={ref}
-        className={`message-template ${variant} ${envelope?.message?.type} ${
+        className={`message-template ${variant} ${msgType} ${
           connectedThread && 'have-reply'
         }`}
         style={{

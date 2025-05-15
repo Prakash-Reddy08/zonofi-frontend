@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import './survey-details-screen.scss';
 import {
   ColumnConfig,
+  Element,
   FormJson,
   ListSurveyFormType,
   SurveyDetailsResponseFormAnswer,
@@ -122,7 +123,30 @@ export const useSurveyDetailsScreen = () => {
 
       const answers = item.answers || {};
       Object.entries(answers).forEach(([key, value]) => {
-        row[key] = Array.isArray(value) ? value.join(', ') : value;
+        console.log(key, value);
+        let formJsonObj: Element;
+        for (
+          let i = 0;
+          i < fetchSurveyDetailsAPIResponse?.data?.formJson?.pages.length;
+          i++
+        ) {
+          let page = fetchSurveyDetailsAPIResponse?.data?.formJson?.pages?.[i];
+          let elements = page?.elements;
+          formJsonObj = elements?.find((j) => j?.title === key);
+        }
+        let val = value;
+        if (Array.isArray(value)) {
+          val = value.join(', ');
+        } else {
+          if (formJsonObj?.choices && formJsonObj?.choices?.length) {
+            val =
+              formJsonObj?.choices &&
+              formJsonObj?.choices?.find((j) => j?.value === value)?.text;
+          } else {
+            val = String(value);
+          }
+        }
+        row[key] = val;
       });
 
       return row;

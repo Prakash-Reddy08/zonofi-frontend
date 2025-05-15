@@ -24,9 +24,11 @@ export const EmptyViewNew: React.FC<EmptyViewNewProps> = ({
           ...textContainerStyles,
         }}
       >
-        <span className="empty-view-new-text-heading primary-font-semibold">
-          {heading}
-        </span>
+        {heading && (
+          <span className="empty-view-new-text-heading primary-font-semibold">
+            {heading}
+          </span>
+        )}
         <span className="empty-view-new-text-subheading primary-font-regular">
           {text}
         </span>
