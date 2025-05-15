@@ -450,6 +450,8 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         onClose={() => {
           setIsWabaSetupDrawerOpen(false);
         }}
+        setWabaSetupStarted={setWabaSetupStarted}
+        wabaSetupStarted={wabaSetupStarted}
       />
     </div>
   );
