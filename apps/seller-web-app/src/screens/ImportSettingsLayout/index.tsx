@@ -48,6 +48,9 @@ export const ImportSettingsLayout: React.FC = () => {
   //     setSelectedTab(0);
   //   }
   // }, []);
+  const navigateToDataSyncTab = () => {
+    setSelectedTab(0);
+  };
   useEffect(() => {
     if (selectedTab === 2) {
       appsListAPI({
@@ -58,14 +61,15 @@ export const ImportSettingsLayout: React.FC = () => {
     }
   }, [selectedTab]);
 
-  useEffect(() => {
-    if (tabName) {
-      const tabIndex = tabs.findIndex((tab) => tab.tabName === tabName);
-      if (tabIndex !== -1) {
-        setSelectedTab(tabIndex);
-      }
-    }
-  }, [tabName]);
+  //   useEffect(() => {
+  //     if (tabName) {
+  //       const tabIndex = tabs.findIndex((tab) => tab.tabName === tabName);
+  //       console.log(tabName, tabIndex, 'TabName');
+  //       if (tabIndex !== -1) {
+  //         setSelectedTab(tabIndex);
+  //       }
+  //     }
+  //   }, [tabName]);
   useEffect(() => {
     if (appsListAPTResponse.isSuccess) {
       if (appsListAPTResponse.data.length > 0) {
@@ -134,6 +138,7 @@ export const ImportSettingsLayout: React.FC = () => {
             }
             handleBack={() => {}}
             isInstallView
+            navigateToDataSyncTab={navigateToDataSyncTab}
           />
         </div>
       )}

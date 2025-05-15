@@ -14,6 +14,8 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -36,6 +38,7 @@ import { useProductPerformanceReport } from './hooks/useProductPerformanceReport
 export const ProductPerformanceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,
@@ -145,7 +148,29 @@ export const ProductPerformanceReportScreen: React.FC = () => {
               <TableSkeleton columnCount={5} />
             </div>
           ) : tableData?.length === 0 ? (
-            <EmptyReportScreen />
+            searchText ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any reports matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoReportsImage}
+                heading={'No Reports Available'}
+                text={
+                  'No data available for the selected date range. Track SKUs, customers, CFAs, and order metrics here once activity begins'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
+              />
+            )
           ) : (
             <ReportList
               reportsData={tableData ?? []}

@@ -127,6 +127,7 @@ export interface SurveyDetailsResponse {
   createdOn: string;
   totalResponses: number;
   title: string;
+  description: string;
   formAnswers: SurveyDetailsResponseFormAnswer[];
 }
 
@@ -153,5 +154,18 @@ export interface CreateSurveyFormRequest {
     formType: string;
     workspaceId: string;
     isActive: boolean;
+  };
+}
+
+export interface UpdateSurveyFormByIdRequest {
+  formId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    isActive?: boolean;
+    title?: string;
+    description?: string;
+    formJson?: FormJson;
   };
 }

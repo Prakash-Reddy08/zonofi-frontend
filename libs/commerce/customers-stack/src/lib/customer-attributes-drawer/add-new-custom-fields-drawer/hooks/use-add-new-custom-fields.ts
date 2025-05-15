@@ -420,7 +420,7 @@ export const useAddNewCustomFields = ({
             description: customFieldsFormData.description,
             isRequired: customFieldsFormData.fieldProps.isRequired ?? false,
             workspaceId: workspaceId,
-            attributeKey: customFieldsFormData.displayName.replace(' ', '_'),
+            attributeKey: customFieldsFormData.displayName.replace(/ /g, '_'),
             dataType:
               fieldTypeToDataTypeMap[customFieldsFormData.fieldType.value],
             validationRules: validationRules,

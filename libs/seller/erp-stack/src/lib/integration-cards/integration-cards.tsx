@@ -34,10 +34,9 @@ export const IntegrationCard: React.FC<IntegrationCardProps> = ({
 
   return (
     <div
-      style={{
-        filter: !isAvailable ? 'grayscale(1)' : 'none',
-      }}
-      className={`integration-card ${!isAvailable ? 'card-disable' : ''}`}
+      className={`integration-card ${!isAvailable ? 'card-disable' : ''} ${
+        id === AppListCodes.ZOTOKAPIS ? 'special' : ''
+      }`}
     >
       <div className="integration-card__header">
         <div className="integration-card__logo-container">

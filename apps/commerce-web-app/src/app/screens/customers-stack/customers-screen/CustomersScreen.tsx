@@ -85,7 +85,7 @@ import {
   ThemeContext,
   Tooltip,
   colors,
-  Hoverable
+  Hoverable,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -101,6 +101,7 @@ import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import usertour from 'usertour.js';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface SortBy {
   sortBy: string;
@@ -221,7 +222,7 @@ const Customers: React.FC = () => {
 
   /* ... assigned team members to customer related props   START ...*/
   const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
-  
+
   const [assignedTeamMembers, setAssignedTeamMembers] =
     useState<AssignedTeamMember>({
       customerId: '',
@@ -294,11 +295,14 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     isChecklistSidebarRendering &&
-      dispatch(updateChecklistItemCompleted('Review Customer List'));
-    setTimeout(
-      () => dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
-      5000
-    );
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Customer List'));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
+        //   5000
+        // );
+      })();
   }, [location]);
 
   const navigateBackToHome = () => {
@@ -801,7 +805,7 @@ const Customers: React.FC = () => {
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
-        {( hovered ) => (
+        {(hovered) => (
           <CustomPopUp
             open={popup}
             disabled={assignSegments || removeSegments}
@@ -888,7 +892,7 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setIsOpenDrawer({ open: true, type: 'new' });
@@ -964,16 +968,15 @@ const Customers: React.FC = () => {
                 </Hoverable>
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
-
                         setSelectedAction(
                           selectedAction === CustomerActions.SyncFromWhatApp
                             ? ''
                             : CustomerActions.SyncFromWhatApp
                         );
-                        goToSyncCustomers()
+                        goToSyncCustomers();
                       }}
                       style={{
                         backgroundColor:
@@ -990,8 +993,8 @@ const Customers: React.FC = () => {
                           height={18}
                           colors={{
                             fill:
-                            selectedAction === CustomerActions.SyncFromWhatApp ||
-                              hovered
+                              selectedAction ===
+                                CustomerActions.SyncFromWhatApp || hovered
                                 ? '#000'
                                 : '#000',
                           }}
@@ -1001,8 +1004,8 @@ const Customers: React.FC = () => {
                             styles.listText,
                             {
                               color:
-                                selectedAction === CustomerActions.SyncFromWhatApp ||
-                                hovered
+                                selectedAction ===
+                                  CustomerActions.SyncFromWhatApp || hovered
                                   ? theme.text.primary
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -1018,10 +1021,9 @@ const Customers: React.FC = () => {
                 </Hoverable>
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
-     
                         setSelectedAction(
                           selectedAction === CustomerActions.BulkUpload
                             ? ''
@@ -1071,7 +1073,7 @@ const Customers: React.FC = () => {
                 </Hoverable>
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         goToUploadCustomersHistory();
@@ -1177,7 +1179,7 @@ const Customers: React.FC = () => {
                 </Hoverable> */}
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setSelectedAction(
@@ -1228,7 +1230,7 @@ const Customers: React.FC = () => {
                   )}
                 </Hoverable>
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setSelectedAction(
@@ -1299,7 +1301,7 @@ const Customers: React.FC = () => {
                   }}
                 ></div>
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setSelectedAction(
@@ -1360,7 +1362,7 @@ const Customers: React.FC = () => {
   const EmptyViewCreateCustomerDropdown = () => {
     return (
       <Hoverable>
-        {( hovered ) => (
+        {(hovered) => (
           <CustomPopUp
             open={createCustomerPopup}
             onOpen={() => {
@@ -1446,7 +1448,7 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setIsOpenDrawer({ open: true, type: 'new' });
@@ -1522,7 +1524,7 @@ const Customers: React.FC = () => {
                 </Hoverable>
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         goToUploadOrder();
@@ -1574,7 +1576,7 @@ const Customers: React.FC = () => {
                   )}
                 </Hoverable>
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         goToUploadCustomersHistory();
@@ -2129,7 +2131,7 @@ const Customers: React.FC = () => {
             }}
           />
         </div>
-        {response?.isFetching ? (
+        {response?.isFetching || response?.isLoading ? (
           <View
             // @ts-ignore
             style={{ height: '83vh' }}
@@ -2139,20 +2141,40 @@ const Customers: React.FC = () => {
               columnCount={5}
             />
           </View>
-        ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
-          response?.isSuccess && (
+        ) : listData?.length === 0 ? (
+          searchText.length !== 0 ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any customers matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoCustomersImage}
               text={'No customers added yet, would you like to add now?'}
-              button={<EmptyViewCreateCustomerDropdown />}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                  }}
+                  label={'Add Customer'}
+                  startIcon={
+                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                  }
+                  style={{
+                    width: '150px',
+                    color: '#ffffff',
+                    fontSize: '14px',
+                  }}
+                />
+              }
             />
           )
-        ) : isEmptyView ? (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoCustomersImage}
-            text={'No customers added yet, would you like to add now?'}
-            button={<EmptyViewCreateCustomerDropdown />}
-          />
         ) : (
           <div
             style={{
@@ -2335,7 +2357,6 @@ const Customers: React.FC = () => {
           }}
         />
       )}
-      
     </>
   );
 };

@@ -2,9 +2,7 @@ import {
   dispatch,
   getChecklistItemCompleted,
   getChecklistSidebarCompletionStatus,
-  getChecklistTemplateSideabar,
   getUserId,
-  isSidebarStateChanged,
   updateActiveChecklistTaskItem,
   updateChecklistSidebarCompletionStatus,
   useAppSelector,
@@ -15,17 +13,12 @@ import { useLocation } from 'react-router-dom';
 import hash from 'object-hash';
 import {
   collection,
-  addDoc,
   getDocs,
   updateDoc,
   doc,
   onSnapshot,
 } from 'firebase/firestore';
-import {
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
-  TemplateItems,
-} from '@zonofi/shared';
+import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 interface StepState {
   id: string;
@@ -359,7 +352,6 @@ export const useChecklistDrawer = () => {
         userID
       ]?.find((item) => item?.title === completedChecklistItems);
       console.log('tobeCompletedChecklistEvent', toBeCompletedChecklistEvent);
-      dispatch(updateActiveChecklistTaskItem(''));
       !toBeCompletedChecklistEvent?.isCompleted &&
         (async () => {
           await handleTaskCompleted(toBeCompletedChecklistEvent);
