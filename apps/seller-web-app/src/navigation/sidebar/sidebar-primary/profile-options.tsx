@@ -233,7 +233,7 @@ const Item: React.FC<{
 }> = ({ className = 'item-text', text, icon, onClick }) => {
   return (
     <div className="profile-section section-item" onClick={onClick}>
-      <div className={className}>{text}</div>
+      <div className={`primary-font-regular ${className}`}>{text}</div>
       <img alt={text} src={icon} width={'20px'} height={'20px'} />
     </div>
   );
