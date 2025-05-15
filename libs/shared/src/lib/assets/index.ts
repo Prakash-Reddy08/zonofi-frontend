@@ -542,6 +542,8 @@ import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
+import MetaIcon from './pngs/meta-logo.png';
+import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
 
 export const SHARED_LOTTIES = {
@@ -599,6 +601,7 @@ export const SHARED_PNGS = {
   NoCustomFieldsImage,
   NoSearchResultsImage,
   NoFormsImage,
+  MetaIcon,
   NoReportsImage,
   NoTeamMembers,
   NoWabaImage,
@@ -1096,6 +1099,7 @@ export const SHARED_SVGS = {
   RazorpayIcon,
   GoogleSheetIcon,
   OoduIcon,
+  RefreshIconNew,
   ArrowDownWhite,
 };
 

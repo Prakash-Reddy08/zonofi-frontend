@@ -22,6 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
+import WabaSetupDrawer from '../waba-setup-drawer/wabaSetupDrawer';
 
 export interface HomeScreenNewProps {
   userId: string;
@@ -35,6 +36,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
     0
   );
+  const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -308,7 +310,14 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                           )
                         );
                         dispatch(updateActiveChecklistTaskItem(''));
-                        if (_.startCase(item.name) in RedirectChecklistRoutes) {
+
+                        if (item?.name === 'Set Up WABA') {
+                          console.log('setting waba setup drawer open 87555');
+                          setIsWabaSetupDrawerOpen(true);
+                        } else if (
+                          _.startCase(item.name) in RedirectChecklistRoutes
+                        ) {
+                          console.log('navigating to : 87555', item?.name);
                           navigate(
                             RedirectChecklistRoutes[_.startCase(item.name)]
                               .route
@@ -338,6 +347,12 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
         </div>
       </div>
+      <WabaSetupDrawer
+        isOpen={isWabaSetupDrawerOpen}
+        onClose={() => {
+          setIsWabaSetupDrawerOpen(false);
+        }}
+      />
     </div>
   );
 };
