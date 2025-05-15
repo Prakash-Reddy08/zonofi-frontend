@@ -3,7 +3,7 @@ import _ from 'lodash';
 import * as React from 'react';
 
 import { PopupActions } from 'reactjs-popup/dist/types';
-import { ThemeContext } from '../contexts/ThemeContext';
+import { ThemeContext } from '../../../../../shared/src/lib/contexts/ThemeContext';
 
 type DiscountType = 'percent' | 'direct';
 

@@ -236,22 +236,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const tabs = [
     {
       tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Details"
-          icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.DetailsGreen} />
-          //     ) : (
-          //       <img src={SVGS.DetailsBlue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.Details} />
-          //   )
-          // }
-        />
+        <DrawerTab focused={focus} text="Details" />
       ),
       tabView: (
         <CustomerDetails
@@ -263,10 +248,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           closeDrawer={closeDrawer}
           assignActionHandler={assignActionHandler}
           handleGetCustomerDetails={handleGetCustomerDetails}
-          // enableIcon={enableIcon}
-          // enableIcon={enableIcon}
         />
-        /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
       ),
     },
     {
@@ -274,18 +256,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         <DrawerTab
           focused={focus}
           text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
-          icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.CFAGreen} />
-          //     ) : (
-          //       <img src={SVGS.CFAblue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.CFA} />
-          //   )
-          // }
         />
       ),
       tabView: (
@@ -299,7 +269,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     },
     {
       tabOption: (focus: boolean) => (
-        <DrawerTab focused={focus} text={'Custom Fields'} icon={<></>} />
+        <DrawerTab focused={focus} text={'Custom Fields'} />
       ),
       tabView: (
         <CustomFieldsView
