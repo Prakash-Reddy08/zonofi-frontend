@@ -520,6 +520,7 @@ import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
 import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
+import { ReactComponent as ChecklistCompletion } from './svgs/checklist-completion.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -619,6 +620,7 @@ export const SHARED_SVGS = {
   RightArrowComp,
   PlaceholderComp,
   ChecklistCompletedComp,
+  ChecklistCompletion: ChecklistCompletion,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,

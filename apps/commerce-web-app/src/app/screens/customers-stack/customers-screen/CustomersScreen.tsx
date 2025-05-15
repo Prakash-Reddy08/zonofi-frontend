@@ -785,14 +785,21 @@ const Customers: React.FC = () => {
   }, [response]);
 
   useEffect(() => {
-    if (shouldCloseDrawer) {
+    if (shouldCloseDrawer === 'details') {
       console.log(
         'isOpenCustomerDetailsDrawer',
         isCustomerDetailsDrawerOpen,
         shouldCloseDrawer
       );
       setIsCustomerDetailsDrawerOpen(false);
-      dispatch(updateCloseDrawer(false));
+      dispatch(updateCloseDrawer(null));
+    }
+    if (shouldCloseDrawer === 'add') {
+      setIsOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+      dispatch(updateCloseDrawer(null));
     }
   }, [shouldCloseDrawer]);
 
@@ -855,7 +862,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -1411,7 +1418,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>

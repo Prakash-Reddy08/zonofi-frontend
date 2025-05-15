@@ -20,7 +20,15 @@ export interface workspaceState {
   expandPanelFromHomeScreen: Expanded;
   pauseTourRun: boolean;
   currentTourStepIndex: number;
-  closeDrawer: boolean;
+  closeDrawer: 'add' | 'details' | null;
+  showChecklistCompletionModal: {
+    completedChecklist:
+      | 'Build Customer List'
+      | 'Create Your Digital Catalog'
+      | 'Set Up WABA'
+      | 'Launch Your Campaign'
+      | null;
+  };
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -71,7 +79,8 @@ export const initialWorkspaceState: workspaceState = {
   expandPanelFromHomeScreen: null,
   pauseTourRun: false,
   currentTourStepIndex: 0,
-  closeDrawer: false,
+  closeDrawer: null,
+  showChecklistCompletionModal: { completedChecklist: null },
 };
 
 export const workspaceSlice = createSlice({
@@ -151,8 +160,11 @@ export const workspaceSlice = createSlice({
     updateCurrentTourStepIndex(state, action: PayloadAction<number>) {
       state.currentTourStepIndex = action.payload;
     },
-    updateCloseDrawer(state, action: PayloadAction<boolean>) {
+    updateCloseDrawer(state, action: PayloadAction<'add' | 'details' | null>) {
       state.closeDrawer = action.payload;
+    },
+    updateShowChecklistCompletionModal(state, action: PayloadAction<any>) {
+      state.showChecklistCompletionModal = action.payload;
     },
   },
 });
@@ -177,6 +189,7 @@ export const {
   updatePauseTourRun,
   updateCurrentTourStepIndex,
   updateCloseDrawer,
+  updateShowChecklistCompletionModal,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -263,4 +276,8 @@ export const getCurrentTourStepIndex = createSelector(
 export const getCloseDrawer = createSelector(
   getWorkspaceState,
   (state) => state.closeDrawer
+);
+export const getShowChecklistCompletionModal = createSelector(
+  getWorkspaceState,
+  (state) => state.showChecklistCompletionModal
 );
