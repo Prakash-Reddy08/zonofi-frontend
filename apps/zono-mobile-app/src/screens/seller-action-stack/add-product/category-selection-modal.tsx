@@ -1,3 +1,5 @@
+import React from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
 import {
@@ -22,8 +24,6 @@ import {
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import React from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { CategoryCheckboxItem } from './category-checkbox';
@@ -135,19 +135,16 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
 
       return false;
     };
+
     const RecurseRender: React.FC<{
       categoryItem: SelectCategoryItem;
     }> = ({ categoryItem }) => {
       const [isExpanded, setIsExpanded] = React.useState<boolean>(true);
-      // const isExpanded = useSharedValue(true);
+
       if (categoryItem.children.length) {
         return (
           <View
-            style={[
-              globalStyles.flex1,
-              globalStyles.mL16,
-              globalStyles.gap16,
-            ]}
+            style={[globalStyles.flex1, globalStyles.mL16, globalStyles.gap16]}
           >
             <Divider
               style={[
@@ -187,8 +184,8 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
             </TouchableOpacity>
 
             {isExpanded &&
-              categoryItem.children.map((cItem) => (
-                <RecurseRender categoryItem={cItem} />
+              categoryItem.children.map((cItem, index) => (
+                <RecurseRender key={`child-${index}`} categoryItem={cItem} />
               ))}
           </View>
         );
@@ -204,7 +201,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
     };
 
     const renderItem = ({ item }: { item: SelectCategoryItem }) => {
-      if (!item.children.length)
+      if (!item.children.length) {
         return (
           <View
             style={[
@@ -217,12 +214,15 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
               {
                 backgroundColor: colors['lightTheme'].white,
                 borderColor: colors['lightTheme'].cloudedPearl,
+                overflow: 'hidden',
               },
             ]}
           >
             <RecurseRender categoryItem={item} />
           </View>
         );
+      }
+
       return (
         <View
           style={[
@@ -243,36 +243,35 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
           >
             {upperCase(item.name)}
           </Text>
-          <ScrollView
-            showsHorizontalScrollIndicator={false}
-            horizontal
-            keyboardShouldPersistTaps="handled"
+
+          <View
             style={[
-              globalStyles.flex1,
-              globalStyles.borderRd12,
-              globalStyles.borderWidth1,
-              {
-                backgroundColor: colors['lightTheme'].white,
-                borderColor: colors['lightTheme'].cloudedPearl,
-              },
-            ]}
-            contentContainerStyle={[
-              globalStyles.flexColumn,
-              globalStyles.gap28,
-              globalStyles.pH12,
-              globalStyles.pV12,
               globalStyles.borderWidth1,
               globalStyles.borderRd12,
               {
                 backgroundColor: colors['lightTheme'].white,
                 borderColor: colors['lightTheme'].cloudedPearl,
+                overflow: 'hidden',
               },
             ]}
           >
-            {item.children.map((cItem) => (
-              <RecurseRender categoryItem={cItem} />
-            ))}
-          </ScrollView>
+            <ScrollView
+              showsHorizontalScrollIndicator={false}
+              horizontal
+              keyboardShouldPersistTaps="handled"
+              style={[globalStyles.flex1]}
+              contentContainerStyle={[
+                globalStyles.flexColumn,
+                globalStyles.gap28,
+                globalStyles.pH12,
+                globalStyles.pV12,
+              ]}
+            >
+              {item.children.map((cItem, index) => (
+                <RecurseRender key={`child-${index}`} categoryItem={cItem} />
+              ))}
+            </ScrollView>
+          </View>
         </View>
       );
     };
