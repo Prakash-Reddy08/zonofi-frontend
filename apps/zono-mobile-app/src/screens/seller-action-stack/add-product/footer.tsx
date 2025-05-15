@@ -1,4 +1,5 @@
 import { RouteProp, useRoute } from '@react-navigation/native';
+import { isIos } from '@zonofi/common';
 import {
   getIsDistributorFlow,
   useAppSelector,
@@ -54,7 +55,8 @@ export const Footer: React.FC<FooterProps> = ({ onUpdateCurrentScreen }) => {
         globalStyles.gap16,
         globalStyles.alignItemsCenter,
         globalStyles.pH16,
-        globalStyles.pV16,
+        isIos() ? globalStyles.pV0 : globalStyles.pV16,
+        isIos() && globalStyles.pT16,
         isShowCart && styles.showCart,
       ]}
     >

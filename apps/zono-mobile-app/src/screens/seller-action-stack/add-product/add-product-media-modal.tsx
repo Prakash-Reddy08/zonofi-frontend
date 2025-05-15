@@ -25,6 +25,7 @@ import { Divider } from 'react-native-paper';
 import { v4 as uuidv4 } from 'uuid';
 import { GalleryContainer } from './gallery-container';
 import { PhotoProps } from './type';
+import { isIos } from '@zonofi/common';
 
 interface Props {
   onMediaUpload: (
@@ -192,9 +193,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
           onLayout={handleContentLayout}
           style={[
             globalStyles.flex1,
-            {
-              backgroundColor: colors['lightTheme'].cloudedPearl,
-            },
+            { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
         >
           <BottomSheetModalHeader
@@ -213,12 +212,10 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
           {!galleryPhotosSelectedCount && (
             <View
               style={[
-                globalStyles.mB16,
+                isIos() ? globalStyles.mB50 : globalStyles.mB24,
                 globalStyles.mH16,
                 globalStyles.borderRd12,
-                {
-                  backgroundColor: colors['lightTheme'].white,
-                },
+                { backgroundColor: colors['lightTheme'].white },
               ]}
             >
               {actions.map((action, index) => (
@@ -277,7 +274,13 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
             </View>
           )}
           {!!galleryPhotosSelectedCount && (
-            <View style={[globalStyles.pH16, globalStyles.p16]}>
+            <View
+              style={[
+                globalStyles.pH16,
+                globalStyles.pV16,
+                isIos() && globalStyles.pB30,
+              ]}
+            >
               <GradientButton
                 onPress={onButtonPress}
                 isLoading={isLoading}

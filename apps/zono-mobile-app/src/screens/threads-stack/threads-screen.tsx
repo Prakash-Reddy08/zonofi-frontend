@@ -23,6 +23,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { isAndroid } from '@zonofi/common';
 
 const THREADS_FILTER_SCREEN: Record<
   ThreadsScreenTabs,
@@ -79,9 +80,7 @@ export const ThreadsScreen: React.FC<
     <ScreenWrapper
       containerStyle={[
         { backgroundColor: colors['lightTheme'].background },
-        {
-          marginBottom: route?.params?.bottomInsets,
-        },
+        { marginBottom: isAndroid() ? route?.params?.bottomInsets : 0 },
       ]}
     >
       <TopHeader

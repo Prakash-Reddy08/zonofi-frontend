@@ -3,7 +3,7 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { AddToCartVariant, SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
@@ -27,11 +27,10 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
     schemeItem?.startsAt,
     schemeItem?.endsAt
   );
-  const {
-    status: statusText,
-    color: statusColor,
-    backgroundColor: statusBackgroundColor,
-  } = getSchemeStatusConfig(schemeItem?.startsAt, schemeItem?.endsAt);
+  const { status: statusText } = getSchemeStatusConfig(
+    schemeItem?.startsAt,
+    schemeItem?.endsAt
+  );
 
   const promotionType = schemeItem.promotionType;
 
@@ -63,9 +62,10 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
             <Text
               style={[
-                globalStyles.textSecondaryGreyHmedium14,
-                { fontSize: 12 },
+                globalStyles.textSecondaryGreyHmedium12,
+                { maxWidth: ACTUAL_WIDTH * 0.58 },
               ]}
+              numberOfLines={1}
             >
               {`${Strings.SKU_X.replace('X', '')}`}
               <Text

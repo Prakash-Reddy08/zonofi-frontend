@@ -1153,6 +1153,11 @@ export const globalStyles = StyleSheet.create({
     fontSize: 8,
     ...fonts.ttHovesBold,
   },
+  textSecondaryGreyHmedium12: {
+    fontSize: 12,
+    color: colors['lightTheme'].textSecondaryGRey,
+    ...fonts.ttHovesMedium,
+  },
   textSecondaryGreyHmedium14: {
     fontSize: 14,
     color: colors['lightTheme'].textSecondaryGRey,
@@ -1706,7 +1711,7 @@ export const globalStyles = StyleSheet.create({
   centerHeaderText: {
     flex: 1,
     alignItems: 'center',
-    marginRight: 45,
+    marginRight: 40,
   },
   bottomSheetIndicator: {
     backgroundColor: colors['lightTheme'].silverSand,

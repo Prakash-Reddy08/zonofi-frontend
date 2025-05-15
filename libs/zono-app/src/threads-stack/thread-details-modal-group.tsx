@@ -29,6 +29,7 @@ import { colors, globalStyles } from '../styles';
 import { RemoveThreadBottomSheet } from './remove-thread-modal';
 import { ThreadDetailSection } from './thread-detail-section';
 import { SVGS } from '../assets';
+import { isIos } from '@zonofi/common';
 
 interface ThreadDetailsModalGroupProps {
   memberSelected: ChannelTeamMember | undefined;
@@ -223,6 +224,9 @@ export const ThreadDetailsModalGroup = forwardRef(
               <RemoveFromThreadBottomModal />
             )
           }
+          containerStyle={{
+            ...(isIos() ? globalStyles.pB20 : {}),
+          }}
         />
 
         <ModalWrapper

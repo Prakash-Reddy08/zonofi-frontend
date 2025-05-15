@@ -8,6 +8,7 @@ import {
   ThreadCustomerMemberList,
   ThreadMediaComponent,
 } from '../thread-screen-details';
+import { isAndroid } from '@zonofi/common';
 
 export const IssueDetailsComponent: React.FC = () => {
   const navigation = useNavigation();
@@ -19,7 +20,6 @@ export const IssueDetailsComponent: React.FC = () => {
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
@@ -31,6 +31,7 @@ export const IssueDetailsComponent: React.FC = () => {
       <ScrollView
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={[isAndroid() && globalStyles.pB20]}
       >
         <IssueHeaderComponent />
         <ThreadMediaComponent />

@@ -81,6 +81,7 @@ export const SearchView = <T,>({
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 globalStyles.pL16,
                 globalStyles.pR8,
+                globalStyles.mT10,
               ]}
             >
               <Text
@@ -208,6 +209,7 @@ export const SearchView = <T,>({
                 <ActivityIndicator
                   size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
+                  style={[globalStyles.mT5]}
                 />
               ) : null
             }
@@ -215,6 +217,7 @@ export const SearchView = <T,>({
               !(isLoading && searchType === SearchType.IMAGE) && {
                 paddingHorizontal: 16,
                 paddingTop: 6,
+                paddingBottom: 30,
               }
             }
             extraData={extraData}
