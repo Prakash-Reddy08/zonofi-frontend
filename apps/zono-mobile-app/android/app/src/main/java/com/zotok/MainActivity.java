@@ -6,7 +6,6 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactActivityDelegate;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
 import com.facebook.react.ReactInstanceManager;
-import com.facebook.react.ReactNativeHost;
 import com.facebook.react.bridge.WritableNativeMap;
 
 import android.content.Intent;
@@ -15,10 +14,10 @@ import android.net.Uri;
 import android.util.Log;
 import androidx.annotation.Nullable;
 import android.content.ContentResolver;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.provider.OpenableColumns;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -29,45 +28,48 @@ public class MainActivity extends ReactActivity {
     private static final String TAG = "MAIN_ACTIVITY";
     private static WritableNativeMap sharedFileInfo = null;
 
-    /**
-     * Returns the name of the main component registered from JavaScript. This
-     * is used to schedule rendering of the component.
-     */
     @Override
     protected String getMainComponentName() {
         return "Zotok";
     }
 
-    /**
-     * Returns the instance of the {@link ReactActivityDelegate}. Here we use a
-     * util class {@link
-     * DefaultReactActivityDelegate} which allows you to easily enable Fabric
-     * and Concurrent React (aka React 18) with two boolean flags.
-     */
     @Override
     protected ReactActivityDelegate createReactActivityDelegate() {
         return new DefaultReactActivityDelegate(
                 this,
                 getMainComponentName(),
-                // If you opted-in for the New Architecture, we enable the Fabric Renderer.
-                DefaultNewArchitectureEntryPoint.getFabricEnabled() // fabricEnabled
-        // If you opted-in for the New Architecture, we enable Concurrent React (i.e.
-        // React 18).
-        // DefaultNewArchitectureEntryPoint.getConcurrentReactEnabled() //
-        // concurrentRootEnabled
-        );
+                DefaultNewArchitectureEntryPoint.getFabricEnabled());
     }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(null);
+
+        // ✅ Set app alive flag
+        getSharedPreferences("app_state", MODE_PRIVATE)
+                .edit()
+                .putBoolean("isAppAlive", true)
+                .apply();
+
         String newRelicToken = BuildConfig.NEW_RELIC_ANDROID_TOKEN;
         NewRelic.withApplicationToken(newRelicToken)
                 .start(this.getApplicationContext());
+
         Log.d(TAG, "onCreate: handling intent");
         if (getIntent() != null) {
             handleIncomingShareIntent(getIntent(), false);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
+        // ✅ Clear app alive flag
+        getSharedPreferences("app_state", MODE_PRIVATE)
+                .edit()
+                .putBoolean("isAppAlive", false)
+                .apply();
     }
 
     @Override
@@ -107,7 +109,6 @@ public class MainActivity extends ReactActivity {
             } else {
                 Log.d(TAG, "handleIncomingShareIntent: fileUri is null");
             }
-
         }
     }
 
@@ -143,7 +144,6 @@ public class MainActivity extends ReactActivity {
             } else if (value instanceof Boolean) {
                 writableMap.putBoolean(entry.getKey(), (Boolean) value);
             }
-            // Add more type handling as needed
         }
         return writableMap;
     }

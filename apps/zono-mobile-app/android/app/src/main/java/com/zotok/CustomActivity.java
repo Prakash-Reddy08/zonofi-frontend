@@ -3,6 +3,7 @@ package com.zotok;
 import android.os.Bundle;
 import android.view.WindowManager;
 
+import androidx.annotation.Nullable;
 import com.facebook.react.ReactActivity;
 
 public class CustomActivity extends ReactActivity {
@@ -13,10 +14,10 @@ public class CustomActivity extends ReactActivity {
     }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // These flags ensure the activity shows on lock screen and wakes the device
+        // Show on lock screen and wake device
         getWindow().addFlags(
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
                         WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
