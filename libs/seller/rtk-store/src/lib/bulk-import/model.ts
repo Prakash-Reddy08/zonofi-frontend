@@ -1016,6 +1016,7 @@ export interface GetCredentialsResponse {
       employeeName: string;
       employeeCode: string;
     };
+    isActive: boolean;
   }[];
   totalRecords: number;
   startRecord: number;

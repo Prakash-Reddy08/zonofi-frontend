@@ -2,6 +2,8 @@ import React, { useContext } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -9,6 +11,7 @@ import {
 import { EmptyView } from '@zonofi/seller-design-system';
 import { useErpDataSyncList } from './hooks/use-erp-data-sync-list';
 import { ErpSyncConfigDrawer } from '@zonofi/seller-erp-stack';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface ERPDataSyncListProps {
   goToSetup: () => any;
@@ -103,16 +106,30 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
         <TableSkeleton columnCount={5} />
       ) : listErpUploadsAPIResponse?.data?.records?.length === 0 ||
         listErpUploadsAPIResponse?.isError ? (
-        <EmptyView
-          header="No records found"
-          image={SHARED_SVGS.InfoIcon}
-          subHeader={
-            <>
-              No data sync has been initiated yet. Click on the settings icon to
-              set up automatic data sync from your ERP.
-              <br /> To create a manual sync, click on the “New Data Sync”
-              button.
-            </>
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoSyncImage}
+          heading="No Sync’s Available"
+          text={
+            'No data syncs yet. Connect with your ERP to automatically fetch and sync business data like orders, invoices, and payments'
+          }
+          textContainerStyles={{
+            width: '570px',
+          }}
+          button={
+            <ZoButton
+              onClick={() => {
+                goToSetup();
+              }}
+              label={'New Data Sync'}
+              startIcon={
+                <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+              }
+              style={{
+                width: '156px',
+                color: '#ffffff',
+                fontSize: '14px',
+              }}
+            />
           }
         />
       ) : (

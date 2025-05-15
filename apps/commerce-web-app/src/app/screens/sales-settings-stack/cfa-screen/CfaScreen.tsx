@@ -29,8 +29,11 @@ import {
 import {
   CustomPopUp,
   CustomSvg,
+  EmptyViewNew,
   Environment,
   LinearGradientCard,
+  SHARED_PNGS,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -43,6 +46,7 @@ import Icon from 'react-native-easy-icon';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -472,12 +476,37 @@ export const CfaScreen: React.FC = () => {
           setSortDirection={setSortDirection}
           onClickEdit={onClickEdit}
         />
+      ) : searchTerm ? (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoSearchResultsImage}
+          heading={'No Search Results Found'}
+          text={
+            'We couldn’t find any cfas matching your search. Try a different keyword.'
+          }
+          textContainerStyles={{
+            width: '320px',
+          }}
+        />
       ) : (
-        <EmptyView
-          image={SVGS.NoCFA}
-          header={'No CFAs records found.'}
-          subHeader={''}
-          minHeight="83vh"
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoCfaImage}
+          text={'No customers added yet, would you like to add now?'}
+          button={
+            <ZoButton
+              onClick={() => {
+                setIsOpenDrawer({ open: true, type: 'new' });
+              }}
+              label={'Add CFA'}
+              startIcon={
+                <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+              }
+              style={{
+                width: '115px',
+                color: '#ffffff',
+                fontSize: '14px',
+              }}
+            />
+          }
         />
       )}
       <CfaDetailsDrawer
