@@ -542,6 +542,8 @@ import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
+import ArrowDownWhite from './svgs/arrow-down-white.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1094,6 +1096,7 @@ export const SHARED_SVGS = {
   RazorpayIcon,
   GoogleSheetIcon,
   OoduIcon,
+  ArrowDownWhite,
 };
 
 export * from './svgs/sidebar-icons';
