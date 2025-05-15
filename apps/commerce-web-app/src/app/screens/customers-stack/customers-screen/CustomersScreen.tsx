@@ -1021,6 +1021,7 @@ const Customers: React.FC = () => {
                   {(hovered) => (
                     <div
                       onClick={() => {
+                        goToUploadOrder();
                         setSelectedAction(
                           selectedAction === CustomerActions.BulkUpload
                             ? ''
