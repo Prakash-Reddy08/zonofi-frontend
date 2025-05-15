@@ -78,25 +78,39 @@ if (!__DEV__) {
 messaging().setBackgroundMessageHandler(async (remoteMessage) => {
   console.log('Message handled in the background!', remoteMessage);
 
+  // Create or reuse your call notification channel
+  const callChannelId = await notifee.createChannel({
+    id: 'calls',
+    name: 'Call Notifications',
+    importance: AndroidImportance.HIGH,
+    vibration: true,
+    sound: 'ring',
+    bypassDnd: true,
+  });
+
   if (remoteMessage.data?.type === 'call') {
     await notifee.displayNotification({
+      id: 'incoming_call',
       title: 'Incoming Call',
       body: 'Someone is calling...',
       android: {
-        channelId: 'call_channel',
+        channelId: callChannelId,
+        smallIcon: 'ic_notification',
         category: AndroidCategory.CALL,
         importance: AndroidImportance.HIGH,
         visibility: AndroidVisibility.PUBLIC,
+        sound: 'ring',
+        vibrationPattern: [100, 500, 200, 500],
         pressAction: {
           id: 'default',
-          launchActivity: 'com.zotok.CustomActivity',
+          launchActivity: 'com.zotok.CustomActivity', // make sure this activity exists
         },
         actions: [
           {
             title: 'Accept',
             pressAction: {
               id: 'accept',
-              launchActivity: 'default',
+              launchActivity: 'default', // launches your main React Native activity
             },
           },
           {
@@ -110,10 +124,32 @@ messaging().setBackgroundMessageHandler(async (remoteMessage) => {
           id: 'default',
           launchActivity: 'com.zotok.CustomActivity',
         },
-        sound: 'ring',
         timestamp: Date.now(),
         showTimestamp: true,
       },
+      data: remoteMessage.data,
+    });
+  } else {
+    const defaultChannelId = await notifee.createChannel({
+      id: 'default',
+      name: 'Default Notifications',
+      importance: AndroidImportance.DEFAULT,
+      sound: 'default',
+    });
+
+    await notifee.displayNotification({
+      id: 'default_notification',
+      title: String(remoteMessage.data?.title),
+      body: String(remoteMessage.data?.body),
+      android: {
+        channelId: defaultChannelId,
+        smallIcon: 'ic_notification',
+        importance: AndroidImportance.DEFAULT,
+        visibility: AndroidVisibility.PUBLIC,
+        sound: 'default',
+        pressAction: { id: 'default' },
+      },
+      data: remoteMessage.data,
     });
   }
 });

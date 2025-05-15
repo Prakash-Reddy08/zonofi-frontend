@@ -21,6 +21,7 @@ export const CallScreen: React.FC = () => {
   };
 
   const handleDecline = () => {
+    console.log('Call declined');
     BackHandler.exitApp(); // Closes the app
   };
 

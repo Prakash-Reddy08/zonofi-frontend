@@ -45,8 +45,8 @@ export const displayNotification = async (
     const channelId = await getChannel(String(data?.type));
     console.log('Channel ID:', channelId);
     await notifee.displayNotification({
-      title,
-      body,
+      title: title || String(data?.title) || 'title missing',
+      body: body || String(data?.body) || 'body missing',
       android: {
         channelId,
         category: AndroidCategory.CALL,
@@ -129,6 +129,7 @@ export const useNotificationServices = () => {
   // Handle incoming messages when the app is in the foreground
   const onNotificationListener = () => {
     return messaging().onMessage(async (remoteMessage) => {
+      console.log('Notification received in foreground:', remoteMessage);
       await displayNotification(
         remoteMessage.notification?.title || '',
         remoteMessage.notification?.body || '',
