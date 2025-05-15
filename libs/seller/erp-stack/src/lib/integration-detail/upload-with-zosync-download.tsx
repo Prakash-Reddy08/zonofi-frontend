@@ -81,7 +81,9 @@ export const UploadWithZosyncDownload: React.FC<
     e.preventDefault();
     e.stopPropagation();
     setIsDragOver(false);
-
+    if (uploadConfig.showDropdown) {
+      setIsDropdownOpen(true);
+    }
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
 
@@ -90,6 +92,7 @@ export const UploadWithZosyncDownload: React.FC<
   const handleDropdownSelect = (value: string) => {
     console.log(value);
     setSelectedDropdownOption(value);
+    setIsDropdownOpen(false);
     openFileSelector();
   };
 
@@ -141,9 +144,13 @@ export const UploadWithZosyncDownload: React.FC<
                           className="browse-link"
                           onClick={() => {
                             if (
-                              (uploadConfig?.dropdownOptions || [])?.length > 0
+                              (
+                                (uploadConfig.showDropdown &&
+                                  uploadConfig?.dropdownOptions) ||
+                                []
+                              )?.length > 0
                             ) {
-                              setIsDropdownOpen(true);
+                              setIsDropdownOpen((prev) => !prev);
                             } else {
                               openFileSelector();
                             }
@@ -177,19 +184,21 @@ export const UploadWithZosyncDownload: React.FC<
                     </div>
                   </div>
                 )}
-                {uploadConfig?.dropdownOptions && isDropdownOpen && (
-                  <div className="dropdown-options">
-                    {uploadConfig?.dropdownOptions?.map((option) => (
-                      <div
-                        key={option.value}
-                        className="dropdown-option primary-font-regular"
-                        onClick={() => handleDropdownSelect(option.value)}
-                      >
-                        {option.label}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {uploadConfig.showDropdown &&
+                  uploadConfig?.dropdownOptions &&
+                  isDropdownOpen && (
+                    <div className="dropdown-options">
+                      {uploadConfig?.dropdownOptions?.map((option) => (
+                        <div
+                          key={option.value}
+                          className="dropdown-option primary-font-regular"
+                          onClick={() => handleDropdownSelect(option.value)}
+                        >
+                          {option.label}
+                        </div>
+                      ))}
+                    </div>
+                  )}
               </div>
               <ZoButton
                 onClick={handleUploadClick}
