@@ -402,15 +402,15 @@ export const reportsApi = Api.injectEndpoints({
                 key: ListInputItemOptionsWithSearch.customers,
               })
             );
-            // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       customer: customerInputItems,
-            //       cfa: fulfillmentsInputItems,
-            //     },
-            //   })
-            // );
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: [],
+                  cfa: fulfillmentsInputItems,
+                },
+              })
+            );
           });
         }
       },
@@ -997,40 +997,41 @@ export const reportsApi = Api.injectEndpoints({
               ''
             )?.filter((x: any) => x.value);
 
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  district: districtInputItems,
+                  state: stateInputItems,
+                  pincode: pincodeInputItems,
+                  customer: [],
+                },
+              })
+            );
             // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       district: districtInputItems,
-            //       state: stateInputItems,
-            //       pincode: pincodeInputItems,
-            //     },
+            //   addListInputItems({
+            //     inputItems: districtInputItems,
+            //     key: ListInputItemOptions.district,
             //   })
             // );
-            dispatch(
-              addListInputItems({
-                inputItems: districtInputItems,
-                key: ListInputItemOptions.district,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: stateInputItems,
-                key: ListInputItemOptions.states,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: pincodeInputItems,
-                key: ListInputItemOptions.pinCode,
-              })
-            );
-            dispatch(
-              addListInputItemsWithSearch({
-                inputItems: [],
-                key: ListInputItemOptionsWithSearch.customers,
-              })
-            );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: stateInputItems,
+            //     key: ListInputItemOptions.states,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: pincodeInputItems,
+            //     key: ListInputItemOptions.pinCode,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },

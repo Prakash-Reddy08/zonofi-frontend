@@ -820,11 +820,12 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           type: 'listinput',
           contents: !isEmpty(filterArr) ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {filterArr.map((item) => {
+              {filterArr.map((item, i) => {
+                console.log(item, i, 'return the item');
                 return (
                   <div>
                     <DummySmartFilterCheckListItem
-                      key={listKey}
+                      key={i}
                       eitherOr={item?.eitherOr || false}
                       setSelectedValue={(id, value, isSelected) => {
                         const newValue = filterArr?.map((item: any) => {
@@ -1221,7 +1222,12 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           return {
             title: key,
             type: 'listInputWithSearch',
-            contents: <ListItemWithSearchFilter type={key} />,
+            contents: (
+              <ListItemWithSearchFilter
+                type={key}
+                siftScreenType={SiftScreenType}
+              />
+            ),
           };
         }) || []
     );
@@ -1241,6 +1247,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       const listArray = getListInputItem()?.filter(
         (item) => !_.isNull(item?.contents)
       );
+      console.log(listArray, 'listArray in accordionList');
       return [...listArray].length > 0 ? [...listArray] : [];
     } else if (
       arithmeticInputItemOptions?.includes(

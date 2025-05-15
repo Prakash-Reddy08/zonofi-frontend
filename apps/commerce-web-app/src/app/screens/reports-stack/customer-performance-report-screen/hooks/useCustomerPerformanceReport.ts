@@ -111,7 +111,7 @@ export const useCustomerPerformanceReport = () => {
       },
     });
   };
-
+  console.log('appliedSiftFilters', appliedSiftFilters);
   const getReportSearchResults = (data: CustomerByOrderValuee) => {
     const searchCardHeaderText = `${data?.companyName}`;
     const searchCardContentText = `Total Orders: ${

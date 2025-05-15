@@ -113,7 +113,7 @@ export const useOrderDetailsReport = () => {
         : orderReportReq;
     apiRequest && apiRequest(payload);
   };
-
+  console.log('orderFilters', appliedSiftFilters);
   const {
     showSearchedResults,
     showSearchCard,
