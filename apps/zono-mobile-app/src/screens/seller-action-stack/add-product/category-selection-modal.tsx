@@ -28,7 +28,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { CategoryCheckboxItem } from './category-checkbox';
 import { SelectCategoryItem } from './type';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, upperCase } from 'lodash';
 
 interface Props {}
 export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
@@ -143,7 +143,11 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
       if (categoryItem.children.length) {
         return (
           <View
-            style={[globalStyles.flex1, globalStyles.mL16, globalStyles.gap16]}
+            style={[
+              globalStyles.flex1,
+              globalStyles.mL16,
+              globalStyles.gap16,
+            ]}
           >
             <Divider
               style={[
@@ -209,7 +213,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
               globalStyles.borderWidth1,
               globalStyles.p12,
               globalStyles.mH16,
-              globalStyles.mV5,
+              globalStyles.mT10,
               {
                 backgroundColor: colors['lightTheme'].white,
                 borderColor: colors['lightTheme'].cloudedPearl,
@@ -237,7 +241,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
               },
             ]}
           >
-            {item.name}
+            {upperCase(item.name)}
           </Text>
           <ScrollView
             showsHorizontalScrollIndicator={false}
@@ -340,7 +344,7 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
               containerStyle={[
                 {
                   borderBottomWidth: 0,
-                  paddingBottom: 0,
+                  paddingBottom: 5,
                 },
               ]}
               onPressRightBtn={onSubmit}
@@ -355,6 +359,11 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
               placeholder={Strings.SEARCH_CATEGORY}
               hideCancel={true}
               showSearchIcon={true}
+              placeHolderStyle={[
+                globalStyles.height47,
+                globalStyles.pV0,
+                globalStyles.ttHovesMedium15,
+              ]}
             />
           </View>
           <FlashList
@@ -375,6 +384,8 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
                 <EmptyStateView headerText="No Category Found" />
               );
             }}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ ...globalStyles.pB50 }}
           />
         </View>
       </BottomSheetModalWrapper>

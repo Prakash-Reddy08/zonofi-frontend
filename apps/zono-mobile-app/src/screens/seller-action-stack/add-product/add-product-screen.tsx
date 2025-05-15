@@ -19,7 +19,13 @@ import {
   useUpdateAddProductInfo,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { BackHandler, ScrollView, TouchableOpacity, View } from 'react-native';
+import {
+  BackHandler,
+  Keyboard,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { AddProductGroupModal } from './add-product-group-modal';
@@ -96,6 +102,7 @@ export const AddProductScreen: React.FC<
 
   // add product modal open handler
   const onCategoryInputPress = React.useCallback(() => {
+    Keyboard.dismiss();
     addProductGroupModalRef?.current?.onOpenCategoryModal();
   }, []);
   const onAssignCfaBtnPress = React.useCallback(() => {

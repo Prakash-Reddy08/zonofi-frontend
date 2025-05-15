@@ -9,6 +9,7 @@ import {
   TextStyle,
   DimensionValue,
   TextInput,
+  InputAccessoryView,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -22,8 +23,9 @@ import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
-import { ValidationRule, isAndroid, useInput } from '@zonofi/common';
+import { ValidationRule, isAndroid, isIos, useInput } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
+import { Strings } from '../constants';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -105,7 +107,6 @@ export const AnimatedTextInput = forwardRef(
 
     const animatedShared = useSharedValue(0);
     const [isFocused, setIsFocused] = useState(false);
-
     const [heights, setHeights] = React.useState({
       containerHeight: 0,
       labelHeight: 0,
@@ -113,13 +114,16 @@ export const AnimatedTextInput = forwardRef(
     const [text, setText] = React.useState(value);
     const { checkValue } = useInput();
     const [errors, setErrors] = React.useState('');
-    const validate = (isValid: boolean, text: string) => {
+    const textRef = React.useRef<RNTextInput>(null);
+    const inputAccessoryViewID = 'done-button-accessory';
+
+    const dismissKeyboard = () => textRef.current?.blur();
+
+    const validate = (isValid: boolean, value: string) => {
       if (!isUndefined(onValidate)) {
-        onValidate(isValid, text);
+        onValidate(isValid, value);
       }
     };
-
-    const textRef = React.useRef<RNTextInput>(null);
 
     React.useEffect(() => {
       if (autofocus) {
@@ -137,10 +141,10 @@ export const AnimatedTextInput = forwardRef(
     }, [value]);
 
     React.useImperativeHandle(ref, () => ({
-      getTextValue,
+      getTextValue: () => text,
       onBlur,
       onFocus,
-      onClear,
+      onClear: () => textRef.current?.clear(),
     }));
 
     const onFocus = () => {
@@ -163,6 +167,10 @@ export const AnimatedTextInput = forwardRef(
       }
     };
 
+    const checkTheValue = (value: string) => {
+      checkValue(value, setText, validationRules, setErrors, validate);
+    };
+
     const animatedStyle = {
       animatedText: useAnimatedStyle(() => {
         const topVal =
@@ -178,149 +186,178 @@ export const AnimatedTextInput = forwardRef(
       }),
     };
 
-    const getTextValue = () => {
-      return text;
-    };
-
-    const onClear = () => {
-      textRef.current?.clear();
-    };
-
-    const checkTheValue = (text: string) => {
-      checkValue(text, setText, validationRules, setErrors, validate);
-    };
-
     return (
-      <View
-        onLayout={(event) => {
-          setHeights({
-            containerHeight: event.nativeEvent.layout.height,
-            ...heights,
-          });
-        }}
-        style={[...containerStyle, globalStyles.mT2]}
-      >
+      <>
         <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.width100,
-            isAndroid() ? globalStyles.pH12 : globalStyles.p12,
-            globalStyles.borderSolid,
-            globalStyles.borderRd8,
-            {
-              borderColor:
-                errors.length > 0
-                  ? colors['lightTheme'].darkRed
-                  : bordercolor || colors['lightTheme'].black,
-            },
-          ]}
+          onLayout={(event) => {
+            setHeights({
+              containerHeight: event.nativeEvent.layout.height,
+              ...heights,
+            });
+          }}
+          style={[...containerStyle, globalStyles.mT2]}
         >
-          {isLeftIcon && leftIcon}
-          {prefix && (
-            <Text
-              style={
-                prefixTextStyle || [
-                  globalStyles.ttHovesRegular16,
-                  globalStyles.mR8,
-                  { color: colors['lightTheme'].textPrimary },
-                ]
-              }
-            >
-              {prefix}
-            </Text>
-          )}
-          <TextInput
-            ref={textRef}
-            onSubmitEditing={onSubmitEditing}
-            value={text}
-            onChangeText={(text) => {
-              if (!isUndefined(onChangeText)) {
-                onChangeText(text);
-              }
-              setInputText && setInputText?.(text);
-              checkTheValue(text);
-            }}
+          <View
             style={[
-              globalStyles.flex1,
-              textFontStyle || globalStyles.ttHovesRegular16,
+              globalStyles.flexRowAlCenter,
+              globalStyles.width100,
+              isAndroid() ? globalStyles.pH12 : globalStyles.p12,
+              globalStyles.borderSolid,
+              globalStyles.borderRd8,
               {
-                opacity: !editable ? 0.5 : 1,
-                color: colors['lightTheme'].textPrimary,
-                height: textInputheight,
-                textAlignVertical: multiline ? 'top' : 'center',
-              },
-            ]}
-            onFocus={onFocus}
-            onBlur={onBlur}
-            maxLength={maxLength}
-            keyboardType={keyboardType}
-            editable={editable}
-            cursorColor={colors['lightTheme'].textPrimary}
-            multiline={multiline}
-            autoFocus={autofocus}
-            placeholder={isFocused ? ` ${placeholder}` : ''}
-            placeholderTextColor={placeholderTextColor}
-            allowFontScaling={false}
-          />
-          {requireCount && (
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                { color: colors['lightTheme'].textPrimaryGrey },
-              ]}
-            >{`${text.length}/${maxLength}`}</Text>
-          )}
-        </View>
-        {displayError && errors.length > 0 && (
-          <View style={[globalStyles.flexRowAlCenter]}>
-            {needErrorIcon && (
-              <Icon
-                type={'antdesign'}
-                name={'exclamationcircleo'}
-                style={[
-                  { color: colors['lightTheme'].red },
-                  globalStyles.mR4,
-                  globalStyles.mT3,
-                ]}
-              />
-            )}
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                displayErrorTop ? displayErrorTop : globalStyles.mT8,
-                globalStyles.textAlignCenter,
-                { color: colors['lightTheme'].red },
-                errorTextStyle,
-              ]}
-            >
-              {errors}
-            </Text>
-          </View>
-        )}
-        <Pressable onPress={onFocus} style={[globalStyles.posAbsolute]}>
-          <Animated.Text
-            style={[
-              animatedStyle.animatedText,
-              {
-                backgroundColor: 'white',
-                left: isLeftIcon && !textRef?.current?.isFocused() ? 40 : 12,
-                color:
+                borderColor:
                   errors.length > 0
                     ? colors['lightTheme'].darkRed
-                    : labeltextColor || colors['lightTheme'].textPrimary,
+                    : bordercolor || colors['lightTheme'].black,
               },
             ]}
-            onLayout={(event) => {
-              setHeights({
-                labelHeight: event.nativeEvent.layout.height,
-                ...heights,
-              });
-            }}
           >
-            {` ${label} `}
-          </Animated.Text>
-        </Pressable>
-      </View>
+            {isLeftIcon && leftIcon}
+            {prefix && (
+              <Text
+                style={
+                  prefixTextStyle || [
+                    globalStyles.ttHovesRegular16,
+                    globalStyles.mR8,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]
+                }
+              >
+                {prefix}
+              </Text>
+            )}
+            <TextInput
+              ref={textRef}
+              inputAccessoryViewID={
+                isIos() &&
+                (keyboardType === InputKeyboardType.NUMBER ||
+                  keyboardType === InputKeyboardType.PHONE)
+                  ? inputAccessoryViewID
+                  : undefined
+              }
+              onSubmitEditing={onSubmitEditing}
+              value={text}
+              onChangeText={(text) => {
+                if (!isUndefined(onChangeText)) {
+                  onChangeText(text);
+                }
+                setInputText && setInputText?.(text);
+                checkTheValue(text);
+              }}
+              style={[
+                globalStyles.flex1,
+                textFontStyle || globalStyles.ttHovesRegular16,
+                {
+                  opacity: !editable ? 0.5 : 1,
+                  color: colors['lightTheme'].textPrimary,
+                  height: textInputheight,
+                  textAlignVertical: multiline ? 'top' : 'center',
+                },
+              ]}
+              onFocus={onFocus}
+              onBlur={onBlur}
+              maxLength={maxLength}
+              keyboardType={keyboardType}
+              editable={editable && !disabled}
+              autoFocus={autofocus}
+              cursorColor={colors['lightTheme'].textPrimary}
+              multiline={multiline}
+              placeholder={isFocused ? ` ${placeholder}` : ''}
+              placeholderTextColor={placeholderTextColor}
+              allowFontScaling={false}
+            />
+            {requireCount && (
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {`${text.length}/${maxLength}`}
+              </Text>
+            )}
+          </View>
+          {displayError && errors.length > 0 && (
+            <View style={globalStyles.flexRowAlCenter}>
+              {needErrorIcon && (
+                <Icon
+                  type={'antdesign'}
+                  name={'exclamationcircleo'}
+                  style={[
+                    { color: colors['lightTheme'].red },
+                    globalStyles.mR4,
+                    globalStyles.mT3,
+                  ]}
+                />
+              )}
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular12,
+                  displayErrorTop ? displayErrorTop : globalStyles.mT8,
+                  globalStyles.textAlignCenter,
+                  { color: colors['lightTheme'].red },
+                  errorTextStyle,
+                ]}
+              >
+                {errors}
+              </Text>
+            </View>
+          )}
+          <Pressable onPress={onFocus} style={globalStyles.posAbsolute}>
+            <Animated.Text
+              style={[
+                animatedStyle.animatedText,
+                {
+                  backgroundColor: 'white',
+                  left: isLeftIcon && !textRef?.current?.isFocused() ? 40 : 12,
+                  color:
+                    errors.length > 0
+                      ? colors['lightTheme'].darkRed
+                      : labeltextColor || colors['lightTheme'].textPrimary,
+                },
+              ]}
+              onLayout={(event) => {
+                setHeights({
+                  labelHeight: event.nativeEvent.layout.height,
+                  ...heights,
+                });
+              }}
+            >
+              {` ${label} `}
+            </Animated.Text>
+          </Pressable>
+        </View>
+
+        {isIos() &&
+          (keyboardType === InputKeyboardType.NUMBER ||
+            keyboardType === InputKeyboardType.PHONE) && (
+            <InputAccessoryView nativeID={inputAccessoryViewID}>
+              <View
+                style={[
+                  globalStyles.pH16,
+                  globalStyles.pV10,
+                  globalStyles.borderTop1,
+                  globalStyles.flexRowAlCenterJcFlexEnd,
+                  {
+                    backgroundColor: colors['lightTheme'].grey97Opacity,
+                    borderColor: colors['lightTheme'].ashGray,
+                  },
+                ]}
+              >
+                <Pressable onPress={dismissKeyboard}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold16,
+                      { color: colors['lightTheme'].brandiesBlue },
+                    ]}
+                  >
+                    {Strings.DONE}
+                  </Text>
+                </Pressable>
+              </View>
+            </InputAccessoryView>
+          )}
+      </>
     );
   }
 );

@@ -1,3 +1,5 @@
+import React, { useRef } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
@@ -15,8 +17,6 @@ import {
   useAddProductContext,
   SellerActionStackParamList,
 } from '@zonofi/zono-app';
-import React, { useRef } from 'react';
-import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ValidationRule, isIos, valueRequired } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -107,7 +107,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
     <KeyboardAwareScrollView
       ref={scrollViewRef}
       keyboardShouldPersistTaps="handled"
-      extraScrollHeight={150}
+      extraScrollHeight={isIos() ? 80 : 100}
       enableOnAndroid={true}
       enableAutomaticScroll={true}
       showsVerticalScrollIndicator={false}
