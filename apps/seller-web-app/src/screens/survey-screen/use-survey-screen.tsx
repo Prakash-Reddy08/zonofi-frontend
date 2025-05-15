@@ -1,19 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ColumnConfig,
   ListInputItem,
   ListSurveyFormType,
+  ListSurveyFormsResponseData,
   getAppliedFilters,
   getPaginationKey,
   getWorkspaceId,
   useAppSelector,
   useLazyListSurveyFormsQuery,
+  useLazyUpdateSurveyFormByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { getSurveyScreenStatusTag } from './survey-screen-tag';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import { KebabMenu } from '@zonofi/zo-components';
 
 export const useSurveyScreen = () => {
   const navigate = useNavigate();
@@ -21,11 +24,20 @@ export const useSurveyScreen = () => {
   const pagination = useAppSelector(getPaginationKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
+  const [preview, setPreview] = useState<{
+    isOpen: boolean;
+    selectedForm: ListSurveyFormsResponseData;
+  }>({
+    isOpen: false,
+    selectedForm: undefined,
+  });
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
 
   const [listSurveyFormsAPI, listSurveyFormsAPIResponse] =
     useLazyListSurveyFormsQuery();
+  const [updateSurveyFormAPI, updateSurveyFormAPIResponse] =
+    useLazyUpdateSurveyFormByIdQuery();
 
   const columnConfig: Record<any, ColumnConfig> = {
     sNo: { name: 'S No.' },
@@ -68,7 +80,41 @@ export const useSurveyScreen = () => {
         lastSubmitted: moment(item?.updatedAt).format('DD MM YYYY, hh:mm A'),
         createdBy: item?.createdBy,
         status: getSurveyScreenStatusTag(item?.isActive),
-        action: '',
+        action: (
+          <div className="survey-screen-kebab">
+            <KebabMenu
+              options={[
+                {
+                  onClick: () => {
+                    navigate(
+                      `${ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path}?formId=${item?.id}`
+                    );
+                  },
+                  text: 'Edit',
+                },
+                {
+                  onClick: () => {
+                    setPreview({
+                      isOpen: true,
+                      selectedForm: item,
+                    });
+                  },
+                  text: 'Preview',
+                },
+                {
+                  onClick: () => {
+                    onDeactivate(item);
+                  },
+                  text: item?.isActive ? 'Deactivate' : 'Activate',
+                },
+              ]}
+              kebabMenuCustomStyles={{
+                justifyContent: 'center !important',
+                alignItems: 'center !important',
+              }}
+            />
+          </div>
+        ),
       };
     });
   };
@@ -76,9 +122,10 @@ export const useSurveyScreen = () => {
   const isLoading = useMemo(() => {
     return (
       listSurveyFormsAPIResponse?.isFetching ||
-      listSurveyFormsAPIResponse?.isLoading
+      listSurveyFormsAPIResponse?.isLoading ||
+      updateSurveyFormAPIResponse?.isLoading
     );
-  }, [listSurveyFormsAPIResponse]);
+  }, [listSurveyFormsAPIResponse, updateSurveyFormAPIResponse]);
 
   const mapFiltersToParams = (
     filters: ListInputItem
@@ -103,7 +150,19 @@ export const useSurveyScreen = () => {
     return result;
   };
 
-  useEffect(() => {
+  const onDeactivate = (form: ListSurveyFormsResponseData) => {
+    updateSurveyFormAPI({
+      formId: form?.id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        isActive: !form?.isActive,
+      },
+    });
+  };
+
+  const callListAPI = () => {
     const filterParams = mapFiltersToParams(appliedFilters?.listInputItem);
 
     listSurveyFormsAPI({
@@ -115,11 +174,24 @@ export const useSurveyScreen = () => {
         ...filterParams,
       },
     });
+  };
+
+  useEffect(() => {
+    callListAPI();
   }, [pageSize, pageNo, appliedFilters]);
 
   useEffect(() => {
     setPageNo(1);
   }, [appliedFilters]);
+
+  useEffect(() => {
+    if (
+      updateSurveyFormAPIResponse?.isSuccess ||
+      updateSurveyFormAPIResponse?.isError
+    ) {
+      callListAPI();
+    }
+  }, [updateSurveyFormAPIResponse]);
 
   return {
     columns,
@@ -130,5 +202,8 @@ export const useSurveyScreen = () => {
     setPageSize,
     pageNo,
     setPageNo,
+    setPreview,
+    preview,
+    onDeactivate,
   };
 };

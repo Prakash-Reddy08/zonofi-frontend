@@ -21,6 +21,9 @@ import {
   updateChecklistItemCompleted,
   dispatch,
   getShowChecklistSidebar,
+  getChecklistSidebarCompletionStatus,
+  getUserId,
+  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -126,8 +129,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   }, []);
 
+  const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistSidebarStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -614,10 +621,30 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
+              isChecklistSidebarRendering &&
+                !isLoading &&
+                !isEdit &&
+                (() => {
+                  !updatedChecklistSidebarStatus?.[userId]?.find(
+                    (item) => item?.title === 'Add Customer'
+                  )?.isCompleted &&
+                    (() => {
+                      dispatch(updateChecklistItemCompleted('Add Customer'));
+                      // dispatch(
+                      //   updateActiveChecklistTaskItem('Review Product List')
+                      // );
+                    })();
+                  dispatch(
+                    updateActiveChecklistTaskItem('Review Product List')
+                  );
+                })();
               submitForm(formData);
               isChecklistSidebarRendering &&
-                dispatch(updateChecklistItemCompleted('Add Customer'));
-              isChecklistSidebarRendering &&
+                !isLoading &&
+                !isEdit &&
+                !updatedChecklistSidebarStatus?.[userId]?.find(
+                  (item) => item?.title === 'Add Customer'
+                )?.isCompleted &&
                 navigate(ALL_ROUTES.HOME_PAGE.path);
             }}
           />

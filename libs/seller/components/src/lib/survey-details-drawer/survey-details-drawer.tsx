@@ -1,9 +1,8 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Drawer } from '@mui/material';
-import { Model } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import './survey-details-drawer.scss';
-import { Avatar } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 import {
   FormJson,
   SurveyDetailsResponseFormAnswer,
@@ -45,7 +44,7 @@ export const SurveyDetailsDrawer: React.FC<SurveyDetailsDrawerProps> = ({
       <div className="survey-details-drawer">
         <div className="survey-details-drawer-header">
           <div className="survey-details-drawer-header-left">
-            <Avatar title={'Sridhar Inc'} size={40} />
+            <Avatar title={selectedFormAnswers?.customerName} size={40} />
             <div className="survey-details-drawer-header-left-title">
               <span className="primary-font-semibold seller-font-size-medium">
                 {selectedFormAnswers?.customerName}
@@ -59,7 +58,13 @@ export const SurveyDetailsDrawer: React.FC<SurveyDetailsDrawerProps> = ({
               </span>
             </div>
           </div>
-          <div className="survey-details-drawer-header-right"></div>
+          <div className="survey-details-drawer-header-right">
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              onClick={onClose}
+              style={{ cursor: 'pointer', height: 15, width: 15 }}
+            />
+          </div>
         </div>
         <Survey model={survey} />
       </div>

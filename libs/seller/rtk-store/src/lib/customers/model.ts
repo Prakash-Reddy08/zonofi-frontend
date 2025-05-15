@@ -368,6 +368,7 @@ export enum CustomerActions {
   DownloadCustomers = 'Download Customers',
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
+  SyncFromWhatApp = 'Sync from WhatsApp'
 }
 
 export interface CustomerData {
