@@ -12,8 +12,10 @@ export const CustomerGroupHeader: React.FC<CustomerGroupHeaderProps> = ({
   wahaGroupMembers,
   wahaGroups,
 }) => {
-  const existingMembers = wahaGroupMembers?.filter((x) => x?.exists)?.length ?? 0;
-  const currentMembers = wahaGroupMembers?.filter((y) => !y?.exists)?.length ?? 0;
+  const existingMembers =
+    wahaGroupMembers?.filter((x) => x?.exists)?.length ?? 0;
+  const currentMembers =
+    wahaGroupMembers?.filter((y) => !y?.exists)?.length ?? 0;
   return (
     <div className="sync-whatsapp-header-container">
       <div className="sync-whatsapp-header-content">
@@ -23,7 +25,9 @@ export const CustomerGroupHeader: React.FC<CustomerGroupHeaderProps> = ({
           fontSize="18px"
         />
         <GetString
-          text={` Existing Members • ${existingMembers} New Members • ${currentMembers} Existing Members}`}
+          text={`Total Members:${
+            wahaGroupMembers?.length ?? 0
+          } •  Existing Members:${existingMembers} • New Members • ${currentMembers}`}
           fontSize="12px"
           fontColor="#7A7A7A"
         />
