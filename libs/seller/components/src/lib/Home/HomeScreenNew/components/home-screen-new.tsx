@@ -57,6 +57,8 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const accessToken = useAppSelector(getToken);
   const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+  const [wabaSetupDone, setWabaSetupDone] = useState(false);
+  const [wabaSetupFailed, setWabaSetupFailed] = useState(true);
 
   const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
     0
@@ -239,6 +241,12 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               console.log('eventResponse: ', eventResponse);
               if(eventResponse?.eventType === 'START'){
                 setWabaSetupStarted(true);
+              }
+              if(eventResponse?.eventType === 'FINISH'){
+                setWabaSetupDone(true);
+              }
+              if(eventResponse?.eventType === 'FAILED' || eventResponse?.eventType === 'ERROR' || eventResponse?.eventType === 'CANCELLED'){
+                setWabaSetupFailed(true);
               }
               // onRefreshList();
             },
@@ -452,6 +460,10 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         }}
         setWabaSetupStarted={setWabaSetupStarted}
         wabaSetupStarted={wabaSetupStarted}
+        wabaSetupDone={wabaSetupDone}
+        wabaSetupFailed={wabaSetupFailed}
+        setWabaSetupFailed={setWabaSetupFailed}
+        setWabaSetupDone={setWabaSetupDone}
       />
     </div>
   );

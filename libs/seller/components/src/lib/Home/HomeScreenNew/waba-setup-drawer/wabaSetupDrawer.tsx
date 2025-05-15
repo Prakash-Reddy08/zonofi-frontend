@@ -21,14 +21,22 @@ interface WabaSetupDrawerProps {
   onClose: () => void;
   wabaSetupStarted: boolean;
   setWabaSetupStarted: (value: boolean) => void;
+  wabaSetupDone: boolean;
+  wabaSetupFailed: boolean;
+  setWabaSetupDone: (value: boolean) => void;
+  setWabaSetupFailed: (value: boolean) => void;
 }
 
 export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   isOpen,
   onClose,
   wabaSetupStarted,
-  setWabaSetupStarted
-}) => {
+  setWabaSetupStarted,
+  wabaSetupDone,
+  wabaSetupFailed,
+  setWabaSetupDone,
+  setWabaSetupFailed
+}) => { 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
   const userData = useAppSelector(getUserData);
@@ -152,6 +160,38 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     );
   };
 
+  const renderSuccessIcon = () => {
+    return (
+      <div style={{ marginBottom: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+        <img src={SHARED_SVGS.SuccessTick} width={80} height={80} alt="success-icon" />
+      </div>
+    );
+  };
+
+  const renderFailedIcon = () => {
+    return (
+      <div style={{ marginBottom: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+        <img src={SHARED_PNGS.FailedImage} width={120} height={120} alt="failed-icon" />
+      </div>
+    );
+  };
+  
+  const renderFailedButtons = () => {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '16px'}}>
+       
+        <ZoButton variant="secondary" label="Close" style={{ width: '200px', marginTop: '48px' }} onClick={() => {
+          onClose();
+        }} />
+         <ZoButton variant="primary" label="Try Again" style={{ width: '200px', marginTop: '48px' }} onClick={() => {
+          setWabaSetupStarted(false);
+          setWabaSetupDone(false);
+          setWabaSetupFailed(false);
+        }} />
+      </div>
+    );
+  };
+
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
       <div className="add-waba-account-drawer">
@@ -183,16 +223,17 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
         >
           {renderIcons()}
           {wabaSetupStarted && renderLoader()}
-
+          {wabaSetupDone && renderSuccessIcon()}
+          {wabaSetupFailed && renderFailedIcon()}
           <div
             style={{
               marginBottom: '10px',
             }}
             className={`font-16-bold-tertiary ${wabaSetupStarted ? 'font-16-bold-tertiary-waba-setup-started' : ''}`}
           >
-            {wabaSetupStarted ? 'WABA Creation in progress...' : 'WABA Creation'}
+            {wabaSetupStarted ? 'WABA Creation in progress...' : wabaSetupDone ? 'WABA account created successfully!' : wabaSetupFailed ? 'WABA Account Creation Failed!' : 'WABA Creation'}
           </div>
-          <div
+         {!wabaSetupDone && <div
             className="font-14-regular-primary"
             style={{
               marginBottom: '36px',
@@ -202,9 +243,9 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
               width: '400px',
             }}
           >
-           {wabaSetupStarted   ? 'The setup is continuing in a new tab. Please follow the steps there to complete your WABA embedded sign up.' : 'To register a WABA number, a Facebook Business Manager and a Whatsapp Business Account are required.Both can be created during embedded signup.'}
-          </div>
-          {!wabaSetupStarted && <div
+           {wabaSetupStarted   ? 'The setup is continuing in a new tab. Please follow the steps there to complete your WABA embedded sign up.' : wabaSetupFailed ? 'Click on try again to start the setup again.' : 'To register a WABA number, a Facebook Business Manager and a Whatsapp Business Account are required.Both can be created during embedded signup.'}
+          </div>}
+          {!wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed && <div
             style={{
               marginRight: '38px',
               marginLeft: '38px',
@@ -227,7 +268,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
               Choose the Service provider
             </div>
           </div>}
-         {!wabaSetupStarted && <div
+         {!wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed && <div
             style={{
               marginBottom: '32px',
               width: '100%',
@@ -261,20 +302,20 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
               }}
             />
           </div>}
-          {!wabaSetupStarted && renderFirmDetails()}
+          {!wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed && renderFirmDetails()}
           
-          {embeddedSignupLink && !wabaSetupStarted && (
+          {embeddedSignupLink && !wabaSetupStarted && !wabaSetupDone && (
                 <EmbeddedLinkCard onClick={() => {
                   setWabaSetupStarted(true);
                 }} link={embeddedSignupLink} />
               )}
-           
-            {!embeddedSignupLink && (
-              <ZoButton
+              {wabaSetupFailed && renderFailedButtons()}
+              {!wabaSetupFailed && <ZoButton
                 variant="primary"
-                label="Generate Link"
-                style={{ width: '400px' }}
+                label= {wabaSetupDone ? 'Done' : 'Generate Link'}
+                style={{ width: '400px', marginTop: '48px' }}
                 onClick={() => {
+                 if(!wabaSetupDone){
                   generateEmbeddedSignupLink({
                     sellerWorkspaceId: sellerWorkspaceId,
                   });
@@ -282,11 +323,14 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                     dispatch(
                       updateChecklistItemCompleted('Generate WABA Link')
                     );
-                  dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
-                }}
+                  dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));}
+                 else {
+                  onClose();
+                } 
+              } }
                 type="button"
-              />
-            )}
+              />}
+            
          
         </div>
       </div>
