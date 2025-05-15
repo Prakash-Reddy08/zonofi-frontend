@@ -90,7 +90,7 @@ PODS:
     - NewRelicAgent (~> 7.5.3)
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
-  - NewRelicAgent (7.5.3)
+  - NewRelicAgent (7.5.5)
   - PromisesObjC (2.4.0)
   - RCT-Folly (2021.07.22.00):
     - boost
@@ -872,7 +872,7 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  boost: 57d2868c099736d80fcd648bf211b4431e51a558
+  boost: 64032b9e9b938fda23325e68a3771f0fabf414dc
   BugsnagReactNative: 45ae52262509d22f3f75bc3eaa837778131bf2cf
   BVLinearGradient: 880f91a7854faff2df62518f0281afb1c60d49a3
   DoubleConversion: 5189b271737e1565bdce30deb4a08d647e3f5f54
@@ -895,7 +895,7 @@ SPEC CHECKSUMS:
   lottie-react-native: 17547b2f3c7034e2ae8672833fdb63262164d18a
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
   newrelic-react-native-agent: 998166567144ec2f19704f1786947ca69c52ebe9
-  NewRelicAgent: 97658d94f42a7e6b376009e1be39b37402a8d860
+  NewRelicAgent: 73d38d76e46dab1517ad4d41c9f6178ad13a5ba9
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RCT-Folly: 424b8c9a7a0b9ab2886ffe9c3b041ef628fd4fb1
   RCTRequired: 28469809442eb4eb5528462705f7d852948c8a74
