@@ -8,7 +8,7 @@ import OtpInput from 'react-otp-input';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -45,16 +45,19 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     inputErrors,
     validateInput,
   } = useSignUpNow({ checkingExistingUser, onUpdateValue, sellerDetails });
+  const location = useLocation();
+  const isLoginScreen = location.pathname === '/login';
+  const navigate = useNavigate();
 
   return (
     <SignUpContainer otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            Join ZöTok in Seconds
+          {isLoginScreen ? 'Login to Zötok!' : 'Join Zötok in Seconds'}
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
-            Just enter your email or phone number. Try it free for 15 days.
+          {isLoginScreen ? 'You can do much more than just bulk messages on WhatsApp' : 'Just enter your email or phone number. Try it free for 15 days.'}
           </span>
         </div>
         <div className="sign-up-now-inputs">
@@ -209,6 +212,25 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             </button>
           )}
         </div>
+        
+       {!isLoginScreen && <span
+          style={{
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          onClick={() => {
+            navigate('/login');
+          }}
+          className="sign-up-container-terms seller-font-size-regular"
+        >
+          Already have an account?
+          <a target="_blank" style={{ textDecoration: 'underline' }}>
+            Login
+          </a>
+        </span>}
+      
       </div>
     </SignUpContainer>
   );
