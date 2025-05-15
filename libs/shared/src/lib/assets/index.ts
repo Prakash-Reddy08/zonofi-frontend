@@ -92,7 +92,7 @@ import PromotionPurplePath from './svgs/promotionPurple.svg';
 import AddButton from './svgs/addButton.svg';
 import Resize from './svgs/resize.svg';
 import WhatsApp from './svgs/whatsapp-grey.svg';
-import  { ReactComponent as WhatsAppIconComponent }   from './svgs/whatsapp-grey.svg';
+import { ReactComponent as WhatsAppIconComponent } from './svgs/whatsapp-grey.svg';
 import Instagram from './svgs/instagram.svg';
 import Youtube from './svgs/youtube.svg';
 import Facebook from './svgs/facebook.svg';
@@ -482,6 +482,29 @@ import NoOrdersImage from './pngs/no-order-image.png';
 import NoDispatchImage from './pngs/no-dispatch-image.png';
 import NoSearchResultsImage from './pngs/no-search-results.png';
 import NoFormsImage from './pngs/no-forms-image.png';
+import NoReportsImage from './pngs/no-reports-image.png';
+import NoTeamMembers from './pngs/no-team-members.png';
+import NoWabaImage from './pngs/no-waba-image.png';
+import NoPersonalWhatsapp from './pngs/no-personal-whatsapp.png';
+import NoBotsImage from './pngs/no-bots-image.png';
+import NoSyncImage from './pngs/no-sync-image.png';
+import NoImportsImage from './pngs/no-imports-image.png';
+import NoCfaImage from './pngs/no-cfa-image.png';
+import NoHeadDivisions from './pngs/no-head-divisions.png';
+import NoDivisionsImage from './pngs/no-divisions-image.png';
+import NoFilteredResults from './pngs/no-filtered-results.png';
+import NoChannelsImage from './pngs/no-channels-image.png';
+import UploadBulkFile from './pngs/upload-bulk-file.png';
+import NoBulkUploads from './pngs/no-bulk-uploads.png';
+import NoCategoriesImage from './pngs/no-categories-image.png';
+import NoRoutesImage from './pngs/no-routes-image.png';
+import NoSegmentsImage from './pngs/no-segments-image.png';
+import NoCustomerThreads from './pngs/no-customer-threads.png';
+import NoIssueThreads from './pngs/no-issue-threads.png';
+import NoGroupThreads from './pngs/no-group-threads.png';
+import NoCampaignsImage from './pngs/no-campaigns-image.png';
+import NoCampaignRevenue from './pngs/no-campaign-revenue.png';
+import NoRevenueBreakdown from './pngs/no-revenue-breakdown.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -574,6 +597,29 @@ export const SHARED_PNGS = {
   NoCustomFieldsImage,
   NoSearchResultsImage,
   NoFormsImage,
+  NoReportsImage,
+  NoTeamMembers,
+  NoWabaImage,
+  NoPersonalWhatsapp,
+  NoBotsImage,
+  NoSyncImage,
+  NoImportsImage,
+  NoCfaImage,
+  NoHeadDivisions,
+  NoDivisionsImage,
+  NoFilteredResults,
+  NoChannelsImage,
+  UploadBulkFile,
+  NoBulkUploads,
+  NoCategoriesImage,
+  NoRoutesImage,
+  NoSegmentsImage,
+  NoCustomerThreads,
+  NoIssueThreads,
+  NoGroupThreads,
+  NoCampaignsImage,
+  NoCampaignRevenue,
+  NoRevenueBreakdown,
 };
 
 export const SHARED_SVGS = {

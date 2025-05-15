@@ -307,6 +307,7 @@ export const useSalesLeaderboardReport = () => {
   };
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

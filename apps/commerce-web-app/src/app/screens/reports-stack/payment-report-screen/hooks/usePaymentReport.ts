@@ -220,6 +220,7 @@ export const usePaymentReport = () => {
   const filters = [];
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,
