@@ -40,6 +40,7 @@ export const useSurveyDetailsDrawer = (
   const survey = new Model(selectedFormJson);
   survey.data = prefilledAnswers;
   survey.mode = 'display';
+  survey.showTitle = false;
 
   console.log('selectedFormAnswers: ', selectedFormAnswers);
 

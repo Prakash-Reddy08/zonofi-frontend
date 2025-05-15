@@ -10,6 +10,7 @@ export interface CreateLinkApiRequest {
     projectId?: string;
     password?: string;
     email?: string;
+    disableMessageEventWebhooks?: boolean;
   };
   params: {
     sellerWorkspaceId: string;
@@ -148,4 +149,81 @@ export interface GenerateEmbeddedSignupLinkResponse {
 
 export interface GenerateEmbeddedSignupLinkRequest {
   sellerWorkspaceId: string;
+}
+
+export interface GetWahaGroupsRequest {
+  sellerWorkspaceId: string;
+  id: string;
+}
+
+export interface WahaGroups {
+  id: string;
+  name: string;
+  size: number;
+  icon: string;
+  existing: boolean;
+  name_match: boolean;
+  participants: {
+    id: string;
+    admin: string;
+    name?: string;
+  }[];
+}
+
+export interface GetWahaGroupsResponse {
+  message: string;
+  groups: WahaGroups[];
+}
+
+export interface GetWahaGroupMembersRequest {
+  sellerWorkspaceId: string;
+  body: {
+    groupIds: string[];
+    id: string;
+  };
+}
+
+export interface WahaGroupMembers {
+  id: string;
+  name: string;
+  phone: string;
+  groups: {
+    id: string;
+    name: string;
+  }[];
+  name_match:
+    | boolean
+    | {
+        inviteId: string;
+      };
+
+  exists: boolean;
+}
+
+export interface GetWahaGroupMembersResponse {
+  message: string;
+  members: WahaGroupMembers[];
+}
+
+export interface CreateBulkWAHACustomersResponse {}
+
+export interface CreateBulkWAHACustomersRequest {
+  sellerWorkspaceId: string;
+  body: {
+    customers: {
+      inviteId?: string;
+      phone: string;
+      customerName: string;
+      groups: {
+        id: string;
+        name: string;
+      }[];
+      customerDetails: {
+        inviteId?: string;
+        customerCode?: string;
+        companyName: string;
+      };
+      senderWorkspaceId: string;
+    }[];
+  };
 }

@@ -13,7 +13,10 @@ import usertour from 'usertour.js';
 import { LinearProgress } from '@mui/material';
 import {
   dispatch,
+  Expanded,
   getChecklistSidebarCompletionStatus,
+  updateActiveChecklistTaskItem,
+  updateExpandPanelFromHomeScreen,
   updateShowChecklistSidebar,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -74,6 +77,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         'Upload your customer list to send bulk WhatsApp campaigns from your ZöTok account. Perfect for reaching new and existing customers with ease.',
       buttonName: 'Build Customers',
       imageKey: 'BuildCustomer',
+      panel: 'panel1',
     },
     {
       name: 'Create Your Digital Catalog',
@@ -81,6 +85,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         'Add products with images to build a WhatsApp catalog. Features add-to-cart and checkout for seamless ordering. Share directly with customers to simplify sales.',
       buttonName: 'Build Catalogue',
       imageKey: 'ManageCatalogue',
+      panel: 'panel2',
     },
     {
       name: 'Set Up WABA',
@@ -88,6 +93,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
       buttonName: 'SetupWABA',
       imageKey: 'SetupWABA',
+      panel: 'panel3',
     },
     {
       name: 'Launch Your Campaign',
@@ -95,6 +101,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         'Select a product, customer list, and campaign template, then hit send. Publish across WhatsApp, Facebook, and Instagram from one platform.',
       buttonName: 'Publish',
       imageKey: 'PublishCampaign',
+      panel: 'panel4',
     },
   ];
 
@@ -295,6 +302,12 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateShowChecklistSidebar(true));
+                        dispatch(
+                          updateExpandPanelFromHomeScreen(
+                            item?.panel as Expanded
+                          )
+                        );
+                        dispatch(updateActiveChecklistTaskItem(''));
                         if (_.startCase(item.name) in RedirectChecklistRoutes) {
                           navigate(
                             RedirectChecklistRoutes[_.startCase(item.name)]

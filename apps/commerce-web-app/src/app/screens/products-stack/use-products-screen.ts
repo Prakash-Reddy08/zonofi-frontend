@@ -967,6 +967,7 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [enableProducts, disableProducts]);
 
   return {
+    searchKey,
     selectedTab,
     setSelectedTab,
     tabs,

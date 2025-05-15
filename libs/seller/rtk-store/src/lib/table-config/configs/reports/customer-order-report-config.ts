@@ -1,6 +1,9 @@
 import { ColumnConfig, CfaReportsColumnKey } from '../../model';
 
-export const customerOrderReportConfig: Record<CfaReportsColumnKey, ColumnConfig> = {
+export const customerOrderReportConfig: Record<
+  CfaReportsColumnKey,
+  ColumnConfig
+> = {
   sNo: {
     name: 'S.No',
   },
@@ -12,7 +15,7 @@ export const customerOrderReportConfig: Record<CfaReportsColumnKey, ColumnConfig
     name: 'Tags',
   },
   customerName: {
-    name: 'Customer Name',
+    name: 'Customer Firm Name',
     sortField: 'customerfirmname',
   },
 

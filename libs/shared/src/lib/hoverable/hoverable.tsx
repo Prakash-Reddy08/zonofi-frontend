@@ -2,7 +2,7 @@ import React from 'react';
 
 interface HoverableProps {
   children: (isHovered: boolean) => React.ReactNode;
-  style?: any
+  style?: any;
 }
 
 export const Hoverable: React.FC<HoverableProps> = ({ children, style }) => {
@@ -12,7 +12,7 @@ export const Hoverable: React.FC<HoverableProps> = ({ children, style }) => {
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      style={style}
+      style={{ ...(style ? style : {}), cursor: 'pointer' }}
     >
       {children(isHovered)}
     </div>

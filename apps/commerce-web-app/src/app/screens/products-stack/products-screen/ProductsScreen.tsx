@@ -24,6 +24,7 @@ import {
   updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
   useAppSelector,
+  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -57,6 +58,7 @@ export const ProductsScreen: React.FC = () => {
   const userId = useAppSelector(getUserId);
 
   const {
+    searchKey,
     selectedTab,
     userType,
     loggedInUserType,
@@ -149,8 +151,15 @@ export const ProductsScreen: React.FC = () => {
 
   useEffect(() => {
     isChecklistSidebarRendering &&
-      dispatch(updateChecklistItemCompleted('Review Product List'));
-  }, []);
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Product List'));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Products')),
+        //   5000
+        // );
+      })();
+  }, [location]);
 
   useEffect(() => {
     if (
@@ -172,40 +181,9 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [location]);
 
-  // useEffect(() => {
-  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
-  //     'cachedChecklistItemsSidebar'
-  //   );
-  //   try {
-  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
-  //       : {};
-  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
-  //       const updatedCurrentChecklistSidebarStatus =
-  //         currentChecklistSidebarStatus[userId]?.map((item) => {
-  //           return item?.name === 'Review Product List'
-  //             ? { ...item, isCompleted: true }
-  //             : item;
-  //         });
-  //       console.log(
-  //         'Updating sidebar review product list status : ',
-  //         updatedCurrentChecklistSidebarStatus
-  //       );
-  //       localStorage.setItem(
-  //         'cachedChecklistItemsSidebar',
-  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-  //       );
-  //       dispatch(
-  //         updateChecklistSidebarCompletionStatus({
-  //           [userId]: updatedCurrentChecklistSidebarStatus,
-  //         })
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('Error setting the local state: ', e);
-  //   }
-  // }, []);
-
+  useEffect(() => {
+    console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
+  }, [isOpenDeatilsDrawer]);
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -455,34 +433,22 @@ export const ProductsScreen: React.FC = () => {
                   disableProducts={disableProducts}
                   setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
                 />
-              ) : filterEmpty ? (
+              ) : searchKey ? (
                 <EmptyViewNew
-                  imageUrl={SHARED_PNGS.NoProductsImage}
+                  imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                  heading={'No Search Results Found'}
                   text={
-                    'No product added yet, would you like to add products now?'
+                    'We couldn’t find any products matching your search. Try a different keyword.'
                   }
-                  button={
-                    <CreateProductDropdown
-                      popup={popupEmpty}
-                      setPopup={setPopupEmpty}
-                      isOpenDrawer={isOpenDrawer}
-                      setIsOpenDrawer={setIsOpenDrawer}
-                      goToUploadProduct={goToUploadProduct}
-                      setCategoryEdit={setCategoryEdit}
-                      setCategoryActionType={setCategoryActionType}
-                      downloadProductList={downloadProductList}
-                      setEnableProducts={setEnableProducts}
-                      setDisableProducts={setDisableProducts}
-                      goToUploadProductHistory={goToUploadProductHistory}
-                    />
-                  }
+                  textContainerStyles={{
+                    width: '320px',
+                  }}
                 />
               ) : (
                 <EmptyViewNew
                   imageUrl={SHARED_PNGS.NoProductsImage}
-                  text={
-                    'No product added yet, would you like to add products now?'
-                  }
+                  heading={'No Product Added'}
+                  text="No products added yet would you like to add now?"
                   button={
                     <CreateProductDropdown
                       popup={popupEmpty}
