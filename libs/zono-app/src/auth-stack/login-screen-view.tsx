@@ -1,7 +1,11 @@
 import { TouchableOpacity, View } from 'react-native';
 import React, { Ref } from 'react';
 import _ from 'lodash';
-import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
+import {
+  OTPResponseMobile,
+  SendOTPResponse,
+  useSendOTPMutation,
+} from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -49,11 +53,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
   const [isValid, setIsValid] = React.useState(false);
   const [post, response] = useSendOTPMutation();
-  const inputRef = React.useRef<AnimatedTextInputRef>();
+  const inputRef = React.useRef<AnimatedTextInputRef>(null);
   const [inputText, setInputText] = React.useState('');
   const internetState: NetInfoState = useNetInfo();
 
   const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
+
   const setLockMessage = (time: number, uom: string, message: string) => {
     setError({
       locked: {
@@ -66,7 +71,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   };
 
   const onSendOtpSuccess = (
-    otpResponse: OTPResponse,
+    otpResponse: SendOTPResponse | OTPResponseMobile,
     notAvailableChannel?: 'email' | 'mobile'
   ) => {
     if (otpResponse?.sendOtp) {
@@ -81,12 +86,23 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         notAvailableChannel,
       });
     } else if (otpResponse?.message) {
-      const { attemptsLeft, timeLeft, uom, message } = otpResponse;
-
-      if (attemptsLeft === 0 && timeLeft) {
-        setLockMessage(timeLeft, uom, message);
+      if (
+        otpResponse.message.includes('Sorry') &&
+        otpResponse.message.includes('sign-up')
+      ) {
+        setError({
+          ...errorInitialState,
+          errorMessage: otpResponse.message,
+          disabled: true,
+        });
       } else {
-        setLockMessage(0, 'minutes', message);
+        const { attemptsLeft, timeLeft, uom, message } = otpResponse;
+
+        if (attemptsLeft === 0 && timeLeft) {
+          setLockMessage(timeLeft, String(uom), message);
+        } else {
+          setLockMessage(0, 'minutes', message);
+        }
       }
     }
   };
@@ -94,7 +110,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   React.useEffect(() => {
     if (response.isSuccess && response.data) {
       const { data } = response;
-      const { mfaStatus, mobile, email, channel } = data;
+      const { mfaStatus, mobile, email, channel, message } = data;
+
+      if (message) {
+        onSendOtpSuccess(data);
+        return;
+      }
 
       if (!mfaStatus) {
         if (
@@ -220,7 +241,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       <View style={[globalStyles.alignSelfFlexStart, globalStyles.mT80]}>
         <SVGS.LogoWithName height={70} width={110} />
       </View>
-      <View style={[globalStyles.alignSelfFlexStart, globalStyles.mB80]}>
+      <View
+        style={[
+          globalStyles.alignSelfFlexStart,
+          error.errorMessage ? globalStyles.mB20 : globalStyles.mB80,
+        ]}
+      >
         <Text
           style={[
             globalStyles.ttHovesBold24,
@@ -265,7 +291,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           disabled={error?.disabled}
           errorTextStyle={[
             globalStyles.alignSelfFlexStart,
+            globalStyles.ttHovesMedium12,
             globalStyles.textAlignLeft,
+            { color: colors['lightTheme'].danger },
           ]}
         />
 
@@ -289,7 +317,8 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold14,
-                    { color: colors['lightTheme'].darkRed },
+                    globalStyles.mV5,
+                    { color: colors['lightTheme'].danger },
                   ]}
                 >
                   {error.errorMessage}
@@ -297,8 +326,11 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 {error.errorMessage !== Strings.CONNECTION_ERROR_OTP_FAILED && (
                   <TouchableOpacity
                     onPress={() => {
-                      setError(errorInitialState);
                       inputRef.current?.onClear();
+                      setError((prevError) => ({
+                        ...errorInitialState,
+                        disabled: prevError.disabled,
+                      }));
                     }}
                   >
                     <LinearGradient
@@ -309,8 +341,8 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                       end={{ x: 1, y: 1 }}
                       style={[
                         globalStyles.alignItemsCenter,
-                        globalStyles.borderRd8,
-                        globalStyles.p6,
+                        globalStyles.borderRd6,
+                        globalStyles.p8,
                       ]}
                     >
                       <Text

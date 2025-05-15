@@ -1,4 +1,11 @@
-import React, { Ref, forwardRef, useState } from 'react';
+import React, {
+  Ref,
+  forwardRef,
+  useState,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from 'react';
 import {
   Pressable,
   StyleProp,
@@ -107,28 +114,29 @@ export const AnimatedTextInput = forwardRef(
     const animatedShared = useSharedValue(0);
     const [isFocused, setIsFocused] = useState(false);
 
-    const [heights, setHeights] = React.useState({
+    const [heights, setHeights] = useState({
       containerHeight: 0,
       labelHeight: 0,
     });
-    const [text, setText] = React.useState(value);
+    const [text, setText] = useState(value);
     const { checkValue } = useInput();
-    const [errors, setErrors] = React.useState('');
+    const [errors, setErrors] = useState('');
+
     const validate = (isValid: boolean, text: string) => {
       if (!isUndefined(onValidate)) {
         onValidate(isValid, text);
       }
     };
 
-    const textRef = React.useRef<RNTextInput>(null);
+    const textRef = useRef<RNTextInput>(null);
 
-    React.useEffect(() => {
+    useEffect(() => {
       if (autofocus) {
         onFocus();
       }
     }, [autofocus]);
 
-    React.useEffect(() => {
+    useEffect(() => {
       if (value) {
         setText(value);
         onFocus();
@@ -137,7 +145,7 @@ export const AnimatedTextInput = forwardRef(
       }
     }, [value]);
 
-    React.useImperativeHandle(ref, () => ({
+    useImperativeHandle(ref, () => ({
       getTextValue,
       onBlur,
       onFocus,
@@ -184,7 +192,11 @@ export const AnimatedTextInput = forwardRef(
     };
 
     const onClear = () => {
+      setText('');
       textRef.current?.clear();
+      if (onChangeText) {
+        onChangeText('');
+      }
     };
 
     const checkTheValue = (text: string) => {
