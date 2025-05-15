@@ -12,7 +12,7 @@ interface CustomerSearchModalProps {
 
 export const CustomerSearchModal = forwardRef(
   (props: CustomerSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['100%'], []);
+    const snapPoints = React.useMemo(() => ['97%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];

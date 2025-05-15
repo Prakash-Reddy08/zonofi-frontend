@@ -56,14 +56,18 @@ export const CustomersSearchView: React.FC<CustomersSearchViewProps> = ({
       <View
         style={[
           { backgroundColor: colors['lightTheme'].header },
-          globalStyles.bottomBorderR12,
-          globalStyles.pT10,
+          globalStyles.borderRdTop12,
         ]}
       >
         <AnimatedSearchBar
           onPress={onClose}
           placeholder={Strings.SEARCH}
           recentSearchType={RecentSearchTypes.CUTOMERS}
+          placeHolderStyle={[
+            globalStyles.height47,
+            globalStyles.pV0,
+            globalStyles.ttHovesMedium15,
+          ]}
         />
       </View>
       <SearchView<CustomerAssignedDetail>

@@ -15,7 +15,7 @@ interface LedgerSearchModalProps {}
 
 export const LedgerSearchModal = forwardRef(
   (props: LedgerSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['97%'], []);
+    const snapPoints = React.useMemo(() => ['93%'], []);
     const activeOffsetY = [-250, 250];
 
     return (
@@ -30,8 +30,7 @@ export const LedgerSearchModal = forwardRef(
         <View
           style={[
             { backgroundColor: colors['lightTheme'].white },
-            globalStyles.bottomBorderR12,
-            globalStyles.pT10,
+            globalStyles.borderRdTop12,
           ]}
         >
           <AnimatedSearchBar
@@ -41,6 +40,11 @@ export const LedgerSearchModal = forwardRef(
             }}
             recentSearchType={RecentSearchTypes.LEDGER}
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
+            placeHolderStyle={[
+              globalStyles.height47,
+              globalStyles.pV0,
+              globalStyles.ttHovesMedium15,
+            ]}
           />
         </View>
         <LedgerSearchView />
