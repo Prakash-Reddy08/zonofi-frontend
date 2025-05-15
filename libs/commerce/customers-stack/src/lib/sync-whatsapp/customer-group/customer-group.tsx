@@ -75,26 +75,32 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
 
   const getGroupStatus = (exist: boolean, nameMatch: boolean) => {
     if (nameMatch) {
-      <GetString
-        text={'Create New'}
-        fontColor="#135439"
-        fontSize="12px"
-        style={{ backgroundColor: '#CCEFE0', padding: 6, borderRadius: 4 }}
-      />;
+      return (
+        <GetString
+          text={'Create New'}
+          fontColor="#135439"
+          fontSize="12px"
+          style={{ backgroundColor: '#CCEFE0', padding: 6, borderRadius: 4 }}
+        />
+      );
     } else if (exist) {
-      <GetString
-        text={'Skip'}
-        fontColor="#1F1F1F"
-        fontSize="12px"
-        style={{ backgroundColor: '#F0F0F0', padding: 6, borderRadius: 4 }}
-      />;
+      return (
+        <GetString
+          text={'Skip'}
+          fontColor="#1F1F1F"
+          fontSize="12px"
+          style={{ backgroundColor: '#F0F0F0', padding: 6, borderRadius: 4 }}
+        />
+      );
     } else {
-      <GetString
-        text={'Create New'}
-        fontColor="#135439"
-        fontSize="12px"
-        style={{ backgroundColor: '#CCEFE0', padding: 6, borderRadius: 4 }}
-      />;
+      return (
+        <GetString
+          text={'Create New'}
+          fontColor="#135439"
+          fontSize="12px"
+          style={{ backgroundColor: '#CCEFE0', padding: 6, borderRadius: 4 }}
+        />
+      );
     }
   };
 
@@ -176,7 +182,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                     ...globalStyles.flexRowAlCenter,
                   }}
                 >
-                  <div>•</div>
+                  <div style={{...globalStyles.mL4, ...globalStyles.mR4}}>•</div>
                   <GetString
                     text={'Partially Found'}
                     fontSize="12px"
