@@ -411,5 +411,6 @@ export const useSyncWhatsapp = () => {
     isWahaGroupMembersLoading: wahaGroupMembersResponse?.isLoading,
     wahaGroupMembers: wahaGroupMembersResponse?.data?.members,
     onCreateBulkCustomers,
+    selectedWahaId
   };
 };
