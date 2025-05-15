@@ -113,7 +113,7 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
                   id={item?.id || ''}
                   value={(item?.value as string) || ''}
                   displayName={item?.displayName || ''}
-                  timeFormat={undefined}
+                  timeFormat={item?.timeFormat}
                   updateCustomFieldValue={updateCustomFieldValue}
                 />
               );
