@@ -133,6 +133,19 @@ export const UploadWithZosyncDownload: React.FC<
                 }}
                 onDragLeave={() => setIsDragOver(false)}
                 onDrop={handleDrop}
+                onClick={() => {
+                  if (
+                    (
+                      (uploadConfig.showDropdown &&
+                        uploadConfig?.dropdownOptions) ||
+                      []
+                    )?.length > 0
+                  ) {
+                    setIsDropdownOpen((prev) => !prev);
+                  } else {
+                    openFileSelector();
+                  }
+                }}
               >
                 {!uploadedFile && (
                   <div className="upload-option-dropzone-content">
@@ -140,24 +153,7 @@ export const UploadWithZosyncDownload: React.FC<
                     <div className="upload-option-dropzone-text">
                       <div className="upload-option-dropzone-text primary-font-regular">
                         Drop file here or{' '}
-                        <span
-                          className="browse-link"
-                          onClick={() => {
-                            if (
-                              (
-                                (uploadConfig.showDropdown &&
-                                  uploadConfig?.dropdownOptions) ||
-                                []
-                              )?.length > 0
-                            ) {
-                              setIsDropdownOpen((prev) => !prev);
-                            } else {
-                              openFileSelector();
-                            }
-                          }}
-                        >
-                          Browse
-                        </span>
+                        <span className="browse-link">Browse</span>
                       </div>
                       <div className="upload-option-dropzone-hint primary-font-regular">
                         {uploadConfig.hint}

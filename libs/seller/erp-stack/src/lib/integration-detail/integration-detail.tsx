@@ -9,6 +9,7 @@ import { ZoButton } from '@zonofi/zo-components';
 import { AppListCodes } from '@zonofi/seller-rtk-store';
 import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 import { UploadWithZosyncDownload } from './upload-with-zosync-download';
+import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
 
 interface MetadataItemProps {
   label: string;
@@ -81,6 +82,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     getCredentialsResponse,
     onGenerateCredentials,
     generateCredentialsResponse,
+    openConfigSettings,
+    setOpenConfigSettings,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -97,16 +100,36 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         logoSrc={integration?.logoSrc || ''}
         isInstallView={installed || false}
         onGoBack={handleGoBack}
-        onInstall={handleInstall}
-        showPrimaryButton={!installed}
+        onInstall={() => {
+          if (
+            [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) &&
+            installed
+          ) {
+            setOpenConfigSettings(true);
+          } else {
+            handleInstall();
+          }
+        }}
+        showPrimaryButton={
+          !installed || [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
+        }
         showSecondaryButton={installed}
-        primaryButtonText={'Install'}
+        primaryButtonText={
+          installed && [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
+            ? 'Configure'
+            : 'Install'
+        }
         secondaryButtonText="Uninstall"
         onSecondaryButtonClick={onUninstall}
         isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
         showGenerateButton={id === AppListCodes.ZOTOKAPIS && installed}
         onGenerateButtonClick={onGenerateCredentials}
         isGenerateLoading={generateCredentialsResponse?.isLoading}
+        primaryButtonIcon={
+          [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
+            ? undefined
+            : SHARED_SVGS.DownloadWhiteIcon
+        }
       >
         {!installed && (
           <div className="integration-detail__content">
@@ -224,6 +247,12 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           type="success"
           integration={integration}
           onPrimaryAction={handleSuccessDone}
+        />
+      )}
+      {openConfigSettings && (
+        <ErpSyncConfigDrawer
+          open={openConfigSettings}
+          onCloseDrawer={() => setOpenConfigSettings(false)}
         />
       )}
     </>
