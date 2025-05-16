@@ -69,7 +69,7 @@ export const InvoiceScreen: React.FC<
         screen={MobileSiftScreen.INVOICES}
         chipfilterKey={ListFilterKeys.InvoiceStatus}
       />
-      <InvoiceView />
+      <InvoiceView fromPendingView={route?.params?.isPending || false} />
       <InvoiceScreenModalGroup ref={ref} />
     </ScreenWrapper>
   );

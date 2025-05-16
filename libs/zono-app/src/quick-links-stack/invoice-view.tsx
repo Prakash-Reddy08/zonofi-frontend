@@ -29,11 +29,13 @@ import { getSelectedFilterIds } from '../smart-filter';
 interface InvoiceViewProps {
   paddingTop?: number;
   screen?: string;
+  fromPendingView?: boolean;
 }
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
   paddingTop = 4,
   screen = '',
+  fromPendingView = false,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -96,6 +98,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
         pageSize: 20,
         sortBy: sortField?.field,
         sortDirection: sortField?.direction,
+        filterPending: fromPendingView,
         ...(searchKey ? { searchKey } : {}),
         ...(pageNo === 1 ? { dispatchFilter } : {}),
       });
@@ -168,15 +171,18 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     ) {
       const currentPageNo = fetchInvoiceResponse?.originalArgs?.pageNo;
 
+      const filteredInvoices = fromPendingView
+        ? fetchInvoiceResponse.data.invoices.filter(
+            (invoice: Invoice) => invoice.invoiceStatus !== 'PD'
+          )
+        : fetchInvoiceResponse.data.invoices;
+
       setInvoiceList((prevData) => {
         if (currentPageNo === 1) {
-          return fetchInvoiceResponse?.data?.invoices ?? [];
+          return filteredInvoices ?? [];
         } else {
           if (currentPageNo !== lastPageNo) {
-            return [
-              ...prevData,
-              ...(fetchInvoiceResponse?.data?.invoices ?? []),
-            ];
+            return [...prevData, ...(filteredInvoices ?? [])];
           } else {
             return prevData;
           }
@@ -184,7 +190,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       });
       setLastPageNo(currentPageNo);
     }
-  }, [fetchInvoiceResponse, config]);
+  }, [fetchInvoiceResponse, config, fromPendingView]);
 
   const handleEndReached = () => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {

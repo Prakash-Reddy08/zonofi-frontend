@@ -11,6 +11,7 @@ import { colors, globalStyles } from '../styles';
 import { Divider, Text } from '../common';
 import { Strings } from '../constants';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { isIos } from '@zonofi/common';
 
 interface ThreadActionModalProps {
   onBackdropPress: () => void;
@@ -61,10 +62,13 @@ export const ThreadActionModal = React.forwardRef(
           onLayout={handleContentLayout}
           style={[
             globalStyles.flex1,
+            isIos() && globalStyles.pB20,
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View style={[globalStyles.pH12, globalStyles.mB16]}>
+          <View
+            style={[globalStyles.pH12, globalStyles.mB16, globalStyles.mT6]}
+          >
             <TouchableOpacity activeOpacity={0.7} onPress={onLeftTextPress}>
               <Text
                 style={[
