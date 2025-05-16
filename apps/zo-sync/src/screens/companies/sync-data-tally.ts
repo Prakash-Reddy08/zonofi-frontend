@@ -297,7 +297,7 @@ export const useSyncData = () => {
 
   //SyncOrder functional logic
 
-  const SyncOrder = async (isManual?: boolean) => {
+  const SyncOrder = async (isManual?: boolean, skipCompanyCheck?: boolean) => {
     console.log(
       `SyncOrder called at ${moment
         .tz('Asia/Kolkata')
@@ -349,26 +349,40 @@ export const useSyncData = () => {
         settings: {
           ...pref?.settings,
           companyGuid: activeCompanyGUID,
+          companyName: activeCompanyName,
+        },
+      });
+
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          companyGuid: activeCompanyGUID,
         },
       });
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      const isDifferentCompany =
-        prefs?.settings?.companyGuid !== activeCompanyGUID;
+      if (
+        !skipCompanyCheck &&
+        prefs?.settings?.companyGuidPrev &&
+        prefs?.settings?.companyGuidPrev !== ''
+      ) {
+        const isDifferentCompany =
+          prefs?.settings?.companyGuidPrev !== activeCompanyGUID;
 
-      console.log('isDifferentCompany2', isDifferentCompany);
-
-      if (isDifferentCompany) {
-        if (isManual || pref?.settings?.syncType === 'Manual Sync') {
-          setActiveCompanyGUID(activeCompanyGUID);
-          setActiveCompanyName(activeCompanyName);
-          setShowSyncConfirmation({ open: true, type: 'importData' });
-        } else if (pref?.settings?.syncType === 'Automatic Sync') {
-          // @ts-ignore
-          await window.electron?.logCompany(activeCompanyName);
-          setIsSyncing(false);
+        if (isDifferentCompany) {
+          if (isManual || pref?.settings?.syncType === 'Manual Sync') {
+            setActiveCompanyGUID(activeCompanyGUID);
+            setActiveCompanyName(activeCompanyName);
+            setShowSyncConfirmation({ open: true, type: 'importData' });
+          } else if (pref?.settings?.syncType === 'Automatic Sync') {
+            // @ts-ignore
+            await window.electron?.logCompany(activeCompanyName);
+            setIsSyncing(false);
+          }
+          return;
         }
-        return;
       }
 
       if (!config?.port) return;
@@ -500,6 +514,18 @@ export const useSyncData = () => {
         });
       }
 
+      // @ts-ignore
+      const latestPref = await window.electron?.getPreferences();
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...latestPref,
+        settings: {
+          ...latestPref?.settings,
+          companyGuidPrev: activeCompanyGUID,
+          companyNamePrev: activeCompanyName,
+        },
+      });
+
       setOrderLoading(false);
     } catch (error) {
       setOrderLoading(false);
@@ -555,7 +581,7 @@ export const useSyncData = () => {
 
     setShowSyncConfirmation({ open: false, type: 'order' });
     if (showSyncConfirmation.type === 'order') {
-      SyncOrder();
+      SyncOrder(undefined, true);
     } else {
       SyncData(undefined, true);
     }
