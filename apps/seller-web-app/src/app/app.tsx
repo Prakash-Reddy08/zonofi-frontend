@@ -1,22 +1,11 @@
-import React, { Suspense, useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
-import {
-  ThemeContextProvider,
-  initializeUserChecklist,
-  loadFacebookSDK,
-} from '@zonofi/shared';
-import {
-  getIsAuthenticated,
-  getUserData,
-  getUserId,
-  persistor,
-  store,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
+import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
@@ -26,7 +15,10 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
-import { getTourProgress, updateTourProgress } from '@zonofi/seller-tour-stack';
+import { getTourProgress } from '@zonofi/seller-tour-stack';
+import i18next from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import { i18nResources } from '@zonofi/i18n';
 
 const rem = 1;
 EStyleSheet.build({
@@ -93,6 +85,26 @@ const InnerApp: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    if (!i18next.isInitialized) {
+      i18next
+        .use(initReactI18next)
+        .init({
+          lng: 'en',
+          fallbackLng: 'en',
+          resources: i18nResources,
+          interpolation: {
+            escapeValue: false,
+          },
+        })
+        .then(() => setI18nReady(true));
+    } else {
+      setI18nReady(true);
+    }
+  }, []);
+
   useEffect(() => {
     loadFacebookSDK();
   }, []);
@@ -101,18 +113,13 @@ const App: React.FC = () => {
     getTourProgress();
   }, []);
 
+  if (!i18nReady) return <div>Loading...</div>;
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <div className="app">
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
-            <button
-              onClick={() => {
-                updateTourProgress('Ur5eADENsSthKKRWyO8X');
-              }}
-            >
-              Click Me
-            </button>
             <InnerApp />
             <ToastComponent />
           </PersistGate>

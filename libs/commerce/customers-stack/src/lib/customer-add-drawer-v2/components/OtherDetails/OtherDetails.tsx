@@ -27,36 +27,7 @@ import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import CfaDivision from './CfaDivision';
 import { PriceListDropdown } from '@zonofi/shared';
 import { CustomFieldsTab } from './custom-fields-tab';
-
-// Sample segments data
-const segments = [
-  'Frequent Orders',
-  'Monthly 5th day Segment',
-  'Monthly 6th day Segment',
-  'TestOne',
-  'Testing',
-  'New Segment',
-];
-
-// Sample routes data
-const routes = [
-  'Frequent Orders',
-  'Monthly 5th day Routes',
-  'Monthly 6th day Routes',
-  'TestOne',
-  'Testing',
-  'New Routes',
-];
-
-// Sample teams member data
-const teams = [
-  'Jacob King',
-  'Jackson Jenkins',
-  'Amarkanth',
-  'Addi',
-  'Sales Demo',
-  'Sales Operator',
-];
+import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
 
 // Handle 'Add Segment' click
 const handleAddSegment = () => {
@@ -950,6 +921,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       handleInputChange('creditLimitPeriod', e.target.value),
                   }}
                   name={''}
+                  extraTitle={
+                    <CustomerDetailsTooltip tooltipKey="creditDays" />
+                  }
                 />
               </div>
             </div>

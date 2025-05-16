@@ -53,7 +53,7 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
     wahaGroupMembers,
     groups,
     selectedWahaId,
-    onCreateBulkCustomers
+    onCreateBulkCustomers,
   } = useSyncWhatsapp();
   const handleEdit = () => {
     setInputDisabled(false);
@@ -66,7 +66,7 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
 
   const steps = [
     {
-      title: 'Enter WhatsApp Active Mobile Number',
+      title: 'Enter WhatsApp active mobile number',
       input: true,
       inputType: 'mobile-number',
       number: 1,
@@ -233,7 +233,9 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
                           {step.subSteps.map((subStep, subIndex) => (
                             <li
                               key={subIndex}
-                              className="whatsapp-connect__substep"
+                              className={`whatsapp-connect__substep ${
+                                subIndex === 1 ? 'primary-font-semibold' : ''
+                              }`}
                             >
                               {subStep}
                             </li>

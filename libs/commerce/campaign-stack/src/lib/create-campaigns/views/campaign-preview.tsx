@@ -89,7 +89,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               size={30}
               onChange={() => {
                 onChange('scheduleEnable', !campaignData?.scheduleEnable);
-                onChange('campaignFrequencyEnable', false);
               }}
             />
           </div>
@@ -137,7 +136,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   <GetString text={'Activating on:'} fontSize="12px" />
                 </div>
 
-                <div style={{ width: '30%' }}>
+                <div style={{ width: '30%', ...globalStyles.mR10 }}>
                   <ZoDatePicker
                     label={''}
                     disablePast
@@ -216,7 +215,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   'campaignFrequencyEnable',
                   !campaignData?.campaignFrequencyEnable
                 );
-                onChange('scheduleEnable', false);
               }}
             />
           </div>

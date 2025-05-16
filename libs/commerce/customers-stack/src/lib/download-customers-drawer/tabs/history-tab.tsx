@@ -8,7 +8,9 @@ import {
 import { Linking } from 'react-native';
 import {
   CustomSvg,
+  EmptyViewNew,
   LoadingSpinner,
+  SHARED_PNGS,
   ThemeContext,
   downloadFile,
 } from '@zonofi/shared';
@@ -42,7 +44,7 @@ export const HistoryTab: React.FC = () => {
     if (downloadCustomerListFileResponse?.isSuccess) {
       const url =
         downloadCustomerListFileResponse?.data?.data?.signedUrl?.signedURL;
-        Linking.openURL(url)
+      Linking.openURL(url);
       // downloadFile(
       //   url,
       //   downloadCustomerListFileResponse?.originalArgs?.key?.split(
@@ -70,6 +72,17 @@ export const HistoryTab: React.FC = () => {
         >
           Something went wrong!
         </span>
+      ) : customerListDownloadedHistoryResponse?.data?.length || 0 > 0 ? (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoDownloadsImage}
+          text={
+            'You haven’t downloaded any customer files yet. Recently downloaded files will appear here for quick access and re-download'
+          }
+          heading={'No Downloads Yet'}
+          textContainerStyles={{
+            width: '335px',
+          }}
+        />
       ) : (
         customerListDownloadedHistoryResponse?.data?.map((item) => {
           const isDownloading =
