@@ -693,7 +693,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                       )}
                     </>
                   ) : (
-                    ''
+                    <span className="no-data-text primary-font-regular">
+                      No segments assigned. Click + to add segments for
+                      targeting and categorization.
+                    </span>
                   )}
                 </div>
               </div>
@@ -786,7 +789,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                       )}
                     </>
                   ) : (
-                    ''
+                    <span className="no-data-text primary-font-regular">
+                      No routes defined. Click + to add delivery or service
+                      routes for this customer.
+                    </span>
                   )}
                 </div>
               </div>
@@ -853,105 +859,114 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             }}
           >
             <div className="teamMember_list">
-              <div className="teamMember_data_sec">
-                <ul>
-                  {customerTeamMembers
-                    .slice(0, visibleTeams)
-                    .map(({ name, roles, id, customerId }, index) => (
-                      <li key={index} className="teamMember_item">
-                        <div className="teamLeft">
+              {customerTeamMembers.length > 0 ? (
+                <div className="teamMember_data_sec">
+                  <ul>
+                    {customerTeamMembers
+                      .slice(0, visibleTeams)
+                      .map(({ name, roles, id, customerId }, index) => (
+                        <li key={index} className="teamMember_item">
+                          <div className="teamLeft">
+                            <div
+                              className="avatar"
+                              style={{
+                                backgroundColor: getAvatarColor(index),
+                              }}
+                            >
+                              {getInitials(name)}
+                            </div>
+                            <div className="team_info">
+                              <div className="title_with_tooltip">
+                                <span className="title">{name}</span>
+                              </div>
+                              <span>{roles?.[0]}</span>
+                            </div>
+                          </div>
                           <div
-                            className="avatar"
+                            className="removeIconWrapper"
                             style={{
-                              backgroundColor: getAvatarColor(index),
+                              backgroundColor:
+                                activeIndex === index
+                                  ? '#FCEBE7'
+                                  : 'transparent',
+                              borderRadius: '2px',
                             }}
                           >
-                            {getInitials(name)}
-                          </div>
-                          <div className="team_info">
-                            <div className="title_with_tooltip">
-                              <span className="title">{name}</span>
+                            <div
+                              className="removeIcon"
+                              onClick={() => handleOpenPopup(index)}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              <img src={SVGS.DeleteNewIcon} alt="Remove" />
                             </div>
-                            <span>{roles?.[0]}</span>
-                          </div>
-                        </div>
-                        <div
-                          className="removeIconWrapper"
-                          style={{
-                            backgroundColor:
-                              activeIndex === index ? '#FCEBE7' : 'transparent',
-                            borderRadius: '2px',
-                          }}
-                        >
-                          <div
-                            className="removeIcon"
-                            onClick={() => handleOpenPopup(index)}
-                            style={{ cursor: 'pointer' }}
-                          >
-                            <img src={SVGS.DeleteNewIcon} alt="Remove" />
-                          </div>
 
-                          {activeIndex === index && (
-                            <div className="deletePopup">
-                              <h4>Delete Team Member</h4>
-                              <p>
-                                Deleting this team member will revoke their
-                                access to this customer.
-                              </p>
-                              <div className="popupButtons">
-                                <Button
-                                  variant="outlined"
-                                  className="cancel"
-                                  style={{
-                                    fontFamily: 'Segoe-UI-semiBold',
-                                  }}
-                                  onClick={handleClosePopup}
-                                >
-                                  Cancel
-                                </Button>
-                                <Button
-                                  variant="contained"
-                                  className="delete"
-                                  style={{
-                                    fontFamily: 'Segoe-UI-semiBold',
-                                  }}
-                                  onClick={() =>
-                                    handleConfirmDelete(id, customerId)
-                                  }
-                                >
-                                  Delete
-                                </Button>
+                            {activeIndex === index && (
+                              <div className="deletePopup">
+                                <h4>Delete Team Member</h4>
+                                <p>
+                                  Deleting this team member will revoke their
+                                  access to this customer.
+                                </p>
+                                <div className="popupButtons">
+                                  <Button
+                                    variant="outlined"
+                                    className="cancel"
+                                    style={{
+                                      fontFamily: 'Segoe-UI-semiBold',
+                                    }}
+                                    onClick={handleClosePopup}
+                                  >
+                                    Cancel
+                                  </Button>
+                                  <Button
+                                    variant="contained"
+                                    className="delete"
+                                    style={{
+                                      fontFamily: 'Segoe-UI-semiBold',
+                                    }}
+                                    onClick={() =>
+                                      handleConfirmDelete(id, customerId)
+                                    }
+                                  >
+                                    Delete
+                                  </Button>
+                                </div>
                               </div>
-                            </div>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-                <div className="showMore_showLess">
-                  {customerTeamMembers.length > 3 && (
-                    <Button
-                      variant="text"
-                      onClick={handleToggleTeams}
-                      style={{
-                        fontFamily: 'Segoe-UI-semiBold',
-                        fontSize: '12px',
-                        color: '#32A7E8',
-                        textTransform: 'capitalize',
-                      }}
-                    >
-                      {visibleTeams === customerTeamMembers.length
-                        ? 'Show Less'
-                        : `Show More (${customerTeamMembers.length - 3})`}
-                      {visibleTeams === customerTeamMembers.length ? (
-                        <ExpandLessIcon />
-                      ) : (
-                        <ExpandMoreIcon />
-                      )}
-                    </Button>
-                  )}
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                  </ul>
+                  <div className="showMore_showLess">
+                    {customerTeamMembers.length > 3 && (
+                      <Button
+                        variant="text"
+                        onClick={handleToggleTeams}
+                        style={{
+                          fontFamily: 'Segoe-UI-semiBold',
+                          fontSize: '12px',
+                          color: '#32A7E8',
+                          textTransform: 'capitalize',
+                        }}
+                      >
+                        {visibleTeams === customerTeamMembers.length
+                          ? 'Show Less'
+                          : `Show More (${customerTeamMembers.length - 3})`}
+                        {visibleTeams === customerTeamMembers.length ? (
+                          <ExpandLessIcon />
+                        ) : (
+                          <ExpandMoreIcon />
+                        )}
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <span className="no-data-text team-member-empty-text primary-font-regular">
+                  No team member assigned. Click + to assign someone to manage
+                  this customer's orders, payments, and issues.
+                </span>
+              )}
             </div>
           </div>
         </FormControl>
