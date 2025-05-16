@@ -1,6 +1,6 @@
 import { Expanded } from '@zonofi/seller-rtk-store';
 
-export interface SidebarCustomerChecklist {
+export interface SidebarChecklistProps {
   expanded: Expanded;
   getChecklistItemCompletionStatus: (item: string) => boolean;
   handleChange: (

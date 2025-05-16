@@ -1,16 +1,19 @@
 import {
   dispatch,
   Expanded,
+  getActiveChecklistTaskItem,
   getChecklistItemCompleted,
   getChecklistSidebarCompletionStatus,
+  getExpandPanelFromHomeScreen,
   getUserId,
   updateActiveChecklistTaskItem,
   updateChecklistSidebarCompletionStatus,
+  updateShowChecklistSidebar,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import hash from 'object-hash';
 import {
   collection,
@@ -19,7 +22,11 @@ import {
   doc,
   onSnapshot,
 } from 'firebase/firestore';
-import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  RouteCategoryMap,
+} from '@zonofi/shared';
 
 interface StepState {
   id: string;
@@ -138,7 +145,6 @@ export const useChecklistDrawer = () => {
   const location = useLocation();
   const currentRoute = location.pathname;
 
-  const userID = useAppSelector(getUserId);
   const updatedCachedChecklistItems = useAppSelector(
     getChecklistSidebarCompletionStatus
   )[userID];
@@ -160,14 +166,14 @@ export const useChecklistDrawer = () => {
 
   useEffect(() => {
     console.log('cachedChecklistItems', updatedCachedChecklistItems);
-    cachedChecklistItems?.forEach(
+    cachedChecklistItemsSidebar?.[userID]?.forEach(
       (item) =>
         (homeScreenSidebarCompletionStatus = {
           ...homeScreenSidebarCompletionStatus,
           [item?.title]: item?.isCompleted,
         })
     );
-  }, [cachedChecklistItems]);
+  }, [cachedChecklistItemsSidebar]);
 
   useEffect(() => {
     console.log('routeCategoryMapExists : ', {
@@ -203,7 +209,7 @@ export const useChecklistDrawer = () => {
 
   useEffect(() => {
     setCompleted(getCompletionPercentage());
-  }, [cachedChecklistItems]);
+  }, [cachedChecklistItemsSidebar]);
 
   const getChecklistItemCompletionStatus = (item: any) => {
     switch (item) {
@@ -565,7 +571,6 @@ export const useChecklistDrawer = () => {
     setActiveChecklistItem,
     navigate,
     currentRoute,
-    userID,
     updatedCachedChecklistItems,
     udpatedActiveChecklistTaskItem,
     expandedPanelHomeScreen,
