@@ -25,16 +25,25 @@ export const RegistredScreen: React.FC<RegistredScreenProps> = ({
         </div>
         <div className="reg_mid_sec">
           <h2 className="primary-font-semibold">Thank You!</h2>
-          <p className="primary-font-regular">{`You're now subscribed to ${localStorage.getItem(
-            'selectedPlan'
-          )} plan`}</p>
+          <p className="primary-font-regular">
+            You're now subscribed to On Demand plan
+          </p>
           {/* <p className="primary-font-regular">
             {`You signed up as a ${}`}
           </p> */}
         </div>
 
         <div className="seperator"></div>
-
+        <div className="launch-screen-plan-details">
+          <div className="launch-screen-plan-details-top">
+            <div className="launch-screen-plan-details-active-plan primary-font-semibold">
+              On Demand
+            </div>
+            <div className="launch-screen-plan-details-status primary-font-regular">
+              Active
+            </div>
+          </div>
+        </div>
         <div className="details_bottomSec">
           <ZoButton
             label="Launch ZöTok"
