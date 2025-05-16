@@ -162,15 +162,12 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         onPress={() =>
           onDelete(
             selectedOrder,
-            selectedPrincipal?.principalWorkspaceId,
-            selectedPrincipal?.inviteId,
+            String(selectedPrincipal?.principalWorkspaceId),
+            String(selectedPrincipal?.inviteId),
             !selectedOrder?.productVariantId
           )
         }
-        style={[
-          globalStyles.padding7,
-          styles(variant).deleteIcon,
-        ]}
+        style={[globalStyles.padding7, styles(variant).deleteIcon]}
       >
         <SVGS.Delete />
       </TouchableOpacity>
@@ -179,66 +176,75 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   return product.quantity === 0 ? (
     <View style={[globalStyles.flexRowAlCenter, globalStyles.gap2]}>
-      <GradientButton
-        onPress={() => {
-          if (
-            (remapLine && remapType === RemapProductType.REMAP) ||
-            remapType === RemapProductType.REPLACE
-          ) {
-            const func =
-              remapType === RemapProductType.REPLACE
-                ? onReplace
-                : onReplaceUnMappedProduct;
-            func(
-              remapLine,
-              selectedPrincipal?.principalWorkspaceId,
-              selectedPrincipal?.inviteId,
-              {
-                productVariantId: selectedOrder?.productVariantId,
-                moq: selectedOrder?.minOrderQty,
-              }
-            );
-          } else if (selectedOrder?.productVariantId) {
-            onAddToCart(
-              { ...(selectedOrder || {}), moq: minOrderQty },
-              selectedPrincipal?.principalWorkspaceId,
-              selectedPrincipal?.inviteId
-            );
-          } else {
-            onOpenRemapModal?.(selectedOrder);
-          }
-        }}
-        text={
-          remapLine
-            ? remapType?.toUpperCase() || ''
-            : selectedOrder?.productVariantId
-            ? Strings.ADD_TO_CART
-            : Strings.MAP_PRODUCT
-        }
-        loaderColor={colors['lightTheme'].black}
-        isLoading={isLoading}
-        loaderStyle={[globalStyles.pH30]}
-        loaderSize={EMPTY_CART_LOADER_SIZE}
-        containerStyle={[
-          globalStyles.pH12,
-          styles(variant).addToCartButton,
-          globalStyles.alignItemsCenter,
+      <View
+        style={[
+          globalStyles.borderRd50,
+          globalStyles.borderWidth1plus,
           {
-            borderWidth: 1.5,
-            borderBottomWidth: 3,
-            borderRadius: 50,
+            borderBottomWidth: 4,
             borderColor: colors['lightTheme'].black,
             backgroundColor: colors['lightTheme'].white,
+            overflow: 'hidden',
           },
         ]}
-        gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
-        textStyle={[
-          globalStyles.ttHovesDemiBold14,
-          globalStyles.textAlignCenter,
-          { color: colors['lightTheme'].black },
-        ]}
-        disabled={isDisabled}
-      />
+      >
+        <GradientButton
+          onPress={() => {
+            if (
+              (remapLine && remapType === RemapProductType.REMAP) ||
+              remapType === RemapProductType.REPLACE
+            ) {
+              const func =
+                remapType === RemapProductType.REPLACE
+                  ? onReplace
+                  : onReplaceUnMappedProduct;
+              func(
+                remapLine,
+                selectedPrincipal?.principalWorkspaceId,
+                selectedPrincipal?.inviteId,
+                {
+                  productVariantId: selectedOrder?.productVariantId,
+                  moq: selectedOrder?.minOrderQty,
+                }
+              );
+            } else if (selectedOrder?.productVariantId) {
+              onAddToCart(
+                { ...(selectedOrder || {}), moq: minOrderQty },
+                String(selectedPrincipal?.principalWorkspaceId),
+                String(selectedPrincipal?.inviteId)
+              );
+            } else {
+              onOpenRemapModal?.(selectedOrder);
+            }
+          }}
+          text={
+            remapLine
+              ? remapType?.toUpperCase() || ''
+              : selectedOrder?.productVariantId
+              ? Strings.ADD_TO_CART
+              : Strings.MAP_PRODUCT
+          }
+          loaderColor={colors['lightTheme'].black}
+          isLoading={isLoading}
+          loaderStyle={[globalStyles.pH30]}
+          loaderSize={EMPTY_CART_LOADER_SIZE}
+          containerStyle={[
+            globalStyles.pH12,
+            styles(variant).addToCartButton,
+            globalStyles.alignItemsCenter,
+          ]}
+          gradientColor={[
+            colors['lightTheme'].white,
+            colors['lightTheme'].white,
+          ]}
+          textStyle={[
+            globalStyles.ttHovesDemiBold14,
+            globalStyles.textAlignCenter,
+            { color: colors['lightTheme'].black },
+          ]}
+          disabled={isDisabled}
+        />
+      </View>
       {productCardType === ProductCardType.CART && <DeleteButton />}
     </View>
   ) : (
