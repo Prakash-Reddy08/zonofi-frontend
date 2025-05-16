@@ -12,11 +12,13 @@ import {
 import {
   ALL_ROUTES,
   AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
-import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
 import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -174,21 +176,24 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     );
   };
 
-  const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum, id: string) => {
+  const wabakebabMenuOptions = (
+    status: ConnectedUsersStatusEnum,
+    id: string
+  ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
     return [
       ...(isActive
         ? [
-          {
-            text: 'Make As Default',
-            icon: SHARED_SVGS.RightBlack,
-            onClick: (sessionId) => {
-              makeWabaAsDefaultApi(id, true);
+            {
+              text: 'Make As Default',
+              icon: SHARED_SVGS.RightBlack,
+              onClick: (sessionId) => {
+                makeWabaAsDefaultApi(id, true);
+              },
             },
-          },
-        ]
+          ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
@@ -214,7 +219,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     ];
   };
 
-  const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum, id: string) => {
+  const wahakebabMenuOptions = (
+    status: ConnectedUsersStatusEnum,
+    id: string
+  ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -358,7 +366,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         messageLimit: item?.messageLimit ?? '-',
         qualityRating: item?.qualityRating
           ? item.qualityRating.charAt(0).toUpperCase() +
-          item.qualityRating.slice(1).toLowerCase()
+            item.qualityRating.slice(1).toLowerCase()
           : '-',
 
         serviceProvider: 'Redington Group',
@@ -471,8 +479,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'redington')
               ?.length === 0
-              ? { minHeight: '216px' }
-              : { maxHeight: '216px' }),
+              ? { minHeight: '280px' }
+              : { maxHeight: '280px' }),
           }}
         >
           {isDataLoading ? (
@@ -497,19 +505,37 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'redington')
                   ?.length === 0) && (
-                  <EmptyView
-                    image={null}
-                    header={'No WABA is linked yet'}
-                    subHeader={''}
-                    minHeight="150px"
-                    EmptyViewHeaderStyle={{
-                      fontSize: 14,
-                      fontWeight: '400',
-                      lineHeight: 20,
-                      color: '#595959',
-                    }}
-                  />
-                )}
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoWabaImage}
+                  heading={'No WABA Linked'}
+                  text={
+                    'No WABA account linked. Connect your WhatsApp Business API account to start managing automated campaigns and messages'
+                  }
+                  textContainerStyles={{
+                    width: '570px',
+                  }}
+                  button={
+                    <ZoButton
+                      onClick={() => {
+                        setIsWabaOpen(true);
+                      }}
+                      label={'Add Waba'}
+                      startIcon={
+                        <img
+                          src={SHARED_SVGS.IconPlus}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        width: '130px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                      }}
+                    />
+                  }
+                />
+              )}
             </>
           )}
         </div>
@@ -541,7 +567,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'WAHA')
               ?.length === 0
-              ? { minHeight: '216px' }
+              ? { minHeight: '280px' }
               : {}),
           }}
         >
@@ -554,7 +580,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWahaData(
                     connectedUserData?.filter((x) => x?.provider === 'WAHA') ??
-                    []
+                      []
                   ) || []
                 }
                 // overrideCellWidth={true}
@@ -567,19 +593,37 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'WAHA')
                   ?.length === 0) && (
-                  <EmptyView
-                    image={null}
-                    header={'No personal WhatsApp account is linked yet'}
-                    subHeader={''}
-                    minHeight="150px"
-                    EmptyViewHeaderStyle={{
-                      fontSize: 14,
-                      fontWeight: '400',
-                      lineHeight: 20,
-                      color: '#595959',
-                    }}
-                  />
-                )}
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoWabaImage}
+                  heading={'No personal WhatsApp account linked'}
+                  text={
+                    'No personal WhatsApp account linked. Connect it to enable manual follow-ups and personalized messaging'
+                  }
+                  textContainerStyles={{
+                    width: '570px',
+                  }}
+                  button={
+                    <ZoButton
+                      onClick={() => {
+                        setIsLinkWhatsappOpen(true);
+                      }}
+                      label={'Link Existing Whatsapp'}
+                      startIcon={
+                        <img
+                          src={SHARED_SVGS.IconPlus}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        width: '210px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                      }}
+                    />
+                  }
+                />
+              )}
             </>
           )}
         </div>

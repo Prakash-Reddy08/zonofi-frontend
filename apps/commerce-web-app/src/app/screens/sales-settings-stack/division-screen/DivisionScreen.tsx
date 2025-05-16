@@ -1,8 +1,11 @@
 import {
   CustomPopUp,
   CustomSvg,
+  EmptyViewNew,
   Environment,
   LinearGradientCard,
+  SHARED_PNGS,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -45,6 +48,7 @@ import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const DivisionScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
@@ -532,15 +536,43 @@ export const DivisionScreen: React.FC = () => {
                 columnConfig={columnConfig}
                 onClickEdit={onClickEdit}
               />
+            ) : isSearchShow ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any head divisions matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
             ) : (
-              <EmptyView
-                image={SVGS.NoCFA}
-                header={'No Head Divisions Available.'}
-                subHeader={''}
-                minHeight="83vh"
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoHeadDivisions}
+                text={'No head divisions added yet, would you like to add now?'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      setIsOpenDrawer({ open: true, type: 'new' });
+                    }}
+                    label={'Add Head Division'}
+                    startIcon={
+                      <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                    }
+                    style={{
+                      width: '200px',
+                      color: '#ffffff',
+                      fontSize: '14px',
+                    }}
+                  />
+                }
               />
             )
-          ) : listDivisionAPIResponse?.data?.totalRecords > 0 ? (
+          ) : (!isSearchShow &&
+              listDivisionAPIResponse?.data?.totalRecords > 0) ||
+            (isSearchShow &&
+              searchEnterResponse?.data?.divisions.length > 0) ? (
             <DivisionList
               data={
                 isSearchShow
@@ -554,12 +586,37 @@ export const DivisionScreen: React.FC = () => {
               columnConfig={columnConfig}
               onClickEdit={onClickEdit}
             />
+          ) : isSearchShow ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any divisions matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
           ) : (
-            <EmptyView
-              image={SVGS.NoCFA}
-              header={'No Divisions Available.'}
-              subHeader={''}
-              minHeight="83vh"
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoDivisionsImage}
+              text={'No divisions added yet, would you like to add now?'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                  }}
+                  label={'Add Division'}
+                  startIcon={
+                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                  }
+                  style={{
+                    width: '160px',
+                    color: '#ffffff',
+                    fontSize: '14px',
+                  }}
+                />
+              }
             />
           )}
         </LinearGradientCard>

@@ -651,10 +651,27 @@ export const InvoicesScreen: React.FC = () => {
                 setOpenSendInvoiceDrawer={setOpenSendInvoiceDrawer}
                 setSelectedInvoiceId={setSelectedInvoiceId}
               />
+            ) : isSearchShow ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any Invoices matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
             ) : (
               <EmptyViewNew
                 imageUrl={SHARED_PNGS.NoInvoicesImage}
-                text={'No Invoices to show'}
+                heading={'No Invoices Available'}
+                text={
+                  'No customers have been added yet. You’ll need to select a customer to start adding products to the cart.'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
               />
             )}
             {actionDrawer?.type === ChatActionType.SEND_INVOICES && (

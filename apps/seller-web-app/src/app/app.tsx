@@ -22,7 +22,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
 import { collection, getDocs, getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from '../firebase.config';
-import { getMessaging } from 'firebase/messaging';
+import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
@@ -42,7 +42,16 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 // Firebase setup for web
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
 globalThis.sellerFirebasedb = getFirestore(globalThis.sellerFirebaseApp);
-globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
+try {
+  (async () => {
+    globalThis.sellerFirebaseMessaging = await getMessaging(
+      globalThis.sellerFirebaseApp
+    );
+  })();
+  console.log('No Error.');
+} catch (error) {
+  console.error('Error initilizing messaging service : ', error);
+}
 
 if (process.env.NX_APP_ENV === 'QA') {
   console.log(

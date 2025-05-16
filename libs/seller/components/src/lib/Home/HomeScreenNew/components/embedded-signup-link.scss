@@ -1,0 +1,52 @@
+.embedded-signup-card {
+    background: linear-gradient(to right, #292c6c, #0b0c1c);
+    border-radius: 12px;
+    padding: 16px;
+    color: #ffffff;
+    width: 400px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    font-family: 'Segoe-UI-VF', sans-serif;
+    box-sizing: border-box;
+  }
+  
+  .embedded-signup-header {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+  
+  .embedded-signup-description {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  
+  .embedded-signup-link-container {
+    background-color: #164e63;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .embedded-signup-link {
+    color: #dbeafe;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    width: 100%;
+    justify-content: space-between;
+  
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  
+  .embedded-signup-icon {
+    margin-left: 8px;
+    font-size: 14px;
+  }
+  

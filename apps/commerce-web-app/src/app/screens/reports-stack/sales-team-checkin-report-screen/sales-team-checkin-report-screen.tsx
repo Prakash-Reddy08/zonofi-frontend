@@ -12,7 +12,12 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  EmptyViewNew,
+  SHARED_PNGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -39,6 +44,7 @@ export const SalesTeamCheckinReportScreen: React.FC<
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
   const {
+    searchText,
     lastUpdatedAt,
     summaryData,
     isSearchShow,
@@ -169,7 +175,29 @@ export const SalesTeamCheckinReportScreen: React.FC<
               <TableSkeleton columnCount={5} />
             </div>
           ) : tableData?.length === 0 ? (
-            <EmptyReportScreen />
+            searchText ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any reports matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoReportsImage}
+                heading={'No Reports Available'}
+                text={
+                  'No data available for the selected date range. Track SKUs, customers, CFAs, and order metrics here once activity begins'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
+              />
+            )
           ) : (
             <ReportList
               reportsData={tableData ?? []}

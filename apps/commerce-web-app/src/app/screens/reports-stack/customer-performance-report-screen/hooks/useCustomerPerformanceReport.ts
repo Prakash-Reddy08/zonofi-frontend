@@ -389,6 +389,7 @@ export const useCustomerPerformanceReport = () => {
   }, [startDate, endDate]);
 
   return {
+    searchText,
     lastUpdatedAt,
     showSearchedResults,
     onEnterPagination,

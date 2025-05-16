@@ -1,4 +1,5 @@
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -68,6 +69,12 @@ import {
   updateChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
   updateActiveChecklistTaskItem,
+  updatePauseTourRun,
+  getPauseTourRun,
+  updateCurrentTourStepIndex,
+  getCurrentTourStepIndex,
+  getCloseDrawer,
+  updateCloseDrawer,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -85,7 +92,7 @@ import {
   ThemeContext,
   Tooltip,
   colors,
-  Hoverable
+  Hoverable,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -93,7 +100,7 @@ import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { get, isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
-import { CfaSelectionModal } from '@zonofi/commerce-common';
+import { CfaSelectionModal, TourGuide } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
@@ -101,6 +108,7 @@ import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import usertour from 'usertour.js';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface SortBy {
   sortBy: string;
@@ -128,6 +136,9 @@ const Customers: React.FC = () => {
 
   const location = useLocation();
 
+  const [runCustomerTour, setRunCustomerTour] = useState<boolean>(false);
+
+  const shouldPauseTourExecution = useAppSelector(getPauseTourRun);
   const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
@@ -195,6 +206,8 @@ const Customers: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
+  const shouldCloseDrawer = useAppSelector(getCloseDrawer);
+
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
@@ -221,7 +234,7 @@ const Customers: React.FC = () => {
 
   /* ... assigned team members to customer related props   START ...*/
   const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
-  
+
   const [assignedTeamMembers, setAssignedTeamMembers] =
     useState<AssignedTeamMember>({
       customerId: '',
@@ -294,11 +307,15 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     isChecklistSidebarRendering &&
-      dispatch(updateChecklistItemCompleted('Review Customer List'));
-    setTimeout(
-      () => dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
-      5000
-    );
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Customer List'));
+        dispatch(updateCurrentTourStepIndex(0));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
+        //   5000
+        // );
+      })();
   }, [location]);
 
   const navigateBackToHome = () => {
@@ -761,39 +778,30 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
 
-  // useEffect(() => {
-  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
-  //     'cachedChecklistItemsSidebar'
-  //   );
-  //   try {
-  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
-  //       : {};
-  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
-  //       const updatedCurrentChecklistSidebarStatus =
-  //         currentChecklistSidebarStatus[userId]?.map((item) => {
-  //           return item?.name === 'Review Customer List'
-  //             ? { ...item, isCompleted: true }
-  //             : item;
-  //         });
-  //       console.log(
-  //         'Updating sidebar review customer list status : ',
-  //         updatedCurrentChecklistSidebarStatus
-  //       );
-  //       localStorage.setItem(
-  //         'cachedChecklistItemsSidebar',
-  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-  //       );
-  //       dispatch(
-  //         updateChecklistSidebarCompletionStatus({
-  //           [userId]: updatedCurrentChecklistSidebarStatus,
-  //         })
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('Error setting the local state: ', e);
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (response?.data?.customers?.length > 0) {
+      setRunCustomerTour(true);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (shouldCloseDrawer === 'details') {
+      console.log(
+        'isOpenCustomerDetailsDrawer',
+        isCustomerDetailsDrawerOpen,
+        shouldCloseDrawer
+      );
+      setIsCustomerDetailsDrawerOpen(false);
+      dispatch(updateCloseDrawer(null));
+    }
+    if (shouldCloseDrawer === 'add') {
+      setIsOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+      dispatch(updateCloseDrawer(null));
+    }
+  }, [shouldCloseDrawer]);
 
   const goToSyncCustomers = () => {
     return navigateFunctions.navigateToSyncCustomers();
@@ -801,7 +809,7 @@ const Customers: React.FC = () => {
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
-        {( hovered ) => (
+        {(hovered) => (
           <CustomPopUp
             open={popup}
             disabled={assignSegments || removeSegments}
@@ -854,7 +862,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -888,7 +896,7 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setIsOpenDrawer({ open: true, type: 'new' });
@@ -965,15 +973,15 @@ const Customers: React.FC = () => {
 
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
-     
                         setSelectedAction(
                           selectedAction === CustomerActions.BulkUpload
                             ? ''
                             : CustomerActions.BulkUpload
                         );
+                        goToSyncCustomers();
                       }}
                       style={{
                         backgroundColor:
@@ -990,8 +998,8 @@ const Customers: React.FC = () => {
                           height={18}
                           colors={{
                             fill:
-                              selectedAction === CustomerActions.BulkUpload ||
-                              hovered
+                              selectedAction ===
+                                CustomerActions.SyncFromWhatApp || hovered
                                 ? '#000'
                                 : '#000',
                           }}
@@ -1001,8 +1009,8 @@ const Customers: React.FC = () => {
                             styles.listText,
                             {
                               color:
-                                selectedAction === CustomerActions.BulkUpload ||
-                                hovered
+                                selectedAction ===
+                                  CustomerActions.SyncFromWhatApp || hovered
                                   ? theme.text.primary
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -1018,10 +1026,10 @@ const Customers: React.FC = () => {
                 </Hoverable>
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
-
+                        goToUploadOrder();
                         setSelectedAction(
                           selectedAction === CustomerActions.SyncFromWhatApp
                             ? ''
@@ -1072,7 +1080,7 @@ const Customers: React.FC = () => {
                 </Hoverable>
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         goToUploadCustomersHistory();
@@ -1178,7 +1186,7 @@ const Customers: React.FC = () => {
                 </Hoverable> */}
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setSelectedAction(
@@ -1229,7 +1237,7 @@ const Customers: React.FC = () => {
                   )}
                 </Hoverable>
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setSelectedAction(
@@ -1300,7 +1308,7 @@ const Customers: React.FC = () => {
                   }}
                 ></div>
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setSelectedAction(
@@ -1361,7 +1369,7 @@ const Customers: React.FC = () => {
   const EmptyViewCreateCustomerDropdown = () => {
     return (
       <Hoverable>
-        {( hovered ) => (
+        {(hovered) => (
           <CustomPopUp
             open={createCustomerPopup}
             onOpen={() => {
@@ -1413,7 +1421,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -1447,7 +1455,7 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         setIsOpenDrawer({ open: true, type: 'new' });
@@ -1523,7 +1531,7 @@ const Customers: React.FC = () => {
                 </Hoverable>
 
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         goToUploadOrder();
@@ -1575,7 +1583,7 @@ const Customers: React.FC = () => {
                   )}
                 </Hoverable>
                 <Hoverable>
-                  {( hovered ) => (
+                  {(hovered) => (
                     <div
                       onClick={() => {
                         goToUploadCustomersHistory();
@@ -1963,6 +1971,7 @@ const Customers: React.FC = () => {
             isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
+          position: 'relative',
           borderRadius: 6,
           borderWidth: 1,
           borderStyle: 'solid',
@@ -2130,7 +2139,7 @@ const Customers: React.FC = () => {
             }}
           />
         </div>
-        {response?.isFetching ? (
+        {response?.isFetching || response?.isLoading ? (
           <View
             // @ts-ignore
             style={{ height: '83vh' }}
@@ -2140,20 +2149,40 @@ const Customers: React.FC = () => {
               columnCount={5}
             />
           </View>
-        ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
-          response?.isSuccess && (
+        ) : listData?.length === 0 ? (
+          searchText.length !== 0 ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any customers matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoCustomersImage}
               text={'No customers added yet, would you like to add now?'}
-              button={<EmptyViewCreateCustomerDropdown />}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                  }}
+                  label={'Add Customer'}
+                  startIcon={
+                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                  }
+                  style={{
+                    width: '150px',
+                    color: '#ffffff',
+                    fontSize: '14px',
+                  }}
+                />
+              }
             />
           )
-        ) : isEmptyView ? (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoCustomersImage}
-            text={'No customers added yet, would you like to add now?'}
-            button={<EmptyViewCreateCustomerDropdown />}
-          />
         ) : (
           <div
             style={{
@@ -2164,6 +2193,7 @@ const Customers: React.FC = () => {
               flexDirection: 'column',
             }}
             className="customer-screen-list-view"
+            id="tour-customer-step-1"
           >
             <CustomersData
               customersList={listData}
@@ -2336,7 +2366,9 @@ const Customers: React.FC = () => {
           }}
         />
       )}
-      
+      {response?.isSuccess && response?.data?.customers?.length > 0 && (
+        <TourGuide run={runCustomerTour} />
+      )}
     </>
   );
 };

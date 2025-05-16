@@ -91,8 +91,15 @@ export const CampaignScreen: React.FC<{}> = () => {
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
             isChecklistSidebarRendering &&
-              dispatch(updateChecklistItemCompleted('View and Edit Campaign'));
-            dispatch(updateActiveChecklistTaskItem('Create Campaign'));
+              !updatedChecklistItemsStatus[userId]?.find(
+                (item) => item?.title === 'View and Edit Campaigns'
+              )?.isCompleted &&
+              (() => {
+                dispatch(
+                  updateChecklistItemCompleted('View and Edit Campaign')
+                );
+                dispatch(updateActiveChecklistTaskItem('Create Campaign'));
+              })();
           }}
         >
           <img
@@ -262,16 +269,17 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   useEffect(() => {
     isChecklistSidebarRendering &&
-      dispatch(updateChecklistItemCompleted('Review Campaign List'));
-
-    updatedChecklistItemsStatus[userId]?.find(
-      (item) => item?.title === 'View and Edit Campaigns'
-    )?.isCompleted &&
-      setTimeout(
-        () =>
-          dispatch(updateActiveChecklistTaskItem('View and Edit Campaigns')),
-        5000
-      );
+      updatedChecklistItemsStatus[userId]?.find(
+        (item) => item?.title === 'View and Edit Campaigns'
+      )?.isCompleted &&
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Campaign List'));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Campaigns')),
+        //   5000
+        // );
+      })();
   }, []);
 
   return (

@@ -209,6 +209,7 @@ export const useOrderByCfaReport = () => {
   }, [startDate, endDate]);
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

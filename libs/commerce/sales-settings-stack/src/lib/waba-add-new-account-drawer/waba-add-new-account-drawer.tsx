@@ -255,10 +255,12 @@ export const WabaAddNewAccountDrawer: React.FC<
                     sellerWorkspaceId: sellerWorkspaceId,
                   });
                   isChecklistSidebarRendering &&
-                    dispatch(
-                      updateChecklistItemCompleted('Generate WABA Link')
-                    );
-                  dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+                    (() => {
+                      dispatch(
+                        updateChecklistItemCompleted('Generate WABA Link')
+                      );
+                      dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+                    })();
                 }}
                 type="button"
               />

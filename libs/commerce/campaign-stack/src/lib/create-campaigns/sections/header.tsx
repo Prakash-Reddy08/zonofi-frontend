@@ -11,7 +11,9 @@ import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import {
   CampaignActionType,
   dispatch,
+  getChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
+  getUserId,
   PublishStatus,
   updateChecklistItemCompleted,
   updateSearchActive,
@@ -75,8 +77,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setShowTemplateSelectWarning,
   setPublishNow,
 }) => {
+  const userId = useAppSelector(getUserId);
   const navigate = useNavigate();
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistItemsStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -306,28 +312,30 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
                         _.isEmpty(campaignData.startDate) ? true : false
-                      );  
+                      );
                       setPublishNow &&
                         setPublishNow(
                           _.isEmpty(campaignData.startDate) ? true : false
                         );
-                      isChecklistSidebarRendering &&
-                        dispatch(
-                          updateChecklistItemCompleted('Create Campaign')
-                        );
-                      isChecklistSidebarRendering &&
-                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
-
-                      dispatch(updateChecklistItemCompleted('Create Campaign'));
                       isChecklistSidebarRendering &&
-                      navigate(ALL_ROUTES.HOME_PAGE.path);
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted &&
+                        dispatch(
+                          updateChecklistItemCompleted('Create Campaign')
+                        );
                       onButtonClick();
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted &&
+                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     }
                   },
                   styles: {

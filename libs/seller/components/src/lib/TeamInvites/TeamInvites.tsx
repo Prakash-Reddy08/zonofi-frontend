@@ -5,6 +5,8 @@ import {
   LinearGradientCard,
   TostMsg,
   ToastType,
+  EmptyViewNew,
+  SHARED_PNGS,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -24,6 +26,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { CustomHeader, Toast } from '@zonofi/seller-design-system';
 import { debounce } from 'lodash';
+import { ZoButton } from '@zonofi/zo-components';
 interface TeamInvitesProps {}
 
 export const TeamInvites: React.FC<TeamInvitesProps> = () => {
@@ -195,7 +198,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           }
         />
       </div>
-      {teamMembersResponse?.isLoading ? (
+      {teamMembersResponse?.isFetching || teamMembersResponse?.isLoading ? (
         <View
           // @ts-ignore
           style={{ flex: 1, height: '100vh' }}
@@ -211,23 +214,27 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             }}
           />
         </View>
-      ) : isSearchEnter && filteredTeamMember?.length === 0 ? (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
+      ) : searchKey.length !== 0 && teamsList.length === 0 ? (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoSearchResultsImage}
+          heading={'No Search Results Found'}
+          text={
+            'We couldn’t find any team members matching your search. Try a different keyword.'
+          }
+          textContainerStyles={{
+            width: '320px',
           }}
-        >
-          <Text
-            style={{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            }}
-          >
-            No Search Results Found.
-          </Text>
-        </View>
+        />
+      ) : teamsList?.length === 0 ? (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoTeamMembers}
+          heading="No Team Members Available"
+          text="No team members have been added yet. Build your internal team to manage customers, orders, and field responsibilities"
+          button={<ZoButton onClick={() => {}} />}
+          textContainerStyles={{
+            width: '570px',
+          }}
+        />
       ) : (
         <TeamInvitesList
           teamInvitesList={teamsList ?? []}

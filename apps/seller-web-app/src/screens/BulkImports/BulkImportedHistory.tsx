@@ -7,7 +7,9 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
+  EmptyViewNew,
   LinearGradientCard,
+  SHARED_PNGS,
   SHARED_SVGS,
   Strings,
   TableSkeleton,
@@ -48,6 +50,7 @@ import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const BulkImports: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -425,39 +428,61 @@ export const BulkImports: React.FC = () => {
     setEditableData(filteredData);
   }, [searchKey, appliedFilters]);
 
-  const CreateProductDropdown = () => {
+  const CreateProductDropdown = ({ isHeader }) => {
     return (
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
             icon={
-              <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  padding: 8,
-                }}
-              >
-                <Text
+              isHeader ? (
+                <View
                   style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    backgroundColor: '#E8F4FA',
+                    borderWidth: 2,
+                    borderColor: '#2C9AD9',
+                    borderRadius: 4,
+                    borderStyle: 'solid',
+                    padding: 8,
                   }}
                 >
-                  + Import File&nbsp;
-                  <CustomSvg
-                    svg={SVGS.SmallDropdown}
-                    colors={{
-                      fill: '#2C9AD9',
+                  <Text
+                    style={{
+                      color: '#2C9AD9',
+                      fontSize: 15,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                      fontWeight: theme.fontConfig.semiBold.fontWeight,
                     }}
-                  />
-                </Text>
-              </View>
+                  >
+                    + Import File&nbsp;
+                    <CustomSvg
+                      svg={SVGS.SmallDropdown}
+                      colors={{
+                        fill: '#2C9AD9',
+                      }}
+                    />
+                  </Text>
+                </View>
+              ) : (
+                <ZoButton
+                  onClick={() => {}}
+                  label={'Import File'}
+                  startIcon={
+                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                  }
+                  endIcon={
+                    <img
+                      src={SHARED_SVGS.ArrowDownWhite}
+                      width={20}
+                      height={20}
+                    />
+                  }
+                  style={{
+                    width: '156px',
+                    color: '#ffffff',
+                    fontSize: '14px',
+                  }}
+                />
+              )
             }
             iconStyles={{
               padding: 10,
@@ -534,9 +559,7 @@ export const BulkImports: React.FC = () => {
                   </View>
                 </Pressable>
                 <Pressable
-                  onPress={() =>
-                    navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path)
-                  }
+                  onPress={() => navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path)}
                   style={[]}
                 >
                   <View style={[styles.listItem]}>
@@ -1018,14 +1041,40 @@ export const BulkImports: React.FC = () => {
                 </View>
               </View>,
             ]}
-            extraJSXElements={[<ReloadBtn />, <CreateProductDropdown />]}
+            extraJSXElements={[
+              <ReloadBtn />,
+              <CreateProductDropdown isHeader={true} />,
+            ]}
           />
           <AppliedSmartFilterView />
         </View>
         {importsResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
         ) : editableData?.length === 0 ? (
-          <EmptyView header="No records found" image={SHARED_SVGS.InfoIcon} />
+          searchKey ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any customers matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoImportsImage}
+              heading="No Imports Available"
+              text={
+                'No imports found. Upload bulk files like customer, product, or price data to begin populating the system'
+              }
+              textContainerStyles={{
+                width: '570px',
+              }}
+              button={<CreateProductDropdown isHeader={false} />}
+            />
+          )
         ) : (
           <AllInclusiveTable
             columns={columns}
