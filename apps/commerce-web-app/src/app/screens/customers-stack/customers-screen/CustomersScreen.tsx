@@ -963,59 +963,6 @@ const Customers: React.FC = () => {
                   )}
                 </Hoverable>
 
-                <Hoverable>
-                  {( hovered ) => (
-                    <div
-                      onClick={() => {
-
-                        setSelectedAction(
-                          selectedAction === CustomerActions.SyncFromWhatApp
-                            ? ''
-                            : CustomerActions.SyncFromWhatApp
-                        );
-                        goToSyncCustomers()
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.SyncFromWhatApp ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SHARED_SVGS.WhatsAppIconComponent}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                            selectedAction === CustomerActions.SyncFromWhatApp ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction === CustomerActions.SyncFromWhatApp ||
-                                hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.SyncFromWhatApp}
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
 
                 <Hoverable>
                   {( hovered ) => (
@@ -1064,6 +1011,60 @@ const Customers: React.FC = () => {
                           ]}
                         >
                           {CustomerActions.BulkUpload}
+                        </Text>
+                      </View>
+                    </div>
+                  )}
+                </Hoverable>
+
+                <Hoverable>
+                  {( hovered ) => (
+                    <div
+                      onClick={() => {
+
+                        setSelectedAction(
+                          selectedAction === CustomerActions.SyncFromWhatApp
+                            ? ''
+                            : CustomerActions.SyncFromWhatApp
+                        );
+                        goToSyncCustomers()
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.SyncFromWhatApp ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SHARED_SVGS.WhatsAppIconComponent}
+                          width={18}
+                          height={18}
+                          colors={{
+                            fill:
+                            selectedAction === CustomerActions.SyncFromWhatApp ||
+                              hovered
+                                ? '#000'
+                                : '#000',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction === CustomerActions.SyncFromWhatApp ||
+                                hovered
+                                  ? theme.text.primary
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 8,
+                            },
+                          ]}
+                        >
+                          {CustomerActions.SyncFromWhatApp}
                         </Text>
                       </View>
                     </div>

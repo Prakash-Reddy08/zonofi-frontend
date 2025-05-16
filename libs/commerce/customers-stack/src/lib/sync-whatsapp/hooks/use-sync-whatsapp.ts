@@ -288,7 +288,7 @@ export const useSyncWhatsapp = () => {
             sellerWorkspaceId: workspaceId,
             id: connection?.id,
           });
-        }, 50000);
+        }, 8000);
       } else if (
         connection?.status === ConnectedUsersStatusEnum.FAILED ||
         connection?.status === ConnectedUsersStatusEnum.STOPPED

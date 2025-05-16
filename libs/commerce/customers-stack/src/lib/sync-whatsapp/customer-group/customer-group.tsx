@@ -112,7 +112,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
           <img
             src={
               item?.exists
-                ? SVGS.CheckBoxGrey
+                ? SVGS.CheckboxDisabled
                 : selectedIds?.includes(item?.id)
                 ? SHARED_SVGS.CheckBoxBlueSVG
                 : SHARED_SVGS.UncheckedBox
