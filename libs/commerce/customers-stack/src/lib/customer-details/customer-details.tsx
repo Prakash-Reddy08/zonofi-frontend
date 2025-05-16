@@ -555,7 +555,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               !customerDetails.shippingPincode && (
                 <span className="no-data-text primary-font-regular">
                   No shipping address defined. Required for delivery and
-                 fulfillment.
+                  fulfillment.
                 </span>
               )}
           </div>
@@ -571,7 +571,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             <div className="width" style={styles.width}>
               <DetailsItem
                 heading={'GST Number'}
-                value={customerDeta ils?.gstNumber}
+                value={customerDetails?.gstNumber}
               />
             </div>
             <DetailsItem
