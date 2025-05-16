@@ -82,24 +82,28 @@ export const useCustomerPerformanceReport = () => {
     };
 
     const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
-    const pincodes = appliedFilters?.listInputItem?.[
-      ListInputItemOptions.pinCode
-    ]
-      ?.filter((i) => i.selected)
-      ?.map((item) => item.value);
-    const districts = appliedFilters?.listInputItem?.[
-      ListInputItemOptions.district
-    ]
-      ?.filter((i) => i.selected)
-      ?.map((item) => item.value);
-    const states = appliedFilters?.listInputItem?.[ListInputItemOptions.states]
-      ?.filter((i) => i.selected)
-      ?.map((item) => item.value);
-    const customers = appliedFilters?.listInputItemWithSearch?.[
-      ListInputItemOptionsWithSearch.customers
-    ]
-      ?.filter((i) => i.selected)
-      ?.map((item) => item.value);
+    // const pincodes = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.pinCode
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const districts = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.district
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const states = appliedFilters?.listInputItem?.[ListInputItemOptions.states]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const customers = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    const pincodes = appliedSiftFilters?.pincodes;
+    const districts = appliedSiftFilters?.districts;
+    const states = appliedSiftFilters?.state;
+    const customers = appliedSiftFilters?.customer;
     fetchApi({
       ...payload,
       filters: {

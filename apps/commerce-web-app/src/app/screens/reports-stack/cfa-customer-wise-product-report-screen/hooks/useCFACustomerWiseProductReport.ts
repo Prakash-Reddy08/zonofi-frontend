@@ -50,14 +50,16 @@ export const useCFACustomerWiseProductReport = () => {
     getAppliedFiltersByScreen(SiftScreenEnum.ORDER_LINE_SCREEN)
   );
   const fetchReport = (type?: string) => {
-    const cfa = appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]
-      ?.filter((item) => item.selected)
-      ?.map((item) => item.value);
-    const customers = appliedFilters?.listInputItemWithSearch?.[
-      ListInputItemOptionsWithSearch.customers
-    ]
-      ?.filter((item) => item.selected)
-      ?.map((item) => item.value);
+    // const cfa = appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const customers = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    const cfa = appliedSiftFilters?.cfa;
+    const customers = appliedSiftFilters?.customer;
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
@@ -76,7 +78,7 @@ export const useCFACustomerWiseProductReport = () => {
         },
       ],
       filters: {
-        inviteIds: customers,
+        inviteIds: customers || [],
         cfaIds: cfa,
       },
     };
