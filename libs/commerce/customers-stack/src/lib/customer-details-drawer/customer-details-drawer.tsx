@@ -1,4 +1,3 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -16,7 +15,6 @@ import {
   getCurrentTourStepIndex,
 } from '@zonofi/seller-rtk-store';
 import {
-  colors,
   CustomerListStatusTag,
   LoadingSpinner,
   ThemeContext,
@@ -28,14 +26,12 @@ import {
   CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import Drawer from 'react-modern-drawer';
-import { View, Text, Modal } from 'react-native';
+import { Drawer } from '@mui/material';
+import { View, Modal } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
-import CustomerDetails from '../customer-details/customer-details';
+import { CustomerDetails } from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
-import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './customer-details-drawer.scss';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
 import { CustomFieldsView } from './common';
 
@@ -92,8 +88,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
-
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const [isHovered, setIsHovered] = useState(false);
   const [createCustomersAPI, createCustomersAPIResponse] =
@@ -167,6 +161,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         ShippingState: data?.stateDetails?.name,
         shippingPincode: data?.shippingAddress?.pincode,
         attributeValues: data?.attributeValues || {},
+        importSource: data?.importSource,
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);
@@ -239,22 +234,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const tabs = [
     {
       tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Details"
-          icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.DetailsGreen} />
-          //     ) : (
-          //       <img src={SVGS.DetailsBlue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.Details} />
-          //   )
-          // }
-        />
+        <DrawerTab focused={focus} text="Details" />
       ),
       tabView: (
         <CustomerDetails
@@ -266,10 +246,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           closeDrawer={closeDrawer}
           assignActionHandler={assignActionHandler}
           handleGetCustomerDetails={handleGetCustomerDetails}
-          // enableIcon={enableIcon}
-          // enableIcon={enableIcon}
         />
-        /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
       ),
     },
     {
@@ -277,18 +254,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         <DrawerTab
           focused={focus}
           text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
-          icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.CFAGreen} />
-          //     ) : (
-          //       <img src={SVGS.CFAblue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.CFA} />
-          //   )
-          // }
         />
       ),
       tabView: (
@@ -302,7 +267,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     },
     {
       tabOption: (focus: boolean) => (
-        <DrawerTab focused={focus} text={'Custom Fields'} icon={<></>} />
+        <DrawerTab focused={focus} text={'Custom Fields'} />
       ),
       tabView: (
         <CustomFieldsView
@@ -383,228 +348,171 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   };
 
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
-        onClose={() => {
-          setOpenDrawer(false);
-          setCustomerDetails({});
-          closeDrawer();
-        }}
-        direction="right"
-        style={{
+    <Drawer
+      open={open}
+      onClose={() => {
+        setOpenDrawer(false);
+        setCustomerDetails({});
+        closeDrawer();
+      }}
+      anchor="right"
+      PaperProps={{
+        sx: {
           backgroundColor: theme.drawer.background,
           width: '35%',
-          zIndex: 9999,
-        }}
-        className="customer-details-drawer-container"
-        overlayOpacity={0.2}
-      >
-        {isLoading ? (
+          overflowX: 'hidden',
+          zIndex: 999999,
+        },
+      }}
+      className="customer-details-drawer-container"
+    >
+      {isLoading ? (
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
+          <LoadingSpinner size={'large'} />
+        </View>
+      ) : (
+        <>
           <View
-            // @ts-ignore
-            style={{ height: '100vh' }}
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              padding: 20,
+              paddingBottom: 0,
+              // backgroundColor: theme.drawer.header,
+              backgroundColor: 'white',
+              alignItems: 'flex-start',
+            }}
           >
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <>
-            <View
+            <View>
+              <View
+                style={[
+                  {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                  },
+                ]}
+              >
+                <div
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    fontSize: 16,
+                    textTransform: 'capitalize',
+                  }}
+                  title={
+                    ellipsisEnabled &&
+                    customerDetails?.customerName?.length > 15
+                      ? customerDetails?.customerName
+                      : undefined
+                  }
+                >
+                  {truncateText(
+                    customerDetails?.customerName || '',
+                    15,
+                    ellipsisEnabled
+                  )}
+                </div>
+                <CustomerListStatusTag isActive={customerDetails.isActive} />
+              </View>
+            </View>
+            <div
               style={{
                 display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                padding: 20,
-                paddingBottom: 0,
-                // backgroundColor: theme.drawer.header,
-                backgroundColor: 'white',
-                alignItems: 'flex-start',
+                gap: '8px',
               }}
             >
-              <View>
-                <View
-                  style={[
-                    {
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    },
-                  ]}
-                >
-                  {/* <span className="avatar_icon">
-                    {customerDetails?.customerName ? (
-                      <ZoAvatar
-                        title={customerDetails.customerName}
-                        shape="round"
-                        variant={AvatarSizeVariants.LARGE}
-                      />
-                    ) : (
-                      <ZoAvatar
-                        title="Unknown"
-                        shape="round"
-                        variant={AvatarSizeVariants.LARGE}
-                      />
-                    )}
-                  </span> */}
-
-                  <div
-                    style={{
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      fontSize: 16,
-                      textTransform: 'capitalize',
-                    }}
-                    title={
-                      ellipsisEnabled &&
-                      customerDetails?.customerName?.length > 15
-                        ? customerDetails?.customerName
-                        : undefined
-                    }
-                  >
-                    {truncateText(
-                      customerDetails?.customerName || '',
-                      15,
-                      ellipsisEnabled
-                    )}
-                  </div>
-                  {/* {customerDetails?.status === 'N' && (
-                    <span title={'WhatsApp Disabled'}>
-                      <span
-                        className="icon"
-                        style={{ display: 'flex', alignItems: 'center' }}
-                      >
-                        <img
-                          width={24}
-                          src={SHARED_SVGS.WhatsAppDisableIcon}
-                          alt={'WhatsApp Disabled'}
-                        />
-                      </span>
-                    </span>
-                  )} */}
-                  <CustomerListStatusTag isActive={customerDetails.isActive} />
-                  {/* <span className='headStatus'>
-                    {customerDetails.invitationNotSent && (
-                      <span title={'WhatsApp Disabled'}>
-                        <span className="icon">
-                          <img
-                            src={SHARED_SVGS.WhatsAppDisableIcon}
-                            alt={'WhatsApp Disabled'}
-                          />
-                        </span>
-                      </span>
-                    )}
-                    {customerDetails.invitationNotSent && (
-                      <span className="notsent">Not Sent</span>
-                    )}
-                    {customerDetails.invitationSent && (
-                      <span className="invitesent">Invite Sent</span>
-                    )}
-                    {customerDetails.newEntry && (
-                      <span className="new-entry">New Entry</span>
-                    )}
-                  </span> */}
-                </View>
-                {/* <Text>{renderStatus(customerDetails.status)}</Text> */}
-              </View>
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '8px',
-                }}
-              >
-                {onClickEdit ? (
-                  <div className="customer-details-drawer-edit-icon">
-                    <img
-                      src={SHARED_SVGS.EditPencilBlack}
-                      alt="edit-icon"
-                      className="edit-button"
-                      style={{
-                        height: 20,
-                        cursor: 'pointer',
-                        padding: 8,
-                      }}
-                      onClick={() => {
-                        isChecklistSidebarRendering &&
-                          (() => {
-                            !updatedChecklistItemsStatus[userId]?.find(
-                              (item) =>
-                                item?.title === 'View and Edit Customers'
-                            )?.isCompleted &&
-                              (() => {
-                                dispatch(
-                                  updateChecklistItemCompleted(
-                                    'View and Edit Customers'
-                                  )
-                                );
-                                // dispatch(updateActiveChecklistTaskItem('Add Customer'));
-                              })();
-                            currentActiveChecklistItem ===
-                            'Review Customer List'
-                              ? dispatch(
-                                  updateActiveChecklistTaskItem(
-                                    'View and Edit Customers'
-                                  )
-                                )
-                              : dispatch(
-                                  updateActiveChecklistTaskItem('Add Customer')
-                                );
-                          })();
-                        setIsCustomerDetailsDrawerOpen?.(false);
-                        onClickEdit &&
-                          onClickEdit(selectedId, customerCode ?? '');
-                      }}
-                    />
-                    {currentTourStepIndex === 2 && <CustomBeacon />}
-                  </div>
-                ) : null}
-
-                <div
-                  className="customer-details-drawer-close-icon"
-                  onClick={() => {
-                    isChecklistSidebarRendering &&
-                      (() => {
-                        !updatedChecklistItemsStatus[userId]?.find(
-                          (item) => item?.title === 'View and Edit Customers'
-                        )?.isCompleted &&
-                          (() => {
-                            dispatch(
-                              updateChecklistItemCompleted(
-                                'View and Edit Customers'
-                              )
-                            );
-                            // dispatch(updateActiveChecklistTaskItem('Add Customer'));
-                          })();
-                        currentActiveChecklistItem === 'Review Customer List'
-                          ? dispatch(
-                              updateActiveChecklistTaskItem(
-                                'View and Edit Customers'
-                              )
-                            )
-                          : dispatch(
-                              updateActiveChecklistTaskItem('Add Customer')
-                            );
-                      })();
-                    setIsCustomerDetailsDrawerOpen?.(false);
-                  }}
-                >
+              {onClickEdit ? (
+                <div className="customer-details-drawer-edit-icon">
                   <img
-                    src={SHARED_SVGS.CloseIconNew}
-                    alt="close-icon"
-                    onMouseLeave={handlePressOut}
-                    className="close-button"
+                    src={SHARED_SVGS.EditPencilBlack}
+                    alt="edit-icon"
+                    className="edit-button"
+                    style={{
+                      height: 20,
+                      cursor: 'pointer',
+                      padding: 8,
+                    }}
+                    onClick={() => {
+                      isChecklistSidebarRendering &&
+                        (() => {
+                          !updatedChecklistItemsStatus[userId]?.find(
+                            (item) => item?.title === 'View and Edit Customers'
+                          )?.isCompleted &&
+                            (() => {
+                              dispatch(
+                                updateChecklistItemCompleted(
+                                  'View and Edit Customers'
+                                )
+                              );
+                            })();
+                          currentActiveChecklistItem === 'Review Customer List'
+                            ? dispatch(
+                                updateActiveChecklistTaskItem(
+                                  'View and Edit Customers'
+                                )
+                              )
+                            : dispatch(
+                                updateActiveChecklistTaskItem('Add Customer')
+                              );
+                        })();
+                      setIsCustomerDetailsDrawerOpen?.(false);
+                      onClickEdit &&
+                        onClickEdit(selectedId, customerCode ?? '');
+                    }}
                   />
                 </div>
+              ) : null}
+
+              <div
+                className="customer-details-drawer-close-icon"
+                onClick={() => {
+                  isChecklistSidebarRendering &&
+                    (() => {
+                      !updatedChecklistItemsStatus[userId]?.find(
+                        (item) => item?.title === 'View and Edit Customers'
+                      )?.isCompleted &&
+                        (() => {
+                          dispatch(
+                            updateChecklistItemCompleted(
+                              'View and Edit Customers'
+                            )
+                          );
+                        })();
+                      currentActiveChecklistItem === 'Review Customer List'
+                        ? dispatch(
+                            updateActiveChecklistTaskItem(
+                              'View and Edit Customers'
+                            )
+                          )
+                        : dispatch(
+                            updateActiveChecklistTaskItem('Add Customer')
+                          );
+                    })();
+                  setIsCustomerDetailsDrawerOpen?.(false);
+                }}
+              >
+                <img
+                  src={SHARED_SVGS.CloseIconNew}
+                  alt="close-icon"
+                  onMouseLeave={handlePressOut}
+                  className="close-button"
+                />
               </div>
-            </View>
-            <TabNavigator
-              TabList={salesView ? tabs : tabs.slice(0, 2)}
-              setSelectedTab={setSelectedTab}
-              backgroundColor="white"
-            />
-          </>
-        )}
-      </Drawer>
-    </Modal>
+            </div>
+          </View>
+          <TabNavigator
+            TabList={salesView ? tabs : tabs.slice(0, 2)}
+            setSelectedTab={setSelectedTab}
+            backgroundColor="white"
+          />
+        </>
+      )}
+    </Drawer>
   );
 };
 

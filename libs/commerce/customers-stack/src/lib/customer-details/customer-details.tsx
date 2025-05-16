@@ -1,5 +1,3 @@
-/* eslint-disable-next-line */
-import { View, ScrollView } from 'react-native';
 import React from 'react';
 import { useState, useEffect } from 'react';
 import { colors, DetailsItem, PriceLists, SHARED_SVGS } from '@zonofi/shared';
@@ -18,18 +16,14 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
 import { FormControl, Button } from '@mui/material';
 import './customer-details.scss';
-import { border, borderRadius, display } from '@mui/system';
 import { SVGS } from '@zonofi/commerce-design-system';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import CloseIcon from '@mui/icons-material/Close';
 import { ZoTooltip } from '@zonofi/zo-components';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import Tooltip from '@mui/material/Tooltip';
-import DeleteIcon from '@mui/icons-material/Delete';
-import IconButton from '@mui/material/IconButton';
-import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
+import { CustomerDetailsTooltip } from '../cutomer-details-tooltip/customer-details-tooltip';
 
 const getInitials = (name = '') => {
   if (!name) return ''; // Handle undefined names safely
@@ -39,7 +33,7 @@ const getInitials = (name = '') => {
     : name.substring(0, 2).toUpperCase(); // First two letters for single word
 };
 
-const getAvatarColor = (index) => {
+const getAvatarColor = (index: number) => {
   const colors = ['#E5EFFF', '#FDF7BC', '#FFE1D9', '#FEE2BE', '#F9D5FE'];
   return colors[index % colors.length]; // Cycle through colors safely
 };
@@ -71,18 +65,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   setOpenDrawer,
   handleGetCustomerDetails,
 }) => {
-  // Sample teams member data
-  const [teams, setTeams] = useState([
-    { name: 'Kaylee Murphy', mobile: '77192922172', role: 'Admin' },
-    { name: 'Brandon Hill', mobile: '7893541511', role: 'Sales' },
-    { name: 'Alexander Harris', mobile: '9876543210', role: 'Tech' },
-    { name: 'Addi', mobile: '9856231470', role: 'Support' },
-    { name: 'Sales Demo', mobile: '7788996655', role: 'Demo' },
-    { name: 'Sales Operator', mobile: '8899775544', role: 'Operator' },
-  ]);
-
   const [visibleTeams, setVisibleTeams] = useState(3);
-  const [teamMembers, setTeamMembers] = useState(teams);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -114,22 +97,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   };
 
   // Segement
-  const [segments, setSegments] = useState<string[]>([
-    'Frequent Orders',
-    'Monthly 5th day Segment',
-    'Monthly 6th day Segment',
-    'TestOne',
-    'Testing',
-    'New Segment',
-  ]);
+  const [segments, setSegments] = useState<string[]>([]);
 
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedSegmentIndex, setSelectedSegmentIndex] = useState(null);
-
-  const segementOpenPopup = (index) => {
-    setSelectedSegmentIndex(index);
-    setOpenDialog(true);
-  };
 
   const segementCloseDialog = () => {
     setOpenDialog(false);
@@ -137,7 +108,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   };
 
   // Conditional styles for selected segment
-  const getSegmentStyle = (index) => ({
+  const getSegmentStyle = (index: number) => ({
     backgroundColor: selectedSegmentIndex === index ? '#FCEBE7' : '#f0f0f0',
     border:
       selectedSegmentIndex === index
@@ -156,14 +127,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   };
 
   // Routes
-  const [routes, setRoutes] = useState<string[]>([
-    'Frequent Orders',
-    'Monthly 5th day Routes',
-    'Monthly 6th day Routes',
-    'TestOne',
-    'Testing',
-    'New Routes',
-  ]);
+  const [routes, setRoutes] = useState<string[]>([]);
 
   const [customerRoutes, setCustomerRoutes] = useState<CustomerRoute[]>([]);
   const [customerSegments, setCustomerSegments] = useState<CustomerSegment[]>(
@@ -176,18 +140,13 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const [openDialogRoute, setOpenDialogRoute] = useState(false);
   const [selectedRouteIndex, setSelectedRouteIndex] = useState(null);
 
-  const routeOpenPopup = (index) => {
-    setSelectedRouteIndex(index);
-    setOpenDialogRoute(true);
-  };
-
   const routeCloseDialog = () => {
     setOpenDialogRoute(false);
     setSelectedRouteIndex(null);
   };
 
   // Conditional styles for selected segment
-  const getRouteStyle = (index) => ({
+  const getRouteStyle = (index: number) => ({
     backgroundColor: selectedRouteIndex === index ? '#FCEBE7' : '#f0f0f0',
     border:
       selectedRouteIndex === index ? '1px solid #DD360C' : '1px solid #f0f0f0',
@@ -327,10 +286,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             />
           </div>
           <div className="row" style={styles.row}>
-            {/* <DetailsItem
-              heading={'Phone Number'}
-              value={`+91 ${customerDetails?.phoneNumber?.substring(3)}`}
-            /> */}
             <DetailsItem
               heading={'Phone Number'}
               value={
@@ -376,8 +331,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             />
             <DetailsItem
               heading={'Phone Number 2'}
-              // value={
-              //   `+91 ${customerDetails?.phoneNumber2?.substring(3)}`}
               value={
                 customerDetails?.phoneNumber2?.length > 3 ? (
                   <div
@@ -432,21 +385,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               }
             />
           </div>
-          {/* <div className='row' style={styles.row}>
-            <DetailsItem
-              heading={'Email Id'}
-              // value={customerDetails?.emailId}
-              value={
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>{customerDetails?.emailId}</span>
-                  <ContentCopyIcon
-                    onClick={() => copyToClipboard(customerDetails?.emailId || '')}
-                    style={{ cursor: 'pointer', fontSize: '16px', color: '#589981' }}
-                  />
-                </div>
-              }
-            />
-          </div> */}
           <div className="row" style={styles.row}>
             <DetailsItem
               heading={'Email ID'}
@@ -505,7 +443,11 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               heading={'Language'}
               value={customerDetails?.language || '-'}
             />
-            <DetailsItem heading={'Source'} value={'-'} />
+            <CustomerDetailsItem
+              heading={'Source'}
+              value={customerDetails?.importSource || '-'}
+              tooltipKey="source"
+            />
           </div>
         </div>
       ),
@@ -529,57 +471,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
         />
       ),
       divider: true,
+      tooltip: {
+        path: ['customer', 'details'],
+        dataKey: 'priceList',
+      },
     },
     {
       heading: 'Address',
       value: (
-        // <div>
-        //   <DetailsItem heading={'Address'} value={customerDetails?.address} />
-        //   <div className="row" style={styles.row}>
-        //     <div style={styles.width}>
-        //       <DetailsItem
-        //         heading={'Pincode'}
-        //         value={customerDetails?.pincode}
-        //       />
-        //     </div>
-        //     <DetailsItem heading={'City'} value={customerDetails?.cityName} />
-        //   </div>
-        //   <div className="row" style={styles.row}>
-        //     <div className="width" style={styles.width}>
-        //       <DetailsItem heading={'State'} value={customerDetails?.state} />
-        //     </div>
-        //     <DetailsItem
-        //       heading={'Telephone Number'}
-        //       value={`+91 ${customerDetails?.telephone?.substring(3)}`}
-        //     />
-        //   </div>
-        // </div>
-        // <div className="otherDetails_address">
-        //   <div className="address_sec">
-        //     <span>
-        //       <DetailsItem heading="" value={customerDetails?.address} />,
-        //     </span>
-        //     <span>
-        //       <DetailsItem heading="" value={customerDetails?.cityName} />,
-        //     </span>
-        //     <span>
-        //       <DetailsItem heading="" value={customerDetails?.state} />,
-        //     </span>
-        //     <span>
-        //       <DetailsItem heading="" value={customerDetails?.pincode} />.
-        //     </span>
-        //     <div>
-        //       <DetailsItem
-        //         heading=""
-        //         value={`+91 ${customerDetails?.telephone?.substring(3)}`}
-        //       />
-        //     </div>
-        //   </div>
-        //   <div className="addressSame">
-        //     <img src={SHARED_SVGS.InfoIconBlack} alt="" />
-        //     <span style={{ fontFamily: "'Segoe-UI', sans-serif" }}>
-        //       Shipping address is same as physical address
-        //     </span>
         <div className="otherDetails_address" style={{ paddingTop: '8px' }}>
           <h3 style={{ fontFamily: 'Segoe-UI' }}>Physical Address</h3>
           <div className="address_sec">
@@ -613,10 +512,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 </span>
               )}
           </div>
-          {/* <div className='addressSame'>
-            <img src={SHARED_SVGS.InfoIconBlack} alt="" />
-            <span style={{ fontFamily: "'Segoe-UI', sans-serif", }}>Shipping address is same as physical address</span>
-          </div> */}
           <h3 style={{ fontFamily: 'Segoe-UI-VF', paddingTop: '12px' }}>
             Shipping Address
           </h3>
@@ -649,7 +544,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               <span>
                 <DetailsItem
                   heading=""
-                  value={customerDetails.shippingPincode as string | number}
+                  value={customerDetails.shippingPincode}
                 />
                 .
               </span>
@@ -704,9 +599,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             <div className="width" style={styles.width}>
               <DetailsItem heading={'Group'} value={customerDetails?.group} />
             </div>
-            <DetailsItem
+            <CustomerDetailsItem
               heading={'Credit Days'}
-              value={customerDetails?.creditLimitPeriod || '-'}
+              value={customerDetails?.creditLimitPeriod?.toString() || '-'}
+              tooltipKey="creditDays"
             />
           </div>
           <div style={styles.row}>
@@ -721,476 +617,377 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     },
   ];
   return (
-    <>
-      <div className="customerDetails_Drawer" style={styles.container}>
-        {/* {data.map((item) => (
-          <DetailsSection
-            heading={item.heading}
-            value={item.value}
-            divider={item.divider}
-          />
-        ))} */}
-        <DetailsSection
-          heading={data[0].heading}
-          value={data[0].value}
-          // divider={data[0].divider}
-          style={{
-            backgroundColor: 'white',
-            border: '1px solid #d9d9d9',
-            borderRadius: '12px',
-          }}
-        />
+    <div className="customerDetails_Drawer" style={styles.container}>
+      <DetailsSection
+        heading={data[0].heading}
+        value={data[0].value}
+        style={{
+          backgroundColor: 'white',
+          border: '1px solid #d9d9d9',
+          borderRadius: '12px',
+        }}
+      />
 
-        <section className="segments-routes">
-          <h3>Segments/Routes</h3>
-          <div className="form-field">
-            <FormControl fullWidth>
-              <div
-                className="form-field"
-                style={{
-                  marginBottom: 16,
-                  paddingBottom: 16,
-                  fontFamily: "'Segoe-UI-VF', sans-serif",
-                  borderBottom: '1px solid #d9d9d9',
-                }}
-              >
-                <div className="head_sec">
-                  <span
-                    className="title"
-                    style={{
-                      fontSize: '14px',
-                      display: 'block',
-                    }}
-                  >
-                    Segments
-                  </span>
-                  <Tooltip title="Add">
-                    <img
-                      src={SHARED_SVGS.AddCircle}
-                      alt=""
-                      className="head_sec_icon"
-                      onClick={handleAddSegment}
-                    />
-                  </Tooltip>
-                </div>
-                <div className="segment_list">
-                  <div className="segmentlist_data_sec">
-                    {customerSegments.length > 0 ? (
-                      <>
-                        <ul>
-                          {customerSegments
-                            .slice(0, visibleSegments)
-                            .map((segment, index) => (
-                              <li
-                                key={index}
-                                className="segment_item"
-                                title={segment?.channelName}
-                                style={getSegmentStyle(index)}
-                              >
-                                {segment?.channelName.length > 15
-                                  ? `${segment?.channelName.slice(0, 15)}...`
-                                  : segment?.channelName}
-                                {/* <div
-                                  className="closeIcon"
-                                  onClick={() => segementOpenPopup(index)}
-                                  style={{ cursor: 'pointer' }}
-                                > */}
-                                {/* <CloseIcon
-                                    style={{ width: 16, height: 16 }}
-                                  /> */}
-                                {/* <img
-                                    src={SHARED_SVGS.CloseIconNew}
-                                    width={14}
-                                    height={14}
-                                  />
-                                </div> */}
-                              </li>
-                            ))}
-                        </ul>
-                        {/* <ul>
-                          {segments.slice(0, visibleSegments).map((segment, index) => (
-                            <li key={index} className="segment_item" style={getSegmentStyle(index)}>
-                              <ZoTooltip title={segment} arrowDirection="top" theme="light">
-                                <div style={{ display: "inline-block" }}>
-                                  {segment.length > 15 ? `${segment.slice(0, 15)}...` : segment}
-                                </div>
-                              </ZoTooltip>
-                              <div
-                                className="closeIcon"
-                                onClick={() => segementOpenPopup(index)}
-                                style={{ cursor: "pointer", marginLeft: "5px" }}
-                              >
-                                <CloseIcon style={{ width: 16, height: 16 }} />
-                              </div>
-                            </li>
-                          ))}
-                        </ul> */}
-
-                        {customerSegments.length > visibleSegments && (
-                          <div className="more_segment_wrapper">
-                            <span className="more_segment">
-                              + {customerSegments.length - visibleSegments}
-                            </span>
-                            <div className="hover_segments">
-                              <ul>
-                                {customerSegments
-                                  .slice(visibleSegments)
-                                  .map((segment, index) => (
-                                    <li key={index}>
-                                      {segment?.channelName}
-                                      {/* <div
-                                        className="closeIcon"
-                                        onClick={() =>
-                                          segementOpenPopup(
-                                            index + visibleSegments
-                                          )
-                                        }
-                                        style={{ cursor: 'pointer' }}
-                                      >
-                                        <CloseIcon
-                                          style={{ width: 16, height: 16 }}
-                                        />
-                                      </div> */}
-                                    </li>
-                                  ))}
-                              </ul>
-                            </div>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <span className="no-data-text primary-font-regular">
-                        No segments assigned. Click + to add segments for
-                        targeting and categorization.
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {openDialog && (
-                  <div className="popup_dialog">
-                    <div className="popup_content">
-                      <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>
-                        Delete Segment
-                      </h3>
-                      <p>
-                        Customer will be removed from this segment. Are you sure
-                        you want to proceed?
-                      </p>
-                      <div className="popup_actions">
-                        <button
-                          onClick={segementCloseDialog}
-                          className="cancel_button"
-                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={handleDeleteSegment}
-                          className="delete_button"
-                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div
-                className="form-field"
-                style={{
-                  marginBottom: 0,
-                  fontFamily: "'Segoe-UI-VF', sans-serif",
-                }}
-              >
-                <div className="head_sec">
-                  <span
-                    className="title"
-                    style={{
-                      fontSize: '14px',
-                      display: 'block',
-                    }}
-                  >
-                    Routes
-                  </span>
-                  <Tooltip title="Add">
-                    <img
-                      src={SHARED_SVGS.AddCircle}
-                      alt=""
-                      className="head_sec_icon"
-                      onClick={handleAddRoutes}
-                    />
-                  </Tooltip>
-                </div>
-                <div className="segment_list">
-                  <div className="segmentlist_data_sec">
-                    {customerRoutes.length > 0 ? (
-                      <>
-                        <ul>
-                          {customerRoutes
-                            .slice(0, visibleRoutes)
-                            .map((route, index) => (
-                              <li
-                                key={index}
-                                className="segment_item"
-                                title={route?.channelName}
-                                style={getRouteStyle(index)}
-                              >
-                                {route?.channelName.length > 15
-                                  ? `${route?.channelName.slice(0, 15)}...`
-                                  : route?.channelName}
-                                {/* <div
-                                  className="closeIcon"
-                                  onClick={() => routeOpenPopup(index)}
-                                  style={{ cursor: 'pointer' }}
-                                >
-                                  <img
-                                    src={SHARED_SVGS.CloseIconNew}
-                                    width={14}
-                                    height={14}
-                                  />
-                                </div> */}
-                              </li>
-                            ))}
-                        </ul>
-                        {customerRoutes.length > visibleRoutes && (
-                          <div className="more_segment_wrapper">
-                            <span className="more_segment">
-                              + {customerRoutes.length - visibleRoutes}
-                            </span>
-                            <div className="hover_segments">
-                              <ul>
-                                {customerRoutes
-                                  .slice(visibleRoutes)
-                                  .map((route, index) => (
-                                    <li key={index}>
-                                      {route?.channelName}
-                                      {/* <div
-                                        className="closeIcon"
-                                        onClick={() =>
-                                          routeOpenPopup(index + visibleRoutes)
-                                        }
-                                        style={{ cursor: 'pointer' }}
-                                      >
-                                        <CloseIcon
-                                          style={{ width: 16, height: 16 }}
-                                        />
-                                      </div> */}
-                                    </li>
-                                  ))}
-                              </ul>
-                            </div>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <span className="no-data-text primary-font-regular">
-                        No routes defined. Click + to add delivery or service
-                        routes for this customer.
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {openDialogRoute && (
-                  <div className="popup_dialog">
-                    <div className="popup_content">
-                      <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>
-                        Delete Route
-                      </h3>
-                      <p>
-                        Customer will be removed from this route. Are you sure
-                        you want to proceed?
-                      </p>
-                      <div className="popup_actions">
-                        <button
-                          onClick={routeCloseDialog}
-                          className="cancel_button"
-                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={handleDeleteRoute}
-                          className="delete_button"
-                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </FormControl>
-          </div>
-        </section>
-
-        <section className="team-member">
-          <div className="top_head_sec">
-            <h3>Team Member</h3>
-            <span
-              className="add_teamMember"
-              onClick={() =>
-                assignActionHandler &&
-                assignActionHandler({
-                  customerId: customerDetails?.inviteId || '',
-                  actionType: 'Assign',
-                  name: customerDetails.companyName || '',
-                  memberList: [],
-                })
-              }
-            >
-              <span className="icon">+</span> <span className="text">Add</span>
-            </span>
-          </div>
+      <section className="segments-routes">
+        <h3>Segments/Routes</h3>
+        <div className="form-field">
           <FormControl fullWidth>
             <div
               className="form-field"
               style={{
-                fontFamily: "'Segoe-UI', sans-serif",
+                marginBottom: 16,
+                paddingBottom: 16,
+                fontFamily: "'Segoe-UI-VF', sans-serif",
+                borderBottom: '1px solid #d9d9d9',
               }}
             >
-              <div className="teamMember_list">
-                {customerTeamMembers.length > 0 ? (
-                  <div className="teamMember_data_sec">
-                    <ul>
-                      {customerTeamMembers
-                        .slice(0, visibleTeams)
-                        .map(({ name, roles, id, customerId }, index) => (
-                          <li key={index} className="teamMember_item">
-                            <div className="teamLeft">
-                              <div
-                                className="avatar"
-                                style={{
-                                  backgroundColor: getAvatarColor(index),
-                                }}
-                              >
-                                {getInitials(name)}
-                              </div>
-                              <div className="team_info">
-                                <span className="title">{name}</span>
-                                <span>{roles?.[0]}</span>
-                              </div>
-                            </div>
-                            <div
-                              className="removeIconWrapper"
-                              style={{
-                                backgroundColor:
-                                  activeIndex === index
-                                    ? '#FCEBE7'
-                                    : 'transparent',
-                                borderRadius: '2px',
-                              }}
+              <div className="head_sec">
+                <div className="title_with_tooltip">
+                  <span className="title">Segments</span>
+                  <CustomerDetailsTooltip tooltipKey="segments" />
+                </div>
+                <Tooltip title="Add">
+                  <img
+                    src={SHARED_SVGS.AddCircle}
+                    alt=""
+                    className="head_sec_icon"
+                    onClick={handleAddSegment}
+                  />
+                </Tooltip>
+              </div>
+              <div className="segment_list">
+                <div className="segmentlist_data_sec">
+                  {customerSegments.length > 0 ? (
+                    <>
+                      <ul>
+                        {customerSegments
+                          .slice(0, visibleSegments)
+                          .map((segment, index) => (
+                            <li
+                              key={index}
+                              className="segment_item"
+                              title={segment?.channelName}
+                              style={getSegmentStyle(index)}
                             >
-                              <div
-                                className="removeIcon"
-                                onClick={() => handleOpenPopup(index)}
-                                style={{ cursor: 'pointer' }}
-                              >
-                                <img src={SVGS.DeleteNewIcon} alt="Remove" />
-                              </div>
-
-                              {activeIndex === index && (
-                                <div className="deletePopup">
-                                  <h4>Delete Team Member</h4>
-                                  <p>
-                                    Deleting this team member will revoke their
-                                    access to this customer.
-                                  </p>
-                                  <div className="popupButtons">
-                                    <Button
-                                      variant="outlined"
-                                      className="cancel"
-                                      style={{
-                                        fontFamily: 'Segoe-UI-semiBold',
-                                      }}
-                                      onClick={handleClosePopup}
-                                    >
-                                      Cancel
-                                    </Button>
-                                    <Button
-                                      variant="contained"
-                                      className="delete"
-                                      style={{
-                                        fontFamily: 'Segoe-UI-semiBold',
-                                      }}
-                                      onClick={() =>
-                                        handleConfirmDelete(id, customerId)
-                                      }
-                                    >
-                                      Delete
-                                    </Button>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </li>
-                        ))}
-                    </ul>
-                    <div className="showMore_showLess">
-                      {customerTeamMembers.length > 3 && (
-                        <Button
-                          variant="text"
-                          onClick={handleToggleTeams}
-                          style={{
-                            fontFamily: 'Segoe-UI-semiBold',
-                            fontSize: '12px',
-                            color: '#32A7E8',
-                            textTransform: 'capitalize',
-                          }}
-                        >
-                          {visibleTeams === customerTeamMembers.length
-                            ? 'Show Less'
-                            : `Show More (${customerTeamMembers.length - 3})`}
-                          {visibleTeams === customerTeamMembers.length ? (
-                            <ExpandLessIcon />
-                          ) : (
-                            <ExpandMoreIcon />
-                          )}
-                        </Button>
+                              {segment?.channelName.length > 15
+                                ? `${segment?.channelName.slice(0, 15)}...`
+                                : segment?.channelName}
+                            </li>
+                          ))}
+                      </ul>
+                      {customerSegments.length > visibleSegments && (
+                        <div className="more_segment_wrapper">
+                          <span className="more_segment">
+                            + {customerSegments.length - visibleSegments}
+                          </span>
+                          <div className="hover_segments">
+                            <ul>
+                              {customerSegments
+                                .slice(visibleSegments)
+                                .map((segment, index) => (
+                                  <li key={index}>{segment?.channelName}</li>
+                                ))}
+                            </ul>
+                          </div>
+                        </div>
                       )}
+                    </>
+                  ) : (
+                    ''
+                  )}
+                </div>
+              </div>
+              {openDialog && (
+                <div className="popup_dialog">
+                  <div className="popup_content">
+                    <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>
+                      Delete Segment
+                    </h3>
+                    <p>
+                      Customer will be removed from this segment. Are you sure
+                      you want to proceed?
+                    </p>
+                    <div className="popup_actions">
+                      <button
+                        onClick={segementCloseDialog}
+                        className="cancel_button"
+                        style={{ fontFamily: 'Segoe-UI-semiBold' }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleDeleteSegment}
+                        className="delete_button"
+                        style={{ fontFamily: 'Segoe-UI-semiBold' }}
+                      >
+                        Delete
+                      </button>
                     </div>
                   </div>
-                ) : (
-                  <span className="no-data-text team-member-empty-text primary-font-regular">
-                    No team member assigned. Click + to assign someone to manage
-                    this customer's orders, payments, and issues.
-                  </span>
-                )}
+                </div>
+              )}
+            </div>
+            <div
+              className="form-field"
+              style={{
+                marginBottom: 0,
+                fontFamily: "'Segoe-UI-VF', sans-serif",
+              }}
+            >
+              <div className="head_sec">
+                <div className="title_with_tooltip">
+                  <span className="title">Routes</span>
+                  <CustomerDetailsTooltip tooltipKey="routes" />
+                </div>
+                <Tooltip title="Add">
+                  <img
+                    src={SHARED_SVGS.AddCircle}
+                    alt=""
+                    className="head_sec_icon"
+                    onClick={handleAddRoutes}
+                  />
+                </Tooltip>
               </div>
+              <div className="segment_list">
+                <div className="segmentlist_data_sec">
+                  {customerRoutes.length > 0 ? (
+                    <>
+                      <ul>
+                        {customerRoutes
+                          .slice(0, visibleRoutes)
+                          .map((route, index) => (
+                            <li
+                              key={index}
+                              className="segment_item"
+                              title={route?.channelName}
+                              style={getRouteStyle(index)}
+                            >
+                              {route?.channelName.length > 15
+                                ? `${route?.channelName.slice(0, 15)}...`
+                                : route?.channelName}
+                            </li>
+                          ))}
+                      </ul>
+                      {customerRoutes.length > visibleRoutes && (
+                        <div className="more_segment_wrapper">
+                          <span className="more_segment">
+                            + {customerRoutes.length - visibleRoutes}
+                          </span>
+                          <div className="hover_segments">
+                            <ul>
+                              {customerRoutes
+                                .slice(visibleRoutes)
+                                .map((route, index) => (
+                                  <li key={index}>{route?.channelName}</li>
+                                ))}
+                            </ul>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    ''
+                  )}
+                </div>
+              </div>
+              {openDialogRoute && (
+                <div className="popup_dialog">
+                  <div className="popup_content">
+                    <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>
+                      Delete Route
+                    </h3>
+                    <p>
+                      Customer will be removed from this route. Are you sure you
+                      want to proceed?
+                    </p>
+                    <div className="popup_actions">
+                      <button
+                        onClick={routeCloseDialog}
+                        className="cancel_button"
+                        style={{ fontFamily: 'Segoe-UI-semiBold' }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleDeleteRoute}
+                        className="delete_button"
+                        style={{ fontFamily: 'Segoe-UI-semiBold' }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </FormControl>
-        </section>
+        </div>
+      </section>
 
-        {data.slice(1).map((item) => (
-          <DetailsSection
-            heading={item.heading}
-            value={item.value}
-            // divider={item.divider}
+      <section className="team-member">
+        <div className="top_head_sec">
+          <div className="title_with_tooltip">
+            <span className="title">Team Members</span>
+            <CustomerDetailsTooltip tooltipKey="teamMember" />
+          </div>
+          <span
+            className="add_teamMember"
+            onClick={() =>
+              assignActionHandler &&
+              assignActionHandler({
+                customerId: customerDetails?.inviteId || '',
+                actionType: 'Assign',
+                name: customerDetails.companyName || '',
+                memberList: [],
+              })
+            }
+          >
+            <span className="icon">+</span> <span className="text">Add</span>
+          </span>
+        </div>
+        <FormControl fullWidth>
+          <div
+            className="form-field"
             style={{
-              backgroundColor: 'white',
-              padding: 16,
-              border: '1px solid #d9d9d9',
-              borderRadius: '12px',
+              fontFamily: "'Segoe-UI', sans-serif",
             }}
-          />
-        ))}
-      </div>
-      {/* {!enableIcon && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={'Add to Cart'}
-            onPress={() => {}}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            ]}
-          />
-        </View>
-      )} */}
-    </>
+          >
+            <div className="teamMember_list">
+              <div className="teamMember_data_sec">
+                <ul>
+                  {customerTeamMembers
+                    .slice(0, visibleTeams)
+                    .map(({ name, roles, id, customerId }, index) => (
+                      <li key={index} className="teamMember_item">
+                        <div className="teamLeft">
+                          <div
+                            className="avatar"
+                            style={{
+                              backgroundColor: getAvatarColor(index),
+                            }}
+                          >
+                            {getInitials(name)}
+                          </div>
+                          <div className="team_info">
+                            <div className="title_with_tooltip">
+                              <span className="title">{name}</span>
+                            </div>
+                            <span>{roles?.[0]}</span>
+                          </div>
+                        </div>
+                        <div
+                          className="removeIconWrapper"
+                          style={{
+                            backgroundColor:
+                              activeIndex === index ? '#FCEBE7' : 'transparent',
+                            borderRadius: '2px',
+                          }}
+                        >
+                          <div
+                            className="removeIcon"
+                            onClick={() => handleOpenPopup(index)}
+                            style={{ cursor: 'pointer' }}
+                          >
+                            <img src={SVGS.DeleteNewIcon} alt="Remove" />
+                          </div>
+
+                          {activeIndex === index && (
+                            <div className="deletePopup">
+                              <h4>Delete Team Member</h4>
+                              <p>
+                                Deleting this team member will revoke their
+                                access to this customer.
+                              </p>
+                              <div className="popupButtons">
+                                <Button
+                                  variant="outlined"
+                                  className="cancel"
+                                  style={{
+                                    fontFamily: 'Segoe-UI-semiBold',
+                                  }}
+                                  onClick={handleClosePopup}
+                                >
+                                  Cancel
+                                </Button>
+                                <Button
+                                  variant="contained"
+                                  className="delete"
+                                  style={{
+                                    fontFamily: 'Segoe-UI-semiBold',
+                                  }}
+                                  onClick={() =>
+                                    handleConfirmDelete(id, customerId)
+                                  }
+                                >
+                                  Delete
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                </ul>
+                <div className="showMore_showLess">
+                  {customerTeamMembers.length > 3 && (
+                    <Button
+                      variant="text"
+                      onClick={handleToggleTeams}
+                      style={{
+                        fontFamily: 'Segoe-UI-semiBold',
+                        fontSize: '12px',
+                        color: '#32A7E8',
+                        textTransform: 'capitalize',
+                      }}
+                    >
+                      {visibleTeams === customerTeamMembers.length
+                        ? 'Show Less'
+                        : `Show More (${customerTeamMembers.length - 3})`}
+                      {visibleTeams === customerTeamMembers.length ? (
+                        <ExpandLessIcon />
+                      ) : (
+                        <ExpandMoreIcon />
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </FormControl>
+      </section>
+
+      {data.slice(1).map((item) => (
+        <DetailsSection
+          heading={item.heading}
+          value={item.value}
+          tooltip={item.tooltip}
+          style={{
+            backgroundColor: 'white',
+            padding: 16,
+            border: '1px solid #d9d9d9',
+            borderRadius: '12px',
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+const CustomerDetailsItem: React.FC<{
+  heading: string;
+  value: string;
+  tooltipKey: string;
+}> = ({ heading, tooltipKey, value }) => {
+  return (
+    <DetailsItem
+      heading={heading}
+      value={value}
+      tooltip={{
+        path: ['customer', 'details'],
+        dataKey: tooltipKey,
+      }}
+    />
   );
 };
 
@@ -1218,4 +1015,3 @@ const styles = EStyleSheet.create({
     paddingBottom: '2%',
   },
 });
-export default CustomerDetails;
