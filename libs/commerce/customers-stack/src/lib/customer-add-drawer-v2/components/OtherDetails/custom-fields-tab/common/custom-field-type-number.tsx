@@ -5,7 +5,6 @@ import { AttributeOptionValue } from '../../../../types';
 
 interface CustomFieldTypeNumberProps {
   id: string;
-  isRequired: boolean;
   value: string;
   displayName: string;
   description: string;
@@ -19,7 +18,6 @@ interface CustomFieldTypeNumberProps {
 
 export const CustomFieldTypeNumber: React.FC<CustomFieldTypeNumberProps> = ({
   id,
-  isRequired,
   value,
   displayName,
   description,
@@ -39,10 +37,9 @@ export const CustomFieldTypeNumber: React.FC<CustomFieldTypeNumberProps> = ({
           updateCustomFieldValue(id, value);
         },
       }}
-      customZoInputContinaerTitle={{
+      customZoInputContainerTitle={{
         fontSize: '12px',
       }}
-      required={isRequired}
       showIcon={description !== '' || description !== undefined}
       helperText={description && description}
       placeholder="Enter"

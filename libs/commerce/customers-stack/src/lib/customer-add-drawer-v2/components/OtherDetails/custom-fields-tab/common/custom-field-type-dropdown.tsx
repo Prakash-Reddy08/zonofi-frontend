@@ -4,7 +4,6 @@ import { AttributeOptionValue } from '../../../../types';
 
 interface CustomFieldTypeDropdownProps {
   id: string;
-  isRequired: boolean;
   value: string;
   displayName: string;
   description: string;
@@ -23,7 +22,6 @@ export const CustomFieldTypeDropdown: React.FC<
   CustomFieldTypeDropdownProps
 > = ({
   id,
-  isRequired,
   value,
   displayName,
   description,
@@ -48,7 +46,6 @@ export const CustomFieldTypeDropdown: React.FC<
       onSelectValue={(val) => {
         updateCustomFieldValue(id, val);
       }}
-      required={isRequired}
       placeholder={'Select'}
       title={displayName}
     />

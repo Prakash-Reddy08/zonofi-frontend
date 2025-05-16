@@ -92,6 +92,7 @@ import PromotionPurplePath from './svgs/promotionPurple.svg';
 import AddButton from './svgs/addButton.svg';
 import Resize from './svgs/resize.svg';
 import WhatsApp from './svgs/whatsapp-grey.svg';
+import { ReactComponent as WhatsAppIconComponent } from './svgs/whatsapp-grey.svg';
 import Instagram from './svgs/instagram.svg';
 import Youtube from './svgs/youtube.svg';
 import Facebook from './svgs/facebook.svg';
@@ -480,6 +481,30 @@ import NoCategoryImage from './pngs/no-category-image.png';
 import NoOrdersImage from './pngs/no-order-image.png';
 import NoDispatchImage from './pngs/no-dispatch-image.png';
 import NoSearchResultsImage from './pngs/no-search-results.png';
+import NoFormsImage from './pngs/no-forms-image.png';
+import NoReportsImage from './pngs/no-reports-image.png';
+import NoTeamMembers from './pngs/no-team-members.png';
+import NoWabaImage from './pngs/no-waba-image.png';
+import NoPersonalWhatsapp from './pngs/no-personal-whatsapp.png';
+import NoBotsImage from './pngs/no-bots-image.png';
+import NoSyncImage from './pngs/no-sync-image.png';
+import NoImportsImage from './pngs/no-imports-image.png';
+import NoCfaImage from './pngs/no-cfa-image.png';
+import NoHeadDivisions from './pngs/no-head-divisions.png';
+import NoDivisionsImage from './pngs/no-divisions-image.png';
+import NoFilteredResults from './pngs/no-filtered-results.png';
+import NoChannelsImage from './pngs/no-channels-image.png';
+import UploadBulkFile from './pngs/upload-bulk-file.png';
+import NoBulkUploads from './pngs/no-bulk-uploads.png';
+import NoCategoriesImage from './pngs/no-categories-image.png';
+import NoRoutesImage from './pngs/no-routes-image.png';
+import NoSegmentsImage from './pngs/no-segments-image.png';
+import NoCustomerThreads from './pngs/no-customer-threads.png';
+import NoIssueThreads from './pngs/no-issue-threads.png';
+import NoGroupThreads from './pngs/no-group-threads.png';
+import NoCampaignsImage from './pngs/no-campaigns-image.png';
+import NoCampaignRevenue from './pngs/no-campaign-revenue.png';
+import NoRevenueBreakdown from './pngs/no-revenue-breakdown.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -492,6 +517,9 @@ import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDra
 import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
 import { ReactComponent as PlaceholderComp } from './svgs/placeholder-comp.svg';
 import { ReactComponent as ChecklistCompletedComp } from './svgs/Success_Tick.svg';
+import ConnectSuccess from './svgs/SuccessConnect.svg';
+import ConnectError from './svgs/connect-error.svg';
+import ConnectLoading from './pngs/connect-loading.png';
 import RadioSelected from './svgs/radio-selected.svg';
 import RadioUnselected from './svgs/radio-unselected.svg';
 import { ReactComponent as AppsAndConsent } from './svgs/apps-consent.svg';
@@ -509,6 +537,15 @@ import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
 import DeactivateIconRed from './svgs/deactivate.svg';
+import ZohoIcon from './svgs/zoho-icon.svg';
+import ShopifyIcon from './svgs/shopify-icon.svg';
+import RazorpayIcon from './svgs/razorpay-icon.svg';
+import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
+import OoduIcon from './svgs/oodu-icon.svg';
+import MetaIcon from './pngs/meta-logo.png';
+import RefreshIconNew from './svgs/refresh-icon.svg';
+import ArrowDownWhite from './svgs/arrow-down-white.svg';
+import FailedImage from './pngs/failed-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -564,6 +601,32 @@ export const SHARED_PNGS = {
   NoDispatchImage,
   NoCustomFieldsImage,
   NoSearchResultsImage,
+  NoFormsImage,
+  MetaIcon,
+  NoReportsImage,
+  NoTeamMembers,
+  NoWabaImage,
+  NoPersonalWhatsapp,
+  NoBotsImage,
+  NoSyncImage,
+  NoImportsImage,
+  NoCfaImage,
+  NoHeadDivisions,
+  NoDivisionsImage,
+  NoFilteredResults,
+  NoChannelsImage,
+  UploadBulkFile,
+  NoBulkUploads,
+  NoCategoriesImage,
+  NoRoutesImage,
+  NoSegmentsImage,
+  NoCustomerThreads,
+  NoIssueThreads,
+  NoGroupThreads,
+  NoCampaignsImage,
+  NoCampaignRevenue,
+  NoRevenueBreakdown,
+  FailedImage,
 };
 
 export const SHARED_SVGS = {
@@ -640,6 +703,9 @@ export const SHARED_SVGS = {
   DocIconComp: DocIconComp,
   DownloadComponent,
   CrossIconComponent,
+  ConnectSuccess,
+  ConnectError,
+  ConnectLoading,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   KebabMenuComp,
@@ -846,6 +912,7 @@ export const SHARED_SVGS = {
   InviteSentIcon,
   ClockBlackIcon,
   WhatsAppDisableIcon,
+  WhatsAppIconComponent,
   ArrowRight,
   ArrowLeft,
   LeftArrow,
@@ -1029,6 +1096,13 @@ export const SHARED_SVGS = {
   FieldTypeNumberIconComponent,
   UploadIconFillBlue,
   DeactivateIconRed,
+  ZohoIcon,
+  ShopifyIcon,
+  RazorpayIcon,
+  GoogleSheetIcon,
+  OoduIcon,
+  RefreshIconNew,
+  ArrowDownWhite,
 };
 
 export * from './svgs/sidebar-icons';

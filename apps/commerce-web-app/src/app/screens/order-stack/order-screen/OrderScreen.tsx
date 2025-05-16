@@ -36,6 +36,8 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
+  SHARED_PNGS,
+  EmptyViewNew,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -820,17 +822,27 @@ export const OrderScreen: React.FC = () => {
                 handleNavigate={handleNavigate}
                 // showCheckboxes={showAssignTag}
               />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                header={
-                  isSearchShow
-                    ? 'No matching orders for the applied filter.'
-                    : filterEmpty
-                    ? 'Sorry, we couldn’t find any orders.'
-                    : 'No matching orders for the applied filter.'
+            ) : isSearchShow ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any orders matching your search. Try a different keyword.'
                 }
-                subHeader={''}
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Orders Available'}
+                text={
+                  'No customer orders have been recorded yet. Order details will appear here to help you track value, volume, and fulfillment status.'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (

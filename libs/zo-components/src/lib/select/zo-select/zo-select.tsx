@@ -98,6 +98,7 @@ interface SingleSelectProps {
   onlySelect?: boolean;
   fontSize?: number;
   renderValue?: (selected: string) => React.JSX.Element;
+  titleClassName?: string;
 }
 
 const uncheckedIcon = (
@@ -190,6 +191,7 @@ export function ZoSelect(props: SingleSelectProps) {
     customZoContainerStyle,
     customMenuItemStyles,
     renderValue,
+    titleClassName,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -236,8 +238,8 @@ export function ZoSelect(props: SingleSelectProps) {
     >
       {title && (
         <span
-          className={`select_title ${val ? 'active' : ''}`}
-          style={{ color: open ? '#32a7e8' : '#000000' }}
+          className={titleClassName ? `${titleClassName}` : `select_title ${val ? 'active' : ''}`}
+          style={{ color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined }}
         >
           {title}
           {required && <span className="select_asterisk">*</span>}

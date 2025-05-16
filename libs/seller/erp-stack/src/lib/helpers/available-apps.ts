@@ -9,17 +9,19 @@ export interface AvailableApps {
   logoSrc: string;
   isInstalled: boolean;
   isVisible?: boolean;
+  isAvailable?: boolean;
 }
 export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.ZOTOKAPIS,
-    title: "Zōtok API's",
+    title: "Zötok API's",
     subtitle: 'Last generated on 31 Mar 2025',
     description:
       'Securely connect your applications to Zötok with comprehensive API access for smooth data exchange.',
     logoSrc: SHARED_SVGS.ZotokAppsLogo,
     isInstalled: false,
     isVisible: false,
+    isAvailable: true,
   },
   {
     id: AppListCodes.ZOSYNC,
@@ -30,6 +32,7 @@ export const availableIntegrationApps: AvailableApps[] = [
     logoSrc: SHARED_SVGS.ZotokAppsLogo,
     isInstalled: false,
     isVisible: false,
+    isAvailable: true,
   },
   {
     id: AppListCodes.TALLY,
@@ -40,5 +43,61 @@ export const availableIntegrationApps: AvailableApps[] = [
     logoSrc: SHARED_SVGS.TallyLogo,
     isInstalled: false,
     isVisible: false,
+    isAvailable: true,
+  },
+  {
+    id: AppListCodes.ZOHO,
+    title: 'Zoho',
+    subtitle: 'Zoho',
+    description:
+      'Connect your Zoho account to sync CRM, inventory, and finance data with the Zötok ecosystem.',
+    logoSrc: SHARED_SVGS.ZohoIcon,
+    isInstalled: false,
+    isVisible: false,
+    isAvailable: false,
+  },
+  {
+    id: AppListCodes.SHOPIFY,
+    title: 'Shopify',
+    subtitle: 'Shopify',
+    description:
+      'Sync your Shopify store data, including products, orders, and customers, with Zötok easily.',
+    logoSrc: SHARED_SVGS.ShopifyIcon,
+    isInstalled: false,
+    isVisible: false,
+    isAvailable: false,
+  },
+  {
+    id: AppListCodes.ODOO,
+    title: 'Oodu',
+    subtitle: 'Oodu',
+    description:
+      'Integrate Oodu ERP with Zötok to manage business processes across sales, inventory, and finance.',
+    logoSrc: SHARED_SVGS.OoduIcon,
+    isInstalled: false,
+    isVisible: false,
+    isAvailable: false,
+  },
+  {
+    id: AppListCodes.RAZORPAY,
+    title: 'Razorpay',
+    subtitle: 'Razorpay',
+    description:
+      'Enable secure online payment collection and automatically sync transactions to your Zötok account.',
+    logoSrc: SHARED_SVGS.RazorpayIcon,
+    isInstalled: false,
+    isVisible: false,
+    isAvailable: false,
+  },
+  {
+    id: AppListCodes.GOOGLESHEETS,
+    title: 'Google Sheets',
+    subtitle: 'Google Sheets',
+    description:
+      'Import and sync data directly from your Google Sheets to Zötok for real-time updates and reporting.',
+    logoSrc: SHARED_SVGS.GoogleSheetIcon,
+    isInstalled: false,
+    isVisible: false,
+    isAvailable: false,
   },
 ];

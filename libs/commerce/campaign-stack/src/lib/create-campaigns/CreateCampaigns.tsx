@@ -43,54 +43,14 @@ interface CreateCampaignProps {
   successModal?: boolean;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
 }
-export interface CampaignDataProps {
-  campaignName: string;
-  campaignDescription: string;
-  campaignType: string;
-  productView: any;
-  productsIds?: string[];
-  assignedProductIds?: string[];
-  assignedCustomerIds?: string[];
-  assignedParsedCustomerIds?: string[];
-  assignedParsedProductIds?: number[];
-  selectedCampaignId?: string;
-  customersIds?: string[];
-  draftCustomerIds?: string[];
-  draftProductIds?: number[];
-  uri?: string;
-  imageUri?: string;
-  fileError?: boolean;
-  uploadFile?: File | undefined;
-  publishNow: boolean;
-  status?: PublishStatus;
-  messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
-  template?: WhatsappTemplateData;
-  whatsAddEnabled?: boolean;
-  AddId?: string;
-  postId?: string;
-  templateDescription?: string;
-  scheduleEnable?: boolean;
-  startDate?: any;
-  endDate?: any;
-  startTime?: any;
-  endTime?: any;
-  totalCustomers?: number;
-  totalProducts?: number;
-  buttons?: string[];
-  headerDetails?: {
-    campaignHeaderFormat: string;
-    headerText: string;
-    dataUrl: any;
-  };
-  footerText?: string;
-  isfooterIncludes?: boolean;
-  productList?: {
-    imgUrl: string;
-    messages: { id: string; value: string }[];
-    productDescription: string;
-  }[];
-  dateError: string;
+
+export enum RepeatTypeEnum {
+  DAY = 'DAY',
+  WEEK = 'WEEK',
+  MONTH = 'MONTH',
+  YEAR = 'YEAR',
 }
+
 
 export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   onClose,
@@ -155,6 +115,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setSelectedLanguage,
     handleKeyEnter,
     isNoRecords,
+    getCampaignFrequencyText
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -290,6 +251,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                     })
                   );
                 }}
+                getCampaignFrequencyText={getCampaignFrequencyText}
                 addCustomerSuccess={() => {
                   setRecentAddedCustomerIds &&
                     setRecentAddedCustomerIds(campaignData?.customersIds ?? []);

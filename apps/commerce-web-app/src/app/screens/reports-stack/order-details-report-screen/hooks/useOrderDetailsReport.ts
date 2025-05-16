@@ -331,6 +331,7 @@ export const useOrderDetailsReport = () => {
   };
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

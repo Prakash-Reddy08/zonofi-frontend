@@ -17,6 +17,7 @@ import {
   KeyboardItemMetaData,
   LinearGradientCard,
   SHARED_PNGS,
+  SHARED_SVGS,
   SuccessModal,
   TableSkeleton,
   ThemeContext,
@@ -60,6 +61,7 @@ import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -451,7 +453,7 @@ export const SchemesScreen: React.FC = () => {
           <CustomPopUp
             open={popup}
             onOpen={() => setPopup(true)}
-            onClose={() => setPopup(false)}
+            // onClose={() => setPopup(false)}
             icon={
               <View
                 style={[
@@ -594,6 +596,10 @@ export const SchemesScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    console.log('isOpenDrawer: ', isOpenDrawer);
+  }, [isOpenDrawer]);
+
   return (
     <>
       <LinearGradientCard
@@ -695,11 +701,40 @@ export const SchemesScreen: React.FC = () => {
               }
               onClickEdit={onClickEdit}
             />
+          ) : isSearchShow ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any schemes matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoSchemesImage}
-              text={'No schemes added yet, would you like to add now?'}
-              button={<CreateSchemeDropdown />}
+              heading={'No Schemes Available'}
+              text={
+                'No schemes created yet. Schemes help promote products with offers, discounts, or free units'
+              }
+              button={
+                <ZoButton
+                  onClick={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                  }}
+                  label={'Add Scheme'}
+                  startIcon={
+                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                  }
+                  style={{
+                    width: '140px',
+                    color: '#ffffff',
+                    fontSize: '14px',
+                  }}
+                />
+              }
             />
           )}
         </LinearGradientCard>

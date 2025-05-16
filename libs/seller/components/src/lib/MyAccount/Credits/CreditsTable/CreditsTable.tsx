@@ -6,6 +6,7 @@ import * as React from 'react';
 import { useState } from 'react';
   import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 interface ICreditsTableProps {
   billingSummary: GetBillingSummaryResponse;
 }
@@ -46,7 +47,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
     };
 
     return (
-      <div style={{ padding: '16px' }}>
+      <div style={{ padding: '16px 16px 0px 16px' }}>
         <CustomHeader
           left={['heading']}
           right={customHeaderRightOptions}
@@ -109,12 +110,12 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
   const getRowCellDataMap = (billingSummary: GetBillingSummaryResponse) => {
     return billingSummary?.transactionList?.map((item) => {
       return {
-        type: item?.transactionType === 'CR' ? 'Credit' : 'Debit',
+        type: item?.direction === 'CR' ? 'Credit' : 'Debit',
         count:
           item?.additionalTransactionDetails?.total_conversation_count ?? '-',
-        credit: item?.absoluteAmount,
-        debit: item?.absoluteAmount,
-        balance: item?.absoluteAmount,
+        credit: <div style={{textAlign: 'right', color: '#2ABB7F'}} className='font-14-regular-primary'>{ item?.direction === 'CR' ? getFormattedAmount(item?.absoluteAmount) : '-' }</div>,
+        debit: <div style={{textAlign: 'right', color: '#DD360C' }} className='font-14-regular-primary'>{ item?.direction !== 'CR' ? getFormattedAmount(item?.absoluteAmount) : '-' }</div>,
+        balance: <div style={{textAlign: 'right'}} className='font-14-regular-primary'>{getFormattedAmount(item?.closingBalance)}</div>,
         date: moment(item?.transactionDate).format('DD-MM-YYYY'),
       };
     });

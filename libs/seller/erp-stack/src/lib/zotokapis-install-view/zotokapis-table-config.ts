@@ -7,6 +7,10 @@ export const zotokApisTableConfig: Record<any, ColumnConfig> = {
   apiKey: {
     name: 'API Key',
   },
+  status: {
+    name: 'Status',
+    isComponent: true,
+  },
   createdDate: {
     name: 'Created Date',
   },

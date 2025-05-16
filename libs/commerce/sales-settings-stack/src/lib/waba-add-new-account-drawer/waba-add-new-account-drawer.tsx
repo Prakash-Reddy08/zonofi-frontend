@@ -10,6 +10,7 @@ import {
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateActiveChecklistTaskItem,
   updateChecklistItemCompleted,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
@@ -254,9 +255,12 @@ export const WabaAddNewAccountDrawer: React.FC<
                     sellerWorkspaceId: sellerWorkspaceId,
                   });
                   isChecklistSidebarRendering &&
-                    dispatch(
-                      updateChecklistItemCompleted('Generate WABA Link')
-                    );
+                    (() => {
+                      dispatch(
+                        updateChecklistItemCompleted('Generate WABA Link')
+                      );
+                      dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+                    })();
                 }}
                 type="button"
               />

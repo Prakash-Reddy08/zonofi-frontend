@@ -1,0 +1,416 @@
+import {
+  useLazyGetConnectedUsersDataApiQuery,
+  getWorkspaceId,
+  useAppSelector,
+  useCreateLinkUserApiMutation,
+  CreateLinkApiResponse,
+  updateActionToastData,
+  useLazyUpdateWahaQRCodeQuery,
+  getActionToastData,
+  dispatch,
+  MultiToastType,
+  ConnectedUsersStatusEnum,
+  useLazyGetWahaGroupsQuery,
+  useGetWahaGroupMembersMutation,
+  useCreateBulkWAHACustomersMutation,
+  WahaGroups,
+} from '@zonofi/seller-rtk-store';
+import { v4 as uuidv4 } from 'uuid';
+import { useEffect, useMemo, useState } from 'react';
+import _ from 'lodash';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+
+export interface UserList {
+  accountName: string;
+  mobileNumber: string;
+  status: string;
+}
+
+export interface WabaAccountDetails {
+  projectId: string;
+  mobileNumber: number | null;
+  password: string;
+  email: string;
+}
+
+export const useSyncWhatsapp = () => {
+  const [getConnectedUsersData, getConnectedUsersDataResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
+
+  const [createLinkUserApi, createLinkUserApiResponse] =
+    useCreateLinkUserApiMutation();
+
+  const [getConnectedUsersById, getConnectedUsersByIdResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
+
+  const [updateWahaQrCode, updateWahaQrCodeResponse] =
+    useLazyUpdateWahaQRCodeQuery();
+
+  const [selectedWahaId, setSelectedWahaId] = useState<string>('');
+  const [phoneNumber, setPhoneNumber] = useState<string>('');
+
+  const [isEdit, setIsEdit] = useState<boolean>(false);
+  const [inputDisabled, setInputDisabled] = useState<boolean>(false);
+  const [wahaLinkQRCode, setWahaLinkQRCode] = useState<string | null>();
+  const [timeIntervalId, setTimeIntervalId] = useState<any>();
+  const [getCalltimeIntervalId, setGetCalltimeIntervalId] = useState<any>();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [searchKey, setSearchKey] = useState('');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isQrConnectfetched, seIsQrConnectfetched] = useState({
+    fetched: false,
+    success: false,
+    name: '',
+    profilePic: '',
+    phone: '',
+  });
+
+  const [getWahaGroups, wahaGroupsResponse] = useLazyGetWahaGroupsQuery();
+  const [getWahaGroupMembers, wahaGroupMembersResponse] =
+    useGetWahaGroupMembersMutation();
+  const [createBulkWAHACustomers, createBulkWAHACustomersResponse] =
+    useCreateBulkWAHACustomersMutation();
+
+  const [selectedGroup, setSelectedGroup] = useState<WahaGroups>();
+
+  const actionToastData = useAppSelector(getActionToastData);
+
+  const navigate = useNavigate();
+
+  const isConnectedUsersListLoading = useMemo(() => {
+    return getConnectedUsersDataResponse.isLoading;
+  }, []);
+
+  const isFetchQRLoading = useMemo(() => {
+    return createLinkUserApiResponse?.isLoading;
+  }, [createLinkUserApiResponse]);
+
+  const onFetchQR = () => {
+    const status = getConnectedUsersDataResponse?.data?.find((user) =>
+      user?.whatsappPhoneNo?.includes(phoneNumber)
+    )?.status;
+    const isUserExist = getConnectedUsersDataResponse?.data?.some((user) =>
+      user?.whatsappPhoneNo?.includes(phoneNumber)
+    );
+    const exisitUserId = getConnectedUsersDataResponse?.data?.find((user) =>
+      user?.whatsappPhoneNo?.includes(phoneNumber)
+    )?.id;
+
+    // switch (status) {
+    //   case ConnectedUsersStatusEnum.FAILED:
+    //     return 'Failed';
+    //   case ConnectedUsersStatusEnum.SCAN_QR_CODE:
+    //     return 'Scan';
+    //   case ConnectedUsersStatusEnum.STARTING:
+    //     return 'Starting';
+    //   case ConnectedUsersStatusEnum.STOPPED:
+    //     return 'Failed';
+    //   case ConnectedUsersStatusEnum.active:
+    //   case ConnectedUsersStatusEnum.WORKING:
+    //     return 'Active Now';
+    //   default:
+    //     return status;
+    if (status === ConnectedUsersStatusEnum.WORKING) {
+      fetchContectedUserById(exisitUserId ?? '');
+      setSelectedWahaId(exisitUserId ?? '');
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: 'Session is already working',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      getWahaGroups({
+        sellerWorkspaceId: workspaceId,
+        id: exisitUserId ?? '',
+      });
+    } else if (isUserExist) {
+      setSelectedWahaId(exisitUserId ?? '');
+      updateWahaQrCode({
+        id: exisitUserId || '',
+        sellerWorkspaceId: workspaceId,
+      });
+      setInputDisabled(true);
+      setIsEdit(true);
+    } else {
+      createLinkUserApi({
+        body: {
+          workspaceId: workspaceId,
+          phoneNumber: phoneNumber,
+          provider: 'WAHA',
+          disableMessageEventWebhooks: true,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+      setInputDisabled(true);
+      setIsEdit(true);
+    }
+  };
+
+  const fetchConnectedUsersData = () => {
+    getConnectedUsersData({
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const fetchContectedUserById = (id: string) => {
+    getConnectedUsersById({
+      sellerWorkspaceId: workspaceId,
+      id,
+    });
+  };
+
+  useEffect(() => {
+    fetchConnectedUsersData();
+  }, []);
+
+  useEffect(() => {
+    if (createLinkUserApiResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
+  }, [createLinkUserApiResponse]);
+
+  const fetchUpdateWahaQrCodeApi = (id?: string) => {
+    updateWahaQrCode({
+      id: id || createLinkUserApiResponse?.data?.waConfigSaved?.id || '',
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
+    if (id) {
+      setSelectedWahaId(id);
+      phoneNumber && setPhoneNumber(phoneNumber?.slice(2));
+      setInputDisabled(true);
+      setIsEdit(false);
+      const interval = setInterval(() => {
+        fetchUpdateWahaQrCodeApi(id);
+      }, 8000);
+      if (timeIntervalId) {
+        clearInterval(timeIntervalId);
+      }
+      setTimeIntervalId(interval);
+      setTimeout(() => {
+        if (timeIntervalId) {
+          clearInterval(timeIntervalId);
+        }
+      });
+    }
+    fetchUpdateWahaQrCodeApi(id);
+  };
+
+  useEffect(() => {
+    if (
+      createLinkUserApiResponse?.data?.waConfigSaved?.id ||
+      updateWahaQrCodeResponse?.data?.qrCode
+    ) {
+      clearInterval(getCalltimeIntervalId);
+      const interval = setInterval(() => {
+        fetchContectedUserById(
+          !_.isEmpty(selectedWahaId)
+            ? selectedWahaId
+            : createLinkUserApiResponse?.data?.waConfigSaved?.id || ''
+        );
+      }, 4000);
+      setGetCalltimeIntervalId(interval);
+      setTimeout(() => {
+        clearInterval(getCalltimeIntervalId);
+      }, 100000);
+    }
+  }, [createLinkUserApiResponse, updateWahaQrCodeResponse]);
+
+  useEffect(() => {
+    if (
+      createLinkUserApiResponse?.data &&
+      createLinkUserApiResponse?.isSuccess
+    ) {
+      fetchUpdateWahaQrCodeApi();
+
+      fetchContectedUserById(
+        createLinkUserApiResponse?.data?.waConfigSaved?.id
+      );
+
+      const interval = setInterval(() => {
+        fetchUpdateWahaQrCodeApi();
+      }, 20000);
+      if (timeIntervalId) {
+        clearInterval(timeIntervalId);
+      }
+      setTimeIntervalId(interval);
+      setTimeout(() => {
+        clearInterval(timeIntervalId);
+      }, 200000);
+    }
+    return () => {
+      setTimeIntervalId(timeIntervalId);
+    };
+  }, [createLinkUserApiResponse]);
+
+  useEffect(() => {
+    if (createLinkUserApiResponse?.isSuccess) {
+      const newUser: CreateLinkApiResponse = createLinkUserApiResponse?.data;
+      setWahaLinkQRCode(newUser?.qrCode);
+    }
+  }, [createLinkUserApiResponse]);
+
+  useEffect(() => {
+    if (
+      updateWahaQrCodeResponse?.isSuccess &&
+      updateWahaQrCodeResponse?.data?.qrCode
+    ) {
+      setWahaLinkQRCode(updateWahaQrCodeResponse?.data?.qrCode);
+    }
+  }, [updateWahaQrCodeResponse]);
+
+  useEffect(() => {
+    if (
+      getConnectedUsersByIdResponse?.data &&
+      getConnectedUsersByIdResponse?.isSuccess
+    ) {
+      const connection = getConnectedUsersByIdResponse?.data?.[0];
+      if (connection?.status === ConnectedUsersStatusEnum.WORKING) {
+        seIsQrConnectfetched({
+          fetched: true,
+          success: true,
+          name: connection?.displayName,
+          phone: connection?.whatsappPhoneNo,
+          profilePic: connection?.profilePic ?? '',
+        });
+        clearInterval(timeIntervalId);
+        clearInterval(getCalltimeIntervalId);
+        fetchConnectedUsersData();
+        setTimeout(() => {
+          getWahaGroups({
+            sellerWorkspaceId: workspaceId,
+            id: connection?.id,
+          });
+        }, 50000);
+      } else if (
+        connection?.status === ConnectedUsersStatusEnum.FAILED ||
+        connection?.status === ConnectedUsersStatusEnum.STOPPED
+      ) {
+        seIsQrConnectfetched({
+          fetched: true,
+          success: false,
+          name: connection?.displayName,
+          phone: connection?.whatsappPhoneNo,
+          profilePic: connection?.profilePic ?? '',
+        });
+      }
+    }
+  }, [getConnectedUsersByIdResponse]);
+
+  const onClickBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+  };
+
+  useEffect(() => {
+    if (
+      wahaGroupsResponse?.isSuccess &&
+      wahaGroupsResponse?.data?.groups?.length > 0
+    ) {
+      setSelectedGroup(wahaGroupsResponse?.data?.groups?.[0]);
+      const groupIds = wahaGroupsResponse?.data?.groups?.[0]?.id
+        ? [wahaGroupsResponse?.data?.groups?.[0]?.id]
+        : [];
+      getWahaGroupMembers({
+        sellerWorkspaceId: workspaceId,
+        body: {
+          groupIds: groupIds,
+          id: selectedWahaId,
+        },
+      });
+    }
+  }, [wahaGroupsResponse]);
+
+  useEffect(() => {
+    if (selectedGroup) {
+      getWahaGroupMembers({
+        sellerWorkspaceId: workspaceId,
+        body: {
+          groupIds: [selectedGroup?.id],
+          id: selectedWahaId,
+        },
+      });
+      setSelectedIds([]);
+    }
+  }, [selectedGroup]);
+
+  const onCreateBulkCustomers = () => {
+    const selectedData =
+      wahaGroupMembersResponse?.data?.members?.filter((x) =>
+        selectedIds?.includes(x?.id)
+      ) ?? [];
+    const customers = selectedData?.map((item) => ({
+      //@ts-ignore
+      ...(item?.name_match ? { inviteId: item?.name_match?.inviteId } : {}),
+      phone: item?.phone,
+      customerName: item?.name,
+      groups: [
+        {
+          id: selectedGroup?.id ?? '',
+          name: selectedGroup?.name ?? '',
+        },
+      ],
+      customerDetails: {
+        ...(item?.name_match
+          ? //@ts-ignore
+            { inviteId: item?.name_match?.inviteId }
+          : { customerCode: uuidv4() }),
+        companyName: item?.name,
+      },
+      senderWorkspaceId: workspaceId,
+    }));
+    createBulkWAHACustomers({
+      sellerWorkspaceId: workspaceId,
+      body: {
+        customers: customers,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (
+      createBulkWAHACustomersResponse?.data &&
+      createBulkWAHACustomersResponse?.isSuccess
+    ) {
+      // navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+    }
+  }, [createBulkWAHACustomersResponse]);
+
+  return {
+    mobileNumber: phoneNumber,
+    setMobileNumber: setPhoneNumber,
+    isConnectedUsersListLoading,
+    isLoading: isFetchQRLoading,
+    onFetchQR,
+    isEdit,
+    setIsEdit,
+    inputDisabled,
+    setInputDisabled,
+    wahaLinkQRCode,
+    setWahaLinkQRCode,
+    updateWahaQrCodeApi,
+    isQrConnectfetched,
+    seIsQrConnectfetched,
+    actionToastData,
+    isGroupsLoading: wahaGroupsResponse?.isLoading,
+    isGroupSuccess: wahaGroupsResponse?.isSuccess,
+    onClickBack,
+    searchKey,
+    setSearchKey,
+    selectedIds,
+    setSelectedIds,
+    selectedGroup,
+    setSelectedGroup,
+    groups: wahaGroupsResponse?.data?.groups,
+    isWahaGroupMembersLoading: wahaGroupMembersResponse?.isLoading,
+    wahaGroupMembers: wahaGroupMembersResponse?.data?.members,
+    onCreateBulkCustomers,
+    selectedWahaId
+  };
+};

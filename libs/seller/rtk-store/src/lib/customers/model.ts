@@ -368,6 +368,7 @@ export enum CustomerActions {
   DownloadCustomers = 'Download Customers',
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
+  SyncFromWhatApp = 'Sync from WhatsApp'
 }
 
 export interface CustomerData {
@@ -858,6 +859,7 @@ export interface CustomerSearchResponse {
   routes: CustomerSegment[];
   segments: CustomerSegment[];
   teamMembers: customerDetailTeamMemberResponse[];
+  attributeValues?: Record<string, string | string[]>;
 }
 
 export interface CustomerPriceList {

@@ -11,6 +11,7 @@ import {
   ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
+  RouteCategoryMap,
   SHARED_SVGS,
   SpotlightCard,
 } from '@zonofi/shared';
@@ -18,8 +19,10 @@ import { ZoButton } from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   dispatch,
+  Expanded,
   getActiveChecklistTaskItem,
   getChecklistSidebarCompletionStatus,
+  getExpandPanelFromHomeScreen,
   getUserId,
   updateActiveChecklistTaskItem,
   updateShowChecklistSidebar,
@@ -38,13 +41,12 @@ interface ChecklistSidebarProps {
   >;
 }
 
-type Expanded = 'panel1' | 'panel2' | 'panel3' | 'panel4';
-
 const OpenPanelRouteMap: Record<string, Expanded> = {
   [CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST]: 'panel1',
   [CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST]: 'panel2',
   [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path]: 'panel3',
   [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST]: 'panel4',
+  [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS]: 'panel4',
 };
 export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   checklistItem,
@@ -53,7 +55,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   CHECKLIST_NAV_MAP,
   stepStates,
 }) => {
-  const [expanded, setExpanded] = useState<Expanded | null>(() => {
+  const [expanded, setExpanded] = useState<Expanded>(() => {
     const openPanel = OpenPanelRouteMap[currentRoute];
     if (openPanel) {
       return openPanel;
@@ -65,25 +67,27 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   const [completed, setCompleted] = useState(() => getCompletionPercentage());
   const [activeChecklistItem, setActiveChecklistItem] = useState<string>('');
 
-  const userID = useAppSelector(getUserId);
-
   const navigate = useNavigate();
+  const location = useLocation();
+  const currentRoute = location.pathname;
+
+  const userID = useAppSelector(getUserId);
+  const updatedCachedChecklistItems = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  )[userID];
+  const udpatedActiveChecklistTaskItem = useAppSelector(
+    getActiveChecklistTaskItem
+  );
+  const expandedPanelHomeScreen = useAppSelector(getExpandPanelFromHomeScreen);
+
+  const handleClose = () => {
+    dispatch(updateShowChecklistSidebar(false));
+  };
 
   const handleChange =
     (panel: Expanded) => (event: React.SyntheticEvent, isExpanded: boolean) => {
       setExpanded(isExpanded ? panel : null);
     };
-
-  const location = useLocation();
-  const currentRoute = location.pathname;
-
-  const updatedCachedChecklistItems = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  )[userID];
-
-  const handleClose = () => {
-    dispatch(updateShowChecklistSidebar(false));
-  };
 
   let homeScreenSidebarCompletionStatus = {};
 
@@ -99,16 +103,36 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   }, [cachedChecklistItems]);
 
   useEffect(() => {
-    const openPanel = OpenPanelRouteMap[currentRoute];
-    console.log('openPanel exists : ', { currentRoute, openPanel });
-    if (openPanel) {
-      setExpanded(openPanel);
-    } else if (currentRoute === ALL_ROUTES.HOME_PAGE.path) {
-      setExpanded(getOpenPanelForHomeScreen());
+    console.log('routeCategoryMapExists : ', {
+      udpatedActiveChecklistTaskItem,
+      panel: RouteCategoryMap[udpatedActiveChecklistTaskItem],
+    });
+    if (
+      udpatedActiveChecklistTaskItem &&
+      udpatedActiveChecklistTaskItem?.length > 0 &&
+      RouteCategoryMap[udpatedActiveChecklistTaskItem]
+    ) {
+      setExpanded(RouteCategoryMap[udpatedActiveChecklistTaskItem]);
+    } else if (
+      udpatedActiveChecklistTaskItem?.length === 0 &&
+      expandedPanelHomeScreen
+    ) {
+      dispatch(
+        updateActiveChecklistTaskItem(
+          getActiveChecklistItemFromPanel(expandedPanelHomeScreen)
+        )
+      );
+      setExpanded(expandedPanelHomeScreen);
     } else {
       setExpanded(null);
     }
-  }, [currentRoute]);
+  }, [udpatedActiveChecklistTaskItem]);
+
+  useEffect(() => {
+    if (udpatedActiveChecklistTaskItem) {
+      setActiveChecklistItem(udpatedActiveChecklistTaskItem);
+    }
+  }, [udpatedActiveChecklistTaskItem]);
 
   useEffect(() => {
     setCompleted(getCompletionPercentage());
@@ -138,10 +162,31 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
   };
 
   const getActiveChecklistItem = (item: any) => {
-    const isActive =
-      updatedCachedChecklistItems?.find((it) => !it?.isCompleted)?.title ===
-        item?.title || activeChecklistItem === item?.title;
+    const isActive = activeChecklistItem === item?.title;
     return isActive;
+  };
+
+  const getActiveChecklistItemFromPanel = (panel: Expanded) => {
+    switch (panel) {
+      case 'panel1':
+        return updatedCachedChecklistItems
+          ?.slice(0, 3)
+          ?.find((item) => !item?.isCompleted)?.title;
+      case 'panel2':
+        return updatedCachedChecklistItems
+          ?.slice(3, 6)
+          ?.find((item) => !item?.isCompleted)?.title;
+      case 'panel3':
+        return updatedCachedChecklistItems
+          ?.slice(6, 8)
+          ?.find((item) => !item?.isCompleted)?.title;
+      case 'panel4':
+        return updatedCachedChecklistItems
+          ?.slice(8, 11)
+          ?.find((item) => !item?.isCompleted)?.title;
+      default:
+        return '';
+    }
   };
 
   const getOpenPanelForHomeScreen = () => {
@@ -172,43 +217,21 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
       ?.filter((item) => !item?.isCompleted)
       ?.map((item) => item?.title)
       ?.includes(item?.title) &&
-      dispatch(updateActiveChecklistTaskItem(item?.title));
-    navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
-      state: {
-        params: CHECKLIST_NAV_MAP[item?.title]?.params,
-        openDrawer: CHECKLIST_NAV_MAP[item?.title]?.openDrawer,
-      },
-    });
+      (() => {
+        dispatch(updateActiveChecklistTaskItem(item?.title));
+        navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
+          state: {
+            params: CHECKLIST_NAV_MAP[item?.title]?.params,
+            openDrawer: CHECKLIST_NAV_MAP[item?.title]?.openDrawer,
+          },
+        });
+      })();
   };
 
   console.log(
     'build Customer list completed',
     getChecklistItemCompletionStatus('Build Customer List')
   );
-
-  // useEffect(() => {
-  //   if (cachedChecklistItems.slice(0, 3)?.every((item) => item?.isCompleted)) {
-  //     setExpanded('panel2');
-  //   } else if (
-  //     cachedChecklistItems.slice(3, 6)?.every((item) => item?.isCompleted)
-  //   ) {
-  //     setExpanded('panel3');
-  //   } else if (
-  //     cachedChecklistItems.slice(6, 8)?.every((item) => item?.isCompleted)
-  //   ) {
-  //     setExpanded('panel4');
-  //   }
-  // }, [cachedChecklistItems]);
-
-  const udpatedActiveChecklistTaskItem = useAppSelector(
-    getActiveChecklistTaskItem
-  );
-
-  useEffect(() => {
-    if (udpatedActiveChecklistTaskItem) {
-      setActiveChecklistItem(udpatedActiveChecklistTaskItem);
-    }
-  }, [udpatedActiveChecklistTaskItem]);
 
   return (
     <div
@@ -635,7 +658,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 1
+                          STEP 1{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Build Customer List'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -680,8 +706,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     >
                       {updatedCachedChecklistItems?.slice(0, 3)?.map((item) => (
                         <div
+                          key={item?.id}
                           style={{
                             display: 'flex',
+                            gap: '6px',
                             padding: '2px 0px 2px 0px',
                             boxSizing: 'border-box',
                             cursor: 'pointer',
@@ -709,7 +737,13 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               }}
                             >
                               <CustomSvg
-                                colors={{ fill: 'var(--secondary-green-p-g6)' }}
+                                colors={{
+                                  fill: item?.isCompleted
+                                    ? 'var(--secondary-green-p-g6)'
+                                    : getActiveChecklistItem(item)
+                                    ? '#32A7E8'
+                                    : '#8C8C8C',
+                                }}
                                 svg={
                                   item?.isCompleted
                                     ? SHARED_SVGS.Task_Done
@@ -1014,7 +1048,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 2
+                          STEP 2{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Create Your Digital Catalog'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1059,6 +1096,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     >
                       {updatedCachedChecklistItems?.slice(3, 6)?.map((item) => (
                         <div
+                          key={item?.id}
                           style={{
                             display: 'flex',
                             gap: '6px',
@@ -1089,7 +1127,13 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               }}
                             >
                               <CustomSvg
-                                colors={{ fill: 'var(--secondary-green-p-g6)' }}
+                                colors={{
+                                  fill: item?.isCompleted
+                                    ? 'var(--secondary-green-p-g6)'
+                                    : getActiveChecklistItem(item)
+                                    ? '#32A7E8'
+                                    : '#8C8C8C',
+                                }}
                                 svg={
                                   item?.isCompleted
                                     ? SHARED_SVGS.Task_Done
@@ -1258,7 +1302,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               lineHeight: '14px',
                             }}
                           >
-                            STEP 2
+                            STEP 3
                           </span>
                         )}
                         <div style={{ display: 'flex', gap: '4px' }}>
@@ -1380,7 +1424,9 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 3
+                          STEP 3{' '}
+                          {getChecklistItemCompletionStatus('Set Up WABA') &&
+                            '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1422,8 +1468,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                     >
                       {updatedCachedChecklistItems?.slice(6, 8)?.map((item) => (
                         <div
+                          key={item?.id}
                           style={{
                             display: 'flex',
+                            gap: '6px',
                             padding: '2px 0px 2px 0px',
                             boxSizing: 'border-box',
                             justifyContent: 'space-between',
@@ -1451,7 +1499,13 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               }}
                             >
                               <CustomSvg
-                                colors={{ fill: 'var(--secondary-green-p-g6)' }}
+                                colors={{
+                                  fill: item?.isCompleted
+                                    ? 'var(--secondary-green-p-g6)'
+                                    : getActiveChecklistItem(item)
+                                    ? '#32A7E8'
+                                    : '#8C8C8C',
+                                }}
                                 svg={
                                   item?.isCompleted
                                     ? SHARED_SVGS.Task_Done
@@ -1628,7 +1682,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               lineHeight: '14px',
                             }}
                           >
-                            STEP 2
+                            STEP 4 - Completed
                           </span>
                         )}
                         <div style={{ display: 'flex', gap: '4px' }}>
@@ -1754,7 +1808,10 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                             lineHeight: '14px',
                           }}
                         >
-                          STEP 4
+                          STEP 4{' '}
+                          {getChecklistItemCompletionStatus(
+                            'Launch Your Campaign'
+                          ) && '- Completed'}
                         </span>
                       )}
                       <div style={{ display: 'flex', gap: '4px' }}>
@@ -1801,6 +1858,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                         ?.slice(8, 11)
                         ?.map((item) => (
                           <div
+                            key={item?.id}
                             style={{
                               display: 'flex',
                               gap: '6px',
@@ -1823,7 +1881,13 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
                               }}
                             >
                               <CustomSvg
-                                colors={{ fill: 'var(--secondary-green-p-g6)' }}
+                                colors={{
+                                  fill: item?.isCompleted
+                                    ? 'var(--secondary-green-p-g6)'
+                                    : getActiveChecklistItem(item)
+                                    ? '#32A7E8'
+                                    : '#8C8C8C',
+                                }}
                                 svg={
                                   item?.isCompleted
                                     ? SHARED_SVGS.Task_Done

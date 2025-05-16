@@ -804,6 +804,7 @@ export interface SalesLeaderboardReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
+  noPagination?: boolean;
   orderBy?: {
     column?: string;
     order?: string;
@@ -1082,6 +1083,7 @@ export interface SalesTeamCheckinReportDownloadRequest {
   pageNo?: number;
   pageSize?: number;
   format: string;
+  noPagination?: boolean;
   filters: {
     customerIds: string[];
     teamMemberIds: string[];

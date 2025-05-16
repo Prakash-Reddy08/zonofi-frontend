@@ -1,4 +1,5 @@
 import {
+  CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
   SHARED_SVGS,
@@ -18,7 +19,7 @@ import './create-product-dropdown.scss';
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface CreateProductDropdownProps {
   popup: boolean;
@@ -47,6 +48,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   setDisableProducts,
   goToUploadProductHistory,
 }) => {
+  const navigate = useNavigate();
   const location = useLocation();
   const locationStates = location?.state;
 
@@ -61,19 +63,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   useEffect(() => {
     if (locationStates) setLocationState(location?.state);
   }, []);
-
-  useEffect(() => {
-    if (
-      locationState &&
-      locationState?.openDrawer &&
-      locationState?.openDrawer === 'add'
-    ) {
-      setIsOpenDrawer({
-        open: true,
-        type: 'new',
-      });
-    }
-  }, [locationState]);
 
   return (
     <Hoverable>
