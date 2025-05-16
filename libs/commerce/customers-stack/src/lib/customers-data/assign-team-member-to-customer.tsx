@@ -313,7 +313,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
           button={
             <ZoButton
               onClick={() => {
-                () => navigate(ALL_ROUTES.TEAM_INVITES_LIST.path);
+                navigate(ALL_ROUTES.TEAM_INVITES_LIST.path);
               }}
               label="Go To My Team"
               style={{
