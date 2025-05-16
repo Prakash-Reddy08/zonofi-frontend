@@ -72,7 +72,7 @@ export const HistoryTab: React.FC = () => {
         >
           Something went wrong!
         </span>
-      ) : customerListDownloadedHistoryResponse?.data?.length ? (
+      ) : customerListDownloadedHistoryResponse?.data?.length || 0 > 0 ? (
         <EmptyViewNew
           imageUrl={SHARED_PNGS.NoDownloadsImage}
           text={
