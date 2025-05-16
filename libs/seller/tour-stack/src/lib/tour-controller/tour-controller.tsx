@@ -29,7 +29,6 @@ export const TourController: React.FC<{
   const [openModal, setOpenModal] = useState(false);
 
   const shouldPauseTourExecution = useAppSelector(getPauseTourRun);
-  const activeTourIndex = useAppSelector(getPauseTourRun);
   const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
   const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const activeChecklistCategoryIndex = useAppSelector(

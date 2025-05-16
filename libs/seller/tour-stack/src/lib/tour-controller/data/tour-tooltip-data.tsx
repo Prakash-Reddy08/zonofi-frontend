@@ -3,8 +3,10 @@ import {
   updateActiveChecklistTaskItem,
   updateCloseDrawer,
 } from '@zonofi/seller-rtk-store';
+import React from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Step } from 'react-joyride';
+import { updateTourProgress } from '../../firebase-controller';
 
 export const TourTooltipData: Step[][] = [
   [
