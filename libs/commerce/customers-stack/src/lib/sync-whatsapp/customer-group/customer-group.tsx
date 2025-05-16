@@ -47,7 +47,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
   const checkboxData = {
     checkboxIcon: (() => {
       if (!selectedIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (
         wahaGroupMembers?.filter((x) => !x?.exists)?.map((y) => y?.id)
@@ -117,8 +117,8 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                 ? SHARED_SVGS.CheckBoxBlueSVG
                 : SHARED_SVGS.UncheckedBox
             }
-            width={'15px'}
-            height={'15px'}
+            width={item?.exists ? '20px' : '15px'}
+            height={item?.exists ? '20px' : '15px'}
             style={{
               paddingLeft: '4px',
               paddingRight: '12px',
