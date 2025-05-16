@@ -154,39 +154,47 @@ export const ReportList: React.FC<ReportListProps> = ({
       orderStatus: (
         <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
       ),
-      customerName:
-        typeof item?.customerFirmName === 'string' ||
-        typeof item?.companyName === 'string' ||
-        typeof item?.customername === 'string' ||
-        typeof item?.customerName === 'string' ? (
-          <div>
-            <span
-              className="primary-font-regular"
-              style={{
-                ...(!item?.isFooter
-                  ? {
-                      color: '#32A7E8',
-                      textDecoration: 'underline',
-                    }
-                  : {}),
-              }}
-              onClick={() => {
-                setSelectedId &&
-                  setSelectedId(item?.customerId || item?.inviteid);
-              }}
-            >
-              {item?.customerFirmName ||
-                item?.companyName ||
-                item?.customername ||
-                item?.customerName}
-            </span>
-          </div>
-        ) : (
-          item?.customerFirmName ||
-          item?.companyName ||
-          item?.customername ||
-          item?.customerName
-        ),
+      customerName: (
+        <div
+          className="customer-cell"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
+          }}
+        >
+          <span
+            className="customer-cell-firm-name primary-font-regular"
+            style={{
+              ...(!item?.isFooter
+                ? {
+                    color: '#32A7E8',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                  }
+                : {}),
+            }}
+            onClick={() => {
+              setSelectedId &&
+                setSelectedId(item?.customerId || item?.inviteid);
+            }}
+          >
+            {item?.customerfirmname ??
+              item?.customerFirmName ??
+              item?.companyName ??
+              '-'}
+          </span>
+          <span
+            className="customer-cell-name primary-font-regular"
+            style={{
+              fontSize: '12px',
+              color: '#8c8c8c',
+            }}
+          >
+            {item?.customername ?? item?.customerName ?? '-'}
+          </span>
+        </div>
+      ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getReportTag(item?.slot, theme),
       skuCode: (
@@ -205,7 +213,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         </div>
       ),
       productTitle: (
-        <span className="primary-font-regular">{item?.productName}</span>
+        <span className="primary-font-regular">{item?.productname}</span>
       ),
       orderDate:
         item?.orderdate && !_.isEmpty(item?.orderdate)
