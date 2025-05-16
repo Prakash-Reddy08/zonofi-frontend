@@ -6,7 +6,7 @@ export interface SidebarCustomerChecklist {
   handleChange: (
     panel: Expanded
   ) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
-  updatedCachedChecklistItems: string[];
+  updatedCachedChecklistItems: any[];
   handleChecklistItemClick: (item: string) => void;
   getActiveChecklistItem: (item: string) => boolean;
 }

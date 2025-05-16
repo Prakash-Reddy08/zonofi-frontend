@@ -51,13 +51,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
       }
     >
       {shouldChecklistSidebarBeRendered ? (
-        <ChecklistDrawer
-          checklistItem={checklistItem}
-          cachedChecklistItems={cachedChecklistItemsSidebar}
-          stepStates={stepStates}
-          getCompletionPercentage={getCompletionPercentage}
-          CHECKLIST_NAV_MAP={CHECKLIST_NAV_MAP}
-        />
+        <ChecklistDrawer />
       ) : (
         <SidebarPrimary
           {...props}
