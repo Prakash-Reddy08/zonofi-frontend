@@ -89,7 +89,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
 
   const handleToggleTeams = () => {
     setVisibleTeams(
-      visibleTeams === customerTeamMembers.length ? 3 : customerTeamMembers.length
+      visibleTeams === customerTeamMembers.length
+        ? 3
+        : customerTeamMembers.length
     );
   };
 
@@ -578,40 +580,89 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
         //     <span style={{ fontFamily: "'Segoe-UI', sans-serif" }}>
         //       Shipping address is same as physical address
         //     </span>
-        <div className='otherDetails_address' style={{ paddingTop: '8px' }}>
+        <div className="otherDetails_address" style={{ paddingTop: '8px' }}>
           <h3 style={{ fontFamily: 'Segoe-UI' }}>Physical Address</h3>
-          <div className='address_sec'>
+          <div className="address_sec">
             {customerDetails?.address && (
-              <span><DetailsItem heading='' value={customerDetails.address} />,</span>
+              <span>
+                <DetailsItem heading="" value={customerDetails.address} />,
+              </span>
             )}
             {customerDetails?.cityName && (
-              <span><DetailsItem heading='' value={customerDetails.cityName} />,</span>
+              <span>
+                <DetailsItem heading="" value={customerDetails.cityName} />,
+              </span>
             )}
             {customerDetails?.state && (
-              <span><DetailsItem heading='' value={customerDetails.state} />,</span>
+              <span>
+                <DetailsItem heading="" value={customerDetails.state} />,
+              </span>
             )}
             {customerDetails?.pincode && (
-              <span><DetailsItem heading='' value={customerDetails.pincode} />.</span>
+              <span>
+                <DetailsItem heading="" value={customerDetails.pincode} />.
+              </span>
             )}
+            {!customerDetails?.address &&
+              !customerDetails?.cityName &&
+              !customerDetails.state &&
+              !customerDetails.pincode && (
+                <span className="no-data-text primary-font-regular">
+                  No physical address added. Enter address for billing and
+                  regulatory purposes.
+                </span>
+              )}
           </div>
           {/* <div className='addressSame'>
             <img src={SHARED_SVGS.InfoIconBlack} alt="" />
             <span style={{ fontFamily: "'Segoe-UI', sans-serif", }}>Shipping address is same as physical address</span>
           </div> */}
-          <h3 style={{ fontFamily: 'Segoe-UI-VF', paddingTop: '12px' }}>Shipping Address</h3>
-          <div className='shippingAddress'>
+          <h3 style={{ fontFamily: 'Segoe-UI-VF', paddingTop: '12px' }}>
+            Shipping Address
+          </h3>
+          <div className="shippingAddress">
             {customerDetails?.shippingAddress && (
-              <span><DetailsItem heading='' value={customerDetails.shippingAddress} />,</span>
+              <span>
+                <DetailsItem
+                  heading=""
+                  value={customerDetails.shippingAddress}
+                />
+                ,
+              </span>
             )}
             {customerDetails?.shippingCityName && (
-              <span><DetailsItem heading='' value={customerDetails.shippingCityName} />,</span>
+              <span>
+                <DetailsItem
+                  heading=""
+                  value={customerDetails.shippingCityName}
+                />
+                ,
+              </span>
             )}
             {customerDetails?.ShippingState && (
-              <span><DetailsItem heading='' value={customerDetails.ShippingState} />,</span>
+              <span>
+                <DetailsItem heading="" value={customerDetails.ShippingState} />
+                ,
+              </span>
             )}
             {customerDetails?.shippingPincode && (
-              <span><DetailsItem heading='' value={customerDetails.shippingPincode as string | number} />.</span>
+              <span>
+                <DetailsItem
+                  heading=""
+                  value={customerDetails.shippingPincode as string | number}
+                />
+                .
+              </span>
             )}
+            {!customerDetails?.shippingAddress &&
+              !customerDetails?.shippingCityName &&
+              !customerDetails.ShippingState &&
+              !customerDetails.shippingPincode && (
+                <span className="no-data-text primary-font-regular">
+                  No shipping address defined. Required for delivery and
+                  fulfillment.
+                </span>
+              )}
           </div>
         </div>
       ),
@@ -808,7 +859,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         )}
                       </>
                     ) : (
-                      ''
+                      <span className="no-data-text primary-font-regular">
+                        No segments assigned. Click + to add segments for
+                        targeting and categorization.
+                      </span>
                     )}
                   </div>
                 </div>
@@ -930,7 +984,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         )}
                       </>
                     ) : (
-                      ''
+                      <span className="no-data-text primary-font-regular">
+                        No routes defined. Click + to add delivery or service
+                        routes for this customer.
+                      </span>
                     )}
                   </div>
                 </div>
@@ -994,105 +1051,112 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               }}
             >
               <div className="teamMember_list">
-                <div className="teamMember_data_sec">
-                  <ul>
-                    {customerTeamMembers
-                      .slice(0, visibleTeams)
-                      .map(({ name, roles, id, customerId }, index) => (
-                        <li key={index} className="teamMember_item">
-                          <div className="teamLeft">
+                {customerTeamMembers.length > 0 ? (
+                  <div className="teamMember_data_sec">
+                    <ul>
+                      {customerTeamMembers
+                        .slice(0, visibleTeams)
+                        .map(({ name, roles, id, customerId }, index) => (
+                          <li key={index} className="teamMember_item">
+                            <div className="teamLeft">
+                              <div
+                                className="avatar"
+                                style={{
+                                  backgroundColor: getAvatarColor(index),
+                                }}
+                              >
+                                {getInitials(name)}
+                              </div>
+                              <div className="team_info">
+                                <span className="title">{name}</span>
+                                <span>{roles?.[0]}</span>
+                              </div>
+                            </div>
                             <div
-                              className="avatar"
+                              className="removeIconWrapper"
                               style={{
-                                backgroundColor: getAvatarColor(index),
+                                backgroundColor:
+                                  activeIndex === index
+                                    ? '#FCEBE7'
+                                    : 'transparent',
+                                borderRadius: '2px',
                               }}
                             >
-                              {getInitials(name)}
-                            </div>
-                            <div className="team_info">
-                              <span className="title">{name}</span>
-                              <span>{roles?.[0]}</span>
-                            </div>
-                          </div>
-                          <div
-                            className="removeIconWrapper"
-                            style={{
-                              backgroundColor:
-                                activeIndex === index
-                                  ? '#FCEBE7'
-                                  : 'transparent',
-                              borderRadius: '2px',
-                            }}
-                          >
-                            <div
-                              className="removeIcon"
-                              onClick={() => handleOpenPopup(index)}
-                              style={{ cursor: 'pointer' }}
-                            >
-                              <img src={SVGS.DeleteNewIcon} alt="Remove" />
-                            </div>
-
-                            {activeIndex === index && (
-                              <div className="deletePopup">
-                                <h4>Delete Team Member</h4>
-                                <p>
-                                  Deleting this team member will revoke their
-                                  access to this customer.
-                                </p>
-                                <div className="popupButtons">
-                                  <Button
-                                    variant="outlined"
-                                    className="cancel"
-                                    style={{
-                                      fontFamily: 'Segoe-UI-semiBold',
-                                    }}
-                                    onClick={handleClosePopup}
-                                  >
-                                    Cancel
-                                  </Button>
-                                  <Button
-                                    variant="contained"
-                                    className="delete"
-                                    style={{
-                                      fontFamily: 'Segoe-UI-semiBold',
-                                    }}
-                                    onClick={() =>
-                                      handleConfirmDelete(id, customerId)
-                                    }
-                                  >
-                                    Delete
-                                  </Button>
-                                </div>
+                              <div
+                                className="removeIcon"
+                                onClick={() => handleOpenPopup(index)}
+                                style={{ cursor: 'pointer' }}
+                              >
+                                <img src={SVGS.DeleteNewIcon} alt="Remove" />
                               </div>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                  </ul>
-                  <div className="showMore_showLess">
-                    {customerTeamMembers.length > 3 && (
-                      <Button
-                        variant="text"
-                        onClick={handleToggleTeams}
-                        style={{
-                          fontFamily: 'Segoe-UI-semiBold',
-                          fontSize: '12px',
-                          color: '#32A7E8',
-                          textTransform: 'capitalize',
-                        }}
-                      >
-                        {visibleTeams === customerTeamMembers.length
-                          ? 'Show Less'
-                          : `Show More (${customerTeamMembers.length - 3})`}
-                        {visibleTeams === customerTeamMembers.length ? (
-                          <ExpandLessIcon />
-                        ) : (
-                          <ExpandMoreIcon />
-                        )}
-                      </Button>
-                    )}
+
+                              {activeIndex === index && (
+                                <div className="deletePopup">
+                                  <h4>Delete Team Member</h4>
+                                  <p>
+                                    Deleting this team member will revoke their
+                                    access to this customer.
+                                  </p>
+                                  <div className="popupButtons">
+                                    <Button
+                                      variant="outlined"
+                                      className="cancel"
+                                      style={{
+                                        fontFamily: 'Segoe-UI-semiBold',
+                                      }}
+                                      onClick={handleClosePopup}
+                                    >
+                                      Cancel
+                                    </Button>
+                                    <Button
+                                      variant="contained"
+                                      className="delete"
+                                      style={{
+                                        fontFamily: 'Segoe-UI-semiBold',
+                                      }}
+                                      onClick={() =>
+                                        handleConfirmDelete(id, customerId)
+                                      }
+                                    >
+                                      Delete
+                                    </Button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                    </ul>
+                    <div className="showMore_showLess">
+                      {customerTeamMembers.length > 3 && (
+                        <Button
+                          variant="text"
+                          onClick={handleToggleTeams}
+                          style={{
+                            fontFamily: 'Segoe-UI-semiBold',
+                            fontSize: '12px',
+                            color: '#32A7E8',
+                            textTransform: 'capitalize',
+                          }}
+                        >
+                          {visibleTeams === customerTeamMembers.length
+                            ? 'Show Less'
+                            : `Show More (${customerTeamMembers.length - 3})`}
+                          {visibleTeams === customerTeamMembers.length ? (
+                            <ExpandLessIcon />
+                          ) : (
+                            <ExpandMoreIcon />
+                          )}
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <span className="no-data-text team-member-empty-text primary-font-regular">
+                    No team member assigned. Click + to assign someone to manage
+                    this customer's orders, payments, and issues.
+                  </span>
+                )}
               </div>
             </div>
           </FormControl>

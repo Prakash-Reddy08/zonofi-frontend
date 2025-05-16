@@ -479,7 +479,7 @@ import NoReturnsImage from './pngs/no-returns-image.png';
 import NoSchemesImage from './pngs/no-schemes-image.png';
 import NoLedgersImage from './pngs/no-ledgers-image.png';
 import NoProductsImage from './pngs/no-product-image.png';
-import NoCategoryImage from './pngs/no-category-image.png';
+import NoCategoryImage from './pngs/no-categories-image.png';
 import NoOrdersImage from './pngs/no-order-image.png';
 import NoDispatchImage from './pngs/no-dispatch-image.png';
 import NoSearchResultsImage from './pngs/no-search-results.png';
@@ -507,6 +507,7 @@ import NoGroupThreads from './pngs/no-group-threads.png';
 import NoCampaignsImage from './pngs/no-campaigns-image.png';
 import NoCampaignRevenue from './pngs/no-campaign-revenue.png';
 import NoRevenueBreakdown from './pngs/no-revenue-breakdown.png';
+import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -630,6 +631,7 @@ export const SHARED_PNGS = {
   NoCampaignsImage,
   NoCampaignRevenue,
   NoRevenueBreakdown,
+  AssignTeamMemberEmpty,
   FailedImage,
 };
 

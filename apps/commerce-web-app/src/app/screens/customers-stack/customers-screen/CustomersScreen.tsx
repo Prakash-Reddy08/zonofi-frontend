@@ -971,7 +971,7 @@ const Customers: React.FC = () => {
                             ? ''
                             : CustomerActions.BulkUpload
                         );
-                        goToSyncCustomers();
+                        goToUploadOrder();
                       }}
                       style={{
                         backgroundColor:

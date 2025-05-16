@@ -16,6 +16,12 @@
   display: flex;
   flex-direction: column;
   gap: 0px;
+
+  .no-data-text {
+    font-size: 14px;
+    line-height: 16px;
+    color: #8c8c8c;
+  }
 }
 
 .price-list-header {
