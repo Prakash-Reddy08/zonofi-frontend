@@ -1,5 +1,6 @@
 import {
   dispatch,
+  Expanded,
   getChecklistItemCompleted,
   getChecklistSidebarCompletionStatus,
   getUserId,
@@ -81,6 +82,14 @@ const CHECKLIST_NAV_MAP: Record<
   },
 };
 
+export const OpenPanelRouteMap: Record<string, Expanded> = {
+  [CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST]: 'panel1',
+  [CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST]: 'panel2',
+  [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path]: 'panel3',
+  [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST]: 'panel4',
+  [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS]: 'panel4',
+};
+
 export const useChecklistDrawer = () => {
   const userID = useAppSelector(getUserId);
   const [checklistItemSidebar, setChecklistItemSidebar] = useState<any>({});
@@ -112,6 +121,183 @@ export const useChecklistDrawer = () => {
         return {};
       }
     }
+  );
+  const [expanded, setExpanded] = useState<Expanded>(() => {
+    const openPanel = OpenPanelRouteMap[currentRoute];
+    if (openPanel) {
+      return openPanel;
+    } else {
+      return null;
+    }
+  });
+
+  const [completed, setCompleted] = useState(() => getCompletionPercentage());
+  const [activeChecklistItem, setActiveChecklistItem] = useState<string>('');
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const currentRoute = location.pathname;
+
+  const userID = useAppSelector(getUserId);
+  const updatedCachedChecklistItems = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  )[userID];
+  const udpatedActiveChecklistTaskItem = useAppSelector(
+    getActiveChecklistTaskItem
+  );
+  const expandedPanelHomeScreen = useAppSelector(getExpandPanelFromHomeScreen);
+
+  const handleClose = () => {
+    dispatch(updateShowChecklistSidebar(false));
+  };
+
+  const handleChange =
+    (panel: Expanded) => (event: React.SyntheticEvent, isExpanded: boolean) => {
+      setExpanded(isExpanded ? panel : null);
+    };
+
+  let homeScreenSidebarCompletionStatus = {};
+
+  useEffect(() => {
+    console.log('cachedChecklistItems', updatedCachedChecklistItems);
+    cachedChecklistItems?.forEach(
+      (item) =>
+        (homeScreenSidebarCompletionStatus = {
+          ...homeScreenSidebarCompletionStatus,
+          [item?.title]: item?.isCompleted,
+        })
+    );
+  }, [cachedChecklistItems]);
+
+  useEffect(() => {
+    console.log('routeCategoryMapExists : ', {
+      udpatedActiveChecklistTaskItem,
+      panel: RouteCategoryMap[udpatedActiveChecklistTaskItem],
+    });
+    if (
+      udpatedActiveChecklistTaskItem &&
+      udpatedActiveChecklistTaskItem?.length > 0 &&
+      RouteCategoryMap[udpatedActiveChecklistTaskItem]
+    ) {
+      setExpanded(RouteCategoryMap[udpatedActiveChecklistTaskItem]);
+    } else if (
+      udpatedActiveChecklistTaskItem?.length === 0 &&
+      expandedPanelHomeScreen
+    ) {
+      dispatch(
+        updateActiveChecklistTaskItem(
+          getActiveChecklistItemFromPanel(expandedPanelHomeScreen)
+        )
+      );
+      setExpanded(expandedPanelHomeScreen);
+    } else {
+      setExpanded(null);
+    }
+  }, [udpatedActiveChecklistTaskItem]);
+
+  useEffect(() => {
+    if (udpatedActiveChecklistTaskItem) {
+      setActiveChecklistItem(udpatedActiveChecklistTaskItem);
+    }
+  }, [udpatedActiveChecklistTaskItem]);
+
+  useEffect(() => {
+    setCompleted(getCompletionPercentage());
+  }, [cachedChecklistItems]);
+
+  const getChecklistItemCompletionStatus = (item: any) => {
+    switch (item) {
+      case 'Build Customer List':
+        return updatedCachedChecklistItems
+          ?.slice(0, 3)
+          ?.every((item) => item?.isCompleted);
+      case 'Create Your Digital Catalog':
+        return updatedCachedChecklistItems
+          ?.slice(3, 6)
+          ?.every((item) => item?.isCompleted);
+      case 'Set Up WABA':
+        return updatedCachedChecklistItems
+          ?.slice(6, 8)
+          ?.every((item) => item?.isCompleted);
+      case 'Launch Your Campaign':
+        return updatedCachedChecklistItems
+          ?.slice(8, 11)
+          ?.every((item) => item?.isCompleted);
+      default:
+        return false;
+    }
+  };
+
+  const getActiveChecklistItem = (item: any) => {
+    const isActive = activeChecklistItem === item?.title;
+    return isActive;
+  };
+
+  const getActiveChecklistItemFromPanel = (panel: Expanded) => {
+    switch (panel) {
+      case 'panel1':
+        return updatedCachedChecklistItems
+          ?.slice(0, 3)
+          ?.find((item) => !item?.isCompleted)?.title;
+      case 'panel2':
+        return updatedCachedChecklistItems
+          ?.slice(3, 6)
+          ?.find((item) => !item?.isCompleted)?.title;
+      case 'panel3':
+        return updatedCachedChecklistItems
+          ?.slice(6, 8)
+          ?.find((item) => !item?.isCompleted)?.title;
+      case 'panel4':
+        return updatedCachedChecklistItems
+          ?.slice(8, 11)
+          ?.find((item) => !item?.isCompleted)?.title;
+      default:
+        return '';
+    }
+  };
+
+  const getOpenPanelForHomeScreen = () => {
+    return [
+      'Review Product List',
+      'View and Edit Customers',
+      'Add Customer',
+    ].includes(
+      updatedCachedChecklistItems?.find((item) => !item?.isCompleted)?.title
+    )
+      ? 'panel1'
+      : [
+          'Review Product List',
+          'View and Edit Products',
+          'Add Product',
+        ].includes(
+          updatedCachedChecklistItems?.find((item) => !item?.isCompleted)?.title
+        )
+      ? 'panel2'
+      : ['Generate WABA Link', 'WABA Sign Up'].includes(
+          updatedCachedChecklistItems?.find((item) => !item?.isCompleted)?.title
+        )
+      ? 'panel3'
+      : 'panel4';
+  };
+  const handleChecklistItemClick = (item: any) => {
+    !updatedCachedChecklistItems
+      ?.filter((item) => !item?.isCompleted)
+      ?.map((item) => item?.title)
+      ?.includes(item?.title) &&
+      (() => {
+        dispatch(updateActiveChecklistTaskItem(item?.title));
+        navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
+          state: {
+            params: CHECKLIST_NAV_MAP[item?.title]?.params,
+            openDrawer: CHECKLIST_NAV_MAP[item?.title]?.openDrawer,
+          },
+        });
+      })();
+  };
+
+  console.log(
+    'build Customer list completed',
+    getChecklistItemCompletionStatus('Build Customer List')
   );
 
   const path = useLocation().pathname;
@@ -371,5 +557,25 @@ export const useChecklistDrawer = () => {
     getChecklistItems,
     updateChecklistItemStatus,
     CHECKLIST_NAV_MAP,
+    expanded,
+    setExpanded,
+    completed,
+    setCompleted,
+    activeChecklistItem,
+    setActiveChecklistItem,
+    navigate,
+    currentRoute,
+    userID,
+    updatedCachedChecklistItems,
+    udpatedActiveChecklistTaskItem,
+    expandedPanelHomeScreen,
+    handleClose,
+    handleChange,
+    homeScreenSidebarCompletionStatus,
+    getChecklistItemCompletionStatus,
+    getActiveChecklistItem,
+    getActiveChecklistItemFromPanel,
+    getOpenPanelForHomeScreen,
+    handleChecklistItemClick,
   };
 };
