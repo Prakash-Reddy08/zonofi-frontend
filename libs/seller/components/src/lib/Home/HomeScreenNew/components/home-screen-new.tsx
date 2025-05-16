@@ -14,12 +14,13 @@ import { LinearProgress } from '@mui/material';
 import {
   dispatch,
   Expanded,
+  getActiveChecklistItemIndex,
   getChecklistSidebarCompletionStatus,
   getToken,
   getWorkspaceId,
   updateActiveChecklistTaskItem,
   updateExpandPanelFromHomeScreen,
-  updateShowChecklistSidebar,
+  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
@@ -27,7 +28,7 @@ import _ from 'lodash';
 import WabaSetupDrawer from '../waba-setup-drawer/wabaSetupDrawer';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-
+import { getTourProgress } from '@zonofi/seller-tour-stack';
 
 export interface HomeScreenNewProps {
   userId: string;
@@ -37,7 +38,7 @@ export interface HomeScreenNewProps {
 export interface ERPEventResponse {
   sellerWorkspaceId: string;
   data: Data;
-  eventType: string;  
+  eventType: string;
   entityName: string;
 }
 
@@ -49,13 +50,13 @@ export interface Data {
   requestId: string;
 }
 
-
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   userId,
   newSellerName,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const accessToken = useAppSelector(getToken);
+  const activeChecklistIndex = useAppSelector(getActiveChecklistItemIndex);
   const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
   const [wabaSetupDone, setWabaSetupDone] = useState(false);
   const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
@@ -72,6 +73,16 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   )[userId];
 
   const [completionStatus, setCompletionStatus] = useState<any>({});
+
+  const getActiveContainerIndex = (checklistItemIndex: number) => {
+    let temp = [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8],
+      [9, 10, 11],
+    ];
+    return temp.findIndex((i) => i?.includes(checklistItemIndex));
+  };
 
   const toKebabCase = (str) => {
     return str
@@ -239,13 +250,17 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               // const eventResponse: ERPEventResponse = JSON.parse(event?.data);
 
               console.log('eventResponse: ', eventResponse);
-              if(eventResponse?.eventType === 'START'){
+              if (eventResponse?.eventType === 'START') {
                 setWabaSetupStarted(true);
               }
-              if(eventResponse?.eventType === 'FINISH'){
+              if (eventResponse?.eventType === 'FINISH') {
                 setWabaSetupDone(true);
               }
-              if(eventResponse?.eventType === 'FAILED' || eventResponse?.eventType === 'ERROR' || eventResponse?.eventType === 'CANCEL'){
+              if (
+                eventResponse?.eventType === 'FAILED' ||
+                eventResponse?.eventType === 'ERROR' ||
+                eventResponse?.eventType === 'CANCEL'
+              ) {
                 setWabaSetupFailed(true);
               }
               // onRefreshList();
@@ -281,6 +296,13 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
       ctrl.abort();
     };
   }, []);
+
+  useEffect(() => {
+    getTourProgress();
+  }, []);
+
+  console.log('activeChecklistIndex: ', activeChecklistIndex);
+
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -363,7 +385,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                 <div
                   key={idx}
                   className={`${
-                    activeChecklistItem === idx
+                    getActiveContainerIndex(activeChecklistIndex) === idx
                       ? 'border-container-selected'
                       : 'border-container'
                   }`}
@@ -404,12 +426,13 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                           : item?.buttonName
                       }
                       disabled={
-                        !(activeChecklistItem === idx) ||
-                        completionStatus[item?.name]
+                        !(
+                          getActiveContainerIndex(activeChecklistIndex) === idx
+                        ) || completionStatus[item?.name]
                       }
                       onClick={async (e) => {
                         e.stopPropagation();
-                        dispatch(updateShowChecklistSidebar(true));
+                        dispatch(updateIsTourActive(true));
                         dispatch(
                           updateExpandPanelFromHomeScreen(
                             item?.panel as Expanded
@@ -441,7 +464,9 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                       className={`home-screen-new-container-body-steps-item-button primary-font-semibold ${toKebabCase(
                         item?.name
                       )} ${
-                        activeChecklistItem === idx ? 'button-selected' : ''
+                        getActiveContainerIndex(activeChecklistIndex) === idx
+                          ? 'button-selected'
+                          : ''
                       } ${
                         completionStatus[item?.name] ? 'button-completed' : ''
                       }`}

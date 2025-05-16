@@ -14,11 +14,10 @@ import { useChecklistDrawer } from '../helpers/use-checklist-drawer';
 
 export const ChecklistDrawer: React.FC = () => {
   const {
-    cachedChecklistItemsSidebar: cachedChecklistItems,
     expanded,
     completed,
     navigate,
-    updatedCachedChecklistItems,
+    checklistData,
     handleClose,
     handleChange,
     getChecklistItemCompletionStatus,
@@ -85,7 +84,7 @@ export const ChecklistDrawer: React.FC = () => {
             expanded={expanded}
             getChecklistItemCompletionStatus={getChecklistItemCompletionStatus}
             handleChange={handleChange}
-            updatedCachedChecklistItems={updatedCachedChecklistItems}
+            updatedCachedChecklistItems={checklistData}
             handleChecklistItemClick={handleChecklistItemClick}
             getActiveChecklistItem={getActiveChecklistItem}
           />
@@ -96,7 +95,7 @@ export const ChecklistDrawer: React.FC = () => {
             expanded={expanded}
             getChecklistItemCompletionStatus={getChecklistItemCompletionStatus}
             handleChange={handleChange}
-            updatedCachedChecklistItems={updatedCachedChecklistItems}
+            updatedCachedChecklistItems={checklistData}
             handleChecklistItemClick={handleChecklistItemClick}
             getActiveChecklistItem={getActiveChecklistItem}
           />
@@ -106,7 +105,7 @@ export const ChecklistDrawer: React.FC = () => {
             expanded={expanded}
             getChecklistItemCompletionStatus={getChecklistItemCompletionStatus}
             handleChange={handleChange}
-            updatedCachedChecklistItems={updatedCachedChecklistItems}
+            updatedCachedChecklistItems={checklistData}
             handleChecklistItemClick={handleChecklistItemClick}
             getActiveChecklistItem={getActiveChecklistItem}
           />
@@ -116,7 +115,7 @@ export const ChecklistDrawer: React.FC = () => {
             expanded={expanded}
             getChecklistItemCompletionStatus={getChecklistItemCompletionStatus}
             handleChange={handleChange}
-            updatedCachedChecklistItems={updatedCachedChecklistItems}
+            updatedCachedChecklistItems={checklistData}
             handleChecklistItemClick={handleChecklistItemClick}
             getActiveChecklistItem={getActiveChecklistItem}
           />
@@ -133,50 +132,7 @@ export const ChecklistDrawer: React.FC = () => {
           label={'Go to Home'}
           size="small"
         />
-        {/* <GradientButton
-          variant="contained"
-          disableElevation
-          className="primary-font-semibold"
-          startIcon={<Z_SVGS.Home width={20} height={20} />}
-          sx={{ position: 'relative', zIndex: 3 }}
-        >
-          Go to Home sx
-        </GradientButton> */}
       </div>
     </div>
   );
 };
-
-// const GradientButton = styled(Button)(({ theme }) => ({
-//   display: 'flex',
-//   gap: '8px',
-//   color: '#ffffff !important', // Force white text
-//   borderRadius: '4px',
-//   fontSize: '14px',
-//   lineHeight: '20px',
-//   padding: '12px 16px',
-//   position: 'relative',
-//   overflow: 'hidden',
-//   textTransform: 'none',
-//   background: '#32a7e8', // Fallback color
-//   '&::before': {
-//     content: '""',
-//     position: 'absolute',
-//     top: 0,
-//     left: 0,
-//     right: 0,
-//     bottom: 0,
-//     background: 'linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%)',
-//     opacity: 1,
-//     transition: 'opacity 0.5s ease-in-out',
-//     zIndex: 0, // Behind content
-//   },
-//   '&:hover::before': {
-//     opacity: 0,
-//   },
-//   // Target content wrapper
-//   '& .MuiButton-startIcon': {
-//     position: 'relative',
-//     zIndex: 1,
-//   },
-// }));

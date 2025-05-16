@@ -26,6 +26,7 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+import { getTourProgress, updateTourProgress } from '@zonofi/seller-tour-stack';
 
 const rem = 1;
 EStyleSheet.build({
@@ -96,11 +97,22 @@ const App: React.FC = () => {
     loadFacebookSDK();
   }, []);
 
+  useEffect(() => {
+    getTourProgress();
+  }, []);
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <div className="app">
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
+            <button
+              onClick={() => {
+                updateTourProgress('Ur5eADENsSthKKRWyO8X');
+              }}
+            >
+              Click Me
+            </button>
             <InnerApp />
             <ToastComponent />
           </PersistGate>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   dispatch,
   updateActiveChecklistTaskItem,
-  updateShowChecklistSidebar,
+  updateIsTourActive,
   updateExpandPanelFromHomeScreen,
   Expanded,
 } from '@zonofi/seller-rtk-store';
@@ -119,7 +119,7 @@ export const TourCompletionModal: React.FC<{
                     disabled={!(topCardIndex === idx)}
                     onClick={async (e) => {
                       e.stopPropagation();
-                      dispatch(updateShowChecklistSidebar(true));
+                      dispatch(updateIsTourActive(true));
                       dispatch(
                         updateExpandPanelFromHomeScreen(item?.panel as Expanded)
                       );
