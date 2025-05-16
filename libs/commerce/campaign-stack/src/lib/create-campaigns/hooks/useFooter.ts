@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { isEmpty, isUndefined } from 'lodash';
 import {
   CampaignActionType,
   isOpenDrawerProps,
+  CampaignDataProps
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
