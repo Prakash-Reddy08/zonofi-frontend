@@ -311,7 +311,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
-                        _.isEmpty(campaignData.startDate) ? true : false
+                        campaignData.scheduleEnable ? false : true
                       );
                       setPublishNow &&
                         setPublishNow(
