@@ -2,25 +2,11 @@
   "customer": {
     "details": {
       "tooltips": {
-        "companyName": "Legal or registered name of the customer’s business",
-        "customerName": "Display name used to identify the customer on the platform",
-        "phoneNumber": "Primary contact number used for communication and WhatsApp messaging",
-        "phoneNumber2": "Secondary contact number for backup or alternate communication",
-        "emailId": "Email address for login, updates, or support communication",
-        "customerCode": "Unique identifier assigned to the customer",
-        "language": "Preferred language for communication",
         "source": "Indicates how the customer was added — manually, via upload, or integration",
         "segments": "Segments group customers based on shared characteristics like business type, order behavior, or priority level. Useful for targeted offers, reports, and campaigns.",
         "routes": "Routes define the delivery path or service channel assigned to a customer. Helps organize fulfillment, logistics, and field team planning",
         "teamMember": "Assign internal team members to manage this customer’s orders, payments, and service",
         "priceList": "Custom product pricing applicable to this customer during order placement",
-        "physicalAddress": "Official business address of the customer — used for billing, GST, or location-based service",
-        "shippingAddress": "Delivery location for fulfilling this customer’s orders",
-        "gstNumber": "Goods and Services Tax identification number. Required for invoicing and compliance",
-        "cstNumber": "Central Sales Tax number (if applicable for interstate trade in legacy cases)",
-        "dlNumber": "Drug License number, required for customers dealing in pharmaceuticals",
-        "dlExpiryDate": "Expiry date of the drug license. Helps ensure legal compliance for medical sales",
-        "group": "Internal grouping for bulk actions, reporting, or assigning campaigns across multiple customers",
         "creditDays": "Number of credit days agreed with the customer for invoice payment. Used for aging and reminders",
         "cfa": "A parent location or operating unit that manages inventory, orders, or regional customer assignments.",
         "division": "A specific sub-unit or branch under the CFA where the customer is mapped for operations, delivery, or tracking."
