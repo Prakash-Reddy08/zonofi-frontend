@@ -7,9 +7,10 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { Dropdown } from 'react-native-element-dropdown';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { Picker } from '@react-native-picker/picker';
+import { isAndroid } from '@zonofi/common';
 
 interface AnimatedPickerProps {
   dataList: any[];
@@ -23,7 +24,7 @@ interface AnimatedPickerProps {
   borderColor?: ColorValue;
   valueType?: string;
   labelType?: string;
-  mode?: 'dropdown' | 'dialog';
+  mode?: 'default' | 'top' | 'bottom';
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
@@ -38,7 +39,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
   valueType = 'name',
   labelType = 'name',
-  mode,
+  mode = 'default',
 }) => {
   const animatedShared = useSharedValue(0);
   const [heights, setHeights] = React.useState({
@@ -60,7 +61,6 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
     }
   }, [selectedValue]);
 
-  // Animated label style
   const animatedLabelStyle = useAnimatedStyle(() => {
     const topValue = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
     return {
@@ -73,6 +73,11 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
     };
   });
 
+  const dropdownData = dataList.map((item) => ({
+    label: item[labelType],
+    value: item[valueType],
+  }));
+
   return (
     <View
       style={[globalStyles.mT10, containerStyle]}
@@ -83,7 +88,6 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
         });
       }}
     >
-      {/* Picker container */}
       <View
         style={[
           globalStyles.borderWidth1,
@@ -93,45 +97,31 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
           },
         ]}
       >
-        <Picker
-          enabled={editable}
-          selectedValue={selectedValue}
-          onValueChange={(itemValue) => {
-            onValueChange(itemValue);
+        <Dropdown
+          disable={!editable}
+          data={dropdownData}
+          labelField="label"
+          valueField="value"
+          value={selectedValue}
+          onChange={(item) => onValueChange(item.value)}
+          style={[globalStyles.height47, globalStyles.pH12, globalStyles.pV0]}
+          placeholder=""
+          itemTextStyle={{
+            fontFamily: globalStyles.ttHovesMedium16.fontFamily,
+            color: colors['lightTheme'].secondaryTextBlack,
+          }}
+          selectedTextStyle={{
+            fontFamily: globalStyles.ttHovesMedium16.fontFamily,
+            color: colors['lightTheme'].secondaryTextBlack,
+          }}
+          activeColor={colors['lightTheme'].snowColor}
+          containerStyle={{
+            borderRadius: 8,
+            backgroundColor: colors['lightTheme'].white,
+            marginTop: isAndroid() ? -20 : undefined,
           }}
           mode={mode}
-          style={[
-            globalStyles.ttHovesMedium16,
-            globalStyles.height50,
-            {
-              color: colors['lightTheme'].secondaryTextBlack,
-              top: -2,
-            },
-          ]}
-          itemStyle={[
-            globalStyles.ttHovesMedium16,
-            {
-              color: colors['lightTheme'].secondaryTextBlack,
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-          dropdownIconColor={colors['lightTheme'].secondaryTextBlack}
-        >
-          {dataList?.map((stateItem) => (
-            <Picker.Item
-              key={stateItem.id}
-              label={stateItem[labelType]}
-              value={stateItem[valueType]}
-              style={[
-                globalStyles.ttHovesMedium16,
-                {
-                  color: colors['lightTheme'].secondaryTextBlack,
-                  backgroundColor: colors['lightTheme'].white,
-                },
-              ]}
-            />
-          ))}
-        </Picker>
+        />
       </View>
 
       <Animated.Text
