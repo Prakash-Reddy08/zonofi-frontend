@@ -378,6 +378,14 @@ export const useSyncWhatsapp = () => {
       createBulkWAHACustomersResponse?.data &&
       createBulkWAHACustomersResponse?.isSuccess
     ) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: `Customers Created Successfully`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
       // navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
     }
   }, [createBulkWAHACustomersResponse]);
