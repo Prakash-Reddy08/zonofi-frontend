@@ -1245,9 +1245,10 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       listInputItemOptions?.includes(selectedFilterTab as ListInputItemOptions)
     ) {
       const listArray = getListInputItem()?.filter(
-        (item) => !_.isNull(item?.contents)
+        (item) => {
+    console.log(ListInputItemOptions[item?.title as keyof typeof ListInputItemOptions] === selectedFilterTab, selectedFilterTab, ListInputItemOptions[item?.title as keyof typeof ListInputItemOptions], item, 'item?.title === selectedFilterTab');
+          return (!_.isNull(item?.contents) && (selectedFilterTab === (ListInputItemOptions[item?.title as keyof typeof ListInputItemOptions])))}
       );
-      console.log(listArray, 'listArray in accordionList');
       return [...listArray].length > 0 ? [...listArray] : [];
     } else if (
       arithmeticInputItemOptions?.includes(

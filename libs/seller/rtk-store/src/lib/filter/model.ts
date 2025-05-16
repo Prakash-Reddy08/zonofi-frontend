@@ -95,6 +95,8 @@ export enum ListInputItemOptions {
   formType = 'Type',
   formStatus = 'Status',
   formCustomers = 'Customer',
+  state = 'States',
+  pincode = 'Pin Code',
 }
 
 export enum TreeInputItemOptions {
