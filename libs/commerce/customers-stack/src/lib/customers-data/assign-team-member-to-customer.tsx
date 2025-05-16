@@ -210,8 +210,6 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   const leftActions: HeaderFeatures[] =
     actionType === 'Assign' ? [] : ['heading'];
 
-  console.log('data: ', data);
-
   return (
     <LinearGradientCard
       cardStyle={{
