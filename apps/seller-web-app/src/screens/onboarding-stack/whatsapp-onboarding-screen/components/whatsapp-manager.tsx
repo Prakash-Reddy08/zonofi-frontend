@@ -479,8 +479,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'redington')
               ?.length === 0
-              ? { minHeight: '280px' }
-              : { maxHeight: '280px' }),
+              ? { height: '300px' }
+              : { height: '300px' }),
           }}
         >
           {isDataLoading ? (
@@ -567,8 +567,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'WAHA')
               ?.length === 0
-              ? { minHeight: '280px' }
-              : {}),
+              ? { height: '300px' }
+              : { height: '300px' }),
           }}
         >
           {isDataLoading ? (

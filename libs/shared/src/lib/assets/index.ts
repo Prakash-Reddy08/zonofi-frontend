@@ -508,6 +508,7 @@ import NoCampaignsImage from './pngs/no-campaigns-image.png';
 import NoCampaignRevenue from './pngs/no-campaign-revenue.png';
 import NoRevenueBreakdown from './pngs/no-revenue-breakdown.png';
 import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
+import NoDownloadsImage from './pngs/no-downloads-image.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -631,6 +632,7 @@ export const SHARED_PNGS = {
   NoCampaignsImage,
   NoCampaignRevenue,
   NoRevenueBreakdown,
+  NoDownloadsImage,
   AssignTeamMemberEmpty,
   FailedImage,
 };
