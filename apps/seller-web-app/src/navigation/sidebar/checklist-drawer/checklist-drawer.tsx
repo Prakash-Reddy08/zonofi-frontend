@@ -35,6 +35,7 @@ import {
   SidebarTourHeader,
   SidebarWABAChecklist,
 } from '@zonofi/seller-tour-stack';
+import { useChecklistDrawer } from '../helpers/use-checklist-drawer';
 // import { styled } from '@mui/material/styles';
 
 interface ChecklistSidebarProps {
@@ -55,11 +56,13 @@ const OpenPanelRouteMap: Record<string, Expanded> = {
   [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST]: 'panel4',
   [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS]: 'panel4',
 };
-export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
-  cachedChecklistItems,
-  getCompletionPercentage,
-  CHECKLIST_NAV_MAP,
-}) => {
+export const ChecklistDrawer: React.FC = () => {
+  const {
+    cachedChecklistItemsSidebar: cachedChecklistItems,
+    getCompletionPercentage,
+    CHECKLIST_NAV_MAP,
+  } = useChecklistDrawer();
+
   const [expanded, setExpanded] = useState<Expanded>(() => {
     const openPanel = OpenPanelRouteMap[currentRoute];
     if (openPanel) {
