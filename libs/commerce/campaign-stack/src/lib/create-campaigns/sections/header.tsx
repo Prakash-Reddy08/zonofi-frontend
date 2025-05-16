@@ -303,7 +303,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       : currentStep === 'Preview'
                       ? campaignData.scheduleEnable
                         ? 'Schedule Campaign'
-                        : campaignData.campaignFrequencyEnable ? 'Recurrence Campaign' : 'Publish Campaign'
+                        : 'Publish Campaign'
                       : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
@@ -311,7 +311,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
-                        campaignData.scheduleEnable || campaignData.campaignFrequencyEnable ? false : true
+                        campaignData.scheduleEnable ? false : true
                       );
                       setPublishNow &&
                         setPublishNow(
