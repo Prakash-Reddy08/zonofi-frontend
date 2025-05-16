@@ -24,11 +24,11 @@ import {
   updateSearchActive,
   updateSearchKey,
   dispatch,
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { debounce } from 'lodash';
 import _ from 'lodash';
 import { useSearchParams } from 'react-router-dom';

@@ -52,6 +52,7 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
     setSelectedGroup,
     wahaGroupMembers,
     groups,
+    selectedWahaId,
     onCreateBulkCustomers
   } = useSyncWhatsapp();
   const handleEdit = () => {
@@ -60,7 +61,7 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
   };
 
   const handleRefresh = () => {
-    updateWahaQrCodeApi();
+    updateWahaQrCodeApi(selectedWahaId);
   };
 
   const steps = [

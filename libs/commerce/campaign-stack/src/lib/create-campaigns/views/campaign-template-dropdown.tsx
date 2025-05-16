@@ -2,8 +2,7 @@ import React, { useRef } from 'react';
 import { Box } from '@mui/material';
 import { ZoInputText, ZoSelect, ZoInputTextArea } from '@zonofi/zo-components';
 import { globalStyles } from '@zonofi/shared';
-import { CampaignMessage } from '@zonofi/seller-rtk-store';
-import { CampaignDataProps } from '../CreateCampaigns';
+import { CampaignMessage, CampaignDataProps } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import '../create-campaign.scss';
 interface CampaignTemplateDropDownProps {

@@ -667,20 +667,31 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   };
   useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
+      setIsCustomerDetailsDrawerOpen?.(false);
+      setFormEdited(true);
+      dispatch(
+        showToast({
+          message: 'Customer edited successfully!',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
       if (
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
       ) {
-        onCloseAddCustomerDrawer(true);
-        setFormEdited(false);
-        setIsCustomerDetailsDrawerOpen?.(true);
+        setFormEdited(true);
+        setIsCustomerDetailsDrawerOpen?.(false);
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
           message: createCustomersAPIResponse?.data?.errors[0]?.message,
         });
       }
-    } else if (createCustomersAPIResponse?.isError) {
+      onCloseAddCustomerDrawer(true);
+    }
+    if (createCustomersAPIResponse?.isError) {
       setErrorModal({
         show: true,
         message: createCustomersAPIResponse?.data?.message,
@@ -690,6 +701,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
+      onCloseAddCustomerDrawer(true);
       dispatch(
         showToast({
           message: 'Customer created successfully!',
@@ -698,7 +710,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           responseStatus: 'Success',
         })
       );
-      onCloseAddCustomerDrawer(true);
       setFormEdited(false);
     }
     if (

@@ -47,7 +47,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
   const checkboxData = {
     checkboxIcon: (() => {
       if (!selectedIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (
         wahaGroupMembers?.filter((x) => !x?.exists)?.map((y) => y?.id)
@@ -75,26 +75,32 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
 
   const getGroupStatus = (exist: boolean, nameMatch: boolean) => {
     if (nameMatch) {
-      <GetString
-        text={'Create New'}
-        fontColor="#135439"
-        fontSize="12px"
-        style={{ backgroundColor: '#CCEFE0', padding: 6, borderRadius: 4 }}
-      />;
+      return (
+        <GetString
+          text={'Create New'}
+          fontColor="#135439"
+          fontSize="12px"
+          style={{ backgroundColor: '#CCEFE0', padding: 6, borderRadius: 4 }}
+        />
+      );
     } else if (exist) {
-      <GetString
-        text={'Skip'}
-        fontColor="#1F1F1F"
-        fontSize="12px"
-        style={{ backgroundColor: '#F0F0F0', padding: 6, borderRadius: 4 }}
-      />;
+      return (
+        <GetString
+          text={'Skip'}
+          fontColor="#1F1F1F"
+          fontSize="12px"
+          style={{ backgroundColor: '#F0F0F0', padding: 6, borderRadius: 4 }}
+        />
+      );
     } else {
-      <GetString
-        text={'Create New'}
-        fontColor="#135439"
-        fontSize="12px"
-        style={{ backgroundColor: '#CCEFE0', padding: 6, borderRadius: 4 }}
-      />;
+      return (
+        <GetString
+          text={'Create New'}
+          fontColor="#135439"
+          fontSize="12px"
+          style={{ backgroundColor: '#CCEFE0', padding: 6, borderRadius: 4 }}
+        />
+      );
     }
   };
 
@@ -106,13 +112,13 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
           <img
             src={
               item?.exists
-                ? SVGS.CheckBoxGrey
+                ? SVGS.CheckboxDisabled
                 : selectedIds?.includes(item?.id)
                 ? SHARED_SVGS.CheckBoxBlueSVG
                 : SHARED_SVGS.UncheckedBox
             }
-            width={'15px'}
-            height={'15px'}
+            width={item?.exists ? '20px' : '15px'}
+            height={item?.exists ? '20px' : '15px'}
             style={{
               paddingLeft: '4px',
               paddingRight: '12px',
@@ -176,7 +182,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                     ...globalStyles.flexRowAlCenter,
                   }}
                 >
-                  <div>•</div>
+                  <div style={{...globalStyles.mL4, ...globalStyles.mR4}}>•</div>
                   <GetString
                     text={'Partially Found'}
                     fontSize="12px"
@@ -192,7 +198,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
       mobileNumber: item?.phone ?? '-',
       groupStatus: getGroupStatus(
         item?.exists,
-        typeof item?.name_match === 'boolean'
+        typeof item?.name_match !== 'boolean'
       ),
     }));
   };

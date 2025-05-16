@@ -5,7 +5,6 @@ import { GetConnectedUsersApiResponse } from './model';
 
 export const WAHA_FEATURE_KEY = 'wahaData';
 
-
 export interface WahaState {
   connectedWabaAccounts: GetConnectedUsersApiResponse[];
 }
@@ -18,11 +17,14 @@ export const wahaSlice = createSlice({
   name: WAHA_FEATURE_KEY,
   initialState: initialWahaState,
   reducers: {
-   
+    clearConnectedWabaAccounts(state) {
+      state.connectedWabaAccounts = [];
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
-      getConnectedUsersDataApi.endpoints.getConnectedUsersDataApi.matchFulfilled,
+      getConnectedUsersDataApi.endpoints.getConnectedUsersDataApi
+        .matchFulfilled,
       (state, action) => {
         state.connectedWabaAccounts = action.payload;
       }
@@ -30,6 +32,7 @@ export const wahaSlice = createSlice({
   },
 });
 
+export const { clearConnectedWabaAccounts } = wahaSlice.actions;
 
 // Selectors
 export const getWahaState = (rootState: RootState): WahaState =>
@@ -39,5 +42,3 @@ export const getAllConnectedWabaAccounts = createSelector(
   getWahaState,
   (state) => state.connectedWabaAccounts
 );
-
-

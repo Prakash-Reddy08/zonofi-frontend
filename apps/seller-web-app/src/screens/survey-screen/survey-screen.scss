@@ -17,9 +17,15 @@
     overflow: hidden;
   }
 
+  &-kebab {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
   &-status-tag {
     display: flex;
-    padding: 4px;
+    padding: 4px 6px;
     border-radius: 4px;
 
     &-active {

@@ -122,6 +122,7 @@ import ReInviteIcon from './svgs/Re_Invite.svg';
 import InviteSentIcon from './svgs/Clock.svg';
 import ClockBlackIcon from './svgs/clock-black.svg';
 
+
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
@@ -138,6 +139,7 @@ import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
 import { ReactComponent as AddCircleBlueIconComp } from './svgs/add_circel_blue.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
+import CheckBoxDisable from './svgs/check-box-disable.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import { ReactComponent as CalendarRoundCorners } from './svgs/calendar.svg';
 import TrashIcon from './svgs/trash_can.svg';
@@ -543,7 +545,12 @@ import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
+import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
+import { ReactComponent as ChecklistCompletion } from './svgs/checklist-completion.svg';
+import MetaIcon from './pngs/meta-logo.png';
+import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
+import FailedImage from './pngs/failed-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -600,6 +607,7 @@ export const SHARED_PNGS = {
   NoCustomFieldsImage,
   NoSearchResultsImage,
   NoFormsImage,
+  MetaIcon,
   NoReportsImage,
   NoTeamMembers,
   NoWabaImage,
@@ -624,6 +632,7 @@ export const SHARED_PNGS = {
   NoCampaignRevenue,
   NoRevenueBreakdown,
   AssignTeamMemberEmpty,
+  FailedImage,
 };
 
 export const SHARED_SVGS = {
@@ -652,6 +661,7 @@ export const SHARED_SVGS = {
   ListView: ListView,
   offerIcon,
   TemplatePreviewBottom: TemplatePreviewBottom,
+  ThreeDotIconComp: ThreeDotIconComp,
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
@@ -667,6 +677,7 @@ export const SHARED_SVGS = {
   RightArrowComp,
   PlaceholderComp,
   ChecklistCompletedComp,
+  ChecklistCompletion: ChecklistCompletion,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,
@@ -760,6 +771,7 @@ export const SHARED_SVGS = {
   CalendarRoundCorners: CalendarRoundCorners,
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
+  CheckBoxDisable: CheckBoxDisable,
   AddCircle: AddCircle,
   AddCircleComp: AddCircleComp,
   AddCircleBlueIconComp: AddCircleBlueIconComp,
@@ -1098,6 +1110,7 @@ export const SHARED_SVGS = {
   RazorpayIcon,
   GoogleSheetIcon,
   OoduIcon,
+  RefreshIconNew,
   ArrowDownWhite,
 };
 

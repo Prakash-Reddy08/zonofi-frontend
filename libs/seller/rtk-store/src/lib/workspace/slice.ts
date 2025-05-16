@@ -5,10 +5,10 @@ import _, { create } from 'lodash';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 
+export type Expanded = 'panel1' | 'panel2' | 'panel3' | 'panel4' | null;
 export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
-  userInviteId: string;
   selectedPrincipal: Principal | undefined;
   showChecklistSidebar: boolean;
   isSidebarStateChanged: boolean;
@@ -16,6 +16,18 @@ export interface workspaceState {
   checklistSidebarCompletionStatus: any;
   checklistTemplateSidebar: any;
   activeChecklistTaskItem: string;
+  expandPanelFromHomeScreen: Expanded;
+  pauseTourRun: boolean;
+  currentTourStepIndex: number;
+  closeDrawer: 'add' | 'details' | null;
+  showChecklistCompletionModal: {
+    completedChecklist:
+      | 'Build Customer List'
+      | 'Create Your Digital Catalog'
+      | 'Set Up WABA'
+      | 'Launch Your Campaign'
+      | null;
+  };
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -42,7 +54,6 @@ export const initialWorkspaceState: workspaceState = {
     isSeller: false,
     code: '',
   },
-  userInviteId: '',
   workspaces: [],
   selectedPrincipal: {
     id: '',
@@ -63,6 +74,11 @@ export const initialWorkspaceState: workspaceState = {
   checklistSidebarCompletionStatus: {},
   checklistTemplateSidebar: [],
   activeChecklistTaskItem: '',
+  expandPanelFromHomeScreen: null,
+  pauseTourRun: false,
+  currentTourStepIndex: 0,
+  closeDrawer: null,
+  showChecklistCompletionModal: { completedChecklist: null },
 };
 
 export const workspaceSlice = createSlice({
@@ -107,9 +123,6 @@ export const workspaceSlice = createSlice({
     updateIsPaymentInvoicesAvailable(state, action: PayloadAction<boolean>) {
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
-    updateUserInviteId(state, action: PayloadAction<string>) {
-      state.userInviteId = action.payload;
-    },
     clearWorkspaceData(state) {
       state.workspace = initialWorkspaceState.workspace;
       state.workspaces = initialWorkspaceState.workspaces;
@@ -133,6 +146,21 @@ export const workspaceSlice = createSlice({
     updateActiveChecklistTaskItem(state, action: PayloadAction<string>) {
       state.activeChecklistTaskItem = action.payload;
     },
+    updateExpandPanelFromHomeScreen(state, action: PayloadAction<Expanded>) {
+      state.expandPanelFromHomeScreen = action.payload;
+    },
+    updatePauseTourRun(state, action: PayloadAction<boolean>) {
+      state.pauseTourRun = action.payload;
+    },
+    updateCurrentTourStepIndex(state, action: PayloadAction<number>) {
+      state.currentTourStepIndex = action.payload;
+    },
+    updateCloseDrawer(state, action: PayloadAction<'add' | 'details' | null>) {
+      state.closeDrawer = action.payload;
+    },
+    updateShowChecklistCompletionModal(state, action: PayloadAction<any>) {
+      state.showChecklistCompletionModal = action.payload;
+    },
   },
 });
 
@@ -145,13 +173,17 @@ export const {
   clearWorkspaceData,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
-  updateUserInviteId,
   updateShowChecklistSidebar,
   updateIsSidebarStateChanged,
   updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
   updateChecklistTemplateSidebar,
   updateActiveChecklistTaskItem,
+  updateExpandPanelFromHomeScreen,
+  updatePauseTourRun,
+  updateCurrentTourStepIndex,
+  updateCloseDrawer,
+  updateShowChecklistCompletionModal,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -188,11 +220,6 @@ export const getWorkspaceTimezone = createSelector(
   (state) => state.workspace?.timeZone
 );
 
-export const getUserInviteId = createSelector(
-  getWorkspaceState,
-  (state) => state.userInviteId
-);
-
 export const getBuyerOrSeller = createSelector(getWorkspaceState, (state) => {
   if (state.workspace.isBuyer && state.workspace.isSeller) return 'both';
   if (state.workspace.isSeller) return 'seller';
@@ -222,4 +249,24 @@ export const getChecklistTemplateSideabar = createSelector(
 export const getActiveChecklistTaskItem = createSelector(
   getWorkspaceState,
   (state) => state.activeChecklistTaskItem
+);
+export const getExpandPanelFromHomeScreen = createSelector(
+  getWorkspaceState,
+  (state) => state.expandPanelFromHomeScreen
+);
+export const getPauseTourRun = createSelector(
+  getWorkspaceState,
+  (state) => state.pauseTourRun
+);
+export const getCurrentTourStepIndex = createSelector(
+  getWorkspaceState,
+  (state) => state.currentTourStepIndex
+);
+export const getCloseDrawer = createSelector(
+  getWorkspaceState,
+  (state) => state.closeDrawer
+);
+export const getShowChecklistCompletionModal = createSelector(
+  getWorkspaceState,
+  (state) => state.showChecklistCompletionModal
 );

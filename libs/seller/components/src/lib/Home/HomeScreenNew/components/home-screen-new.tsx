@@ -13,25 +13,57 @@ import usertour from 'usertour.js';
 import { LinearProgress } from '@mui/material';
 import {
   dispatch,
+  Expanded,
   getChecklistSidebarCompletionStatus,
+  getToken,
+  getWorkspaceId,
+  updateActiveChecklistTaskItem,
+  updateExpandPanelFromHomeScreen,
   updateShowChecklistSidebar,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
+import WabaSetupDrawer from '../waba-setup-drawer/wabaSetupDrawer';
+import { getConfigValue } from '@zonofi/common';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
+
 
 export interface HomeScreenNewProps {
   userId: string;
   newSellerName: string;
 }
 
+export interface ERPEventResponse {
+  sellerWorkspaceId: string;
+  data: Data;
+  eventType: string;  
+  entityName: string;
+}
+
+export interface Data {
+  fileName: string;
+  workspaceId: string;
+  erpSyncBatchId: string;
+  message: string;
+  requestId: string;
+}
+
+
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   userId,
   newSellerName,
 }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const accessToken = useAppSelector(getToken);
+  const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+  const [wabaSetupDone, setWabaSetupDone] = useState(false);
+  const [wabaSetupFailed, setWabaSetupFailed] = useState(true);
+
   const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
     0
   );
+  const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -74,6 +106,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         'Upload your customer list to send bulk WhatsApp campaigns from your ZöTok account. Perfect for reaching new and existing customers with ease.',
       buttonName: 'Build Customers',
       imageKey: 'BuildCustomer',
+      panel: 'panel1',
     },
     {
       name: 'Create Your Digital Catalog',
@@ -81,6 +114,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         'Add products with images to build a WhatsApp catalog. Features add-to-cart and checkout for seamless ordering. Share directly with customers to simplify sales.',
       buttonName: 'Build Catalogue',
       imageKey: 'ManageCatalogue',
+      panel: 'panel2',
     },
     {
       name: 'Set Up WABA',
@@ -88,6 +122,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
       buttonName: 'SetupWABA',
       imageKey: 'SetupWABA',
+      panel: 'panel3',
     },
     {
       name: 'Launch Your Campaign',
@@ -95,6 +130,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         'Select a product, customer list, and campaign template, then hit send. Publish across WhatsApp, Facebook, and Instagram from one platform.',
       buttonName: 'Publish',
       imageKey: 'PublishCampaign',
+      panel: 'panel4',
     },
   ];
 
@@ -166,6 +202,85 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     }
   }, [completionStatus]);
 
+  useEffect(() => {
+    console.log('useEffect running eventListener');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established eventListener');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: eventListener ', event);
+              console.log('event.data: eventListener ', event?.data);
+              if (!event?.data?.length) {
+                return;
+              }
+              const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+              // const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+
+              console.log('eventResponse: ', eventResponse);
+              if(eventResponse?.eventType === 'START'){
+                setWabaSetupStarted(true);
+              }
+              if(eventResponse?.eventType === 'FINISH'){
+                setWabaSetupDone(true);
+              }
+              if(eventResponse?.eventType === 'FAILED' || eventResponse?.eventType === 'ERROR' || eventResponse?.eventType === 'CANCELLED'){
+                setWabaSetupFailed(true);
+              }
+              // onRefreshList();
+            },
+            onclose() {
+              console.log('Connection closed by the server eventListener');
+              console.log('aborting connection eventListener');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered eventListener');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: eventListener ', error);
+        console.log('aborting connection eventListener');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, []);
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -295,7 +410,20 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateShowChecklistSidebar(true));
-                        if (_.startCase(item.name) in RedirectChecklistRoutes) {
+                        dispatch(
+                          updateExpandPanelFromHomeScreen(
+                            item?.panel as Expanded
+                          )
+                        );
+                        dispatch(updateActiveChecklistTaskItem(''));
+
+                        if (item?.name === 'Set Up WABA') {
+                          console.log('setting waba setup drawer open 87555');
+                          setIsWabaSetupDrawerOpen(true);
+                        } else if (
+                          _.startCase(item.name) in RedirectChecklistRoutes
+                        ) {
+                          console.log('navigating to : 87555', item?.name);
                           navigate(
                             RedirectChecklistRoutes[_.startCase(item.name)]
                               .route
@@ -325,6 +453,18 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
         </div>
       </div>
+      <WabaSetupDrawer
+        isOpen={isWabaSetupDrawerOpen}
+        onClose={() => {
+          setIsWabaSetupDrawerOpen(false);
+        }}
+        setWabaSetupStarted={setWabaSetupStarted}
+        wabaSetupStarted={wabaSetupStarted}
+        wabaSetupDone={wabaSetupDone}
+        wabaSetupFailed={wabaSetupFailed}
+        setWabaSetupFailed={setWabaSetupFailed}
+        setWabaSetupDone={setWabaSetupDone}
+      />
     </div>
   );
 };
