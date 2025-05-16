@@ -1,6 +1,12 @@
 import { Resource } from 'i18next';
-import en from './locales/en.json';
+
+import enCustomer from './locales/en/customer.json';
 
 export const i18nResources: Resource = {
-  en: { translation: en },
+  en: {
+    customer: enCustomer,
+  },
 };
+
+export const i18nNamespaces = ['customer'] as const;
+export type I18nNamespace = typeof i18nNamespaces[number];
