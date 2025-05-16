@@ -9,11 +9,15 @@ import {
   getCurrentTourStepIndex,
   updateCurrentTourStepIndex,
   getShowChecklistCompletionModal,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  getActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
 import './tour-controller.scss';
+import { TourTooltipData } from './data/tour-tooltip-data';
 
 export const TourController: React.FC<{
   run?: boolean;
@@ -25,7 +29,13 @@ export const TourController: React.FC<{
   const [openModal, setOpenModal] = useState(false);
 
   const shouldPauseTourExecution = useAppSelector(getPauseTourRun);
+  const activeTourIndex = useAppSelector(getPauseTourRun);
   const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const activeChecklistCategoryIndex = useAppSelector(
+    getActiveChecklistTaskItem
+  );
+  const checklistData = useAppSelector(getTourDataFromFirbase);
   const openModalWithChecklistCompletionStatus = useAppSelector(
     getShowChecklistCompletionModal
   );
@@ -116,7 +126,7 @@ export const TourController: React.FC<{
         debug
         spotlightClicks={false}
         disableOverlayClose={true}
-        steps={[]}
+        steps={TourTooltipData[activeItemIndex] || []}
         callback={(data) => {
           console.log('react-joyride : ', data);
           // handleScrollOffset(data)
