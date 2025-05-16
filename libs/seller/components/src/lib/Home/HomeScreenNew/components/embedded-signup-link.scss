@@ -18,10 +18,16 @@
   .embedded-signup-description {
     font-size: 13px;
     color: #cbd5e1;
-    margin-bottom: 14px;
+    margin-bottom: 20px;
     line-height: 1.4;
   }
   
+  .embedded-signup-description-2 {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
   .embedded-signup-link-container {
     background-color: #164e63;
     border-radius: 8px;
@@ -48,5 +54,32 @@
   .embedded-signup-icon {
     margin-left: 8px;
     font-size: 14px;
+  }
+  
+  .regenerating-text {
+    color: #32A7E8;
+    font-style: italic;
+  }
+  
+  .dot-animation {
+    display: inline-block;
+    width: 20px;
+    overflow: hidden;
+    animation: dotAnimation 1.5s infinite steps(4, end);
+  }
+  
+  @keyframes dotAnimation {
+    0%, 100% {
+      content: "";
+    }
+    25% {
+      content: ".";
+    }
+    50% {
+      content: "..";
+    }
+    75% {
+      content: "...";
+    }
   }
   
