@@ -487,8 +487,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   width: 90,
                   borderColor: colors['lightTheme'].dimGray,
                   color: colors['lightTheme'].black,
-                  // textAlign: 'center',
-                  // textAlignVertical:'center'
                 },
               ]}
               onChangeText={(text) => {

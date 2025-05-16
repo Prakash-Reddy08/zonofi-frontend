@@ -229,7 +229,8 @@ export const AddProductScreen: React.FC<
 
   return (
     <ScreenWrapper
-      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+      backgroundColor={colors['lightTheme'].white}
     >
       <TopHeader
         headerText={headerText}
@@ -263,6 +264,7 @@ export const AddProductScreen: React.FC<
           <ScrollView
             contentContainerStyle={[globalStyles.gap24]}
             keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
           >
             {currentScreen !== AddProductScreenEnum.PREVIEW_SCREEN &&
               currentScreen !== AddProductScreenEnum.OTHER_DETAILS && (

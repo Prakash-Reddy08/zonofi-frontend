@@ -3,6 +3,7 @@ import { TrackEventType } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../styles';
 import { GradientButton } from './gradient-button';
+import { isIos } from '@zonofi/common';
 
 interface QuantityButtonProps {
   type: 'minus' | 'plus';
@@ -37,10 +38,11 @@ export const QuantityButton: React.FC<QuantityButtonProps> = ({
         />
       }
       containerStyle={[
-        globalStyles.padding7,
         globalStyles.borderRd3,
         globalStyles.alignItemsCenter,
         globalStyles.pV3,
+        globalStyles.pH8,
+        isIos() && type === 'plus' && globalStyles.mL2,
         {
           borderWidth: 1,
           borderColor: colors['lightTheme'].transparent,

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, isAndroid, isIos } from '@zonofi/common';
 import {
   POLineData,
   TrackEventType,
@@ -292,7 +292,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             }
             eventType={TrackEventType.CLICKS_SUB_PRODUCT}
           />
-          <View style={[globalStyles.pH2]}>
+          <View style={[isIos() ? globalStyles.pH6 : globalStyles.pH2]}>
             <TextInput
               onChangeText={(value) => {
                 setIsEdit(true);
@@ -326,13 +326,16 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               }}
               keyboardType={InputKeyboardType.NUMBER}
             />
+
             {isLoading && (
               <ActivityIndicator
                 color={colors['lightTheme'].white}
                 style={[
-                  globalStyles.pT4,
                   globalStyles.alignItemsCenter,
                   globalStyles.posAbsolute,
+                  globalStyles.posLeft0,
+                  globalStyles.posRight0,
+                  { top: isAndroid() ? 5 : undefined },
                 ]}
                 size={CART_LOADER_SIZE}
               />
