@@ -194,10 +194,8 @@ export const ModalWrapper = forwardRef(
                 iconColor={colors['lightTheme'].textSecondaryGRey}
                 placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
                 placeHolderStyle={[
-                  globalStyles.ttHovesMedium16,
                   globalStyles.pH6,
                   globalStyles.height40,
-                  globalStyles.pV0,
                   globalStyles.width100,
                 ]}
                 ICON_SIZE={16}

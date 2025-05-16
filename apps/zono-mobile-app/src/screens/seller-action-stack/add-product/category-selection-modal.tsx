@@ -358,11 +358,6 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
               placeholder={Strings.SEARCH_CATEGORY}
               hideCancel={true}
               showSearchIcon={true}
-              placeHolderStyle={[
-                globalStyles.height47,
-                globalStyles.pV0,
-                globalStyles.ttHovesMedium15,
-              ]}
             />
           </View>
           <FlashList

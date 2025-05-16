@@ -59,7 +59,6 @@ export const CreateOrderFromThreadScreen: React.FC<
           placeHolderStyle={[
             globalStyles.ttHovesRegular16,
             globalStyles.height40,
-            globalStyles.pV0,
           ]}
           ICON_SIZE={17}
           autoFocus={false}

@@ -40,11 +40,7 @@ export const CommonSearchCard: React.FC<CommonSearchCardProps> = ({
           showSearchIcon
           iconColor={colors['lightTheme'].secondaryBlack}
           placeholderTextColor={colors['lightTheme'].textSecondary}
-          placeHolderStyle={[
-            globalStyles.ttHovesRegular16,
-            globalStyles.height40,
-            globalStyles.pV0,
-          ]}
+          placeHolderStyle={[globalStyles.height40]}
           ICON_SIZE={16}
           autoFocus={false}
           onPress={onSearchPress}

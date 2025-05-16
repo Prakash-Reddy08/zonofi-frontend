@@ -40,11 +40,6 @@ export const LedgerSearchModal = forwardRef(
             }}
             recentSearchType={RecentSearchTypes.LEDGER}
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
-            placeHolderStyle={[
-              globalStyles.height47,
-              globalStyles.pV0,
-              globalStyles.ttHovesMedium15,
-            ]}
           />
         </View>
         <LedgerSearchView />

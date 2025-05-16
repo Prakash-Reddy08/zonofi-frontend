@@ -177,10 +177,8 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           iconColor={colors['lightTheme'].secondaryBlack}
           placeholderTextColor={colors['lightTheme'].textSecondary}
           placeHolderStyle={[
-            globalStyles.ttHovesRegular16,
             globalStyles.pH10,
             globalStyles.height40,
-            globalStyles.pV0,
           ]}
           ICON_SIZE={16}
           autoFocus={autoFocus}

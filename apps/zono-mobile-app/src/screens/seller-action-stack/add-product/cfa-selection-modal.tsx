@@ -121,11 +121,6 @@ export const CfaSelectionModal = React.forwardRef<
           showSearchIcon={true}
           placeholder={Strings.SEARCH_WITH_CFA}
           hideCancel={true}
-          placeHolderStyle={[
-            globalStyles.height47,
-            globalStyles.pV0,
-            globalStyles.ttHovesMedium15,
-          ]}
         />
         <View
           style={[

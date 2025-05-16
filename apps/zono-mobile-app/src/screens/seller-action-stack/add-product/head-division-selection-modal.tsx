@@ -250,11 +250,6 @@ export const HeadDivisionSelectionModal = React.forwardRef<
             showSearchIcon={true}
             placeholder={Strings.SEARCH}
             hideCancel={true}
-            placeHolderStyle={[
-              globalStyles.height50,
-              globalStyles.pV0,
-              globalStyles.ttHovesMedium15,
-            ]}
           />
         </View>
         <FlatList

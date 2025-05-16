@@ -82,11 +82,6 @@ export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
           'X',
           totalProductsCount?.toString()
         )}
-        placeHolderStyle={[
-          globalStyles.height47,
-          globalStyles.pV0,
-          globalStyles.ttHovesMedium15,
-        ]}
       />
     </View>
   );

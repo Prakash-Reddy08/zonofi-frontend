@@ -79,11 +79,6 @@ export const AddProductToOrderModal = forwardRef(
             }
             showTag={type === AddProductToOrderModalType.REMAP_PRODUCT}
             tagText={Strings.REPLACE_WITH}
-            placeHolderStyle={[
-              globalStyles.height47,
-              globalStyles.pV0,
-              globalStyles.ttHovesMedium14,
-            ]}
           />
         </View>
         <AddProductToOrderSearchView

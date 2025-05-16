@@ -53,7 +53,11 @@ interface SearchBarProps {
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
-  placeHolderStyle = [globalStyles.ttHovesMedium14],
+  placeHolderStyle = [
+    globalStyles.height47,
+    globalStyles.pV0,
+    globalStyles.ttHovesMedium15,
+  ],
   containerStyle = [],
   searchParentViewStyle,
   crossIcon = false,

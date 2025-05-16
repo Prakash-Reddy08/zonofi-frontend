@@ -63,11 +63,6 @@ export const CustomersSearchView: React.FC<CustomersSearchViewProps> = ({
           onPress={onClose}
           placeholder={Strings.SEARCH}
           recentSearchType={RecentSearchTypes.CUTOMERS}
-          placeHolderStyle={[
-            globalStyles.height47,
-            globalStyles.pV0,
-            globalStyles.ttHovesMedium15,
-          ]}
         />
       </View>
       <SearchView<CustomerAssignedDetail>

@@ -41,11 +41,6 @@ export const InvoiceSearchModal = forwardRef(
             }}
             recentSearchType={RecentSearchTypes.Invoice}
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
-            placeHolderStyle={[
-              globalStyles.height50,
-              globalStyles.pV0,
-              globalStyles.ttHovesMedium15,
-            ]}
           />
         </View>
         <InvoiceSearchView searchRef={ref} />

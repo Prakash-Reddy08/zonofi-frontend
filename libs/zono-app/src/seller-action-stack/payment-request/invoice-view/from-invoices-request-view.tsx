@@ -39,7 +39,7 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
           showSearchIcon
           placeholderTextColor={colors['lightTheme'].textSecondary}
           placeHolderStyle={[
-            globalStyles.ttHovesMedium16,
+            globalStyles.height40,
             globalStyles.pL10,
             { color: colors['lightTheme'].textSecondaryGRey },
           ]}

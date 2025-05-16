@@ -69,11 +69,6 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             hideCancel={true}
             showBackIcon={true}
             showImageSearch={true}
-            placeHolderStyle={[
-              globalStyles.height50,
-              globalStyles.pV0,
-              globalStyles.ttHovesMedium15,
-            ]}
           />
         </View>
         {currentTabIndex === 1 ? (

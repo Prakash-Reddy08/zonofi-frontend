@@ -50,12 +50,7 @@ export const ThreadSearchScreen: React.FC<
           recentSearchType={RecentSearchTypes.THREADS}
           placeholder={Strings.SEARCH_BY_THREAD_NAME}
           searchBarBackGroundColor={colors['lightTheme'].white}
-          placeHolderStyle={[
-            globalStyles.ttHovesMedium16,
-            globalStyles.pH6,
-            globalStyles.height47,
-            globalStyles.pV0,
-          ]}
+          placeHolderStyle={[globalStyles.pH6]}
         />
 
         <ThreadSearchView />

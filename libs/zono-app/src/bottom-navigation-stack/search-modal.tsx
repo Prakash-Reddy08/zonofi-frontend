@@ -56,11 +56,6 @@ export const SearchBottomSheetModal = forwardRef(
               closeSearchModal();
             }}
             placeholder={Strings.SEARCH_BY_SKU_PRODUCT}
-            placeHolderStyle={[
-              globalStyles.height50,
-              globalStyles.pV0,
-              globalStyles.ttHovesMedium15,
-            ]}
           />
         </View>
         <ProductsScreenSearchView

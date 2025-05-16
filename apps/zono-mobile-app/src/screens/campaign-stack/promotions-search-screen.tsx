@@ -47,11 +47,6 @@ export const PromotionsSearchScreen: React.FC<
           recentSearchType={RecentSearchTypes.CAMPAIGNS}
           placeholder={'Search By Campaign Name'}
           searchBarBackGroundColor={colors['lightTheme'].white}
-          placeHolderStyle={[
-            globalStyles.height50,
-            globalStyles.pV0,
-            globalStyles.ttHovesMedium15,
-          ]}
         />
         <PromotionsSearchView />
       </Animated.View>
