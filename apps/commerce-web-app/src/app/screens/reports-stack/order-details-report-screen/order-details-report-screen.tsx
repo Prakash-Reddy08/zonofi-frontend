@@ -150,7 +150,8 @@ export const OrderDetailsReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.ORDER_DETAILS_REPORT}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSiftFilterView />
+        {/* <AppliedSmartFilterView /> */}
         <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
