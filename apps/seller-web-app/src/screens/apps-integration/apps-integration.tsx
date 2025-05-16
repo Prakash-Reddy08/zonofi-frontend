@@ -47,6 +47,7 @@ export const AppsIntegration: React.FC<AppsIntegrationProps> = ({
         }}
         availableIntegrations={availableIntegrations}
         appId={appId}
+        appListData={appListData}
       />
     </div>
   );
