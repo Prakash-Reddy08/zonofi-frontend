@@ -1,5 +1,5 @@
-import { TouchableOpacity, View } from 'react-native';
 import React, { Ref } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import _ from 'lodash';
 import {
   OTPResponseMobile,
