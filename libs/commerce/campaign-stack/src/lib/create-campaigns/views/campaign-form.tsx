@@ -620,7 +620,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 size={34}
                 onChange={() => {
                   onChange('scheduleEnable', !campaignData?.scheduleEnable);
-                  onChange('campaignFrequencyEnable', false);
                 }}
               />
             </div>
@@ -749,7 +748,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     'campaignFrequencyEnable',
                     !campaignData?.campaignFrequencyEnable
                   );
-                  onChange('scheduleEnable', false);
                 }}
               />
             </div>
