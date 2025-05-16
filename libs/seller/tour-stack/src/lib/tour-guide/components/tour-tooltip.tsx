@@ -1,11 +1,8 @@
-import {
-  getCurrentTourStepIndex,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
+import { useTourTooltip } from '../hooks/userTourTooltip';
 
 export const TourToolip: React.FC<TooltipRenderProps> = ({
   step,
@@ -13,27 +10,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
   tooltipProps,
   backProps,
 }) => {
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
-
-  useEffect(() => {
-    // Step 2: Attach a click listener to advance the tour
-    const el = document.querySelector(step?.target as string);
-
-    const handleClick = (e: any) => {
-      console.log('Spotlight element clicked, going to next step...');
-      primaryProps?.onClick(e);
-    };
-
-    if (el && step?.data?.tooltip) {
-      el.addEventListener('click', handleClick);
-    }
-
-    return () => {
-      if (el) {
-        el.removeEventListener('click', handleClick);
-      }
-    };
-  }, [currentTourStepIndex]);
+  const { currentTourStepIndex } = useTourTooltip(primaryProps, step);
 
   return (
     <div className="tour-guide-popup-container" {...tooltipProps}>

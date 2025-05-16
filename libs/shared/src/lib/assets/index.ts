@@ -122,7 +122,6 @@ import ReInviteIcon from './svgs/Re_Invite.svg';
 import InviteSentIcon from './svgs/Clock.svg';
 import ClockBlackIcon from './svgs/clock-black.svg';
 
-
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
@@ -340,6 +339,7 @@ import CampaignDefaultTemplateVideoDefault from './pngs/campaign-default-templat
 import CampaignDefaultTemplateDoc from './svgs/campaign-default-template-doc.svg';
 import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-location.svg';
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
+import { ReactComponent as EditPencilIconWhiteComp } from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import SearchIconNew from './svgs/search_Icon_New.svg';
@@ -699,6 +699,7 @@ export const SHARED_SVGS = {
   Copy: Copy,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  EditPencilIconWhiteComp: EditPencilIconWhiteComp,
   EditPencilBlack,
   ArrowLeftFC: ArrowLeftFC,
   DotmenuIcon,
