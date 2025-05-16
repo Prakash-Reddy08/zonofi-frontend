@@ -25,6 +25,7 @@ export const TourCompletionModal: React.FC<{
     completionStatus,
     activeChecklistItem,
     isAnimating,
+    toKebabCase,
   } = useTourCompletionModal(openModalWithChecklistCompletionStatus);
 
   const navigate = useNavigate();
