@@ -302,7 +302,6 @@ export const DayBookScreen: React.FC<
         filterScreen={currentFilterScreen}
       />
       <MoreOptionTootlip
-        top={isIos() ? 100 : 50}
         showToolTip={moreOptionsOpen}
         onClose={() => {
           setMoreOptionsOpen(false);

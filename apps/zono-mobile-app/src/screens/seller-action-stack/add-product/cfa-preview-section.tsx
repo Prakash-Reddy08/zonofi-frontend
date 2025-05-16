@@ -86,7 +86,7 @@ const CfaWithMOQCard: React.FC<{
       <View style={[globalStyles.flexRowAlCenter]}>
         <SVGS.CFASLocation />
         <ShimmerView
-          shimmerStyle={[globalStyles.mL16]}
+          shimmerStyle={[globalStyles.mL16, globalStyles.borderRd6]}
           height={ACTUAL_HEIGHT * 0.02}
           width={ACTUAL_WIDTH * 0.4}
           visible={!isShowLoader}
@@ -105,7 +105,7 @@ const CfaWithMOQCard: React.FC<{
         </ShimmerView>
       </View>
       <ShimmerView
-        shimmerStyle={[globalStyles.mL32]}
+        shimmerStyle={[globalStyles.mL32, globalStyles.borderRd6]}
         height={ACTUAL_HEIGHT * 0.02}
         width={ACTUAL_WIDTH * 0.2}
         visible={!isShowLoader}

@@ -447,7 +447,6 @@ export const OrderDetailsEditScreen: React.FC<
           setMoreOptionsOpen(false);
         }}
         tooltipItems={moreOptionActionItems}
-        top={isIos() ? 105 : 50}
       />
     </ScreenWrapper>
   );

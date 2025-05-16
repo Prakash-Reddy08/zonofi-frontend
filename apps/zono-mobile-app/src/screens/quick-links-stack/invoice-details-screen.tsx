@@ -107,7 +107,11 @@ export const InvoiceDetailsScreen: React.FC<
       />
       <ScrollView>
         {invoiceDetailsRes.isLoading || invoiceDetailsRes.isUninitialized ? (
-          <ActivityIndicator size={'small'} />
+          <ActivityIndicator
+            size={'small'}
+            style={[globalStyles.mT20]}
+            color={colors['lightTheme'].black}
+          />
         ) : (
           <View
             style={[

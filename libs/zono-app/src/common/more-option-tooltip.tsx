@@ -26,7 +26,7 @@ interface Props {
 export const MoreOptionTootlip: React.FC<Props> = ({
   showToolTip,
   onClose,
-  top = isIos() ? 110 : 60,
+  top = isIos() ? 105 : 50,
   left,
   right = 10,
   tooltipItems,
