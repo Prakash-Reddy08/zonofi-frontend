@@ -661,7 +661,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     ...globalStyles.flexRowAlCenter,
                     width: '100%',
                     gap: 8,
-                    ...globalStyles.mT10 
+                    ...globalStyles.mT10,
                   }}
                 >
                   <div style={{ width: '18%' }}>
@@ -805,9 +805,12 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     <ZoTimePicker
                       label=""
                       placeholder="HH:MM"
-                      value={campaignData?.startTime ?? ''}
+                      value={campaignData?.campaignFrequency?.startTime ?? ''}
                       onChange={(newValue) => {
-                        onChange('startTime', newValue);
+                        onChange('campaignFrequency', {
+                          ...campaignData?.campaignFrequency,
+                          startTime: newValue,
+                        });
                       }}
                       endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
                       error={false}

@@ -272,9 +272,12 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                     <ZoTimePicker
                       label=""
                       placeholder="HH:MM"
-                      value={campaignData?.startTime ?? ''}
+                      value={campaignData?.campaignFrequency?.startTime ?? ''}
                       onChange={(newValue) => {
-                        onChange('startTime', newValue);
+                        onChange('campaignFrequency', {
+                          ...campaignData?.campaignFrequency,
+                          startTime: newValue,
+                        });
                       }}
                       endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
                       error={false}
