@@ -49,6 +49,7 @@ interface IntegrationDetailProps {
   isInstallView?: boolean;
   appId?: string;
   navigateToDataSyncTab?: () => void;
+  navigateToAppsTab?: () => void;
 }
 export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   availableIntegrations,
@@ -57,6 +58,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   appId,
   isInstallView,
   navigateToDataSyncTab,
+  navigateToAppsTab,
 }) => {
   const {
     integration,
@@ -91,6 +93,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     appId,
     isInstallView,
     navigateToDataSyncTab,
+    navigateToAppsTab,
   });
   return (
     <>

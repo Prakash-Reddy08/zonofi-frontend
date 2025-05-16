@@ -46,6 +46,7 @@ export const useIntegrations = ({
         (app) =>
           app.code === (id === AppListCodes.ZOSYNC ? AppListCodes.CUSTOM : id)
       )?.id;
+      console.log('ajdfksdjf', id, appId, appListData);
       setAppId(appId);
       setSelectedTab(tabIndex);
     }

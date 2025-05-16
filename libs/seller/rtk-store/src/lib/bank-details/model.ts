@@ -158,6 +158,7 @@ export interface Transaction {
   additionalTransactionDetails: WhatsAppTransactionDetails | null;
   expiresOn: string | null;
   transactionDate: string;
+  closingBalance: number;
 }
 
 export interface WhatsAppTransactionDetails {
