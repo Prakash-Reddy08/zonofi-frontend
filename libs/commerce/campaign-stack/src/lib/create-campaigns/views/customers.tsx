@@ -15,7 +15,6 @@ import {
 } from '@zonofi/shared';
 import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { DualButton, GetString } from '@zonofi/zo-components';
 import {
   clearAppliedFilter,
@@ -26,6 +25,7 @@ import {
   TreeInputItemOptions,
   CampaignCustomer,
   updateActionToastDataVisibility,
+  CampaignDataProps
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';

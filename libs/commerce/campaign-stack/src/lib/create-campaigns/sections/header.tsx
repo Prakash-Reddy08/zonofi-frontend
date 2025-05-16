@@ -17,10 +17,10 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  CampaignDataProps 
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';

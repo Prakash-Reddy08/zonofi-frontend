@@ -14,6 +14,7 @@ import React, {
 } from 'react';
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
+import _ from 'lodash';
 
 export interface InputTextProps {
   /**
@@ -142,9 +143,12 @@ export interface InputTextProps {
    */
   borderColor?: string;
   inputType?: 'string' | 'number' | 'password';
-  customZoInputContinaerTitle?: React.CSSProperties;
+  customZoInputContainerTitle?: React.CSSProperties;
   extraTitle?: React.JSX.Element;
   extraDescription?: React.JSX.Element;
+  min?: number;
+  max?: number;
+  maxLength?: number;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -177,9 +181,12 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   title,
   inputType = 'string',
   customZoInputContainerStyle,
-  customZoInputContinaerTitle,
+  customZoInputContainerTitle,
   extraTitle,
   extraDescription,
+  min,
+  max,
+  maxLength,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -203,13 +210,34 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   }, [value, inputType]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue =
-      inputType === 'number'
-        ? Number(e.target.value) === 0
-          ? null
-          : Number(e.target.value)
-        : e.target.value;
-    setVal(inputValue);
+    let inputValue = e.target.value;
+
+    if (inputType === 'number') {
+      if (inputValue === '') {
+        setVal('');
+        return;
+      }
+
+      if (!/^\d+$/.test(inputValue)) return;
+
+      if (!_.isUndefined(maxLength) && inputValue.length > maxLength) return;
+
+      const numericValue = Number(inputValue);
+
+      if (!_.isUndefined(min) && numericValue < min) {
+        setVal(min);
+        return;
+      }
+
+      if (!_.isUndefined(max) && numericValue > max) {
+        setVal(max);
+        return;
+      }
+
+      setVal(numericValue);
+    } else {
+      setVal(inputValue);
+    }
   };
 
   const mergedStyles = {
@@ -239,7 +267,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
                 : ''
             }`}
             style={{
-              ...customZoInputContinaerTitle,
+              ...customZoInputContainerTitle,
             }}
           >
             {title}
