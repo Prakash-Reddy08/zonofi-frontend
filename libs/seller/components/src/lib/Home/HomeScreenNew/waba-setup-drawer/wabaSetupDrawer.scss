@@ -98,14 +98,15 @@
   }
   
   .waba-setup-loader-container-loader {
-    border: 4px solid #f3f3f3;
+    border: 6px solid #f3f3f3;
     border-radius: 50%;
-    border-top: 4px solid #589981;
-    width: 40px;
-    height: 40px;
+    border-top: 6px solid #32A7E8;
+    width: 48px;
+    height: 48px;
     -webkit-animation: spin 2s linear infinite;
     /* Safari */
     animation: spin 2s linear infinite;
+ 
   }
 
   .waba-setup-loader-container {
@@ -114,6 +115,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    margin-bottom: 28px;
   }
 
 .add-waba-account-drawer {
@@ -162,7 +164,8 @@
     flex-direction: row;
     box-sizing: border-box;
     margin-bottom: 24px;
-    width: 300px;
+    width: 400px;
+    justify-content: center;
 
     &-column {
       display: flex;
@@ -184,7 +187,8 @@
   }
 
   &-loader-container {
-    margin-bottom: 16px;
+    margin-bottom: 32px;
+    margin-top: 24px;
 
     &-loader {
       // Add your loader styling here
@@ -219,10 +223,10 @@
 
   &-message {
     margin-bottom: 36px;
-    margin-right: 36px;
-    margin-left: 36px;
+    margin-right: 48px;
+    margin-left: 48px;
     text-align: center;
-    width: 400px;
+    width: auto;
   }
 
   &-service-provider-label {
