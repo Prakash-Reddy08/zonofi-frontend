@@ -83,7 +83,6 @@ export const AnimatedTextInput = forwardRef(
       onChangeText,
       validationRules = [],
       onValidate,
-      disabled = false,
       editable = true,
       autofocus = false,
       displayError = true,
@@ -116,7 +115,7 @@ export const AnimatedTextInput = forwardRef(
     });
     const [text, setText] = useState(value);
     const { checkValue } = useInput();
-    const [errors, setErrors] = React.useState('');
+    const [errors, setErrors] = useState('');
     const textRef = useRef<RNTextInput>(null);
     const inputAccessoryViewID = 'done-button-accessory';
 
@@ -273,10 +272,10 @@ export const AnimatedTextInput = forwardRef(
               onBlur={onBlur}
               maxLength={maxLength}
               keyboardType={keyboardType}
-              editable={editable && !disabled}
-              autoFocus={autofocus}
+              editable={editable}
               cursorColor={colors['lightTheme'].textPrimary}
               multiline={multiline}
+              autoFocus={autofocus}
               placeholder={isFocused ? ` ${placeholder}` : ''}
               placeholderTextColor={placeholderTextColor}
               allowFontScaling={false}
@@ -287,9 +286,7 @@ export const AnimatedTextInput = forwardRef(
                   globalStyles.ttHovesRegular14,
                   { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
-              >
-                {`${text.length}/${maxLength}`}
-              </Text>
+              >{`${text.length}/${maxLength}`}</Text>
             )}
           </View>
           {displayError && errors.length > 0 && (
