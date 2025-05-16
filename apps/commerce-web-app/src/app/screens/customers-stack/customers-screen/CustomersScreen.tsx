@@ -971,20 +971,21 @@ const Customers: React.FC = () => {
                   )}
                 </Hoverable>
 
+
                 <Hoverable>
                   {(hovered) => (
                     <div
                       onClick={() => {
                         setSelectedAction(
-                          selectedAction === CustomerActions.SyncFromWhatApp
+                          selectedAction === CustomerActions.BulkUpload
                             ? ''
-                            : CustomerActions.SyncFromWhatApp
+                            : CustomerActions.BulkUpload
                         );
                         goToSyncCustomers();
                       }}
                       style={{
                         backgroundColor:
-                          selectedAction === CustomerActions.SyncFromWhatApp ||
+                          selectedAction === CustomerActions.BulkUpload ||
                           hovered
                             ? '#e8f4fb'
                             : 'transparent',
@@ -992,7 +993,7 @@ const Customers: React.FC = () => {
                     >
                       <View style={[styles.listItem]}>
                         <CustomSvg
-                          svg={SHARED_SVGS.WhatsAppIconComponent}
+                          svg={SVGS.BulkUploadIcon}
                           width={18}
                           height={18}
                           colors={{
@@ -1017,7 +1018,7 @@ const Customers: React.FC = () => {
                             },
                           ]}
                         >
-                          {CustomerActions.SyncFromWhatApp}
+                          {CustomerActions.BulkUpload}
                         </Text>
                       </View>
                     </div>
@@ -1030,14 +1031,15 @@ const Customers: React.FC = () => {
                       onClick={() => {
                         goToUploadOrder();
                         setSelectedAction(
-                          selectedAction === CustomerActions.BulkUpload
+                          selectedAction === CustomerActions.SyncFromWhatApp
                             ? ''
-                            : CustomerActions.BulkUpload
+                            : CustomerActions.SyncFromWhatApp
                         );
+                        goToSyncCustomers()
                       }}
                       style={{
                         backgroundColor:
-                          selectedAction === CustomerActions.BulkUpload ||
+                          selectedAction === CustomerActions.SyncFromWhatApp ||
                           hovered
                             ? '#e8f4fb'
                             : 'transparent',
@@ -1045,12 +1047,12 @@ const Customers: React.FC = () => {
                     >
                       <View style={[styles.listItem]}>
                         <CustomSvg
-                          svg={SVGS.BulkUploadIcon}
+                          svg={SHARED_SVGS.WhatsAppIconComponent}
                           width={18}
                           height={18}
                           colors={{
                             fill:
-                              selectedAction === CustomerActions.BulkUpload ||
+                            selectedAction === CustomerActions.SyncFromWhatApp ||
                               hovered
                                 ? '#000'
                                 : '#000',
@@ -1061,7 +1063,7 @@ const Customers: React.FC = () => {
                             styles.listText,
                             {
                               color:
-                                selectedAction === CustomerActions.BulkUpload ||
+                                selectedAction === CustomerActions.SyncFromWhatApp ||
                                 hovered
                                   ? theme.text.primary
                                   : theme.text.primary,
@@ -1070,7 +1072,7 @@ const Customers: React.FC = () => {
                             },
                           ]}
                         >
-                          {CustomerActions.BulkUpload}
+                          {CustomerActions.SyncFromWhatApp}
                         </Text>
                       </View>
                     </div>

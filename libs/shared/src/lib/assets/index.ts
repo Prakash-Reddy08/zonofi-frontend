@@ -122,6 +122,7 @@ import ReInviteIcon from './svgs/Re_Invite.svg';
 import InviteSentIcon from './svgs/Clock.svg';
 import ClockBlackIcon from './svgs/clock-black.svg';
 
+
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
@@ -138,6 +139,7 @@ import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
 import { ReactComponent as AddCircleBlueIconComp } from './svgs/add_circel_blue.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
+import CheckBoxDisable from './svgs/check-box-disable.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import { ReactComponent as CalendarRoundCorners } from './svgs/calendar.svg';
 import TrashIcon from './svgs/trash_can.svg';
@@ -767,6 +769,7 @@ export const SHARED_SVGS = {
   CalendarRoundCorners: CalendarRoundCorners,
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
+  CheckBoxDisable: CheckBoxDisable,
   AddCircle: AddCircle,
   AddCircleComp: AddCircleComp,
   AddCircleBlueIconComp: AddCircleBlueIconComp,
