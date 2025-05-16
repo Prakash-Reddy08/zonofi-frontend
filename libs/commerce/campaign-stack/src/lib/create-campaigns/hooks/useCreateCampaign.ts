@@ -616,7 +616,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           `${campaignData?.campaignFrequency?.startDate?.format(
             'YYYY-MM-DD'
           )} ${
-            !_.isEmpty(campaignData?.startTime)
+            !_.isEmpty(campaignData?.campaignFrequency?.startTime)
               ? campaignData?.campaignFrequency?.startTime?.format('HH:mm:ss')
               : '00:00:00'
           }` || ''
@@ -639,12 +639,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         'repeatType',
         campaignData?.campaignFrequency?.repeatType ?? ''
       );
-
-      formData.append(
-        'repeatType',
-        campaignData?.campaignFrequency?.repeatType ?? ''
-      );
-
+ 
       if (
         campaignData?.campaignFrequency?.repeatType === RepeatTypeEnum.MONTH
       ) {
@@ -824,8 +819,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     const datePart = campaignData?.campaignFrequency?.startDate;
     const timePart = campaignData?.campaignFrequency?.startTime;
     const dateTimeString = `${datePart} ${timePart || '00:00:00'}`;
+    const date = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')
 
-    const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')?.format(
+    const startDate = dayjs(date, 'DD/MM/YYYY HH:mm:ss')?.format(
       'DD/MM/YYYY HH:mm:ss'
     );
     switch (campaignData?.campaignFrequency?.repeatType) {

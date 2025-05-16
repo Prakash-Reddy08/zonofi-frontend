@@ -36,7 +36,7 @@ interface CampaignPreviewProps {
 export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   campaignData,
   onChange,
-  getCampaignFrequencyText
+  getCampaignFrequencyText,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspace = useAppSelector(getWorkspace);
@@ -127,18 +127,17 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               <div
                 style={{
                   ...globalStyles.displayFlex,
-                  ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                  ...globalStyles.flexRowAlCenter,
                   width: '100%',
                   gap: 8,
-                  ...globalStyles.mT10
+                  ...globalStyles.mT10,
                 }}
               >
-                <GetString
-                  text={'Activating on:'}
-                  fontSize="12px"
-                  style={{ width: '18%', }}
-                />
-                <div style={{ width: '30%', ...globalStyles.mR10  }}>
+                <div style={{ width: '18%' }}>
+                  <GetString text={'Activating on:'} fontSize="12px" />
+                </div>
+
+                <div style={{ width: '30%' }}>
                   <ZoDatePicker
                     label={''}
                     disablePast
@@ -228,452 +227,454 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
             fontSize="14px"
             fontColor="#8C8C8C"
           />
-               {campaignData?.campaignFrequencyEnable && (
-              <>
+          {campaignData?.campaignFrequencyEnable && (
+            <>
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  gap: 8,
+                  ...globalStyles.mT10,
+                }}
+              >
+                <div style={{ width: '18%' }}>
+                  <GetString text={'Start Date:'} fontSize="12px" />
+                </div>
+
+                <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                  <ZoDatePicker
+                    label={''}
+                    disablePast
+                    error={false}
+                    onChange={(val) => {
+                      onChange('campaignFrequency', {
+                        ...campaignData?.campaignFrequency,
+                        startDate: val,
+                      });
+                    }}
+                    isRequired={true}
+                    title={''}
+                    value={campaignData?.campaignFrequency?.startDate ?? ''}
+                    placeholder="DD/MM/YYYY"
+                    endAdornment={getImageIcon(
+                      SHARED_SVGS.CalendarIcon,
+                      '0px',
+                      '15px'
+                    )}
+                    height={38}
+                    inputFieldProps={{ padding: '8px 10px' }}
+                    dateFeildStyleProps={{ padding: '8px 10px' }}
+                  />
+                </div>
+                <div style={{ width: '30%' }}>
+                  <ZoTimePicker
+                    label=""
+                    placeholder="HH:MM"
+                    value={campaignData?.campaignFrequency?.startTime ?? ''}
+                    onChange={(newValue) => {
+                      onChange('campaignFrequency', {
+                        ...campaignData?.campaignFrequency,
+                        startTime: newValue,
+                      });
+                    }}
+                    endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                    error={false}
+                    inputFieldProps={{ padding: '8px 10px' }}
+                  />
+                </div>
+              </div>
+
+              <div
+                style={{
+                  height: '1px',
+                  width: '100%',
+                  backgroundColor: '#D9D9D9',
+                  ...globalStyles.mT10,
+                }}
+              />
+
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  gap: 8,
+                  ...globalStyles.mT10,
+                }}
+              >
+                <div style={{ width: '18%' }}>
+                  <GetString text={'Repeat Every:'} fontSize="12px" />
+                </div>
+
+                <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                  <ZoInputText
+                    name=""
+                    value={campaignData.campaignFrequency?.repeatFrequency}
+                    inputFieldProps={{
+                      name: '',
+                      value: campaignData.campaignFrequency?.repeatFrequency,
+                      onChange: (e) =>
+                        onChange('campaignFrequency', {
+                          ...campaignData.campaignFrequency,
+                          repeatFrequency: e?.target?.value?.toString(),
+                        }),
+                      type: 'number',
+                    }}
+                    min={1}
+                    max={99}
+                    maxLength={2}
+                    placeholder=""
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    customZoInputContainerTitle={{
+                      paddingBottom: 2,
+                      marginBottom: 2,
+                      fontWeight: 500,
+                      lineHeight: '20px',
+                      fontFamily: 'Segoe-UI-SemiBold',
+                    }}
+                  />
+                </div>
+
+                <div style={{ width: '30%' }}>
+                  <ZoSelect
+                    title=""
+                    value={campaignData?.campaignFrequency?.repeatType}
+                    options={Object.values(RepeatTypeEnum).map((item) => ({
+                      label: item,
+                      value: item,
+                    }))}
+                    placeholder=""
+                    onSelectValue={(selctedValue) => {
+                      onChange('campaignFrequency', {
+                        ...campaignData?.campaignFrequency,
+                        repeatType: selctedValue,
+                      });
+                    }}
+                    required={true}
+                  />
+                </div>
+              </div>
+              {campaignData?.campaignFrequency?.repeatType ===
+                RepeatTypeEnum.WEEK && (
                 <div
                   style={{
                     ...globalStyles.displayFlex,
                     ...globalStyles.flexRowAlCenter,
-                    width: '100%',
-                    gap: 8,
-                    ...globalStyles.mT10,
+                    ...globalStyles.mT4,
+                    marginLeft: '19.6%',
                   }}
                 >
-                  <div style={{ width: '18%' }}>
-                    <GetString text={'Start Date:'} fontSize="12px" />
-                  </div>
+                  {FrequencyWeekDay?.map((item) => (
+                    <GetString
+                      text={item?.label}
+                      fontSize="14px"
+                      onClick={() => {
+                        const isIncludes =
+                          campaignData?.campaignFrequency?.weekDays?.includes(
+                            item?.value
+                          );
 
-                  <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                    <ZoDatePicker
-                      label={''}
-                      disablePast
-                      error={false}
-                      onChange={(val) => {
+                        const weekDays = isIncludes
+                          ? campaignData?.campaignFrequency?.weekDays?.replace(
+                              item?.value,
+                              ''
+                            )
+                          : campaignData?.campaignFrequency?.weekDays +
+                            item?.value;
                         onChange('campaignFrequency', {
                           ...campaignData?.campaignFrequency,
-                          startDate: val,
+                          weekDays: weekDays ?? '',
                         });
                       }}
-                      isRequired={true}
-                      title={''}
-                      value={campaignData?.campaignFrequency?.startDate ?? ''}
-                      placeholder="DD/MM/YYYY"
-                      endAdornment={getImageIcon(
-                        SHARED_SVGS.CalendarIcon,
-                        '0px',
-                        '15px'
-                      )}
-                      height={38}
-                      inputFieldProps={{ padding: '8px 10px' }}
-                      dateFeildStyleProps={{ padding: '8px 10px' }}
-                    />
-                  </div>
-                  <div style={{ width: '30%' }}>
-                    <ZoTimePicker
-                      label=""
-                      placeholder="HH:MM"
-                      value={campaignData?.campaignFrequency?.startTime ?? ''}
-                      onChange={(newValue) => {
-                        onChange('campaignFrequency', {
-                          ...campaignData?.campaignFrequency,
-                          startTime: newValue,
-                        });
+                      style={{
+                        ...globalStyles.pT4,
+                        borderRadius: '50px',
+                        ...globalStyles.mR8,
+                        height: '30px',
+                        width: '30px',
+                        boxSizing: 'border-box',
+                        cursor: 'pointer',
+                        textAlign: 'center',
+                        backgroundColor:
+                          campaignData?.campaignFrequency?.weekDays?.includes(
+                            item?.value
+                          )
+                            ? '#32A7E8'
+                            : 'transparent',
+                        ...(campaignData?.campaignFrequency?.weekDays?.includes(
+                          item?.value
+                        )
+                          ? {}
+                          : { border: '1px solid #D9D9D9' }),
                       }}
-                      endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-                      error={false}
-                      inputFieldProps={{ padding: '8px 10px' }}
+                      fontColor={
+                        campaignData?.campaignFrequency?.weekDays?.includes(
+                          item?.value
+                        )
+                          ? '#fff'
+                          : '#000'
+                      }
                     />
-                  </div>
+                  ))}
                 </div>
+              )}
 
-                <div
-                  style={{
-                    height: '1px',
-                    width: '100%',
-                    backgroundColor: '#D9D9D9',
-                    ...globalStyles.mT10,
-                  }}
-                />
-
-                <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
-                    width: '100%',
-                    gap: 8,
-                    ...globalStyles.mT10,
-                  }}
-                >
-                  <div style={{ width: '18%' }}>
-                    <GetString text={'Repeat Every:'} fontSize="12px" />
-                  </div>
-
-                  <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                    <ZoInputText
-                      name=""
-                      value={campaignData.campaignFrequency?.repeatFrequency}
-                      inputFieldProps={{
-                        name: '',
-                        value: campaignData.campaignFrequency?.repeatFrequency,
-                        onChange: (e) =>
-                          onChange('campaignFrequency', {
-                            ...campaignData.campaignFrequency,
-                            repeatFrequency: e?.target?.value?.toString(),
-                          }),
-                        type: 'number',
-                      }}
-                      min={1}
-                      max={99}
-                      maxLength={2}
-                      placeholder=""
-                      required={true}
-                      onFocus={() => {}}
-                      onBlur={() => {}}
-                      customZoInputContainerTitle={{
-                        paddingBottom: 2,
-                        marginBottom: 2,
-                        fontWeight: 500,
-                        lineHeight: '20px',
-                        fontFamily: 'Segoe-UI-SemiBold',
-                      }}
-                    />
-                  </div>
-
-                  <div style={{ width: '30%' }}>
-                    <ZoSelect
-                      title=""
-                      value={campaignData?.campaignFrequency?.repeatType}
-                      options={Object.values(RepeatTypeEnum).map((item) => ({
-                        label: item,
-                        value: item,
-                      }))}
-                      placeholder=""
-                      onSelectValue={(selctedValue) => {
-                        onChange('campaignFrequency', {
-                          ...campaignData?.campaignFrequency,
-                          repeatType: selctedValue,
-                        });
-                      }}
-                      required={true}
-                    />
-                  </div>
-                </div>
-                {campaignData?.campaignFrequency?.repeatType ===
-                  RepeatTypeEnum.WEEK && (
+              {campaignData?.campaignFrequency?.repeatType ===
+                RepeatTypeEnum.MONTH && (
+                <>
                   <div
                     style={{
                       ...globalStyles.displayFlex,
                       ...globalStyles.flexRowAlCenter,
-                      ...globalStyles.mT4,
-                      marginLeft: '19.6%',
+                      width: '100%',
+                      gap: 8,
+                      ...globalStyles.mT10,
                     }}
                   >
-                    {FrequencyWeekDay?.map((item) => (
-                      <GetString
-                        text={item?.label}
-                        fontSize="14px"
-                        onClick={() => {
-                          const isIncludes =
-                            campaignData?.campaignFrequency?.weekDays?.includes(
-                              item?.value
-                            );
-
-                          const weekDays = isIncludes
-                            ? campaignData?.campaignFrequency?.weekDays?.replace(
-                                item?.value,
-                                ''
-                              )
-                            : campaignData?.campaignFrequency?.weekDays +
-                              item?.value;
+                    <div
+                      style={{
+                        width: '18%',
+                        gap: '12px',
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <Radio
+                        checked={campaignData.campaignFrequency?.isTriggerOnDay}
+                        size="small"
+                        value={campaignData.campaignFrequency?.isTriggerOnDay}
+                        onChange={() =>
                           onChange('campaignFrequency', {
-                            ...campaignData?.campaignFrequency,
-                            weekDays: weekDays ?? '',
+                            ...campaignData.campaignFrequency,
+                            isTriggerOnDay: true,
+                            weekDays: '',
+                          })
+                        }
+                        style={{
+                          padding: '0px',
+                          color: `${
+                            !campaignData.campaignFrequency?.isTriggerOnDay
+                              ? '#758195'
+                              : '#32A7E8'
+                          }`,
+                        }}
+                      />
+                      <div
+                        className="campaign-form-radio-text"
+                        onClick={() =>
+                          onChange('campaignFrequency', {
+                            ...campaignData.campaignFrequency,
+                            isTriggerOnDay: true,
+                            weekDays: '',
+                          })
+                        }
+                      >
+                        <GetString text="On Day" fontStyle="semibold" />
+                      </div>
+                    </div>
+
+                    <div style={{ width: '30%' }}>
+                      <ZoInputText
+                        name=""
+                        value={campaignData.campaignFrequency?.triggerOnDay}
+                        inputFieldProps={{
+                          name: '',
+                          value: campaignData.campaignFrequency?.triggerOnDay,
+                          onChange: (e) =>
+                            onChange('campaignFrequency', {
+                              ...campaignData.campaignFrequency,
+                              triggerOnDay: e?.target?.value?.toString(),
+                            }),
+                          type: 'number',
+                        }}
+                        min={1}
+                        max={99}
+                        maxLength={2}
+                        placeholder=""
+                        required={true}
+                        disabled={
+                          !campaignData.campaignFrequency?.isTriggerOnDay
+                        }
+                        onFocus={() => {}}
+                        onBlur={() => {}}
+                        customZoInputContainerTitle={{
+                          paddingBottom: 2,
+                          marginBottom: 2,
+                          fontWeight: 500,
+                          lineHeight: '20px',
+                          fontFamily: 'Segoe-UI-SemiBold',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                      width: '100%',
+                      gap: 8,
+                      ...globalStyles.mT10,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '18%',
+                        gap: '12px',
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <Radio
+                        checked={
+                          !campaignData.campaignFrequency?.isTriggerOnDay
+                        }
+                        size="small"
+                        value={campaignData.campaignFrequency?.isTriggerOnDay}
+                        onChange={() =>
+                          onChange('campaignFrequency', {
+                            ...campaignData.campaignFrequency,
+                            isTriggerOnDay: false,
+                            weekDays: 'Monday',
+                          })
+                        }
+                        style={{
+                          padding: '0px',
+                          color: `${
+                            campaignData.campaignFrequency?.isTriggerOnDay
+                              ? '#758195'
+                              : '#32A7E8'
+                          }`,
+                        }}
+                      />
+                      <div
+                        className="campaign-form-radio-text"
+                        onClick={() => {
+                          onChange('campaignFrequency', {
+                            ...campaignData.campaignFrequency,
+                            isTriggerOnDay: false,
+                            weekDays: 'Monday',
                           });
                         }}
-                        style={{
-                          ...globalStyles.pT4,
-                          borderRadius: '50px',
-                          ...globalStyles.mR8,
-                          height: '30px',
-                          width: '30px',
-                          boxSizing: 'border-box',
-                          cursor: 'pointer',
-                          textAlign: 'center',
-                          backgroundColor:
-                            campaignData?.campaignFrequency?.weekDays?.includes(
-                              item?.value
-                            )
-                              ? '#32A7E8'
-                              : 'transparent',
-                          ...(campaignData?.campaignFrequency?.weekDays?.includes(
-                            item?.value
-                          )
-                            ? {}
-                            : { border: '1px solid #D9D9D9' }),
-                        }}
-                        fontColor={
-                          campaignData?.campaignFrequency?.weekDays?.includes(
-                            item?.value
-                          )
-                            ? '#fff'
-                            : '#000'
+                      >
+                        <GetString text="On the" fontStyle="semibold" />
+                      </div>
+                    </div>
+
+                    <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                      <ZoSelect
+                        title=""
+                        value={
+                          campaignData?.campaignFrequency?.triggerOnWeekDay
                         }
+                        disabled={
+                          campaignData?.campaignFrequency?.isTriggerOnDay
+                        }
+                        options={TriggerOnWeekDay}
+                        placeholder=""
+                        onSelectValue={(selctedValue) => {
+                          onChange('campaignFrequency', {
+                            ...campaignData?.campaignFrequency,
+                            triggerOnWeekDay: selctedValue,
+                          });
+                        }}
+                        required={true}
                       />
-                    ))}
-                  </div>
-                )}
-
-                {campaignData?.campaignFrequency?.repeatType ===
-                  RepeatTypeEnum.MONTH && (
-                  <>
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexRowAlCenter,
-                        width: '100%',
-                        gap: 8,
-                        ...globalStyles.mT10,
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: '18%',
-                          gap: '12px',
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexRowAlCenter,
-                        }}
-                      >
-                        <Radio
-                          checked={
-                            campaignData.campaignFrequency?.isTriggerOnDay
-                          }
-                          size="small"
-                          value={campaignData.campaignFrequency?.isTriggerOnDay}
-                          onChange={() =>
-                            onChange('campaignFrequency', {
-                              ...campaignData.campaignFrequency,
-                              isTriggerOnDay: true,
-                              weekDays: '',
-                            })
-                          }
-                          style={{
-                            padding: '0px',
-                            color: `${
-                              !campaignData.campaignFrequency?.isTriggerOnDay
-                                ? '#758195'
-                                : '#32A7E8'
-                            }`,
-                          }}
-                        />
-                        <div
-                          className="campaign-form-radio-text"
-                          onClick={() =>
-                            onChange('campaignFrequency', {
-                              ...campaignData.campaignFrequency,
-                              isTriggerOnDay: true,
-                              weekDays: '',
-                            })
-                          }
-                        >
-                          <GetString text="On Day" fontStyle="semibold" />
-                        </div>
-                      </div>
-
-                      <div style={{ width: '30%' }}>
-                        <ZoInputText
-                          name=""
-                          value={campaignData.campaignFrequency?.triggerOnDay}
-                          inputFieldProps={{
-                            name: '',
-                            value: campaignData.campaignFrequency?.triggerOnDay,
-                            onChange: (e) =>
-                              onChange('campaignFrequency', {
-                                ...campaignData.campaignFrequency,
-                                triggerOnDay: e?.target?.value?.toString(),
-                              }),
-                            type: 'number',
-                          }}
-                          min={1}
-                          max={99}
-                          maxLength={2}
-                          placeholder=""
-                          required={true}
-                          disabled={
-                            !campaignData.campaignFrequency?.isTriggerOnDay
-                          }
-                          onFocus={() => {}}
-                          onBlur={() => {}}
-                          customZoInputContainerTitle={{
-                            paddingBottom: 2,
-                            marginBottom: 2,
-                            fontWeight: 500,
-                            lineHeight: '20px',
-                            fontFamily: 'Segoe-UI-SemiBold',
-                          }}
-                        />
-                      </div>
                     </div>
-
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexRowAlCenter,
-                        width: '100%',
-                        gap: 8,
-                        ...globalStyles.mT10,
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: '18%',
-                          gap: '12px',
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexRowAlCenter,
+                    <div style={{ width: '30%' }}>
+                      <ZoSelect
+                        title=""
+                        value={campaignData?.campaignFrequency?.weekDays}
+                        options={FrequencyWeekDays}
+                        placeholder=""
+                        disabled={
+                          campaignData?.campaignFrequency?.isTriggerOnDay
+                        }
+                        onSelectValue={(selctedValue) => {
+                          onChange('campaignFrequency', {
+                            ...campaignData?.campaignFrequency,
+                            weekDays: selctedValue,
+                          });
                         }}
-                      >
-                        <Radio
-                          checked={
-                            !campaignData.campaignFrequency?.isTriggerOnDay
-                          }
-                          size="small"
-                          value={campaignData.campaignFrequency?.isTriggerOnDay}
-                          onChange={() =>
-                            onChange('campaignFrequency', {
-                              ...campaignData.campaignFrequency,
-                              isTriggerOnDay: false,
-                              weekDays: 'Monday',
-                            })
-                          }
-                          style={{
-                            padding: '0px',
-                            color: `${
-                              campaignData.campaignFrequency?.isTriggerOnDay
-                                ? '#758195'
-                                : '#32A7E8'
-                            }`,
-                          }}
-                        />
-                        <div
-                          className="campaign-form-radio-text"
-                          onClick={() => {
-                            onChange('campaignFrequency', {
-                              ...campaignData.campaignFrequency,
-                              isTriggerOnDay: false,
-                              weekDays: 'Monday',
-                            });
-                          }}
-                        >
-                          <GetString text="On the" fontStyle="semibold" />
-                        </div>
-                      </div>
-
-                      <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                        <ZoSelect
-                          title=""
-                          value={
-                            campaignData?.campaignFrequency?.triggerOnWeekDay
-                          }
-                          disabled={
-                            campaignData?.campaignFrequency?.isTriggerOnDay
-                          }
-                          options={TriggerOnWeekDay}
-                          placeholder=""
-                          onSelectValue={(selctedValue) => {
-                            onChange('campaignFrequency', {
-                              ...campaignData?.campaignFrequency,
-                              triggerOnWeekDay: selctedValue,
-                            });
-                          }}
-                          required={true}
-                        />
-                      </div>
-                      <div style={{ width: '30%' }}>
-                        <ZoSelect
-                          title=""
-                          value={campaignData?.campaignFrequency?.weekDays}
-                          options={FrequencyWeekDays}
-                          placeholder=""
-                          disabled={
-                            campaignData?.campaignFrequency?.isTriggerOnDay
-                          }
-                          onSelectValue={(selctedValue) => {
-                            onChange('campaignFrequency', {
-                              ...campaignData?.campaignFrequency,
-                              weekDays: selctedValue,
-                            });
-                          }}
-                          required={true}
-                        />
-                      </div>
+                        required={true}
+                      />
                     </div>
-                  </>
-                )}
-
-                <div
-                  style={{
-                    height: '1px',
-                    width: '100%',
-                    backgroundColor: '#D9D9D9',
-                    ...globalStyles.mT10,
-                  }}
-                />
-                <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
-                    width: '100%',
-                    gap: 8,
-                    ...globalStyles.mT10,
-                    ...globalStyles.mB10,
-                  }}
-                >
-                  <div style={{ width: '18%' }}>
-                    <GetString text={'End Date:'} fontSize="12px" />
                   </div>
+                </>
+              )}
 
-                  <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                    <ZoDatePicker
-                      title={''}
-                      label={''}
-                      disablePast
-                      error={false}
-                      onChange={(val) => {
-                        onChange('campaignFrequency', {
-                          ...campaignData?.campaignFrequency,
-                          endDate: val,
-                        });
-                      }}
-                      height={38}
-                      isRequired={true}
-                      value={campaignData?.campaignFrequency?.endDate ?? ''}
-                      placeholder="DD/MM/YYYY"
-                      endAdornment={getImageIcon(
-                        SHARED_SVGS.CalendarIcon,
-                        '0px',
-                        '15px'
-                      )}
-                      inputFieldProps={{ padding: '8px 10px' }}
-                      dateFeildStyleProps={{ padding: '8px 10px' }}
+              <div
+                style={{
+                  height: '1px',
+                  width: '100%',
+                  backgroundColor: '#D9D9D9',
+                  ...globalStyles.mT10,
+                }}
+              />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  gap: 8,
+                  ...globalStyles.mT10,
+                  ...globalStyles.mB10,
+                }}
+              >
+                <div style={{ width: '18%' }}>
+                  <GetString text={'End Date:'} fontSize="12px" />
+                </div>
+
+                <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                  <ZoDatePicker
+                    title={''}
+                    label={''}
+                    disablePast
+                    error={false}
+                    onChange={(val) => {
+                      onChange('campaignFrequency', {
+                        ...campaignData?.campaignFrequency,
+                        endDate: val,
+                      });
+                    }}
+                    height={38}
+                    isRequired={true}
+                    value={campaignData?.campaignFrequency?.endDate ?? ''}
+                    placeholder="DD/MM/YYYY"
+                    endAdornment={getImageIcon(
+                      SHARED_SVGS.CalendarIcon,
+                      '0px',
+                      '15px'
+                    )}
+                    inputFieldProps={{ padding: '8px 10px' }}
+                    dateFeildStyleProps={{ padding: '8px 10px' }}
+                  />
+                </div>
+              </div>
+
+              {campaignData?.campaignFrequency?.startDate &&
+                !_.isEmpty(campaignData?.campaignFrequency?.startDate) && (
+                  <div className="scheduler-tool-tip-info">
+                    <img
+                      src={SHARED_SVGS.InfoIcon}
+                      style={{ height: 16, width: 16, ...globalStyles.mR4 }}
+                    />
+
+                    <GetString
+                      text={getCampaignFrequencyText()}
+                      fontSize="12px"
                     />
                   </div>
-                </div>
-                <div className="scheduler-tool-tip-info">
-                  <img
-                    src={SHARED_SVGS.InfoIcon}
-                    style={{ height: 16, width: 16, ...globalStyles.mR4 }}
-                  />
-
-                  <GetString
-                    text={getCampaignFrequencyText()}
-                    fontSize="12px"
-                  />
-                </div>
-              </>
-            )}
+                )}
+            </>
+          )}
         </div>
 
         <div className="campaign-preview-card">
-          <GetString text="Details" fontStyle="semibold" fontSize='16px' />
+          <GetString text="Details" fontStyle="semibold" fontSize="16px" />
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -758,7 +759,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
             <GetString
               text="Enable Click to Whatsapp Ads(CTWA)"
               fontStyle="semibold"
-              fontSize='16px'
+              fontSize="16px"
             />
 
             <GetString

@@ -1190,17 +1190,20 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     />
                   </div>
                 </div>
-                <div className="scheduler-tool-tip-info">
-                  <img
-                    src={SHARED_SVGS.InfoIcon}
-                    style={{ height: 16, width: 16, ...globalStyles.mR4 }}
-                  />
+                {campaignData?.campaignFrequency?.startDate &&
+                !_.isEmpty(campaignData?.campaignFrequency?.startDate) ? (
+                  <div className="scheduler-tool-tip-info">
+                    <img
+                      src={SHARED_SVGS.InfoIcon}
+                      style={{ height: 16, width: 16, ...globalStyles.mR4 }}
+                    />
 
-                  <GetString
-                    text={getCampaignFrequencyText()}
-                    fontSize="12px"
-                  />
-                </div>
+                    <GetString
+                      text={getCampaignFrequencyText()}
+                      fontSize="12px"
+                    />
+                  </div>
+                ) : null}
               </>
             )}
           </div>
