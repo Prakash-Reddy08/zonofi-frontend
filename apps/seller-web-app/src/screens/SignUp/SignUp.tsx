@@ -136,9 +136,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
           }
         : {}),
       spaceName: sellerDetails?.companyName,
-      ...(sellerDetails?.tradeName?.length !== 0
-        ? { companyName: sellerDetails?.tradeName }
-        : {}),
+      companyName: sellerDetails?.tradeName || sellerDetails?.companyName,
       address: {
         address1: sellerDetails?.address,
         address2: '',
