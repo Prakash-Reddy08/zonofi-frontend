@@ -1,4 +1,11 @@
-import React, { Ref, forwardRef, useState } from 'react';
+import React, {
+  Ref,
+  forwardRef,
+  useState,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from 'react';
 import {
   Pressable,
   StyleProp,
@@ -73,16 +80,12 @@ export const AnimatedTextInput = forwardRef(
       prefix = '',
       maxLength,
       keyboardType,
-      pasteDisabled = false,
       onChangeText,
-      mask,
-      maskType,
       validationRules = [],
       onValidate,
       disabled = false,
       editable = true,
       autofocus = false,
-      width,
       displayError = true,
       onSubmitEditing,
       containerStyle = [],
@@ -96,7 +99,6 @@ export const AnimatedTextInput = forwardRef(
       requireCount = false,
       textFontStyle,
       prefixTextStyle,
-      checkFocus = true,
       displayErrorTop,
       leftIcon,
       isLeftIcon = false,
@@ -107,14 +109,15 @@ export const AnimatedTextInput = forwardRef(
 
     const animatedShared = useSharedValue(0);
     const [isFocused, setIsFocused] = useState(false);
-    const [heights, setHeights] = React.useState({
+
+    const [heights, setHeights] = useState({
       containerHeight: 0,
       labelHeight: 0,
     });
-    const [text, setText] = React.useState(value);
+    const [text, setText] = useState(value);
     const { checkValue } = useInput();
     const [errors, setErrors] = React.useState('');
-    const textRef = React.useRef<RNTextInput>(null);
+    const textRef = useRef<RNTextInput>(null);
     const inputAccessoryViewID = 'done-button-accessory';
 
     const dismissKeyboard = () => textRef.current?.blur();
@@ -125,13 +128,13 @@ export const AnimatedTextInput = forwardRef(
       }
     };
 
-    React.useEffect(() => {
+    useEffect(() => {
       if (autofocus) {
         onFocus();
       }
     }, [autofocus]);
 
-    React.useEffect(() => {
+    useEffect(() => {
       if (value) {
         setText(value);
         onFocus();
@@ -140,11 +143,11 @@ export const AnimatedTextInput = forwardRef(
       }
     }, [value]);
 
-    React.useImperativeHandle(ref, () => ({
-      getTextValue: () => text,
+    useImperativeHandle(ref, () => ({
+      getTextValue,
       onBlur,
       onFocus,
-      onClear: () => textRef.current?.clear(),
+      onClear,
     }));
 
     const onFocus = () => {
@@ -186,6 +189,18 @@ export const AnimatedTextInput = forwardRef(
       }),
     };
 
+    const getTextValue = () => {
+      return text;
+    };
+
+    const onClear = () => {
+      setText('');
+      textRef.current?.clear();
+      if (onChangeText) {
+        onChangeText('');
+      }
+    };
+
     return (
       <>
         <View
@@ -218,7 +233,7 @@ export const AnimatedTextInput = forwardRef(
                 style={
                   prefixTextStyle || [
                     globalStyles.ttHovesRegular16,
-                    globalStyles.mR8,
+                    globalStyles.mR6,
                     { color: colors['lightTheme'].textPrimary },
                   ]
                 }

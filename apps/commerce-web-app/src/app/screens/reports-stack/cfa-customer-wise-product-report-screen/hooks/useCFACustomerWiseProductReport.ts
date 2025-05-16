@@ -205,6 +205,7 @@ export const useCFACustomerWiseProductReport = () => {
   ];
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

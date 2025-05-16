@@ -91,6 +91,120 @@ export enum CampaignMessageEnum {
   ERROR_2 = 'error',
 }
 
+export enum RepeatTypeEnum {
+  DAY = 'Day',
+  WEEK = 'Week',
+  MONTH = 'Month',
+  // YEAR = 'YEAR',
+}
+
+export const TriggerOnWeekDay = [
+  {
+    label: 'First',
+    value: 'First',
+  },
+  {
+    label: 'Second',
+    value: 'Second',
+  },
+  {
+    label: 'Third',
+    value: 'Third',
+  },
+  {
+    label: 'Fourth',
+    value: 'Fourth',
+  },
+  {
+    label: 'Last',
+    value: 'Last',
+  },
+];
+
+export const FrequencyWeekDay = [
+  {
+    label: 'S',
+    value: '0',
+  },
+  {
+    label: 'M',
+    value: '1',
+  },
+  {
+    label: 'T',
+    value: '2',
+  },
+  {
+    label: 'W',
+    value: '3',
+  },
+  {
+    label: 'T',
+    value: '4',
+  },
+  {
+    label: 'F',
+    value: '5',
+  },
+  {
+    label: 'S',
+    value: '6',
+  },
+];
+
+export const FrequencyWeekDays = [
+  {
+    label: 'Sunday',
+    value: 'Sunday',
+  },
+  {
+    label: 'Monday',
+    value: 'Monday',
+  },
+  {
+    label: 'Tuesday',
+    value: 'Tuesday',
+  },
+  {
+    label: 'Wednesday',
+    value: 'Wednesday',
+  },
+  {
+    label: 'Thursday',
+    value: 'Thursday',
+  },
+  {
+    label: 'Friday',
+    value: 'Friday',
+  },
+  {
+    label: 'Saturday',
+    value: 'Saturday',
+  },
+];
+
+export const TriggerFinders = {
+  First: '1',
+  Second: '2',
+  Third: '3',
+  Fourth: '4',
+  Last: '5',
+  Sunday: '0',
+  Monday: '1',
+  Tuesday: '2',
+  Wednesday: '3',
+  Thursday: '4',
+  Friday: '5',
+  Saturday: '6',
+  '0': 'Sunday',
+  '1': 'Monday',
+  '2': 'Tuesday',
+  '3': 'Wednesday',
+  '4': 'Thursday',
+  '5': 'Friday',
+  '6': 'Saturday',
+};
+
 export interface CreateCampaignRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
@@ -317,6 +431,7 @@ export interface CampaignDetails {
   customerCount: number;
   productCount: number;
   createdDate: string;
+  isRecurring: boolean;
   publishedDate: string;
   updatedDate: string;
   description: string;
@@ -331,7 +446,11 @@ export interface CampaignDetails {
   adId: string;
   postId: string;
   startDate: string;
+  weekDays: string;
+  triggerOnDay: string;
   endDate: string;
+  repeatFrequency: string;
+  repeatType: RepeatTypeEnum;
 }
 
 export interface CampaignFunnelDetails {
@@ -812,4 +931,65 @@ export interface CampaignReportRequest {
   endDate: string;
   sellerWorkspaceId: string;
   groupBy: 'dateRange' | 'overall';
+}
+
+export interface CampaignDataProps {
+  campaignName: string;
+  campaignDescription: string;
+  campaignType: string;
+  productView: any;
+  productsIds?: string[];
+  assignedProductIds?: string[];
+  assignedCustomerIds?: string[];
+  assignedParsedCustomerIds?: string[];
+  assignedParsedProductIds?: number[];
+  selectedCampaignId?: string;
+  customersIds?: string[];
+  draftCustomerIds?: string[];
+  draftProductIds?: number[];
+  uri?: string;
+  imageUri?: string;
+  fileError?: boolean;
+  uploadFile?: File | undefined;
+  publishNow: boolean;
+  status?: PublishStatus;
+  messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
+  template?: WhatsappTemplateData;
+  whatsAddEnabled?: boolean;
+  AddId?: string;
+  postId?: string;
+  templateDescription?: string;
+  scheduleEnable?: boolean;
+  startDate?: any;
+  endDate?: any;
+  startTime?: any;
+  endTime?: any;
+  totalCustomers?: number;
+  totalProducts?: number;
+  buttons?: string[];
+  headerDetails?: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  footerText?: string;
+  isfooterIncludes?: boolean;
+  productList?: {
+    imgUrl: string;
+    messages: { id: string; value: string }[];
+    productDescription: string;
+  }[];
+  dateError: string;
+  campaignFrequencyEnable?: boolean;
+  campaignFrequency?: {
+    startDate: any;
+    startTime: any;
+    repeatFrequency: string;
+    repeatType: RepeatTypeEnum;
+    endDate: any;
+    weekDays: string;
+    isTriggerOnDay: boolean;
+    triggerOnDay: string;
+    triggerOnWeekDay: string;
+  };
 }
