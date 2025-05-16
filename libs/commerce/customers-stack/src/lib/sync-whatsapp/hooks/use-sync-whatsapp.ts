@@ -411,6 +411,7 @@ export const useSyncWhatsapp = () => {
               id: selectedWahaId,
             },
           });
+          setSelectedIds([])
         }
       }
 
