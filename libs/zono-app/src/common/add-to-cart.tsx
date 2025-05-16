@@ -1,3 +1,5 @@
+import React, { useMemo, useState } from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   POLineData,
@@ -7,15 +9,13 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { flatMap, isUndefined } from 'lodash';
-import React, { useMemo, useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { useCart } from '../hooks';
 import { colors, globalStyles } from '../styles';
 import {
+  AddToCartVariant,
   ImportSourceEnum,
   InputKeyboardType,
   ProductCardType,
@@ -24,12 +24,7 @@ import {
 import { GradientButton } from './gradient-button';
 import { Text } from './text';
 import { TextInput } from './text-input';
-
-enum AddToCartVariant {
-  CART = 'cart',
-  LIST = 'list',
-  DETAILS = 'details',
-}
+import { QuantityButton } from './quantity-button';
 
 interface AddToCartProps {
   selectedOrder: any;
@@ -174,7 +169,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         }
         style={[
           globalStyles.padding7,
-          // globalStyles.alignItemsCenter,
           styles(variant).deleteIcon,
         ]}
       >
@@ -234,6 +228,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             borderBottomWidth: 3,
             borderRadius: 50,
             borderColor: colors['lightTheme'].black,
+            backgroundColor: colors['lightTheme'].white,
           },
         ]}
         gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
@@ -361,55 +356,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         </Text>
       )}
     </View>
-  );
-};
-
-interface QuantityButtonProps {
-  type: 'minus' | 'plus';
-  isMoq: boolean;
-  isLoading: boolean;
-  onPress: () => void;
-  eventType?: TrackEventType;
-}
-
-const QuantityButton: React.FC<QuantityButtonProps> = ({
-  type,
-  isMoq,
-  isLoading,
-  onPress,
-  eventType,
-}) => {
-  return (
-    <GradientButton
-      onPress={onPress}
-      text=""
-      eventType={eventType}
-      icon={
-        <Icon
-          name={type}
-          type="antdesign"
-          color={
-            isLoading || isMoq
-              ? colors['lightTheme'].silverSand
-              : colors['lightTheme'].white
-          }
-          size={21}
-        />
-      }
-      containerStyle={[
-        globalStyles.padding7,
-        globalStyles.borderRd3,
-        globalStyles.alignItemsCenter,
-        globalStyles.pV3,
-        {
-          borderWidth: 1,
-          borderColor: colors['lightTheme'].transparent,
-          borderRadius: 50,
-        },
-      ]}
-      gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
-      disabled={isLoading || isMoq}
-    />
   );
 };
 
