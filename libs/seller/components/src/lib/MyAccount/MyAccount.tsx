@@ -658,7 +658,7 @@ export const MyAccount: React.FC = () => {
                   gstin={workspaceData?.businessDetails?.gstin}
                   validTill={workspaceData?.gstValidityEndDate ?? '-'}
                   address={
-                    workspaceData?.businessDetails?.physicalAddress?.formatted
+                    workspaceData?.businessDetails?.physicalAddress?.address1
                   }
                   email={workspaceData?.businessDetails.companyEmail || '-'}
                   referenceCode={workspaceData?.code || '-'}
