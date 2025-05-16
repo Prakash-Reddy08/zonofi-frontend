@@ -136,7 +136,7 @@ export const useSignUpNow = ({
     if (isValid) {
       sendOtpAPI({ ...payload });
     }
-  }, [loginVal, sellerDetails.isEmail]);
+  }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
 
   const onVerifyOtp = useCallback(() => {
     if (sellerDetails.isEmail) {
