@@ -4,6 +4,7 @@ import {
   AppListCodes,
   dispatch,
   ErrorVariants,
+  GetAppsListResponse,
   getWorkspace,
   getWorkspaceId,
   showToast,
@@ -31,6 +32,7 @@ interface UseIntegrationDetailProps {
   isInstallView?: boolean;
   navigateToDataSyncTab?: () => void;
   navigateToAppsTab?: () => void;
+  appListData?: GetAppsListResponse[];
 }
 
 export const useIntegrationDetail = ({
@@ -41,6 +43,7 @@ export const useIntegrationDetail = ({
   isInstallView,
   navigateToDataSyncTab,
   navigateToAppsTab,
+  appListData,
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -145,6 +148,13 @@ export const useIntegrationDetail = ({
     setIsInstallModalOpen(false);
   };
 
+  const onDownloadZosync = () => {
+    const url = appListData?.find((app) => app?.code === AppListCodes.CUSTOM)
+      ?.attributes?.download?.[0]?.link;
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
   const handleSuccessDone = () => {
     setIsSuccessModalOpen(false);
     handleBack();
@@ -309,8 +319,8 @@ export const useIntegrationDetail = ({
           createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
           createdBy: (
             <div className="apps-integration-customer-detail primary-font-regular">
-              <ZoAvatar title={item.teamMember.employeeName || 'Unknown'} />
-              {item.teamMember.employeeName || 'Unknown'}
+              <ZoAvatar title={item?.teamMember?.employeeName || 'Unknown'} />
+              {item?.teamMember?.employeeName || 'Unknown'}
             </div>
           ),
           actions: (
@@ -404,5 +414,6 @@ export const useIntegrationDetail = ({
     generateCredentialsResponse,
     openConfigSettings,
     setOpenConfigSettings,
+    onDownloadZosync,
   };
 };

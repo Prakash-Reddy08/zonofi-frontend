@@ -50,7 +50,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   const navigate = useNavigate();
 
   return (
-    <SignUpContainer otpScreen={true}>
+    <SignUpContainer setShowOtpInput={setShowOtpInput} otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
@@ -84,6 +84,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   } else {
                     value = e.target.value;
                   }
+                  console.log(errorMessage, value,  '23 errorMessage');
+                  inputErrors?.isError && validateInput(value);
                   setLoginVal(value);
                 },
                 maxLength: !isEmail ? 10 : undefined,
@@ -145,7 +147,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   onChange={setOtpToLogin}
                   numInputs={4}
                   inputType="number"
-                  shouldAutoFocus={true}
+                  shouldAutoFocus={(sendOtpAPIResponse?.data?.mobile?.otp || sendOtpAPIResponse?.data?.email?.otp) ? false : true}
                   renderInput={(props) => <input {...props} />}
                   renderSeparator={<> </>}
                   containerStyle={{
@@ -202,7 +204,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               />
             </>
           )}
-          {sendOtpAPIResponse?.data?.message && (
+          {sendOtpAPIResponse?.data?.message  && sendOtpAPIResponse?.data?.message !== 'We already found an account with the Mobile/email' && (
             <button
               type="button"
               className="login-container"
@@ -221,12 +223,13 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             justifyContent: 'center',
           }}
           onClick={() => {
+            setShowOtpInput(false);
             navigate('/login');
           }}
           className="sign-up-container-terms seller-font-size-regular"
         >
           Already have an account?
-          <a target="_blank" style={{ textDecoration: 'underline' }}>
+          <a target="_blank" style={{ textDecoration: 'underline', marginLeft: '4px', cursor: 'pointer' }}>
             Login
           </a>
         </span>}

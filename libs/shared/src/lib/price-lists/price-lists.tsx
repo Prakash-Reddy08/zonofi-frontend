@@ -22,7 +22,10 @@ export const PriceLists: React.FC<PriceListProps> = ({ title, items }) => {
     <div className="price-list-container primary-font-regular">
       <div className="price-list-items">
         {displayItems.length === 0 ? (
-          <div>No Price Lists</div>
+          <span className="primary-font-regular no-data-text">
+            Custom product pricing applicable to this customer during order
+            placement
+          </span>
         ) : (
           displayItems.map((item, index) => (
             <div key={index} className="price-list-item">

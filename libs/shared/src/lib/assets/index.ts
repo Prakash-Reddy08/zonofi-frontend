@@ -138,6 +138,7 @@ import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
 import { ReactComponent as AddCircleBlueIconComp } from './svgs/add_circel_blue.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
+import CheckBoxDisable from './svgs/check-box-disable.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import { ReactComponent as CalendarRoundCorners } from './svgs/calendar.svg';
 import TrashIcon from './svgs/trash_can.svg';
@@ -338,6 +339,7 @@ import CampaignDefaultTemplateVideoDefault from './pngs/campaign-default-templat
 import CampaignDefaultTemplateDoc from './svgs/campaign-default-template-doc.svg';
 import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-location.svg';
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
+import { ReactComponent as EditPencilIconWhiteComp } from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import SearchIconNew from './svgs/search_Icon_New.svg';
@@ -477,7 +479,7 @@ import NoReturnsImage from './pngs/no-returns-image.png';
 import NoSchemesImage from './pngs/no-schemes-image.png';
 import NoLedgersImage from './pngs/no-ledgers-image.png';
 import NoProductsImage from './pngs/no-product-image.png';
-import NoCategoryImage from './pngs/no-category-image.png';
+import NoCategoryImage from './pngs/no-categories-image.png';
 import NoOrdersImage from './pngs/no-order-image.png';
 import NoDispatchImage from './pngs/no-dispatch-image.png';
 import NoSearchResultsImage from './pngs/no-search-results.png';
@@ -505,6 +507,7 @@ import NoGroupThreads from './pngs/no-group-threads.png';
 import NoCampaignsImage from './pngs/no-campaigns-image.png';
 import NoCampaignRevenue from './pngs/no-campaign-revenue.png';
 import NoRevenueBreakdown from './pngs/no-revenue-breakdown.png';
+import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -542,6 +545,8 @@ import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
+import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
+import { ReactComponent as ChecklistCompletion } from './svgs/checklist-completion.svg';
 import MetaIcon from './pngs/meta-logo.png';
 import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
@@ -626,6 +631,7 @@ export const SHARED_PNGS = {
   NoCampaignsImage,
   NoCampaignRevenue,
   NoRevenueBreakdown,
+  AssignTeamMemberEmpty,
   FailedImage,
 };
 
@@ -655,6 +661,7 @@ export const SHARED_SVGS = {
   ListView: ListView,
   offerIcon,
   TemplatePreviewBottom: TemplatePreviewBottom,
+  ThreeDotIconComp: ThreeDotIconComp,
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
@@ -670,6 +677,7 @@ export const SHARED_SVGS = {
   RightArrowComp,
   PlaceholderComp,
   ChecklistCompletedComp,
+  ChecklistCompletion: ChecklistCompletion,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,
@@ -693,6 +701,7 @@ export const SHARED_SVGS = {
   Copy: Copy,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  EditPencilIconWhiteComp: EditPencilIconWhiteComp,
   EditPencilBlack,
   ArrowLeftFC: ArrowLeftFC,
   DotmenuIcon,
@@ -763,6 +772,7 @@ export const SHARED_SVGS = {
   CalendarRoundCorners: CalendarRoundCorners,
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
+  CheckBoxDisable: CheckBoxDisable,
   AddCircle: AddCircle,
   AddCircleComp: AddCircleComp,
   AddCircleBlueIconComp: AddCircleBlueIconComp,

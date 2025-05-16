@@ -35,8 +35,8 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   wabaSetupDone,
   wabaSetupFailed,
   setWabaSetupDone,
-  setWabaSetupFailed
-}) => { 
+  setWabaSetupFailed,
+}) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
   const userData = useAppSelector(getUserData);
@@ -45,22 +45,14 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
-
-
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
+
+  const isInitialState =
+    !wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed;
 
   const renderIcons = () => {
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '24px',
-          marginBottom: '36px',
-        }}
-      >
+      <div className="waba-setup-icons">
         <img src={SHARED_PNGS.MetaIcon} alt="meta-icon" />
         <img src={SHARED_SVGS.RefreshIconNew} alt="refresh-icon" />
         <img src={SHARED_SVGS.ZotokAppsLogo} alt="zotok-apps-logo" />
@@ -71,37 +63,28 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const formatPhoneNumber = (number: string) => {
     // Convert to string to work with digits
     let numStr = number.toString();
-    
+
     // Check if it's a 13-digit number
     if (numStr.length === 13) {
       // Remove first digit
       numStr = numStr.substring(1);
-      
+
       // Add + at beginning
-      numStr = "+" + numStr;
-      
+      numStr = '+' + numStr;
+
       // Add spacing after first two digits
-      numStr = numStr.substring(0, 3) + " " + numStr.substring(3);
+      numStr = numStr.substring(0, 3) + ' ' + numStr.substring(3);
     }
-    
+
     return numStr;
-  }
-  
+  };
 
   const renderFirmDetails = () => {
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          boxSizing: 'border-box',
-          marginBottom: '24px',
-          width: '400px',
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <div style={{ width: '120px' }} className="font-14-regular-primary">
+      <div style={{ marginBottom: '60px' }} className="waba-setup-firm-details">
+        <div className="waba-setup-firm-details-column">
+          <div className="waba-setup-firm-details-row">
+            <div className="waba-setup-firm-details-label font-14-regular-primary">
               Firm Name:
             </div>
             <div className="font-14-bold-tertiary">
@@ -110,13 +93,13 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                 src={SHARED_SVGS.AcceptTick}
                 width={12}
                 height={12}
-                style={{ marginLeft: '2px' }}
+                className="waba-setup-tick-icon"
                 alt="edit-icon"
               />
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <div style={{ width: '120px' }} className="font-14-regular-primary">
+          <div className="waba-setup-firm-details-row">
+            <div className="waba-setup-firm-details-label font-14-regular-primary">
               Mobile Number:
             </div>
             <div className="font-14-bold-tertiary">
@@ -125,13 +108,13 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                 src={SHARED_SVGS.AcceptTick}
                 width={12}
                 height={12}
-                style={{ marginLeft: '2px' }}
+                className="waba-setup-tick-icon"
                 alt="edit-icon"
               />
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <div style={{ width: '120px' }} className="font-14-regular-primary">
+          <div className="waba-setup-firm-details-row">
+            <div className="waba-setup-firm-details-label font-14-regular-primary">
               Email ID:
             </div>
             <div className="font-14-bold-tertiary">
@@ -140,7 +123,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                 src={SHARED_SVGS.AcceptTick}
                 width={12}
                 height={12}
-                style={{ marginLeft: '2px' }}
+                className="waba-setup-tick-icon"
                 alt="edit-icon"
               />
             </div>
@@ -152,43 +135,199 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   const renderLoader = () => {
     return (
-    <div className='waba-setup-loader-container' style={{ marginBottom: '16px'}}>
- <div className='waba-setup-loader-container-loader'>
- 
- </div>
-    </div>
+      <div className="waba-setup-loader-container">
+        <div className="waba-setup-loader-container-loader"></div>
+      </div>
     );
   };
 
   const renderSuccessIcon = () => {
     return (
-      <div style={{ marginBottom: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-        <img src={SHARED_SVGS.SuccessTick} width={80} height={80} alt="success-icon" />
+      <div className="waba-setup-success-icon">
+        <img
+          src={SHARED_SVGS.SuccessTick}
+          width={80}
+          height={80}
+          alt="success-icon"
+        />
       </div>
     );
   };
 
   const renderFailedIcon = () => {
     return (
-      <div style={{ marginBottom: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-        <img src={SHARED_PNGS.FailedImage} width={120} height={120} alt="failed-icon" />
+      <div className="waba-setup-failed-icon">
+        <img
+          src={SHARED_PNGS.FailedImage}
+          width={120}
+          height={120}
+          alt="failed-icon"
+        />
       </div>
     );
   };
-  
+
   const renderFailedButtons = () => {
     return (
-      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '16px'}}>
-       
-        <ZoButton variant="secondary" label="Close" style={{ width: '200px', marginTop: '48px' }} onClick={() => {
-          onClose();
-        }} />
-         <ZoButton variant="primary" label="Try Again" style={{ width: '200px', marginTop: '48px' }} onClick={() => {
-          setWabaSetupStarted(false);
-          setWabaSetupDone(false);
-          setWabaSetupFailed(false);
-        }} />
+      <div className="waba-setup-failed-buttons">
+        <ZoButton
+          variant="secondary"
+          label="Close"
+          className="waba-setup-button"
+          onClick={() => {
+            onClose();
+          }}
+        />
+        <ZoButton
+          variant="primary"
+          label="Try Again"
+          className="waba-setup-button"
+          onClick={() => {
+            setWabaSetupStarted(false);
+            setWabaSetupDone(false);
+            setWabaSetupFailed(false);
+          }}
+        />
       </div>
+    );
+  };
+
+  const WABA_SETUP_MESSAGES = {
+    DEFAULT:
+      'To setup a WABA account META requires businesses to create a Facebook Business Profile and then create a WhatsApp Business Account for it. The sign-up process will run you through steps and help you create new business profile or use the existing profile and then create a WABA. ',
+    IN_PROGRESS:
+      'The setup is continuing in a new tab. Please follow the steps there to complete your WABA embedded sign up.',
+    FAILED: 'Click on try again to start the setup again.',
+    SUCCESS: 'WABA account created successfully!',
+  };
+
+
+
+  const renderInitialState = () => {
+    return (
+      <>
+        {renderIcons()}
+        <div className="waba-setup-status-text font-16-bold-tertiary">
+          Sign-up for Whatsapp Business Account (WABA)
+        </div>
+        <div
+          className="waba-setup-message font-14-regular-primary"
+          style={{ marginBottom: '60px' }}
+        >
+          {WABA_SETUP_MESSAGES.DEFAULT}
+        </div>
+        <div
+          style={{ marginBottom: '12px' }}
+          className="waba-setup-message font-14-regular-primary"
+        >
+          WhatsApp business account will be created with these details
+        </div>
+        {renderFirmDetails()}
+        {embeddedSignupLink && (
+          <EmbeddedLinkCard
+            onClick={() => {
+              setWabaSetupStarted(true);
+            }}
+            link={embeddedSignupLink}
+            onRegenerateLinkClick={() => {
+              generateEmbeddedSignupLink({
+                sellerWorkspaceId: sellerWorkspaceId,
+              });
+            }}
+            isLoading={generateEmbeddedSignupLinkResponse.isLoading}
+          />
+        )}
+        {!embeddedSignupLink && (
+          <div
+            style={{ marginBottom: '12px' }}
+            className="waba-setup-message font-14-regular-primary"
+          >
+            Click on the "Generate link" to generate a sign-up link{' '}
+          </div>
+        )}
+        {!embeddedSignupLink && (
+          <ZoButton
+            variant="primary"
+            label="Generate Link"
+            className="waba-setup-primary-button"
+            style={{ marginTop: '0px' }}
+            isLoading={generateEmbeddedSignupLinkResponse.isLoading}
+            onClick={() => {
+              generateEmbeddedSignupLink({
+                sellerWorkspaceId: sellerWorkspaceId,
+              });
+              isChecklistSidebarRendering &&
+                dispatch(updateChecklistItemCompleted('Generate WABA Link'));
+              dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+            }}
+            type="button"
+          />
+        )}
+      </>
+    );
+  };
+
+  const renderSetupStarted = () => {
+    return (
+      <>
+        {renderIcons()}
+        {renderLoader()}
+        <div className="waba-setup-status-text font-16-bold-tertiary">
+          WABA Creation in progress...
+        </div>
+        <div className="waba-setup-message font-14-regular-primary">
+          {WABA_SETUP_MESSAGES.IN_PROGRESS}
+        </div>
+        {/* <ZoButton
+          variant="primary"
+          label="Generate Link"
+          className="waba-setup-primary-button"
+          onClick={() => {
+            generateEmbeddedSignupLink({
+              sellerWorkspaceId: sellerWorkspaceId,
+            });
+            isChecklistSidebarRendering &&
+              dispatch(updateChecklistItemCompleted('Generate WABA Link'));
+            dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+          }}
+          type="button"
+        /> */}
+      </>
+    );
+  };
+
+  const renderSetupDone = () => {
+    return (
+      <>
+        {renderIcons()}
+        {renderSuccessIcon()}
+        <div className="waba-setup-status-text font-16-bold-tertiary">
+          WABA account created successfully!
+        </div>
+        <ZoButton
+          variant="primary"
+          label="Done"
+          className="waba-setup-primary-button"
+          onClick={onClose}
+          type="button"
+        />
+      </>
+    );
+  };
+
+  const renderSetupFailed = () => {
+    return (
+      <>
+        {renderIcons()}
+        {renderFailedIcon()}
+        <div className="waba-setup-status-text font-16-bold-tertiary">
+          WABA Account Creation Failed!
+        </div>
+        <div className="waba-setup-message font-14-regular-primary">
+          {WABA_SETUP_MESSAGES.FAILED}
+        </div>
+        {renderFailedButtons()}
+      </>
     );
   };
 
@@ -207,131 +346,17 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
             onClick={onClose}
           />
         </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            margin: '12px',
-            boxSizing: 'border-box',
-            border: '1px solid #D9D9D9',
-            borderRadius: '12px',
-            height: '100%',
-            background: 'white',
-          }}
-        >
-          {renderIcons()}
-          {wabaSetupStarted && renderLoader()}
-          {wabaSetupDone && renderSuccessIcon()}
-          {wabaSetupFailed && renderFailedIcon()}
-          <div
-            style={{
-              marginBottom: '10px',
-            }}
-            className={`font-16-bold-tertiary ${wabaSetupStarted ? 'font-16-bold-tertiary-waba-setup-started' : ''}`}
-          >
-            {wabaSetupStarted ? 'WABA Creation in progress...' : wabaSetupDone ? 'WABA account created successfully!' : wabaSetupFailed ? 'WABA Account Creation Failed!' : 'WABA Creation'}
-          </div>
-         {!wabaSetupDone && <div
-            className="font-14-regular-primary"
-            style={{
-              marginBottom: '36px',
-              marginRight: '36px',
-              marginLeft: '36px',
-              textAlign: 'center',
-              width: '400px',
-            }}
-          >
-           {wabaSetupStarted   ? 'The setup is continuing in a new tab. Please follow the steps there to complete your WABA embedded sign up.' : wabaSetupFailed ? 'Click on try again to start the setup again.' : 'To register a WABA number, a Facebook Business Manager and a Whatsapp Business Account are required.Both can be created during embedded signup.'}
-          </div>}
-          {!wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed && <div
-            style={{
-              marginRight: '38px',
-              marginLeft: '38px',
-              width: '400px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-              boxSizing: 'border-box',
-            }}
-            className="font-14-regular-primary"
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-start',
-                boxSizing: 'border-box',
-              }}
-            >
-              Choose the Service provider
-            </div>
-          </div>}
-         {!wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed && <div
-            style={{
-              marginBottom: '32px',
-              width: '100%',
-              paddingRight: '38px',
-              paddingLeft: '38px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxSizing: 'border-box',
-            }}
-          >
-            <ZoSelect
-              // title="Choose the Service Provider"
-              // titleClassName="font-14-regular-primary"
-              options={[]}
-              required={true}
-              disabled={true}
-              value={''}
-              placeholder="Redington"
-              onSelectValue={() => {}}
-              // value={value}
-              customZoContainerStyle={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxSizing: 'border-box',
-              }}
-              customInputStyle={{
-                width: '400px',
-                backgroundColor: '#F0F0F0',
-              }}
-            />
-          </div>}
-          {!wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed && renderFirmDetails()}
-          
-          {embeddedSignupLink && !wabaSetupStarted && !wabaSetupDone && (
-                <EmbeddedLinkCard onClick={() => {
-                  setWabaSetupStarted(true);
-                }} link={embeddedSignupLink} />
-              )}
-              {wabaSetupFailed && renderFailedButtons()}
-              {!wabaSetupFailed && <ZoButton
-                variant="primary"
-                label= {wabaSetupDone ? 'Done' : 'Generate Link'}
-                style={{ width: '400px', marginTop: '48px' }}
-                onClick={() => {
-                 if(!wabaSetupDone){
-                  generateEmbeddedSignupLink({
-                    sellerWorkspaceId: sellerWorkspaceId,
-                  });
-                  isChecklistSidebarRendering &&
-                    dispatch(
-                      updateChecklistItemCompleted('Generate WABA Link')
-                    );
-                  dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));}
-                 else {
-                  onClose();
-                } 
-              } }
-                type="button"
-              />}
-            
-         
+        <div className="waba-setup-content">
+          {wabaSetupStarted &&
+            !wabaSetupDone &&
+            !wabaSetupFailed &&
+            renderSetupStarted()}
+          {wabaSetupDone && renderSetupDone()}
+          {wabaSetupFailed && renderSetupFailed()}
+          {!wabaSetupStarted &&
+            !wabaSetupDone &&
+            !wabaSetupFailed &&
+            renderInitialState()}
         </div>
       </div>
     </DrawerWrapperNew>

@@ -1,4 +1,5 @@
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -68,6 +69,12 @@ import {
   updateChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
   updateActiveChecklistTaskItem,
+  updatePauseTourRun,
+  getPauseTourRun,
+  updateCurrentTourStepIndex,
+  getCurrentTourStepIndex,
+  getCloseDrawer,
+  updateCloseDrawer,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -196,6 +203,8 @@ const Customers: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
+  const shouldCloseDrawer = useAppSelector(getCloseDrawer);
+
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
@@ -297,6 +306,7 @@ const Customers: React.FC = () => {
     isChecklistSidebarRendering &&
       (() => {
         dispatch(updateChecklistItemCompleted('Review Customer List'));
+        dispatch(updateCurrentTourStepIndex(0));
         // setTimeout(
         //   () =>
         //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
@@ -765,39 +775,24 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
 
-  // useEffect(() => {
-  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
-  //     'cachedChecklistItemsSidebar'
-  //   );
-  //   try {
-  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
-  //       : {};
-  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
-  //       const updatedCurrentChecklistSidebarStatus =
-  //         currentChecklistSidebarStatus[userId]?.map((item) => {
-  //           return item?.name === 'Review Customer List'
-  //             ? { ...item, isCompleted: true }
-  //             : item;
-  //         });
-  //       console.log(
-  //         'Updating sidebar review customer list status : ',
-  //         updatedCurrentChecklistSidebarStatus
-  //       );
-  //       localStorage.setItem(
-  //         'cachedChecklistItemsSidebar',
-  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-  //       );
-  //       dispatch(
-  //         updateChecklistSidebarCompletionStatus({
-  //           [userId]: updatedCurrentChecklistSidebarStatus,
-  //         })
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('Error setting the local state: ', e);
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (shouldCloseDrawer === 'details') {
+      console.log(
+        'isOpenCustomerDetailsDrawer',
+        isCustomerDetailsDrawerOpen,
+        shouldCloseDrawer
+      );
+      setIsCustomerDetailsDrawerOpen(false);
+      dispatch(updateCloseDrawer(null));
+    }
+    if (shouldCloseDrawer === 'add') {
+      setIsOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+      dispatch(updateCloseDrawer(null));
+    }
+  }, [shouldCloseDrawer]);
 
   const goToSyncCustomers = () => {
     return navigateFunctions.navigateToSyncCustomers();
@@ -858,7 +853,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -972,6 +967,60 @@ const Customers: React.FC = () => {
                     <div
                       onClick={() => {
                         setSelectedAction(
+                          selectedAction === CustomerActions.BulkUpload
+                            ? ''
+                            : CustomerActions.BulkUpload
+                        );
+                        goToUploadOrder();
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.BulkUpload ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.BulkUploadIcon}
+                          width={18}
+                          height={18}
+                          colors={{
+                            fill:
+                              selectedAction ===
+                                CustomerActions.SyncFromWhatApp || hovered
+                                ? '#000'
+                                : '#000',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.SyncFromWhatApp || hovered
+                                  ? theme.text.primary
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 8,
+                            },
+                          ]}
+                        >
+                          {CustomerActions.BulkUpload}
+                        </Text>
+                      </View>
+                    </div>
+                  )}
+                </Hoverable>
+
+                <Hoverable>
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
+                        goToUploadOrder();
+                        setSelectedAction(
                           selectedAction === CustomerActions.SyncFromWhatApp
                             ? ''
                             : CustomerActions.SyncFromWhatApp
@@ -1014,59 +1063,6 @@ const Customers: React.FC = () => {
                           ]}
                         >
                           {CustomerActions.SyncFromWhatApp}
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        goToUploadOrder();
-                        setSelectedAction(
-                          selectedAction === CustomerActions.BulkUpload
-                            ? ''
-                            : CustomerActions.BulkUpload
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.BulkUpload ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.BulkUploadIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.BulkUpload ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction === CustomerActions.BulkUpload ||
-                                hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.BulkUpload}
                         </Text>
                       </View>
                     </div>
@@ -1415,7 +1411,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -1965,6 +1961,7 @@ const Customers: React.FC = () => {
             isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
+          position: 'relative',
           borderRadius: 6,
           borderWidth: 1,
           borderStyle: 'solid',
@@ -2186,6 +2183,7 @@ const Customers: React.FC = () => {
               flexDirection: 'column',
             }}
             className="customer-screen-list-view"
+            id="tour-customer-step-1"
           >
             <CustomersData
               customersList={listData}

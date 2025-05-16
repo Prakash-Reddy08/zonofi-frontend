@@ -502,6 +502,15 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 <DetailsItem heading="" value={customerDetails.pincode} />.
               </span>
             )}
+            {!customerDetails?.address &&
+              !customerDetails?.cityName &&
+              !customerDetails.state &&
+              !customerDetails.pincode && (
+                <span className="no-data-text primary-font-regular">
+                  No physical address added. Enter address for billing and
+                  regulatory purposes.
+                </span>
+              )}
           </div>
           <h3 style={{ fontFamily: 'Segoe-UI-VF', paddingTop: '12px' }}>
             Shipping Address
@@ -540,6 +549,15 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                 .
               </span>
             )}
+            {!customerDetails?.shippingAddress &&
+              !customerDetails?.shippingCityName &&
+              !customerDetails.ShippingState &&
+              !customerDetails.shippingPincode && (
+                <span className="no-data-text primary-font-regular">
+                  No shipping address defined. Required for delivery and
+                 fulfillment.
+                </span>
+              )}
           </div>
         </div>
       ),
@@ -553,7 +571,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             <div className="width" style={styles.width}>
               <DetailsItem
                 heading={'GST Number'}
-                value={customerDetails?.gstNumber}
+                value={customerDeta ils?.gstNumber}
               />
             </div>
             <DetailsItem

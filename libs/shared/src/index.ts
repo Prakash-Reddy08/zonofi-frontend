@@ -130,3 +130,4 @@ export * from './lib/spotlight-card/SpotlightCard';
 export * from './lib/checklist-template/addChecklistTemplate';
 export * from './lib/progress-bar/progress-bar';
 export * from './lib/info-tooltip/info-tooltip';
+export * from './lib/custom-beacon/custom-beacon';

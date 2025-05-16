@@ -12,6 +12,7 @@ import {
   getChecklistSidebarCompletionStatus,
   getUserId,
   getActiveChecklistTaskItem,
+  getCurrentTourStepIndex,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -21,6 +22,8 @@ import {
   TabNavigator,
   Environment,
   SHARED_SVGS,
+  globalStyles,
+  CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Drawer } from '@mui/material';
@@ -72,6 +75,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     getChecklistSidebarCompletionStatus
   );
   const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
+  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

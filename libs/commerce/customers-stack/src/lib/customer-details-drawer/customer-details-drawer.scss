@@ -18,7 +18,7 @@ $text-color: black;
 
     &:hover {
       color: $text-color;
-      background-color: #EBF6FD;
+      background-color: #ebf6fd;
       color: $primary-color;
     }
   }
@@ -27,6 +27,8 @@ $text-color: black;
 .customer-details-drawer-edit-icon {
   padding: 0;
   margin: 0;
+
+  position: relative;
 
   .edit-button {
     background: none;
@@ -41,7 +43,7 @@ $text-color: black;
 
     &:hover {
       color: $text-color;
-      background-color: #EBF6FD;
+      background-color: #ebf6fd;
       color: $primary-color;
     }
   }
