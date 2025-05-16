@@ -129,3 +129,4 @@ export * from './lib/empty-view-new';
 export * from './lib/spotlight-card/SpotlightCard';
 export * from './lib/checklist-template/addChecklistTemplate';
 export * from './lib/progress-bar/progress-bar';
+export * from './lib/info-tooltip/info-tooltip';

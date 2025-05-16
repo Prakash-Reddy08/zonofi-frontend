@@ -5,6 +5,7 @@ import { Font } from '../types';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { Divider } from 'react-native-paper';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
+import { InfoTooltip } from '../info-tooltip/info-tooltip';
 
 export interface DetailsItemProps {
   heading?: string;
@@ -15,6 +16,7 @@ export interface DetailsItemProps {
   textColor?: string;
   headingFontSize?: number;
   valueFontSize?: number;
+  headingColor?: string;
   padding?: boolean;
   underline?: boolean;
   horizontalLine?: boolean;
@@ -22,6 +24,10 @@ export interface DetailsItemProps {
   fullAmount?: string;
   marginVertical?: number;
   ellipsisEnabled?: boolean;
+  tooltip?: {
+    path: string[];
+    dataKey: string;
+  };
 }
 
 const truncateText = (
@@ -44,6 +50,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   textColor,
   headingFontSize,
   valueFontSize,
+  headingColor,
   padding,
   underline = false,
   horizontalLine = false,
@@ -51,6 +58,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   valueTextId,
   fullAmount,
   ellipsisEnabled = false,
+  tooltip,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,19 +75,25 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
         ]}
       >
         {heading && (
-          <Text
-            style={[
-              headingFont ?? theme.fontConfig.regular,
-              {
-                color: '#8C8C8C',
-                paddingBottom: padding ? 0 : 4,
-                fontSize: headingFontSize ?? 12,
-              },
-            ]}
-          >
-            {truncateText(heading, 15, ellipsisEnabled)}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text
+              style={[
+                headingFont ?? theme.fontConfig.regular,
+                {
+                  color: '#8C8C8C',
+                  paddingBottom: padding ? 0 : 4,
+                  fontSize: headingFontSize ?? 12,
+                },
+              ]}
+            >
+              {truncateText(heading, 15, ellipsisEnabled)}
+            </Text>
+            {tooltip && (
+              <InfoTooltip path={tooltip.path} title={tooltip.dataKey} />
+            )}
+          </View>
         )}
+
         {!_.isNull(value) || !_.isUndefined(value) ? (
           <View
             style={{
