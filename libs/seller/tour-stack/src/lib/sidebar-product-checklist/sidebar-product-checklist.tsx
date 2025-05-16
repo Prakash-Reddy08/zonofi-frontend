@@ -2,8 +2,9 @@ import React from 'react';
 import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
+import { SidebarCustomerChecklist } from '../types';
 
-export const SidebarProductChecklist: React.FC<any> = ({
+export const SidebarProductChecklist: React.FC<SidebarCustomerChecklist> = ({
   expanded,
   getChecklistItemCompletionStatus,
   handleChange,
