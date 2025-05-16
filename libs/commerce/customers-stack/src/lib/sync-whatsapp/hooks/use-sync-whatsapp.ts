@@ -378,14 +378,42 @@ export const useSyncWhatsapp = () => {
       createBulkWAHACustomersResponse?.data &&
       createBulkWAHACustomersResponse?.isSuccess
     ) {
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: 'Success',
-          description: `Customers Created Successfully`,
-          type: MultiToastType.SUCCESS,
-        })
-      );
+      if (
+        createBulkWAHACustomersResponse?.data &&
+        Object.keys(createBulkWAHACustomersResponse?.data)?.includes('errors')
+      ) {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'ERROR',
+            description: `${
+              //@ts-ignore
+              createBulkWAHACustomersResponse?.data?.errors?.message ??
+              'customer creation is Failed'
+            }`,
+            type: MultiToastType.ERROR,
+          })
+        );
+      } else {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Success',
+            description: `Customers Created Successfully`,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+        if (selectedGroup?.id) {
+          getWahaGroupMembers({
+            sellerWorkspaceId: workspaceId,
+            body: {
+              groupIds: [selectedGroup?.id],
+              id: selectedWahaId,
+            },
+          });
+        }
+      }
+
       // navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
     }
   }, [createBulkWAHACustomersResponse]);
