@@ -3,7 +3,7 @@ import { isEmpty, isUndefined } from 'lodash';
 import {
   CampaignActionType,
   isOpenDrawerProps,
-  CampaignDataProps
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
@@ -35,23 +35,19 @@ export const useFooter = (props: FooterProps) => {
       case 'Details':
         return (
           _.isEmpty(error) &&
-          (
-            ((!_.isEmpty(fileData?.uri) && campaignData?.productView === 'LIST')) ||
-          campaignData?.productView === 'GALLERY' ||
-          (!_.isEmpty(fileData?.uri) &&
-          campaignData.productView === 'CUSTOM' &&
-          (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
-          campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
-          campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' 
-          )
-          ) ||
-          (
-            campaignData.productView === 'CUSTOM' &&
-            campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
-            !_.isEmpty(campaignData.headerDetails?.headerText)
-          ) ||
-           _.isEmpty(campaignData.headerDetails?.campaignHeaderFormat)
-        ) &&
+          ((!_.isEmpty(fileData?.uri) &&
+            campaignData?.productView === 'LIST') ||
+            campaignData?.productView === 'GALLERY' ||
+            (!_.isEmpty(fileData?.uri) &&
+              campaignData.productView === 'CUSTOM' &&
+              (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+                campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
+                campaignData.headerDetails?.campaignHeaderFormat ===
+                  'DOCUMENT')) ||
+            (campaignData.productView === 'CUSTOM' &&
+              campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
+              !_.isEmpty(campaignData.headerDetails?.headerText)) ||
+            _.isEmpty(campaignData.headerDetails?.campaignHeaderFormat)) &&
           ((campaignData?.whatsAddEnabled &&
             !_.isEmpty(campaignData?.postId) &&
             !_.isEmpty(campaignData?.AddId)) ||
@@ -66,10 +62,15 @@ export const useFooter = (props: FooterProps) => {
         return !isEmpty(customersIds);
       case 'Preview':
         return (
-          !campaignData?.scheduleEnable ||
-          (!_.isEmpty(campaignData?.startDate) &&
-            !_.isEmpty(campaignData?.startTime) &&
-            _.isEmpty(campaignData?.dateError))
+          (!campaignData?.scheduleEnable ||
+            (!_.isEmpty(campaignData?.startDate) &&
+              !_.isEmpty(campaignData?.startTime))) &&
+          (!campaignData?.campaignFrequencyEnable ||
+            (!_.isEmpty(campaignData?.campaignFrequency?.startDate) &&
+              !_.isEmpty(campaignData?.campaignFrequency?.startTime) &&
+              !_.isEmpty(campaignData?.campaignFrequency?.repeatFrequency) &&
+              !_.isEmpty(campaignData?.campaignFrequency?.repeatType) &&
+              !_.isEmpty(campaignData?.campaignFrequency?.endDate)))
         );
       default:
         return true;
@@ -82,6 +83,12 @@ export const useFooter = (props: FooterProps) => {
         (campaignData?.scheduleEnable &&
           (_.isEmpty(campaignData?.startDate) ||
             _.isEmpty(campaignData?.startTime))) ||
+        (campaignData?.campaignFrequencyEnable &&
+          (_.isEmpty(campaignData?.campaignFrequency?.startDate) ||
+            _.isEmpty(campaignData?.campaignFrequency?.startTime) ||
+            _.isEmpty(campaignData?.campaignFrequency?.repeatFrequency) ||
+            _.isEmpty(campaignData?.campaignFrequency?.repeatType) ||
+            _.isEmpty(campaignData?.endDate))) ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
         (campaignData?.whatsAddEnabled
           ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)
@@ -93,15 +100,11 @@ export const useFooter = (props: FooterProps) => {
           _.isEmpty(campaignData.imageUri) &&
           campaignData.productView === 'CUSTOM' &&
           (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
-          campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
-          campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' 
-          )
-        ) ||
-        (
-          campaignData.productView === 'CUSTOM' &&
+            campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
+            campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT')) ||
+        (campaignData.productView === 'CUSTOM' &&
           campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
-          _.isEmpty(campaignData.headerDetails?.headerText)
-        )  
+          _.isEmpty(campaignData.headerDetails?.headerText))
       : false;
 
   return {
