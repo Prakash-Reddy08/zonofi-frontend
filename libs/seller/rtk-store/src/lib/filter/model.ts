@@ -97,6 +97,9 @@ export enum ListInputItemOptions {
   formCustomers = 'Customer',
   state = 'States',
   pincode = 'Pin Code',
+  category = 'Categories',
+  division = 'Divisions',
+  refOrderNumber = 'Order Number',
 }
 
 export enum TreeInputItemOptions {

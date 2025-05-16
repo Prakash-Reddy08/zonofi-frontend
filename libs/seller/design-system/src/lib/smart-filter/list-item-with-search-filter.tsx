@@ -10,6 +10,7 @@ import {
   InputItem,
   ListInputItemOptionsWithSearch,
   SiftScreenEnum,
+  updateIndividualSiftByKeyAndScreen,
   updateListInputItem,
   updateListInputItemWithSearch,
   updateSiftByScreen,
@@ -27,11 +28,11 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
   type,
   siftScreenType,
 }) => {
-  let storeFilterInputs: any = {};
+  let allFilters: any = {};
   if (siftScreenType) {
-    storeFilterInputs = useAppSelector(getSiftByScreen(siftScreenType));
+    allFilters = useAppSelector(getSiftByScreen(siftScreenType));
   }
-  const filters = storeFilterInputs?.customer || [];
+  const filters = allFilters?.customer || [];
   const workspaceId = useAppSelector(getWorkspaceId);
   const [searchKey, setSearchKey] = useState<string>('');
   const [searchThreadsAPI, searchThreadsAPIResponse] =
@@ -107,11 +108,10 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
                 console.log(siftScreenType);
                 if (siftScreenType) {
                   dispatch(
-                    updateSiftByScreen({
+                    updateIndividualSiftByKeyAndScreen({
+                      value: data,
+                      key: 'customer',
                       screen: siftScreenType,
-                      filters: {
-                        customer: data,
-                      },
                     })
                   );
                 }

@@ -825,7 +825,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 return (
                   <div>
                     <DummySmartFilterCheckListItem
-                      key={i}
+                      key={listKey}
                       eitherOr={item?.eitherOr || false}
                       setSelectedValue={(id, value, isSelected) => {
                         const newValue = filterArr?.map((item: any) => {
@@ -1244,11 +1244,26 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     } else if (
       listInputItemOptions?.includes(selectedFilterTab as ListInputItemOptions)
     ) {
-      const listArray = getListInputItem()?.filter(
-        (item) => {
-    console.log(ListInputItemOptions[item?.title as keyof typeof ListInputItemOptions] === selectedFilterTab, selectedFilterTab, ListInputItemOptions[item?.title as keyof typeof ListInputItemOptions], item, 'item?.title === selectedFilterTab');
-          return (!_.isNull(item?.contents) && (selectedFilterTab === (ListInputItemOptions[item?.title as keyof typeof ListInputItemOptions])))}
-      );
+      const listArray = getListInputItem()?.filter((item) => {
+        console.log(
+          ListInputItemOptions[
+            item?.title as keyof typeof ListInputItemOptions
+          ] === selectedFilterTab,
+          selectedFilterTab,
+          ListInputItemOptions[
+            item?.title as keyof typeof ListInputItemOptions
+          ],
+          item,
+          'item?.title === selectedFilterTab'
+        );
+        return (
+          !_.isNull(item?.contents) &&
+          selectedFilterTab ===
+            ListInputItemOptions[
+              item?.title as keyof typeof ListInputItemOptions
+            ]
+        );
+      });
       return [...listArray].length > 0 ? [...listArray] : [];
     } else if (
       arithmeticInputItemOptions?.includes(
