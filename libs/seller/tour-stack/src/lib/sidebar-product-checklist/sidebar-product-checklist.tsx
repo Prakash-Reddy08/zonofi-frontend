@@ -1,4 +1,5 @@
 import React from 'react';
+import './sidebar-product-checklist.scss';
 import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
@@ -14,11 +15,8 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
 }) => {
   return expanded !== 'panel2' ? (
     <div
+      className="sidebar-product-checklist-container"
       style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderRadius: '6px',
         padding: getChecklistItemCompletionStatus('Create Your Digital Catalog')
           ? '2px'
           : 0,
@@ -38,112 +36,35 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
         <div
+          className="sidebar-product-checklist-card-wrapper"
           style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderRadius: '6px',
-            width: '100%',
             padding: getChecklistItemCompletionStatus(
               'Create Your Digital Catalog'
             )
               ? '2px'
               : '0px',
-            boxSizing: 'border-box',
-            background:
-              'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
           }}
         >
           <Accordion
             expanded={false}
             onChange={handleChange('panel2')}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              padding: '12px 10px',
-              width: '100%',
-              boxSizing: 'border-box',
-              borderRadius: '6px',
-              margin: 0,
-              opacity: 1,
-              // '&:before': { display: 'none' },
-              backdropFilter: 'blur(4px)',
-              ZIndex: 10,
-              background:
-                'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-              transition: 'all 0.3s ease-in-out',
-              '& .MuiCollapse-root': {
-                transition: 'height 0.3s ease-in-out !important',
-              },
-
-              // Make the expand icon rotate smoothly
-              '& .MuiAccordionSummary-expandIconWrapper': {
-                transition: 'transform 0.3s ease-in-out !important',
-              },
-
-              // Ensure background color transitions smoothly
-              '&.Mui-expanded': {
-                transition:
-                  'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
-              },
-
-              '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
-                {
-                  fill: 'white',
-                  transition: 'fill 0.3s ease-in-out',
-                },
-            }}
+            className="sidebar-product-checklist-accordion"
           >
             <AccordionSummary
+              className="sidebar-product-checklist-summary"
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
-              sx={{
-                width: '100%',
-                padding: '0px !important',
-                margin: '0px !important',
-                minHeight: '0px !important',
-                '&.MuiAccordionSummary-root .MuiAccordionSummary-content': {
-                  padding: '0px !important',
-                  margin: '0px !important',
-                },
-              }}
             >
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                  alignItems: 'flex-start',
-                  width: '100%',
-                }}
-              >
+              <div className="sidebar-product-checklist-summary-content">
                 {getChecklistItemCompletionStatus(
                   'Create Your Digital Catalog'
                 ) && (
-                  <span
-                    className="primary-font-semibold"
-                    style={{
-                      display: 'flex',
-                      padding: '2px 8px',
-                      borderRadius: '50px',
-                      background:
-                        'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
-                      fontSize: '10px',
-                      lineHeight: '14px',
-                    }}
-                  >
+                  <span className="primary-font-semibold sidebar-product-checklist-step-tag">
                     STEP 2 - Completed
                   </span>
                 )}
-                <div style={{ display: 'flex', gap: '4px' }}>
+                <div className="sidebar-product-checklist-title-row">
                   <SHARED_SVGS.ManageCatalogueComp width={22} height={22} />
-                  <span
-                    className="primary-font-semibold"
-                    style={{
-                      fontSize: '14px',
-                      lineHeight: '20px',
-                      color: 'white',
-                    }}
-                  >
+                  <span className="primary-font-semibold sidebar-product-checklist-title-text">
                     Manage Catalogue
                   </span>
                 </div>
@@ -154,180 +75,49 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
       </SpotlightCard>
     </div>
   ) : (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        position: 'relative',
-        borderRadius: '6px',
-        padding: '2px',
-        background:
-          'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
-        width: 'auto', // Adjust based on your needs
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          borderRadius: '6px',
-          width: '100%',
-          padding: '0px',
-          boxSizing: 'border-box',
-          background:
-            'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
-        }}
-      >
+    <div className="sidebar-product-checklist-border">
+      <div className="sidebar-product-checklist-card-wrapper">
         <Accordion
+          className="sidebar-product-checklist-accordion"
           expanded={true}
           onChange={handleChange('panel2')}
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            padding: '12px 10px',
-            width: '100%',
-            boxSizing: 'border-box',
-            borderRadius: '6px',
-            margin: 0,
-            opacity: 1,
-            // '&:before': { display: 'none' },
-            background:
-              'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-
-            '& .MuiCollapse-root': {
-              transition: 'height 0.3s ease-in-out !important',
-            },
-
-            // Make the expand icon rotate smoothly
-            '& .MuiAccordionSummary-expandIconWrapper': {
-              transition: 'transform 0.3s ease-in-out !important',
-            },
-
-            // Ensure background color transitions smoothly
-            '&.Mui-expanded': {
-              transition:
-                'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
-            },
-
-            '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
-              {
-                fill: 'white',
-                transition: 'fill 0.3s ease-in-out',
-              },
-          }}
         >
           <AccordionSummary
             expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
-            sx={{
-              width: '100%',
-              padding: '0px !important',
-              margin: '0px !important',
-              minHeight: '0px !important',
-              '&.MuiAccordionSummary-root .MuiAccordionSummary-content': {
-                padding: '0px !important',
-                margin: '0px !important',
-              },
-            }}
+            className="sidebar-product-checklist-summary"
           >
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-                alignItems: 'flex-start',
-                width: '100%',
-              }}
-            >
+            <div className="sidebar-product-checklist-summary-content">
               {expanded === 'panel2' && (
-                <span
-                  className="primary-font-semibold"
-                  style={{
-                    display: 'flex',
-                    padding: '2px 8px',
-                    borderRadius: '50px',
-                    background:
-                      'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
-                    fontSize: '10px',
-                    lineHeight: '14px',
-                  }}
-                >
+                <span className="primary-font-semibold sidebar-product-checklist-step-tag">
                   STEP 2{' '}
                   {getChecklistItemCompletionStatus(
                     'Create Your Digital Catalog'
                   ) && '- Completed'}
                 </span>
               )}
-              <div style={{ display: 'flex', gap: '4px' }}>
+              <div className="sidebar-product-checklist-title-row">
                 <SHARED_SVGS.ManageCatalogueComp width={22} height={22} />
-                <span
-                  className="primary-font-semibold"
-                  style={{
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    color: 'black',
-                  }}
-                >
+                <span className="primary-font-semibold sidebar-product-checklist-title-text">
                   Manage Catalogue
                 </span>
               </div>
               {expanded === 'panel2' && (
-                <div
-                  style={{
-                    background:
-                      'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
-                    height: '1px',
-                    width: '100%',
-                  }}
-                />
+                <div className="sidebar-product-checklist-divider" />
               )}
             </div>
           </AccordionSummary>
-          <AccordionDetails sx={{ padding: 0, margin: 0 }}>
-            <div
-              className="primary-font-semibold"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                width: '100%',
-                gap: '2px',
-                fontSize: '14px',
-                lineHeight: '20px',
-              }}
-            >
+          <AccordionDetails className="sidebar-product-checklist-details">
+            <div className="primary-font-semibold sidebar-product-checklist-items-container">
               {updatedCachedChecklistItems?.slice(3, 6)?.map((item) => (
                 <div
                   key={item?.id}
-                  style={{
-                    display: 'flex',
-                    gap: '6px',
-                    padding: '2px 0px 2px 0px',
-                    boxSizing: 'border-box',
-                    justifyContent: 'space-between',
-                    cursor: 'pointer',
-                  }}
+                  className="sidebar-product-checklist-item"
                   onClick={() => {
                     handleChecklistItemClick(item);
                   }}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      gap: '6px',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '20px',
-                        height: '20px',
-                      }}
-                    >
+                  <div className="sidebar-product-checklist-item-container">
+                    <div className="sidebar-product-checklist-item-status">
                       <CustomSvg
                         colors={{
                           fill: item?.isCompleted
@@ -361,15 +151,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
                     </span>
                   </div>
                   {getActiveChecklistItem(item) && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '2px 0px 2px 0px',
-                        boxSizing: 'border-box',
-                      }}
-                    >
+                    <div className="sidebar-product-checklist-item-active">
                       <CustomSvg
                         colors={{ fill: '#32A7E8' }}
                         svg={SHARED_SVGS.RightArrowComp}
