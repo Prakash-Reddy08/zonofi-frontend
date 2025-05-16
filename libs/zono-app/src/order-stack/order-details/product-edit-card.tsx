@@ -175,7 +175,7 @@ export const ProductEditCard: React.FC<Props> = ({
             <View style={[globalStyles.flexColumn]}>
               <View
                 style={[
-                  globalStyles.flexRow,
+                  globalStyles.flexRowAlCenter,
                   globalStyles.flexWrap,
                   {
                     rowGap: 0,
@@ -199,7 +199,8 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
                 {isRemapable && (
                   <TouchableOpacity
-                    style={globalStyles.mT4}
+                    hitSlop={globalStyles.hitSlopStyle}
+                    activeOpacity={0.7}
                     onPress={() => {
                       onRemap?.(data);
                     }}
@@ -245,9 +246,7 @@ export const ProductEditCard: React.FC<Props> = ({
                         style={[
                           globalStyles.ttHovesMedium12,
                           globalStyles.mH2,
-                          {
-                            color: colors['lightTheme'].black,
-                          },
+                          { color: colors['lightTheme'].black },
                         ]}
                       >
                         {Strings.DOT_SEPERATOR_M}
@@ -260,9 +259,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     <Text
                       style={[
                         globalStyles.ttHovesMedium12,
-                        {
-                          color: colors['lightTheme'].brandiesBlue,
-                        },
+                        { color: colors['lightTheme'].brandiesBlue },
                       ]}
                     >
                       {Strings.PLUS_DISCOUNT}

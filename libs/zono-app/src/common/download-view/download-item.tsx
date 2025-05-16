@@ -88,6 +88,7 @@ export const DownloadItem: React.FC<Props> = ({
         disabled={isLoading}
         style={[globalStyles.pH4]}
         activeOpacity={0.7}
+        hitSlop={globalStyles.hitSlopStyle}
       >
         {isLoading ? (
           <ActivityIndicator

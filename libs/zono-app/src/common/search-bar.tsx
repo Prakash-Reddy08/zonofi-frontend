@@ -22,6 +22,7 @@ import { Tag } from './tag';
 import { Text } from './text';
 import { SVGS } from '../assets';
 import { TextInput } from './text-input';
+import { isIos } from '@zonofi/common';
 
 const IMAGE_SIZE = 22;
 interface SearchBarProps {
@@ -53,11 +54,7 @@ interface SearchBarProps {
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
-  placeHolderStyle = [
-    globalStyles.height47,
-    globalStyles.pV0,
-    globalStyles.ttHovesMedium15,
-  ],
+  placeHolderStyle = [],
   containerStyle = [],
   searchParentViewStyle,
   crossIcon = false,
@@ -149,7 +146,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               textColor={colors['lightTheme'].white}
               backgroundColor={colors['lightTheme'].black}
               variant="small"
-              containerStyle={[globalStyles.pV8]}
+              containerStyle={[
+                globalStyles.pV8,
+                globalStyles.pH6,
+                isIos() && globalStyles.mR6,
+              ]}
             />
           )}
           {showSearchIcon && (
@@ -204,6 +205,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             style={[
               placeHolderStyle,
               globalStyles.flex1,
+              globalStyles.height47,
+              globalStyles.pV0,
+              globalStyles.ttHovesMedium15,
               { color: colors['lightTheme'].black },
             ]}
             onChangeText={onChangeTextHandler}

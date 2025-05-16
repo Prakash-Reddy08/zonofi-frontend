@@ -24,7 +24,7 @@ export const PromotionsSearchScreen: React.FC<
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper statusColor={colors['lightTheme'].background}>
       <Animated.View
         entering={SlideInRight.duration(300)}
         exiting={SlideOutLeft.duration(300)}

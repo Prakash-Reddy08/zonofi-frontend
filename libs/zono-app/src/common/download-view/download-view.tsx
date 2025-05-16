@@ -32,7 +32,12 @@ export const DownloadView: React.FC<DownloadViewProps> = (props) => {
           globalStyles.flex1,
         ]}
       >
-        <TouchableOpacity style={[globalStyles.flex1]} onPress={onClose}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[globalStyles.flex1]}
+          onPress={onClose}
+          hitSlop={globalStyles.hitSlopStyle}
+        >
           <Icon
             type="antdesign"
             name="close"
