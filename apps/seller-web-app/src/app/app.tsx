@@ -15,6 +15,7 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+import { getTourProgress } from '@zonofi/seller-tour-stack';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { i18nResources } from '@zonofi/i18n';
@@ -84,10 +85,6 @@ const InnerApp: React.FC = () => {
 };
 
 const App: React.FC = () => {
-  useEffect(() => {
-    loadFacebookSDK();
-  }, []);
-
   const [i18nReady, setI18nReady] = useState(false);
 
   useEffect(() => {
@@ -106,6 +103,14 @@ const App: React.FC = () => {
     } else {
       setI18nReady(true);
     }
+  }, []);
+
+  useEffect(() => {
+    loadFacebookSDK();
+  }, []);
+
+  useEffect(() => {
+    getTourProgress();
   }, []);
 
   if (!i18nReady) return <div>Loading...</div>;

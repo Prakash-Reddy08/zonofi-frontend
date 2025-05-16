@@ -9,7 +9,7 @@ import {
   SellerPrimarySidebar,
 } from './helpers/seller-primary';
 import {
-  getShowChecklistSidebar,
+  getIsTourActive,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -32,7 +32,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
   const shouldChecklistSidebarBeRendered =
-    useAppSelector(getShowChecklistSidebar) &&
+    useAppSelector(getIsTourActive) &&
     location.pathname !== ALL_ROUTES.HOME_PAGE.path;
 
   if (['super-admin', 'support'].includes(loggedInUserType))

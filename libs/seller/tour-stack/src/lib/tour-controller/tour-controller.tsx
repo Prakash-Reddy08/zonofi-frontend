@@ -1,4 +1,3 @@
-import './tour-guide.scss';
 import { Modal } from '@zonofi/shared';
 import Joyride, { Step } from 'react-joyride';
 import React, { useEffect, useState } from 'react';
@@ -14,8 +13,9 @@ import {
 import _ from 'lodash';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
+import './tour-controller.scss';
 
-export const TourGuide: React.FC<{
+export const TourController: React.FC<{
   run?: boolean;
 }> = ({ run = false }) => {
   const [tourSteps, setTourSteps] = useState<Step[]>();
