@@ -1,4 +1,5 @@
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -68,6 +69,12 @@ import {
   updateChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
   updateActiveChecklistTaskItem,
+  updatePauseTourRun,
+  getPauseTourRun,
+  updateCurrentTourStepIndex,
+  getCurrentTourStepIndex,
+  getCloseDrawer,
+  updateCloseDrawer,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -93,7 +100,7 @@ import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { get, isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
-import { CfaSelectionModal } from '@zonofi/commerce-common';
+import { CfaSelectionModal, TourGuide } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
@@ -129,6 +136,9 @@ const Customers: React.FC = () => {
 
   const location = useLocation();
 
+  const [runCustomerTour, setRunCustomerTour] = useState<boolean>(false);
+
+  const shouldPauseTourExecution = useAppSelector(getPauseTourRun);
   const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
@@ -195,6 +205,8 @@ const Customers: React.FC = () => {
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
+  const shouldCloseDrawer = useAppSelector(getCloseDrawer);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -297,6 +309,7 @@ const Customers: React.FC = () => {
     isChecklistSidebarRendering &&
       (() => {
         dispatch(updateChecklistItemCompleted('Review Customer List'));
+        dispatch(updateCurrentTourStepIndex(0));
         // setTimeout(
         //   () =>
         //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
@@ -765,39 +778,30 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
 
-  // useEffect(() => {
-  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
-  //     'cachedChecklistItemsSidebar'
-  //   );
-  //   try {
-  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
-  //       : {};
-  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
-  //       const updatedCurrentChecklistSidebarStatus =
-  //         currentChecklistSidebarStatus[userId]?.map((item) => {
-  //           return item?.name === 'Review Customer List'
-  //             ? { ...item, isCompleted: true }
-  //             : item;
-  //         });
-  //       console.log(
-  //         'Updating sidebar review customer list status : ',
-  //         updatedCurrentChecklistSidebarStatus
-  //       );
-  //       localStorage.setItem(
-  //         'cachedChecklistItemsSidebar',
-  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-  //       );
-  //       dispatch(
-  //         updateChecklistSidebarCompletionStatus({
-  //           [userId]: updatedCurrentChecklistSidebarStatus,
-  //         })
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('Error setting the local state: ', e);
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (response?.data?.customers?.length > 0) {
+      setRunCustomerTour(true);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (shouldCloseDrawer === 'details') {
+      console.log(
+        'isOpenCustomerDetailsDrawer',
+        isCustomerDetailsDrawerOpen,
+        shouldCloseDrawer
+      );
+      setIsCustomerDetailsDrawerOpen(false);
+      dispatch(updateCloseDrawer(null));
+    }
+    if (shouldCloseDrawer === 'add') {
+      setIsOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+      dispatch(updateCloseDrawer(null));
+    }
+  }, [shouldCloseDrawer]);
 
   const goToSyncCustomers = () => {
     return navigateFunctions.navigateToSyncCustomers();
@@ -858,7 +862,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -1415,7 +1419,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -1965,6 +1969,7 @@ const Customers: React.FC = () => {
             isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
+          position: 'relative',
           borderRadius: 6,
           borderWidth: 1,
           borderStyle: 'solid',
@@ -2186,6 +2191,7 @@ const Customers: React.FC = () => {
               flexDirection: 'column',
             }}
             className="customer-screen-list-view"
+            id="tour-customer-step-1"
           >
             <CustomersData
               customersList={listData}
@@ -2357,6 +2363,9 @@ const Customers: React.FC = () => {
             navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
           }}
         />
+      )}
+      {response?.isSuccess && response?.data?.customers?.length > 0 && (
+        <TourGuide run={runCustomerTour} />
       )}
     </>
   );

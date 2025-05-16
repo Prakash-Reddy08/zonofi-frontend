@@ -27,3 +27,4 @@ export * from './payment-remainder-drawer';
 export * from './invoice-message-status';
 export * from './invoice-engaged-status';
 export * from './send-invoice';
+export * from './tour-guide/tour-guide';
