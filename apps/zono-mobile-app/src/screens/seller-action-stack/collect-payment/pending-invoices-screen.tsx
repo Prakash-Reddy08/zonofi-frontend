@@ -22,6 +22,7 @@ import {
   SearchableHeader,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
+import { isIos } from '@zonofi/common';
 
 export const PendingInvoicesScreen: FC<
   SellerActionStackNavProps<'PendingInvoicesScreen'>
@@ -81,7 +82,7 @@ export const PendingInvoicesScreen: FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           globalStyles.posLeft10,
           globalStyles.posRight10,
         ]}

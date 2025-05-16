@@ -34,6 +34,7 @@ import {
   updateAllSelectedItem,
 } from '@zonofi/seller-rtk-store';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { isIos } from '@zonofi/common';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -272,7 +273,7 @@ export const CollectPaymentScreen: FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}

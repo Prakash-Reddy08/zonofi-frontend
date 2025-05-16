@@ -4,7 +4,7 @@ import { colors, globalStyles } from '../../../styles';
 import { AnimatedTextInput } from '../../../common';
 import { Strings } from '../../../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
-import { valueRequired } from '@zonofi/common';
+import { isIos, valueRequired } from '@zonofi/common';
 import { formatToIndianCurrency } from '../../../helpers';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -31,11 +31,11 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
       ref: amountRef,
       value: formatToIndianCurrency(state.amount),
       label: ` ${Strings.AMOUNT} `,
-      prefix: Strings.RUPEE_SIGN,
+      prefix: `${Strings.RUPEE_SIGN} `,
       maxLength: 16,
       placeholder: Strings.ENTER_AMOUNT,
       onChangeText: (text: string) => onChangeText('amount', text),
-      textInputheight: 50,
+      textInputheight: isIos() ? 25 : 50,
       keyboardType: InputKeyboardType.NUMBER,
       validationRules: [valueRequired],
       prefixTextStyle: [
@@ -59,7 +59,7 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
       label: ` ${Strings.NOTE} `,
       placeholder: Strings.ENTER_MESSAGE,
       onChangeText: (text: string) => onChangeText('notes', text),
-      textInputheight: 70,
+      textInputheight: isIos() ? 45 : 70,
       keyboardType: InputKeyboardType.EMAIL,
       multiline: true,
       containerStyleAdditions: [globalStyles.mB4, globalStyles.height72],

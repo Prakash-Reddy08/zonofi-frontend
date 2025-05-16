@@ -28,7 +28,7 @@ import {
   hasAppliedFilters,
 } from '@zonofi/zono-app';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { MessagePayload, MessageType } from '@zonofi/common';
+import { MessagePayload, MessageType, isIos } from '@zonofi/common';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
 
@@ -144,7 +144,7 @@ export const SendPaymentReceiptScreen: React.FC<
           globalStyles.posAbsolute,
           globalStyles.posLeft16,
           globalStyles.posRight16,
-          globalStyles.posBottom20,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
         ]}
       >
         <GradientButton

@@ -11,6 +11,7 @@ import { isEmpty } from 'lodash';
 import { AnimatedSearchBar, GradientButton, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { Strings } from '../../../constants';
+import { isIos } from '@zonofi/common';
 
 interface FromInvoicesRequestViewProps {
   handleContinuePress: (items: Invoice[]) => void;
@@ -66,9 +67,9 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
-          globalStyles.posLeft10,
-          globalStyles.posRight10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
+          globalStyles.posLeft16,
+          globalStyles.posRight16,
         ]}
       >
         <GradientButton

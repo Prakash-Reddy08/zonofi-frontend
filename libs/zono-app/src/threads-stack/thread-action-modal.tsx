@@ -67,27 +67,31 @@ export const ThreadActionModal = React.forwardRef(
           ]}
         >
           <View
-            style={[globalStyles.pH12, globalStyles.mB16, globalStyles.mT6]}
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH12,
+              globalStyles.mB20,
+              globalStyles.mT4,
+            ]}
           >
-            <TouchableOpacity activeOpacity={0.7} onPress={onLeftTextPress}>
+            <TouchableOpacity
+              onPress={onLeftTextPress}
+              hitSlop={globalStyles.hitSlopStyle}
+              style={[globalStyles.alignSelfFlexStart, globalStyles.p6]}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold16,
-                  globalStyles.alignSelfFlexStart,
-                  globalStyles.pH10,
-                  {
-                    color: colors['lightTheme'].brandiesBlue,
-                  },
+                  { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
                 {leftTopText}
               </Text>
             </TouchableOpacity>
-            <View style={[globalStyles.centerItem]}>
+            <View style={globalStyles.centerItem}>
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold18,
-                  globalStyles.textAlignCenter,
                   { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
@@ -102,9 +106,7 @@ export const ThreadActionModal = React.forwardRef(
               globalStyles.borderRd12,
               globalStyles.mH20,
               globalStyles.mB20,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
+              { backgroundColor: colors['lightTheme'].white },
             ]}
           >
             {threadActionData.map((item, index) => (

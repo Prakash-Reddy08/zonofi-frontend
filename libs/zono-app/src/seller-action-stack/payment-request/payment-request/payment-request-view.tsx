@@ -8,6 +8,7 @@ import { AmountInputSection } from './amount-input-section';
 import { PaymentMethodsList } from './payment-methods-list';
 import { GradientButton } from '../../../common';
 import { usePaymentRequest } from '../../../hooks';
+import { isIos } from '@zonofi/common';
 
 interface PaymentRequestViewProps {
   invoiceData?: Invoice[];
@@ -65,7 +66,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom12,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}

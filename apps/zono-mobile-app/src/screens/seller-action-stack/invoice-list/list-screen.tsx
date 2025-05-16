@@ -24,6 +24,7 @@ import {
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
+import { isIos } from '@zonofi/common';
 
 export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
   navigation,
@@ -123,7 +124,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           globalStyles.posLeft10,
           globalStyles.posRight10,
         ]}

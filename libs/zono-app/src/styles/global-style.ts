@@ -636,6 +636,9 @@ export const globalStyles = StyleSheet.create({
   pT32: {
     paddingTop: 32,
   },
+  pT36: {
+    paddingTop: 36,
+  },
   pV0: {
     paddingVertical: 0,
   },
@@ -1653,11 +1656,12 @@ export const globalStyles = StyleSheet.create({
   },
   centerItem: {
     flex: 1,
-    alignItems: 'center',
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: -1,
   },
   removeThreadButton: {
     width: 170,
