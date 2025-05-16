@@ -254,13 +254,13 @@ export const EmbeddedSignupScreen: React.FC = () => {
             <h1>
               {isSuccess
                 ? 'WhatsApp account created successfully!'
-                : 'WhatsApp Account Manager'}
+                : 'WABA Sign-up launcher'}
             </h1>
             <p>
               {isSuccess
                 ? `Now click on "Go to Zotok App" button to navigate back to 
 complete the flow.`
-                : 'You can get started to sign up with WhatsApp business manager'}
+                : 'The launcher will launch the Facebook business portal in a browser pop-up and will navigate you through the step by step flow. Click on the "Launch" button to start the flow.'}
             </p>
           </div>
 
@@ -317,7 +317,7 @@ complete the flow.`
               className="card__button"
               style={{ width: 250, padding: '0.75rem 2rem' }}
             >
-              {isSuccess ? 'Go to Zotok App' : 'Get Started'}
+              {isSuccess ? 'Go to Zotok App' : 'Launch Embedded Sign up'}
             </button>
           </div>
         </div>

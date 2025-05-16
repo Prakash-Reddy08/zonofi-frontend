@@ -6,6 +6,7 @@ export const SignUpContainer: React.FC<any> = ({
   children,
   customClass,
   otpScreen = false,
+  setShowOtpInput,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -21,12 +22,13 @@ export const SignUpContainer: React.FC<any> = ({
           {isLoginScreen ? (
             <span
               onClick={() => {
+                setShowOtpInput(false);
                 navigate('/signup');
               }}
               className="sign-up-container-terms seller-font-size-regular"
             >
               Don't have an account yet!
-              <a target="_blank" style={{ textDecoration: 'underline' }}>
+              <a target="_blank" style={{ textDecoration: 'underline', marginLeft: '4px', cursor: 'pointer' }}>
                 Sign up now
               </a>
             </span>

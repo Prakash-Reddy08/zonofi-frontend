@@ -100,7 +100,7 @@ import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { get, isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
-import { CfaSelectionModal, TourGuide } from '@zonofi/commerce-common';
+import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
@@ -136,9 +136,6 @@ const Customers: React.FC = () => {
 
   const location = useLocation();
 
-  const [runCustomerTour, setRunCustomerTour] = useState<boolean>(false);
-
-  const shouldPauseTourExecution = useAppSelector(getPauseTourRun);
   const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
@@ -779,12 +776,6 @@ const Customers: React.FC = () => {
   };
 
   useEffect(() => {
-    if (response?.data?.customers?.length > 0) {
-      setRunCustomerTour(true);
-    }
-  }, [response]);
-
-  useEffect(() => {
     if (shouldCloseDrawer === 'details') {
       console.log(
         'isOpenCustomerDetailsDrawer',
@@ -976,6 +967,60 @@ const Customers: React.FC = () => {
                     <div
                       onClick={() => {
                         setSelectedAction(
+                          selectedAction === CustomerActions.BulkUpload
+                            ? ''
+                            : CustomerActions.BulkUpload
+                        );
+                        goToUploadOrder();
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.BulkUpload ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.BulkUploadIcon}
+                          width={18}
+                          height={18}
+                          colors={{
+                            fill:
+                              selectedAction ===
+                                CustomerActions.SyncFromWhatApp || hovered
+                                ? '#000'
+                                : '#000',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.SyncFromWhatApp || hovered
+                                  ? theme.text.primary
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 8,
+                            },
+                          ]}
+                        >
+                          {CustomerActions.BulkUpload}
+                        </Text>
+                      </View>
+                    </div>
+                  )}
+                </Hoverable>
+
+                <Hoverable>
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
+                        goToUploadOrder();
+                        setSelectedAction(
                           selectedAction === CustomerActions.SyncFromWhatApp
                             ? ''
                             : CustomerActions.SyncFromWhatApp
@@ -1018,59 +1063,6 @@ const Customers: React.FC = () => {
                           ]}
                         >
                           {CustomerActions.SyncFromWhatApp}
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        goToUploadOrder();
-                        setSelectedAction(
-                          selectedAction === CustomerActions.BulkUpload
-                            ? ''
-                            : CustomerActions.BulkUpload
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.BulkUpload ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.BulkUploadIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.BulkUpload ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction === CustomerActions.BulkUpload ||
-                                hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.BulkUpload}
                         </Text>
                       </View>
                     </div>
@@ -2363,9 +2355,6 @@ const Customers: React.FC = () => {
             navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
           }}
         />
-      )}
-      {response?.isSuccess && response?.data?.customers?.length > 0 && (
-        <TourGuide run={runCustomerTour} />
       )}
     </>
   );

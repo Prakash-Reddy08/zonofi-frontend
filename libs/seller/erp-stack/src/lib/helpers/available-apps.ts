@@ -15,7 +15,7 @@ export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.ZOTOKAPIS,
     title: "Zötok API's",
-    subtitle: 'Last generated on 31 Mar 2025',
+    subtitle: 'Zötok',
     description:
       'Securely connect your applications to Zötok with comprehensive API access for smooth data exchange.',
     logoSrc: SHARED_SVGS.ZotokAppsLogo,

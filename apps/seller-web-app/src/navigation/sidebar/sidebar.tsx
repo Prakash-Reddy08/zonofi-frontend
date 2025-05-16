@@ -16,7 +16,6 @@ import {
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
 import { ChecklistDrawer } from './checklist-drawer/checklist-drawer';
-import { useChecklistDrawer } from './helpers/use-checklist-drawer';
 import { useLocation } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
 
@@ -24,13 +23,6 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const location = useLocation();
-  const {
-    checklistItem,
-    cachedChecklistItemsSidebar,
-    stepStates,
-    getCompletionPercentage,
-    CHECKLIST_NAV_MAP,
-  } = useChecklistDrawer();
 
   const sidebarItems = useMemo(() => {
     if (loggedInUserType === 'distributor') return BuyerSidebar;
@@ -59,13 +51,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
       }
     >
       {shouldChecklistSidebarBeRendered ? (
-        <ChecklistDrawer
-          checklistItem={checklistItem}
-          cachedChecklistItems={cachedChecklistItemsSidebar}
-          stepStates={stepStates}
-          getCompletionPercentage={getCompletionPercentage}
-          CHECKLIST_NAV_MAP={CHECKLIST_NAV_MAP}
-        />
+        <ChecklistDrawer />
       ) : (
         <SidebarPrimary
           {...props}

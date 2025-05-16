@@ -2,7 +2,7 @@ import React from 'react';
 import './embedded-signup-link.scss';
 import { FaExternalLinkAlt } from 'react-icons/fa';
 
-const EmbeddedLinkCard: React.FC<{ link: string, onClick: () => void }> = ({ link, onClick }) => {
+const EmbeddedLinkCard: React.FC<{ link: string, onClick: () => void, onRegenerateLinkClick: () => void , isLoading: boolean}> = ({ link, onClick, onRegenerateLinkClick, isLoading }) => {
   return (
     <div className="embedded-signup-card">
       <div className="embedded-signup-header">Embedded Sign-Up link</div>
@@ -11,15 +11,32 @@ const EmbeddedLinkCard: React.FC<{ link: string, onClick: () => void }> = ({ lin
       </div>
       <div className="embedded-signup-link-container" onClick={onClick}>
         <a
-          href={link}
+          href={isLoading ? "#" : link}
           target="_blank"
           rel="noopener noreferrer"
           className="embedded-signup-link"
           style={{ textDecoration: 'underline'}}
         >
-          {link}
-          <FaExternalLinkAlt className="embedded-signup-icon" />
+          {isLoading ? (
+            <span className="regenerating-text">
+              Regenerating link<span className="dot-animation">...</span>
+            </span>
+          ) : (
+            <>
+              {link}
+              <FaExternalLinkAlt className="embedded-signup-icon" />
+            </>
+          )}
         </a>
+      </div>
+      <div className="embedded-signup-description-2">
+        If the link is not working, <span 
+          className="regenerate-link"
+          onClick={onRegenerateLinkClick}
+          style={{ color: '#32A7E8', textDecoration: 'underline', cursor: 'pointer' }}
+        >
+          click here
+        </span> to regenerate the link.
       </div>
     </div>
   );

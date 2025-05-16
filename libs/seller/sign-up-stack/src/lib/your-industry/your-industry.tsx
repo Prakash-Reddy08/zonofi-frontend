@@ -6,6 +6,7 @@ import './your-industry.scss';
 import TextField from '@mui/material/TextField';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails, SellerDetailsIndustry } from '@zonofi/seller-rtk-store';
+import { ErrorToast } from '../components';
 
 interface YourIndustryProps {
   goBack: () => void;
@@ -14,6 +15,11 @@ interface YourIndustryProps {
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
   isRegistering: boolean;
+  errorObj: {
+    isError: boolean;
+    errorMsg: string;
+  };
+  closeErrorToast: () => void;
 }
 
 const industry = [
@@ -66,6 +72,8 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
   onUpdateValue,
   sellerDetails,
   isRegistering,
+  errorObj,
+  closeErrorToast,
 }) => {
   // const [registred, setRegistred] = useState(false);
 
@@ -75,95 +83,102 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
   const [showWarning, setShowWarning] = useState<boolean>(false);
 
   return (
-    <SignUpContainer customClass="custom">
-      <div className="industryDetails">
-        <h2 className="primary-font-semibold seller-font-size-heading">
-          What is your industry?
-        </h2>
-        <p className="primary-font-regular">
-          Select the industry that best represents your business operations.
-        </p>
-        {showWarning && (
-          <span className="primary-font-regular" style={{ color: 'red' }}>
-            Please select an industry
-          </span>
-        )}
+    <>
+      <SignUpContainer customClass="custom">
+        <div className="industryDetails">
+          <h2 className="primary-font-semibold seller-font-size-heading">
+            What is your industry?
+          </h2>
+          <p className="primary-font-regular">
+            Select the industry that best represents your business operations.
+          </p>
+          {showWarning && (
+            <span className="primary-font-regular" style={{ color: 'red' }}>
+              Please select an industry
+            </span>
+          )}
 
-        <div className="yourIndustry">
-          <div className="industry_sec">
-            {industry.map((ind) => (
-              <div
-                key={ind.id}
-                className={`ind_list ${
-                  sellerDetails?.industry === ind.id ? 'active' : ''
-                }`}
-                onClick={() => onUpdateValue('industry', ind.id)}
-              >
-                <span className="radio-icon">
-                  {sellerDetails?.industry === ind.id ? (
-                    <img src={SVGS.RadioCheckedIcon} width={24} height={24} />
-                  ) : (
-                    <img src={SVGS.RadioUncheckIcon} width={24} height={24} />
-                  )}
-                </span>
-                <div>
-                  <div className="industry_sec-title primary-font-semibold">
-                    {ind.title}
+          <div className="yourIndustry">
+            <div className="industry_sec">
+              {industry.map((ind) => (
+                <div
+                  key={ind.id}
+                  className={`ind_list ${
+                    sellerDetails?.industry === ind.id ? 'active' : ''
+                  }`}
+                  onClick={() => onUpdateValue('industry', ind.id)}
+                >
+                  <span className="radio-icon">
+                    {sellerDetails?.industry === ind.id ? (
+                      <img src={SVGS.RadioCheckedIcon} width={24} height={24} />
+                    ) : (
+                      <img src={SVGS.RadioUncheckIcon} width={24} height={24} />
+                    )}
+                  </span>
+                  <div>
+                    <div className="industry_sec-title primary-font-semibold">
+                      {ind.title}
+                    </div>
+                    <p>{ind.description}</p>
                   </div>
-                  <p>{ind.description}</p>
                 </div>
-              </div>
-            ))}
-            {sellerDetails?.industry === SellerDetailsIndustry.OTHERS && (
-              <div className="specifyInd">
-                <TextField
-                  fullWidth
-                  variant="outlined"
-                  placeholder="Specify your industry"
-                  size="small"
-                />
-              </div>
-            )}
+              ))}
+              {sellerDetails?.industry === SellerDetailsIndustry.OTHERS && (
+                <div className="specifyInd">
+                  <TextField
+                    fullWidth
+                    variant="outlined"
+                    placeholder="Specify your industry"
+                    size="small"
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        </div>
 
-        <div className="details_bottomSec">
-          <Button className="backbutton" variant="text" onClick={goBack}>
-            <span>
-              <img
-                src={SVGS.ArrowLeft}
-                width={20}
-                height={20}
-                className="ArrowLeft"
-              />
-            </span>{' '}
-            Back
-          </Button>
-          <ZoButton
-            label="Register"
-            endIcon={
-              <span style={{ display: 'flex', alignItems: 'center' }}>
+          <div className="details_bottomSec">
+            <Button className="backbutton" variant="text" onClick={goBack}>
+              <span>
                 <img
-                  src={SVGS.ArrowRight}
+                  src={SVGS.ArrowLeft}
                   width={20}
                   height={20}
-                  className="ArrowRight"
+                  className="ArrowLeft"
                 />
-              </span>
-            }
-            onClick={() => {
-              if (sellerDetails?.industry) {
-                onRegister();
-                setShowWarning(false);
-              } else {
-                setShowWarning(true);
+              </span>{' '}
+              Back
+            </Button>
+            <ZoButton
+              label="Register"
+              endIcon={
+                <span style={{ display: 'flex', alignItems: 'center' }}>
+                  <img
+                    src={SVGS.ArrowRight}
+                    width={20}
+                    height={20}
+                    className="ArrowRight"
+                  />
+                </span>
               }
-            }}
-            className="sign-up-now-btn"
-            isLoading={isRegistering}
-          />
+              onClick={() => {
+                if (sellerDetails?.industry) {
+                  onRegister();
+                  setShowWarning(false);
+                } else {
+                  setShowWarning(true);
+                }
+              }}
+              className="sign-up-now-btn"
+              isLoading={isRegistering}
+            />
+          </div>
         </div>
-      </div>
-    </SignUpContainer>
+      </SignUpContainer>
+      <ErrorToast
+        isError={errorObj.isError}
+        errorMsg={errorObj.errorMsg}
+        onClose={closeErrorToast}
+      />
+    </>
   );
 };

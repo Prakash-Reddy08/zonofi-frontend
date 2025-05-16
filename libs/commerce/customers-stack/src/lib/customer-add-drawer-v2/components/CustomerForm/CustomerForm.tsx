@@ -252,6 +252,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
   return !isOtherDetailsOpen ? (
     <div
+      className={`joyride-${isEdit ? 'edit' : 'add'}-customer-drawer`}
       style={{
         height: '100%',
         display: 'flex',

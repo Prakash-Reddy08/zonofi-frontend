@@ -288,7 +288,7 @@ export const useSyncWhatsapp = () => {
             sellerWorkspaceId: workspaceId,
             id: connection?.id,
           });
-        }, 50000);
+        }, 8000);
       } else if (
         connection?.status === ConnectedUsersStatusEnum.FAILED ||
         connection?.status === ConnectedUsersStatusEnum.STOPPED
@@ -382,6 +382,16 @@ export const useSyncWhatsapp = () => {
     }
   }, [createBulkWAHACustomersResponse]);
 
+  const filteredGroup =
+    searchKey?.length > 0
+      ? wahaGroupsResponse?.data?.groups?.filter((x) =>
+          x?.name
+            ?.toLowerCase()
+            ?.replace(/\s/g, '')
+            ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, ''))
+        )
+      : wahaGroupsResponse?.data?.groups;
+
   return {
     mobileNumber: phoneNumber,
     setMobileNumber: setPhoneNumber,
@@ -407,10 +417,10 @@ export const useSyncWhatsapp = () => {
     setSelectedIds,
     selectedGroup,
     setSelectedGroup,
-    groups: wahaGroupsResponse?.data?.groups,
+    groups: filteredGroup,
     isWahaGroupMembersLoading: wahaGroupMembersResponse?.isLoading,
-    wahaGroupMembers: wahaGroupMembersResponse?.data?.members,
+    wahaGroupMembers: wahaGroupMembersResponse?.data?.members ?? [],
     onCreateBulkCustomers,
-    selectedWahaId
+    selectedWahaId,
   };
 };

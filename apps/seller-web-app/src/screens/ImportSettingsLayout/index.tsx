@@ -34,10 +34,10 @@ const defaultTabs = [
 ];
 export const ImportSettingsLayout: React.FC = () => {
   const location = useLocation();
-  const tabName = location?.state?.tabName;
+  const tab = location?.state;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(2);
+  const [selectedTab, setSelectedTab] = useState(tab === 'erp' ? 0 : 2);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
   // useEffect(() => {
@@ -70,6 +70,11 @@ export const ImportSettingsLayout: React.FC = () => {
   //       }
   //     }
   //   }, [tabName]);
+  useEffect(() => {
+    if (tab === 'erp') {
+      setSelectedTab(0);
+    }
+  }, [tab]);
   useEffect(() => {
     if (appsListAPTResponse.isSuccess) {
       if (appsListAPTResponse.data.length > 0) {
@@ -145,6 +150,7 @@ export const ImportSettingsLayout: React.FC = () => {
             isInstallView
             navigateToDataSyncTab={navigateToDataSyncTab}
             navigateToAppsTab={navigateToAppsTab}
+            appListData={appsListAPTResponse.data}
           />
         </div>
       )}
