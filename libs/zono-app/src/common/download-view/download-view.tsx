@@ -22,9 +22,7 @@ export const DownloadView: React.FC<DownloadViewProps> = (props) => {
       style={[
         globalStyles.pT12,
         globalStyles.topBorderR24,
-        {
-          backgroundColor: colors['lightTheme'].secondary,
-        },
+        { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
       <View

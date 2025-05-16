@@ -41,7 +41,7 @@ export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold14,
-              { color: colors['lightTheme'].filter.clearAll },
+              { color: colors['lightTheme'].brandiesBlue },
             ]}
           >
             {Strings.CLOSE}
@@ -67,7 +67,7 @@ export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold14,
-              { color: colors['lightTheme'].filter.clearAll },
+              { color: colors['lightTheme'].brandiesBlue },
             ]}
           >
             {Strings.SELECT_ALL}
@@ -82,6 +82,11 @@ export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
           'X',
           totalProductsCount?.toString()
         )}
+        placeHolderStyle={[
+          globalStyles.height47,
+          globalStyles.pV0,
+          globalStyles.ttHovesMedium15,
+        ]}
       />
     </View>
   );

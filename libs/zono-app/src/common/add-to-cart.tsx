@@ -240,9 +240,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         textStyle={[
           globalStyles.ttHovesDemiBold14,
           globalStyles.textAlignCenter,
-          {
-            color: colors['lightTheme'].black,
-          },
+          { color: colors['lightTheme'].black },
         ]}
         disabled={isDisabled}
       />
@@ -276,8 +274,8 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               borderBottomWidth: 3,
               borderRadius: 50,
               borderColor: colors['lightTheme'].black,
+              backgroundColor: colors['lightTheme'].black,
             },
-            { backgroundColor: colors['lightTheme'].black },
           ]}
         >
           <QuantityButton

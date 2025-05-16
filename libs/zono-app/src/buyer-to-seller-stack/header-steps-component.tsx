@@ -80,7 +80,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          isIos() ? globalStyles.mT6 : globalStyles.mT12,
+          isIos() ? globalStyles.mT6 : globalStyles.mT40,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>

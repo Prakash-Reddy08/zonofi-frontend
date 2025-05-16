@@ -434,6 +434,7 @@ export const ConversationScreen: React.FC<
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+      backgroundColor={colors['lightTheme'].white}
     >
       <Conversation
         onGoBack={onGoBack}

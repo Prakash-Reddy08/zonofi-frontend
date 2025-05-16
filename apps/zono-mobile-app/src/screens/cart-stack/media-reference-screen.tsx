@@ -143,6 +143,7 @@ export const MediaReferenceScreen: React.FC<
           marginTop: isIos() ? 0 : insets.top,
         },
       ]}
+      backgroundColor={colors['lightTheme'].white}
     >
       <View
         style={[

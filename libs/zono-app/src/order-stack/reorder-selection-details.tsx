@@ -21,6 +21,7 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import { InviteUserType } from '../types';
+import { isIos } from '@zonofi/common';
 
 interface Props {
   handleCloseModalPress?: () => void;
@@ -78,7 +79,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
         addToCartAPIResponse?.data?.orders?.forEach((order) => {
           count += order?.orderLine?.length;
         });
-        handleCloseModalPress();
+        handleCloseModalPress?.();
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.REORDER_SUCCESS_SCREEN,
@@ -128,7 +129,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
 
   return (
     <>
-      <ReorderHeader handleCloseModalPress={() => handleCloseModalPress()} />
+      <ReorderHeader handleCloseModalPress={() => handleCloseModalPress?.()} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[
@@ -141,8 +142,8 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
           {productList
             ?.filter(
               (i) =>
-                i?.skuCode?.toString()?.includes(searchedKey) ||
-                i?.title?.includes(searchedKey)
+                i?.skuCode?.toString()?.includes(String(searchedKey)) ||
+                i?.title?.includes(String(searchedKey))
             )
             ?.map((item, index) => {
               return <OrderedProductsInfoCard item={item} index={index} />;
@@ -164,7 +165,10 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
               ]
             : [colors['lightTheme'].black, colors['lightTheme'].black]
         }
-        gradientStyles={[{ bottom: 2 }, globalStyles.pV18]}
+        gradientStyles={[
+          isIos() ? globalStyles.posBottom30 : globalStyles.posBottom12,
+          isIos() ? globalStyles.pV18 : globalStyles.pV16,
+        ]}
       />
     </>
   );

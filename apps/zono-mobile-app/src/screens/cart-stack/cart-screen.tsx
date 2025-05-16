@@ -104,6 +104,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
 
   const handleSearch = () =>
     cartScreenModalGroupRef?.current?.showSearchModal();
+
   const onCheckoutPress = () => {
     cartScreenModalGroupRef?.current?.showCheckOutModal();
   };
@@ -250,7 +251,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           style={[{ marginBottom: 60 }]}
           contentContainerStyle={{
             paddingHorizontal: 16,
-            paddingBottom: 16,
+            paddingBottom: 80,
             paddingTop: orderSourceFiles.length > 0 ? 0 : 16,
           }}
           estimatedItemSize={130}
@@ -279,8 +280,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           onPress={onCheckoutPress}
           buttonText={Strings.CHECK_OUT}
           disabled={!productList.length}
-          topGradientStyles={globalStyles.posRelative}
-          gradientStyles={[{ bottom: 4 + bottomInsets }]}
           eventType={TrackEventType.CLICKS_CHECKOUT_PRODUCTS}
         />
       )}

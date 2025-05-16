@@ -13,6 +13,7 @@ import { colors, globalStyles } from '../styles';
 import { ProductsScreenSearchView } from '../cart-stack/products-screen-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CartSearchModalType } from '../types';
+import { isIos } from '@zonofi/common';
 
 interface SearchBottomSheetModalProps {
   remapLine?: POLineData;
@@ -24,7 +25,6 @@ interface SearchBottomSheetModalProps {
 export const SearchBottomSheetModal = forwardRef(
   (props: SearchBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
     const { remapLine, onUpdatePoLine, searchType, customerId } = props;
-    const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
 
@@ -36,7 +36,7 @@ export const SearchBottomSheetModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={snapPoints}
+        snapPoints={isIos() ? ['100%'] : ['97%']}
         enablePanDownToClose={false}
         handleComponent={null}
         topInset={statusBarHeight}
@@ -44,10 +44,8 @@ export const SearchBottomSheetModal = forwardRef(
       >
         <View
           style={[
-            {
-              backgroundColor: colors['lightTheme'].header,
-            },
-            globalStyles.bottomBorderR12,
+            { backgroundColor: colors['lightTheme'].header },
+            globalStyles.borderRdTop12,
             globalStyles.pT10,
           ]}
         >
@@ -58,6 +56,11 @@ export const SearchBottomSheetModal = forwardRef(
               closeSearchModal();
             }}
             placeholder={Strings.SEARCH_BY_SKU_PRODUCT}
+            placeHolderStyle={[
+              globalStyles.height50,
+              globalStyles.pV0,
+              globalStyles.ttHovesMedium15,
+            ]}
           />
         </View>
         <ProductsScreenSearchView

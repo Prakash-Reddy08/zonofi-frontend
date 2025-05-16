@@ -179,7 +179,6 @@ export const ProductsScreen: React.FC<
             onPress={navigateToCart}
             disabled={totalSkuCounts === 0}
             buttonText={Strings.VIEW_CART}
-            gradientStyles={[{ bottom: 2 }]}
           />
           <View style={{ height: 70 }} />
         </>

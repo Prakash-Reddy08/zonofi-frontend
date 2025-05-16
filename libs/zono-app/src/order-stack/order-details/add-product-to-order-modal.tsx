@@ -64,7 +64,6 @@ export const AddProductToOrderModal = forwardRef(
           style={[
             { backgroundColor: colors['lightTheme'].white },
             globalStyles.bottomBorderR12,
-            globalStyles.pT10,
           ]}
         >
           <AnimatedSearchBar
@@ -80,6 +79,11 @@ export const AddProductToOrderModal = forwardRef(
             }
             showTag={type === AddProductToOrderModalType.REMAP_PRODUCT}
             tagText={Strings.REPLACE_WITH}
+            placeHolderStyle={[
+              globalStyles.height47,
+              globalStyles.pV0,
+              globalStyles.ttHovesMedium14,
+            ]}
           />
         </View>
         <AddProductToOrderSearchView

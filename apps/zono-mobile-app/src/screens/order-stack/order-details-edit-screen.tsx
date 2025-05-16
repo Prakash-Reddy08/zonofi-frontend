@@ -1,4 +1,5 @@
 import { FlashList } from '@shopify/flash-list/src';
+import { isIos } from '@zonofi/common';
 import {
   ComOrderData,
   ComOrderDataLine,
@@ -357,6 +358,7 @@ export const OrderDetailsEditScreen: React.FC<
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
+      backgroundColor={colors['lightTheme'].white}
     >
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
@@ -445,6 +447,7 @@ export const OrderDetailsEditScreen: React.FC<
           setMoreOptionsOpen(false);
         }}
         tooltipItems={moreOptionActionItems}
+        top={isIos() ? 105 : 50}
       />
     </ScreenWrapper>
   );
