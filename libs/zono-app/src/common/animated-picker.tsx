@@ -24,7 +24,7 @@ interface AnimatedPickerProps {
   borderColor?: ColorValue;
   valueType?: string;
   labelType?: string;
-  mode?: 'default' | 'top' | 'bottom';
+  mode?: 'auto' | 'default' | 'modal';
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
@@ -119,6 +119,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
             borderRadius: 8,
             backgroundColor: colors['lightTheme'].white,
             marginTop: isAndroid() ? -20 : undefined,
+            height: 250,
           }}
           mode={mode}
         />
