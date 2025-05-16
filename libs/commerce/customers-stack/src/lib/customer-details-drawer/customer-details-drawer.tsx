@@ -13,6 +13,7 @@ import {
   getChecklistSidebarCompletionStatus,
   getUserId,
   getActiveChecklistTaskItem,
+  getCurrentTourStepIndex,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -24,6 +25,7 @@ import {
   Environment,
   SHARED_SVGS,
   globalStyles,
+  CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
@@ -77,6 +79,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     getChecklistSidebarCompletionStatus
   );
   const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
+  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -551,6 +554,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                           onClickEdit(selectedId, customerCode ?? '');
                       }}
                     />
+                    {currentTourStepIndex === 2 && <CustomBeacon />}
                   </div>
                 ) : null}
 
