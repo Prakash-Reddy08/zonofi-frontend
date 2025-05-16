@@ -9,7 +9,6 @@ export type Expanded = 'panel1' | 'panel2' | 'panel3' | 'panel4' | null;
 export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
-  userInviteId: string;
   selectedPrincipal: Principal | undefined;
   showChecklistSidebar: boolean;
   isSidebarStateChanged: boolean;
@@ -55,7 +54,6 @@ export const initialWorkspaceState: workspaceState = {
     isSeller: false,
     code: '',
   },
-  userInviteId: '',
   workspaces: [],
   selectedPrincipal: {
     id: '',
@@ -125,9 +123,6 @@ export const workspaceSlice = createSlice({
     updateIsPaymentInvoicesAvailable(state, action: PayloadAction<boolean>) {
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
-    updateUserInviteId(state, action: PayloadAction<string>) {
-      state.userInviteId = action.payload;
-    },
     clearWorkspaceData(state) {
       state.workspace = initialWorkspaceState.workspace;
       state.workspaces = initialWorkspaceState.workspaces;
@@ -178,7 +173,6 @@ export const {
   clearWorkspaceData,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
-  updateUserInviteId,
   updateShowChecklistSidebar,
   updateIsSidebarStateChanged,
   updateChecklistItemCompleted,
@@ -224,11 +218,6 @@ export const getWorkspaces = createSelector(
 export const getWorkspaceTimezone = createSelector(
   getWorkspaceState,
   (state) => state.workspace?.timeZone
-);
-
-export const getUserInviteId = createSelector(
-  getWorkspaceState,
-  (state) => state.userInviteId
 );
 
 export const getBuyerOrSeller = createSelector(getWorkspaceState, (state) => {
