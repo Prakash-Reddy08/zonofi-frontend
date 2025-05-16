@@ -65,6 +65,7 @@ export const CustomerGroupSidebar: React.FC<CustomerGroupSidebarProps> = ({
       </div>
     </div>
   );
+  
 
   return (
     <div className="sync-whatsapp-customer-group-sidebar-container">
