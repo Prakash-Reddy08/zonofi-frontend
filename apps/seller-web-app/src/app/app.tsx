@@ -91,7 +91,6 @@ const InnerApp: React.FC = () => {
 
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
-  const isTourRunning = useAppSelector(getIsTourActive);
 
   useEffect(() => {
     if (!i18next.isInitialized) {
@@ -128,7 +127,7 @@ const App: React.FC = () => {
           <PersistGate loading={null} persistor={persistor}>
             <InnerApp />
             <ToastComponent />
-            <TourController run={isTourRunning} />
+            <TourController run={true} />
           </PersistGate>
         </ReduxProvider>
       </div>
