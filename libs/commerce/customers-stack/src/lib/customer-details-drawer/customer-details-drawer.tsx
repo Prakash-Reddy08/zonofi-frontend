@@ -6,7 +6,6 @@ import {
   AssignedTeamMemberAction,
   useAddCustomersMutation,
   dispatch,
-  updateChecklistItemCompleted,
   getShowChecklistSidebar,
   updateActiveChecklistTaskItem,
   getChecklistSidebarCompletionStatus,
@@ -445,14 +444,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         (() => {
                           !updatedChecklistItemsStatus[userId]?.find(
                             (item) => item?.title === 'View and Edit Customers'
-                          )?.isCompleted &&
-                            (() => {
-                              dispatch(
-                                updateChecklistItemCompleted(
-                                  'View and Edit Customers'
-                                )
-                              );
-                            })();
+                          )?.isCompleted && (() => {})();
                           currentActiveChecklistItem === 'Review Customer List'
                             ? dispatch(
                                 updateActiveChecklistTaskItem(
@@ -479,14 +471,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     (() => {
                       !updatedChecklistItemsStatus[userId]?.find(
                         (item) => item?.title === 'View and Edit Customers'
-                      )?.isCompleted &&
-                        (() => {
-                          dispatch(
-                            updateChecklistItemCompleted(
-                              'View and Edit Customers'
-                            )
-                          );
-                        })();
+                      )?.isCompleted && (() => {})();
                       currentActiveChecklistItem === 'Review Customer List'
                         ? dispatch(
                             updateActiveChecklistTaskItem(

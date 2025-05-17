@@ -19,7 +19,6 @@ import {
   getToken,
   getWorkspaceId,
   updateActiveChecklistTaskItem,
-  updateExpandPanelFromHomeScreen,
   updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -428,12 +427,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateIsTourActive(true));
-                        dispatch(
-                          updateExpandPanelFromHomeScreen(
-                            item?.panel as Expanded
-                          )
-                        );
-                        dispatch(updateActiveChecklistTaskItem(''));
 
                         if (item?.name === 'Set Up WABA') {
                           console.log('setting waba setup drawer open 87555');

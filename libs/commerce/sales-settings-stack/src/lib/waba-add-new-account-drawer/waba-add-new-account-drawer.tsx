@@ -11,7 +11,6 @@ import {
   getWorkspace,
   getWorkspaceId,
   updateActiveChecklistTaskItem,
-  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
@@ -256,9 +255,6 @@ export const WabaAddNewAccountDrawer: React.FC<
                   });
                   isChecklistSidebarRendering &&
                     (() => {
-                      dispatch(
-                        updateChecklistItemCompleted('Generate WABA Link')
-                      );
                       dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
                     })();
                 }}

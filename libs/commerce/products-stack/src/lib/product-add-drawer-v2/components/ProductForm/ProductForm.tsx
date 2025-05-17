@@ -21,7 +21,6 @@ import {
   getWorkspaceId,
   Product,
   updateActiveChecklistTaskItem,
-  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,

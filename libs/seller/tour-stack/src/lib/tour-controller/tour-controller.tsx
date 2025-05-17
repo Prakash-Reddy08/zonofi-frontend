@@ -4,17 +4,17 @@ import React from 'react';
 import {
   dispatch,
   updateCurrentTourStepIndex,
-  updateCloseDrawer,
   updateActiveChecklistTaskItem,
+  getIsTourActive,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
 import './tour-controller.scss';
 import { useTourController } from './userTourController';
 
-export const TourController: React.FC<{
-  run?: boolean;
-}> = ({ run = false }) => {
+export const TourController: React.FC = () => {
+  const isTourRunning = useAppSelector(getIsTourActive);
   const {
     joyrideRef,
     openModal,
@@ -28,7 +28,7 @@ export const TourController: React.FC<{
     <>
       <Joyride
         ref={joyrideRef}
-        run={run && !false && !false}
+        run={isTourRunning && !false && !false}
         stepIndex={currentTourStepIndex}
         tooltipComponent={TourToolip}
         continuous
@@ -66,7 +66,12 @@ export const TourController: React.FC<{
               step: 1,
               totalSteps: 3,
               buttonName: 'Start',
-              onClick: (e, primaryProps, backProps, skipProps) => {
+              onClick: (
+                e: any,
+                primaryProps: { onClick: (arg0: any) => void },
+                backProps: any,
+                skipProps: any
+              ) => {
                 dispatch(
                   updateActiveChecklistTaskItem('View and Edit Customers')
                 );
@@ -97,7 +102,10 @@ export const TourController: React.FC<{
             data: {
               tooltip: true,
               goBack: false,
-              onClick: (e, primaryProps, backProps, skipProps) => {
+              onClick: (
+                e: any,
+                primaryProps: { onClick: (arg0: any) => void }
+              ) => {
                 primaryProps.onClick(e);
               },
             },
@@ -129,11 +137,21 @@ export const TourController: React.FC<{
               step: 2,
               totalSteps: 3,
               buttonName: 'Next',
-              onClick: (e, primaryProps, backProps, skipProps) => {
+              onClick: (
+                e: any,
+                primaryProps: { onClick: (arg0: any) => void },
+                backProps: any,
+                skipProps: any
+              ) => {
                 primaryProps.onClick(e);
               },
-              onBackClick: (e, primaryProps, backProps, skipProps) => {
-                dispatch(updateCloseDrawer('details'));
+              onBackClick: (
+                e: any,
+                primaryProps: any,
+                backProps: { onClick: (arg0: any) => void },
+                skipProps: any
+              ) => {
+                // dispatch(updateCloseDrawer('details'));
                 backProps.onClick(e);
               },
               goBack: true,
@@ -164,7 +182,12 @@ export const TourController: React.FC<{
               step: 2,
               totalSteps: 3,
               editButton: true,
-              onEditClick: async (e, primaryProps, backProps, skipProps) => {
+              onEditClick: async (
+                e: any,
+                primaryProps: any,
+                backProps: any,
+                skipProps: any
+              ) => {
                 const editCustomerButton = document.querySelector(
                   '.edit-button-customer'
                 ) as HTMLElement;
@@ -178,13 +201,23 @@ export const TourController: React.FC<{
                 }
               },
               buttonName: 'Skip',
-              onSkipClick: (e, primaryProps, backProps, skipProps) => {
-                dispatch(updateCloseDrawer('edit'));
+              onSkipClick: (
+                e: any,
+                primaryProps: any,
+                backProps: any,
+                skipProps: any
+              ) => {
+                // dispatch(updateCloseDrawer('edit'));
                 dispatch(updateCurrentTourStepIndex(currentTourStepIndex + 3));
               },
               stepsToSkip: 3,
               goBack: true,
-              onBackClick: (e, primaryProps, backProps, skipProps) => {
+              onBackClick: (
+                e: any,
+                primaryProps: any,
+                backProps: { onClick: (arg0: any) => void },
+                skipProps: any
+              ) => {
                 backProps.onClick(e);
               },
             },
@@ -217,12 +250,22 @@ export const TourController: React.FC<{
               buttonName: 'Skip',
               stepsToSkip: 3,
               goBack: true,
-              onBackClick: (e, primaryProps, backProps, skipProps) => {
+              onBackClick: (
+                e: any,
+                primaryProps: any,
+                backProps: { onClick: (arg0: any) => void },
+                skipProps: any
+              ) => {
                 backProps.onClick(e);
               },
-              onSkipClick: (e, primaryProps, backProps, skipProps) => {
+              onSkipClick: (
+                e: any,
+                primaryProps: any,
+                backProps: any,
+                skipProps: any
+              ) => {
                 console.log('onSkip clicked for step 4');
-                dispatch(updateCloseDrawer('edit'));
+                // dispatch(updateCloseDrawer('edit'));
                 dispatch(updateCurrentTourStepIndex(currentTourStepIndex + 3));
               },
             },
@@ -253,13 +296,23 @@ export const TourController: React.FC<{
               step: 2,
               totalSteps: 3,
               buttonName: 'Skip',
-              onSkipClick: (e, primaryProps, backProps, skipProps) => {
+              onSkipClick: (
+                e: any,
+                primaryProps: any,
+                backProps: any,
+                skipProps: any
+              ) => {
                 console.log('onSkip clicked for step 5');
-                dispatch(updateCloseDrawer('edit'));
+                // dispatch(updateCloseDrawer('edit'));
                 dispatch(updateCurrentTourStepIndex(currentTourStepIndex + 3));
               },
               goBack: true,
-              onBackClick: (e, primaryProps, backProps, skipProps) => {
+              onBackClick: (
+                e: any,
+                primaryProps: any,
+                backProps: { onClick: (arg0: any) => void },
+                skipProps: any
+              ) => {
                 backProps.onClick(e);
               },
             },
@@ -311,7 +364,12 @@ export const TourController: React.FC<{
               endIcon: SHARED_SVGS.Task_Done,
               fill: 'white',
               goBack: true,
-              onBackClick: (e, primaryProps, backProps, skipProps) => {
+              onBackClick: (
+                e: any,
+                primaryProps: any,
+                backProps: any,
+                skipProps: any
+              ) => {
                 dispatch(updateCurrentTourStepIndex(1));
               },
             },
@@ -345,7 +403,12 @@ export const TourController: React.FC<{
               endIcon: SHARED_SVGS.AddCircleComp,
               fill: 'white',
               goBack: true,
-              onBackClick: (e, primaryProps, backProps, skipProps) => {
+              onBackClick: (
+                e: any,
+                primaryProps: any,
+                backProps: any,
+                skipProps: any
+              ) => {
                 dispatch(updateCurrentTourStepIndex(7));
               },
             },

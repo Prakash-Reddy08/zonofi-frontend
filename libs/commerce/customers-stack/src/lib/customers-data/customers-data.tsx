@@ -35,8 +35,8 @@ import {
   updateSearchKey,
   updateSearchActive,
   AssignedTeamMember as MemberList,
-  updateChecklistItemCompleted,
   updateCurrentTourStepIndex,
+  getCurrentTourStepIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -133,6 +133,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   selectedRows,
   setSelectedRows,
 }) => {
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
     useInviteViaEmailMutation();
@@ -409,8 +412,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
-
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (
@@ -593,7 +594,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen?.(true);
-                dispatch(updateCurrentTourStepIndex(2));
+                dispatch(updateCurrentTourStepIndex(currentTourStepIndex + 1));
               }}
             />
 

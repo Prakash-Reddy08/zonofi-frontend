@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import './customer-screen.scss';
 import {
   CustomerSearchCard,
@@ -18,12 +18,7 @@ import {
   MultiToast,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  EmptyView,
-  PNGS,
-  SVGS,
-  ToastType,
-} from '@zonofi/commerce-design-system';
+import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   clearAppliedFilter,
@@ -64,17 +59,8 @@ import {
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
-  updateIsSidebarStateChanged,
-  updateChecklistItemCompleted,
-  updateChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
-  updateActiveChecklistTaskItem,
-  updatePauseTourRun,
-  getPauseTourRun,
   updateCurrentTourStepIndex,
-  getCurrentTourStepIndex,
-  getCloseDrawer,
-  updateCloseDrawer,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -97,7 +83,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
-import { get, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
@@ -106,8 +92,6 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { Button } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import usertour from 'usertour.js';
 import { ZoButton } from '@zonofi/zo-components';
 
 interface SortBy {
@@ -202,8 +186,6 @@ const Customers: React.FC = () => {
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-
-  const shouldCloseDrawer = useAppSelector(getCloseDrawer);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -305,7 +287,6 @@ const Customers: React.FC = () => {
   useEffect(() => {
     isChecklistSidebarRendering &&
       (() => {
-        dispatch(updateChecklistItemCompleted('Review Customer List'));
         dispatch(updateCurrentTourStepIndex(0));
         // setTimeout(
         //   () =>
@@ -775,45 +756,47 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
 
-  useEffect(() => {
-    if (shouldCloseDrawer === 'details') {
-      console.log(
-        'clicking on onSkipClick with shouldCloseDrawer : ',
-        shouldCloseDrawer,
-        isOpenDrawer
-      );
-      console.log(
-        'isOpenCustomerDetailsDrawer',
-        isCustomerDetailsDrawerOpen,
-        shouldCloseDrawer
-      );
-      setIsCustomerDetailsDrawerOpen(false);
-      dispatch(updateCloseDrawer(null));
-    }
-    if (shouldCloseDrawer === 'add') {
-      console.log(
-        'clicking on onSkipClick with shouldCloseDrawer : ',
-        shouldCloseDrawer,
-        isOpenDrawer
-      );
-      setIsOpenDrawer({
-        open: false,
-        type: 'new',
-      });
-      dispatch(updateCloseDrawer(null));
-    }
-    if (shouldCloseDrawer === 'edit') {
-      console.log(
-        'clicking on onSkipClick with shouldCloseDrawer : ',
-        shouldCloseDrawer,
-        isOpenDrawer
-      );
-      setIsOpenDrawer({
-        open: false,
-        type: 'edit',
-      });
-    }
-  }, [shouldCloseDrawer]);
+  // useEffect(() => {
+  //   if (shouldCloseDrawer === 'details') {
+  //     console.log(
+  //       'clicking on onSkipClick with shouldCloseDrawer : ',
+  //       shouldCloseDrawer,
+  //       isOpenDrawer
+  //     );
+  //     console.log(
+  //       'isOpenCustomerDetailsDrawer',
+  //       isCustomerDetailsDrawerOpen,
+  //       shouldCloseDrawer
+  //     );
+  //     setIsCustomerDetailsDrawerOpen(false);
+  //     dispatch(updateCloseDrawer(null));
+  //   }
+  //   if (shouldCloseDrawer === 'add') {
+  //     console.log(
+  //       'clicking on onSkipClick with shouldCloseDrawer : ',
+  //       shouldCloseDrawer,
+  //       isOpenDrawer
+  //     );
+  //     setIsOpenDrawer({
+  //       open: false,
+  //       type: 'new',
+  //     });
+  //     dispatch(updateCloseDrawer(null));
+  //   }
+  //   if (shouldCloseDrawer === 'edit') {
+  //     console.log(
+  //       'clicking on onSkipClick with shouldCloseDrawer : ',
+  //       shouldCloseDrawer,
+  //       isOpenDrawer
+  //     );
+  //     setIsOpenDrawer({
+  //       open: false,
+  //       type: 'edit',
+  //     });
+  //   }
+  // }, [shouldCloseDrawer]);
+
+  useEffect(() => {}, [])
 
   const goToSyncCustomers = () => {
     return navigateFunctions.navigateToSyncCustomers();
@@ -1928,27 +1911,27 @@ const Customers: React.FC = () => {
     );
   }, [selectedId, isCustomerDetailsDrawerOpen]);
 
-  useEffect(() => {
-    if (
-      locationStates &&
-      locationStates?.openDrawer &&
-      locationStates?.openDrawer === 'add'
-    ) {
-      setIsOpenDrawer({ open: true, type: 'new' });
-      setSelectedAction(
-        selectedAction === CustomerActions.AddCustomer
-          ? ''
-          : CustomerActions.AddCustomer
-      );
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
-        state: {
-          ...locationStates,
-          openDrawer: null,
-        },
-        replace: true,
-      });
-    }
-  }, [location]);
+  // useEffect(() => {
+  //   if (
+  //     locationStates &&
+  //     locationStates?.openDrawer &&
+  //     locationStates?.openDrawer === 'add'
+  //   ) {
+  //     setIsOpenDrawer({ open: true, type: 'new' });
+  //     setSelectedAction(
+  //       selectedAction === CustomerActions.AddCustomer
+  //         ? ''
+  //         : CustomerActions.AddCustomer
+  //     );
+  //     navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
+  //       state: {
+  //         ...locationStates,
+  //         openDrawer: null,
+  //       },
+  //       replace: true,
+  //     });
+  //   }
+  // }, [location]);
 
   useEffect(() => {
     console.log('isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
