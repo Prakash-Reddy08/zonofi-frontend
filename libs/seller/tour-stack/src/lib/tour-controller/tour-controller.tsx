@@ -198,10 +198,8 @@ export const TourController: React.FC<{
                   Edit Customer
                 </span>
                 <span className="primary-font-regular tour-guide-popup-container-content-description">
-                  <span className="primry-font-semibold">
-                    Tap the pencil icon
-                  </span>{' '}
-                  to update fields like Customer Name, assigned team, segment.
+                  Update customer details like name, contact number, route, or
+                  segment
                 </span>
                 <span className="primary-font-regular tour-guide-popup-container-content-description-note">
                   Note: Click on “Skip” to skip the step.
@@ -293,11 +291,13 @@ export const TourController: React.FC<{
                   Add Customer
                 </span>
                 <span className="primary-font-regular tour-guide-popup-container-content-description">
-                  <span role="img" aria-label="rocket">
-                    🚀
-                  </span>{' '}
-                  Quickly input new customer details to expand your customer
-                  database and enhance your business relationships.
+                  Click on{' '}
+                  <span className="primary-font-semibold">Add Customer</span> to
+                  enter details like name, mobile number, route, and segment.
+                  <br />
+                  <br />
+                  Add a real customer if you're ready or use Auto-Fill to
+                  quickly try the flow with sample data.
                 </span>
               </div>
             ),
@@ -305,15 +305,10 @@ export const TourController: React.FC<{
             spotlightClicks: true,
             offset: 0,
             data: {
-              step: 3,
-              totalSteps: 3,
+              tooltip: true,
               buttonName: 'Done',
               endIcon: SHARED_SVGS.Task_Done,
               fill: 'white',
-              goBack: true,
-              onBackClick: (e, primaryProps, backProps, skipProps) => {
-                dispatch(updateCurrentTourStepIndex(1));
-              },
             },
           },
           {
@@ -324,7 +319,7 @@ export const TourController: React.FC<{
                 <span className="primary-font-semibold tour-guide-popup-container-content-title">
                   Add Customer
                 </span>
-                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                <span className="primary-font-semibold tour-guide-popup-container-content-description">
                   Use the Add Customer button to manually enter a new customer.
                   <br />
                   <br />
@@ -334,7 +329,7 @@ export const TourController: React.FC<{
                 </span>
               </div>
             ),
-            placement: 'bottom-start',
+            placement: 'left-end',
             spotlightClicks: true,
             offset: 0,
             data: {
@@ -345,6 +340,8 @@ export const TourController: React.FC<{
               endIcon: SHARED_SVGS.AddCircleComp,
               fill: 'white',
               goBack: true,
+              onClick: (e, primaryProps, backProps, skipProps) => {},
+              onSkipClick: (e, primaryProps, backProps, skipProps) => {},
               onBackClick: (e, primaryProps, backProps, skipProps) => {
                 dispatch(updateCurrentTourStepIndex(7));
               },
@@ -377,7 +374,7 @@ export const TourController: React.FC<{
               buttonName: 'Add',
               extraButton: 'Skip',
               tooltipButton: "I'll Fill it",
-              onClick: () => {},
+              onToolTipClick: () => {},
             },
           },
         ]}
