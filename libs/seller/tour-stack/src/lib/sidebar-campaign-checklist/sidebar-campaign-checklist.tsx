@@ -113,37 +113,39 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                   }}
                 >
                   <div className="sidebar-campaign-checklist-item">
-                    <CustomSvg
-                      colors={{
-                        fill: item?.isCompleted
-                          ? 'var(--secondary-green-p-g6)'
-                          : getActiveChecklistItem(item)
+                    <div className="sidebar-campaign-checklist-item-status">
+                      <CustomSvg
+                        colors={{
+                          fill: item?.isCompleted
+                            ? 'var(--secondary-green-p-g6)'
+                            : getActiveChecklistItem(item)
+                            ? '#32A7E8'
+                            : '#8C8C8C',
+                        }}
+                        svg={
+                          item?.isCompleted
+                            ? SHARED_SVGS.Task_Done
+                            : SHARED_SVGS.PlaceholderComp
+                        }
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span
+                      className={`primary-font-${
+                        item?.isCompleted || getActiveChecklistItem(item)
+                          ? 'semibold'
+                          : 'regular'
+                      }`}
+                      style={{
+                        color: getActiveChecklistItem(item)
                           ? '#32A7E8'
-                          : '#8C8C8C',
+                          : '#595959',
                       }}
-                      svg={
-                        item?.isCompleted
-                          ? SHARED_SVGS.Task_Done
-                          : SHARED_SVGS.PlaceholderComp
-                      }
-                      width={16}
-                      height={16}
-                    />
+                    >
+                      {item?.title}
+                    </span>
                   </div>
-                  <span
-                    className={`primary-font-${
-                      item?.isCompleted || getActiveChecklistItem(item)
-                        ? 'semibold'
-                        : 'regular'
-                    }`}
-                    style={{
-                      color: getActiveChecklistItem(item)
-                        ? '#32A7E8'
-                        : '#595959',
-                    }}
-                  >
-                    {item?.title}
-                  </span>
                   {getActiveChecklistItem(item) && (
                     <div className="sidebar-campaign-checklist-item-active">
                       <CustomSvg

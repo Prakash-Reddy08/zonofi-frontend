@@ -31,18 +31,11 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
-        <div
-          className="sidebar-waba-checklist-card-wrapper"
-          style={{
-            padding: getChecklistItemCompletionStatus('Set Up WABA')
-              ? '2px'
-              : '0px',
-          }}
-        >
+        <div className="sidebar-waba-checklist-card-wrapper">
           <Accordion
             expanded={false}
             onChange={handleChange('panel3')}
-            className="sidebar-waba-checklist-accordian"
+            className="sidebar-waba-checklist-accordion"
             sx={{
               background: 'transparent',
             }}
@@ -74,8 +67,8 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
       <div className="sidebar-waba-checklist-card-wrapper">
         <Accordion
           expanded={expanded === 'panel3'}
-          onChange={handleChange('panel3')}
           className="sidebar-waba-checklist-accordion"
+          onChange={handleChange('panel3')}
         >
           <AccordionSummary
             expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
