@@ -1,7 +1,7 @@
 import React from 'react';
 import './embedded-signup-link.scss';
 import { FaExternalLinkAlt } from 'react-icons/fa';
-
+import { SHARED_SVGS } from '@zonofi/shared';
 const EmbeddedLinkCard: React.FC<{ link: string, onClick: () => void, onRegenerateLinkClick: () => void , isLoading: boolean}> = ({ link, onClick, onRegenerateLinkClick, isLoading }) => {
   return (
     <div className="embedded-signup-card">
@@ -24,7 +24,8 @@ const EmbeddedLinkCard: React.FC<{ link: string, onClick: () => void, onRegenera
           ) : (
             <>
               {link}
-              <FaExternalLinkAlt className="embedded-signup-icon" />
+              <img src={SHARED_SVGS.ExternalLinkWhite} alt="external-link" width={16} height={16} className="embedded-signup-icon" />
+              {/* <FaExternalLinkAlt className="embedded-signup-icon" /> */}
             </>
           )}
         </a>

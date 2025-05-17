@@ -2332,6 +2332,7 @@ const Customers: React.FC = () => {
         setFormEdited={setFormEdited}
         setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
+        customerDetailsError={getCustomerDetailsResponse?.isError}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}
         selectedId={0}

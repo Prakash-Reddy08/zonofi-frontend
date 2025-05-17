@@ -552,6 +552,7 @@ import MetaIcon from './pngs/meta-logo.png';
 import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
 import FailedImage from './pngs/failed-image.png';
+import ExternalLinkWhite from './svgs/external-link-white.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1115,6 +1116,7 @@ export const SHARED_SVGS = {
   OoduIcon,
   RefreshIconNew,
   ArrowDownWhite,
+  ExternalLinkWhite,
 };
 
 export * from './svgs/sidebar-icons';

@@ -15,16 +15,19 @@ import {
   useLazyGetUserChannelGroupsQuery,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
+import {finService} from '@zonofi/shared';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
-import Intercom from '@intercom/messenger-js-sdk';
+import { useLocation } from 'react-router-dom';
+
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
+  const location = useLocation();
 
   useEffect(() => {
     if (workspaceTimezone) {
@@ -66,16 +69,26 @@ function Routes() {
     };
   }, []);
 
+  
+
+ useEffect(() => {
+  if (isAuthenticated) {
+   finService.trackNavigation(location?.pathname);
+  }
+}, [location]);
+
+
+
   useEffect(() => {
     if (isAuthenticated) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
-
-      Intercom({
-        app_id: 'orq3qg0n',
-        user_id: userData?.id, // IMPORTANT: Replace "user.id" with the variable you use to capture the user's ID
-        name: userData?.firstName + ' ' + userData?.lastName, // IMPORTANT: Replace "user.name" with the variable you use to capture the user's name
-        email: userData?.email, // IMPORTANT: Replace "user.email" with the variable you use to capture the user's email
-        // created_at: userData?., // IMPORTANT: Replace "user.createdAt" with the variable you use to capture the user's sign-up date in a Unix timestamp (in seconds) e.g. 1704067200
+      finService.init('orq3qg0n', {
+        user: {
+          id: userData?.id,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          email: userData?.email,
+          phone: userData?.mobile,
+        },
       });
     }
   }, [workspaceId, isAuthenticated]);

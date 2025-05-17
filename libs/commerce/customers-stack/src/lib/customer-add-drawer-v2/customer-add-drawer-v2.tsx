@@ -19,6 +19,7 @@ import {
   useLazyFetchAllAttributesQuery,
   TimeFormatEnum,
 } from '@zonofi/seller-rtk-store';
+import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
 import dayjs from 'dayjs';
@@ -43,6 +44,7 @@ interface CustomerAddDrawerV2Props {
   setIsOpenDeatilsDrawer: (val: boolean) => void;
   editOpenedFromList: boolean;
   setFormEdited?: any;
+  customerDetailsError?: any;
   eachCustomerCode?: string;
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
@@ -62,6 +64,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   setIsOpenDeatilsDrawer,
   editOpenedFromList,
   setFormEdited,
+  customerDetailsError,
   eachCustomerCode,
   setIsCustomerDetailsDrawerOpen,
   openCustomFieldsDrawer,
@@ -340,7 +343,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     });
     return true;
   };
-  console.log(isOpenDrawer, 'isOpenDraweer');
+  
 
   const updateCustomFieldValue = (
     id: string,
@@ -958,6 +961,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   //     }
   //   },[getCustomerDetailsResponse])
 
+  
+
   return (
     <Drawer
       open={isOpenDrawer?.open}
@@ -973,62 +978,85 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         },
       }}
     >
-      <CustomerForm
-        formData={formData}
-        setFormData={setFormData}
-        onSubmit={(formData) => {
-          handleCreateCustomer(formData);
-        }}
-        isLoading={createCustomersAPIResponse.isLoading}
-        onCancel={() => {
-          onCloseAddCustomerDrawer(false);
-          isOpenDrawer?.type === 'edit' &&
-            !editOpenedFromList &&
-            setIsOpenDeatilsDrawer(true);
-        }}
-        existingCustomer={customerDetailsResponse?.[0]}
-        isLoadingCustomer={getCustomerDetailsIsLoading}
-        isEdit={isOpenDrawer?.type === 'edit'}
-        isSwitchOn={isSwitchOn}
-        setIsSwitchOn={setIsSwitchOn}
-        customFields={customFields}
-        updateCustomFieldValue={updateCustomFieldValue}
-        openCustomFieldsDrawer={openCustomFieldsDrawer ?? (() => {})}
-      />
-      <WarningModal
-        open={errorModal.show}
-        onClose={() =>
-          setErrorModal({
-            show: false,
-            message: '',
-          })
-        }
-        heading={
-          customerDetails?.id
-            ? 'Customer Update Failed!'
-            : 'Customer Creation Failed!'
-        }
-        content={errorModal.message}
-        cancelButton={{
-          text: 'Discard',
-          onPress: () => {
-            setErrorModal({
-              show: false,
-              message: '',
-            });
-            onCloseAddCustomerDrawer(false);
-            // setFormEdited(false);
-          },
-        }}
-        primaryButton={{
-          text: 'Continue Editing',
-          onPress: () =>
-            setErrorModal({
-              show: false,
-              message: '',
-            }),
-        }}
-      />
+      {getCustomerDetailsIsLoading ? (
+        <div className="customer-add-drawer-spinner">
+          <TailSpin
+            height={18}
+            width={18}
+            color={'#0000FF'}
+            strokeWidth={2.6}
+          />
+        </div>
+      ) : (
+        // eslint-disable-next-line react/jsx-no-useless-fragment
+        <>
+          {customerDetailsError ? (
+            <div className="customer-details-error-message">
+              Something went wrong. Please try again later.
+            </div>
+          ) : (
+            <>
+              
+              <CustomerForm
+                formData={formData}
+                setFormData={setFormData}
+                onSubmit={(formData) => {
+                  handleCreateCustomer(formData);
+                }}
+                isLoading={createCustomersAPIResponse.isLoading}
+                onCancel={() => {
+                  onCloseAddCustomerDrawer(false);
+                  isOpenDrawer?.type === 'edit' &&
+                    !editOpenedFromList &&
+                    setIsOpenDeatilsDrawer(true);
+                }}
+                existingCustomer={customerDetailsResponse?.[0]}
+                isLoadingCustomer={getCustomerDetailsIsLoading}
+                isEdit={isOpenDrawer?.type === 'edit'}
+                isSwitchOn={isSwitchOn}
+                setIsSwitchOn={setIsSwitchOn}
+                customFields={customFields}
+                updateCustomFieldValue={updateCustomFieldValue}
+                openCustomFieldsDrawer={openCustomFieldsDrawer ?? (() => {})}
+              />
+              <WarningModal
+                open={errorModal.show}
+                onClose={() =>
+                  setErrorModal({
+                    show: false,
+                    message: '',
+                  })
+                }
+                heading={
+                  customerDetails?.id
+                    ? 'Customer Update Failed!'
+                    : 'Customer Creation Failed!'
+                }
+                content={errorModal.message}
+                cancelButton={{
+                  text: 'Discard',
+                  onPress: () => {
+                    setErrorModal({
+                      show: false,
+                      message: '',
+                    });
+                    onCloseAddCustomerDrawer(false);
+                    // setFormEdited(false);
+                  },
+                }}
+                primaryButton={{
+                  text: 'Continue Editing',
+                  onPress: () =>
+                    setErrorModal({
+                      show: false,
+                      message: '',
+                    }),
+                }}
+              />
+            </>
+          )}
+        </>
+      )}
     </Drawer>
   );
 };
