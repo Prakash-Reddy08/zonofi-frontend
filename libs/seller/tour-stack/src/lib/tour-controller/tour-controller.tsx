@@ -1,4 +1,4 @@
-import { Modal } from '@zonofi/shared';
+import { Modal, SHARED_SVGS } from '@zonofi/shared';
 import Joyride, { Step } from 'react-joyride';
 import React, { useEffect, useState } from 'react';
 import {
@@ -9,11 +9,16 @@ import {
   getCurrentTourStepIndex,
   updateCurrentTourStepIndex,
   getShowChecklistCompletionModal,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  getActiveChecklistTaskItem,
+  updateCloseDrawer,
+  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
 import './tour-controller.scss';
+import { TourTooltipData } from './data/tour-tooltip-data';
 
 export const TourController: React.FC<{
   run?: boolean;
@@ -26,6 +31,11 @@ export const TourController: React.FC<{
 
   const shouldPauseTourExecution = useAppSelector(getPauseTourRun);
   const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const activeChecklistCategoryIndex = useAppSelector(
+    getActiveChecklistTaskItem
+  );
+  const checklistData = useAppSelector(getTourDataFromFirbase);
   const openModalWithChecklistCompletionStatus = useAppSelector(
     getShowChecklistCompletionModal
   );
@@ -76,9 +86,15 @@ export const TourController: React.FC<{
           selector = '.customer-details-drawer-container';
           break;
         case 3:
-          selector = '.customer-details-drawer-close-icon';
+          selector = '.customer-details-drawer-container';
           break;
         case 4:
+          selector = '.joyride-edit-customer-drawer';
+          break;
+        case 5:
+          selector = '.customer-details-drawer-close-icon';
+          break;
+        case 6:
           selector = '.joyride-add-customer-selector';
           break;
         default:
@@ -88,9 +104,12 @@ export const TourController: React.FC<{
       interval = setInterval(() => {
         if (document.querySelector(selector)) {
           console.log(
-            `Step ${currentTourStepIndex} element found, running Joyride`
+            `Step ${currentTourStepIndex} element found, running Joyride`,
+            activeItemIndex,
+            ' tourData : ',
+            TourTooltipData[activeItemIndex]
           );
-          setTourSteps([]);
+          setTourSteps(TourTooltipData[activeItemIndex] || []);
           setHoldTourRun(false);
           dispatch(updatePauseTourRun(false));
           clearInterval(interval);
@@ -108,7 +127,7 @@ export const TourController: React.FC<{
     <>
       <Joyride
         ref={joyrideRef}
-        run={run && !holdTourRun && !shouldPauseTourExecution}
+        run={run && !false && !false}
         stepIndex={currentTourStepIndex}
         tooltipComponent={TourToolip}
         continuous
@@ -116,23 +135,290 @@ export const TourController: React.FC<{
         debug
         spotlightClicks={false}
         disableOverlayClose={true}
-        steps={[]}
+        steps={[
+          {
+            target: '.customer-screen-list-view',
+            spotlightPadding: 5,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Review Customer List
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  Here's a list of 20 sample customers. Explore the list to
+                  understand how customers are structured.
+                  <br />
+                  <br />
+                  <span className="primary-font-regular tour-guide-popup-container-content-description-note">
+                    <span role="img" aria-label="pointer">
+                      👉
+                    </span>{' '}
+                    Click <span className="primry-font-semibold">Start</span> to
+                    explore a customer’s profile.
+                  </span>
+                </span>
+              </div>
+            ),
+            placement: 'top-end',
+            spotlightClicks: false,
+            data: {
+              step: 1,
+              totalSteps: 3,
+              buttonName: 'Start',
+              onClick: () => {
+                dispatch(
+                  updateActiveChecklistTaskItem('View and Edit Customers')
+                );
+              },
+              goBack: false,
+            },
+          },
+          {
+            target:
+              '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div',
+            spotlightPadding: 5,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  View Customer
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  <span className="primary-font-semibold">
+                    Tap on the customer name
+                  </span>{' '}
+                  to open their full profile in a drawer view.
+                </span>
+              </div>
+            ),
+            placement: 'right',
+            spotlightClicks: true,
+
+            data: { tooltip: true, goBack: false },
+          },
+          {
+            target: '.customer-details-drawer-container',
+            spotlightPadding: 0,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Customer Details
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  You’ll be able to see contact info, assigned segments, routes,
+                  teams, and everything needed about the customer.
+                  <br />
+                  <br />
+                  <span role="img" aria-label="pointer">
+                    👉
+                  </span>{' '}
+                  Click Next to learn how to edit these details
+                </span>
+              </div>
+            ),
+            placement: 'left-start',
+            spotlightClicks: true,
+            offset: 0,
+            data: {
+              step: 2,
+              totalSteps: 3,
+              buttonName: 'Skip',
+              stepsToSkip: 3,
+              goBack: true,
+            },
+          },
+          {
+            target: '.customer-details-drawer-container',
+            spotlightPadding: 0,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Edit Customer
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  <span className="primry-font-semibold">
+                    Tap the pencil icon
+                  </span>{' '}
+                  to update fields like Customer Name, assigned team, segment.
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description-note">
+                  Note: Click on “Skip” to skip the step.
+                </span>
+              </div>
+            ),
+            placement: 'left-start',
+            spotlightClicks: true,
+            offset: 0,
+            data: {
+              step: 2,
+              totalSteps: 3,
+              buttonName: 'Edit',
+              extraButton: 'Skip',
+              endIcon: SHARED_SVGS.EditPencilIconWhiteComp,
+              goBack: true,
+            },
+          },
+          {
+            target: '.joyride-edit-customer-drawer',
+            spotlightPadding: 0,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Edit Customer
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  <span className="primry-font-semibold">
+                    Tap the pencil icon
+                  </span>{' '}
+                  to update fields like Customer Name, assigned team, segment.
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description-note">
+                  Note: Click on “Skip” to skip the step.
+                </span>
+              </div>
+            ),
+            placement: 'left-start',
+            spotlightClicks: true,
+            offset: 0,
+            data: {
+              step: 2,
+              totalSteps: 3,
+              buttonName: 'Skip',
+              goBack: true,
+            },
+          },
+          {
+            target: '.customer-details-drawer-close-icon',
+            spotlightPadding: 5,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Close Details Drawer
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  Tap on a close icon button to{' '}
+                  <span className="primary-font-semibold">
+                    “close the customer details drawer”.
+                  </span>{' '}
+                </span>
+              </div>
+            ),
+            placement: 'left-end',
+            spotlightClicks: true,
+            data: { tooltip: true, goBack: false },
+          },
+          {
+            target: '.joyride-add-customer-selector',
+            spotlightPadding: 5,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Add Customer
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  <span role="img" aria-label="rocket">
+                    🚀
+                  </span>{' '}
+                  Quickly input new customer details to expand your customer
+                  database and enhance your business relationships.
+                </span>
+              </div>
+            ),
+            placement: 'bottom-start',
+            spotlightClicks: true,
+            offset: 0,
+            data: {
+              step: 3,
+              totalSteps: 3,
+              buttonName: 'Done',
+              endIcon: SHARED_SVGS.Task_Done,
+              fill: 'white',
+              goBack: true,
+            },
+          },
+          {
+            target: '.joyride-add-customer-selector',
+            spotlightPadding: 5,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Add Customer
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  Use the Add Customer button to manually enter a new customer.
+                  <br />
+                  <br />
+                  <span className="primary-font-regular">
+                    Fill in company name, mobile number, and route details.
+                  </span>
+                </span>
+              </div>
+            ),
+            placement: 'bottom-start',
+            spotlightClicks: true,
+            offset: 0,
+            data: {
+              step: 3,
+              totalSteps: 3,
+              buttonName: 'Add',
+              extraButton: 'Skip',
+              endIcon: SHARED_SVGS.AddCircleComp,
+              fill: 'white',
+              goBack: true,
+            },
+          },
+          {
+            target: '.create-customers-auto-fill-data',
+            spotlightPadding: 5,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Auto Fill Data
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  You add customer details like name, contact number, route, or
+                  segment.
+                  <br />
+                  <span className="primary-font-regular">
+                    If you're just exploring, use the Auto-Fill Data option to
+                    quickly prefill values and test the experience.
+                  </span>
+                </span>
+              </div>
+            ),
+            placement: 'left-end',
+            spotlightClicks: true,
+            offset: 0,
+            data: {
+              tooltip: true,
+              buttonName: 'Add',
+              extraButton: 'Skip',
+              tooltipButton: "I'll Fill it",
+              onClick: () => {},
+            },
+          },
+        ]}
         callback={(data) => {
           console.log('react-joyride : ', data);
-          // handleScrollOffset(data)
-          const { action, index, type, status } = data;
+          const { action, index, type, status, step } = data;
 
-          if (type === 'step:after' && action === 'next') {
-            dispatch(updateCurrentTourStepIndex(index + 1)); // Go to next step
+          if (status === 'running') {
+            // This handles when we manually update the step index
+            if (index !== currentTourStepIndex) {
+              return;
+            }
           }
-          if (type === 'step:after' && action === 'prev' && index > 0) {
-            dispatch(updateCurrentTourStepIndex(index - 1)); // Go to next step
-          }
-          if (type === 'step:after' && action === 'skip') {
-            dispatch(updateCurrentTourStepIndex(index + 1));
-          }
-          if (status === 'finished' || status === 'skipped') {
-            dispatch(updateCurrentTourStepIndex(0)); // Reset
+
+          if (type === 'step:after') {
+            if (action === 'next') {
+              dispatch(updateCurrentTourStepIndex(index + 1));
+            } else if (action === 'prev' && index > 0) {
+              dispatch(updateCurrentTourStepIndex(index - 1));
+            }
+          } else if (type === 'tour:end') {
+            if (status === 'finished') {
+              dispatch(updateCurrentTourStepIndex(0)); // Reset
+            }
+            // Don't do anything for 'skipped' status since we handle skips manually
           }
         }}
         floaterProps={{

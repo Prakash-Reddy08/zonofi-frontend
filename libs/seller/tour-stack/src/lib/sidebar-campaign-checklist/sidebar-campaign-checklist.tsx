@@ -1,5 +1,5 @@
 import React from 'react';
-import './sidebar-campaign-list.scss';
+import './sidebar-campaign-checklist.scss';
 import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
@@ -45,6 +45,9 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
             expanded={false}
             onChange={handleChange('panel4')}
             className="sidebar-campaign-checklist-accordion"
+            sx={{
+              background: 'transparent',
+            }}
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
@@ -58,7 +61,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                 )}
                 <div className="sidebar-campaign-checklist-title-row">
                   <SHARED_SVGS.PublishCampaignComp width={22} height={22} />
-                  <span className="primary-font-semibold sidebar-campaign-checklist-title-text">
+                  <span className="primary-font-semibold sidebar-campaign-checklist-title-text-white">
                     Publish Campaign
                   </span>
                 </div>
@@ -104,43 +107,45 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
               {updatedCachedChecklistItems?.slice(8, 11)?.map((item) => (
                 <div
                   key={item?.id}
-                  className="sidebar-campaign-checklist-item"
+                  className="sidebar-campaign-checklist-item-container"
                   onClick={() => {
                     handleChecklistItemClick(item);
                   }}
                 >
-                  <div className="sidebar-campaign-checklist-item-container">
-                    <CustomSvg
-                      colors={{
-                        fill: item?.isCompleted
-                          ? 'var(--secondary-green-p-g6)'
-                          : getActiveChecklistItem(item)
+                  <div className="sidebar-campaign-checklist-item">
+                    <div className="sidebar-campaign-checklist-item-status">
+                      <CustomSvg
+                        colors={{
+                          fill: item?.isCompleted
+                            ? 'var(--secondary-green-p-g6)'
+                            : getActiveChecklistItem(item)
+                            ? '#32A7E8'
+                            : '#8C8C8C',
+                        }}
+                        svg={
+                          item?.isCompleted
+                            ? SHARED_SVGS.Task_Done
+                            : SHARED_SVGS.PlaceholderComp
+                        }
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span
+                      className={`primary-font-${
+                        item?.isCompleted || getActiveChecklistItem(item)
+                          ? 'semibold'
+                          : 'regular'
+                      }`}
+                      style={{
+                        color: getActiveChecklistItem(item)
                           ? '#32A7E8'
-                          : '#8C8C8C',
+                          : '#595959',
                       }}
-                      svg={
-                        item?.isCompleted
-                          ? SHARED_SVGS.Task_Done
-                          : SHARED_SVGS.PlaceholderComp
-                      }
-                      width={16}
-                      height={16}
-                    />
+                    >
+                      {item?.title}
+                    </span>
                   </div>
-                  <span
-                    className={`primary-font-${
-                      item?.isCompleted || getActiveChecklistItem(item)
-                        ? 'semibold'
-                        : 'regular'
-                    }`}
-                    style={{
-                      color: getActiveChecklistItem(item)
-                        ? '#32A7E8'
-                        : '#595959',
-                    }}
-                  >
-                    {item?.title}
-                  </span>
                   {getActiveChecklistItem(item) && (
                     <div className="sidebar-campaign-checklist-item-active">
                       <CustomSvg

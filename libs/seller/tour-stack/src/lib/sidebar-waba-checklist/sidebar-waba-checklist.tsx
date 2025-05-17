@@ -31,18 +31,14 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
-        <div
-          className="sidebar-waba-checklist-card-wrapper"
-          style={{
-            padding: getChecklistItemCompletionStatus('Set Up WABA')
-              ? '2px'
-              : '0px',
-          }}
-        >
+        <div className="sidebar-waba-checklist-card-wrapper">
           <Accordion
             expanded={false}
             onChange={handleChange('panel3')}
-            className="sidebar-waba-checklist-accordian"
+            className="sidebar-waba-checklist-accordion"
+            sx={{
+              background: 'transparent',
+            }}
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
@@ -56,7 +52,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
                 )}
                 <div className="sidebar-waba-checklist-title-row">
                   <SHARED_SVGS.SetupWABA width={22} height={22} />
-                  <span className="primary-font-semibold sidebar-waba-checklist-title-text">
+                  <span className="primary-font-semibold sidebar-waba-checklist-title-text-white">
                     Setup WABA
                   </span>
                 </div>
@@ -71,8 +67,8 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
       <div className="sidebar-waba-checklist-card-wrapper">
         <Accordion
           expanded={expanded === 'panel3'}
-          onChange={handleChange('panel3')}
           className="sidebar-waba-checklist-accordion"
+          onChange={handleChange('panel3')}
         >
           <AccordionSummary
             expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
@@ -102,12 +98,12 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
               {updatedCachedChecklistItems?.slice(6, 8)?.map((item) => (
                 <div
                   key={item?.id}
-                  className="sidebar-waba-checklist-item"
+                  className="sidebar-waba-checklist-item-container"
                   onClick={() => {
                     handleChecklistItemClick(item);
                   }}
                 >
-                  <div className="sidebar-waba-checklist-item-container">
+                  <div className="sidebar-waba-checklist-item">
                     <div className="sidebar-waba-checklist-item-status">
                       <CustomSvg
                         colors={{

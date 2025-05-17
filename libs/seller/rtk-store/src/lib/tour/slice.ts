@@ -32,7 +32,7 @@ interface initialTourState {
 
 export const initialTourState: initialTourState = {
   isTourActive: false,
-  activeChecklistItemIndex: -1,
+  activeChecklistItemIndex: 0,
   tourDataFromFirebase: [],
 
   isSidebarStateChanged: false,

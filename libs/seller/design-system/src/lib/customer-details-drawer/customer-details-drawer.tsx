@@ -289,7 +289,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           width: '35%',
           zIndex: 999999,
         }}
-        className="customer-details-drawer-container"
         overlayOpacity={0.2}
       >
         {isLoading ? (

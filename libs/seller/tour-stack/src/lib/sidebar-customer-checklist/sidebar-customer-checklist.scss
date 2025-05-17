@@ -53,7 +53,7 @@
     98.63% 73.25% at 111.08% -21.04%,
     #e6f0ff 0%,
     #ffffff 100%
-  ) !important;
+  );
 
   & .MuiCollapse-root {
     transition: height 0.3s ease-in-out !important;
@@ -119,6 +119,12 @@
   font-size: 14px;
   line-height: 20px;
   color: black;
+
+  &-white {
+    font-size: 14px;
+    line-height: 20px;
+    color: white;
+  }
 }
 
 .sidebar-customer-checklist-divider {
@@ -141,34 +147,32 @@
   line-height: 20px;
 }
 
-.sidebar-customer-checklist-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 2px 0;
-  cursor: pointer;
-  box-sizing: border-box;
-}
-
 .sidebar-customer-checklist-item-container {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  justify-content: space-between;
   align-items: center;
-}
 
-.sidebar-customer-checklist-item-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-}
+  .sidebar-customer-checklist-item {
+    display: flex;
+    gap: 6px;
+    padding: 2px 0;
+    cursor: pointer;
+    box-sizing: border-box;
 
-.sidebar-customer-checklist-item-active {
-  display: flex;
-  align-items: 'center';
-  justify-content: 'center';
-  padding: 2px 0px 2px 0px;
-  box-sizing: border-box;
+    &-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+    }
+
+    &-active {
+      display: flex;
+      align-items: 'center';
+      justify-content: 'center';
+      padding: 2px 0px 2px 0px;
+      box-sizing: border-box;
+    }
+  }
 }

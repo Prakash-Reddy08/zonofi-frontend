@@ -364,18 +364,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           zIndex: 999999,
         },
       }}
-      className="customer-details-drawer-container"
     >
       {isLoading ? (
-        <View
+        <div
           // @ts-ignore
           style={{ height: '100vh' }}
         >
           <LoadingSpinner size={'large'} />
-        </View>
+        </div>
       ) : (
-        <>
-          <View
+        <div className="customer-details-drawer-container">
+          <div
             style={{
               display: 'flex',
               flexDirection: 'row',
@@ -424,6 +423,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               style={{
                 display: 'flex',
                 gap: '8px',
+                alignItems: 'center',
               }}
             >
               {onClickEdit ? (
@@ -431,7 +431,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   <img
                     src={SHARED_SVGS.EditPencilBlack}
                     alt="edit-icon"
-                    className="edit-button"
+                    className="edit-button-customer"
                     style={{
                       height: 20,
                       cursor: 'pointer',
@@ -500,17 +500,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   src={SHARED_SVGS.CloseIconNew}
                   alt="close-icon"
                   onMouseLeave={handlePressOut}
-                  className="close-button"
+                  className="close-button-customer"
                 />
               </div>
             </div>
-          </View>
+          </div>
           <TabNavigator
             TabList={salesView ? tabs : tabs.slice(0, 2)}
             setSelectedTab={setSelectedTab}
             backgroundColor="white"
           />
-        </>
+        </div>
       )}
     </Drawer>
   );
