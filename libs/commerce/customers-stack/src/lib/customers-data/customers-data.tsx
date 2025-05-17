@@ -36,6 +36,7 @@ import {
   updateSearchActive,
   AssignedTeamMember as MemberList,
   updateChecklistItemCompleted,
+  updateCurrentTourStepIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -592,6 +593,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen?.(true);
+                dispatch(updateCurrentTourStepIndex(2));
               }}
             />
 

@@ -2,8 +2,10 @@ import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
-import { useTourTooltip } from '../hooks/userTourTooltip';
-import { dispatch, updateCurrentTourStepIndex } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getCurrentTourStepIndex,
+} from '@zonofi/seller-rtk-store';
 
 export const TourToolip: React.FC<TooltipRenderProps> = ({
   step,
@@ -12,7 +14,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
   backProps,
   skipProps,
 }) => {
-  const { currentTourStepIndex } = useTourTooltip(primaryProps, step);
+  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
 
   return (
     <div className="tour-guide-popup-container" {...tooltipProps}>
@@ -44,73 +46,108 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
           {step?.data?.goBack && (
             <span
               onClick={(e) => {
-                backProps?.onClick(e);
-                step?.data?.onClick?.();
+                step?.data?.onBackClick(e, primaryProps, backProps, skipProps);
               }}
               className="primary-font-semibold tour-guide-popup-container-buttons-secondary"
             >
               Back
             </span>
           )}
-          {step?.data?.buttonName !== 'Skip' && (
-            <ZoButton
-              onClick={(e) => {
-                primaryProps?.onClick(e);
-                step?.data?.onClick?.();
-              }}
-              className="primary-font-semibold tour-guide-popup-container-buttons-primary"
-              disabled={false}
-              label={step?.data?.buttonName ? step?.data?.buttonName : 'Next'}
-              style={{
-                padding: '12px 16px',
-                borderRadius: '4px',
-                fontSize: '14px',
-                lineHeight: '20px',
-                background: '#32A7E8',
-                color: '#FFFFFF',
-              }}
-              endIcon={
-                <CustomSvg
-                  svg={
-                    step?.data?.endIcon
-                      ? step?.data?.endIcon
-                      : SHARED_SVGS.RightArrowComp
-                  }
-                  colors={{ fill: 'white' }}
-                  width={20}
-                  height={20}
-                />
-              }
-            />
-          )}
-          {step?.data?.buttonName === 'Skip' && (
-            <ZoButton
-              onClick={(e) => {
-                console.log(
-                  'currrentTourStepIndex: ',
-                  currentTourStepIndex,
-                  ' steps to skip : ',
-                  step?.data?.stepsToSkip
-                );
-                dispatch(
-                  updateCurrentTourStepIndex(
-                    currentTourStepIndex + step.data.stepsToSkip!
-                  )
-                );
-              }}
-              className="primary-font-semibold tour-guide-popup-container-buttons-primary"
-              disabled={false}
-              label={'Skip'}
-              style={{
-                padding: '12px 16px',
-                borderRadius: '4px',
-                fontSize: '14px',
-                lineHeight: '20px',
-                background: '#32A7E8',
-                color: '#FFFFFF',
-              }}
-            />
-          )}
+          <div className="tour-guide-popup-container-buttons-group">
+            {step?.data?.buttonName !== 'Skip' && (
+              <ZoButton
+                onClick={(e) => {
+                  console.log('clicked on next step');
+                  // primaryProps?.onClick(e);
+                  step?.data?.onClick?.(e, primaryProps, backProps, skipProps);
+                }}
+                className="primary-font-semibold tour-guide-popup-container-buttons-primary"
+                disabled={false}
+                label={step?.data?.buttonName ? step?.data?.buttonName : 'Next'}
+                style={{
+                  padding: '12px 16px',
+                  borderRadius: '4px',
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  background: '#32A7E8',
+                  color: '#FFFFFF',
+                }}
+                endIcon={
+                  <CustomSvg
+                    svg={
+                      step?.data?.endIcon
+                        ? step?.data?.endIcon
+                        : SHARED_SVGS.RightArrowComp
+                    }
+                    colors={{ fill: 'white' }}
+                    width={20}
+                    height={20}
+                  />
+                }
+              />
+            )}
+            {step?.data?.buttonName === 'Skip' && (
+              <ZoButton
+                onClick={(e) => {
+                  console.log(
+                    'currrentTourStepIndex: ',
+                    currentTourStepIndex,
+                    ' steps to skip : ',
+                    step?.data?.stepsToSkip,
+                    ' clicking on onSkipClick'
+                  );
+                  step?.data?.onSkipClick(
+                    e,
+                    primaryProps,
+                    backProps,
+                    skipProps
+                  );
+                }}
+                className="primary-font-semibold tour-guide-popup-container-buttons-primary"
+                disabled={false}
+                label={'Skip'}
+                style={{
+                  padding: '12px 16px',
+                  borderRadius: '4px',
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  background: '#32A7E8',
+                  color: '#FFFFFF',
+                }}
+              />
+            )}
+            {step?.data?.editButton && (
+              <ZoButton
+                onClick={async (e) => {
+                  await step?.data?.onEditClick(
+                    e,
+                    primaryProps,
+                    backProps,
+                    skipProps
+                  );
+                }}
+                className="primary-font-semibold tour-guide-popup-container-buttons-primary"
+                disabled={false}
+                label={'Edit'}
+                style={{
+                  padding: '12px 16px',
+                  borderRadius: '4px',
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  background: '#32A7E8',
+                  color: '#FFFFFF',
+                }}
+                endIcon={
+                  <CustomSvg
+                    svg={SHARED_SVGS.EditPencilIconWhiteComp}
+                    colors={{ fill: 'white' }}
+                    width={20}
+                    height={20}
+                  />
+                }
+              />
+            )}
+          </div>
         </div>
       )}
     </div>

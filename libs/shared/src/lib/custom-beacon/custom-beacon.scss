@@ -5,6 +5,7 @@
   background: var(--secondary-red-p-r6);
   position: absolute;
   top: 20%;
+  z-index: 999999999;
   left: -20%;
   animation: pulse 2s infinite ease-in-out;
   transition: all 0.3s ease-in-out;

@@ -778,6 +778,11 @@ const Customers: React.FC = () => {
   useEffect(() => {
     if (shouldCloseDrawer === 'details') {
       console.log(
+        'clicking on onSkipClick with shouldCloseDrawer : ',
+        shouldCloseDrawer,
+        isOpenDrawer
+      );
+      console.log(
         'isOpenCustomerDetailsDrawer',
         isCustomerDetailsDrawerOpen,
         shouldCloseDrawer
@@ -786,11 +791,27 @@ const Customers: React.FC = () => {
       dispatch(updateCloseDrawer(null));
     }
     if (shouldCloseDrawer === 'add') {
+      console.log(
+        'clicking on onSkipClick with shouldCloseDrawer : ',
+        shouldCloseDrawer,
+        isOpenDrawer
+      );
       setIsOpenDrawer({
         open: false,
         type: 'new',
       });
       dispatch(updateCloseDrawer(null));
+    }
+    if (shouldCloseDrawer === 'edit') {
+      console.log(
+        'clicking on onSkipClick with shouldCloseDrawer : ',
+        shouldCloseDrawer,
+        isOpenDrawer
+      );
+      setIsOpenDrawer({
+        open: false,
+        type: 'edit',
+      });
     }
   }, [shouldCloseDrawer]);
 

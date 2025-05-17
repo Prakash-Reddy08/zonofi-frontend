@@ -425,11 +425,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                           ? 'Completed'
                           : item?.buttonName
                       }
-                      disabled={
-                        !(
-                          getActiveContainerIndex(activeChecklistIndex) === idx
-                        ) || completionStatus[item?.name]
-                      }
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateIsTourActive(true));

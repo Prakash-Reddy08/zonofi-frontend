@@ -13,6 +13,7 @@ import {
   getUserId,
   getActiveChecklistTaskItem,
   getCurrentTourStepIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -75,6 +76,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     getChecklistSidebarCompletionStatus
   );
   const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
+
+  const isTourActive = useAppSelector(getIsTourActive);
   const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
 
   const currentTheme = useContext(ThemeContext);
@@ -465,6 +468,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         onClickEdit(selectedId, customerCode ?? '');
                     }}
                   />
+                  {currentTourStepIndex === 3 && <CustomBeacon />}
                 </div>
               ) : null}
 
