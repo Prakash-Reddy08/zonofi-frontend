@@ -49,6 +49,9 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
             expanded={false}
             onChange={handleChange('panel2')}
             className="sidebar-product-checklist-accordion"
+            sx={{
+              background: 'transparent',
+            }}
           >
             <AccordionSummary
               className="sidebar-product-checklist-summary"
@@ -64,7 +67,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
                 )}
                 <div className="sidebar-product-checklist-title-row">
                   <SHARED_SVGS.ManageCatalogueComp width={22} height={22} />
-                  <span className="primary-font-semibold sidebar-product-checklist-title-text">
+                  <span className="primary-font-semibold sidebar-product-checklist-title-text-white">
                     Manage Catalogue
                   </span>
                 </div>
@@ -111,12 +114,12 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
               {updatedCachedChecklistItems?.slice(3, 6)?.map((item) => (
                 <div
                   key={item?.id}
-                  className="sidebar-product-checklist-item"
+                  className="sidebar-product-checklist-item-container"
                   onClick={() => {
                     handleChecklistItemClick(item);
                   }}
                 >
-                  <div className="sidebar-product-checklist-item-container">
+                  <div className="sidebar-product-checklist-item">
                     <div className="sidebar-product-checklist-item-status">
                       <CustomSvg
                         colors={{

@@ -45,6 +45,9 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
             expanded={false}
             onChange={handleChange('panel4')}
             className="sidebar-campaign-checklist-accordion"
+            sx={{
+              background: 'transparent',
+            }}
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
@@ -58,7 +61,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                 )}
                 <div className="sidebar-campaign-checklist-title-row">
                   <SHARED_SVGS.PublishCampaignComp width={22} height={22} />
-                  <span className="primary-font-semibold sidebar-campaign-checklist-title-text">
+                  <span className="primary-font-semibold sidebar-campaign-checklist-title-text-white">
                     Publish Campaign
                   </span>
                 </div>
@@ -104,12 +107,12 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
               {updatedCachedChecklistItems?.slice(8, 11)?.map((item) => (
                 <div
                   key={item?.id}
-                  className="sidebar-campaign-checklist-item"
+                  className="sidebar-campaign-checklist-item-container"
                   onClick={() => {
                     handleChecklistItemClick(item);
                   }}
                 >
-                  <div className="sidebar-campaign-checklist-item-container">
+                  <div className="sidebar-campaign-checklist-item">
                     <CustomSvg
                       colors={{
                         fill: item?.isCompleted

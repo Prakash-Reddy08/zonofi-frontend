@@ -43,6 +43,9 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
             expanded={false}
             onChange={handleChange('panel3')}
             className="sidebar-waba-checklist-accordian"
+            sx={{
+              background: 'transparent',
+            }}
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
@@ -56,7 +59,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
                 )}
                 <div className="sidebar-waba-checklist-title-row">
                   <SHARED_SVGS.SetupWABA width={22} height={22} />
-                  <span className="primary-font-semibold sidebar-waba-checklist-title-text">
+                  <span className="primary-font-semibold sidebar-waba-checklist-title-text-white">
                     Setup WABA
                   </span>
                 </div>
@@ -102,12 +105,12 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
               {updatedCachedChecklistItems?.slice(6, 8)?.map((item) => (
                 <div
                   key={item?.id}
-                  className="sidebar-waba-checklist-item"
+                  className="sidebar-waba-checklist-item-container"
                   onClick={() => {
                     handleChecklistItemClick(item);
                   }}
                 >
-                  <div className="sidebar-waba-checklist-item-container">
+                  <div className="sidebar-waba-checklist-item">
                     <div className="sidebar-waba-checklist-item-status">
                       <CustomSvg
                         colors={{
