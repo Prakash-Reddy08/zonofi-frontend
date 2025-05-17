@@ -32,13 +32,36 @@ export const TourController: React.FC<{
   const shouldPauseTourExecution = useAppSelector(getPauseTourRun);
   const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
   const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
-  const activeChecklistCategoryIndex = useAppSelector(
-    getActiveChecklistTaskItem
-  );
-  const checklistData = useAppSelector(getTourDataFromFirbase);
+  // const activeChecklistCategoryIndex = useAppSelector(
+  //   getActiveChecklistTaskItem
+  // );
+  // const checklistData = useAppSelector(getTourDataFromFirbase);
   const openModalWithChecklistCompletionStatus = useAppSelector(
     getShowChecklistCompletionModal
   );
+
+  const checkDrawerReady = (target: string) => {
+    return Boolean(document.querySelector(target));
+  };
+
+  const waitForDrawer = async (target: string) => {
+    const maxAttempts = 10;
+    let attempts = 0;
+
+    return new Promise((resolve, reject) => {
+      const interval = setInterval(() => {
+        attempts++;
+        if (checkDrawerReady(target)) {
+          clearInterval(interval);
+          console.log('found selector : .joyride-edit-customer-drawer');
+          resolve(true);
+        } else if (attempts >= maxAttempts) {
+          clearInterval(interval);
+          reject(new Error('Drawer did not load in time'));
+        }
+      }, 300);
+    });
+  };
 
   useEffect(() => {
     console.log(
@@ -165,10 +188,11 @@ export const TourController: React.FC<{
               step: 1,
               totalSteps: 3,
               buttonName: 'Start',
-              onClick: () => {
+              onClick: (e, primaryProps, backProps, skipProps) => {
                 dispatch(
                   updateActiveChecklistTaskItem('View and Edit Customers')
                 );
+                primaryProps.onClick(e);
               },
               goBack: false,
             },
@@ -192,8 +216,13 @@ export const TourController: React.FC<{
             ),
             placement: 'right',
             spotlightClicks: true,
-
-            data: { tooltip: true, goBack: false },
+            data: {
+              tooltip: true,
+              goBack: false,
+              onClick: (e, primaryProps, backProps, skipProps) => {
+                primaryProps.onClick(e);
+              },
+            },
           },
           {
             target: '.customer-details-drawer-container',
@@ -221,8 +250,14 @@ export const TourController: React.FC<{
             data: {
               step: 2,
               totalSteps: 3,
-              buttonName: 'Skip',
-              stepsToSkip: 3,
+              buttonName: 'Next',
+              onClick: (e, primaryProps, backProps, skipProps) => {
+                primaryProps.onClick(e);
+              },
+              onBackClick: (e, primaryProps, backProps, skipProps) => {
+                dispatch(updateCloseDrawer('details'));
+                backProps.onClick(e);
+              },
               goBack: true,
             },
           },
@@ -247,14 +282,33 @@ export const TourController: React.FC<{
             ),
             placement: 'left-start',
             spotlightClicks: true,
-            offset: 0,
             data: {
               step: 2,
               totalSteps: 3,
-              buttonName: 'Edit',
-              extraButton: 'Skip',
-              endIcon: SHARED_SVGS.EditPencilIconWhiteComp,
+              editButton: true,
+              onEditClick: async (e, primaryProps, backProps, skipProps) => {
+                const editCustomerButton = document.querySelector(
+                  '.edit-button-customer'
+                ) as HTMLElement;
+                editCustomerButton?.click();
+                try {
+                  await waitForDrawer('.joyride-edit-customer-drawer');
+                  console.log('drawer data loaded ');
+                  dispatch(updateCurrentTourStepIndex(4));
+                } catch (error) {
+                  console.error('Tour progression failed:', error);
+                }
+              },
+              buttonName: 'Skip',
+              onSkipClick: (e, primaryProps, backProps, skipProps) => {
+                dispatch(updateCloseDrawer('edit'));
+                dispatch(updateCurrentTourStepIndex(currentTourStepIndex + 3));
+              },
+              stepsToSkip: 3,
               goBack: true,
+              onBackClick: (e, primaryProps, backProps, skipProps) => {
+                backProps.onClick(e);
+              },
             },
           },
           {
@@ -283,7 +337,53 @@ export const TourController: React.FC<{
               step: 2,
               totalSteps: 3,
               buttonName: 'Skip',
+              stepsToSkip: 3,
               goBack: true,
+              onBackClick: (e, primaryProps, backProps, skipProps) => {
+                backProps.onClick(e);
+              },
+              onSkipClick: (e, primaryProps, backProps, skipProps) => {
+                console.log('onSkip clicked for step 4');
+                dispatch(updateCloseDrawer('edit'));
+                dispatch(updateCurrentTourStepIndex(currentTourStepIndex + 3));
+              },
+            },
+          },
+          {
+            target: '.joyride-edit-customer-drawer',
+            spotlightPadding: 0,
+            content: (
+              <div className="tour-guide-popup-container-content">
+                <span className="primary-font-semibold tour-guide-popup-container-content-title">
+                  Edit Customer
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description">
+                  <span className="primry-font-semibold">
+                    Tap the pencil icon
+                  </span>{' '}
+                  to update fields like Customer Name, assigned team, segment.
+                </span>
+                <span className="primary-font-regular tour-guide-popup-container-content-description-note">
+                  Note: Click on “Skip” to skip the step.
+                </span>
+              </div>
+            ),
+            placement: 'left-start',
+            spotlightClicks: true,
+            offset: 0,
+            data: {
+              step: 2,
+              totalSteps: 3,
+              buttonName: 'Skip',
+              onSkipClick: (e, primaryProps, backProps, skipProps) => {
+                console.log('onSkip clicked for step 5');
+                dispatch(updateCloseDrawer('edit'));
+                dispatch(updateCurrentTourStepIndex(currentTourStepIndex + 3));
+              },
+              goBack: true,
+              onBackClick: (e, primaryProps, backProps, skipProps) => {
+                backProps.onClick(e);
+              },
             },
           },
           {
@@ -333,6 +433,9 @@ export const TourController: React.FC<{
               endIcon: SHARED_SVGS.Task_Done,
               fill: 'white',
               goBack: true,
+              onBackClick: (e, primaryProps, backProps, skipProps) => {
+                dispatch(updateCurrentTourStepIndex(1));
+              },
             },
           },
           {
@@ -364,6 +467,9 @@ export const TourController: React.FC<{
               endIcon: SHARED_SVGS.AddCircleComp,
               fill: 'white',
               goBack: true,
+              onBackClick: (e, primaryProps, backProps, skipProps) => {
+                dispatch(updateCurrentTourStepIndex(7));
+              },
             },
           },
           {

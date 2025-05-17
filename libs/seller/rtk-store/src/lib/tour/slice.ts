@@ -19,7 +19,7 @@ interface initialTourState {
   expandPanelFromHomeScreen: Expanded;
   pauseTourRun: boolean;
   currentTourStepIndex: number;
-  closeDrawer: 'add' | 'details' | null;
+  closeDrawer: 'add' | 'details' | 'edit' | null;
   showChecklistCompletionModal: {
     completedChecklist:
       | 'Build Customer List'
@@ -88,7 +88,10 @@ export const tourSlice = createSlice({
     updateCurrentTourStepIndex(state, action: PayloadAction<number>) {
       state.currentTourStepIndex = action.payload;
     },
-    updateCloseDrawer(state, action: PayloadAction<'add' | 'details' | null>) {
+    updateCloseDrawer(
+      state,
+      action: PayloadAction<'add' | 'details' | 'edit' | null>
+    ) {
       state.closeDrawer = action.payload;
     },
     updateShowChecklistCompletionModal(state, action: PayloadAction<any>) {
