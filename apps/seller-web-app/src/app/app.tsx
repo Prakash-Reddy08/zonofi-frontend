@@ -5,7 +5,12 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import {
+  getIsTourActive,
+  persistor,
+  store,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
@@ -86,6 +91,7 @@ const InnerApp: React.FC = () => {
 
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
+  const isTourRunning = useAppSelector(getIsTourActive);
 
   useEffect(() => {
     if (!i18next.isInitialized) {
@@ -121,8 +127,8 @@ const App: React.FC = () => {
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
             <InnerApp />
-            <TourController run={true} />
             <ToastComponent />
+            <TourController run={isTourRunning} />
           </PersistGate>
         </ReduxProvider>
       </div>
