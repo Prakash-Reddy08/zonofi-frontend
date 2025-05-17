@@ -364,154 +364,158 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           zIndex: 999999,
         },
       }}
-      className="customer-details-drawer-container"
     >
-      {isLoading ? (
-        <View
-          // @ts-ignore
-          style={{ height: '100vh' }}
-        >
-          <LoadingSpinner size={'large'} />
-        </View>
-      ) : (
-        <>
+      <div className="customer-details-drawer-container">
+        {isLoading ? (
           <View
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              padding: 20,
-              paddingBottom: 0,
-              // backgroundColor: theme.drawer.header,
-              backgroundColor: 'white',
-              alignItems: 'flex-start',
-            }}
+            // @ts-ignore
+            style={{ height: '100vh' }}
           >
-            <View>
-              <View
-                style={[
-                  {
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 8,
-                  },
-                ]}
-              >
-                <div
-                  style={{
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    fontSize: 16,
-                    textTransform: 'capitalize',
-                  }}
-                  title={
-                    ellipsisEnabled &&
-                    customerDetails?.customerName?.length > 15
-                      ? customerDetails?.customerName
-                      : undefined
-                  }
-                >
-                  {truncateText(
-                    customerDetails?.customerName || '',
-                    15,
-                    ellipsisEnabled
-                  )}
-                </div>
-                <CustomerListStatusTag isActive={customerDetails.isActive} />
-              </View>
-            </View>
-            <div
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <>
+            <View
               style={{
                 display: 'flex',
-                gap: '8px',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                padding: 20,
+                paddingBottom: 0,
+                // backgroundColor: theme.drawer.header,
+                backgroundColor: 'white',
+                alignItems: 'flex-start',
               }}
             >
-              {onClickEdit ? (
-                <div className="customer-details-drawer-edit-icon">
-                  <img
-                    src={SHARED_SVGS.EditPencilBlack}
-                    alt="edit-icon"
-                    className="edit-button"
+              <View>
+                <View
+                  style={[
+                    {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 8,
+                    },
+                  ]}
+                >
+                  <div
                     style={{
-                      height: 20,
-                      cursor: 'pointer',
-                      padding: 8,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      fontSize: 16,
+                      textTransform: 'capitalize',
                     }}
-                    onClick={() => {
-                      isChecklistSidebarRendering &&
-                        (() => {
-                          !updatedChecklistItemsStatus[userId]?.find(
-                            (item) => item?.title === 'View and Edit Customers'
-                          )?.isCompleted &&
-                            (() => {
-                              dispatch(
-                                updateChecklistItemCompleted(
-                                  'View and Edit Customers'
-                                )
-                              );
-                            })();
-                          currentActiveChecklistItem === 'Review Customer List'
-                            ? dispatch(
-                                updateActiveChecklistTaskItem(
-                                  'View and Edit Customers'
-                                )
-                              )
-                            : dispatch(
-                                updateActiveChecklistTaskItem('Add Customer')
-                              );
-                        })();
-                      setIsCustomerDetailsDrawerOpen?.(false);
-                      onClickEdit &&
-                        onClickEdit(selectedId, customerCode ?? '');
-                    }}
-                  />
-                </div>
-              ) : null}
-
+                    title={
+                      ellipsisEnabled &&
+                      customerDetails?.customerName?.length > 15
+                        ? customerDetails?.customerName
+                        : undefined
+                    }
+                  >
+                    {truncateText(
+                      customerDetails?.customerName || '',
+                      15,
+                      ellipsisEnabled
+                    )}
+                  </div>
+                  <CustomerListStatusTag isActive={customerDetails.isActive} />
+                </View>
+              </View>
               <div
-                className="customer-details-drawer-close-icon"
-                onClick={() => {
-                  isChecklistSidebarRendering &&
-                    (() => {
-                      !updatedChecklistItemsStatus[userId]?.find(
-                        (item) => item?.title === 'View and Edit Customers'
-                      )?.isCompleted &&
-                        (() => {
-                          dispatch(
-                            updateChecklistItemCompleted(
-                              'View and Edit Customers'
-                            )
-                          );
-                        })();
-                      currentActiveChecklistItem === 'Review Customer List'
-                        ? dispatch(
-                            updateActiveChecklistTaskItem(
-                              'View and Edit Customers'
-                            )
-                          )
-                        : dispatch(
-                            updateActiveChecklistTaskItem('Add Customer')
-                          );
-                    })();
-                  setIsCustomerDetailsDrawerOpen?.(false);
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                  alignItems: 'center',
                 }}
               >
-                <img
-                  src={SHARED_SVGS.CloseIconNew}
-                  alt="close-icon"
-                  onMouseLeave={handlePressOut}
-                  className="close-button"
-                />
+                {onClickEdit ? (
+                  <div className="customer-details-drawer-edit-icon">
+                    <img
+                      src={SHARED_SVGS.EditPencilBlack}
+                      alt="edit-icon"
+                      className="edit-button-customer"
+                      style={{
+                        height: 20,
+                        cursor: 'pointer',
+                        padding: 8,
+                      }}
+                      onClick={() => {
+                        isChecklistSidebarRendering &&
+                          (() => {
+                            !updatedChecklistItemsStatus[userId]?.find(
+                              (item) =>
+                                item?.title === 'View and Edit Customers'
+                            )?.isCompleted &&
+                              (() => {
+                                dispatch(
+                                  updateChecklistItemCompleted(
+                                    'View and Edit Customers'
+                                  )
+                                );
+                              })();
+                            currentActiveChecklistItem ===
+                            'Review Customer List'
+                              ? dispatch(
+                                  updateActiveChecklistTaskItem(
+                                    'View and Edit Customers'
+                                  )
+                                )
+                              : dispatch(
+                                  updateActiveChecklistTaskItem('Add Customer')
+                                );
+                          })();
+                        setIsCustomerDetailsDrawerOpen?.(false);
+                        onClickEdit &&
+                          onClickEdit(selectedId, customerCode ?? '');
+                      }}
+                    />
+                  </div>
+                ) : null}
+
+                <div
+                  className="customer-details-drawer-close-icon"
+                  onClick={() => {
+                    isChecklistSidebarRendering &&
+                      (() => {
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'View and Edit Customers'
+                        )?.isCompleted &&
+                          (() => {
+                            dispatch(
+                              updateChecklistItemCompleted(
+                                'View and Edit Customers'
+                              )
+                            );
+                          })();
+                        currentActiveChecklistItem === 'Review Customer List'
+                          ? dispatch(
+                              updateActiveChecklistTaskItem(
+                                'View and Edit Customers'
+                              )
+                            )
+                          : dispatch(
+                              updateActiveChecklistTaskItem('Add Customer')
+                            );
+                      })();
+                    setIsCustomerDetailsDrawerOpen?.(false);
+                  }}
+                >
+                  <img
+                    src={SHARED_SVGS.CloseIconNew}
+                    alt="close-icon"
+                    onMouseLeave={handlePressOut}
+                    className="close-button-customer"
+                  />
+                </div>
               </div>
-            </div>
-          </View>
-          <TabNavigator
-            TabList={salesView ? tabs : tabs.slice(0, 2)}
-            setSelectedTab={setSelectedTab}
-            backgroundColor="white"
-          />
-        </>
-      )}
+            </View>
+            <TabNavigator
+              TabList={salesView ? tabs : tabs.slice(0, 2)}
+              setSelectedTab={setSelectedTab}
+              backgroundColor="white"
+            />
+          </>
+        )}
+      </div>
     </Drawer>
   );
 };
