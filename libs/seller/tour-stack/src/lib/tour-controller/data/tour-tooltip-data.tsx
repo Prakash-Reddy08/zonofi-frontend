@@ -645,19 +645,22 @@ export const TourTooltipData = (
         data: { tooltip: true, goBack: false },
       },
       {
-        target: '.joyride-add-products-button',
-        spotlightPadding: 5,
+        target: '.joyride-add-product-selector',
+        spotlightPadding: 7,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
               Add product
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              <span role="img" aria-label="rocket">
-                🚀
-              </span>{' '}
-              Quickly input new product details to expand your product database
-              and enhance your business relationships.
+              <span className="primary-font-semibold">Click Add Product</span>{' '}
+              to create a new SKU manually. You’ll be able to input product
+              name, pricing, pack size, and map it to a brand or category.
+              <br />
+              <br />
+              <span className="primary-font-regular">
+                Use Auto-Fill to try this quickly with test data.
+              </span>
             </span>
           </div>
         ),
@@ -691,7 +694,7 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'bottom-start',
+        placement: 'left-start',
         spotlightClicks: true,
         offset: 0,
         data: {
@@ -700,7 +703,25 @@ export const TourTooltipData = (
           goBack: true,
           buttonName: 'Skip',
           addButton: true,
-          onAddClick: (e, primaryProps, backProps, skipProps) => {},
+          onAddClick: async (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
+            const addProductButton = document.querySelector(
+              '.add-products-button'
+            ) as HTMLElement;
+            console.log('clicking add prduct button', addProductButton);
+            addProductButton?.click();
+            try {
+              await waitForDrawer('.joyride-add-product-drawer');
+              console.log('drawer data loaded ');
+              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+            } catch (error) {
+              console.error('Tour progression failed:', error);
+            }
+          },
           onSkipClick: (e, primaryProps, backProps, skipProps) => {},
           onBackClick: (e, primaryProps, backProps, skipProps) => {
             backProps.onClick(e);
@@ -708,8 +729,8 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.create-products-auto-fill-data',
-        spotlightPadding: 5,
+        target: '.create-product-auto-fill-data',
+        spotlightPadding: 10,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">

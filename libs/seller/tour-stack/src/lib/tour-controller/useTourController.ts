@@ -81,7 +81,7 @@ export const useTourController = () => {
           waitForDrawer,
           activeTourTooltipIndex
         )[activeTourModuleIndex];
-        const selector = selectors?.[activeTourTooltipIndex].target;
+        const selector = selectors?.[activeTourTooltipIndex]?.target;
 
         if (!selector) return;
 
