@@ -24,7 +24,6 @@ import {
   updateActiveChecklistTaskItem,
   getIsTourActive,
   getActiveTourTooltipIndex,
-  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -143,7 +142,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   );
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
-  const isTourActive = useAppSelector(getIsTourActive);
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -220,7 +218,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
     if (!hasErrors) {
       onSubmit(formData);
-      dispatch(updateActiveTourTooltipIndex(7));
     }
   };
 
@@ -632,22 +629,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading={isLoading}
               // disabled={isLoading || isLoadingProduct}
               onClick={() => {
-                isChecklistSidebarRendering &&
-                  !isLoading &&
-                  !isEdit &&
-                  (() => {
-                    !updatedChecklistSidebarStatus?.[userId]?.find(
-                      (item) => item?.title === 'Add Customer'
-                    )?.isCompleted &&
-                      (() => {
-                        // dispatch(
-                        //   updateActiveChecklistTaskItem('Review Product List')
-                        // );
-                      })();
-                    dispatch(
-                      updateActiveChecklistTaskItem('Review Product List')
-                    );
-                  })();
+                dispatch(updateActiveChecklistTaskItem('Review Product List'));
                 submitForm(formData);
               }}
             />

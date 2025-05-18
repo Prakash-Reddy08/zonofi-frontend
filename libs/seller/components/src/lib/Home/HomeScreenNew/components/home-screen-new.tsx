@@ -20,6 +20,8 @@ import {
   getToken,
   getWorkspaceId,
   updateActiveChecklistTaskItem,
+  updateActiveTourModuleIndex,
+  updateActiveTourTooltipIndex,
   updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -290,6 +292,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 
   useEffect(() => {
     getTourProgress();
+    dispatch(updateIsTourActive(false));
   }, []);
 
   console.log('activeChecklistIndex: ', activeChecklistIndex);
@@ -419,6 +422,8 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateIsTourActive(true));
+                        dispatch(updateActiveTourTooltipIndex(0));
+                        dispatch(updateActiveTourModuleIndex(idx));
 
                         if (item?.name === 'Set Up WABA') {
                           console.log('setting waba setup drawer open 87555');
