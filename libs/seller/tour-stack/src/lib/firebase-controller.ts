@@ -3,6 +3,7 @@ import {
   dispatch,
   getUserId,
   store,
+  tourChecklistToModuleMap,
   updateActiveChecklistItemIndex,
   updateActiveTourModuleIndex,
   updateTourDataFromFirebase,
@@ -45,13 +46,9 @@ export const getTourProgress = async () => {
   dispatch(updateTourDataFromFirebase(dataFromFirebase));
 
   const getActiveContainerIndex = (checklistItemIndex: number) => {
-    let temp = [
-      [1, 2, 3],
-      [4, 5, 6],
-      [7, 8],
-      [9, 10, 11],
-    ];
-    return temp.findIndex((i) => i?.includes(checklistItemIndex));
+    return tourChecklistToModuleMap.findIndex((i) =>
+      i?.includes(checklistItemIndex)
+    );
   };
 
   dispatch(updateActiveTourModuleIndex(getActiveContainerIndex(activeStep)));

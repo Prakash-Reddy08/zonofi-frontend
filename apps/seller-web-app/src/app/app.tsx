@@ -15,7 +15,7 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
-import { getTourProgress, TourController } from '@zonofi/seller-tour-stack';
+import { TourController } from '@zonofi/seller-tour-stack';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { i18nResources } from '@zonofi/i18n';
@@ -107,10 +107,6 @@ const App: React.FC = () => {
 
   useEffect(() => {
     loadFacebookSDK();
-  }, []);
-
-  useEffect(() => {
-    getTourProgress();
   }, []);
 
   if (!i18nReady) return <div>Loading...</div>;
