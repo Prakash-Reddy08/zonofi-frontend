@@ -4,6 +4,10 @@ import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
+import {
+  getActiveChecklistItemIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
@@ -11,15 +15,13 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
   handleChange,
   checklistData,
   handleChecklistItemClick,
-  getActiveChecklistItem,
 }) => {
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   return expanded !== 'panel4' ? (
     <div
       className="sidebar-campaign-checklist-container"
       style={{
-        padding: isChecklistCompleted('Launch Your Campaign')
-          ? '2px'
-          : 0,
+        padding: isChecklistCompleted('Launch Your Campaign') ? '2px' : 0,
         background: isChecklistCompleted('Launch Your Campaign')
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
@@ -118,7 +120,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                         colors={{
                           fill: item?.isCompleted
                             ? 'var(--secondary-green-p-g6)'
-                            : getActiveChecklistItem(item)
+                            : activeChecklistItemIndex === item?.order
                             ? '#32A7E8'
                             : '#8C8C8C',
                         }}
@@ -133,20 +135,22 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                     </div>
                     <span
                       className={`primary-font-${
-                        item?.isCompleted || getActiveChecklistItem(item)
+                        item?.isCompleted ||
+                        activeChecklistItemIndex === item?.order
                           ? 'semibold'
                           : 'regular'
                       }`}
                       style={{
-                        color: getActiveChecklistItem(item)
-                          ? '#32A7E8'
-                          : '#595959',
+                        color:
+                          activeChecklistItemIndex === item?.order
+                            ? '#32A7E8'
+                            : '#595959',
                       }}
                     >
                       {item?.title}
                     </span>
                   </div>
-                  {getActiveChecklistItem(item) && (
+                  {activeChecklistItemIndex === item?.order && (
                     <div className="sidebar-campaign-checklist-item-active">
                       <CustomSvg
                         colors={{ fill: '#32A7E8' }}

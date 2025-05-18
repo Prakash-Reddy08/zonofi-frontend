@@ -6,6 +6,7 @@ export const TOUR_FEATURE_KEY = 'tour';
 
 interface initialTourState {
   isTourActive: boolean;
+  activeChecklistItemIndexDB: number;
   activeChecklistItemIndex: number;
   activeTourModuleIndex: number;
   activeTourTooltipIndex: number;
@@ -25,6 +26,7 @@ interface initialTourState {
 
 export const initialTourState: initialTourState = {
   isTourActive: false,
+  activeChecklistItemIndexDB: 0,
   activeChecklistItemIndex: 0,
   activeTourModuleIndex: 0,
   activeTourTooltipIndex: 0,
@@ -48,6 +50,9 @@ export const tourSlice = createSlice({
   reducers: {
     updateIsTourActive(state, action: PayloadAction<boolean>) {
       state.isTourActive = action.payload;
+    },
+    updateActiveChecklistItemIndexDB(state, action: PayloadAction<number>) {
+      state.activeChecklistItemIndexDB = action.payload;
     },
     updateActiveChecklistItemIndex(state, action: PayloadAction<number>) {
       state.activeChecklistItemIndex = action.payload;
@@ -83,6 +88,7 @@ export const {
   updateActiveChecklistTaskItem,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
+  updateActiveChecklistItemIndexDB,
   updateActiveChecklistItemIndex,
   updateTourDataFromFirebase,
   updateActiveTourModuleIndex,
@@ -99,6 +105,11 @@ export const getTourDataFromFirbase = createSelector(
   getTourSliceState,
   (state) => state.tourDataFromFirebase
 );
+export const getActiveChecklistItemIndexDB = createSelector(
+  getTourSliceState,
+  (state) => state.activeChecklistItemIndexDB
+);
+
 export const getActiveChecklistItemIndex = createSelector(
   getTourSliceState,
   (state) => state.activeChecklistItemIndex

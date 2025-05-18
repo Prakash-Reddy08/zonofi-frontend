@@ -1,6 +1,4 @@
 import {
-  dispatch,
-  getActiveChecklistItemIndex,
   getActiveTourModuleIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
@@ -9,7 +7,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TourTooltipData } from './data/tour-tooltip-data';
 import { useEffect, useRef, useState } from 'react';
-import { Step } from 'react-joyride';
 
 export const useTourController = () => {
   const [holdTourRun, setHoldTourRun] = useState<boolean>(false);
