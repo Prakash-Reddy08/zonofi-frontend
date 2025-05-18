@@ -35,6 +35,7 @@ import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
 import { getConfigValue } from '@zonofi/common';
 import { CustomFieldsView } from './common';
+import { TailSpin } from 'react-loader-spinner';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -369,11 +370,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       }}
     >
       {isLoading ? (
-        <div
-          // @ts-ignore
-          style={{ height: '100vh' }}
-        >
-          <LoadingSpinner size={'large'} />
+        <div className="customer-add-drawer-spinner">
+          <TailSpin height={26} width={26} color={'#0000FF'} />
         </div>
       ) : (
         <div className="customer-details-drawer-container">

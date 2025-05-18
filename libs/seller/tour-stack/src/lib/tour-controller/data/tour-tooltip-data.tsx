@@ -17,6 +17,7 @@ export const TourTooltipData = (
       {
         target: '.customer-screen-list-view',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
