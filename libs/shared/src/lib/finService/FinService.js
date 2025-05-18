@@ -18,7 +18,8 @@ class FinService {
   
     init(organizationId, options = {}) {
       if (this.isInitialized) return Promise.resolve(true);
-      
+
+     
       // Return a promise that resolves when Fin is initialized
       return new Promise((resolve, reject) => {
         // If Fin is already available, initialize immediately
@@ -35,7 +36,13 @@ class FinService {
             attempts++;
             if (window.Intercom) {
               this._doInitialization(organizationId, options);
+              const visitorId = window?.Intercom('getVisitorId');
+              console.log('visitorId intercom', visitorId);
+              const isIntercomBooted =  window?.Intercom('booted');
+              console.log('isIntercomBooted intercom', isIntercomBooted);
+              
               resolve(true);
+
             } else if (attempts < maxAttempts) {
               setTimeout(checkForFin, checkInterval);
             } else {
@@ -53,6 +60,7 @@ class FinService {
   
     // Helper method to perform the actual initialization
     _doInitialization(organizationId, options = {}) {
+      window.Intercom('shutdown');
         window.Intercom("boot", {
             api_base: "https://api-iam.intercom.io",
             app_id: organizationId,
@@ -62,42 +70,66 @@ class FinService {
     //     organizationId,
     //     ...options
     //   });
-      
+       // Intercom({
+
+
+
+      //   app_id: 'orq3qg0n',
+
+
+      //   user_id: userData?.id, // IMPORTANT: Replace "user.id" with the variable you use to capture the user's ID
+
+
+      //   name: userData?.firstName + ' ' + userData?.lastName, // IMPORTANT: Replace "user.name" with the variable you use to capture the user's name
+
+
+      //   email: userData?.email, // IMPORTANT: Replace "user.email" with the variable you use to capture the user's email
+
+
+      //   // created_at: userData?., // IMPORTANT: Replace "user.createdAt" with the variable you use to capture the user's sign-up date in a Unix timestamp (in seconds) e.g. 1704067200
+
+      // });
       this.isInitialized = true;
       console.log('FinService initialized');
     }
   
     // Track page navigation (call this from router)
-    trackNavigation(location) {
+    trackNavigation({ location }) {
       if (!this.isInitialized) return;
       
       const currentPath = location.pathname;
 
+      const visitorId = window?.Intercom('getVisitorId');
+      console.log('visitorId intercom', visitorId);
+      const isIntercomBooted =  window?.Intercom('booted');
+      console.log('isIntercomBooted intercom', isIntercomBooted);
+      
+
       this.updateFinContext({
         pathChanged: true,
-        newPath: currentPath
+        newPath: currentPath,
       });
       
       // Only update if page actually changed
-      if (currentPath !== this.userJourney.currentPage) {
-        // Add current page to path history before updating
-        this.userJourney.path.push(this.userJourney.currentPage);
+      // if (currentPath !== this.userJourney.currentPage) {
+      //   // Add current page to path history before updating
+      //   this.userJourney.path.push(this.userJourney.currentPage);
         
-        // Keep path history to a reasonable size (last 10 pages)
-        if (this.userJourney.path.length > 10) {
-          this.userJourney.path.shift();
-        }
+      //   // Keep path history to a reasonable size (last 10 pages)
+      //   if (this.userJourney.path.length > 10) {
+      //     this.userJourney.path.shift();
+      //   }
         
-        // Update current page
-        this.userJourney.currentPage = currentPath;
-        this.userJourney.lastUpdated = new Date();
+      //   // Update current page
+      //   this.userJourney.currentPage = currentPath;
+      //   this.userJourney.lastUpdated = new Date();
         
-        // Update Fin with new navigation info
-        this.updateFinContext({
-          pathChanged: true,
-          newPath: currentPath
-        });
-      }
+      //   // Update Fin with new navigation info
+      //   this.updateFinContext({
+      //     pathChanged: true,
+      //     newPath: currentPath
+      //   });
+      // }
     }
   
     // Track user actions (call this from components)
@@ -134,7 +166,7 @@ class FinService {
       });
       
       window.Intercom("update", {
-        contextData: this.getFullContext(this.pendingUpdates)
+        contextData: this.getFullContext({...this.pendingUpdates})
       });
       // If Fin is open, schedule an update
     //   if (window.Intercom.isOpen && window.Intercom.isOpen() && !this.updateTimeout) {
