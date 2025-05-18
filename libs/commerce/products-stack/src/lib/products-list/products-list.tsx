@@ -31,6 +31,8 @@ import {
   useGetLoggedInUserType,
   CategoryFilterItem,
   dispatch,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -42,14 +44,12 @@ import {
   useGetIsUserPermitted,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
-import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import { ProductTitleWithImage } from '../product-title-with-image/product-title-with-image';
 import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
-import { fontSize } from '@mui/system';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface ProductsListProps {
@@ -117,6 +117,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const location = useLocation();
   const locationStates = location?.state;
   const navigate = useNavigate();
+
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -646,9 +648,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ) : (
             <ProductTitleWithImage
               product={product}
-              onClick={() =>
-                onOpenDrawer(Number(product?.id), Number(product?.productId))
-              }
+              onClick={() => {
+                onOpenDrawer(Number(product?.id), Number(product?.productId));
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }}
             />
           ),
         skuCode: categoryEdit

@@ -49,8 +49,8 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            dispatch(updateActiveChecklistTaskItem('View and Edit Customers'));
             primaryProps.onClick(e);
+            dispatch(updateActiveChecklistTaskItem('View and Edit Customers'));
           },
           goBack: false,
         },
@@ -439,8 +439,14 @@ export const TourTooltipData = (
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',
-          onClick: () => {
+          onClick: (
+            e: any,
+            primaryProps: { onClick: (arg0: any) => void },
+            backProps: any,
+            skipProps: any
+          ) => {
             dispatch(updateActiveChecklistTaskItem('View and Edit Products'));
+            primaryProps.onClick(e);
           },
           goBack: false,
         },
@@ -464,7 +470,6 @@ export const TourTooltipData = (
         ),
         placement: 'right',
         spotlightClicks: true,
-
         data: { tooltip: true, goBack: false },
       },
       {

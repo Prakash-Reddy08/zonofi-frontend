@@ -179,7 +179,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   console.log(transformedProduct, 'transformedProduct', productDetails);
 
   return (
-    <div className="product-details">
+    <div className="product-details product-details-drawer-container">
       <div className="product-details-header">
         <span className="product-details-header-heading primary-font-semibold">
           Product Details
