@@ -46,11 +46,3 @@ export const CHECKLIST_NAV_MAP: Record<
     openDrawer: null,
   },
 };
-
-export const OpenPanelRouteMap: Record<string, Expanded> = {
-  [CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST]: 'panel1',
-  [CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST]: 'panel2',
-  [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path]: 'panel3',
-  [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST]: 'panel4',
-  [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS]: 'panel4',
-};

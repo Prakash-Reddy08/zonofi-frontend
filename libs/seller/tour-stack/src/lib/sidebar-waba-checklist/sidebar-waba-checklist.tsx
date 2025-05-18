@@ -7,9 +7,9 @@ import { SidebarChecklistProps } from '../types';
 
 export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
-  getChecklistItemCompletionStatus,
+  isChecklistCompleted,
   handleChange,
-  updatedCachedChecklistItems,
+  checklistData,
   handleChecklistItemClick,
   getActiveChecklistItem,
 }) => {
@@ -17,15 +17,15 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
     <div
       className="sidebar-waba-checklist-container"
       style={{
-        padding: getChecklistItemCompletionStatus('Set Up WABA') ? '2px' : 0,
-        background: getChecklistItemCompletionStatus('Set Up WABA')
+        padding: isChecklistCompleted('Set Up WABA') ? '2px' : 0,
+        background: isChecklistCompleted('Set Up WABA')
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          getChecklistItemCompletionStatus('Set Up WABA')
+          isChecklistCompleted('Set Up WABA')
             ? 'card-spotlight-completed'
             : ''
         }`}
@@ -45,7 +45,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
               className="sidebar-waba-checklist-summary"
             >
               <div className="sidebar-waba-checklist-summary-content">
-                {getChecklistItemCompletionStatus('Set Up WABA') && (
+                {isChecklistCompleted('Set Up WABA') && (
                   <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
                     STEP 3
                   </span>
@@ -78,7 +78,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
               {expanded === 'panel3' && (
                 <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
                   STEP 3{' '}
-                  {getChecklistItemCompletionStatus('Set Up WABA') &&
+                  {isChecklistCompleted('Set Up WABA') &&
                     '- Completed'}
                 </span>
               )}
@@ -95,7 +95,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
           </AccordionSummary>
           <AccordionDetails className="sidebar-waba-checklist-details">
             <div className="primary-font-semibold sidebar-waba-checklist-items-container">
-              {updatedCachedChecklistItems?.slice(6, 8)?.map((item) => (
+              {checklistData?.slice(6, 8)?.map((item) => (
                 <div
                   key={item?.id}
                   className="sidebar-waba-checklist-item-container"

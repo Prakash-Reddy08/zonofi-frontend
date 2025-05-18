@@ -2,17 +2,19 @@ import {
   dispatch,
   Expanded,
   getActiveChecklistTaskItem,
+  getActiveTourModuleIndex,
   getTourDataFromFirbase,
   tourChecklistToModuleMap,
   updateActiveChecklistTaskItem,
   updateActiveTourModuleIndex,
+  updateActiveTourTooltipIndex,
   updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CHECKLIST_NAV_MAP, OpenPanelRouteMap } from './checklist-nav-map';
+import { CHECKLIST_NAV_MAP } from './checklist-nav-map';
 
 interface ChecklistItemSidebar {
   id: string;
@@ -24,15 +26,10 @@ interface ChecklistItemSidebar {
   imageKey: string;
 }
 
+const ExpandedArray: Expanded[] = ['panel1', 'panel2', 'panel3', 'panel4'];
+
 export const useChecklistDrawer = () => {
-  const [expanded, setExpanded] = useState<Expanded>(() => {
-    const openPanel = OpenPanelRouteMap[currentRoute];
-    if (openPanel) {
-      return openPanel;
-    } else {
-      return null;
-    }
-  });
+  const [expanded, setExpanded] = useState<Expanded>();
 
   const [checklistData, setChecklistData] = useState<ChecklistItemSidebar[]>();
   const [completed, setCompleted] = useState(false);
@@ -43,7 +40,7 @@ export const useChecklistDrawer = () => {
   const currentRoute = location.pathname;
 
   const dataFromFirebase = useAppSelector(getTourDataFromFirbase);
-
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const udpatedActiveChecklistTaskItem = useAppSelector(
     getActiveChecklistTaskItem
   );
@@ -85,7 +82,7 @@ export const useChecklistDrawer = () => {
       setExpanded(isExpanded ? panel : null);
     };
 
-  const getChecklistItemCompletionStatus = (item: any) => {
+  const isChecklistCompleted = (item: any) => {
     switch (item) {
       case 'Build Customer List':
         return checklistData?.slice(0, 3)?.every((item) => item?.isCompleted);
@@ -106,23 +103,18 @@ export const useChecklistDrawer = () => {
   };
 
   const handleChecklistItemClick = (item: any) => {
-    // !checklistData
-    //   ?.filter((item) => !item?.isCompleted)
-    //   ?.map((item) => item?.title)
-    //   ?.includes(item?.title) &&
-    (() => {
-      dispatch(updateActiveChecklistTaskItem(item?.title));
-      dispatch(
-        updateActiveTourModuleIndex(
-          tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order))
-        )
-      );
-      navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
-        state: {
-          params: CHECKLIST_NAV_MAP[item?.title]?.params,
-        },
-      });
-    })();
+    dispatch(updateActiveTourTooltipIndex(0));
+    dispatch(updateActiveChecklistTaskItem(item?.title));
+    dispatch(
+      updateActiveTourModuleIndex(
+        tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order))
+      )
+    );
+    navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
+      state: {
+        params: CHECKLIST_NAV_MAP[item?.title]?.params,
+      },
+    });
   };
 
   useEffect(() => {
@@ -137,6 +129,10 @@ export const useChecklistDrawer = () => {
     }
   }, [udpatedActiveChecklistTaskItem]);
 
+  useEffect(() => {
+    setExpanded(ExpandedArray[activeTourModuleIndex]);
+  }, [activeTourModuleIndex]);
+
   console.log('checklistData: ', checklistData);
 
   return {
@@ -146,7 +142,7 @@ export const useChecklistDrawer = () => {
     checklistData,
     handleClose,
     handleChange,
-    getChecklistItemCompletionStatus,
+    isChecklistCompleted,
     getActiveChecklistItem,
     handleChecklistItemClick,
   };

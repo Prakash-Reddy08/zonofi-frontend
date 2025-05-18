@@ -7,9 +7,9 @@ import { SidebarChecklistProps } from '../types';
 
 export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
-  getChecklistItemCompletionStatus,
+  isChecklistCompleted,
   handleChange,
-  updatedCachedChecklistItems,
+  checklistData,
   handleChecklistItemClick,
   getActiveChecklistItem,
 }) => {
@@ -17,10 +17,10 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
     <div
       className="sidebar-product-checklist-container"
       style={{
-        padding: getChecklistItemCompletionStatus('Create Your Digital Catalog')
+        padding: isChecklistCompleted('Create Your Digital Catalog')
           ? '2px'
           : 0,
-        background: getChecklistItemCompletionStatus(
+        background: isChecklistCompleted(
           'Create Your Digital Catalog'
         )
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
@@ -29,7 +29,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          getChecklistItemCompletionStatus('Create Your Digital Catalog')
+          isChecklistCompleted('Create Your Digital Catalog')
             ? 'card-spotlight-completed'
             : ''
         }`}
@@ -38,7 +38,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
         <div
           className="sidebar-product-checklist-card-wrapper"
           style={{
-            padding: getChecklistItemCompletionStatus(
+            padding: isChecklistCompleted(
               'Create Your Digital Catalog'
             )
               ? '2px'
@@ -58,7 +58,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
             >
               <div className="sidebar-product-checklist-summary-content">
-                {getChecklistItemCompletionStatus(
+                {isChecklistCompleted(
                   'Create Your Digital Catalog'
                 ) && (
                   <span className="primary-font-semibold sidebar-product-checklist-step-tag">
@@ -93,7 +93,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
               {expanded === 'panel2' && (
                 <span className="primary-font-semibold sidebar-product-checklist-step-tag">
                   STEP 2{' '}
-                  {getChecklistItemCompletionStatus(
+                  {isChecklistCompleted(
                     'Create Your Digital Catalog'
                   ) && '- Completed'}
                 </span>
@@ -111,7 +111,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
           </AccordionSummary>
           <AccordionDetails className="sidebar-product-checklist-details">
             <div className="primary-font-semibold sidebar-product-checklist-items-container">
-              {updatedCachedChecklistItems?.slice(3, 6)?.map((item) => (
+              {checklistData?.slice(3, 6)?.map((item) => (
                 <div
                   key={item?.id}
                   className="sidebar-product-checklist-item-container"
