@@ -122,7 +122,6 @@ export const TourTooltipData = (
             backProps: { onClick: (arg0: any) => void },
             skipProps: any
           ) => {
-            // dispatch(updateCloseDrawer('details'));
             backProps.onClick(e);
           },
           goBack: true,
@@ -176,7 +175,6 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            // dispatch(updateCloseDrawer('edit'));
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
           stepsToSkip: 3,
@@ -314,7 +312,21 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            dispatch(updateActiveTourTooltipIndex(7));
+            backProps.onClick(e);
+          },
+          onAddClick: async (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {},
+          onSkipClick: (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
         },
       },
@@ -562,7 +574,6 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            // dispatch(updateCloseDrawer('edit'));
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
           goBack: true,

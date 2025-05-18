@@ -45,6 +45,8 @@ export const TourController: React.FC = () => {
 
   console.log('run: ', isTourRunning && !holdTourRun);
 
+  console.log('step: ', steps);
+
   return (
     <>
       <Joyride

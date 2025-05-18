@@ -4,6 +4,10 @@ import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
+import {
+  getActiveChecklistItemIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
@@ -11,8 +15,8 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
   handleChange,
   checklistData,
   handleChecklistItemClick,
-  getActiveChecklistItem,
 }) => {
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   return expanded !== 'panel2' ? (
     <div
       className="sidebar-product-checklist-container"
@@ -20,9 +24,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
         padding: isChecklistCompleted('Create Your Digital Catalog')
           ? '2px'
           : 0,
-        background: isChecklistCompleted(
-          'Create Your Digital Catalog'
-        )
+        background: isChecklistCompleted('Create Your Digital Catalog')
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
@@ -38,9 +40,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
         <div
           className="sidebar-product-checklist-card-wrapper"
           style={{
-            padding: isChecklistCompleted(
-              'Create Your Digital Catalog'
-            )
+            padding: isChecklistCompleted('Create Your Digital Catalog')
               ? '2px'
               : '0px',
           }}
@@ -58,9 +58,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
             >
               <div className="sidebar-product-checklist-summary-content">
-                {isChecklistCompleted(
-                  'Create Your Digital Catalog'
-                ) && (
+                {isChecklistCompleted('Create Your Digital Catalog') && (
                   <span className="primary-font-semibold sidebar-product-checklist-step-tag">
                     STEP 2 - Completed
                   </span>
@@ -93,9 +91,8 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
               {expanded === 'panel2' && (
                 <span className="primary-font-semibold sidebar-product-checklist-step-tag">
                   STEP 2{' '}
-                  {isChecklistCompleted(
-                    'Create Your Digital Catalog'
-                  ) && '- Completed'}
+                  {isChecklistCompleted('Create Your Digital Catalog') &&
+                    '- Completed'}
                 </span>
               )}
               <div className="sidebar-product-checklist-title-row">
@@ -125,7 +122,7 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
                         colors={{
                           fill: item?.isCompleted
                             ? 'var(--secondary-green-p-g6)'
-                            : getActiveChecklistItem(item)
+                            : activeChecklistItemIndex === item?.order
                             ? '#32A7E8'
                             : '#8C8C8C',
                         }}
@@ -140,20 +137,22 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
                     </div>
                     <span
                       className={`primary-font-${
-                        item?.isCompleted || getActiveChecklistItem(item)
+                        item?.isCompleted ||
+                        activeChecklistItemIndex === item?.order
                           ? 'semibold'
                           : 'regular'
                       }`}
                       style={{
-                        color: getActiveChecklistItem(item)
-                          ? '#32A7E8'
-                          : '#595959',
+                        color:
+                          activeChecklistItemIndex === item?.order
+                            ? '#32A7E8'
+                            : '#595959',
                       }}
                     >
                       {item?.title}
                     </span>
                   </div>
-                  {getActiveChecklistItem(item) && (
+                  {activeChecklistItemIndex === item?.order && (
                     <div className="sidebar-product-checklist-item-active">
                       <CustomSvg
                         colors={{ fill: '#32A7E8' }}
