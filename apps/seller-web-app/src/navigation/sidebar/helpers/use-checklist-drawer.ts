@@ -3,7 +3,9 @@ import {
   Expanded,
   getActiveChecklistTaskItem,
   getTourDataFromFirbase,
+  tourChecklistToModuleMap,
   updateActiveChecklistTaskItem,
+  updateActiveTourModuleIndex,
   updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -104,18 +106,23 @@ export const useChecklistDrawer = () => {
   };
 
   const handleChecklistItemClick = (item: any) => {
-    !checklistData
-      ?.filter((item) => !item?.isCompleted)
-      ?.map((item) => item?.title)
-      ?.includes(item?.title) &&
-      (() => {
-        dispatch(updateActiveChecklistTaskItem(item?.title));
-        navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
-          state: {
-            params: CHECKLIST_NAV_MAP[item?.title]?.params,
-          },
-        });
-      })();
+    // !checklistData
+    //   ?.filter((item) => !item?.isCompleted)
+    //   ?.map((item) => item?.title)
+    //   ?.includes(item?.title) &&
+    (() => {
+      dispatch(updateActiveChecklistTaskItem(item?.title));
+      dispatch(
+        updateActiveTourModuleIndex(
+          tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order))
+        )
+      );
+      navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
+        state: {
+          params: CHECKLIST_NAV_MAP[item?.title]?.params,
+        },
+      });
+    })();
   };
 
   useEffect(() => {

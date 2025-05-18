@@ -60,6 +60,8 @@ import {
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
   getShowChecklistSidebar,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -183,7 +185,7 @@ const Customers: React.FC = () => {
   );
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -763,6 +765,11 @@ const Customers: React.FC = () => {
                   },
                 }}
                 className="joyride-add-customer-selector"
+                onClick={() => {
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                  );
+                }}
               >
                 <span>Add Customer</span>
               </Button>
@@ -798,6 +805,7 @@ const Customers: React.FC = () => {
                 <Hoverable>
                   {(hovered) => (
                     <div
+                      className="tour-customer-add-button-selector"
                       onClick={() => {
                         setIsOpenDrawer({ open: true, type: 'new' });
                         setPopup(false);
