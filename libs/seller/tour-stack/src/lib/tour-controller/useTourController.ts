@@ -2,9 +2,7 @@ import {
   dispatch,
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
-  getPauseTourRun,
   getShowChecklistCompletionModal,
-  updatePauseTourRun,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TourTooltipData } from './data/tour-tooltip-data';
@@ -12,14 +10,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Step } from 'react-joyride';
 
 export const useTourController = () => {
-  const [tourSteps, setTourSteps] = useState<Step[]>();
-  const [holdTourRun, setHoldTourRun] = useState<boolean>(true);
+  const [holdTourRun, setHoldTourRun] = useState<boolean>(false);
   const joyrideRef = useRef(null);
 
   const [openModal, setOpenModal] = useState(false);
 
-  const shouldPauseTourExecution = useAppSelector(getPauseTourRun);
-  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const openModalWithChecklistCompletionStatus = useAppSelector(
@@ -50,14 +46,6 @@ export const useTourController = () => {
   };
 
   useEffect(() => {
-    console.log(
-      'shouldPauseTourExecution: ',
-      shouldPauseTourExecution,
-      holdTourRun
-    );
-  }, [shouldPauseTourExecution]);
-
-  useEffect(() => {
     if (
       openModalWithChecklistCompletionStatus &&
       openModalWithChecklistCompletionStatus?.completedChecklist
@@ -80,10 +68,10 @@ export const useTourController = () => {
     let interval: any;
 
     const checkElement = () => {
-      console.log('currentStepIndex: ', currentTourStepIndex);
+      console.log('currentStepIndex: ', activeTourTooltipIndex);
       let selector = '';
 
-      switch (currentTourStepIndex) {
+      switch (activeTourTooltipIndex) {
         case 0:
           selector = '.customer-screen-list-view';
           break;
@@ -111,42 +99,35 @@ export const useTourController = () => {
       }
 
       interval = setInterval(() => {
-        if (document.querySelector(selector)) {
+        const tooltipElement = document.querySelector(selector);
+        console.log('tooltipElement: ', tooltipElement);
+        if (tooltipElement) {
           console.log(
-            `Step ${currentTourStepIndex} element found, running Joyride`,
+            `Step ${activeTourTooltipIndex} element found, running Joyride`,
             activeItemIndex,
             ' tourData : ',
-            TourTooltipData(waitForDrawer, currentTourStepIndex)[
+            TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
               activeItemIndex
             ]
           );
-          setTourSteps(
-            TourTooltipData(waitForDrawer, currentTourStepIndex)[
-              activeItemIndex
-            ] || []
-          );
           setHoldTourRun(false);
-          dispatch(updatePauseTourRun(false));
           clearInterval(interval);
+        } else {
+          setHoldTourRun(true);
         }
       }, 300);
     };
-
-    setHoldTourRun(true); // pause until element found
     checkElement();
 
     return () => clearInterval(interval);
-  }, [currentTourStepIndex]);
+  }, [activeTourTooltipIndex]);
 
   return {
-    tourSteps,
-    setTourSteps,
     holdTourRun,
     setHoldTourRun,
     joyrideRef,
     openModal,
     setOpenModal,
-    shouldPauseTourExecution,
     activeItemIndex,
     openModalWithChecklistCompletionStatus,
     waitForDrawer,

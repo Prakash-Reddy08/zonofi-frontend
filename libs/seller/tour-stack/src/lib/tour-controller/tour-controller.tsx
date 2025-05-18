@@ -21,6 +21,7 @@ export const TourController: React.FC = () => {
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
 
   const {
+    holdTourRun,
     joyrideRef,
     openModal,
     setOpenModal,
@@ -28,25 +29,20 @@ export const TourController: React.FC = () => {
     waitForDrawer,
   } = useTourController();
 
-  console.log(
-    'steps: ',
-    TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
-      activeTourModuleIndex
-    ]
-  );
-
   const steps = useMemo(() => {
     return TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
       activeTourModuleIndex
     ];
   }, [waitForDrawer, activeTourTooltipIndex, activeTourModuleIndex]);
 
+  console.log('run: ', isTourRunning && !holdTourRun);
+
   return (
     <>
       <Joyride
         ref={joyrideRef}
         key={steps.length || activeTourModuleIndex || activeTourTooltipIndex}
-        run={isTourRunning && !false && !false}
+        run={isTourRunning && !holdTourRun}
         stepIndex={activeTourTooltipIndex}
         tooltipComponent={TourToolip}
         continuous

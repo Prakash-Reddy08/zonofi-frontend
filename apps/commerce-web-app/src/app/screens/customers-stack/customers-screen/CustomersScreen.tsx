@@ -62,6 +62,7 @@ import {
   getShowChecklistSidebar,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -186,6 +187,7 @@ const Customers: React.FC = () => {
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -718,6 +720,7 @@ const Customers: React.FC = () => {
             onOpen={() => {
               setPopup(true);
               setFormEdited(false);
+              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
             }}
             onClose={() => {
               setFormEdited(true);
@@ -765,11 +768,6 @@ const Customers: React.FC = () => {
                   },
                 }}
                 className="joyride-add-customer-selector"
-                onClick={() => {
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                  );
-                }}
               >
                 <span>Add Customer</span>
               </Button>
@@ -1825,8 +1823,15 @@ const Customers: React.FC = () => {
   }, [selectedId, isCustomerDetailsDrawerOpen]);
 
   useEffect(() => {
-    console.log('isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
-  }, [isCustomerDetailsDrawerOpen]);
+    if (isTourActive) {
+      if (![2, 3]?.includes(currentTourStepIndex)) {
+        setIsCustomerDetailsDrawerOpen(false);
+      }
+      if (currentTourStepIndex !== 4) {
+        setIsOpenDrawer({ open: false, type: 'new' });
+      }
+    }
+  }, [currentTourStepIndex, isTourActive]);
 
   return (
     <>
