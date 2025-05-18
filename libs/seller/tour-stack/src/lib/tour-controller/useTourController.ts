@@ -1,7 +1,9 @@
 import {
   dispatch,
   getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
   getActiveTourTooltipIndex,
+  getIsTourActive,
   getShowChecklistCompletionModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -15,7 +17,9 @@ export const useTourController = () => {
 
   const [openModal, setOpenModal] = useState(false);
 
+  const isTourActive = useAppSelector(getIsTourActive);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const openModalWithChecklistCompletionStatus = useAppSelector(
@@ -65,62 +69,64 @@ export const useTourController = () => {
   }, [openModalWithChecklistCompletionStatus]);
 
   useEffect(() => {
-    let interval: any;
+    if (isTourActive) {
+      let interval: any;
 
-    const checkElement = () => {
-      console.log('currentStepIndex: ', activeTourTooltipIndex);
-      let selector = '';
+      const checkElement = () => {
+        console.log('currentStepIndex: ', activeTourTooltipIndex);
+        let selector = '';
 
-      switch (activeTourTooltipIndex) {
-        case 0:
-          selector = '.customer-screen-list-view';
-          break;
-        case 1:
-          selector =
-            '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div';
-          break;
-        case 2:
-          selector = '.customer-details-drawer-container';
-          break;
-        case 3:
-          selector = '.customer-details-drawer-container';
-          break;
-        case 4:
-          selector = '.joyride-edit-customer-drawer';
-          break;
-        case 5:
-          selector = '.customer-details-drawer-close-icon';
-          break;
-        case 6:
-          selector = '.joyride-add-customer-selector';
-          break;
-        default:
-          return;
-      }
-
-      interval = setInterval(() => {
-        const tooltipElement = document.querySelector(selector);
-        console.log('tooltipElement: ', tooltipElement);
-        if (tooltipElement) {
-          console.log(
-            `Step ${activeTourTooltipIndex} element found, running Joyride`,
-            activeItemIndex,
-            ' tourData : ',
-            TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
-              activeItemIndex
-            ]
-          );
-          setHoldTourRun(false);
-          clearInterval(interval);
-        } else {
-          setHoldTourRun(true);
+        switch (activeTourTooltipIndex) {
+          case 0:
+            selector = '.customer-screen-list-view';
+            break;
+          case 1:
+            selector =
+              '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div';
+            break;
+          case 2:
+            selector = '.customer-details-drawer-container';
+            break;
+          case 3:
+            selector = '.customer-details-drawer-container';
+            break;
+          case 4:
+            selector = '.joyride-edit-customer-drawer';
+            break;
+          case 5:
+            selector = '.customer-details-drawer-close-icon';
+            break;
+          case 6:
+            selector = '.joyride-add-customer-selector';
+            break;
+          default:
+            return;
         }
-      }, 300);
-    };
-    checkElement();
 
-    return () => clearInterval(interval);
-  }, [activeTourTooltipIndex]);
+        interval = setInterval(() => {
+          const tooltipElement = document.querySelector(selector);
+          console.log('tooltipElement: ', tooltipElement);
+          if (tooltipElement) {
+            console.log(
+              `Step ${activeTourTooltipIndex} element found, running Joyride`,
+              activeItemIndex,
+              ' tourData : ',
+              TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
+                activeItemIndex
+              ]
+            );
+            setHoldTourRun(false);
+            clearInterval(interval);
+          } else {
+            setHoldTourRun(true);
+          }
+        }, 300);
+      };
+      checkElement();
+      return () => clearInterval(interval);
+    }
+    return;
+  }, [activeTourTooltipIndex, activeTourModuleIndex]);
 
   return {
     holdTourRun,
