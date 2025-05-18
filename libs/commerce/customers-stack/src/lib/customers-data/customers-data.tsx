@@ -35,8 +35,8 @@ import {
   updateSearchKey,
   updateSearchActive,
   AssignedTeamMember as MemberList,
-  updateCurrentTourStepIndex,
-  getCurrentTourStepIndex,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -134,7 +134,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setSelectedRows,
 }) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -468,20 +468,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 text: 'N.A',
               },
             ];
-      locationStates?.openDrawer &&
-        locationStates?.openDrawer === 'edit' &&
-        index === 0 &&
-        (() => {
-          setSelectedId && setSelectedId(item?.id);
-          setIsCustomerDetailsDrawerOpen?.(true);
-          navigateTo(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
-            state: {
-              ...locationStates,
-              openDrawer: null,
-            },
-            replace: true,
-          });
-        })();
 
       return {
         checkBox: bulkInvite ? (
@@ -594,7 +580,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen?.(true);
-                dispatch(updateCurrentTourStepIndex(currentTourStepIndex + 1));
+                dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
               }}
             />
 
@@ -672,6 +658,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
             setIsCustomerDetailsDrawerOpen?.(true);
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
           },
           textOverflowLimit: 40,
         },

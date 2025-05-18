@@ -4,6 +4,7 @@ import {
   getUserId,
   store,
   updateActiveChecklistItemIndex,
+  updateActiveTourModuleIndex,
   updateTourDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
 import { collection, getDocs, updateDoc, doc } from 'firebase/firestore';
@@ -42,6 +43,18 @@ export const getTourProgress = async () => {
 
   dispatch(updateActiveChecklistItemIndex(activeStep));
   dispatch(updateTourDataFromFirebase(dataFromFirebase));
+
+  const getActiveContainerIndex = (checklistItemIndex: number) => {
+    let temp = [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8],
+      [9, 10, 11],
+    ];
+    return temp.findIndex((i) => i?.includes(checklistItemIndex));
+  };
+
+  dispatch(updateActiveTourModuleIndex(getActiveContainerIndex(activeStep)));
 
   return;
 };

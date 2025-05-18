@@ -11,8 +11,9 @@ import {
   getChecklistSidebarCompletionStatus,
   getUserId,
   getActiveChecklistTaskItem,
-  getCurrentTourStepIndex,
+  getActiveTourTooltipIndex,
   getIsTourActive,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -77,7 +78,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
 
   const isTourActive = useAppSelector(getIsTourActive);
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -440,21 +441,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       padding: 8,
                     }}
                     onClick={() => {
-                      isChecklistSidebarRendering &&
-                        (() => {
-                          !updatedChecklistItemsStatus[userId]?.find(
-                            (item) => item?.title === 'View and Edit Customers'
-                          )?.isCompleted && (() => {})();
-                          currentActiveChecklistItem === 'Review Customer List'
-                            ? dispatch(
-                                updateActiveChecklistTaskItem(
-                                  'View and Edit Customers'
-                                )
-                              )
-                            : dispatch(
-                                updateActiveChecklistTaskItem('Add Customer')
-                              );
-                        })();
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
                       setIsCustomerDetailsDrawerOpen?.(false);
                       onClickEdit &&
                         onClickEdit(selectedId, customerCode ?? '');
@@ -465,23 +454,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               ) : null}
 
               <div
-                className="customer-details-drawer-close-icon"
+                className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
-                  isChecklistSidebarRendering &&
-                    (() => {
-                      !updatedChecklistItemsStatus[userId]?.find(
-                        (item) => item?.title === 'View and Edit Customers'
-                      )?.isCompleted && (() => {})();
-                      currentActiveChecklistItem === 'Review Customer List'
-                        ? dispatch(
-                            updateActiveChecklistTaskItem(
-                              'View and Edit Customers'
-                            )
-                          )
-                        : dispatch(
-                            updateActiveChecklistTaskItem('Add Customer')
-                          );
-                    })();
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                  );
                   setIsCustomerDetailsDrawerOpen?.(false);
                 }}
               >

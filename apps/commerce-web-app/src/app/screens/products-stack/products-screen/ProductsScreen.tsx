@@ -21,8 +21,6 @@ import {
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
-  updateChecklistItemCompleted,
-  updateChecklistSidebarCompletionStatus,
   useAppSelector,
   updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
@@ -152,7 +150,6 @@ export const ProductsScreen: React.FC = () => {
   useEffect(() => {
     isChecklistSidebarRendering &&
       (() => {
-        dispatch(updateChecklistItemCompleted('Review Product List'));
         // setTimeout(
         //   () =>
         //     dispatch(updateActiveChecklistTaskItem('View and Edit Products')),

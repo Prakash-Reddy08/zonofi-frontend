@@ -60,7 +60,6 @@ import {
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
   getShowChecklistSidebar,
-  updateCurrentTourStepIndex,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -120,7 +119,6 @@ const Customers: React.FC = () => {
 
   const location = useLocation();
 
-  const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
     useState(false);
@@ -254,57 +252,6 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
-
-  // useEffect(() => {
-  //   let changedChecklistItems = {};
-  //   const reviewCustomerListChecklistData = JSON.parse(
-  //     localStorage.getItem('cachedChecklistItemsSidebar')
-  //   )?.[userId]?.map((item) => {
-  //     changedChecklistItems =
-  //       item?.name === 'Review Customer List'
-  //         ? { ...changedChecklistItems, ...item }
-  //         : {};
-  //     return item?.name === 'Review Customer List'
-  //       ? { ...item, isCompleted: true }
-  //       : item;
-  //   });
-
-  //   console.log(
-  //     'review customer list checklist data : ',
-  //     reviewCustomerListChecklistData
-  //   );
-  //   if (reviewCustomerListChecklistData) {
-  //     console.log('Setting review customer list task as completed : ');
-  //     localStorage.setItem(
-  //       'cachedChecklistItemsSidebar',
-  //       JSON.stringify({ [userId]: reviewCustomerListChecklistData })
-  //     );
-  //     dispatch(updateIsSidebarStateChanged(true));
-  //     dispatch(updateChecklistItemCompleted(changedChecklistItems));
-  //   }
-  // }, []);
-
-  useEffect(() => {
-    isChecklistSidebarRendering &&
-      (() => {
-        dispatch(updateCurrentTourStepIndex(0));
-        // setTimeout(
-        //   () =>
-        //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
-        //   5000
-        // );
-      })();
-  }, [location]);
-
-  const navigateBackToHome = () => {
-    isChecklistSidebarRendering && navigate(ALL_ROUTES.HOME_PAGE.path);
-  };
-
-  useEffect(() => {
-    (window as any).setIsCustomerDetailsDrawerOpen =
-      setIsCustomerDetailsDrawerOpen;
-    (window as any).navigateBackToHome = navigateBackToHome;
-  }, []);
 
   useEffect(() => {
     if (location.state) {
@@ -755,48 +702,6 @@ const Customers: React.FC = () => {
   const goToUploadCustomersHistory = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
-
-  // useEffect(() => {
-  //   if (shouldCloseDrawer === 'details') {
-  //     console.log(
-  //       'clicking on onSkipClick with shouldCloseDrawer : ',
-  //       shouldCloseDrawer,
-  //       isOpenDrawer
-  //     );
-  //     console.log(
-  //       'isOpenCustomerDetailsDrawer',
-  //       isCustomerDetailsDrawerOpen,
-  //       shouldCloseDrawer
-  //     );
-  //     setIsCustomerDetailsDrawerOpen(false);
-  //     dispatch(updateCloseDrawer(null));
-  //   }
-  //   if (shouldCloseDrawer === 'add') {
-  //     console.log(
-  //       'clicking on onSkipClick with shouldCloseDrawer : ',
-  //       shouldCloseDrawer,
-  //       isOpenDrawer
-  //     );
-  //     setIsOpenDrawer({
-  //       open: false,
-  //       type: 'new',
-  //     });
-  //     dispatch(updateCloseDrawer(null));
-  //   }
-  //   if (shouldCloseDrawer === 'edit') {
-  //     console.log(
-  //       'clicking on onSkipClick with shouldCloseDrawer : ',
-  //       shouldCloseDrawer,
-  //       isOpenDrawer
-  //     );
-  //     setIsOpenDrawer({
-  //       open: false,
-  //       type: 'edit',
-  //     });
-  //   }
-  // }, [shouldCloseDrawer]);
-
-  useEffect(() => {}, [])
 
   const goToSyncCustomers = () => {
     return navigateFunctions.navigateToSyncCustomers();
@@ -1910,28 +1815,6 @@ const Customers: React.FC = () => {
       isCustomerDetailsDrawerOpen
     );
   }, [selectedId, isCustomerDetailsDrawerOpen]);
-
-  // useEffect(() => {
-  //   if (
-  //     locationStates &&
-  //     locationStates?.openDrawer &&
-  //     locationStates?.openDrawer === 'add'
-  //   ) {
-  //     setIsOpenDrawer({ open: true, type: 'new' });
-  //     setSelectedAction(
-  //       selectedAction === CustomerActions.AddCustomer
-  //         ? ''
-  //         : CustomerActions.AddCustomer
-  //     );
-  //     navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
-  //       state: {
-  //         ...locationStates,
-  //         openDrawer: null,
-  //       },
-  //       replace: true,
-  //     });
-  //   }
-  // }, [location]);
 
   useEffect(() => {
     console.log('isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);

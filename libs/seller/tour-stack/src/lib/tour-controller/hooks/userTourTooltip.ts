@@ -1,11 +1,11 @@
 import {
-  getCurrentTourStepIndex,
+  getActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useEffect } from 'react';
 
 export const useTourTooltip = (primaryProps, step) => {
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   useEffect(() => {
     console.log('currentTourStep : ', step);

@@ -18,6 +18,8 @@ import {
   OrderImportSourceEnum,
   useLazyFetchAllAttributesQuery,
   TimeFormatEnum,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -83,6 +85,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -343,7 +346,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     });
     return true;
   };
-  
 
   const updateCustomFieldValue = (
     id: string,
@@ -961,8 +963,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   //     }
   //   },[getCustomerDetailsResponse])
 
-  
-
   return (
     <Drawer
       open={isOpenDrawer?.open}
@@ -996,7 +996,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             </div>
           ) : (
             <>
-              
               <CustomerForm
                 formData={formData}
                 setFormData={setFormData}
@@ -1006,6 +1005,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 isLoading={createCustomersAPIResponse.isLoading}
                 onCancel={() => {
                   onCloseAddCustomerDrawer(false);
+                  dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
                   isOpenDrawer?.type === 'edit' &&
                     !editOpenedFromList &&
                     setIsOpenDeatilsDrawer(true);

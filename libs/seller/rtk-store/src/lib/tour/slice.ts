@@ -7,8 +7,9 @@ export const TOUR_FEATURE_KEY = 'tour';
 interface initialTourState {
   isTourActive: boolean;
   activeChecklistItemIndex: number;
+  activeTourModuleIndex: number;
+  activeTourTooltipIndex: number;
   tourDataFromFirebase: FirebaseTourProgress[];
-  currentTourStepIndex: number;
   activeChecklistTaskItem: string;
 
   checklistSidebarCompletionStatus: any;
@@ -27,8 +28,9 @@ interface initialTourState {
 export const initialTourState: initialTourState = {
   isTourActive: false,
   activeChecklistItemIndex: 0,
+  activeTourModuleIndex: 0,
+  activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
-  currentTourStepIndex: 0,
   activeChecklistTaskItem: '',
 
   checklistSidebarCompletionStatus: {},
@@ -63,11 +65,14 @@ export const tourSlice = createSlice({
     updatePauseTourRun(state, action: PayloadAction<boolean>) {
       state.pauseTourRun = action.payload;
     },
-    updateCurrentTourStepIndex(state, action: PayloadAction<number>) {
-      state.currentTourStepIndex = action.payload;
+    updateActiveTourTooltipIndex(state, action: PayloadAction<number>) {
+      state.activeTourTooltipIndex = action.payload;
     },
     updateShowChecklistCompletionModal(state, action: PayloadAction<any>) {
       state.showChecklistCompletionModal = action.payload;
+    },
+    updateActiveTourModuleIndex(state, action: PayloadAction<number>) {
+      state.activeTourModuleIndex = action.payload;
     },
   },
 });
@@ -77,10 +82,11 @@ export const {
   updateChecklistSidebarCompletionStatus,
   updateActiveChecklistTaskItem,
   updatePauseTourRun,
-  updateCurrentTourStepIndex,
+  updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   updateActiveChecklistItemIndex,
   updateTourDataFromFirebase,
+  updateActiveTourModuleIndex,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -115,9 +121,13 @@ export const getPauseTourRun = createSelector(
   getTourSliceState,
   (state) => state.pauseTourRun
 );
-export const getCurrentTourStepIndex = createSelector(
+export const getActiveTourTooltipIndex = createSelector(
   getTourSliceState,
-  (state) => state.currentTourStepIndex
+  (state) => state.activeTourTooltipIndex
+);
+export const getActiveTourModuleIndex = createSelector(
+  getTourSliceState,
+  (state) => state.activeTourModuleIndex
 );
 export const getShowChecklistCompletionModal = createSelector(
   getTourSliceState,
