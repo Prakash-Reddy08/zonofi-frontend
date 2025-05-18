@@ -8,18 +8,14 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { Socket } from 'socket.io-client';
-import usertour from 'usertour.js';
 import { LinearProgress } from '@mui/material';
 import {
   dispatch,
-  Expanded,
-  getActiveChecklistItemIndex,
   getActiveTourModuleIndex,
   getChecklistSidebarCompletionStatus,
   getToken,
   getWorkspaceId,
-  updateActiveChecklistTaskItem,
+  updateActiveChecklistItemIndex,
   updateActiveTourModuleIndex,
   updateActiveTourTooltipIndex,
   updateIsTourActive,
@@ -58,7 +54,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const accessToken = useAppSelector(getToken);
-  const activeChecklistIndex = useAppSelector(getActiveChecklistItemIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
   const [wabaSetupDone, setWabaSetupDone] = useState(false);
@@ -295,8 +290,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     dispatch(updateIsTourActive(false));
   }, []);
 
-  console.log('activeChecklistIndex: ', activeChecklistIndex);
-
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -424,6 +417,8 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         dispatch(updateIsTourActive(true));
                         dispatch(updateActiveTourTooltipIndex(0));
                         dispatch(updateActiveTourModuleIndex(idx));
+                        activeTourModuleIndex !== idx &&
+                          dispatch(updateActiveChecklistItemIndex(0));
 
                         if (item?.name === 'Set Up WABA') {
                           console.log('setting waba setup drawer open 87555');
