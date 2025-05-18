@@ -6,34 +6,24 @@ import {
   AssignedTeamMemberAction,
   useAddCustomersMutation,
   dispatch,
-  getShowChecklistSidebar,
-  updateActiveChecklistTaskItem,
-  getChecklistSidebarCompletionStatus,
-  getUserId,
-  getActiveChecklistTaskItem,
   getActiveTourTooltipIndex,
-  getIsTourActive,
   updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
-  LoadingSpinner,
   ThemeContext,
   DrawerTab,
   TabNavigator,
-  Environment,
   SHARED_SVGS,
-  globalStyles,
   CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Drawer } from '@mui/material';
-import { View, Modal } from 'react-native';
+import { View } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
 import { CustomerDetails } from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
-import { getConfigValue } from '@zonofi/common';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
 
@@ -71,14 +61,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   ellipsisEnabled = true,
   assignActionHandler,
 }) => {
-  const userId = useAppSelector(getUserId);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
-  const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
 
-  const isTourActive = useAppSelector(getIsTourActive);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const currentTheme = useContext(ThemeContext);

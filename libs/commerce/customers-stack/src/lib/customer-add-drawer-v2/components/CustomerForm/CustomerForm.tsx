@@ -21,7 +21,6 @@ import {
   getShowChecklistSidebar,
   getChecklistSidebarCompletionStatus,
   getUserId,
-  updateActiveChecklistTaskItem,
   getIsTourActive,
   getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';

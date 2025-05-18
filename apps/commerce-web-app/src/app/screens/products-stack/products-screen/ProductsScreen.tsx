@@ -147,37 +147,6 @@ export const ProductsScreen: React.FC = () => {
   const isTourActive = useAppSelector(getIsTourActive);
 
   useEffect(() => {
-    isChecklistSidebarRendering &&
-      (() => {
-        // setTimeout(
-        //   () =>
-        //     dispatch(updateActiveChecklistTaskItem('View and Edit Products')),
-        //   5000
-        // );
-      })();
-  }, [location]);
-
-  useEffect(() => {
-    if (
-      locationStates &&
-      locationStates?.openDrawer &&
-      locationStates?.openDrawer === 'add'
-    ) {
-      setIsOpenDrawer({
-        open: true,
-        type: 'new',
-      });
-      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST, {
-        state: {
-          ...locationStates,
-          openDrawer: null,
-        },
-        replace: true,
-      });
-    }
-  }, [location]);
-
-  useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
   }, [isOpenDeatilsDrawer]);
   const renderSearchCard = (

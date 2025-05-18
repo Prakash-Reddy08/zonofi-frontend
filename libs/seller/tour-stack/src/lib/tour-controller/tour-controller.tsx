@@ -8,6 +8,7 @@ import {
   useAppSelector,
   getActiveTourTooltipIndex,
   getActiveTourModuleIndex,
+  getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
@@ -19,6 +20,7 @@ export const TourController: React.FC = () => {
   const isTourRunning = useAppSelector(getIsTourActive);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const {
     holdTourRun,
@@ -34,13 +36,17 @@ export const TourController: React.FC = () => {
       'steps data : ',
       activeTourTooltipIndex,
       activeTourModuleIndex,
-      TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
-        activeTourModuleIndex
-      ]
+      TourTooltipData(
+        waitForDrawer,
+        activeTourTooltipIndex,
+        activeChecklistItemIndex
+      )[activeTourModuleIndex]
     );
-    return TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
-      activeTourModuleIndex
-    ];
+    return TourTooltipData(
+      waitForDrawer,
+      activeTourTooltipIndex,
+      activeChecklistItemIndex
+    )[activeTourModuleIndex];
   }, [waitForDrawer, activeTourTooltipIndex, activeTourModuleIndex]);
 
   console.log('run: ', isTourRunning && !holdTourRun);

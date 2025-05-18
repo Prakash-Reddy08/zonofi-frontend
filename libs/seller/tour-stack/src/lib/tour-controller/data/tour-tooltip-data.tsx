@@ -1,7 +1,6 @@
 import {
   dispatch,
-  getActiveTourTooltipIndex,
-  updateActiveChecklistTaskItem,
+  updateActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -10,7 +9,8 @@ import { Step } from 'react-joyride';
 
 export const TourTooltipData = (
   waitForDrawer: any,
-  currentTourStepIndex: any
+  currentTourStepIndex: number,
+  currentChecklistItemIndex: number
 ): Step[][] => {
   console.log('tooltip data called');
   return [
@@ -52,7 +52,9 @@ export const TourTooltipData = (
             skipProps: any
           ) => {
             primaryProps.onClick(e);
-            dispatch(updateActiveChecklistTaskItem('View and Edit Customers'));
+            dispatch(
+              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
+            );
           },
           goBack: false,
         },
@@ -459,7 +461,9 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            dispatch(updateActiveChecklistTaskItem('View and Edit Products'));
+            dispatch(
+              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
+            );
             primaryProps.onClick(e);
           },
           goBack: false,
@@ -792,7 +796,9 @@ export const TourTooltipData = (
           step: 2,
           totalSteps: 2,
           onClick: () => {
-            dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+            dispatch(
+              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
+            );
           },
           goBack: false,
         },

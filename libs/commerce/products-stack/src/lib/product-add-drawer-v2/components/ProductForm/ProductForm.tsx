@@ -21,7 +21,6 @@ import {
   getUserId,
   getWorkspaceId,
   Product,
-  updateActiveChecklistTaskItem,
   updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGetDivisionsQuery,
