@@ -10,8 +10,11 @@ import {
   ListInputItemOptions,
   ListInputItemOptionsWithSearch,
   SiftScreenEnum,
+  clearAppliedFilter,
   dispatch,
+  getAppliedFilters,
   updateSearchKey,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   EmptyViewNew,
@@ -34,9 +37,12 @@ import {
 } from '@zonofi/commerce-reports-stack';
 import './product-performance-report-screen.scss';
 import { useProductPerformanceReport } from './hooks/useProductPerformanceReport';
+import { ZoButton } from '@zonofi/zo-components';
+import { isEmpty } from 'lodash';
 
 export const ProductPerformanceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const {
     searchText,
     lastUpdatedAt,
@@ -158,6 +164,25 @@ export const ProductPerformanceReportScreen: React.FC = () => {
                 textContainerStyles={{
                   width: '320px',
                 }}
+              />
+            ) : !isEmpty(
+                Object.entries(appliedFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant reports.'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      dispatch(clearAppliedFilter());
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
               />
             ) : (
               <EmptyViewNew

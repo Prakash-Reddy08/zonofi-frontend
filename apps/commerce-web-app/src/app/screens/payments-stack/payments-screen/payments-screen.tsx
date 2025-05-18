@@ -44,6 +44,7 @@ import {
   PaymentTransactionStatusEnum,
   PaymentScreenModeEnum,
   PaymentTransactionDoctype,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -51,10 +52,11 @@ import {
   AppliedSiftFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { Hoverable } from 'react-native-web-hover';
 import { TouchableOpacity } from 'react-native';
 import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -625,6 +627,26 @@ export const PaymentsScreen: React.FC = () => {
               textContainerStyles={{
                 width: '320px',
               }}
+            />
+          ) : appliedSiftFilters &&
+            !isEmpty(
+              Object.entries(appliedSiftFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant payments.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
             />
           ) : (
             <EmptyViewNew

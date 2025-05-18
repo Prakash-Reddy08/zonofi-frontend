@@ -1,6 +1,7 @@
 import { getFormattedAmount, convertUTCToIST } from '@zonofi/common';
 import {
   EpochScreenType,
+  getAppliedFilters,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getWorkspaceId,
@@ -26,6 +27,7 @@ export const useSalesLeaderboardReport = () => {
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('salesLeaderboardReport')
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [inviteId, setInviteId] = useState('');
   const [salesLeaderboardReq, salesLeaderboardResponse] =
@@ -346,5 +348,6 @@ export const useSalesLeaderboardReport = () => {
     selectedTab,
     theme,
     isSearchShow,
+    appliedFilters,
   };
 };

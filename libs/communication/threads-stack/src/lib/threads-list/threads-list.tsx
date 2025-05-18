@@ -9,7 +9,12 @@ import {
   getNotFoundChannelId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { isEmpty, isUndefined } from 'lodash';
 import React, {
   useCallback,
@@ -184,19 +189,13 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   // console.log('data i want to check', data);
 
   return isEmpty(thData) || isUndefined(thData) ? (
-    <div className="threads-side-panel-list-empty-screen">
-      <img
-        src={SHARED_SVGS.NoSearchResults}
-        alt=""
-        style={{ width: 40, height: 40 }}
-      />
-      <span
-        style={theme.fontConfig.regular}
-        className="comms-font-size-regular"
-      >
-        No Threads Found.
-      </span>
-    </div>
+    <EmptyViewNew
+      imageUrl={SHARED_PNGS.NoCustomerThreads}
+      text="No customer threads yet. Customer conversations related to orders, invoices, and payments will appear here"
+      textContainerStyles={{
+        width: '214px',
+      }}
+    />
   ) : (
     <div ref={listRef} className="threads-side-panel-list">
       <div

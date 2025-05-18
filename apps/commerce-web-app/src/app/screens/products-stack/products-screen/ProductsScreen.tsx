@@ -25,6 +25,8 @@ import {
   updateChecklistSidebarCompletionStatus,
   useAppSelector,
   updateActiveChecklistTaskItem,
+  clearAppliedFilter,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -47,9 +49,10 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
-import { ZoToast } from '@zonofi/zo-components';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -145,6 +148,7 @@ export const ProductsScreen: React.FC = () => {
   const location = useLocation();
   const locationStates = location?.state;
 
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const searchActive = useAppSelector(getSearchActive);
 
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
@@ -432,6 +436,26 @@ export const ProductsScreen: React.FC = () => {
                   enableProducts={enableProducts}
                   disableProducts={disableProducts}
                   setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
+                />
+              ) : appliedFilters &&
+                !isEmpty(
+                  Object.entries(appliedFilters).filter(
+                    ([key]) => key !== 'sortField'
+                  )
+                ) ? (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoFilteredResults}
+                  heading={'No Filter Results Found'}
+                  text={'Adjust the filters to view relevant pricelist.'}
+                  button={
+                    <ZoButton
+                      onClick={() => {
+                        dispatch(clearAppliedFilter());
+                      }}
+                      label={'Clear Filter'}
+                      className="clear-filter-btn primary-font-semibold"
+                    />
+                  }
                 />
               ) : searchKey ? (
                 <EmptyViewNew
