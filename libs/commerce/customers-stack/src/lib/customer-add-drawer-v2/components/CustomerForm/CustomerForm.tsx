@@ -629,7 +629,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading={isLoading}
               // disabled={isLoading || isLoadingProduct}
               onClick={() => {
-                dispatch(updateActiveChecklistTaskItem('Review Product List'));
                 submitForm(formData);
               }}
             />

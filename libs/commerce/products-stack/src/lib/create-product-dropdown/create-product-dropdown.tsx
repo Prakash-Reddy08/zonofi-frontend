@@ -13,7 +13,13 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Hoverable } from 'react-native-web-hover';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getActiveTourTooltipIndex,
+  isOpenDrawerProps,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
 
 // ✅ Import Material-UI Components
@@ -56,6 +62,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
   React.useEffect(() => {
     (window as any).setAddProductMenu = setPopup;
   }, []);
@@ -69,59 +77,17 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
       {({ hovered }) => (
         <CustomPopUp
           open={popup}
-          onOpen={() => setPopup(true)}
+          onOpen={() => {
+            setPopup(true);
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          }}
           onClose={() => setPopup(false)}
-          // icon={
-          //   <View
-          //     style={[
-          //       styles.buttonStyle,
-          //       {
-          //         width: 144,
-          //         backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
-          //         borderColor: hovered || popup ? '#78c4ef' : '#e8f4fb',
-          //       },
-          //     ]}
-          //   >
-          //     <View
-          //       style={{
-          //         // backgroundColor: '#33A7E8',
-          //         // borderRadius: 15,
-          //         flexDirection: 'row',
-          //         justifyContent: 'center',
-          //         alignItems: 'flex-end',
-          //         marginRight: 6,
-          //         height: 20,
-          //         width: 20,
-          //       }}
-          //     >
-          //       {/* <span style={{ color: '#fff' }}>+</span> */}
-          //       <Icon
-          //         type={'feather'}
-          //         name={'plus-circle'}
-          //         size={20}
-          //         color={'#33A7E8'}
-          //         style={{
-          //           fontWeight: 'bold',
-          //         }}
-          //       />
-          //     </View>
-          //     <Text
-          //       style={{
-          //         color: '#33A7E8',
-          //         fontFamily: theme.fontConfig.semiBold.fontFamily,
-          //         fontSize: 16,
-          //       }}
-          //     >
-          //       Add Products
-          //     </Text>
-          //   </View>
-          // }
           icon={
             <Button
               variant="outlined"
               startIcon={<AddCircleOutlineIcon />} // MUI Icon
               endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
-              className="product-button"
+              className="product-button .joyride-add-product-selector"
               sx={{
                 // borderColor: '#78c4ef',
                 color: '#33A7E8',
@@ -148,8 +114,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
           }
           iconStyles={{
             padding: 4,
-            // marginHorizontal: 2,
-            // marginVertical: 4,
             fontFamily: theme.fontConfig.bold.fontFamily,
             color: colors.steelBlue.color,
             cursor: 'pointer',
@@ -181,6 +145,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         type: 'new',
                       });
                       setPopup(false);
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                      );
                     }}
                     style={{
                       flexDirection: 'row',
@@ -189,7 +156,10 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       alignItems: 'center',
                     }}
                   >
-                    <View style={[styles.listItem]}>
+                    <div
+                      className="add-products-button"
+                      style={styles.listItem}
+                    >
                       <CustomSvg
                         svg={SVGS.AddCircle}
                         colors={{
@@ -214,7 +184,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       >
                         Add Product
                       </Text>
-                    </View>
+                    </div>
                   </Pressable>
                 )}
               </Hoverable>

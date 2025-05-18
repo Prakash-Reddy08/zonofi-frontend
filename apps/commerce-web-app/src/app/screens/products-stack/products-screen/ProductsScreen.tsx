@@ -10,19 +10,18 @@ import {
   EmptyViewNew,
   CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
-  dispatch,
   getSearchActive,
   getShowChecklistSidebar,
-  getSearchKey,
   getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
   useAppSelector,
-  updateActiveChecklistTaskItem,
+  getIsTourActive,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -52,8 +51,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const userId = useAppSelector(getUserId);
 
   const {
     searchKey,
@@ -146,6 +143,8 @@ export const ProductsScreen: React.FC = () => {
   const searchActive = useAppSelector(getSearchActive);
 
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   useEffect(() => {
     isChecklistSidebarRendering &&
@@ -210,6 +209,17 @@ export const ProductsScreen: React.FC = () => {
       />
     );
   };
+
+  useEffect(() => {
+    if (isTourActive) {
+      if (![2, 3, 5]?.includes(activeTourTooltipIndex)) {
+        setIsOpenDeatilsDrawer(false);
+      }
+      if (activeTourTooltipIndex !== 4) {
+        setIsOpenDrawer({ open: false, type: 'new' });
+      }
+    }
+  }, [activeTourTooltipIndex, isTourActive]);
 
   return (
     <>

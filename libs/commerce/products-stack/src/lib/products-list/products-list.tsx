@@ -419,7 +419,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     isActiveForOrder: boolean,
     id: number
   ) => (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <div
+      style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}
+    >
       <p
         className="primary-font-semibold"
         style={{
@@ -442,7 +444,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         {name}
       </p>
       {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
-    </View>
+    </div>
   );
 
   // const getPriceWithMargin = (data: )
@@ -656,64 +658,69 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               }}
             />
           ),
-        skuCode: categoryEdit
-          ? {
-              title: product.sku,
-              image: (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (selectedIds?.includes(product?.productVariantId)) {
-                      setSelectedIds(
-                        selectedIds.filter(
-                          (x) => x !== product?.productVariantId
-                        )
-                      );
-                    } else {
-                      setSelectedIds([
-                        ...selectedIds,
-                        product?.productVariantId,
-                      ]);
-                    }
-                  }}
-                  disabled={
-                    categoryActionType &&
-                    categoryActionType === 'remove' &&
-                    product?.categories?.length === 0
-                      ? true
-                      : false
+        skuCode: categoryEdit ? (
+          {
+            title: product.sku,
+            image: (
+              <TouchableOpacity
+                onPress={() => {
+                  if (selectedIds?.includes(product?.productVariantId)) {
+                    setSelectedIds(
+                      selectedIds.filter((x) => x !== product?.productVariantId)
+                    );
+                  } else {
+                    setSelectedIds([...selectedIds, product?.productVariantId]);
                   }
-                  style={{
-                    paddingRight: 20,
-                    paddingLeft: 5,
+                }}
+                disabled={
+                  categoryActionType &&
+                  categoryActionType === 'remove' &&
+                  product?.categories?.length === 0
+                    ? true
+                    : false
+                }
+                style={{
+                  paddingRight: 20,
+                  paddingLeft: 5,
+                }}
+              >
+                <Image
+                  source={{
+                    uri:
+                      categoryActionType &&
+                      categoryActionType === 'remove' &&
+                      product?.categories?.length === 0
+                        ? SVGS.CheckBoxGrey
+                        : selectedIds?.includes(product?.productVariantId)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck,
                   }}
-                >
-                  <Image
-                    source={{
-                      uri:
-                        categoryActionType &&
-                        categoryActionType === 'remove' &&
-                        product?.categories?.length === 0
-                          ? SVGS.CheckBoxGrey
-                          : selectedIds?.includes(product?.productVariantId)
-                          ? SVGS.Checked
-                          : SVGS.DefaultCheck,
-                    }}
-                    style={[
-                      {
-                        height: 15,
-                        width: 15,
-                      },
-                    ]}
-                  />
-                </TouchableOpacity>
-              ),
-              isHyperLink: true,
-              navigate: () => {
-                onOpenDrawer(Number(product?.id), Number(product?.productId));
-              },
-              textOverflowLimit: 50,
-            }
-          : product?.sku,
+                  style={[
+                    {
+                      height: 15,
+                      width: 15,
+                    },
+                  ]}
+                />
+              </TouchableOpacity>
+            ),
+            isHyperLink: true,
+            navigate: () => {
+              onOpenDrawer(Number(product?.id), Number(product?.productId));
+            },
+            textOverflowLimit: 50,
+          }
+        ) : (
+          <div
+            onClick={() => {
+              dispatch(
+                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+              );
+            }}
+          >
+            {product?.sku}
+          </div>
+        ),
         skuCodeSelection: {
           title: product?.sku,
           image: (

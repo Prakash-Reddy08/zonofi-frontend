@@ -7,6 +7,7 @@ import CFAsTab from './CFAs/CFAsTab';
 import {
   dispatch,
   getActiveChecklistTaskItem,
+  getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
@@ -14,6 +15,7 @@ import {
   getUserId,
   getWorkspaceId,
   updateActiveChecklistTaskItem,
+  updateActiveTourTooltipIndex,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
@@ -59,6 +61,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const updatedChecklistItemsStatus = useAppSelector(
     getChecklistSidebarCompletionStatus
   );
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const customerId =
     selectedCustomerDetails?.id ||
@@ -189,7 +192,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <img
               src={SHARED_SVGS.EditPencilBlack}
               alt="edit-icon"
-              className="product-details-header-right-edit-icon icon-button"
+              className="product-details-header-right-edit-icon edit-button-products icon-button"
               onClick={() => {
                 isChecklistSidebarRendering &&
                   (() => {
@@ -217,22 +220,12 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-close-icon"
             /> */}
             <div
-              className="product-details-header-right-close-icon"
+              className="product-details-header-right-close-icon product-details-drawer-close-icon"
               onClick={() => {
-                isChecklistSidebarRendering &&
-                  (() => {
-                    !updatedChecklistItemsStatus?.[userID]?.find(
-                      (item) => item?.title === 'View and Edit Products'
-                    )?.isCompleted && (() => {})();
-                    currentActiveChecklistItem === 'Review Product List'
-                      ? dispatch(
-                          updateActiveChecklistTaskItem(
-                            'View and Edit Products'
-                          )
-                        )
-                      : dispatch(updateActiveChecklistTaskItem('Add Product'));
-                  })();
                 onClose?.();
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
               }}
             >
               <SHARED_SVGS.CloseIconNewComp

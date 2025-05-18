@@ -73,38 +73,21 @@ export const useTourController = () => {
       let interval: any;
 
       const checkElement = () => {
-        console.log('currentStepIndex: ', activeTourTooltipIndex);
-        let selector = '';
+        console.log(
+          'currentStepIndex: ',
+          activeTourTooltipIndex,
+          activeTourModuleIndex
+        );
+        const selectors = TourTooltipData(
+          waitForDrawer,
+          activeTourTooltipIndex
+        )[activeTourModuleIndex];
+        const selector = selectors?.[activeTourTooltipIndex].target;
 
-        switch (activeTourTooltipIndex) {
-          case 0:
-            selector = '.customer-screen-list-view';
-            break;
-          case 1:
-            selector =
-              '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div';
-            break;
-          case 2:
-            selector = '.customer-details-drawer-container';
-            break;
-          case 3:
-            selector = '.customer-details-drawer-container';
-            break;
-          case 4:
-            selector = '.joyride-edit-customer-drawer';
-            break;
-          case 5:
-            selector = '.customer-details-drawer-close-icon';
-            break;
-          case 6:
-            selector = '.joyride-add-customer-selector';
-            break;
-          default:
-            return;
-        }
+        if (!selector) return;
 
         interval = setInterval(() => {
-          const tooltipElement = document.querySelector(selector);
+          const tooltipElement = document.querySelector(selector as string);
           console.log('tooltipElement: ', tooltipElement);
           if (tooltipElement) {
             console.log(
@@ -125,7 +108,7 @@ export const useTourController = () => {
       checkElement();
       return () => clearInterval(interval);
     }
-    return;
+    return () => {};
   }, [activeTourTooltipIndex, activeTourModuleIndex]);
 
   return {
