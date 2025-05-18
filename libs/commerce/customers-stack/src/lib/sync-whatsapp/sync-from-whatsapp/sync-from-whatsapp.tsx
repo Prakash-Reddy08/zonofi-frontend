@@ -4,7 +4,7 @@ import { MultiToast, Z_SVGS } from '@zonofi/seller-design-system';
 import { GetString, ZoButton, ZoInputText } from '@zonofi/zo-components';
 import './sync-from-whatsapp.scss';
 import { SyncWhatsappSuccessfulContent } from '../components/sync-whatsapp-successful';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { SHARED_SVGS, Toast, globalStyles } from '@zonofi/shared';
 import {
   dispatch,
   updateActionToastDataVisibility,
@@ -54,6 +54,11 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
     groups,
     selectedWahaId,
     onCreateBulkCustomers,
+    popup, 
+    setPopup,
+    nameMatch, 
+    setNameMatch,
+    isWahaGroupMembersLoading
   } = useSyncWhatsapp();
   const handleEdit = () => {
     setInputDisabled(false);
@@ -130,6 +135,11 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
             name={isQrConnectfetched?.name}
             profilePic={isQrConnectfetched?.profilePic}
             onCreateBulkCustomers={onCreateBulkCustomers}
+            popup={popup}
+            setPopup={setPopup}
+            nameMatch={nameMatch}
+            setNameMatch={setNameMatch}
+            isWahaGroupMembersLoading={isWahaGroupMembersLoading}
           />
         ) : !isQrConnectfetched?.fetched ? (
           <div className="sync-whatsapp-account-body primary-font-regular">
@@ -303,6 +313,8 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
           />
         )}
       </div>
+
+      
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

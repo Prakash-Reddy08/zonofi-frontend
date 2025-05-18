@@ -15,11 +15,10 @@ import {
   getShowChecklistSidebar,
   getUserId,
   PublishStatus,
-  updateChecklistItemCompleted,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  CampaignDataProps 
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
@@ -326,10 +325,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       isChecklistSidebarRendering &&
                         !updatedChecklistItemsStatus[userId]?.find(
                           (item) => item?.title === 'Create Campaign'
-                        )?.isCompleted &&
-                        dispatch(
-                          updateChecklistItemCompleted('Create Campaign')
-                        );
+                        )?.isCompleted;
                       onButtonClick();
                       isChecklistSidebarRendering &&
                         !updatedChecklistItemsStatus[userId]?.find(

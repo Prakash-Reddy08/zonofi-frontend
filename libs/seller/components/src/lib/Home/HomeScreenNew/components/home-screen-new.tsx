@@ -15,11 +15,11 @@ import {
   dispatch,
   Expanded,
   getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
   getChecklistSidebarCompletionStatus,
   getToken,
   getWorkspaceId,
   updateActiveChecklistTaskItem,
-  updateExpandPanelFromHomeScreen,
   updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -57,6 +57,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const accessToken = useAppSelector(getToken);
   const activeChecklistIndex = useAppSelector(getActiveChecklistItemIndex);
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
   const [wabaSetupDone, setWabaSetupDone] = useState(false);
   const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
@@ -73,16 +74,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   )[userId];
 
   const [completionStatus, setCompletionStatus] = useState<any>({});
-
-  const getActiveContainerIndex = (checklistItemIndex: number) => {
-    let temp = [
-      [1, 2, 3],
-      [4, 5, 6],
-      [7, 8],
-      [9, 10, 11],
-    ];
-    return temp.findIndex((i) => i?.includes(checklistItemIndex));
-  };
 
   const toKebabCase = (str) => {
     return str
@@ -385,7 +376,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                 <div
                   key={idx}
                   className={`${
-                    getActiveContainerIndex(activeChecklistIndex) === idx
+                    activeTourModuleIndex === idx
                       ? 'border-container-selected'
                       : 'border-container'
                   }`}
@@ -428,12 +419,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                       onClick={async (e) => {
                         e.stopPropagation();
                         dispatch(updateIsTourActive(true));
-                        dispatch(
-                          updateExpandPanelFromHomeScreen(
-                            item?.panel as Expanded
-                          )
-                        );
-                        dispatch(updateActiveChecklistTaskItem(''));
 
                         if (item?.name === 'Set Up WABA') {
                           console.log('setting waba setup drawer open 87555');
@@ -459,9 +444,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                       className={`home-screen-new-container-body-steps-item-button primary-font-semibold ${toKebabCase(
                         item?.name
                       )} ${
-                        getActiveContainerIndex(activeChecklistIndex) === idx
-                          ? 'button-selected'
-                          : ''
+                        activeTourModuleIndex === idx ? 'button-selected' : ''
                       } ${
                         completionStatus[item?.name] ? 'button-completed' : ''
                       }`}

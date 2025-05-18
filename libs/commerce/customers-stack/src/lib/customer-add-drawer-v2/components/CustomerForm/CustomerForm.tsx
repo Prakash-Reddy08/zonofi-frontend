@@ -17,16 +17,14 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
-  isOpenDrawerProps,
-  updateChecklistItemCompleted,
   dispatch,
   getShowChecklistSidebar,
   getChecklistSidebarCompletionStatus,
   getUserId,
   updateActiveChecklistTaskItem,
   getIsTourActive,
-  getCurrentTourStepIndex,
-  updateCurrentTourStepIndex,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -144,7 +142,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     getChecklistSidebarCompletionStatus
   );
 
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
 
   useEffect(() => {
@@ -222,7 +220,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
     if (!hasErrors) {
       onSubmit(formData);
-      dispatch(updateCurrentTourStepIndex(7));
+      dispatch(updateActiveTourTooltipIndex(7));
     }
   };
 
@@ -294,7 +292,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
           <img
             src={SHARED_SVGS.CloseIconNew}
-            className="close-button"
+            className="close-button tour-customer-drawer-close-icon"
             onClick={onCancel}
           />
         </div>
@@ -642,7 +640,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                       (item) => item?.title === 'Add Customer'
                     )?.isCompleted &&
                       (() => {
-                        dispatch(updateChecklistItemCompleted('Add Customer'));
                         // dispatch(
                         //   updateActiveChecklistTaskItem('Review Product List')
                         // );
