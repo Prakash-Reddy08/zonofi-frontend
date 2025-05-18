@@ -77,9 +77,6 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
           goBack: false,
-          onClick: (e: any, primaryProps: { onClick: (arg0: any) => void }) => {
-            primaryProps.onClick(e);
-          },
         },
       },
       {
@@ -232,9 +229,6 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            console.log('onSkip clicked for step 4');
-            // dispatch(updateCloseDrawer('edit'));
-            // dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
             primaryProps.onClick(e);
           },
         },
@@ -725,7 +719,7 @@ export const TourTooltipData = (
         },
       },
     ],
-    // [],
+    [],
   ];
 };
 

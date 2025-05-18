@@ -672,22 +672,21 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   };
   useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
-      setIsCustomerDetailsDrawerOpen?.(false);
-      setFormEdited(true);
-      dispatch(
-        showToast({
-          message: 'Customer edited successfully!',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
       if (
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
       ) {
         setFormEdited(true);
         setIsCustomerDetailsDrawerOpen?.(false);
+        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+        dispatch(
+          showToast({
+            message: 'Customer edited successfully!',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
@@ -1005,7 +1004,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 isLoading={createCustomersAPIResponse.isLoading}
                 onCancel={() => {
                   onCloseAddCustomerDrawer(false);
-                  dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                  );
                   isOpenDrawer?.type === 'edit' &&
                     !editOpenedFromList &&
                     setIsOpenDeatilsDrawer(true);

@@ -13,8 +13,6 @@ interface initialTourState {
   activeChecklistTaskItem: string;
 
   checklistSidebarCompletionStatus: any;
-  pauseTourRun: boolean;
-  // closeDrawer: 'add' | 'details' | 'edit' | null;
   showChecklistCompletionModal: {
     completedChecklist:
       | 'Build Customer List'
@@ -34,8 +32,6 @@ export const initialTourState: initialTourState = {
   activeChecklistTaskItem: '',
 
   checklistSidebarCompletionStatus: {},
-  pauseTourRun: false,
-  // closeDrawer: null,
   showChecklistCompletionModal: { completedChecklist: null },
 };
 
@@ -69,9 +65,6 @@ export const tourSlice = createSlice({
     updateActiveChecklistTaskItem(state, action: PayloadAction<string>) {
       state.activeChecklistTaskItem = action.payload;
     },
-    updatePauseTourRun(state, action: PayloadAction<boolean>) {
-      state.pauseTourRun = action.payload;
-    },
     updateActiveTourTooltipIndex(state, action: PayloadAction<number>) {
       state.activeTourTooltipIndex = action.payload;
     },
@@ -88,7 +81,6 @@ export const {
   updateIsTourActive,
   updateChecklistSidebarCompletionStatus,
   updateActiveChecklistTaskItem,
-  updatePauseTourRun,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   updateActiveChecklistItemIndex,
@@ -123,10 +115,6 @@ export const getChecklistSidebarCompletionStatus = createSelector(
 export const getActiveChecklistTaskItem = createSelector(
   getTourSliceState,
   (state) => state.activeChecklistTaskItem
-);
-export const getPauseTourRun = createSelector(
-  getTourSliceState,
-  (state) => state.pauseTourRun
 );
 export const getActiveTourTooltipIndex = createSelector(
   getTourSliceState,
