@@ -7,9 +7,9 @@ import { SidebarChecklistProps } from '../types';
 
 export const SidebarCustomerChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
-  getChecklistItemCompletionStatus,
+  isChecklistCompleted,
   handleChange,
-  updatedCachedChecklistItems,
+  checklistData,
   handleChecklistItemClick,
   getActiveChecklistItem,
 }) => {
@@ -17,48 +17,44 @@ export const SidebarCustomerChecklist: React.FC<SidebarChecklistProps> = ({
     <div
       className="sidebar-customer-checklist-container"
       style={{
-        padding: getChecklistItemCompletionStatus('Build Customer List')
+        padding: isChecklistCompleted('Build Customer List')
           ? '2px'
           : 0,
-        background: getChecklistItemCompletionStatus('Build Customer List')
+        background: isChecklistCompleted('Build Customer List')
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          getChecklistItemCompletionStatus('Build Customer List')
+          isChecklistCompleted('Build Customer List')
             ? 'card-spotlight-completed'
             : ''
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
-        <div
-          className="sidebar-customer-checklist-card-wrapper"
-          style={{
-            padding: getChecklistItemCompletionStatus('Build Customer List')
-              ? '2px'
-              : '0px',
-          }}
-        >
+        <div className="sidebar-customer-checklist-card-wrapper">
           <Accordion
             expanded={false}
             onChange={handleChange('panel1')}
             className="sidebar-customer-checklist-accordion"
+            sx={{
+              background: 'transparent',
+            }}
           >
             <AccordionSummary
               className="sidebar-customer-checklist-summary"
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
             >
               <div className="sidebar-customer-checklist-summary-content">
-                {getChecklistItemCompletionStatus('Build Customer List') && (
+                {isChecklistCompleted('Build Customer List') && (
                   <span className="primary-font-semibold sidebar-customer-checklist-step-tag">
                     STEP 1 - Completed
                   </span>
                 )}
                 <div className="sidebar-customer-checklist-title-row">
                   <SHARED_SVGS.BuildCustomerListComp width={22} height={22} />
-                  <span className="primary-font-semibold sidebar-customer-checklist-title-text">
+                  <span className="primary-font-semibold sidebar-customer-checklist-title-text-white">
                     Build Customer List
                   </span>
                 </div>
@@ -84,7 +80,7 @@ export const SidebarCustomerChecklist: React.FC<SidebarChecklistProps> = ({
               {expanded === 'panel1' && (
                 <span className="primary-font-semibold sidebar-customer-checklist-step-tag">
                   STEP 1{' '}
-                  {getChecklistItemCompletionStatus('Build Customer List') &&
+                  {isChecklistCompleted('Build Customer List') &&
                     '- Completed'}
                 </span>
               )}
@@ -101,15 +97,15 @@ export const SidebarCustomerChecklist: React.FC<SidebarChecklistProps> = ({
           </AccordionSummary>
           <AccordionDetails className="sidebar-customer-checklist-details">
             <div className="primary-font-semibold sidebar-customer-checklist-items-container">
-              {updatedCachedChecklistItems?.slice(0, 3)?.map((item) => (
+              {checklistData?.slice(0, 3)?.map((item) => (
                 <div
                   key={item?.id}
-                  className="sidebar-customer-checklist-item"
+                  className="sidebar-customer-checklist-item-container"
                   onClick={() => {
                     handleChecklistItemClick(item);
                   }}
                 >
-                  <div className="sidebar-customer-checklist-item-container">
+                  <div className="sidebar-customer-checklist-item">
                     <div className="sidebar-customer-checklist-item-status">
                       <CustomSvg
                         colors={{

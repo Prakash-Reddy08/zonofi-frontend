@@ -135,7 +135,8 @@ export const PaymentReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.PAYMENTS_REPORT}
           />
         </div>
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
+        <AppliedSiftFilterView />
         <div className="payment-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (

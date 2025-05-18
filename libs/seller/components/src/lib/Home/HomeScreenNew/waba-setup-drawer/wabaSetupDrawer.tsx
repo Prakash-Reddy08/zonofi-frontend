@@ -9,7 +9,6 @@ import {
   getWorkspace,
   getWorkspaceId,
   updateActiveChecklistTaskItem,
-  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
@@ -201,8 +200,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     SUCCESS: 'WABA account created successfully!',
   };
 
-
-
   const renderInitialState = () => {
     return (
       <>
@@ -250,15 +247,14 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
             variant="primary"
             label="Generate Link"
             className="waba-setup-primary-button"
-            style={{ marginTop: '0px' }}
+            style={{ marginTop: '0px', width: '340px' }}
             isLoading={generateEmbeddedSignupLinkResponse.isLoading}
             onClick={() => {
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
               isChecklistSidebarRendering &&
-                dispatch(updateChecklistItemCompleted('Generate WABA Link'));
-              dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+                dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
             }}
             type="button"
           />
@@ -275,7 +271,10 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
         <div className="waba-setup-status-text font-16-bold-tertiary">
           WABA Creation in progress...
         </div>
-        <div className="waba-setup-message font-14-regular-primary">
+        <div
+          style={{ width: '400px' }}
+          className="waba-setup-message font-14-regular-primary"
+        >
           {WABA_SETUP_MESSAGES.IN_PROGRESS}
         </div>
         {/* <ZoButton

@@ -4,7 +4,6 @@ import {
   dispatch,
   updateActiveChecklistTaskItem,
   updateIsTourActive,
-  updateExpandPanelFromHomeScreen,
   Expanded,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
@@ -120,9 +119,6 @@ export const TourCompletionModal: React.FC<{
                     onClick={async (e) => {
                       e.stopPropagation();
                       dispatch(updateIsTourActive(true));
-                      dispatch(
-                        updateExpandPanelFromHomeScreen(item?.panel as Expanded)
-                      );
                       dispatch(updateActiveChecklistTaskItem(''));
                       if (_.startCase(item.name) in redirectChecklistRoutes) {
                         navigate(

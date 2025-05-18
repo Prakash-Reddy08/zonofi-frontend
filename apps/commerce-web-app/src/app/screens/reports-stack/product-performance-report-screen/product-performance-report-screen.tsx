@@ -146,7 +146,7 @@ export const ProductPerformanceReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSiftFilterView />
         <div className="product-performance-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (

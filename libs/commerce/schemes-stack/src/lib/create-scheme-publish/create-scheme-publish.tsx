@@ -593,7 +593,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       className={`scheme-drawer-search-dropdown primary-font-regular ${
                         hideDropdown && ' hide-dropdown'
                       }`}
-                    >
+                    >,
                       {fetchCfasResponse?.isLoading ? (
                         <div className="scheme-drawer-search-dropdown-loading primary-font-regular">
                           <span>Loading...</span>

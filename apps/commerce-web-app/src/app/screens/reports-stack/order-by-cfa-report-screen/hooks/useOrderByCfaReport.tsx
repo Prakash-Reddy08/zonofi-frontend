@@ -36,6 +36,9 @@ export const useOrderByCfaReport = () => {
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('cfaOrderReport')
   );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
+  );
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
@@ -51,19 +54,22 @@ export const useOrderByCfaReport = () => {
   const [selectedId, setSelectedId] = useState('');
 
   const fetchReport = (type?: string) => {
-    const cfaIds = appliedFilters?.listInputItem?.[
-      ListInputItemOptions.fulfillments
-    ]
-      ?.filter((item) => item.selected)
-      ?.map((item) => item.value);
-    const tags = appliedFilters?.listInputItem?.[ListInputItemOptions.tags]
-      ?.filter((item) => item.selected)
-      ?.map((item) => item.value);
-    const customer = appliedFilters?.listInputItemWithSearch?.[
-      ListInputItemOptionsWithSearch.customers
-    ]
-      ?.filter((item) => item.selected)
-      ?.map((item) => item.value);
+    // const cfaIds = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.fulfillments
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const tags = appliedFilters?.listInputItem?.[ListInputItemOptions.tags]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const customer = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //     ?.map((item) => item.value);
+    const cfaIds = appliedSiftFilters?.cfa;
+    const tags = appliedSiftFilters?.tags;
+    const customer = appliedSiftFilters?.customer;
     const apiRequest =
       type === 'search'
         ? reportSearchReq

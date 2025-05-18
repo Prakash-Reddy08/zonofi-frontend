@@ -39,7 +39,6 @@ import {
   updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
-  updateChecklistItemCompleted,
   getShowChecklistSidebar,
   useAppSelector,
   updateActiveChecklistTaskItem,
@@ -102,9 +101,6 @@ export const CampaignScreen: React.FC<{}> = () => {
                 (item) => item?.title === 'View and Edit Campaigns'
               )?.isCompleted &&
               (() => {
-                dispatch(
-                  updateChecklistItemCompleted('View and Edit Campaign')
-                );
                 dispatch(updateActiveChecklistTaskItem('Create Campaign'));
               })();
           }}
@@ -280,7 +276,6 @@ export const CampaignScreen: React.FC<{}> = () => {
         (item) => item?.title === 'View and Edit Campaigns'
       )?.isCompleted &&
       (() => {
-        dispatch(updateChecklistItemCompleted('Review Campaign List'));
         // setTimeout(
         //   () =>
         //     dispatch(updateActiveChecklistTaskItem('View and Edit Campaigns')),
