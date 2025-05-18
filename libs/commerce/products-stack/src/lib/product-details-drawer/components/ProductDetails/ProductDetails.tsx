@@ -1,20 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X } from 'lucide-react';
 import TabHeader from './Tabs/TabHeader';
 import DetailsTab from './Details/DetailsTab';
 import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
   dispatch,
-  getActiveChecklistTaskItem,
   getActiveTourTooltipIndex,
-  getChecklistSidebarCompletionStatus,
-  getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
-  getShowChecklistSidebar,
-  getUserId,
   getWorkspaceId,
-  updateActiveChecklistTaskItem,
   updateActiveTourTooltipIndex,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -25,7 +18,6 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { Spinner } from '@zonofi/seller-design-system';
-import { get } from 'lodash';
 
 interface ProductDetailsProps {
   onClose?: () => void;
@@ -54,13 +46,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const userID = useAppSelector(getUserId);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const customerId =
@@ -194,19 +180,6 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               alt="edit-icon"
               className="product-details-header-right-edit-icon edit-button-products icon-button"
               onClick={() => {
-                isChecklistSidebarRendering &&
-                  (() => {
-                    !updatedChecklistItemsStatus?.[userID]?.find(
-                      (item) => item?.title === 'View and Edit Products'
-                    )?.isCompleted && (() => {})();
-                    currentActiveChecklistItem === 'Review Product List'
-                      ? dispatch(
-                          updateActiveChecklistTaskItem(
-                            'View and Edit Products'
-                          )
-                        )
-                      : dispatch(updateActiveChecklistTaskItem('Add Product'));
-                  })();
                 onClose?.();
                 onOpenEditDrawer?.();
               }}

@@ -11,7 +11,6 @@ interface initialTourState {
   activeTourModuleIndex: number;
   activeTourTooltipIndex: number;
   tourDataFromFirebase: FirebaseTourProgress[];
-  activeChecklistTaskItem: string;
 
   checklistSidebarCompletionStatus: any;
   showChecklistCompletionModal: {
@@ -31,7 +30,6 @@ export const initialTourState: initialTourState = {
   activeTourModuleIndex: 0,
   activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
-  activeChecklistTaskItem: '',
 
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: { completedChecklist: null },
@@ -67,9 +65,6 @@ export const tourSlice = createSlice({
     updateChecklistSidebarCompletionStatus(state, action: PayloadAction<any>) {
       state.checklistSidebarCompletionStatus = action.payload;
     },
-    updateActiveChecklistTaskItem(state, action: PayloadAction<string>) {
-      state.activeChecklistTaskItem = action.payload;
-    },
     updateActiveTourTooltipIndex(state, action: PayloadAction<number>) {
       state.activeTourTooltipIndex = action.payload;
     },
@@ -85,7 +80,6 @@ export const tourSlice = createSlice({
 export const {
   updateIsTourActive,
   updateChecklistSidebarCompletionStatus,
-  updateActiveChecklistTaskItem,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   updateActiveChecklistItemIndexDB,
@@ -122,10 +116,6 @@ export const getShowChecklistSidebar = createSelector(
 export const getChecklistSidebarCompletionStatus = createSelector(
   getTourSliceState,
   (state) => state.checklistSidebarCompletionStatus
-);
-export const getActiveChecklistTaskItem = createSelector(
-  getTourSliceState,
-  (state) => state.activeChecklistTaskItem
 );
 export const getActiveTourTooltipIndex = createSelector(
   getTourSliceState,

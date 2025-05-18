@@ -1,4 +1,5 @@
 import {
+  getActiveChecklistItemIndex,
   getActiveTourModuleIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
@@ -17,6 +18,7 @@ export const useTourController = () => {
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const openModalWithChecklistCompletionStatus = useAppSelector(
     getShowChecklistCompletionModal
@@ -76,7 +78,8 @@ export const useTourController = () => {
         );
         const selectors = TourTooltipData(
           waitForDrawer,
-          activeTourTooltipIndex
+          activeTourTooltipIndex,
+          activeChecklistItemIndex
         )[activeTourModuleIndex];
         const selector = selectors?.[activeTourTooltipIndex]?.target;
 
@@ -90,9 +93,11 @@ export const useTourController = () => {
               `Step ${activeTourTooltipIndex} element found, running Joyride`,
               activeTourModuleIndex,
               ' tourData : ',
-              TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
-                activeTourModuleIndex
-              ]
+              TourTooltipData(
+                waitForDrawer,
+                activeTourTooltipIndex,
+                activeChecklistItemIndex
+              )[activeTourModuleIndex]
             );
             setHoldTourRun(false);
             clearInterval(interval);

@@ -9,7 +9,6 @@ import {
   getUserData,
   getWorkspace,
   getWorkspaceId,
-  updateActiveChecklistTaskItem,
   updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,

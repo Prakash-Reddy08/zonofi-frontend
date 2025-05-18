@@ -1,12 +1,10 @@
 import {
   dispatch,
   Expanded,
-  getActiveChecklistTaskItem,
   getActiveTourModuleIndex,
   getTourDataFromFirbase,
   tourChecklistToModuleMap,
   updateActiveChecklistItemIndex,
-  updateActiveChecklistTaskItem,
   updateActiveTourModuleIndex,
   updateActiveTourTooltipIndex,
   updateIsTourActive,
@@ -41,9 +39,6 @@ export const useChecklistDrawer = () => {
 
   const dataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const udpatedActiveChecklistTaskItem = useAppSelector(
-    getActiveChecklistTaskItem
-  );
 
   const processChecklistItems = (
     checklistData: any[]
@@ -99,7 +94,6 @@ export const useChecklistDrawer = () => {
 
   const handleChecklistItemClick = (item: any) => {
     dispatch(updateActiveTourTooltipIndex(0));
-    dispatch(updateActiveChecklistTaskItem(item?.title));
     dispatch(updateActiveChecklistItemIndex(item?.order));
     dispatch(
       updateActiveTourModuleIndex(
