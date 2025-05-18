@@ -420,7 +420,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     pageSize: number
   ) => {
     return customersList.map((item: CustomerData, index: number) => {
-      console.log(item, 'each customerStastu');
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
       // const segmentsChips: ChipsListItem[] =

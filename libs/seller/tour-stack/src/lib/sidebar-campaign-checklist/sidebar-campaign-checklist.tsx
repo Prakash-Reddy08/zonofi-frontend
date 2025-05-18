@@ -7,9 +7,9 @@ import { SidebarChecklistProps } from '../types';
 
 export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
-  getChecklistItemCompletionStatus,
+  isChecklistCompleted,
   handleChange,
-  updatedCachedChecklistItems,
+  checklistData,
   handleChecklistItemClick,
   getActiveChecklistItem,
 }) => {
@@ -17,17 +17,17 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
     <div
       className="sidebar-campaign-checklist-container"
       style={{
-        padding: getChecklistItemCompletionStatus('Launch Your Campaign')
+        padding: isChecklistCompleted('Launch Your Campaign')
           ? '2px'
           : 0,
-        background: getChecklistItemCompletionStatus('Launch Your Campaign')
+        background: isChecklistCompleted('Launch Your Campaign')
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          getChecklistItemCompletionStatus('Launch Your Campaign')
+          isChecklistCompleted('Launch Your Campaign')
             ? 'card-spotlight-completed'
             : ''
         }`}
@@ -36,7 +36,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
         <div
           className="sidebar-campaign-checklist-card-wrapper"
           style={{
-            padding: getChecklistItemCompletionStatus('Launch Your Campaign')
+            padding: isChecklistCompleted('Launch Your Campaign')
               ? '2px'
               : '0px',
           }}
@@ -54,7 +54,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
               className="sidebar-campaign-checklist-summary"
             >
               <div className="sidebar-campaign-checklist-summary-content">
-                {getChecklistItemCompletionStatus('Launch Your Campaign') && (
+                {isChecklistCompleted('Launch Your Campaign') && (
                   <span className="primary-font-semibold sidebar-campaign-checklist-step-tag">
                     STEP 4 - Completed
                   </span>
@@ -87,7 +87,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
               {expanded === 'panel4' && (
                 <span>
                   STEP 4{' '}
-                  {getChecklistItemCompletionStatus('Launch Your Campaign') &&
+                  {isChecklistCompleted('Launch Your Campaign') &&
                     '- Completed'}
                 </span>
               )}
@@ -104,7 +104,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
           </AccordionSummary>
           <AccordionDetails className="sidebar-campaign-checklist-details ">
             <div className="primary-font-semibold sidebar-campaign-checklist-items-container">
-              {updatedCachedChecklistItems?.slice(8, 11)?.map((item) => (
+              {checklistData?.slice(8, 11)?.map((item) => (
                 <div
                   key={item?.id}
                   className="sidebar-campaign-checklist-item-container"

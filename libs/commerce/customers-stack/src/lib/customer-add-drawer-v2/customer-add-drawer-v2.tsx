@@ -979,12 +979,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     >
       {getCustomerDetailsIsLoading ? (
         <div className="customer-add-drawer-spinner">
-          <TailSpin
-            height={18}
-            width={18}
-            color={'#0000FF'}
-            strokeWidth={2.6}
-          />
+          <TailSpin height={26} width={26} color={'#0000FF'} />
         </div>
       ) : (
         // eslint-disable-next-line react/jsx-no-useless-fragment
