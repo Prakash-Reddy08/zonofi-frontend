@@ -11,16 +11,18 @@ import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import {
   CampaignActionType,
   dispatch,
+  getChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
+  getUserId,
   PublishStatus,
   updateChecklistItemCompleted,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  CampaignDataProps 
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
@@ -75,8 +77,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setShowTemplateSelectWarning,
   setPublishNow,
 }) => {
+  const userId = useAppSelector(getUserId);
   const navigate = useNavigate();
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistItemsStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -305,22 +311,31 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
-                        _.isEmpty(campaignData.startDate) ? true : false
-                      );  
+                        campaignData.scheduleEnable ? false : true
+                      );
                       setPublishNow &&
                         setPublishNow(
                           _.isEmpty(campaignData.startDate) ? true : false
                         );
-                        dispatch(updateChecklistItemCompleted('Create Campaign'));
-                        isChecklistSidebarRendering &&
-                          navigate(ALL_ROUTES.HOME_PAGE.path);
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted &&
+                        dispatch(
+                          updateChecklistItemCompleted('Create Campaign')
+                        );
                       onButtonClick();
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted &&
+                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     }
                   },
                   styles: {

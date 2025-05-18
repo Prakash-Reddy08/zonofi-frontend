@@ -51,3 +51,4 @@ export * from './SellerSurveyCreator/SellerSurveyCreator';
 export * from './SellerSurveyCreator/SellerSurveyForm';
 export * from './survey-screen/survey-screen';
 export * from './survey-details-screen/survey-details-screen';
+export * from './survey-creator-screen/survey-creator-screen';

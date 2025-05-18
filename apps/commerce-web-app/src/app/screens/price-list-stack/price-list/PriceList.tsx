@@ -43,6 +43,7 @@ import {
 } from '@zonofi/commerce-price-list-stack';
 import { useNavigate } from 'react-router-dom';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const PriceList: React.FC = () => {
   const currentTheme = useContext(ThemeContext); // theme context
@@ -382,11 +383,43 @@ export const PriceList: React.FC = () => {
             priceListData={tableData}
             columnConFig={columnConfig}
           />
-        ) : (
+        ) : !searchKey ? (
           <EmptyViewNew
             imageUrl={SHARED_PNGS.NoPriceListsImage}
-            text="No price list added yet, would you like to add now?"
-            button={<CreatePriceList />}
+            heading={'No Price List Available'}
+            text={
+              'You haven’t added any price lists yet. Price lists help manage product-specific rates for different customer groups or channels'
+            }
+            button={
+              <ZoButton
+                onClick={() =>
+                  navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)
+                }
+                label={'Create Price List'}
+                startIcon={
+                  <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                }
+                style={{
+                  width: 'fit-content',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                }}
+              />
+            }
+            textContainerStyles={{
+              width: '630px',
+            }}
+          />
+        ) : (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoSearchResultsImage}
+            heading={'No Search Results Found'}
+            text={
+              'We couldn’t find any price list matching your search. Try a different keyword.'
+            }
+            textContainerStyles={{
+              width: '320px',
+            }}
           />
         )}
       </div>

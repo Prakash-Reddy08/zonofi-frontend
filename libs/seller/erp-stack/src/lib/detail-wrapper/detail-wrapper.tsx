@@ -1,0 +1,108 @@
+import React, { ReactNode } from 'react';
+import './detail-wrapper.scss';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoButton } from '@zonofi/zo-components';
+
+interface DetailWrapperProps {
+  title: string;
+  subtitle: string;
+  logoSrc: string;
+  isInstallView: boolean;
+  onGoBack: () => void;
+  onInstall: () => void;
+  children: ReactNode;
+  showPrimaryButton?: boolean;
+  showSecondaryButton?: boolean;
+  primaryButtonText?: string;
+  secondaryButtonText?: string;
+  onSecondaryButtonClick?: () => void;
+  isSecondaryButtonLoading?: boolean;
+  showGenerateButton?: boolean;
+  onGenerateButtonClick?: () => void;
+  isGenerateLoading?: boolean;
+  primaryButtonIcon?: string;
+}
+
+export const DetailWrapper: React.FC<DetailWrapperProps> = ({
+  title,
+  subtitle,
+  logoSrc,
+  isInstallView,
+  onGoBack,
+  onInstall,
+  children,
+  showPrimaryButton,
+  showSecondaryButton,
+  primaryButtonText,
+  secondaryButtonText,
+  onSecondaryButtonClick,
+  isSecondaryButtonLoading,
+  onGenerateButtonClick,
+  showGenerateButton,
+  isGenerateLoading,
+  primaryButtonIcon,
+}) => {
+  return (
+    <div className="integration-detail-wrapper">
+      {!isInstallView && (
+        <button className="integration-detail-wrapper__left" onClick={onGoBack}>
+          <img src={SHARED_SVGS.BackArrowLT} alt="" />
+        </button>
+      )}
+      <div className="integration-detail-wrapper__right">
+        <div className="integration-detail-wrapper__right-container">
+          <div className="integration-detail-wrapper__header">
+            <div className="integration-detail-wrapper__logo-container">
+              <img
+                src={logoSrc}
+                alt={`${title} logo`}
+                className="integration-detail-wrapper__logo"
+              />
+            </div>
+            <div className="integration-detail-wrapper__title-container">
+              <div className="integration-detail-wrapper__title primary-font-semibold">
+                {title}
+              </div>
+              <div className="integration-detail-wrapper__subtitle primary-font-regular">
+                {subtitle}
+              </div>
+            </div>
+            <div className="integration-detail-wrapper__actions">
+              {showPrimaryButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button primary-font-semibold`}
+                  variant="primary"
+                  onClick={onInstall}
+                  label={primaryButtonText || 'Install'}
+                  startIcon={
+                    primaryButtonIcon ? (
+                      <img src={primaryButtonIcon} alt="" />
+                    ) : undefined
+                  }
+                />
+              )}
+              {showSecondaryButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button primary-font-semibold`}
+                  variant="secondary"
+                  onClick={() => onSecondaryButtonClick?.()}
+                  label={secondaryButtonText || 'Uninstall'}
+                  isLoading={isSecondaryButtonLoading}
+                />
+              )}
+              {showGenerateButton && (
+                <ZoButton
+                  className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
+                  onClick={() => onGenerateButtonClick?.()}
+                  label={'Generate Key'}
+                  isLoading={isGenerateLoading}
+                />
+              )}
+            </div>
+          </div>
+          <div className="integration-detail-wrapper__content">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+};

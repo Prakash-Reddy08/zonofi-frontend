@@ -1,11 +1,12 @@
 import {
+  CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -18,6 +19,7 @@ import './create-product-dropdown.scss';
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface CreateProductDropdownProps {
   popup: boolean;
@@ -46,11 +48,20 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   setDisableProducts,
   goToUploadProductHistory,
 }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationStates = location?.state;
+
+  const [locationState, setLocationState] = useState<any>(location?.state);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   React.useEffect(() => {
     (window as any).setAddProductMenu = setPopup;
+  }, []);
+
+  useEffect(() => {
+    if (locationStates) setLocationState(location?.state);
   }, []);
 
   return (

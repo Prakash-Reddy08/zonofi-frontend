@@ -1,0 +1,29 @@
+.msgDetails {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #595959;
+    margin: 8px 0 0;
+
+    .utility {
+      display: flex;
+      gap: 4px;
+
+      .dots {
+        color: #8C3CFF;
+        font-size: 28px;
+      }
+    }
+
+    .marketing {
+      display: flex;
+      gap: 4px;
+
+      .dots {
+        color: #2ABB7F;
+        font-size: 28px;
+      }
+    }
+  }

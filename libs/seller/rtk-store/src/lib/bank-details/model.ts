@@ -117,3 +117,82 @@ export interface UpiIdEditingDetails {
 export type PaymentMethodType =
   | ({ type: 'upi' } & GetAccountsReponse['upiAccounts'][number])
   | ({ type: 'bank' } & GetAccountsReponse['bankAccounts'][number]);
+
+export interface GetBillingSummaryRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    filters: {
+      startDate: string;
+      endDate: string;
+    }
+  }
+}
+
+export interface GetBillingSummaryResponse {
+  Balance: BalanceItem[];
+  transactionList: Transaction[];
+  consumptionReport: ConsumptionReport;
+  orderConsumptionReport: OrderConsumptionReport;
+  perOrderPrice: string;
+  expiresOn: string;
+}
+
+export interface BalanceItem {
+  balanceType: 'transactions' | 'consumptions';
+  amount: number;
+  totalCredit: number;
+  id: string;
+  workspaceId: string;
+  createdDate: string;
+  updatedDate: string;
+}
+
+export interface Transaction {
+  direction: 'CR' | 'DR';
+  amount: number;
+  absoluteAmount: number;
+  transactionType: string;
+  balanceType: string;
+  additionalTransactionDetails: WhatsAppTransactionDetails | null;
+  expiresOn: string | null;
+  transactionDate: string;
+  closingBalance: number;
+}
+
+export interface WhatsAppTransactionDetails {
+  date: string;
+  projectId: string;
+  whatsAppId: string;
+  auth_conversation_count: number;
+  auth_conversation_charge: number;
+  total_conversation_count: number;
+  total_conversation_charge: number;
+  service_conversation_count: number;
+  utility_conversation_count: number;
+  service_conversation_charge: number;
+  utility_conversation_charge: number;
+  marketing_conversation_count: number;
+  marketing_conversation_charge: number;
+}
+
+export interface ConsumptionReport {
+  total_auth_conversation_count: number;
+  total_marketing_conversation_count: number;
+  total_utility_conversation_count: number;
+  total_service_conversation_count: number;
+  total_auth_conversation_charge: string;
+  total_marketing_conversation_charge: string;
+  total_utility_conversation_charge: string;
+  total_service_conversation_charge: string;
+  total_count: number;
+  total_charge: string;
+}
+
+export interface OrderConsumptionReport {
+  sellerWorkspaceId: string;
+  totalOrderCount: string;
+}
+
+

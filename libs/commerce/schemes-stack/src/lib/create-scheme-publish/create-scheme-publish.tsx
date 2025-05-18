@@ -139,8 +139,11 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
           </div>
         </div>
       </div>
-
-      <div className="create-scheme-form-card">
+      Apply scheme to all Customer or only to specific Customers?
+      <div
+        className="create-scheme-form-card"
+        style={{ height: '55vh', minHeight: '700px' }}
+      >
         <GetString
           text={'Apply scheme for'}
           fontSize="14px"
@@ -314,6 +317,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         <GetString
           text={'Apply scheme to all Customer or only to specific Customers?'}
           fontSize="12px"
+          style={globalStyles.mT20}
         />
         <div
           style={{
@@ -445,7 +449,15 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       type="text"
                       value={searchVal}
                       placeholder="Search with Customer name or code"
-                      onChange={(e) => onSearchCustomers(e?.target?.value)}
+                      onChange={(e) => {
+                        onSearchCustomers(e?.target?.value)
+                      } }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }
+                      }}
                       onFocus={onOpenCustomerDropdown}
                       className="primary-font-regular"
                     />
@@ -459,7 +471,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       />
                     )}
                     <div
-                      className={`scheme-drawer-search-dropdown ${
+                      className={`scheme-drawer-search-dropdown primary-font-regular ${
                         hideDropdown && ' hide-dropdown'
                       }`}
                     >
@@ -552,88 +564,88 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                 )}
               {createSchemeData.applySchemeFor === 'cfas' && (
                 <>
-                  <div className="scheme-divider " />
-                  <div className="scheme-add-input-wrapper fade-in-bottom">
-                    <span className="scheme-add-input-label primary-font-regular">
-                      Find and select the CFAs
-                    </span>
-                    <div className="scheme-drawer-search">
-                      <img src={SVGS.Search} />
-                      <input
-                        type="text"
-                        value={searchVal}
-                        placeholder="Search with CFA name or mobile number"
-                        onChange={(e) => onSearchCfas(e?.target?.value)}
-                        onFocus={onOpenCfasDropdown}
-                        className="primary-font-regular"
+                  <div className="scheme-drawer-search">
+                    <img src={SVGS.Search} />
+                    <input
+                      type="text"
+                      value={searchVal}
+                      placeholder="Search with CFA name or mobile number"
+                      onChange={(e) => onSearchCfas(e?.target?.value)}
+                      onFocus={onOpenCfasDropdown}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }
+                      }}
+                      className="primary-font-regular"
+                    />
+                    {!hideDropdown && (
+                      <img
+                        src={SHARED_SVGS.CrossIcon}
+                        onClick={() => {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }}
                       />
-                      {!hideDropdown && (
-                        <img
-                          src={SHARED_SVGS.CrossIcon}
-                          onClick={() => {
-                            setSearchVal('');
-                            setIsInputFocused(false);
-                          }}
-                        />
-                      )}
-                      <div
-                        className={`scheme-drawer-search-dropdown primary-font-regular ${
-                          hideDropdown && ' hide-dropdown'
-                        }`}
-                      >
-                        {fetchCfasResponse?.isLoading ? (
-                          <div className="scheme-drawer-search-dropdown-loading primary-font-regular">
-                            <span>Loading...</span>
-                          </div>
-                        ) : fetchCfasResponse?.data?.cfas?.length === 0 ? (
-                          <div className="scheme-drawer-search-dropdown-empty primary-font-regular">
-                            <span>No result found</span>
-                          </div>
-                        ) : (
-                          fetchCfasResponse?.data?.cfas?.map((option) => {
-                            const isSelected =
-                              createSchemeData?.cfas?.filter(
-                                (val) => val?.id === option?.id
-                              )?.length !== 0;
-                            return (
-                              <div
-                                className="scheme-drawer-search-card"
-                                onClick={() => {
-                                  const currentCFAs =
-                                    createSchemeData?.cfas || [];
-                                  const updatedCFAs = isSelected
-                                    ? currentCFAs.filter(
-                                        (cfa) => cfa?.id !== option?.id
-                                      )
-                                    : [...currentCFAs, option];
+                    )}
+                    <div
+                      className={`scheme-drawer-search-dropdown primary-font-regular ${
+                        hideDropdown && ' hide-dropdown'
+                      }`}
+                    >,
+                      {fetchCfasResponse?.isLoading ? (
+                        <div className="scheme-drawer-search-dropdown-loading primary-font-regular">
+                          <span>Loading...</span>
+                        </div>
+                      ) : fetchCfasResponse?.data?.cfas?.length === 0 ? (
+                        <div className="scheme-drawer-search-dropdown-empty primary-font-regular">
+                          <span>No result found</span>
+                        </div>
+                      ) : (
+                        fetchCfasResponse?.data?.cfas?.map((option) => {
+                          const isSelected =
+                            createSchemeData?.cfas?.filter(
+                              (val) => val?.id === option?.id
+                            )?.length !== 0;
+                          return (
+                            <div
+                              className="scheme-drawer-search-card"
+                              onClick={() => {
+                                const currentCFAs =
+                                  createSchemeData?.cfas || [];
+                                const updatedCFAs = isSelected
+                                  ? currentCFAs.filter(
+                                      (cfa) => cfa?.id !== option?.id
+                                    )
+                                  : [...currentCFAs, option];
 
-                                  onChange('cfas', updatedCFAs);
-                                }}
-                              >
-                                <div>
-                                  <div className="scheme-drawer-search-card-heading">
-                                    <span className="scheme-drawer-search-card-sku">
-                                      Code:{' '}
-                                      {option?.fulfillmentLocationCode || '-'}
-                                    </span>
-                                    <span className="scheme-drawer-search-card-status"></span>
-                                  </div>
-                                  <span className="scheme-drawer-search-card-name">
-                                    {option?.supplierName || '-'}
+                                onChange('cfas', updatedCFAs);
+                              }}
+                            >
+                              <div>
+                                <div className="scheme-drawer-search-card-heading">
+                                  <span className="scheme-drawer-search-card-sku">
+                                    Code:{' '}
+                                    {option?.fulfillmentLocationCode || '-'}
                                   </span>
+                                  <span className="scheme-drawer-search-card-status"></span>
                                 </div>
-                                <div className="scheme-drawer-search-card-select">
-                                  {isSelected ? (
-                                    <img src={SVGS.Checked} />
-                                  ) : (
-                                    <img src={SVGS.DefaultCheck} />
-                                  )}
-                                </div>
+                                <span className="scheme-drawer-search-card-name">
+                                  {option?.supplierName || '-'}
+                                </span>
                               </div>
-                            );
-                          })
-                        )}
-                      </div>
+                              <div className="scheme-drawer-search-card-select">
+                                {isSelected ? (
+                                  <img src={SVGS.Checked} />
+                                ) : (
+                                  <img src={SVGS.DefaultCheck} />
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
                     </div>
                   </div>
                 </>

@@ -6,9 +6,14 @@ import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
   dispatch,
+  getActiveChecklistTaskItem,
+  getChecklistSidebarCompletionStatus,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  getShowChecklistSidebar,
+  getUserId,
   getWorkspaceId,
+  updateActiveChecklistTaskItem,
   updateChecklistItemCompleted,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -19,6 +24,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { Spinner } from '@zonofi/seller-design-system';
+import { get } from 'lodash';
 
 interface ProductDetailsProps {
   onClose?: () => void;
@@ -34,8 +40,6 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   onClose,
   selectedId,
   onOpenEditDrawer,
-  open,
-  setDrawerOpen,
   getForSpecificCustomer,
   productId,
 }) => {
@@ -48,7 +52,15 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const location = useLocation();
   const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const userID = useAppSelector(getUserId);
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const updatedChecklistItemsStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
+
   const customerId =
     selectedCustomerDetails?.id ||
     location.state?.customerId ||
@@ -180,8 +192,27 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               alt="edit-icon"
               className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
-                setDrawerOpen && setDrawerOpen(false);
-                onOpenEditDrawer && onOpenEditDrawer();
+                isChecklistSidebarRendering &&
+                  (() => {
+                    !updatedChecklistItemsStatus?.[userID]?.find(
+                      (item) => item?.title === 'View and Edit Products'
+                    )?.isCompleted &&
+                      (() => {
+                        dispatch(
+                          updateChecklistItemCompleted('View and Edit Products')
+                          // dispatch(updateActiveChecklistTaskItem('Add Product'));
+                        );
+                      })();
+                    currentActiveChecklistItem === 'Review Product List'
+                      ? dispatch(
+                          updateActiveChecklistTaskItem(
+                            'View and Edit Products'
+                          )
+                        )
+                      : dispatch(updateActiveChecklistTaskItem('Add Product'));
+                  })();
+                onClose?.();
+                onOpenEditDrawer?.();
               }}
             />
           </Tooltip>
@@ -195,7 +226,25 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <div
               className="product-details-header-right-close-icon"
               onClick={() => {
-                dispatch(updateChecklistItemCompleted('View And Edit Product'));
+                isChecklistSidebarRendering &&
+                  (() => {
+                    !updatedChecklistItemsStatus?.[userID]?.find(
+                      (item) => item?.title === 'View and Edit Products'
+                    )?.isCompleted &&
+                      (() => {
+                        dispatch(
+                          updateChecklistItemCompleted('View and Edit Products')
+                          // dispatch(updateActiveChecklistTaskItem('Add Product'));
+                        );
+                      })();
+                    currentActiveChecklistItem === 'Review Product List'
+                      ? dispatch(
+                          updateActiveChecklistTaskItem(
+                            'View and Edit Products'
+                          )
+                        )
+                      : dispatch(updateActiveChecklistTaskItem('Add Product'));
+                  })();
                 onClose?.();
               }}
             >

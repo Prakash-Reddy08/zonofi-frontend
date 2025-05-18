@@ -6,3 +6,4 @@ export * from './field-time-format';
 export * from './field-minmax-inputs';
 export * from './field-dropdown-options';
 export * from './field-checkbox-options';
+export * from './field-date-range';

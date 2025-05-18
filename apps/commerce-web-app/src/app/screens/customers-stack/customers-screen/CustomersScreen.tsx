@@ -1,4 +1,5 @@
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -7,7 +8,7 @@ import {
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
 } from '@zonofi/commerce-customers-stack';
-import { Pressable, StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
@@ -66,8 +67,17 @@ import {
   updateIsSidebarStateChanged,
   updateChecklistItemCompleted,
   updateChecklistSidebarCompletionStatus,
+  getShowChecklistSidebar,
+  updateActiveChecklistTaskItem,
+  updatePauseTourRun,
+  getPauseTourRun,
+  updateCurrentTourStepIndex,
+  getCurrentTourStepIndex,
+  getCloseDrawer,
+  updateCloseDrawer,
 } from '@zonofi/seller-rtk-store';
 import {
+  ALL_ROUTES,
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
@@ -82,12 +92,12 @@ import {
   ThemeContext,
   Tooltip,
   colors,
+  Hoverable,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
-import { Hoverable } from 'react-native-web-hover';
-import { isEmpty } from 'lodash';
+import { get, isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
@@ -98,6 +108,7 @@ import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import usertour from 'usertour.js';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface SortBy {
   sortBy: string;
@@ -124,6 +135,8 @@ const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
 
   const location = useLocation();
+
+  const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
     useState(false);
@@ -179,6 +192,7 @@ const Customers: React.FC = () => {
     null | 'remove' | 'assign'
   >(null);
   const [tab, setTab] = useState(0);
+  const [isSettingsHover, setIsSettingsHover] = useState<boolean>(false);
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -187,6 +201,9 @@ const Customers: React.FC = () => {
   );
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
+  const shouldCloseDrawer = useAppSelector(getCloseDrawer);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -214,6 +231,7 @@ const Customers: React.FC = () => {
 
   /* ... assigned team members to customer related props   START ...*/
   const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
+
   const [assignedTeamMembers, setAssignedTeamMembers] =
     useState<AssignedTeamMember>({
       customerId: '',
@@ -285,12 +303,26 @@ const Customers: React.FC = () => {
   // }, []);
 
   useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Customer List'));
-  }, []);
+    isChecklistSidebarRendering &&
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Customer List'));
+        dispatch(updateCurrentTourStepIndex(0));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
+        //   5000
+        // );
+      })();
+  }, [location]);
+
+  const navigateBackToHome = () => {
+    isChecklistSidebarRendering && navigate(ALL_ROUTES.HOME_PAGE.path);
+  };
 
   useEffect(() => {
     (window as any).setIsCustomerDetailsDrawerOpen =
       setIsCustomerDetailsDrawerOpen;
+    (window as any).navigateBackToHome = navigateBackToHome;
   }, []);
 
   useEffect(() => {
@@ -411,8 +443,6 @@ const Customers: React.FC = () => {
       }
     }
   }, [response]);
-
-  useEffect(() => {}, []);
 
   useEffect(() => {
     getCustDivisions();
@@ -745,43 +775,53 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
 
-  // useEffect(() => {
-  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
-  //     'cachedChecklistItemsSidebar'
-  //   );
-  //   try {
-  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
-  //       : {};
-  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
-  //       const updatedCurrentChecklistSidebarStatus =
-  //         currentChecklistSidebarStatus[userId]?.map((item) => {
-  //           return item?.name === 'Review Customer List'
-  //             ? { ...item, isCompleted: true }
-  //             : item;
-  //         });
-  //       console.log(
-  //         'Updating sidebar review customer list status : ',
-  //         updatedCurrentChecklistSidebarStatus
-  //       );
-  //       localStorage.setItem(
-  //         'cachedChecklistItemsSidebar',
-  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-  //       );
-  //       dispatch(
-  //         updateChecklistSidebarCompletionStatus({
-  //           [userId]: updatedCurrentChecklistSidebarStatus,
-  //         })
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('Error setting the local state: ', e);
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (shouldCloseDrawer === 'details') {
+      console.log(
+        'clicking on onSkipClick with shouldCloseDrawer : ',
+        shouldCloseDrawer,
+        isOpenDrawer
+      );
+      console.log(
+        'isOpenCustomerDetailsDrawer',
+        isCustomerDetailsDrawerOpen,
+        shouldCloseDrawer
+      );
+      setIsCustomerDetailsDrawerOpen(false);
+      dispatch(updateCloseDrawer(null));
+    }
+    if (shouldCloseDrawer === 'add') {
+      console.log(
+        'clicking on onSkipClick with shouldCloseDrawer : ',
+        shouldCloseDrawer,
+        isOpenDrawer
+      );
+      setIsOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+      dispatch(updateCloseDrawer(null));
+    }
+    if (shouldCloseDrawer === 'edit') {
+      console.log(
+        'clicking on onSkipClick with shouldCloseDrawer : ',
+        shouldCloseDrawer,
+        isOpenDrawer
+      );
+      setIsOpenDrawer({
+        open: false,
+        type: 'edit',
+      });
+    }
+  }, [shouldCloseDrawer]);
+
+  const goToSyncCustomers = () => {
+    return navigateFunctions.navigateToSyncCustomers();
+  };
   const CreateCustomerDropdown = () => {
     return (
       <Hoverable>
-        {({ hovered }) => (
+        {(hovered) => (
           <CustomPopUp
             open={popup}
             disabled={assignSegments || removeSegments}
@@ -834,7 +874,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -868,9 +908,9 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         setIsOpenDrawer({ open: true, type: 'new' });
                         setPopup(false);
                         setSelectedAction(
@@ -939,20 +979,20 @@ const Customers: React.FC = () => {
                           {CustomerActions.AddCustomer}
                         </Text>
                       </div>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
 
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
-                        goToUploadOrder();
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         setSelectedAction(
                           selectedAction === CustomerActions.BulkUpload
                             ? ''
                             : CustomerActions.BulkUpload
                         );
+                        goToUploadOrder();
                       }}
                       style={{
                         backgroundColor:
@@ -969,8 +1009,8 @@ const Customers: React.FC = () => {
                           height={18}
                           colors={{
                             fill:
-                              selectedAction === CustomerActions.BulkUpload ||
-                              hovered
+                              selectedAction ===
+                                CustomerActions.SyncFromWhatApp || hovered
                                 ? '#000'
                                 : '#000',
                           }}
@@ -980,8 +1020,8 @@ const Customers: React.FC = () => {
                             styles.listText,
                             {
                               color:
-                                selectedAction === CustomerActions.BulkUpload ||
-                                hovered
+                                selectedAction ===
+                                  CustomerActions.SyncFromWhatApp || hovered
                                   ? theme.text.primary
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -992,13 +1032,68 @@ const Customers: React.FC = () => {
                           {CustomerActions.BulkUpload}
                         </Text>
                       </View>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
+
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
+                        goToUploadOrder();
+                        setSelectedAction(
+                          selectedAction === CustomerActions.SyncFromWhatApp
+                            ? ''
+                            : CustomerActions.SyncFromWhatApp
+                        );
+                        goToSyncCustomers();
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.SyncFromWhatApp ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SHARED_SVGS.WhatsAppIconComponent}
+                          width={18}
+                          height={18}
+                          colors={{
+                            fill:
+                              selectedAction ===
+                                CustomerActions.SyncFromWhatApp || hovered
+                                ? '#000'
+                                : '#000',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.SyncFromWhatApp || hovered
+                                  ? theme.text.primary
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 8,
+                            },
+                          ]}
+                        >
+                          {CustomerActions.SyncFromWhatApp}
+                        </Text>
+                      </View>
+                    </div>
+                  )}
+                </Hoverable>
+
+                <Hoverable>
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         goToUploadCustomersHistory();
                       }}
                       style={{
@@ -1038,13 +1133,13 @@ const Customers: React.FC = () => {
                           Bulk Upload History
                         </Text>
                       </View>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
                 {/* <Hoverable>
                   {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                    <div
+                      onClick={() => {
                         setSelectedAction(
                           selectedAction === CustomerActions.BulkInvite
                             ? ''
@@ -1097,14 +1192,14 @@ const Customers: React.FC = () => {
                           Bulk Invite
                         </Text>
                       </View>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable> */}
 
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         setSelectedAction(
                           selectedAction === CustomerActions.DownloadCustomers
                             ? ''
@@ -1149,13 +1244,13 @@ const Customers: React.FC = () => {
                           Download Customers
                         </Text>
                       </View>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         setSelectedAction(
                           selectedAction === CustomerActions.AssignSegments
                             ? ''
@@ -1212,7 +1307,7 @@ const Customers: React.FC = () => {
                           Assign Segments/Routes
                         </Text>
                       </View>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
                 <div
@@ -1224,9 +1319,9 @@ const Customers: React.FC = () => {
                   }}
                 ></div>
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         setSelectedAction(
                           selectedAction === CustomerActions.RemoveSegments
                             ? ''
@@ -1271,7 +1366,7 @@ const Customers: React.FC = () => {
                           Remove Segments/Routes
                         </Text>
                       </View>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
               </View>
@@ -1285,7 +1380,7 @@ const Customers: React.FC = () => {
   const EmptyViewCreateCustomerDropdown = () => {
     return (
       <Hoverable>
-        {({ hovered }) => (
+        {(hovered) => (
           <CustomPopUp
             open={createCustomerPopup}
             onOpen={() => {
@@ -1337,7 +1432,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -1371,9 +1466,9 @@ const Customers: React.FC = () => {
                 }}
               >
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         setIsOpenDrawer({ open: true, type: 'new' });
                         setCreateCustomerPopup(false);
                         setSelectedAction(
@@ -1442,14 +1537,14 @@ const Customers: React.FC = () => {
                           {CustomerActions.AddCustomer}
                         </Text>
                       </div>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
 
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         goToUploadOrder();
                         setSelectedAction(
                           selectedAction === CustomerActions.BulkUpload
@@ -1495,13 +1590,13 @@ const Customers: React.FC = () => {
                           {CustomerActions.BulkUpload}
                         </Text>
                       </View>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
                 <Hoverable>
-                  {({ hovered }) => (
-                    <Pressable
-                      onPress={() => {
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
                         goToUploadCustomersHistory();
                       }}
                       style={{
@@ -1541,7 +1636,7 @@ const Customers: React.FC = () => {
                           Bulk Upload History
                         </Text>
                       </View>
-                    </Pressable>
+                    </div>
                   )}
                 </Hoverable>
               </View>
@@ -1833,6 +1928,32 @@ const Customers: React.FC = () => {
     );
   }, [selectedId, isCustomerDetailsDrawerOpen]);
 
+  useEffect(() => {
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates?.openDrawer === 'add'
+    ) {
+      setIsOpenDrawer({ open: true, type: 'new' });
+      setSelectedAction(
+        selectedAction === CustomerActions.AddCustomer
+          ? ''
+          : CustomerActions.AddCustomer
+      );
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
+        state: {
+          ...locationStates,
+          openDrawer: null,
+        },
+        replace: true,
+      });
+    }
+  }, [location]);
+
+  useEffect(() => {
+    console.log('isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
+  }, [isCustomerDetailsDrawerOpen]);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -1861,6 +1982,7 @@ const Customers: React.FC = () => {
             isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
+          position: 'relative',
           borderRadius: 6,
           borderWidth: 1,
           borderStyle: 'solid',
@@ -1936,15 +2058,30 @@ const Customers: React.FC = () => {
             }}
             customComponents={[
               <Tooltip title="Custom Fields">
-                <img
-                  src={SHARED_SVGS.SettingsBlack}
+                <div
                   onClick={openCustomFieldsDrawer}
+                  onMouseEnter={() => setIsSettingsHover(true)}
+                  onMouseLeave={() => setIsSettingsHover(false)}
                   style={{
-                    width: '27px',
-                    height: '27px',
-                    padding: '0px 8px',
+                    padding: '2px',
+                    margin: '0px 8px',
+                    transition: 'filter 0.2s ease',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: '2px',
+                    ...(isSettingsHover ? { backgroundColor: '#EBF6FD' } : {}),
                   }}
-                />
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.SettingsIconComponent}
+                    width={28}
+                    height={28}
+                    colors={{
+                      fill: isSettingsHover ? '#32a7e8' : '#000000',
+                    }}
+                  />
+                </div>
               </Tooltip>,
             ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
@@ -1958,7 +2095,7 @@ const Customers: React.FC = () => {
                 ? [
                     // <Hoverable>
                     //   {({ hovered }) => (
-                    //     <TouchableOpacity onPress={goToBulkLedgerUpload}>
+                    //     <TouchableOpacity onClick={goToBulkLedgerUpload}>
                     //       <View
                     //         style={[
                     //           styles.buttonStyle,
@@ -2013,7 +2150,7 @@ const Customers: React.FC = () => {
             }}
           />
         </div>
-        {response?.isFetching ? (
+        {response?.isFetching || response?.isLoading ? (
           <View
             // @ts-ignore
             style={{ height: '83vh' }}
@@ -2023,20 +2160,40 @@ const Customers: React.FC = () => {
               columnCount={5}
             />
           </View>
-        ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
-          response?.isSuccess && (
+        ) : listData?.length === 0 ? (
+          searchText.length !== 0 ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any customers matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoCustomersImage}
               text={'No customers added yet, would you like to add now?'}
-              button={<EmptyViewCreateCustomerDropdown />}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                  }}
+                  label={'Add Customer'}
+                  startIcon={
+                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                  }
+                  style={{
+                    width: '150px',
+                    color: '#ffffff',
+                    fontSize: '14px',
+                  }}
+                />
+              }
             />
           )
-        ) : isEmptyView ? (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoCustomersImage}
-            text={'No customers added yet, would you like to add now?'}
-            button={<EmptyViewCreateCustomerDropdown />}
-          />
         ) : (
           <div
             style={{
@@ -2047,6 +2204,7 @@ const Customers: React.FC = () => {
               flexDirection: 'column',
             }}
             className="customer-screen-list-view"
+            id="tour-customer-step-1"
           >
             <CustomersData
               customersList={listData}
@@ -2174,20 +2332,24 @@ const Customers: React.FC = () => {
         setFormEdited={setFormEdited}
         setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
+        customerDetailsError={getCustomerDetailsResponse?.isError}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}
         selectedId={0}
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
         eachCustomerCode={selectedCustomerCode}
+        openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
       />
 
-      <CustomerAttributesDrawer
-        drawerOpen={isCustomFieldsDrawerOpen}
-        onCloseDrawer={() => {
-          closeCustomFieldsDrawer();
-        }}
-      />
+      {isCustomFieldsDrawerOpen && (
+        <CustomerAttributesDrawer
+          drawerOpen={isCustomFieldsDrawerOpen}
+          onCloseDrawer={() => {
+            closeCustomFieldsDrawer();
+          }}
+        />
+      )}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

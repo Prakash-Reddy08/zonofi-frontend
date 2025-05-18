@@ -6,9 +6,11 @@ import './waba-add-new-account-drawer.scss';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
+  getShowChecklistSidebar,
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateActiveChecklistTaskItem,
   updateChecklistItemCompleted,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
@@ -28,6 +30,8 @@ export const WabaAddNewAccountDrawer: React.FC<
   const userData = useAppSelector(getUserData);
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
+
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
   const renderEntityIsAvailable = (
     entityValue: string,
@@ -250,7 +254,13 @@ export const WabaAddNewAccountDrawer: React.FC<
                   generateEmbeddedSignupLink({
                     sellerWorkspaceId: sellerWorkspaceId,
                   });
-                  dispatch(updateChecklistItemCompleted('Generate WABA Link'));
+                  isChecklistSidebarRendering &&
+                    (() => {
+                      dispatch(
+                        updateChecklistItemCompleted('Generate WABA Link')
+                      );
+                      dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+                    })();
                 }}
                 type="button"
               />

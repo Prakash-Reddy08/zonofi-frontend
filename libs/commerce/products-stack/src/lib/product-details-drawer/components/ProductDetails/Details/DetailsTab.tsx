@@ -298,14 +298,14 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
           </span>
         </div>
         <div className="details-tab-item-product-container">
-          <div className="details-tab-item-product-container-item">
+          {/* <div className="details-tab-item-product-container-item">
             <span className="details-tab-item-product-container-item-heading">
               Remaining Shelf Life
             </span>
             <span className="details-tab-item-product-container-item-value">
               {product?.minRemShelfLife ? product?.minRemShelfLife : `N.A`}
             </span>
-          </div>
+          </div> */}
           <div className="details-tab-item-product-container-item">
             <span className="details-tab-item-product-container-item-heading">
               Max Order Qty
@@ -324,12 +324,20 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
           </div>
           <div className="details-tab-item-product-container-item">
             <span className="details-tab-item-product-container-item-heading">
+              Sort Order
+            </span>
+            <span className="details-tab-item-product-container-item-value">
+              {product?.sortOrder ? product?.sortOrder : '-'}
+            </span>
+          </div>
+          {/* <div className="details-tab-item-product-container-item">
+            <span className="details-tab-item-product-container-item-heading">
               Product Expiry
             </span>
             <span className="details-tab-item-product-container-item-value">
               {product?.expiryDate ? product?.expiryDate : '-'}
             </span>
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="details-tab-item">

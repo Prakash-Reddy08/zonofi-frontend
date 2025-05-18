@@ -1,0 +1,209 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ColumnConfig,
+  ListInputItem,
+  ListSurveyFormType,
+  ListSurveyFormsResponseData,
+  getAppliedFilters,
+  getPaginationKey,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyListSurveyFormsQuery,
+  useLazyUpdateSurveyFormByIdQuery,
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { ALL_ROUTES } from '@zonofi/shared';
+import { getSurveyScreenStatusTag } from './survey-screen-tag';
+import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
+import { KebabMenu } from '@zonofi/zo-components';
+
+export const useSurveyScreen = () => {
+  const navigate = useNavigate();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const pagination = useAppSelector(getPaginationKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const [preview, setPreview] = useState<{
+    isOpen: boolean;
+    selectedForm: ListSurveyFormsResponseData;
+  }>({
+    isOpen: false,
+    selectedForm: undefined,
+  });
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+
+  const [listSurveyFormsAPI, listSurveyFormsAPIResponse] =
+    useLazyListSurveyFormsQuery();
+  const [updateSurveyFormAPI, updateSurveyFormAPIResponse] =
+    useLazyUpdateSurveyFormByIdQuery();
+
+  const columnConfig: Record<any, ColumnConfig> = {
+    sNo: { name: 'S No.' },
+    title: { name: 'Title', field: 'NavigateLink' },
+    type: { name: 'Type' },
+    totalResponses: { name: 'Total Responses' },
+    lastSubmitted: { name: 'Last Submitted' },
+    createdBy: { name: 'Created By' },
+    status: { name: 'Status' },
+    action: {
+      name: 'Actions',
+      field: 'component',
+      alignment: 'center',
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    ''
+  );
+
+  const getData = () => {
+    return listSurveyFormsAPIResponse?.data?.data?.map((item, index) => {
+      return {
+        sNo: listSurveyFormsAPIResponse?.data?.pagination?.startRecord + index,
+        title: {
+          title: item?.title || '<NA>',
+          isHyperLink: true,
+          navigate: () => {
+            navigate(
+              `${ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path}?id=${item?.id}`
+            );
+          },
+        },
+        type: ListSurveyFormType[item?.formType],
+        totalResponses: item?.totalAnswers ?? 0,
+        lastSubmitted: moment(item?.updatedAt).format('DD MM YYYY, hh:mm A'),
+        createdBy: item?.createdBy,
+        status: getSurveyScreenStatusTag(item?.isActive),
+        action: (
+          <div className="survey-screen-kebab">
+            <KebabMenu
+              options={[
+                {
+                  onClick: () => {
+                    navigate(
+                      `${ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path}?formId=${item?.id}`
+                    );
+                  },
+                  text: 'Edit',
+                },
+                {
+                  onClick: () => {
+                    setPreview({
+                      isOpen: true,
+                      selectedForm: item,
+                    });
+                  },
+                  text: 'Preview',
+                },
+                {
+                  onClick: () => {
+                    onDeactivate(item);
+                  },
+                  text: item?.isActive ? 'Deactivate' : 'Activate',
+                },
+              ]}
+              kebabMenuCustomStyles={{
+                justifyContent: 'center !important',
+                alignItems: 'center !important',
+              }}
+            />
+          </div>
+        ),
+      };
+    });
+  };
+
+  const isLoading = useMemo(() => {
+    return (
+      listSurveyFormsAPIResponse?.isFetching ||
+      listSurveyFormsAPIResponse?.isLoading ||
+      updateSurveyFormAPIResponse?.isLoading
+    );
+  }, [listSurveyFormsAPIResponse, updateSurveyFormAPIResponse]);
+
+  const mapFiltersToParams = (
+    filters: ListInputItem
+  ): Record<string, string | string[]> => {
+    const paramMap = {
+      Type: 'type',
+      Status: 'status',
+      Customer: 'createdBy',
+    };
+
+    const result: Record<string, string | string[]> = {};
+
+    Object.entries(filters || {}).forEach(([key, items]) => {
+      const paramKey = paramMap[key];
+      items?.forEach((item) => {
+        if (item.selected) {
+          result[paramKey] = item.id;
+        }
+      });
+    });
+
+    return result;
+  };
+
+  const onDeactivate = (form: ListSurveyFormsResponseData) => {
+    updateSurveyFormAPI({
+      formId: form?.id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        isActive: !form?.isActive,
+      },
+    });
+  };
+
+  const callListAPI = () => {
+    const filterParams = mapFiltersToParams(appliedFilters?.listInputItem);
+
+    listSurveyFormsAPI({
+      params: {
+        workspaceId: workspaceId,
+        sellerWorkspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        ...filterParams,
+      },
+    });
+  };
+
+  useEffect(() => {
+    callListAPI();
+  }, [pageSize, pageNo, appliedFilters]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [appliedFilters]);
+
+  useEffect(() => {
+    if (
+      updateSurveyFormAPIResponse?.isSuccess ||
+      updateSurveyFormAPIResponse?.isError
+    ) {
+      callListAPI();
+    }
+  }, [updateSurveyFormAPIResponse]);
+
+  return {
+    columns,
+    getData,
+    isLoading,
+    listSurveyFormsAPIResponse,
+    pageSize,
+    setPageSize,
+    pageNo,
+    setPageNo,
+    setPreview,
+    preview,
+    onDeactivate,
+  };
+};

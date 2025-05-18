@@ -15,6 +15,10 @@ export const useCustomerAttributesDrawer = () => {
     id: '',
     type: 'create',
   });
+  const [toastObj, setToastObj] = useState<{
+    displayToast: boolean;
+    toastMessage: string;
+  }>({ displayToast: false, toastMessage: '' });
 
   const onOpenAddNew = () => {
     setDisplayListDrawer(false);
@@ -32,7 +36,20 @@ export const useCustomerAttributesDrawer = () => {
     });
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setToastObj({
+        displayToast: false,
+        toastMessage: '',
+      });
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [toastObj]);
+
   return {
+    toastObj,
+    setToastObj,
     onOpenAddNew,
     onCloseAddNew,
     editDetails,

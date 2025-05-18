@@ -8,18 +8,23 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
   dispatch,
   getSearchActive,
+  getShowChecklistSidebar,
+  getSearchKey,
   getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
   updateChecklistItemCompleted,
+  updateChecklistSidebarCompletionStatus,
   useAppSelector,
+  updateActiveChecklistTaskItem,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -44,6 +49,7 @@ import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
 import { ZoToast } from '@zonofi/zo-components';
 import LinearGradient from 'react-native-linear-gradient';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -52,6 +58,7 @@ export const ProductsScreen: React.FC = () => {
   const userId = useAppSelector(getUserId);
 
   const {
+    searchKey,
     selectedTab,
     userType,
     loggedInUserType,
@@ -108,6 +115,8 @@ export const ProductsScreen: React.FC = () => {
     setIsOpenDeatilsDrawer,
     popup,
     setPopup,
+    popupEmpty,
+    setPopupEmpty,
     goToUploadProduct,
     setCategoryActionType,
     downloadProductList,
@@ -132,46 +141,49 @@ export const ProductsScreen: React.FC = () => {
     ),
   });
 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationStates = location?.state;
+
   const searchActive = useAppSelector(getSearchActive);
 
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+
   useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Product List'));
-  }, []);
+    isChecklistSidebarRendering &&
+      (() => {
+        dispatch(updateChecklistItemCompleted('Review Product List'));
+        // setTimeout(
+        //   () =>
+        //     dispatch(updateActiveChecklistTaskItem('View and Edit Products')),
+        //   5000
+        // );
+      })();
+  }, [location]);
 
-  // useEffect(() => {
-  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
-  //     'cachedChecklistItemsSidebar'
-  //   );
-  //   try {
-  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
-  //       : {};
-  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
-  //       const updatedCurrentChecklistSidebarStatus =
-  //         currentChecklistSidebarStatus[userId]?.map((item) => {
-  //           return item?.name === 'Review Product List'
-  //             ? { ...item, isCompleted: true }
-  //             : item;
-  //         });
-  //       console.log(
-  //         'Updating sidebar review product list status : ',
-  //         updatedCurrentChecklistSidebarStatus
-  //       );
-  //       localStorage.setItem(
-  //         'cachedChecklistItemsSidebar',
-  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-  //       );
-  //       dispatch(
-  //         updateChecklistSidebarCompletionStatus({
-  //           [userId]: updatedCurrentChecklistSidebarStatus,
-  //         })
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('Error setting the local state: ', e);
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates?.openDrawer === 'add'
+    ) {
+      setIsOpenDrawer({
+        open: true,
+        type: 'new',
+      });
+      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST, {
+        state: {
+          ...locationStates,
+          openDrawer: null,
+        },
+        replace: true,
+      });
+    }
+  }, [location]);
 
+  useEffect(() => {
+    console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
+  }, [isOpenDeatilsDrawer]);
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -419,39 +431,28 @@ export const ProductsScreen: React.FC = () => {
                   onClickDisableEnable={onClickDisableEnable}
                   enableProducts={enableProducts}
                   disableProducts={disableProducts}
+                  setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
                 />
-              ) : filterEmpty ? (
+              ) : searchKey ? (
                 <EmptyViewNew
-                  imageUrl={SHARED_PNGS.NoProductsImage}
+                  imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                  heading={'No Search Results Found'}
                   text={
-                    'No product added yet, would you like to add products now?'
+                    'We couldn’t find any products matching your search. Try a different keyword.'
                   }
-                  button={
-                    <CreateProductDropdown
-                      popup={popup}
-                      setPopup={setPopup}
-                      isOpenDrawer={isOpenDrawer}
-                      setIsOpenDrawer={setIsOpenDrawer}
-                      goToUploadProduct={goToUploadProduct}
-                      setCategoryEdit={setCategoryEdit}
-                      setCategoryActionType={setCategoryActionType}
-                      downloadProductList={downloadProductList}
-                      setEnableProducts={setEnableProducts}
-                      setDisableProducts={setDisableProducts}
-                      goToUploadProductHistory={goToUploadProductHistory}
-                    />
-                  }
+                  textContainerStyles={{
+                    width: '320px',
+                  }}
                 />
               ) : (
                 <EmptyViewNew
                   imageUrl={SHARED_PNGS.NoProductsImage}
-                  text={
-                    'No product added yet, would you like to add products now?'
-                  }
+                  heading={'No Product Added'}
+                  text="No products added yet would you like to add now?"
                   button={
                     <CreateProductDropdown
-                      popup={popup}
-                      setPopup={setPopup}
+                      popup={popupEmpty}
+                      setPopup={setPopupEmpty}
                       isOpenDrawer={isOpenDrawer}
                       setIsOpenDrawer={setIsOpenDrawer}
                       goToUploadProduct={goToUploadProduct}

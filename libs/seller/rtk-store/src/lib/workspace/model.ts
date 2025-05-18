@@ -29,6 +29,7 @@ export interface Workspace {
   code: string;
   user?: User;
   hostedPaymentPageUrl?: string;
+  teamOwnerInviteId?: string;
 }
 
 export interface Address {

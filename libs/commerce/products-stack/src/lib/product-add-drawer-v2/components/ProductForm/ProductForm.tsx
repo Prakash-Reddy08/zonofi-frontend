@@ -12,12 +12,15 @@ import {
 import { TextArea } from './TextArea';
 import {
   dispatch,
+  getChecklistSidebarCompletionStatus,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getShowChecklistSidebar,
+  getUserId,
   getWorkspaceId,
   Product,
+  updateActiveChecklistTaskItem,
   updateChecklistItemCompleted,
   useAppSelector,
   useLazyGetDivisionsQuery,
@@ -78,8 +81,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     });
   }, []);
 
+  const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistSidebarStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -519,9 +526,28 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-              dispatch(updateChecklistItemCompleted('Add Product'));
-              onSubmit(formData);
               isChecklistSidebarRendering &&
+                !isLoading &&
+                !isEdit &&
+                (() => {
+                  !updatedChecklistSidebarStatus?.[userId]?.find(
+                    (item) => item?.title === 'Add Product'
+                  )?.isCompleted &&
+                    (() => {
+                      dispatch(updateChecklistItemCompleted('Add Product'));
+                      // dispatch(updateActiveChecklistTaskItem('Generate WABA Link'));
+                    })();
+                  dispatch(updateActiveChecklistTaskItem('Generate WABA Link'));
+                })();
+
+              onSubmit(formData);
+
+              isChecklistSidebarRendering &&
+                !isLoading &&
+                !isEdit &&
+                !updatedChecklistSidebarStatus?.[userId]?.find(
+                  (item) => item?.title === 'Add Product'
+                )?.isCompleted &&
                 navigate(ALL_ROUTES.HOME_PAGE.path);
             }}
           />

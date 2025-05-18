@@ -17,6 +17,7 @@ import {
   CustomSvg,
   Button,
   Environment,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -35,6 +36,7 @@ import {
   updateSearchActive,
   AssignedTeamMember as MemberList,
   updateChecklistItemCompleted,
+  updateCurrentTourStepIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -152,9 +154,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const { theme } = currentTheme;
   const navigateTo = useNavigate();
   const location = useLocation();
+  const locationStates = location?.state;
   const selectedRowIds = useMemo(() => {
     return selectedRows?.map((item) => item?.id) || [];
   }, [selectedRows]);
+
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -463,6 +467,20 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 text: 'N.A',
               },
             ];
+      locationStates?.openDrawer &&
+        locationStates?.openDrawer === 'edit' &&
+        index === 0 &&
+        (() => {
+          setSelectedId && setSelectedId(item?.id);
+          setIsCustomerDetailsDrawerOpen?.(true);
+          navigateTo(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
+            state: {
+              ...locationStates,
+              openDrawer: null,
+            },
+            replace: true,
+          });
+        })();
 
       return {
         checkBox: bulkInvite ? (
@@ -574,8 +592,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
-                setIsCustomerDetailsDrawerOpen &&
-                  setIsCustomerDetailsDrawerOpen(true);
+                setIsCustomerDetailsDrawerOpen?.(true);
+                dispatch(updateCurrentTourStepIndex(2));
               }}
             />
 
@@ -652,8 +670,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           status: item.status,
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
-            setIsCustomerDetailsDrawerOpen &&
-              setIsCustomerDetailsDrawerOpen(true);
+            setIsCustomerDetailsDrawerOpen?.(true);
           },
           textOverflowLimit: 40,
         },

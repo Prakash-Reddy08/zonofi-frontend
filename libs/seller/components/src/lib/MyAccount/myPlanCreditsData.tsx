@@ -24,10 +24,12 @@ interface MyPlanCreditsDataProps {
     typeof useLazyGetBillingAndPlanDetailsQuery
   >[1];
   setIsTopUpModalOpen: (val: boolean) => void;
+  setSelectedTab: (val: number) => void;
 }
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
   setIsTopUpModalOpen,
+  setSelectedTab
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -169,6 +171,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             className="managePlan"
             style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             variant="text"
+            onClick={() => setSelectedTab(1)}
           >
             View Transactions{' '}
             <img width={20} height={20} src={SVGS.RightArrowIcon} />

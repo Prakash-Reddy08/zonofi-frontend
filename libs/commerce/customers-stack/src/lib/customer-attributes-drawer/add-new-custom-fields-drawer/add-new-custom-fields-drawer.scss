@@ -106,6 +106,7 @@
       .input-tooltip {
         width: 16px;
         height: 16px;
+        margin-bottom: 4px;
       }
     }
 
@@ -280,6 +281,11 @@
           font-size: 12px;
           line-height: 16px;
 
+          .sub-text {
+            color: #8c8c8c;
+            font-size: 10px;
+          }
+
           span {
             color: #dd360c;
           }
@@ -302,6 +308,25 @@
             span {
               color: #8c8c8c;
             }
+          }
+        }
+
+        &-error {
+          @include flexGap(row, 4px);
+          border-radius: 4px;
+          padding: 8px;
+          align-items: center;
+          background-color: #fcebe7;
+
+          &-icon {
+            width: 16px;
+            height: 16px;
+          }
+
+          &-text {
+            font-size: 14px;
+            line-height: 20px;
+            color: #dd360c;
           }
         }
       }
@@ -352,6 +377,15 @@
 
       .field-minmax-inputs {
         @include flexGap(row, 20px);
+      }
+
+      .field-date-range {
+        @include flexGap(row, 20px);
+
+        &-calendar {
+          width: 20px;
+          height: 20px;
+        }
       }
     }
   }

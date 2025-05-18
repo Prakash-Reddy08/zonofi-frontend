@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -6,21 +6,24 @@ import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
 import {
-  getIsAuthenticated,
-  getUserData,
-  getUserId,
+  getIsTourActive,
   persistor,
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { initializeApp } from '@firebase/app';
+import { initializeApp } from 'firebase/app';
+import { collection, getDocs, getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from '../firebase.config';
 import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+import { getTourProgress, TourController } from '@zonofi/seller-tour-stack';
+import i18next from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import { i18nResources } from '@zonofi/i18n';
 
 const rem = 1;
 EStyleSheet.build({
@@ -36,77 +39,44 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 
 // Firebase setup for web
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
-globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
+globalThis.sellerFirebasedb = getFirestore(globalThis.sellerFirebaseApp);
+try {
+  (async () => {
+    globalThis.sellerFirebaseMessaging = await getMessaging(
+      globalThis.sellerFirebaseApp
+    );
+  })();
+  console.log('No Error.');
+} catch (error) {
+  console.error('Error initilizing messaging service : ', error);
+}
+
+if (process.env.NX_APP_ENV === 'QA') {
+  console.log(
+    'firebase project Id : ',
+    globalThis.sellerFirebasedb.app.options.projectId,
+    ' does firebasedb app exist : ',
+    globalThis.sellerFirebaseApp,
+    ' does firebasedb exist : ',
+    globalThis.sellerFirebasedb
+  );
+
+  (window as any).getChecklistTemplateSafe = async () => {
+    while (!globalThis.sellerFirebasedb) {
+      console.log('Waiting for Firestore...');
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    const snapshot = await getDocs(
+      collection(globalThis.sellerFirebasedb, 'checklist_template')
+    );
+    console.log(
+      'Template checklist:',
+      snapshot.docs.map((d) => d.data())
+    );
+  };
+}
 
 const InnerApp: React.FC = () => {
-  const USER_ID = useAppSelector(getUserId);
-
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-
-  // useEffect(() => {
-  //   const socket = io(SOCKET_URL, {
-  //     extraHeaders: {
-  //       Origin: 'http://localhost:4200',
-  //     },
-  //   });
-
-  //   socketRef.current = socket;
-
-  //   socket.on('connect', () => {
-  //     console.log('Socket connected:', socket.id);
-
-  //     socket.emit('identity', USER_ID, (response) => {
-  //       console.log('Identity response:', response);
-  //     });
-
-  //     socket.emit(
-  //       'list-contents',
-  //       {
-  //         token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
-  //         mode: 'normal',
-  //         userId: USER_ID,
-  //       },
-  //       (response) => {
-  //         console.log('List Contents response:', response);
-  //       }
-  //     );
-  //   });
-
-  //   socket.on('list-contents', (data) => {
-  //     console.log('list-contents:', data);
-  //   });
-
-  //   socket.on('track-event', (data) => {
-  //     console.log('track-event:', data);
-  //   });
-
-  //   socket.on('connect_error', (err) => {
-  //     console.error('Socket connection error:', err.message);
-  //   });
-
-  //   return () => {
-  //     socket.disconnect();
-  //     console.log('🔌 Socket disconnected on cleanup');
-  //   };
-  // }, []);
-
-  // useEffect(() => {
-  //   if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
-  //     usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-  //     console.log('triggered');
-  //     console.log(
-  //       'USER_ID, NX_ENV, token : ',
-  //       USER_ID,
-  //       process.env.NX_APP_ENV,
-  //       process.env.NX_USERTuseAppSelectorOUR_ENV_TOKEN_QA
-  //     );
-  //     // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-  //     if (isAuthenticated) {
-  //       usertour.identify(USER_ID);
-  //     }
-  //   }
-  // }, [USER_ID]);
-
   return (
     <>
       <ThemeContextProvider>
@@ -120,11 +90,36 @@ const InnerApp: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  const [i18nReady, setI18nReady] = useState(false);
+  const isTourRunning = useAppSelector(getIsTourActive);
+
+  useEffect(() => {
+    if (!i18next.isInitialized) {
+      i18next
+        .use(initReactI18next)
+        .init({
+          lng: 'en',
+          fallbackLng: 'en',
+          resources: i18nResources,
+          interpolation: {
+            escapeValue: false,
+          },
+        })
+        .then(() => setI18nReady(true));
+    } else {
+      setI18nReady(true);
+    }
+  }, []);
+
   useEffect(() => {
     loadFacebookSDK();
-  
   }, []);
-  
+
+  useEffect(() => {
+    getTourProgress();
+  }, []);
+
+  if (!i18nReady) return <div>Loading...</div>;
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
@@ -133,6 +128,7 @@ const App: React.FC = () => {
           <PersistGate loading={null} persistor={persistor}>
             <InnerApp />
             <ToastComponent />
+            <TourController run={isTourRunning} />
           </PersistGate>
         </ReduxProvider>
       </div>

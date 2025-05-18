@@ -1233,6 +1233,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 12,
     ...fonts.ttHovesDemiBold,
   },
+  ttHovesDemiBold13: {
+    fontSize: 13,
+    ...fonts.ttHovesDemiBold,
+  },
   ttHovesDemiBold14: {
     fontSize: 14,
     ...fonts.ttHovesDemiBold,
@@ -1759,6 +1763,6 @@ export const globalStyles = StyleSheet.create({
     marginTop: 1,
   },
   mtactualWidthHalf: {
-    marginTop: ACTUAL_WIDTH * 0.5
-  }
+    marginTop: ACTUAL_WIDTH * 0.5,
+  },
 });

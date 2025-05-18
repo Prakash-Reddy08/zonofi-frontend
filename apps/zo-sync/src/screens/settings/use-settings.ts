@@ -36,6 +36,7 @@ export const useSettings = () => {
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
+  const [salesOrderDate, setSalesOrderDate] = useState(null);
 
   const [config, setConfig] = useState({
     ipAddress: '',
@@ -637,6 +638,52 @@ export const useSettings = () => {
     }
   }, [config?.isSyncVoucher]);
 
+  useEffect(() => {
+    if (config?.productStartDate) {
+      setProductStartDate(moment(config.productStartDate).toDate());
+    }
+  }, [config?.productStartDate]);
+
+  useEffect(() => {
+    if (config?.voucherProductStartDate) {
+      setVoucherProductStartDate(
+        moment(config.voucherProductStartDate).toDate()
+      );
+    }
+  }, [config?.voucherProductStartDate]);
+
+  useEffect(() => {
+    if (config?.customerStartDate) {
+      setCustomerStartDate(moment(config.customerStartDate).toDate());
+    }
+  }, [config?.customerStartDate]);
+
+  useEffect(() => {
+    if (config?.voucherCustomerStartDate) {
+      setVoucherCustomerStartDate(
+        moment(config.voucherCustomerStartDate).toDate()
+      );
+    }
+  }, [config?.voucherCustomerStartDate]);
+
+  useEffect(() => {
+    if (config?.voucherStartDate) {
+      setVoucherStartDate(moment(config.voucherStartDate).toDate());
+    }
+  }, [config?.voucherStartDate]);
+
+  useEffect(() => {
+    if (config?.salesOrderDate) {
+      setSalesOrderDate(moment(config.salesOrderDate).toDate());
+    }
+  }, [config?.salesOrderDate]);
+
+  useEffect(() => {
+    if (config?.latestAuditLogDate) {
+      setSalesOrderDate(moment(config?.latestAuditLogDate).toDate());
+    }
+  }, [config?.latestAuditLogDate]);
+
   return {
     getSettingsConfig,
     selectedErpType,
@@ -691,5 +738,6 @@ export const useSettings = () => {
     setVoucherProductStartDate,
     setCustomerStartDate,
     setVoucherCustomerStartDate,
+    setSalesOrderDate,
   };
 };

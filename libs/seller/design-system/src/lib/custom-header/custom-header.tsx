@@ -78,7 +78,8 @@ export type HeaderFeatures =
   | 'add'
   | 'text'
   | 'download'
-  | 'scheduler';
+  | 'scheduler'
+  | 'newDownload';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -654,6 +655,36 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   height={24}
                   width={24}
                 />
+              </div>
+            </Tooltip>
+          )}
+        </Hoverable>
+      ),
+    },
+    {
+      id: 'newDownload',
+      content: (
+        <Hoverable>
+          {(hovered) => (
+            <Tooltip title="Download">
+              <div
+                onClick={download?.onClick}
+                style={{
+                  display: 'flex',
+                  padding: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
+                }}
+              >
+                <img src={SHARED_SVGS.Download} style={{ width: 24, height: 24 }} alt="download" />
+                {/* <CustomSvg
+                  svg={SHARED_SVGS.DownloadIcon}
+                  colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
+                  height={24}
+                  width={24}
+                /> */}
               </div>
             </Tooltip>
           )}

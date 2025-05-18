@@ -59,7 +59,7 @@ $font-family: 'Segoe-UI-VF';
 
     &:hover {
       color: $text-color;
-      background-color: #EBF6FD;
+      background-color: #ebf6fd;
       color: $primary-color;
     }
   }
@@ -362,6 +362,15 @@ $font-family: 'Segoe-UI-VF';
   font-family: $font-family;
   // margin: 1rem 0;
 
+  .chevron-icon {
+    color: #000;
+    transition: color 0.3s;
+  }
+
+  &:hover .chevron-icon {
+    color: #32a7e8;
+  }
+
   &:hover {
     background-color: $background-color;
     border-color: darken($border-color, 10%);
@@ -384,10 +393,10 @@ $font-family: 'Segoe-UI-VF';
     }
   }
 
-  svg {
-    color: $primary-color;
-    flex-shrink: 0;
-  }
+  // svg {
+  //   color: $primary-color;
+  //   flex-shrink: 0;
+  // }
 }
 
 // .usertour-widget-popper-block {
@@ -406,7 +415,6 @@ $font-family: 'Segoe-UI-VF';
 //     #262626 100%
 //   )!important;
 // }
-
 
 @media screen and (max-width: 1440px) {
   .customer-form-header h2 {
@@ -434,4 +442,20 @@ $font-family: 'Segoe-UI-VF';
   .other-details-button-container h3 {
     font-size: 16px;
   }
+}
+
+.customer-add-drawer-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+}
+.customer-details-error-message {
+  font-family: 'Segoe-UI-regular';
+  padding: 12px 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  font-size: 16px;
 }

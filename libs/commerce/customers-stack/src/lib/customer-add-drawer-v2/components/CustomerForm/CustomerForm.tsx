@@ -21,12 +21,27 @@ import {
   updateChecklistItemCompleted,
   dispatch,
   getShowChecklistSidebar,
+  getChecklistSidebarCompletionStatus,
+  getUserId,
+  updateActiveChecklistTaskItem,
+  getIsTourActive,
+  getCurrentTourStepIndex,
+  updateCurrentTourStepIndex,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
-import { CompleteCustomerFormData } from '../../types';
+import {
+  AttributeOptionValue,
+  CompleteCustomerFormData,
+  CustomerAttribute,
+} from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CustomBeacon,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
 import { useNavigate } from 'react-router-dom';
 
@@ -41,6 +56,12 @@ interface CustomerFormProps {
   isEdit: boolean;
   isSwitchOn: boolean;
   setIsSwitchOn: (value: boolean) => void;
+  customFields: CustomerAttribute[];
+  updateCustomFieldValue: (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 interface DivisionPropsDetails {
@@ -85,6 +106,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   isEdit,
   isSwitchOn,
   setIsSwitchOn,
+  customFields,
+  updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
@@ -113,8 +137,15 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   }, []);
 
+  const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistSidebarStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
+
+  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -191,6 +222,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
     if (!hasErrors) {
       onSubmit(formData);
+      dispatch(updateCurrentTourStepIndex(7));
     }
   };
 
@@ -232,6 +264,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
   return !isOtherDetailsOpen ? (
     <div
+      className={`joyride-${isEdit ? 'edit' : 'add'}-customer-drawer`}
       style={{
         height: '100%',
         display: 'flex',
@@ -535,7 +568,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 selection
               </p>
             </div>
-            <ChevronRight color="#32A7E8" size={24} />
+            <ChevronRight className="chevron-icon" size={24} />
           </button>
         </div>
         <div style={{ height: '200px' }} />
@@ -584,29 +617,47 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // endIcon={<ArrowForwardIcon />}
             onClick={onCancel}
           />
-          <ZoButton
-            className="customer-details-add-customer-button font-semiBold"
-            style={{ width: '48%' }}
-            label={
-              isLoading
-                ? 'Adding...'
-                : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
-            }
-            variant="primary"
-            size="medium"
-            shape="squared"
-            startIcon={isLoading ? null : <Check size={20} />}
-            isLoading={isLoading}
-            // disabled={isLoading || isLoadingProduct}
-            onClick={() => {
-              submitForm(formData);
-              dispatch(updateChecklistItemCompleted('Add Customer'));
-              isChecklistSidebarRendering &&
-                navigate(ALL_ROUTES.HOME_PAGE.path);
-            }}
-          />
+          <div style={{ position: 'relative', flex: 1 }}>
+            <ZoButton
+              className="customer-details-add-customer-button font-semiBold"
+              label={
+                isLoading
+                  ? 'Adding...'
+                  : isEdit
+                  ? 'Update Customer'
+                  : 'Add Customer'
+              }
+              variant="primary"
+              size="medium"
+              shape="squared"
+              startIcon={isLoading ? null : <Check size={20} />}
+              isLoading={isLoading}
+              // disabled={isLoading || isLoadingProduct}
+              onClick={() => {
+                isChecklistSidebarRendering &&
+                  !isLoading &&
+                  !isEdit &&
+                  (() => {
+                    !updatedChecklistSidebarStatus?.[userId]?.find(
+                      (item) => item?.title === 'Add Customer'
+                    )?.isCompleted &&
+                      (() => {
+                        dispatch(updateChecklistItemCompleted('Add Customer'));
+                        // dispatch(
+                        //   updateActiveChecklistTaskItem('Review Product List')
+                        // );
+                      })();
+                    dispatch(
+                      updateActiveChecklistTaskItem('Review Product List')
+                    );
+                  })();
+                submitForm(formData);
+              }}
+            />
+            {currentTourStepIndex === 4 && (
+              <CustomBeacon style={{ top: '10%', left: '50%' }} />
+            )}
+          </div>
         </div>
       </form>
     </div>
@@ -626,6 +677,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       isSwitchOn={isSwitchOn}
       isLoading={isLoading}
       setIsSwitchOn={setIsSwitchOn}
+      customFields={customFields}
+      updateCustomFieldValue={updateCustomFieldValue}
+      openCustomFieldsDrawer={openCustomFieldsDrawer}
     />
   );
 };

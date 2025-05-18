@@ -12,7 +12,7 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton, globalStyles } from '@zonofi/shared';
+import { EmptyViewNew, SHARED_PNGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -32,6 +32,7 @@ import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const PaymentReportScreen: React.FC = () => {
   const {
+    searchText,
     lastUpdatedAt,
     summaryData,
     isSearchShow,
@@ -134,7 +135,8 @@ export const PaymentReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.PAYMENTS_REPORT}
           />
         </div>
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
+        <AppliedSiftFilterView />
         <div className="payment-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
@@ -142,7 +144,29 @@ export const PaymentReportScreen: React.FC = () => {
               <TableSkeleton columnCount={5} />
             </div>
           ) : tableData?.length === 0 ? (
-            <EmptyReportScreen />
+            searchText ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any reports matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoReportsImage}
+                heading={'No Reports Available'}
+                text={
+                  'No data available for the selected date range. Track SKUs, customers, CFAs, and order metrics here once activity begins'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
+              />
+            )
           ) : (
             <ReportList
               reportsData={tableData ?? []}
