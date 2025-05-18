@@ -87,7 +87,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               variant="outlined"
               startIcon={<AddCircleOutlineIcon />} // MUI Icon
               endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
-              className="product-button .joyride-add-product-selector"
+              className="product-button joyride-add-product-selector"
               sx={{
                 // borderColor: '#78c4ef',
                 color: '#33A7E8',

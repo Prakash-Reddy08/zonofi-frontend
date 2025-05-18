@@ -22,6 +22,7 @@ import {
   getWorkspaceId,
   Product,
   updateActiveChecklistTaskItem,
+  updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -206,8 +207,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                         className="product-details-header-close-icon"
                       /> */}
             <div
-              className="product-details-header-right-close-icon"
-              onClick={onCancel}
+              className="product-details-header-right-close-icon tour-product-drawer-close-icon"
+              onClick={() => {
+                onCancel();
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
+              }}
             >
               <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
             </div>

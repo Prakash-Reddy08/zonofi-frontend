@@ -224,13 +224,13 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               onClick={() => {
                 onClose?.();
                 dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
                 );
               }}
             >
               <SHARED_SVGS.CloseIconNewComp
                 onClick={onClose}
-                className="product-details-header-close-icon icon-button"
+                className="product-details-header-close-icon tour-product-drawer-close-icon' icon-button"
               />
             </div>
           </Tooltip>

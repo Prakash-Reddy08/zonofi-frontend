@@ -1,5 +1,6 @@
 import {
   dispatch,
+  getActiveTourTooltipIndex,
   updateActiveChecklistTaskItem,
   updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
@@ -96,7 +97,7 @@ export const TourTooltipData = (
               <span role="img" aria-label="pointer">
                 👉
               </span>{' '}
-              Click Next to learn how to edit these details
+              Click Next to learn how to edit these details.
             </span>
           </div>
         ),
@@ -592,13 +593,16 @@ export const TourTooltipData = (
           totalSteps: 3,
           buttonName: 'Skip',
           goBack: true,
-          onBackClick: (e, primarProps, backProps, skipProps) => {
+          onSkipClick: (e, primaryProps, backProps, skipProps) => {
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+          },
+          onBackClick: (e, primaryProps, backProps, skipProps) => {
             backProps.onClick(e);
           },
         },
       },
       {
-        target: '.product-details-drawer-close-icon',
+        target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -610,6 +614,29 @@ export const TourTooltipData = (
               <span className="primary-font-semibold">
                 “close the product details drawer”.
               </span>{' '}
+            </span>
+          </div>
+        ),
+        placement: 'left-end',
+        spotlightClicks: true,
+        data: { tooltip: true, goBack: false },
+      },
+      {
+        target: '.tour-product-drawer-close-icon',
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Edit Product
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Tap on a edit button to
+              <span className="primary-font-semibold">“edit product”.</span>
+              <br />
+              <br />
+              <span className="tour-guide-popup-container-content-description-note">
+                Note: Click on “Skip” to skip the step.
+              </span>
             </span>
           </div>
         ),
@@ -763,21 +790,3 @@ export const TourTooltipData = (
     [],
   ];
 };
-
-// export const customerTourItem1: Step[] = [];
-
-// export const customerTourItem2: Step[] = [];
-
-// export const customerTourItem3: Step[] = [];
-
-// export const productTourItem1: Step[] = [
-// ];
-
-// export const productTourItem2: Step[] = [
-// ];
-
-// export const productTourItem3: Step[] = [
-// ];
-
-// export const wabaTourItem1: Step[] = [
-// ];
