@@ -6,7 +6,6 @@ import {
 import React from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Step } from 'react-joyride';
-import { updateTourProgress } from '../../firebase-controller';
 
 export const TourTooltipData = (
   waitForDrawer: any,
@@ -269,36 +268,23 @@ export const TourTooltipData = (
               Add Customer
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              <span role="img" aria-label="rocket">
-                🚀
-              </span>{' '}
-              Quickly input new customer details to expand your customer
-              database and enhance your business relationships.
+              Click on Add Customer to enter details like name, mobile number,
+              route, and segment.
+              <br />
+              <br /> Add a real customer if you're ready or use Auto-Fill to
+              quickly try the flow with sample data.
             </span>
           </div>
         ),
         placement: 'bottom-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
-          step: 3,
-          totalSteps: 3,
-          buttonName: 'Done',
-          endIcon: SHARED_SVGS.Task_Done,
-          fill: 'white',
-          goBack: true,
-          onBackClick: (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            dispatch(updateActiveTourTooltipIndex(1));
-          },
+          tooltip: true,
+          goBack: false,
         },
       },
       {
-        target: '.joyride-add-customer-selector',
+        target: '.tour-customer-add-button-selector',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">

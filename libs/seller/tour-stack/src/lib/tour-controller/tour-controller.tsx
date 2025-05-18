@@ -1,12 +1,11 @@
-import { Modal, SHARED_SVGS } from '@zonofi/shared';
+import { Modal } from '@zonofi/shared';
 import Joyride from 'react-joyride';
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   dispatch,
   updateActiveTourTooltipIndex,
   getIsTourActive,
   useAppSelector,
-  getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getActiveTourModuleIndex,
 } from '@zonofi/seller-rtk-store';
@@ -18,8 +17,7 @@ import { TourTooltipData } from './data/tour-tooltip-data';
 
 export const TourController: React.FC = () => {
   const isTourRunning = useAppSelector(getIsTourActive);
-  const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
-  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
 
   const {
@@ -30,38 +28,40 @@ export const TourController: React.FC = () => {
     waitForDrawer,
   } = useTourController();
 
-  console.log('TourTooltipData: ', TourTooltipData);
-  console.log('currentTourStepIndex: ', currentTourStepIndex);
-  console.log('activeItemIndex: ', activeItemIndex);
   console.log(
     'steps: ',
-    TourTooltipData(waitForDrawer, currentTourStepIndex)[activeTourModuleIndex]
+    TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
+      activeTourModuleIndex
+    ]
   );
+
+  const steps = useMemo(() => {
+    return TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
+      activeTourModuleIndex
+    ];
+  }, [waitForDrawer, activeTourTooltipIndex, activeTourModuleIndex]);
 
   return (
     <>
       <Joyride
         ref={joyrideRef}
+        key={steps.length || activeTourModuleIndex || activeTourTooltipIndex}
         run={isTourRunning && !false && !false}
-        stepIndex={currentTourStepIndex}
+        stepIndex={activeTourTooltipIndex}
         tooltipComponent={TourToolip}
         continuous
         disableScrolling
         debug
         spotlightClicks={false}
         disableOverlayClose={true}
-        steps={
-          TourTooltipData(waitForDrawer, currentTourStepIndex)[
-            activeTourModuleIndex
-          ]
-        }
+        steps={steps}
         callback={(data) => {
           console.log('react-joyride : ', data);
           const { action, index, type, status, step } = data;
 
           if (status === 'running') {
             // This handles when we manually update the step index
-            if (index !== currentTourStepIndex) {
+            if (index !== activeTourTooltipIndex) {
               return;
             }
           }
