@@ -130,11 +130,13 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 borderRadius: 6,
                 borderStyle: 'solid',
                 paddingBlock: 8,
+                paddingInline: 4,
               }}
             >
               <Hoverable>
                 {(isHovered) => (
                   <div
+                    className="add-products-button"
                     onClick={() => {
                       setIsOpenDrawer({
                         open: true,
@@ -146,61 +148,42 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       );
                     }}
                     style={{
-                      flexDirection: 'row',
                       backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
                       borderColor: isHovered ? '#78c4ef' : 'transparent',
                       alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                   >
                     <div
                       style={{
-                        ...styles.listItem,
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
                         alignItems: 'center',
-                        justifyContent: 'center',
                       }}
                     >
-                      <div
-                        className="add-products-button"
-                        onClick={() => {
-                          setIsOpenDrawer({
-                            open: true,
-                            type: 'new',
-                          });
-                          dispatch(
-                            updateActiveTourTooltipIndex(
-                              activeTourTooltipIndex + 1
-                            )
-                          );
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
                         }}
+                        width={18}
+                        height={18}
+                      />
+                      <div
                         style={{
-                          display: 'flex',
-                          flexDirection: 'row',
-                          width: '100%',
-                          gap: 8,
+                          ...styles.listText,
+                          color: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
                         }}
                       >
-                        <CustomSvg
-                          svg={SVGS.AddCircle}
-                          colors={{
-                            fill: isHovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                          }}
-                          width={18}
-                          height={18}
-                        />
-                        <div
-                          style={{
-                            ...styles.listText,
-                            color: isHovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          }}
-                        >
-                          Add Product
-                        </div>
+                        Add Product
                       </div>
                     </div>
                   </div>
@@ -213,9 +196,19 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                     style={{
                       backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
                       borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                   >
-                    <div style={styles.listItem}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <CustomSvg
                         svg={SVGS.UploadFileLarge}
                         colors={{
@@ -248,9 +241,19 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                     style={{
                       backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
                       borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                   >
-                    <div style={styles.listItem}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <CustomSvg
                         svg={SVGS.UploadHistory}
                         colors={{
@@ -281,6 +284,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                     style={{
                       backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
                       borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                     onClick={() => {
                       setCategoryEdit(true);
@@ -288,7 +293,15 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       setPopup(false);
                     }}
                   >
-                    <div style={styles.listItem}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <div style={{ marginLeft: -3 }}>
                         <CustomSvg
                           svg={Z_SVGS.PencilLarge}
@@ -325,9 +338,19 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                     style={{
                       backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
                       borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                   >
-                    <div style={styles.listItem}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <CustomSvg
                         svg={SVGS.Download}
                         height={18.5}
@@ -360,6 +383,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                     style={{
                       backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
                       borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                     onClick={() => {
                       setEnableProducts(true);
@@ -367,7 +392,15 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       setPopup(false);
                     }}
                   >
-                    <div style={styles.listItem}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <div style={{ marginLeft: -3 }}>
                         <CustomSvg
                           svg={SVGS.CheckTick}
@@ -409,7 +442,10 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 {(isHovered) => (
                   <div
                     style={{
-                      backgroundColor: isHovered ? '#fcebe7' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                     onClick={() => {
                       setDisableProducts(true);
@@ -417,7 +453,15 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       setPopup(false);
                     }}
                   >
-                    <div style={styles.listItem}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <div style={{ marginLeft: -3 }}>
                         <CustomSvg
                           //@ts-ignore
@@ -448,8 +492,10 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 {(isHovered) => (
                   <div
                     style={{
-                      backgroundColor: isHovered ? '#fcebe7' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
                       borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                     onClick={() => {
                       setCategoryEdit(true);
@@ -457,31 +503,37 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       setPopup(false);
                     }}
                   >
-                    <div style={styles.listItem}>
-                      <div style={{ marginLeft: -3 }}>
-                        <CustomSvg
-                          //@ts-ignore
-                          svg={SVGS.DeleteNewIconComponent}
-                          colors={{
-                            fill: '#DD360C',
-                          }}
-                          height={22}
-                          width={22}
-                        />
-                      </div>
-
-                      <div
-                        style={{
-                          ...styles.listText,
-                          color: isHovered
-                            ? theme.text.primary
-                            : theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                          paddingLeft: 10,
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <CustomSvg
+                        //@ts-ignore
+                        svg={SVGS.DeleteNewIconComponent}
+                        colors={{
+                          fill: '#DD360C',
                         }}
-                      >
-                        Remove Category
-                      </div>
+                        height={22}
+                        width={22}
+                      />
+                    </div>
+
+                    <div
+                      style={{
+                        ...styles.listText,
+                        color: isHovered
+                          ? theme.text.primary
+                          : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        paddingLeft: 10,
+                      }}
+                    >
+                      Remove Category
                     </div>
                   </div>
                 )}
