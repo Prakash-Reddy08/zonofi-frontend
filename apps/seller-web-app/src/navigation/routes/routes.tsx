@@ -21,7 +21,7 @@ import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
-
+import Intercom from '@intercom/messenger-js-sdk';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -73,7 +73,7 @@ function Routes() {
 
  useEffect(() => {
   if (isAuthenticated) {
-   finService.trackNavigation(location?.pathname);
+   finService.trackNavigation({ location  });
   }
 }, [location]);
 
@@ -83,12 +83,13 @@ function Routes() {
     if (isAuthenticated) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
       finService.init('orq3qg0n', {
-        user: {
-          id: userData?.id,
-          name: userData?.firstName + ' ' + userData?.lastName,
+        
+          app_id: 'orq3qg0n',  
           email: userData?.email,
-          phone: userData?.mobile,
-        },
+          name: userData?.firstName + ' ' + userData?.lastName,
+          user_id: userData?.id,
+      
+       
       });
     }
   }, [workspaceId, isAuthenticated]);
@@ -101,6 +102,8 @@ function Routes() {
     suppressLeaveEvents: true,
     logVerbosity: true,
   });
+
+
 
   return (
     <PubNubProvider client={pubnub}>
