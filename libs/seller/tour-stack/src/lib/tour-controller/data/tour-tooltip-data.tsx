@@ -645,7 +645,7 @@ export const TourTooltipData = (
         data: { tooltip: true, goBack: false },
       },
       {
-        target: '.joyride-add-product-selector',
+        target: '.joyride-add-products-button',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -665,28 +665,28 @@ export const TourTooltipData = (
         spotlightClicks: true,
         offset: 0,
         data: {
-          step: 3,
-          totalSteps: 3,
-          buttonName: 'Done',
-          endIcon: SHARED_SVGS.Task_Done,
-          fill: 'white',
-          goBack: true,
+          tooltip: true,
+          goBack: false,
         },
       },
       {
         target: '.add-products-button',
-        spotlightPadding: 5,
+        spotlightPadding: 8,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
               Add product
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Use the Add product button to manually enter a new product.
-              <br />
-              <br />
               <span className="primary-font-regular">
-                Fill in company name, mobile number, and route details.
+                Use the Add Product button
+              </span>{' '}
+              to manually create a new product.
+              <br />
+              <br />
+              <span>
+                Fill in the product name, SKU code, price, pack size, and assign
+                it to a category or brand.
               </span>
             </span>
           </div>
@@ -696,12 +696,15 @@ export const TourTooltipData = (
         offset: 0,
         data: {
           step: 3,
-          totalSteps: 3,
-          buttonName: 'Add',
-          extraButton: 'Skip',
-          endIcon: SHARED_SVGS.AddCircleComp,
-          fill: 'white',
+          totalSteps: 4,
           goBack: true,
+          buttonName: 'Skip',
+          addButton: true,
+          onAddClick: (e, primaryProps, backProps, skipProps) => {},
+          onSkipClick: (e, primaryProps, backProps, skipProps) => {},
+          onBackClick: (e, primaryProps, backProps, skipProps) => {
+            backProps.onClick(e);
+          },
         },
       },
       {
@@ -737,8 +740,9 @@ export const TourTooltipData = (
     ],
     [
       {
-        target: '.waba-setup-content',
+        target: '.waba-setup-content-wrapper',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -751,13 +755,9 @@ export const TourTooltipData = (
           </div>
         ),
         placement: 'left-end',
-        spotlightClicks: false,
+        spotlightClicks: true,
         data: {
-          step: 1,
-          totalSteps: 2,
-          onClick: () => {
-            dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
-          },
+          tooltip: true,
           goBack: false,
         },
       },
@@ -776,7 +776,7 @@ export const TourTooltipData = (
           </div>
         ),
         placement: 'left-end',
-        spotlightClicks: false,
+        spotlightClicks: true,
         data: {
           step: 2,
           totalSteps: 2,

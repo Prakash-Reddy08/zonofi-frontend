@@ -20,7 +20,6 @@ export const useTourController = () => {
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const openModalWithChecklistCompletionStatus = useAppSelector(
     getShowChecklistCompletionModal
@@ -92,10 +91,10 @@ export const useTourController = () => {
           if (tooltipElement) {
             console.log(
               `Step ${activeTourTooltipIndex} element found, running Joyride`,
-              activeItemIndex,
+              activeTourModuleIndex,
               ' tourData : ',
               TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
-                activeItemIndex
+                activeTourModuleIndex
               ]
             );
             setHoldTourRun(false);
@@ -117,7 +116,6 @@ export const useTourController = () => {
     joyrideRef,
     openModal,
     setOpenModal,
-    activeItemIndex,
     openModalWithChecklistCompletionStatus,
     waitForDrawer,
     checkDrawerReady,

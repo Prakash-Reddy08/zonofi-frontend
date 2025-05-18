@@ -30,6 +30,14 @@ export const TourController: React.FC = () => {
   } = useTourController();
 
   const steps = useMemo(() => {
+    console.log(
+      'steps data : ',
+      activeTourTooltipIndex,
+      activeTourModuleIndex,
+      TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
+        activeTourModuleIndex
+      ]
+    );
     return TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
       activeTourModuleIndex
     ];

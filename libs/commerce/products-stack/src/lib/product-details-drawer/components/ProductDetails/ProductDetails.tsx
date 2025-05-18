@@ -220,7 +220,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-close-icon"
             /> */}
             <div
-              className="product-details-header-right-close-icon product-details-drawer-close-icon"
+              className="product-details-header-right-close-icon product-details-drawer-close-icon tour-product-drawer-close-icon"
               onClick={() => {
                 onClose?.();
                 dispatch(
@@ -230,7 +230,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             >
               <SHARED_SVGS.CloseIconNewComp
                 onClick={onClose}
-                className="product-details-header-close-icon tour-product-drawer-close-icon' icon-button"
+                className="product-details-header-close-icon' icon-button"
               />
             </div>
           </Tooltip>

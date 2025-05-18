@@ -147,6 +147,37 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
                 }
               />
             )}
+            {step?.data?.addButton && (
+              <ZoButton
+                onClick={async (e) => {
+                  await step?.data?.onAddClick(
+                    e,
+                    primaryProps,
+                    backProps,
+                    skipProps
+                  );
+                }}
+                className="primary-font-semibold tour-guide-popup-container-buttons-primary"
+                disabled={false}
+                label={'Add'}
+                style={{
+                  padding: '12px 16px',
+                  borderRadius: '4px',
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  background: '#32A7E8',
+                  color: '#FFFFFF',
+                }}
+                endIcon={
+                  <CustomSvg
+                    svg={SHARED_SVGS.AddCircleComp}
+                    colors={{ fill: 'white' }}
+                    width={20}
+                    height={20}
+                  />
+                }
+              />
+            )}
           </div>
         </div>
       )}
