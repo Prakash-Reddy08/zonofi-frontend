@@ -75,16 +75,11 @@ export const useManageAccount = () => {
         sellerWorkspaceId: workspaceId,
         ...(dateRange.startDate && dateRange.endDate
           ? {
-              startDate: dayjs(dateRange.startDate).format(
-                'YYYY-MM-DDTHH:mm:ss[Z]'
-              ),
-              endDate: dayjs(dateRange.endDate).format(
-                'YYYY-MM-DDTHH:mm:ss[Z]'
-              ),
+              startDate: dayjs(dateRange.startDate).format('YYYY-MM-DD'),
+              endDate: dayjs(dateRange.endDate).format('YYYY-MM-DD'),
             }
           : {}),
       };
-      console.log('paramsPayload: ', paramsPayload);
       dataFlushApiReq({
         body:
           selectedSection === DataFlushEnum.ALLDATA
@@ -114,10 +109,6 @@ export const useManageAccount = () => {
   useEffect(() => {
     setSelectedSubType(null);
   }, [selectedSection]);
-
-  useEffect(() => {
-    console.log('threadsDateRange: ', threadsDateRange);
-  }, [threadsDateRange]);
 
   useEffect(() => {
     if (dataFlushApiRes?.isSuccess) {
