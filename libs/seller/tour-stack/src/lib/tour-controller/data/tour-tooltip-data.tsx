@@ -320,25 +320,14 @@ export const TourTooltipData = (
           ) => {
             backProps.onClick(e);
           },
-<<<<<<< HEAD
           onSkipClick: (e, primaryProps, backProps, skipProps) => {
             const checklistItemOrder = 3;
             const getAddCustomerId = tourDataFromFirebase?.find(
               (item) => item?.order === checklistItemOrder
             )?.id;
-            getAddCustomerId && updateTourProgress(getAddCustomerId);
             dispatch(
               updateShowChecklistCompletionModal({ completedChecklist: 0 })
             );
-=======
-          onSkipClick: (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            // dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
->>>>>>> 19df4c4c074de86ee85ca4f9089ae68be657bcbb
           },
         },
       },
@@ -366,13 +355,6 @@ export const TourTooltipData = (
         offset: 0,
         data: {
           tooltip: true,
-<<<<<<< HEAD
-=======
-          buttonName: 'Add',
-          extraButton: 'Skip',
-          tooltipButton: "I'll Fill it",
-          onClick: () => {},
->>>>>>> 19df4c4c074de86ee85ca4f9089ae68be657bcbb
         },
       },
     ],
