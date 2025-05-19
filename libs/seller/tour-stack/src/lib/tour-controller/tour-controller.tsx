@@ -28,7 +28,7 @@ export const TourController: React.FC = () => {
     joyrideRef,
     openModal,
     setOpenModal,
-    openModalWithChecklistCompletionStatus,
+    openCompletionModal,
     waitForDrawer,
   } = useTourController();
 
@@ -119,13 +119,7 @@ export const TourController: React.FC = () => {
       <Modal
         open={openModal}
         onClickClose={() => setOpenModal(false)}
-        modalContent={
-          <TourCompletionModal
-            openModalWithChecklistCompletionStatus={
-              openModalWithChecklistCompletionStatus
-            }
-          />
-        }
+        modalContent={<TourCompletionModal />}
         customModalCloseButtonStyle={{ display: 'none' }}
         customModalStyle={{
           display: 'flex',

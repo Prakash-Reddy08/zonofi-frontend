@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   dispatch,
   updateIsTourActive,
-  Expanded,
   updateActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
@@ -12,9 +11,8 @@ import _ from 'lodash';
 import { mainChecklistItems, redirectChecklistRoutes } from '../constants';
 import { useTourCompletionModal } from '../hooks/use-tour-completion-modal';
 
-export const TourCompletionModal: React.FC<{
-  openModalWithChecklistCompletionStatus: any;
-}> = ({ openModalWithChecklistCompletionStatus }) => {
+export const TourCompletionModal: React.FC = () => {
+  // const navigate = useNavigate();
   const {
     currentStage,
     restartJourney,
@@ -25,9 +23,7 @@ export const TourCompletionModal: React.FC<{
     activeChecklistItem,
     isAnimating,
     toKebabCase,
-  } = useTourCompletionModal(openModalWithChecklistCompletionStatus);
-
-  const navigate = useNavigate();
+  } = useTourCompletionModal();
 
   return (
     <div className="modal-container-joyride">
@@ -121,9 +117,9 @@ export const TourCompletionModal: React.FC<{
                       dispatch(updateIsTourActive(true));
                       dispatch(updateActiveChecklistItemIndex(-1));
                       if (_.startCase(item.name) in redirectChecklistRoutes) {
-                        navigate(
-                          redirectChecklistRoutes[_.startCase(item.name)].route
-                        );
+                        // navigate(
+                        //   redirectChecklistRoutes[_.startCase(item.name)].route
+                        // );
                       }
                     }}
                     startIcon={
