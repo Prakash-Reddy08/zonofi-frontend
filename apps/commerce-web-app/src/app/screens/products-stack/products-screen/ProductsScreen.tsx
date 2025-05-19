@@ -8,14 +8,12 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
-  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import React, { useContext, useEffect } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
   getSearchActive,
   getShowChecklistSidebar,
-  getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
