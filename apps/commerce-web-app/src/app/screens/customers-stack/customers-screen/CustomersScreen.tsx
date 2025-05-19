@@ -7,6 +7,7 @@ import {
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
+  CreateCustomerDropdown,
 } from '@zonofi/commerce-customers-stack';
 import { StyleSheet, View, Text } from 'react-native';
 import {
@@ -63,6 +64,7 @@ import {
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  updateIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -81,6 +83,7 @@ import {
   Tooltip,
   colors,
   Hoverable,
+  useOuterClick,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -95,6 +98,7 @@ import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { Button } from '@mui/material';
 import { ZoButton } from '@zonofi/zo-components';
+import { setTime } from 'react-datepicker/dist/date_utils';
 
 interface SortBy {
   sortBy: string;
@@ -244,7 +248,7 @@ const Customers: React.FC = () => {
   };
 
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
-  const [popup, setPopup] = useState(false);
+  const [popup, setPopup] = useState<boolean>(false);
   const [createCustomerPopup, setCreateCustomerPopup] = useState(false);
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -724,304 +728,6 @@ const Customers: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const CreateCustomerDropdown = () => {
-    return (
-      <div ref={dropdownRef}>
-        <div
-          className="create-customer-button joyride-add-customer-selector"
-          onClick={() => {
-            setPopup(!popup);
-            setFormEdited(false);
-            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
-          }}
-        >
-          <Button
-            variant="outlined"
-            startIcon={
-              <img
-                src={SHARED_SVGS.AddCircleIconBlue}
-                width={18}
-                height={18}
-                alt=""
-              />
-            }
-            endIcon={
-              <img
-                src={SHARED_SVGS.ArrowDownBlue}
-                alt=""
-                style={{
-                  transition: 'transform 0.3s ease',
-                  transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-                }}
-              />
-            }
-            sx={{
-              // borderColor: '#78c4ef',
-              color: '#33A7E8',
-              textTransform: 'none',
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              backgroundColor: popup ? '#e8f4fb' : '#e8f4fb',
-              borderColor: popup ? '#78c4ef' : 'transparent',
-              '&:hover': {
-                backgroundColor: '#e0f2fe',
-                borderColor: '#33A7E8',
-              },
-              fontSize: {
-                xs: 14, // Default for extra small screens
-                sm: 14, // Small screens
-                md: 14, // Medium screens
-                lg: 14, // Large screens (up to 1440px)
-                xl: 16, // Extra large screens (1441px and above)
-              },
-            }}
-            className="joyride-add-customer-selector"
-          >
-            <span>Add Customer</span>
-          </Button>
-        </div>
-        {popup && (
-          <div className="create-customer-pop-up">
-            <div
-              className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-add-button-selector"
-              onClick={() => {
-                setIsOpenDrawer({ open: true, type: 'new' });
-                setPopup(false);
-                dispatch(
-                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                );
-                setSelectedAction(
-                  selectedAction === CustomerActions.AddCustomer
-                    ? ''
-                    : CustomerActions.AddCustomer
-                );
-              }}
-            >
-              <CustomSvg
-                svg={SVGS.AddCircleBlackIcon}
-                width={18}
-                height={18}
-                colors={{
-                  fill: '#000',
-                }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                {CustomerActions.AddCustomer}
-              </Text>
-            </div>
-            <div
-              className="create-customer-pop-up-item"
-              onClick={() => {
-                setSelectedAction(
-                  selectedAction === CustomerActions.BulkUpload
-                    ? ''
-                    : CustomerActions.BulkUpload
-                );
-                goToUploadOrder();
-              }}
-            >
-              <CustomSvg
-                svg={SVGS.BulkUploadIcon}
-                width={18}
-                height={18}
-                colors={{
-                  fill: '#000',
-                }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    paddingLeft: 8,
-                  },
-                ]}
-              >
-                {CustomerActions.BulkUpload}
-              </Text>
-            </div>
-            <div
-              className="create-customer-pop-up-item"
-              onClick={() => {
-                goToUploadOrder();
-                setSelectedAction(
-                  selectedAction === CustomerActions.SyncFromWhatApp
-                    ? ''
-                    : CustomerActions.SyncFromWhatApp
-                );
-                goToSyncCustomers();
-              }}
-            >
-              <CustomSvg
-                svg={SHARED_SVGS.WhatsAppIconComponent}
-                width={18}
-                height={18}
-                colors={{
-                  fill: '#000',
-                }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    paddingLeft: 8,
-                  },
-                ]}
-              >
-                {CustomerActions.SyncFromWhatApp}
-              </Text>
-            </div>
-            <div
-              className="create-customer-pop-up-item"
-              onClick={() => {
-                goToUploadCustomersHistory();
-              }}
-            >
-              <CustomSvg
-                svg={SVGS.UploadHistory}
-                height={18.5}
-                width={18.5}
-                colors={{
-                  fill: '#3E3C3C',
-                }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                Bulk Upload History
-              </Text>
-            </div>
-            <div
-              className="create-customer-pop-up-item"
-              onClick={() => {
-                setSelectedAction(
-                  selectedAction === CustomerActions.DownloadCustomers
-                    ? ''
-                    : CustomerActions.DownloadCustomers
-                );
-                downloadCustomerList();
-              }}
-            >
-              <CustomSvg
-                svg={SVGS.Download}
-                height={18}
-                width={18}
-                colors={{
-                  fill: '#000',
-                }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                Download Customers
-              </Text>
-            </div>
-            <div
-              className="create-customer-pop-up-item"
-              onClick={() => {
-                setSelectedAction(
-                  selectedAction === CustomerActions.AssignSegments
-                    ? ''
-                    : CustomerActions.AssignSegments
-                );
-                setAssignSegments(
-                  selectedAction === CustomerActions.AssignSegments
-                    ? false
-                    : true
-                );
-                setBulkInvite(false);
-                setRemoveSegments(false);
-                setPopup(false);
-              }}
-            >
-              <CustomSvg
-                svg={SVGS.EditPencilBlackIcon}
-                width={18}
-                height={18}
-                colors={{
-                  fill: '#000',
-                }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    paddingLeft: 8,
-                  },
-                ]}
-              >
-                Assign Segments/Routes
-              </Text>
-            </div>
-            <div
-              style={{
-                height: '1px',
-                width: '100%',
-                marginBlock: '4px',
-                backgroundColor: 'rgb(240, 240, 240)',
-              }}
-            />
-            <div
-              className="create-customer-pop-up-item"
-              onClick={() => {
-                setSelectedAction(
-                  selectedAction === CustomerActions.RemoveSegments
-                    ? ''
-                    : CustomerActions.RemoveSegments
-                );
-                setRemoveSegments(
-                  selectedAction === CustomerActions.RemoveSegments
-                    ? false
-                    : true
-                );
-                setBulkInvite(false);
-                setAssignSegments(false);
-                setPopup(false);
-              }}
-            >
-              <Icon
-                name="minuscircleo"
-                type="antdesign"
-                size={16}
-                color="#DD360C"
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    color: '#DD360C',
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    paddingLeft: 8,
-                  },
-                ]}
-              >
-                Remove Segments/Routes
-              </Text>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
@@ -1450,7 +1156,26 @@ const Customers: React.FC = () => {
               loggedInUser !== 'distributor' &&
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
-                ? [<CreateCustomerDropdown />]
+                ? [
+                    <CreateCustomerDropdown
+                      dropdownRef={dropdownRef}
+                      popup={popup}
+                      setPopup={setPopup}
+                      setFormEdited={setFormEdited}
+                      currentTourStepIndex={currentTourStepIndex}
+                      setIsOpenDrawer={setIsOpenDrawer}
+                      setSelectedAction={setSelectedAction}
+                      selectedAction={selectedAction}
+                      goToUploadOrder={goToUploadOrder}
+                      goToSyncCustomers={goToSyncCustomers}
+                      goToUploadCustomersHistory={goToUploadCustomersHistory}
+                      downloadCustomerList={downloadCustomerList}
+                      setAssignSegments={setAssignSegments}
+                      setBulkInvite={setBulkInvite}
+                      setRemoveSegments={setRemoveSegments}
+                      isOpenDrawer={isOpenDrawer}
+                    />,
+                  ]
                 : isZonoDigital && loggedInUser !== 'distributor'
                 ? [
                     // <Hoverable>

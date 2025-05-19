@@ -20,7 +20,9 @@ import {
   TimeFormatEnum,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
-  updateIsTourActive,
+  updateShowChecklistCompletionModal,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -138,6 +140,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     customAttributes: {},
   });
   const [customFields, setCustomFields] = useState<CustomerAttribute[]>([]);
+
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -537,6 +542,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
+            dispatch(updateShowChecklistCompletionModal(0));
           });
       }
     } catch (e) {
@@ -953,19 +959,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [fetchCustomerAttributesRes]);
 
-  useEffect(() => {
-    if (activeTourStepIndex === 8) {
-      dispatch(updateIsTourActive(false));
-      let waitForElement = setInterval(() => {
-        let el = document.querySelector('.joyride-add-customer-drawer');
-        if (el) {
-          console.log('found element : ', el);
-          dispatch(updateIsTourActive(true));
-          clearInterval(waitForElement);
-        }
-      }, 300);
-    }
-  }, [activeTourStepIndex]);
+  React.useEffect(() => {}, [formData]);
 
   //   useEffect(()=>{
   //     if(getCustomerDetailsResponse?.isSuccess){

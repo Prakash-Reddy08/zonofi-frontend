@@ -2,17 +2,21 @@ import {
   dispatch,
   updateActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Step } from 'react-joyride';
+import { updateTourProgress } from '../../firebase-controller';
 
 export const TourTooltipData = (
   waitForDrawer: any,
   currentTourStepIndex: number,
-  currentChecklistItemIndex: number
+  currentChecklistItemIndex: number,
+  tourDataFromFirebase
 ): Step[][] => {
   console.log('tooltip data called');
+
   return [
     [
       {
@@ -258,7 +262,7 @@ export const TourTooltipData = (
         data: { tooltip: true, goBack: false },
       },
       {
-        target: '.joyride-add-customer-selector',
+        target: '.tour-add-customer-selector',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -283,7 +287,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.tour-customer-add-button-selector',
+        target: '.tour-customer-dropdown-add-button',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -300,7 +304,7 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'bottom-start',
+        placement: 'left-start',
         spotlightClicks: true,
         offset: 0,
         data: {
@@ -322,7 +326,8 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            // dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+            dispatch(updateShowChecklistCompletionModal(1));
           },
         },
       },
@@ -350,11 +355,13 @@ export const TourTooltipData = (
         offset: 0,
         data: {
           tooltip: true,
-          buttonName: 'Add',
-          extraButton: 'Skip',
-          tooltipButton: "I'll Fill it",
-          onClick: () => {},
         },
+      },
+      {
+        target: '.modal-container-joyride',
+        disableBeacon: false,
+        content: null,
+        disableOverlay: true,
       },
     ],
     [

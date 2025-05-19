@@ -4,6 +4,7 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
   getShowChecklistCompletionModal,
+  getTourDataFromFirbase,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TourTooltipData } from './data/tour-tooltip-data';
@@ -19,10 +20,9 @@ export const useTourController = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
-  const openModalWithChecklistCompletionStatus = useAppSelector(
-    getShowChecklistCompletionModal
-  );
+  const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
 
   const checkDrawerReady = (target: string) => {
     return Boolean(document.querySelector(target));
@@ -48,23 +48,14 @@ export const useTourController = () => {
   };
 
   useEffect(() => {
-    if (
-      openModalWithChecklistCompletionStatus &&
-      openModalWithChecklistCompletionStatus?.completedChecklist
-    ) {
-      console.log(
-        'openModalWithChecklistCompletionStatus: ',
-        openModalWithChecklistCompletionStatus
-      );
+    if (openCompletionModal) {
+      console.log('openCompletionModal: ', openCompletionModal);
       setOpenModal(true);
     } else {
       setOpenModal(false);
-      console.log(
-        'openModalWithChecklistCompletionStatus close: ',
-        openModalWithChecklistCompletionStatus
-      );
+      console.log('openCompletionModal close: ', openCompletionModal);
     }
-  }, [openModalWithChecklistCompletionStatus]);
+  }, [openCompletionModal]);
 
   useEffect(() => {
     if (isTourActive) {
@@ -79,7 +70,8 @@ export const useTourController = () => {
         const selectors = TourTooltipData(
           waitForDrawer,
           activeTourTooltipIndex,
-          activeChecklistItemIndex
+          activeChecklistItemIndex,
+          tourDataFromFirebase
         )[activeTourModuleIndex];
         const selector = selectors?.[activeTourTooltipIndex]?.target;
 
@@ -96,7 +88,8 @@ export const useTourController = () => {
               TourTooltipData(
                 waitForDrawer,
                 activeTourTooltipIndex,
-                activeChecklistItemIndex
+                activeChecklistItemIndex,
+                tourDataFromFirebase
               )[activeTourModuleIndex]
             );
             setHoldTourRun(false);
@@ -118,7 +111,7 @@ export const useTourController = () => {
     joyrideRef,
     openModal,
     setOpenModal,
-    openModalWithChecklistCompletionStatus,
+    openCompletionModal,
     waitForDrawer,
     checkDrawerReady,
   };
