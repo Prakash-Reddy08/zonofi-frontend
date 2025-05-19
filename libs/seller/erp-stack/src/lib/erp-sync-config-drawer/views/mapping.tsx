@@ -23,12 +23,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
+import { MasterEnum } from '../../integration-detail/integration-detail';
 
 interface MappingProps {
   onMappingComplete: () => any;
+  defaultSelectedMaster?: MasterEnum;
 }
 
-export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
+export const Mapping: React.FC<MappingProps> = ({
+  onMappingComplete,
+  defaultSelectedMaster,
+}) => {
   const location = useLocation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -227,6 +232,29 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
     });
   }, [selectedMaster]);
 
+  useEffect(() => {
+    if (defaultSelectedMaster) {
+      const master = () => {
+        switch (defaultSelectedMaster) {
+          case MasterEnum.CUSTOMER_MASTER:
+            return 'Customer Master';
+          case MasterEnum.PRODUCT_MASTER:
+            return 'Product Master';
+          case MasterEnum.INVOICE_INBOUND:
+            return 'Invoice Master';
+          case MasterEnum.LEDGER_DETAILS:
+            return 'Ledger Master';
+          case MasterEnum.PRICE_LIST:
+            return 'Price List';
+          case MasterEnum.CART_INBOUND:
+            return 'Order Master';
+          default:
+            return 'Customer Master';
+        }
+      };
+      setSelectedMaster(master());
+    }
+  }, [defaultSelectedMaster]);
   useEffect(() => {
     if (!getErpColumnMappingResponse) return;
 

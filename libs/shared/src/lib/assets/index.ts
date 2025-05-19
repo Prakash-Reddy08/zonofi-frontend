@@ -557,7 +557,7 @@ import ArrowDownWhite from './svgs/arrow-down-white.svg';
 import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
-
+import GenerateKey from './svgs/key-icon.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1125,6 +1125,7 @@ export const SHARED_SVGS = {
   RefreshIconNew,
   ArrowDownWhite,
   ExternalLinkWhite,
+  GenerateKey,
 };
 
 export * from './svgs/sidebar-icons';

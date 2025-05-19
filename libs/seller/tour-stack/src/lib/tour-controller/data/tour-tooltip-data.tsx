@@ -717,27 +717,9 @@ export const TourTooltipData = (
           totalSteps: 4,
           goBack: true,
           buttonName: 'Skip',
-          addButton: true,
-          onAddClick: async (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            const addProductButton = document.querySelector(
-              '.add-products-button'
-            ) as HTMLElement;
-            console.log('clicking add prduct button', addProductButton);
-            addProductButton?.click();
-            try {
-              await waitForDrawer('.joyride-add-product-drawer');
-              console.log('drawer data loaded ');
-              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
-            } catch (error) {
-              console.error('Tour progression failed:', error);
-            }
+          onSkipClick: (e, primaryProps, backProps, skipProps) => {
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
           },
-          onSkipClick: (e, primaryProps, backProps, skipProps) => {},
           onBackClick: (e, primaryProps, backProps, skipProps) => {
             backProps.onClick(e);
           },
@@ -767,10 +749,10 @@ export const TourTooltipData = (
         offset: 0,
         data: {
           tooltip: true,
-          buttonName: 'Add',
-          extraButton: 'Skip',
           tooltipButton: "I'll Fill it",
-          onClick: () => {},
+          onTooltipClick: (e, primaryProps, backProps, skipProps) => {
+            primaryProps.onClick(e);
+          },
         },
       },
     ],

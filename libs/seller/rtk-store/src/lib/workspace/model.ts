@@ -372,4 +372,19 @@ export enum DataFlushEnum {
   ALLPRODUCTS = 'ALLPRODUCTS',
   TRAILPRODUCTS = 'TRAILPRODUCTS',
   ALLDATA = 'ALLDATA',
+  CHANNELDATA = 'CHANNELDATA',
 }
+
+export interface FlushChannelDataRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface FlushChannelDataResponse {}

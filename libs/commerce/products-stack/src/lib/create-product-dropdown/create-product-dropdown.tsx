@@ -68,6 +68,46 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
     if (locationStates) setLocationState(location?.state);
   }, []);
 
+  useEffect(() => {
+    if (popup) {
+      const timeout = setTimeout(() => {
+        const el = document.querySelector('.add-products-button');
+        if (el) {
+          const clickHandler = () => {
+            // setIsOpenDrawer({ open: true, type: 'new' });
+
+            const waitTime = setInterval(() => {
+              const nextEl = document.querySelector(
+                '.create-product-auto-fill-data'
+              );
+              if (nextEl) {
+                console.log('next el found : ', nextEl, isOpenDrawer.open);
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+                clearInterval(waitTime); // Now it's cleared correctly
+              } else {
+                console.log('next el not found');
+              }
+            }, 300);
+          };
+
+          el.addEventListener('click', clickHandler);
+
+          return () => {
+            el.removeEventListener('click', clickHandler);
+          };
+        } else {
+          console.warn('Element not found yet');
+          return () => {};
+        }
+      }, 100); // Portal-safe delay
+
+      return () => clearTimeout(timeout);
+    }
+    return () => {};
+  }, [popup, activeTourTooltipIndex, dispatch]);
+
   return (
     <Hoverable>
       {(isHovered) => (
@@ -136,7 +176,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               <Hoverable>
                 {(isHovered) => (
                   <div
-                    className="add-products-button"
                     onClick={() => {
                       setIsOpenDrawer({
                         open: true,

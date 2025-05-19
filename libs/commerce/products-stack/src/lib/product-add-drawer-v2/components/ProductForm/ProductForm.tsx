@@ -1,22 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
-import { TextInput } from './TextInput';
 
-import {
-  ZoInputText,
-  ZoInputTextArea,
-  ZoButton,
-  MultiSelect,
-} from '@zonofi/zo-components';
-import { TextArea } from './TextArea';
+import { ZoInputText, ZoInputTextArea, ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
   getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
   getShowChecklistSidebar,
   getUserId,
   getWorkspaceId,
@@ -31,18 +22,14 @@ import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES,
   CustomBeacon,
   SHARED_SVGS,
   Tooltip,
   globalStyles,
-  useAppNavigation,
 } from '@zonofi/shared';
-import CircularProgress from '@mui/material/CircularProgress';
-import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Spinner } from '@zonofi/seller-design-system';
-import { Hoverable } from 'react-native-web-hover';
+import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 interface ProductFormProps {
@@ -66,7 +53,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoadingProduct,
   isEdit,
 }) => {
-  const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
@@ -143,6 +129,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
+  console.log('formData', formData);
+
   if (isLoading) {
     return (
       <div
@@ -180,16 +168,35 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           {!isEdit ? (
             <Tooltip title="Auto Fill Data" arrow>
               <Hoverable>
-                {({ hovered }) => (
+                {(isHovered) => (
                   <div
-                    className="create-product-auto-fill-data semi-bold-14"
+                    className="create-product-auto-fill-data primary-font-semibold"
                     style={{
                       cursor: 'pointer',
                       color: '#32A7E8',
                       ...globalStyles.mR10,
-                      background: hovered
+                      background: isHovered
                         ? 'var(--primary-cyan-prim-c1);'
                         : 'transparent',
+                    }}
+                    onClick={() => {
+                      setFormData({
+                        ...formData,
+                        title: 'Zot Test',
+                        sku: 'ZOT-P001',
+                        price: '499.99',
+                        categories: categories?.find(
+                          (category) =>
+                            category.name === 'Trial' ||
+                            category.name === 'Trail'
+                        )?.id?.toString() ? [
+                          categories?.find(
+                            (category) =>
+                              category.name === 'Trial' ||
+                              category.name === 'Trail'
+                          )?.id?.toString() ?? '',
+                        ] : [],
+                      });
                     }}
                   >
                     Auto Fill Data

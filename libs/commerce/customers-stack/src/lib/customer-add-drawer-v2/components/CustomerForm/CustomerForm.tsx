@@ -281,6 +281,19 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 color: '#32A7E8',
                 marginRight: '16px',
               }}
+              onClick={() => {
+                // handleInputChange('firmName', 'Zotok');
+                // handleInputChange('code', 'Zo100');
+                // handleInputChange('mobile', '9881217192');
+
+                setFormData({
+                  ...formData,
+                  firmName: 'Zotok',
+                  code: 'Zo100',
+                  mobile: '9881217192',
+                  name: 'Zotok',
+                });
+              }}
             >
               Auto Fill Data
             </div>
