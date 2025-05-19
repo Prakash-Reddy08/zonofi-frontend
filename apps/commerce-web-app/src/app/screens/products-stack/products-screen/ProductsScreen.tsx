@@ -24,6 +24,7 @@ import {
   getActiveTourTooltipIndex,
   clearAppliedFilter,
   getAppliedFilters,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
