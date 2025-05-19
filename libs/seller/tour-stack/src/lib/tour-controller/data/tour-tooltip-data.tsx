@@ -700,6 +700,12 @@ export const TourTooltipData = (
           },
         },
       },
+      {
+        target: '.modal-container-joyride',
+        disableBeacon: false,
+        content: null,
+        disableOverlay: true,
+      },
     ],
     [
       {

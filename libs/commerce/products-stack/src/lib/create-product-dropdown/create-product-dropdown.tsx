@@ -90,18 +90,21 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
           }
         }, 300);
       }
-      if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
-        let el;
-        dispatch(updateIsTourActive(false));
-        let waitForElement = setInterval(() => {
-          el = document.querySelector('.create-product-auto-fill-data');
-          if (el) {
-            console.log('found element after add product click : ', el);
-            dispatch(updateIsTourActive(true));
-            clearInterval(waitForElement);
-          }
-        }, 300);
-      }
+    }
+    if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
+      let el;
+      dispatch(updateIsTourActive(false));
+      let waitForElement = setInterval(() => {
+        el = document.querySelector('.create-product-auto-fill-data');
+        if (el) {
+          console.log('found element after add product click : ', el);
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          clearInterval(waitForElement);
+        }
+      }, 300);
+    }
+    if (activeTourTooltipIndex === 9 && isOpenDrawer.open) {
+      dispatch(updateIsTourActive(true));
     }
   }, [activeTourTooltipIndex, popup, isOpenDrawer]);
 
@@ -167,9 +170,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 type: 'new',
               });
               setPopup(false);
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-              );
             }}
           >
             <CustomSvg

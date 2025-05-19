@@ -15,6 +15,7 @@ import {
   CreateProductRequest,
   useGetProductsDetailsMutation,
   useGetProductsListMutation,
+  updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
@@ -273,6 +274,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           .unwrap()
           .then((res) => {
             console.log(res, 'res');
+            dispatch(updateShowChecklistCompletionModal(1));
           });
       }
 

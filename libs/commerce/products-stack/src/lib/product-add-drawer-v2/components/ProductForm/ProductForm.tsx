@@ -202,6 +202,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                         ]
                       : [],
                   });
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                  );
                 }}
               >
                 Auto Fill Data
@@ -547,7 +550,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 onSubmit(formData);
               }}
             />
-            {currentTourStepIndex === 4 && (
+            {[4, 10].includes(currentTourStepIndex) && (
               <CustomBeacon style={{ top: '10%', left: '50%' }} />
             )}
           </div>
