@@ -30,12 +30,12 @@ export const useHeader = (props: HeaderProps) => {
 
   const shareUrl = (campaignId: string) => {
     const shareUrl = encodeURIComponent(
-      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
+      `https://mobile-qa.zotok.ai/campaign/lp/${campaignId}?auto-redirect=wa`
     );
     if (navigator.share) {
       navigator
         .share({
-          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`,
+          url: `https://mobile-qa.zotok.ai/campaign/lp/${campaignId}?auto-redirect=wa`,
           title: 'Sharing Cool things',
           text: 'Check out my really cool website.',
         })
