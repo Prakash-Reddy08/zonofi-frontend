@@ -995,6 +995,7 @@ export interface CustomerDetailsData {
   routes?: CustomerRoute[];
   teamMembers?: customerDetailTeamMemberResponse[];
   importSource?: string;
+  creditLimit?: number;
 }
 
 export interface CreateCustomerRequest {
