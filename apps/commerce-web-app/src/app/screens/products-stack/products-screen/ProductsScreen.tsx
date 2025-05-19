@@ -20,14 +20,10 @@ import {
   SiftScreenEnum,
   StringInputItemOptions,
   useAppSelector,
-<<<<<<< HEAD
   getIsTourActive,
   getActiveTourTooltipIndex,
-=======
-  updateActiveChecklistTaskItem,
   clearAppliedFilter,
   getAppliedFilters,
->>>>>>> c13ffd33fb069a7191ca7917c609960359d3f613
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
