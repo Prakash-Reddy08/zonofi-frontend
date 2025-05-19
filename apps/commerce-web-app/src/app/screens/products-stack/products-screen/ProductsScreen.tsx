@@ -9,6 +9,7 @@ import {
   SHARED_PNGS,
   EmptyViewNew,
 } from '@zonofi/shared';
+import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {

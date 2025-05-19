@@ -86,7 +86,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const workspaces = useAppSelector(getWorkspaces);
 
   const isHulkFlow =
-  workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
+    workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
       listHeadDivisionAPI(selectedPrincipal.sellerId);
@@ -171,42 +171,44 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         >
           {!isEdit && isHulkFlow ? (
             <Tooltip title="Auto Fill Data" arrow>
-              <Hoverable>
-                {(isHovered) => (
-                  <div
-                    className="create-product-auto-fill-data primary-font-semibold"
-                    style={{
-                      cursor: 'pointer',
-                      color: '#32A7E8',
-                      ...globalStyles.mR10,
-                      background: isHovered
-                        ? 'var(--primary-cyan-prim-c1);'
-                        : 'transparent',
-                    }}
-                    onClick={() => {
-                      setFormData({
-                        ...formData,
-                        title: 'Zot Test',
-                        sku: 'ZOT-P001',
-                        price: '499.99',
-                        categories: categories?.find(
-                          (category) =>
-                            category.name === 'Trial' ||
-                            category.name === 'Trail'
-                        )?.id?.toString() ? [
-                          categories?.find(
-                            (category) =>
-                              category.name === 'Trial' ||
-                              category.name === 'Trail'
-                          )?.id?.toString() ?? '',
-                        ] : [],
-                      });
-                    }}
-                  >
-                    Auto Fill Data
-                  </div>
-                )}
-              </Hoverable>
+              <div
+                className="create-product-auto-fill-data primary-font-semibold"
+                style={{
+                  cursor: 'pointer',
+                  color: '#32A7E8',
+                  ...globalStyles.mR10,
+                  background: 'var(--primary-cyan-prim-c1);',
+                }}
+                onClick={() => {
+                  setFormData({
+                    ...formData,
+                    title: 'Zot Test',
+                    sku: 'ZOT-P001',
+                    price: '499.99',
+                    categories: categories
+                      ?.find(
+                        (category) =>
+                          category.name === 'Trial' || category.name === 'Trail'
+                      )
+                      ?.id?.toString()
+                      ? [
+                          categories
+                            ?.find(
+                              (category) =>
+                                category.name === 'Trial' ||
+                                category.name === 'Trail'
+                            )
+                            ?.id?.toString() ?? '',
+                        ]
+                      : [],
+                  });
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                  );
+                }}
+              >
+                Auto Fill Data
+              </div>
             </Tooltip>
           ) : null}
           <Tooltip title="Close" arrow>
@@ -548,7 +550,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 onSubmit(formData);
               }}
             />
-            {currentTourStepIndex === 4 && (
+            {[4, 10].includes(currentTourStepIndex) && (
               <CustomBeacon style={{ top: '10%', left: '50%' }} />
             )}
           </div>

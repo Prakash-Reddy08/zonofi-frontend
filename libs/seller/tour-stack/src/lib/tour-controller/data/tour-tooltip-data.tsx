@@ -312,13 +312,8 @@ export const TourTooltipData = (
           totalSteps: 3,
           buttonName: 'Skip',
           goBack: true,
-          onBackClick: (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            backProps.onClick(e);
+          onBackClick: (e, primaryProps, backProps, skipProps) => {
+            dispatch(updateActiveTourTooltipIndex(0));
           },
           onSkipClick: (
             e: any,
@@ -604,7 +599,7 @@ export const TourTooltipData = (
         data: { tooltip: true, goBack: false },
       },
       {
-        target: '.joyride-add-product-selector',
+        target: '.tour-add-product-selector',
         spotlightPadding: 7,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -633,7 +628,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.add-products-button',
+        target: '.tour-product-dropdown-add-button',
         spotlightPadding: 8,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -666,7 +661,7 @@ export const TourTooltipData = (
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
           },
           onBackClick: (e, primaryProps, backProps, skipProps) => {
-            backProps.onClick(e);
+            dispatch(updateActiveTourTooltipIndex(0));
           },
         },
       },
@@ -700,6 +695,12 @@ export const TourTooltipData = (
           },
         },
       },
+      {
+        target: '.modal-container-joyride',
+        disableBeacon: false,
+        content: null,
+        disableOverlay: true,
+      },
     ],
     [
       {
@@ -717,7 +718,7 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'left',
         spotlightClicks: true,
         data: {
           moduleStartTooltip: 7,
@@ -742,13 +743,7 @@ export const TourTooltipData = (
         placement: 'left-end',
         spotlightClicks: true,
         data: {
-          step: 2,
-          totalSteps: 2,
-          onClick: () => {
-            dispatch(
-              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
-            );
-          },
+          tooltip: true,
           goBack: false,
         },
       },

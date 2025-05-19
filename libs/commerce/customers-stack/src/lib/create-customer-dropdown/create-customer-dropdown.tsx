@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   CustomerActions,
   updateActiveTourTooltipIndex,
+  useAppSelector,
+  updateIsTourActive,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -16,7 +19,6 @@ interface CreateCustomerDropdownProps {
   popup: boolean;
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   setFormEdited: React.Dispatch<React.SetStateAction<boolean>>;
-  currentTourStepIndex: number;
   isOpenDrawer: { open: boolean; type: string };
   setIsOpenDrawer: React.Dispatch<
     React.SetStateAction<{ open: boolean; type: string }>
@@ -37,7 +39,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   popup,
   setPopup,
   setFormEdited,
-  currentTourStepIndex,
+  isOpenDrawer,
   setIsOpenDrawer,
   setSelectedAction,
   selectedAction,
@@ -49,6 +51,43 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   setBulkInvite,
   setRemoveSegments,
 }) => {
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
+  useEffect(() => {
+    if (popup) {
+      if (activeTourTooltipIndex === 6) {
+        let el;
+        dispatch(updateIsTourActive(false));
+        let waitForElement = setInterval(() => {
+          el = document.querySelector('.tour-customer-dropdown-add-button');
+          if (el) {
+            console.log('found element after add customer : ', el);
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+            clearInterval(waitForElement);
+          }
+        }, 300);
+      }
+      if (activeTourTooltipIndex === 7) {
+        dispatch(updateIsTourActive(true));
+      }
+    }
+    if (activeTourTooltipIndex === 7 && isOpenDrawer.open) {
+      let el;
+      dispatch(updateIsTourActive(false));
+      let waitForElement = setInterval(() => {
+        el = document.querySelector('.create-customers-auto-fill-data');
+        if (el) {
+          console.log('found element after add customer click : ', el);
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          clearInterval(waitForElement);
+        }
+      }, 300);
+    }
+    if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
+      dispatch(updateIsTourActive(true));
+    }
+  }, [activeTourTooltipIndex, popup, isOpenDrawer]);
+
   return (
     <div ref={dropdownRef}>
       <div
@@ -56,7 +95,6 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           setFormEdited(false);
-          dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
         }}
       >
         <Button
@@ -108,7 +146,6 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             onClick={() => {
               setIsOpenDrawer({ open: true, type: 'new' });
               setPopup(false);
-              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
               setSelectedAction(
                 selectedAction === CustomerActions.AddCustomer
                   ? ''

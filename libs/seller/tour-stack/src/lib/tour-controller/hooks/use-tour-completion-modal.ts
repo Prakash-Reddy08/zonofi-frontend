@@ -24,6 +24,24 @@ export const useTourCompletionModal = () => {
       .toLowerCase(); // convert to lowercase
   };
 
+  const completeCurrentTour = () => {
+    setIsAnimating(true);
+
+    // Mark current card as completed
+    // Mark current top card as completed
+    setCompletionStatus((prev) => ({
+      ...prev,
+      [cardStack[topCardIndex].name]: true,
+    }));
+
+    setTimeout(() => {
+      // Move to next card
+      // No need to rotate, just update which card is top
+      // The next card will automatically become top since we filter completed cards
+      setIsAnimating(false);
+    }, 600);
+  };
+
   const rotateCards = useCallback(() => {
     if (isAnimating) return;
 
@@ -101,5 +119,6 @@ export const useTourCompletionModal = () => {
     toKebabCase,
     isAnimating,
     setIsAnimating,
+    completeCurrentTour,
   };
 };
