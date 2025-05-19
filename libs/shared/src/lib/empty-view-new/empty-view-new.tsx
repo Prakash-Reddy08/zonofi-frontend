@@ -7,7 +7,6 @@ interface EmptyViewNewProps {
   text: string;
   textContainerStyles?: React.CSSProperties;
   button?: JSX.Element;
-  height?: string;
 }
 export const EmptyViewNew: React.FC<EmptyViewNewProps> = ({
   imageUrl,
@@ -15,15 +14,9 @@ export const EmptyViewNew: React.FC<EmptyViewNewProps> = ({
   text,
   textContainerStyles,
   button = null,
-  height = '100%',
 }) => {
   return (
-    <div
-      className="empty-view-new"
-      style={{
-        height: height,
-      }}
-    >
+    <div className="empty-view-new">
       <img src={imageUrl} alt="" className="empty-view-new-image" />
       <div
         className="empty-view-new-text"
