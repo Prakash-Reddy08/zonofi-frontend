@@ -5,7 +5,7 @@
       "remainingShelfLife": "How many days or months of usable life remain. Critical for perishable or regulated items.",
       "maxOrderQty": "Maximum quantity that a buyer is allowed to purchase in a single order",
       "qtyMultiplier": "The quantity step in which this product can be ordered",
-      "baseUom": "Base Unit of Measurement for this product (e.g., Piece, Kg, Liter). Used in pricing and inventory",
+      "baseUom": "Base Unit of Measurement for this product (e.g., Piece, Kg, Litre). Used in pricing and inventory",
       "packSize": "Number of units in a single pack. Helps define how the product is sold or dispatched",
       "boxQuantity": "Total number of packs included in a single box. Useful for bulk orders and logistics",
       "grossWeight": "Weight of the product including packaging. Used for shipping and freight calculation",
