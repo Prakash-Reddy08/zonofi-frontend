@@ -28,7 +28,6 @@ import './create-product-dropdown.scss';
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { Text } from 'react-native-paper';
 import { StyleSheet } from 'react-native';
 
@@ -77,41 +76,39 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  React.useEffect(() => {
-    (window as any).setAddProductMenu = setPopup;
-  }, []);
-
   useEffect(() => {
-    if (activeTourTooltipIndex === 6) {
-      let el;
-      dispatch(updateIsTourActive(false));
-      let waitForElement = setInterval(() => {
-        el = document.querySelector('.add-products-button');
-        if (el) {
-          console.log('found element : ', el);
-          dispatch(updateIsTourActive(true));
-          clearInterval(waitForElement);
-        }
-      }, 300);
+    if (popup) {
+      if (activeTourTooltipIndex === 7) {
+        let el;
+        dispatch(updateIsTourActive(false));
+        let waitForElement = setInterval(() => {
+          el = document.querySelector('.tour-product-dropdown-add-button');
+          if (el) {
+            console.log('found element after add product : ', el);
+            dispatch(updateIsTourActive(true));
+            clearInterval(waitForElement);
+          }
+        }, 300);
+      }
+      if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
+        let el;
+        dispatch(updateIsTourActive(false));
+        let waitForElement = setInterval(() => {
+          el = document.querySelector('.create-product-auto-fill-data');
+          if (el) {
+            console.log('found element after add product click : ', el);
+            dispatch(updateIsTourActive(true));
+            clearInterval(waitForElement);
+          }
+        }, 300);
+      }
     }
-    if (activeTourTooltipIndex === 8) {
-      let el;
-      dispatch(updateIsTourActive(false));
-      let waitForElement = setInterval(() => {
-        el = document.querySelector('.create-product-auto-fill-data');
-        if (el) {
-          console.log('found element : ', el);
-          dispatch(updateIsTourActive(true));
-          clearInterval(waitForElement);
-        }
-      }, 300);
-    }
-  }, [activeTourTooltipIndex, popup]);
+  }, [activeTourTooltipIndex, popup, isOpenDrawer]);
 
   return (
     <div ref={dropdownRef}>
       <div
-        className="create-product-button .joyride-add-product-selector"
+        className="create-product-button tour-add-product-selector"
         onClick={() => {
           setPopup(!popup);
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
@@ -119,9 +116,24 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
       >
         <Button
           variant="outlined"
-          startIcon={<AddCircleOutlineIcon />} // MUI Icon
-          endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
-          className="product-button joyride-add-product-selector"
+          startIcon={
+            <img
+              src={SHARED_SVGS.AddCircleIconBlue}
+              width={18}
+              height={18}
+              alt=""
+            />
+          }
+          endIcon={
+            <img
+              src={SHARED_SVGS.ArrowDownBlue}
+              alt=""
+              style={{
+                transition: 'transform 0.3s ease',
+                transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
+              }}
+            />
+          }
           sx={{
             // borderColor: '#78c4ef',
             color: '#33A7E8',
@@ -142,13 +154,13 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             },
           }}
         >
-          Add Products
+          <span className="primary-font-semibold">Add Product</span>
         </Button>
       </div>
       {popup && (
         <div className="create-product-pop-up">
           <div
-            className="create-product-popup-item product-list-add-product-button-text tour-product-add-button-selector"
+            className="create-product-pop-up-item tour-product-dropdown-add-button"
             onClick={() => {
               setIsOpenDrawer({
                 open: true,
@@ -170,9 +182,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                styles.listText,
+                { paddingLeft: 8, fontSize: 16 },
                 {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  paddingLeft: 8,
                 },
               ]}
             >
@@ -180,7 +192,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="create-customer-pop-up-item"
+            className="create-product-pop-up-item"
             onClick={goToUploadProduct}
           >
             <CustomSvg
@@ -191,19 +203,20 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <div
-              style={{
-                ...styles.listText,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                paddingLeft: 10,
-              }}
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
             >
               Bulk Upload
-            </div>
+            </Text>
           </div>
 
           <div
-            className="create-customer-pop-up-item"
+            className="create-product-pop-up-item"
             onClick={goToUploadProductHistory}
           >
             <CustomSvg
@@ -212,18 +225,12 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <div
-              style={{
-                ...styles.listText,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                paddingLeft: 10,
-              }}
-            >
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
               Bulk Upload History
-            </div>
+            </Text>
           </div>
           <div
-            className="create-customer-pop-up-item"
+            className="create-product-pop-up-item"
             onClick={() => {
               setCategoryEdit(true);
               setCategoryActionType('assign');
@@ -241,18 +248,12 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               />
             </div>
 
-            <div
-              style={{
-                ...styles.listText,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                paddingLeft: 10,
-              }}
-            >
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
               Assign Category
-            </div>
+            </Text>
           </div>
           <div
-            className="create-customer-pop-up-item"
+            className="create-product-pop-up-item"
             onClick={downloadProductList}
           >
             <CustomSvg
@@ -263,46 +264,46 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <div
-              style={{
-                ...styles.listText,
-                color: '#000',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                paddingLeft: 10,
-              }}
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
             >
               Download Products
-            </div>
+            </Text>
           </div>
           <div
-            className="create-customer-pop-up-item"
+            className="create-product-pop-up-item"
             onClick={() => {
               setEnableProducts(true);
               setDisableProducts(false);
               setPopup(false);
             }}
           >
-            <div style={{ marginLeft: -3 }}>
-              <CustomSvg
-                svg={SVGS.CheckTick}
-                colors={{
-                  fill: '#000',
-                }}
-                height={25}
-                width={25}
-              />
-            </div>
-
-            <div
-              style={{
-                ...styles.listText,
-                color: '#000',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                paddingLeft: 10,
+            <CustomSvg
+              svg={SVGS.CheckTick}
+              colors={{
+                fill: '#000',
               }}
+              height={25}
+              width={25}
+            />
+
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  color: '#DD360C',
+
+                  paddingLeft: 8,
+                },
+              ]}
             >
               Enable Products
-            </div>
+            </Text>
           </div>
           <div
             style={{
@@ -313,36 +314,36 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             }}
           />
           <div
-            className="create-customer-pop-up-item"
+            className="create-product-pop-up-item"
             onClick={() => {
               setDisableProducts(true);
               setEnableProducts(false);
               setPopup(false);
             }}
           >
-            <div style={{ marginLeft: -3 }}>
-              <CustomSvg
-                //@ts-ignore
-                svg={SVGS.BlockSvg}
-                colors={{}}
-                height={22}
-                width={22}
-              />
-            </div>
+            <CustomSvg
+              //@ts-ignore
+              svg={SVGS.BlockSvg}
+              colors={{}}
+              height={22}
+              width={22}
+            />
 
-            <div
-              style={{
-                ...styles.listText,
-                color: '#000',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                paddingLeft: 10,
-              }}
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  color: '#DD360C',
+
+                  paddingLeft: 8,
+                },
+              ]}
             >
               Disable Products
-            </div>
+            </Text>
           </div>
           <div
-            className="create-customer-pop-up-item"
+            className="create-product-pop-up-item"
             onClick={() => {
               setCategoryEdit(true);
               setCategoryActionType('remove');
@@ -358,17 +359,18 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               height={22}
               width={22}
             />
-          </div>
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  color: '#DD360C',
 
-          <div
-            style={{
-              ...styles.listText,
-              color: '#000',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              paddingLeft: 10,
-            }}
-          >
-            Remove Category
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Remove Category
+            </Text>
           </div>
         </div>
       )}

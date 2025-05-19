@@ -604,7 +604,7 @@ export const TourTooltipData = (
         data: { tooltip: true, goBack: false },
       },
       {
-        target: '.joyride-add-product-selector',
+        target: '.tour-add-product-selector',
         spotlightPadding: 7,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -633,7 +633,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.add-products-button',
+        target: '.tour-product-dropdown-add-button',
         spotlightPadding: 8,
         content: (
           <div className="tour-guide-popup-container-content">
