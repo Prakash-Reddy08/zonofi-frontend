@@ -129,6 +129,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
+  console.log('formData', formData);
+
   if (isLoading) {
     return (
       <div
@@ -176,6 +178,25 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       background: isHovered
                         ? 'var(--primary-cyan-prim-c1);'
                         : 'transparent',
+                    }}
+                    onClick={() => {
+                      setFormData({
+                        ...formData,
+                        title: 'Zot Test',
+                        sku: 'ZOT-P001',
+                        price: '499.99',
+                        categories: categories?.find(
+                          (category) =>
+                            category.name === 'Trial' ||
+                            category.name === 'Trail'
+                        )?.id?.toString() ? [
+                          categories?.find(
+                            (category) =>
+                              category.name === 'Trial' ||
+                              category.name === 'Trail'
+                          )?.id?.toString() ?? '',
+                        ] : [],
+                      });
                     }}
                   >
                     Auto Fill Data
