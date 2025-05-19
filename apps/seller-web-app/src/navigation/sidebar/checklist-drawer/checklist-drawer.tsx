@@ -20,7 +20,6 @@ export const ChecklistDrawer: React.FC = () => {
     handleClose,
     handleChange,
     isChecklistCompleted,
-    getActiveChecklistItem,
     handleChecklistItemClick,
   } = useChecklistDrawer();
 
@@ -38,7 +37,6 @@ export const ChecklistDrawer: React.FC = () => {
             isChecklistCompleted={isChecklistCompleted}
             handleChange={handleChange}
             handleChecklistItemClick={handleChecklistItemClick}
-            getActiveChecklistItem={getActiveChecklistItem}
           />
 
           <SidebarProductChecklist
@@ -47,7 +45,6 @@ export const ChecklistDrawer: React.FC = () => {
             isChecklistCompleted={isChecklistCompleted}
             handleChange={handleChange}
             handleChecklistItemClick={handleChecklistItemClick}
-            getActiveChecklistItem={getActiveChecklistItem}
           />
 
           <SidebarWABAChecklist
@@ -56,7 +53,6 @@ export const ChecklistDrawer: React.FC = () => {
             isChecklistCompleted={isChecklistCompleted}
             handleChange={handleChange}
             handleChecklistItemClick={handleChecklistItemClick}
-            getActiveChecklistItem={getActiveChecklistItem}
           />
 
           <SidebarCampaignChecklist
@@ -65,7 +61,6 @@ export const ChecklistDrawer: React.FC = () => {
             isChecklistCompleted={isChecklistCompleted}
             handleChange={handleChange}
             handleChecklistItemClick={handleChecklistItemClick}
-            getActiveChecklistItem={getActiveChecklistItem}
           />
         </div>
 

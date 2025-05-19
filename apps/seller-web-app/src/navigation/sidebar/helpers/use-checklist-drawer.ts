@@ -1,11 +1,10 @@
 import {
   dispatch,
   Expanded,
-  getActiveChecklistTaskItem,
   getActiveTourModuleIndex,
   getTourDataFromFirbase,
   tourChecklistToModuleMap,
-  updateActiveChecklistTaskItem,
+  updateActiveChecklistItemIndex,
   updateActiveTourModuleIndex,
   updateActiveTourTooltipIndex,
   updateIsTourActive,
@@ -33,7 +32,6 @@ export const useChecklistDrawer = () => {
 
   const [checklistData, setChecklistData] = useState<ChecklistItemSidebar[]>();
   const [completed, setCompleted] = useState(false);
-  const [activeChecklistItem, setActiveChecklistItem] = useState<string>('');
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,9 +39,6 @@ export const useChecklistDrawer = () => {
 
   const dataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const udpatedActiveChecklistTaskItem = useAppSelector(
-    getActiveChecklistTaskItem
-  );
 
   const processChecklistItems = (
     checklistData: any[]
@@ -97,14 +92,9 @@ export const useChecklistDrawer = () => {
     }
   };
 
-  const getActiveChecklistItem = (item: any) => {
-    const isActive = activeChecklistItem === item?.title;
-    return isActive;
-  };
-
   const handleChecklistItemClick = (item: any) => {
     dispatch(updateActiveTourTooltipIndex(0));
-    dispatch(updateActiveChecklistTaskItem(item?.title));
+    dispatch(updateActiveChecklistItemIndex(item?.order));
     dispatch(
       updateActiveTourModuleIndex(
         tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order))
@@ -124,12 +114,6 @@ export const useChecklistDrawer = () => {
   }, [dataFromFirebase]);
 
   useEffect(() => {
-    if (udpatedActiveChecklistTaskItem) {
-      setActiveChecklistItem(udpatedActiveChecklistTaskItem);
-    }
-  }, [udpatedActiveChecklistTaskItem]);
-
-  useEffect(() => {
     setExpanded(ExpandedArray[activeTourModuleIndex]);
   }, [activeTourModuleIndex]);
 
@@ -143,7 +127,6 @@ export const useChecklistDrawer = () => {
     handleClose,
     handleChange,
     isChecklistCompleted,
-    getActiveChecklistItem,
     handleChecklistItemClick,
   };
 };

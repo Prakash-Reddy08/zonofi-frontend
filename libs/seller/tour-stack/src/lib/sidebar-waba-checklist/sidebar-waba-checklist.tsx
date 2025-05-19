@@ -4,6 +4,10 @@ import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
+import {
+  getActiveChecklistItemIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
@@ -11,8 +15,8 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
   handleChange,
   checklistData,
   handleChecklistItemClick,
-  getActiveChecklistItem,
 }) => {
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   return expanded !== 'panel3' ? (
     <div
       className="sidebar-waba-checklist-container"
@@ -25,9 +29,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          isChecklistCompleted('Set Up WABA')
-            ? 'card-spotlight-completed'
-            : ''
+          isChecklistCompleted('Set Up WABA') ? 'card-spotlight-completed' : ''
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
@@ -77,9 +79,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
             <div className="sidebar-waba-checklist-summary-content">
               {expanded === 'panel3' && (
                 <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
-                  STEP 3{' '}
-                  {isChecklistCompleted('Set Up WABA') &&
-                    '- Completed'}
+                  STEP 3 {isChecklistCompleted('Set Up WABA') && '- Completed'}
                 </span>
               )}
               <div className="sidebar-waba-checklist-title-row">
@@ -109,7 +109,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
                         colors={{
                           fill: item?.isCompleted
                             ? 'var(--secondary-green-p-g6)'
-                            : getActiveChecklistItem(item)
+                            : activeChecklistItemIndex === item?.order
                             ? '#32A7E8'
                             : '#8C8C8C',
                         }}
@@ -125,20 +125,22 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
 
                     <span
                       className={`primary-font-${
-                        item?.isCompleted || getActiveChecklistItem(item)
+                        item?.isCompleted ||
+                        activeChecklistItemIndex === item?.order
                           ? 'semibold'
                           : 'regular'
                       }`}
                       style={{
-                        color: getActiveChecklistItem(item)
-                          ? '#32A7E8'
-                          : '#595959',
+                        color:
+                          activeChecklistItemIndex === item?.order
+                            ? '#32A7E8'
+                            : '#595959',
                       }}
                     >
                       {item?.title}
                     </span>
                   </div>
-                  {getActiveChecklistItem(item) && (
+                  {activeChecklistItemIndex === item?.order && (
                     <div className="sidebar-waba-checklist-item-active">
                       <CustomSvg
                         colors={{ fill: '#32A7E8' }}

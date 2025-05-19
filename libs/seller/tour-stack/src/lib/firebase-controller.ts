@@ -5,6 +5,7 @@ import {
   store,
   tourChecklistToModuleMap,
   updateActiveChecklistItemIndex,
+  updateActiveChecklistItemIndexDB,
   updateActiveTourModuleIndex,
   updateTourDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
@@ -42,6 +43,7 @@ export const getTourProgress = async () => {
     activeStep = previouslyCompletedStepIndex;
   }
 
+  dispatch(updateActiveChecklistItemIndexDB(activeStep));
   dispatch(updateActiveChecklistItemIndex(activeStep));
   dispatch(updateTourDataFromFirebase(dataFromFirebase));
 

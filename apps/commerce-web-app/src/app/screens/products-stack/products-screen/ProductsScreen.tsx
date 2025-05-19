@@ -10,18 +10,18 @@ import {
   EmptyViewNew,
   CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
-  dispatch,
   getSearchActive,
   getShowChecklistSidebar,
-  getSearchKey,
   getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
   useAppSelector,
+  getIsTourActive,
+  getActiveTourTooltipIndex,
   updateActiveChecklistTaskItem,
   clearAppliedFilter,
   getAppliedFilters,
@@ -55,8 +55,6 @@ import { isEmpty } from 'lodash';
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const userId = useAppSelector(getUserId);
 
   const {
     searchKey,
@@ -150,37 +148,8 @@ export const ProductsScreen: React.FC = () => {
   const searchActive = useAppSelector(getSearchActive);
 
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-
-  useEffect(() => {
-    isChecklistSidebarRendering &&
-      (() => {
-        // setTimeout(
-        //   () =>
-        //     dispatch(updateActiveChecklistTaskItem('View and Edit Products')),
-        //   5000
-        // );
-      })();
-  }, [location]);
-
-  useEffect(() => {
-    if (
-      locationStates &&
-      locationStates?.openDrawer &&
-      locationStates?.openDrawer === 'add'
-    ) {
-      setIsOpenDrawer({
-        open: true,
-        type: 'new',
-      });
-      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST, {
-        state: {
-          ...locationStates,
-          openDrawer: null,
-        },
-        replace: true,
-      });
-    }
-  }, [location]);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
@@ -214,6 +183,17 @@ export const ProductsScreen: React.FC = () => {
       />
     );
   };
+
+  useEffect(() => {
+    if (isTourActive) {
+      if (![2, 3, 5]?.includes(activeTourTooltipIndex)) {
+        setIsOpenDeatilsDrawer(false);
+      }
+      if (![4, 7, 8, 9].includes(activeTourTooltipIndex)) {
+        setIsOpenDrawer({ open: false, type: 'new' });
+      }
+    }
+  }, [activeTourTooltipIndex, isTourActive]);
 
   return (
     <>

@@ -41,9 +41,10 @@ import {
   EpochScreenType,
   getShowChecklistSidebar,
   useAppSelector,
-  updateActiveChecklistTaskItem,
   getChecklistSidebarCompletionStatus,
   getUserId,
+  updateActiveChecklistItemIndex,
+  getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -80,12 +81,7 @@ export const CampaignScreen: React.FC<{}> = () => {
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
-
-  const userId = useAppSelector(getUserId);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
@@ -93,16 +89,12 @@ export const CampaignScreen: React.FC<{}> = () => {
         <div
           className="campaign-screen-img-desc"
           onClick={() => {
+            dispatch(
+              updateActiveChecklistItemIndex(activeChecklistItemIndex + 1)
+            );
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
-            isChecklistSidebarRendering &&
-              !updatedChecklistItemsStatus[userId]?.find(
-                (item) => item?.title === 'View and Edit Campaigns'
-              )?.isCompleted &&
-              (() => {
-                dispatch(updateActiveChecklistTaskItem('Create Campaign'));
-              })();
           }}
         >
           <img
@@ -269,20 +261,6 @@ export const CampaignScreen: React.FC<{}> = () => {
     );
   };
   console.log('successModal', successModal);
-
-  useEffect(() => {
-    isChecklistSidebarRendering &&
-      updatedChecklistItemsStatus[userId]?.find(
-        (item) => item?.title === 'View and Edit Campaigns'
-      )?.isCompleted &&
-      (() => {
-        // setTimeout(
-        //   () =>
-        //     dispatch(updateActiveChecklistTaskItem('View and Edit Campaigns')),
-        //   5000
-        // );
-      })();
-  }, []);
 
   return (
     <>
