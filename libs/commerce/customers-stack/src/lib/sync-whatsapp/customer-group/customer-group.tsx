@@ -181,7 +181,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                         (item) =>
                           item?.inviteId ===
                             nameMatch?.find((x) => x?.id === id)?.inviteId || ''
-                      )?.name ?? ''
+                      )?.name?.replace('091', '+91 ') ?? ''
                     }
                     fontSize="10px"
                     fontColor="#8C8C8C"
@@ -192,7 +192,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                         (item) =>
                           item?.inviteId ===
                             nameMatch?.find((x) => x?.id === id)?.inviteId || ''
-                      )?.phone ?? ''
+                      )?.phone?.replace('091', '+91 ') ?? ''
                     }
                     fontSize="10px"
                     fontColor="#8C8C8C"
