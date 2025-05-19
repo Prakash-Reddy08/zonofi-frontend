@@ -46,6 +46,7 @@ export const TourTooltipData = (
         placement: 'top-end',
         spotlightClicks: false,
         data: {
+          moduleStartTooltip: 1,
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',
@@ -83,6 +84,7 @@ export const TourTooltipData = (
         placement: 'right',
         spotlightClicks: true,
         data: {
+          moduleStartTooltip: 2,
           tooltip: true,
           goBack: false,
         },
@@ -279,6 +281,7 @@ export const TourTooltipData = (
         placement: 'bottom-start',
         spotlightClicks: true,
         data: {
+          moduleStartTooltip: 3,
           tooltip: true,
           goBack: false,
         },
@@ -383,6 +386,7 @@ export const TourTooltipData = (
         placement: 'top-end',
         spotlightClicks: false,
         data: {
+          moduleStartTooltip: 4,
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',
@@ -419,7 +423,11 @@ export const TourTooltipData = (
         ),
         placement: 'right',
         spotlightClicks: true,
-        data: { tooltip: true, goBack: false },
+        data: {
+          moduleStartTooltip: 5,
+          tooltip: true,
+          goBack: false,
+        },
       },
       {
         target: '.product-details-drawer-container',
@@ -614,6 +622,7 @@ export const TourTooltipData = (
         spotlightClicks: true,
         offset: 0,
         data: {
+          moduleStartTooltip: 6,
           tooltip: true,
           goBack: false,
         },
@@ -706,6 +715,7 @@ export const TourTooltipData = (
         placement: 'left-end',
         spotlightClicks: true,
         data: {
+          moduleStartTooltip: 7,
           tooltip: true,
           goBack: false,
         },
