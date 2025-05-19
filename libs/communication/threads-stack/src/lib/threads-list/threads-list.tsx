@@ -1,5 +1,9 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ChannelCustomType, useGetThreads } from '@zonofi/chats-common';
+import {
+  ChannelCustomType,
+  sortThreads,
+  useGetThreads,
+} from '@zonofi/chats-common';
 import {
   ChannelDetails,
   ChannelTypeEnum,
@@ -7,18 +11,13 @@ import {
   getGreaterThanChannelsFetchedForNotFoundChannel,
   getLessThanChannelsFetchedForNotFoundChannel,
   getNotFoundChannelId,
+  ThreadTypeEnum,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  EmptyViewNew,
-  SHARED_PNGS,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { EmptyViewNew, SHARED_PNGS } from '@zonofi/shared';
 import { isEmpty, isUndefined } from 'lodash';
 import React, {
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -27,11 +26,11 @@ import React, {
 import { ThreadsTab } from './threads-tab';
 
 interface ThreadsListProps {
-  type: ChannelTypeEnum;
+  type: ThreadTypeEnum;
   isArchived?: boolean;
 }
 
-const ThreadTabTypeMap: Partial<Record<ChannelTypeEnum, ChannelCustomType>> = {
+const ThreadTabTypeMap: Record<ThreadTypeEnum, ChannelCustomType> = {
   [ChannelTypeEnum.CUSTOMERTHREAD]: ChannelCustomType.CustomerThread,
   [ChannelTypeEnum.ISSUETHREAD]: ChannelCustomType.IssueThread,
   [ChannelTypeEnum.GROUPTHREAD]: ChannelCustomType.GroupThread,
@@ -41,13 +40,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   type,
   isArchived = false,
 }) => {
-  const { theme } = useContext(ThemeContext);
   const [thData, setThData] = useState<ChannelDetails[]>([]);
   const [isCloseToBottom, setIsCloseToBottom] = useState(false);
-  // const [
-  //   stopLoadingChannelsOnDefaultScrollToBottom,
-  //   setStopLoadingChannelsOnDefaultScrollToBottom,
-  // ] = useState(false);
 
   const listRef = useRef<HTMLDivElement>(null);
   const appliedFilter = useAppSelector(getAppliedThreadsFilter);
@@ -68,10 +62,15 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     [appliedFilter]
   );
 
-  // const customerThreads = useAppSelector(getCustomerThreads);
-  // const closedIssues = useAppSelector(getClosedIssueThreads);
+  const { fetchThreads, threadsSelectorMap } = useGetThreads();
+  const threadSelector =
+    type === ChannelTypeEnum.ISSUETHREAD && isArchived
+      ? threadsSelectorMap['closedissues']
+      : threadsSelectorMap[
+          ThreadTabTypeMap[type] as keyof typeof threadsSelectorMap
+        ];
 
-  const { fetchThreads } = useGetThreads();
+  const threadsData = useAppSelector(threadSelector);
 
   const estimateSize = useCallback(
     () => (type === ChannelTypeEnum.ISSUETHREAD ? 78 : 72),
@@ -84,6 +83,43 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     estimateSize: estimateSize,
     overscan: 5,
   });
+
+  const renderEmptyView = () => {
+    switch (type) {
+      case ChannelTypeEnum.CUSTOMERTHREAD:
+        return (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoCustomerThreads}
+            text="No customer threads yet. Customer conversations related to orders, invoices, and payments will appear here"
+            textContainerStyles={{
+              width: '214px',
+            }}
+          />
+        );
+      case ChannelTypeEnum.ISSUETHREAD:
+        return (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoIssueThreads}
+            text="No issues raised yet. Any customer complaints or transaction-related queries will appear here once logged"
+            textContainerStyles={{
+              width: '214px',
+            }}
+          />
+        );
+      case ChannelTypeEnum.GROUPTHREAD:
+        return (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoGroupThreads}
+            text="No group threads yet. Group threads will appear here when messages are sent to or received from multiple customers together"
+            textContainerStyles={{
+              width: '214px',
+            }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
   useEffect(() => {
     const lastItem = rowVirtualizer.getVirtualItems().at(-1);
@@ -126,7 +162,16 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     scrollToTop();
   }, [scrollToTop, type]);
 
-  // const currentChannel = useAppSelector(getCurrentChannel);
+  useEffect(() => {
+    const { status, ...restFilters } = threadFilters;
+    const isApplied =
+      Object.values(status).some((x) => x.length > 0) ||
+      Object.values(restFilters).some((x) => x.length > 0);
+
+    if (!isApplied) {
+      setThData(sortThreads(threadsData));
+    }
+  }, [threadFilters, threadsData]);
 
   // useEffect(() => {
   //   const foundCurrentChannel = customerThreads?.find(
@@ -189,13 +234,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   // console.log('data i want to check', data);
 
   return isEmpty(thData) || isUndefined(thData) ? (
-    <EmptyViewNew
-      imageUrl={SHARED_PNGS.NoCustomerThreads}
-      text="No customer threads yet. Customer conversations related to orders, invoices, and payments will appear here"
-      textContainerStyles={{
-        width: '214px',
-      }}
-    />
+    renderEmptyView()
   ) : (
     <div ref={listRef} className="threads-side-panel-list">
       <div

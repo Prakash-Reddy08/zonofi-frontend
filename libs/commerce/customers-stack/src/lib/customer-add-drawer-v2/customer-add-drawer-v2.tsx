@@ -20,6 +20,7 @@ import {
   TimeFormatEnum,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  updateIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -952,7 +953,19 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [fetchCustomerAttributesRes]);
 
-  React.useEffect(() => {}, [formData]);
+  useEffect(() => {
+    if (activeTourStepIndex === 8) {
+      dispatch(updateIsTourActive(false));
+      let waitForElement = setInterval(() => {
+        let el = document.querySelector('.joyride-add-customer-drawer');
+        if (el) {
+          console.log('found element : ', el);
+          dispatch(updateIsTourActive(true));
+          clearInterval(waitForElement);
+        }
+      }, 300);
+    }
+  }, [activeTourStepIndex]);
 
   //   useEffect(()=>{
   //     if(getCustomerDetailsResponse?.isSuccess){

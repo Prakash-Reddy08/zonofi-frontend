@@ -138,7 +138,7 @@ export const useCreateScheme = () => {
         workspaceId: workspaceId,
         name: createSchemeData?.schemeName,
         enabled: true,
-        startsAt: createSchemeData?.startDate,
+        startsAt:   createSchemeData?.startDate,
         endsAt: createSchemeData?.endDate,
         promotionCode: createSchemeData?.schemeCode,
         cfaDivisionCodes: cfaDivisionCodes,
@@ -160,12 +160,26 @@ export const useCreateScheme = () => {
           }),
       });
     } else {
+
+    const startDate = 
+    `${createSchemeData?.startDate?.format('YYYY-MM-DD')} ${
+      !_.isEmpty(createSchemeData?.startTime)
+        ? createSchemeData?.startTime?.format('HH:mm:ss')
+        : '00:00:00'
+    }` || ''
+
+
+    const endDate =  `${createSchemeData?.endDate?.format('YYYY-MM-DD')} ${
+      !_.isEmpty(createSchemeData?.endTime)
+        ? createSchemeData?.endTime?.format('HH:mm:ss')
+        : '00:00:00'
+    }`
       createSchemeDiscount({
         workspaceId: workspaceId,
         name: createSchemeData?.schemeName,
         enabled: true,
-        startsAt: createSchemeData?.startDate,
-        endsAt: createSchemeData?.endDate,
+        startsAt: startDate,
+        endsAt: endDate,
         promotionCode: createSchemeData?.schemeCode,
         cfaDivisionCodes: cfaDivisionCodes,
         customerCodes: customerCodes,

@@ -323,10 +323,7 @@ export const useSyncWhatsapp = () => {
   }, [getConnectedUsersByIdResponse]);
 
   useEffect(() => {
-    if (
-      existedUsersByIdResponse?.data &&
-      existedUsersByIdResponse?.isSuccess
-    ) {
+    if (existedUsersByIdResponse?.data && existedUsersByIdResponse?.isSuccess) {
       const connection = existedUsersByIdResponse?.data?.[0];
       seIsQrConnectfetched({
         fetched: true,
@@ -407,6 +404,27 @@ export const useSyncWhatsapp = () => {
     });
   };
 
+  const getDescription = (updatedCount: number, createdCount: number) => {
+    let msg = '';
+    if (updatedCount > 0) {
+      const updatedMsg =
+        updatedCount === 1
+          ? `${updatedCount} customer updated`
+          : `${updatedCount} customers updated`;
+      msg = msg + updatedMsg;
+    }
+    if (createdCount > 0 && updatedCount > 0) {
+      msg = msg + ' and';
+    }
+    if (createdCount > 0) {
+      const createdMsg =
+        createdCount === 1
+          ? `${createdCount} customer created`
+          : `${createdCount} customers created`;
+      msg = msg + createdMsg;
+    }
+  };
+
   useEffect(() => {
     if (
       createBulkWAHACustomersResponse?.data &&
@@ -435,7 +453,10 @@ export const useSyncWhatsapp = () => {
           updateActionToastData({
             visibility: true,
             title: 'Success',
-            description: `Customers Created Successfully`,
+            description: `${getDescription(
+              createBulkWAHACustomersResponse?.data?.customersUpdatedCount,
+              createBulkWAHACustomersResponse?.data?.customersCreatedCount
+            )} Successfully`,
             type: MultiToastType.SUCCESS,
           })
         );

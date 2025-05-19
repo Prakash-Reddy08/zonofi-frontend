@@ -565,9 +565,9 @@ export const ProductsScreen: React.FC = () => {
         showAddToCart={selectedTab !== 1}
         fetchProducts={getProducts}
         onOpenEditDrawer={() => {
-          setEditOpenedFromList(false);
-          setIsOpenDeatilsDrawer(false);
-          setIsOpenDrawer({ open: true, type: 'edit' });
+          //   setEditOpenedFromList(false);
+          //   setIsOpenDrawer({ open: true, type: 'edit' });
+          onClickEdit(selectedId, selectedProductId);
         }}
         productId={selectedProductId}
       />

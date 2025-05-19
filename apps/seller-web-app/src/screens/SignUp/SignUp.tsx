@@ -163,6 +163,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
       businessCategory: sellerDetails?.category,
+      mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
       planCode: planCode,
     });

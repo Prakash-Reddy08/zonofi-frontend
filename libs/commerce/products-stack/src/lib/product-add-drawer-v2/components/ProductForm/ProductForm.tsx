@@ -11,6 +11,7 @@ import {
   getShowChecklistSidebar,
   getUserId,
   getWorkspaceId,
+  getWorkspaces,
   Product,
   updateActiveTourTooltipIndex,
   useAppSelector,
@@ -82,7 +83,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const workspaces = useAppSelector(getWorkspaces);
 
+  const isHulkFlow =
+  workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
       listHeadDivisionAPI(selectedPrincipal.sellerId);
@@ -165,7 +169,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             ...globalStyles.displayFlex,
           }}
         >
-          {!isEdit ? (
+          {!isEdit && isHulkFlow ? (
             <Tooltip title="Auto Fill Data" arrow>
               <Hoverable>
                 {(isHovered) => (
