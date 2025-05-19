@@ -10,7 +10,7 @@
       "boxQuantity": "Total number of packs included in a single box. Useful for bulk orders and logistics",
       "grossWeight": "Weight of the product including packaging. Used for shipping and freight calculation",
       "netWeight": "Actual weight of the product excluding any packaging",
-      "volume": "Total space occupied by the product (e.g., in cubic centimeters or liters). Important for storage and transport"
+      "volume": "Total space occupied by the product (e.g., in cubic centimeters or litres). Important for storage and transport"
     }
   }
 }
