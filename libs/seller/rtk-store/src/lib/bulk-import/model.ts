@@ -1012,9 +1012,15 @@ export interface GetCredentialsResponse {
     updatedAt: string;
     clientId: string;
     userId: string;
-    teamMember: {
+    teamMember?: {
       employeeName: string;
       employeeCode: string;
+    };
+    attributes?: {
+      download?: {
+        link: string;
+        version: string;
+      }[];
     };
     isActive: boolean;
   }[];

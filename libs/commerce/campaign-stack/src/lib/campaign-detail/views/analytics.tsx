@@ -2,6 +2,7 @@ import {
   CampaignDetails,
   CampaignMessage,
   WhatsappTemplateData,
+  CampaignDataProps
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
@@ -10,7 +11,6 @@ import {
   processText,
 } from '../../create-campaigns/views';
 import dayjs from 'dayjs';
-import { CampaignDataProps } from '../../create-campaigns/CreateCampaigns';
 import _ from 'lodash';
 import {
   globalStyles,

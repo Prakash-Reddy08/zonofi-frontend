@@ -17,9 +17,11 @@ import {
   WhatsappTemplateData,
   CampaignMessage,
   CampaignCustomer,
+  CampaignDataProps,
+  RepeatTypeEnum,
+  TriggerFinders,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
@@ -38,7 +40,7 @@ interface CreateCampaignProps {
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
   customerRefresh?: () => void;
   productRefresh?: () => void;
-  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>
+  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
 }
@@ -90,6 +92,18 @@ const campaignInitialState: CampaignDataProps = {
     dataUrl: '',
   },
   footerText: '',
+  campaignFrequencyEnable: false,
+  campaignFrequency: {
+    startDate: '',
+    startTime: '',
+    repeatFrequency: '1',
+    repeatType: RepeatTypeEnum.DAY,
+    endDate: '',
+    weekDays: '',
+    triggerOnDay: '',
+    triggerOnWeekDay: '',
+    isTriggerOnDay: true,
+  },
 };
 
 export const useCreateCampaign = (props: CreateCampaignProps) => {
@@ -149,7 +163,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     selectedLanguage,
     setSelectedLanguage,
     handleKeyEnter,
-    isNoRecords
+    isNoRecords,
   } = useTemplates();
 
   const cancelUpload = () => {
@@ -389,6 +403,24 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        campaignFrequencyEnable: data_.isRecurring,
+        campaignFrequency: {
+          ...(!_.isEmpty(data_.startDate)
+            ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+            : { startDate: '' }),
+          ...(!_.isEmpty(data_.startDate)
+            ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+            : { startTime: '' }),
+          ...(!_.isEmpty(data_.endDate)
+            ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
+            : { endDate: '' }),
+          repeatFrequency: '1',
+          isTriggerOnDay: true,
+          repeatType: data_.repeatType ?? RepeatTypeEnum.DAY,
+          weekDays: data_.weekDays ?? '',
+          triggerOnDay: data_.triggerOnDay,
+          triggerOnWeekDay: data_.triggerOnDay,
+        },
         scheduleEnable:
           !_.isEmpty(data_.startDate) && !_.isEmpty(data_.endDate),
         productList,
@@ -484,7 +516,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-
   const base64ToFile = (dataURI: string, fileName: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
@@ -497,7 +528,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
     return new File([blob], filename, { type: 'image/png' });
   };
-
 
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
@@ -574,6 +604,73 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             }` || ''
           );
         }
+      }
+    }
+
+    if (campaignData?.campaignFrequencyEnable) {
+      //@ts-ignore
+      formData.append('isRecurring', true);
+      if (campaignData?.campaignFrequency?.startDate) {
+        formData.append(
+          'startDate',
+          `${campaignData?.campaignFrequency?.startDate?.format(
+            'YYYY-MM-DD'
+          )} ${
+            !_.isEmpty(campaignData?.campaignFrequency?.startTime)
+              ? campaignData?.campaignFrequency?.startTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }` || ''
+        );
+      }
+
+      if (campaignData?.campaignFrequency?.endDate) {
+        formData.append(
+          'endDate',
+          `${campaignData?.campaignFrequency?.endDate?.format(
+            'YYYY-MM-DD'
+          )} 00:00:00` || ''
+        );
+      }
+      formData.append(
+        'repeatFrequency',
+        campaignData?.campaignFrequency?.repeatFrequency ?? ''
+      );
+      formData.append(
+        'repeatType',
+        campaignData?.campaignFrequency?.repeatType ?? ''
+      );
+ 
+      if (
+        campaignData?.campaignFrequency?.repeatType === RepeatTypeEnum.MONTH
+      ) {
+        if (campaignData?.campaignFrequency?.isTriggerOnDay) {
+          formData.append(
+            'triggerOnDay',
+            campaignData?.campaignFrequency?.triggerOnDay
+          );
+        } else {
+          formData.append(
+            'triggerOnDay',
+            TriggerFinders[
+              campaignData?.campaignFrequency
+                ?.triggerOnWeekDay as keyof typeof TriggerFinders
+            ] ?? ''
+          );
+          formData.append(
+            'weekDays',
+            TriggerFinders[
+              campaignData?.campaignFrequency
+                ?.weekDays as keyof typeof TriggerFinders
+            ] ?? ''
+          );
+        }
+      } else if (
+        campaignData?.campaignFrequency?.repeatType === RepeatTypeEnum.WEEK
+      ) {
+        formData.append(
+          'weekDays',
+          campaignData?.campaignFrequency?.weekDays ?? ''
+        );
       }
     }
 
@@ -691,16 +788,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           })
         );
       }
-      if (
-        currentStep === 'Preview'
-      ) {
+      if (currentStep === 'Preview') {
         setSuccessModal && setSuccessModal(true);
         cancelUpload();
         setCampaignData(campaignInitialState);
       }
     }
   }, [createCampaignResponse]);
-
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -719,6 +813,54 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       .catch((err) => {
         console.log('err: ', err);
       });
+  };
+
+  const getCampaignFrequencyText = () => {
+    const datePart = campaignData?.campaignFrequency?.startDate;
+    const timePart = campaignData?.campaignFrequency?.startTime;
+    const dateTimeString = `${datePart} ${timePart || '00:00:00'}`;
+    const date = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')
+
+    const startDate = dayjs(date, 'DD/MM/YYYY HH:mm:ss')?.format(
+      'DD/MM/YYYY HH:mm:ss'
+    );
+    switch (campaignData?.campaignFrequency?.repeatType) {
+      case RepeatTypeEnum.DAY:
+        return campaignData?.campaignFrequency?.repeatFrequency === '1'
+          ? `Occurs every day starting ${dayjs(
+              campaignData?.campaignFrequency?.startDate,
+              'DD/MMYYYY HH:mm:ss'
+            )?.valueOf()}`
+          : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} days starting ${startDate}
+        `;
+      case RepeatTypeEnum.WEEK:
+        return campaignData?.campaignFrequency?.repeatFrequency === '1' ||
+          campaignData?.campaignFrequency?.repeatFrequency === ''
+          ? `Occurs every ${campaignData?.campaignFrequency?.weekDays
+              .split('')
+              .map(
+                (char) => TriggerFinders[char as keyof typeof TriggerFinders]
+              )
+              .join(', ')} starting ${startDate}`
+          : `	
+         Occurs every 3 weeks on ${campaignData?.campaignFrequency?.weekDays
+           .split('')
+           .map((char) => TriggerFinders[char as keyof typeof TriggerFinders])
+           .join(', ')} starting ${startDate}`;
+      case RepeatTypeEnum.MONTH:
+        return campaignData?.campaignFrequency?.isTriggerOnDay
+          ? campaignData?.campaignFrequency?.repeatFrequency === '1' ||
+            campaignData?.campaignFrequency?.repeatFrequency === ''
+            ? `Occurs every month on day ${campaignData?.campaignFrequency?.triggerOnDay} starting ${startDate}`
+            : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on day ${campaignData?.campaignFrequency?.triggerOnDay} starting ${startDate}`
+          : campaignData?.campaignFrequency?.repeatFrequency === '1' ||
+            campaignData?.campaignFrequency?.repeatFrequency === ''
+          ? `Occurs every month on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}
+          `
+          : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}`;
+      default:
+        return '';
+    }
   };
 
   return {
@@ -772,6 +914,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     selectedLanguage,
     setSelectedLanguage,
     handleKeyEnter,
-    isNoRecords
+    isNoRecords,
+    getCampaignFrequencyText,
   };
 };

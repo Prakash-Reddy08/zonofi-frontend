@@ -54,6 +54,7 @@ import { LedgerSearchCard } from './LedgerSearchCard';
 import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
 import _ from 'lodash';
+import { ZoButton } from '@zonofi/zo-components';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -834,6 +835,25 @@ export const LedgerScreen: React.FC = () => {
               textContainerStyles={{
                 width: '320px',
               }}
+            />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant ledgers.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
             />
           ) : (
             <EmptyViewNew

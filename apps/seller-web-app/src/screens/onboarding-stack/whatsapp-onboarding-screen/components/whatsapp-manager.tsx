@@ -479,8 +479,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'redington')
               ?.length === 0
-              ? { minHeight: '280px' }
-              : { maxHeight: '280px' }),
+              ? { height: '300px' }
+              : { height: '300px' }),
           }}
         >
           {isDataLoading ? (
@@ -507,9 +507,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   ?.length === 0) && (
                 <EmptyViewNew
                   imageUrl={SHARED_PNGS.NoWabaImage}
-                  heading={'No Payments Availble'}
+                  heading={'No WABA Linked'}
                   text={
-                    'No payments available. Recorded payments will be listed here to help reconcile collections and invoice status'
+                    'No WABA account linked. Connect your WhatsApp Business API account to start managing automated campaigns and messages'
                   }
                   textContainerStyles={{
                     width: '570px',
@@ -567,8 +567,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'WAHA')
               ?.length === 0
-              ? { minHeight: '280px' }
-              : {}),
+              ? { height: '300px' }
+              : { height: '300px' }),
           }}
         >
           {isDataLoading ? (
@@ -595,9 +595,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   ?.length === 0) && (
                 <EmptyViewNew
                   imageUrl={SHARED_PNGS.NoWabaImage}
-                  heading={'No Payments Availble'}
+                  heading={'No personal WhatsApp account linked'}
                   text={
-                    'No payments available. Recorded payments will be listed here to help reconcile collections and invoice status'
+                    'No personal WhatsApp account linked. Connect it to enable manual follow-ups and personalized messaging'
                   }
                   textContainerStyles={{
                     width: '570px',

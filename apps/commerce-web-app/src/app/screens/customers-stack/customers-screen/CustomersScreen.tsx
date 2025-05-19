@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect, useMemo } from 'react';
+import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -17,12 +18,7 @@ import {
   MultiToast,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  EmptyView,
-  PNGS,
-  SVGS,
-  ToastType,
-} from '@zonofi/commerce-design-system';
+import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   clearAppliedFilter,
@@ -63,11 +59,10 @@ import {
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
-  updateIsSidebarStateChanged,
-  updateChecklistItemCompleted,
-  updateChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
-  updateActiveChecklistTaskItem,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -90,7 +85,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
-import { get, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
@@ -99,8 +94,6 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { Button } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import usertour from 'usertour.js';
 import { ZoButton } from '@zonofi/zo-components';
 
 interface SortBy {
@@ -129,7 +122,6 @@ const Customers: React.FC = () => {
 
   const location = useLocation();
 
-  const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
     useState(false);
@@ -194,7 +186,8 @@ const Customers: React.FC = () => {
   );
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -263,57 +256,6 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
-
-  // useEffect(() => {
-  //   let changedChecklistItems = {};
-  //   const reviewCustomerListChecklistData = JSON.parse(
-  //     localStorage.getItem('cachedChecklistItemsSidebar')
-  //   )?.[userId]?.map((item) => {
-  //     changedChecklistItems =
-  //       item?.name === 'Review Customer List'
-  //         ? { ...changedChecklistItems, ...item }
-  //         : {};
-  //     return item?.name === 'Review Customer List'
-  //       ? { ...item, isCompleted: true }
-  //       : item;
-  //   });
-
-  //   console.log(
-  //     'review customer list checklist data : ',
-  //     reviewCustomerListChecklistData
-  //   );
-  //   if (reviewCustomerListChecklistData) {
-  //     console.log('Setting review customer list task as completed : ');
-  //     localStorage.setItem(
-  //       'cachedChecklistItemsSidebar',
-  //       JSON.stringify({ [userId]: reviewCustomerListChecklistData })
-  //     );
-  //     dispatch(updateIsSidebarStateChanged(true));
-  //     dispatch(updateChecklistItemCompleted(changedChecklistItems));
-  //   }
-  // }, []);
-
-  useEffect(() => {
-    isChecklistSidebarRendering &&
-      (() => {
-        dispatch(updateChecklistItemCompleted('Review Customer List'));
-        // setTimeout(
-        //   () =>
-        //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
-        //   5000
-        // );
-      })();
-  }, [location]);
-
-  const navigateBackToHome = () => {
-    isChecklistSidebarRendering && navigate(ALL_ROUTES.HOME_PAGE.path);
-  };
-
-  useEffect(() => {
-    (window as any).setIsCustomerDetailsDrawerOpen =
-      setIsCustomerDetailsDrawerOpen;
-    (window as any).navigateBackToHome = navigateBackToHome;
-  }, []);
 
   useEffect(() => {
     if (location.state) {
@@ -765,40 +707,6 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
 
-  // useEffect(() => {
-  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
-  //     'cachedChecklistItemsSidebar'
-  //   );
-  //   try {
-  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
-  //       : {};
-  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
-  //       const updatedCurrentChecklistSidebarStatus =
-  //         currentChecklistSidebarStatus[userId]?.map((item) => {
-  //           return item?.name === 'Review Customer List'
-  //             ? { ...item, isCompleted: true }
-  //             : item;
-  //         });
-  //       console.log(
-  //         'Updating sidebar review customer list status : ',
-  //         updatedCurrentChecklistSidebarStatus
-  //       );
-  //       localStorage.setItem(
-  //         'cachedChecklistItemsSidebar',
-  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-  //       );
-  //       dispatch(
-  //         updateChecklistSidebarCompletionStatus({
-  //           [userId]: updatedCurrentChecklistSidebarStatus,
-  //         })
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('Error setting the local state: ', e);
-  //   }
-  // }, []);
-
   const goToSyncCustomers = () => {
     return navigateFunctions.navigateToSyncCustomers();
   };
@@ -812,6 +720,7 @@ const Customers: React.FC = () => {
             onOpen={() => {
               setPopup(true);
               setFormEdited(false);
+              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
             }}
             onClose={() => {
               setFormEdited(true);
@@ -858,7 +767,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -894,6 +803,7 @@ const Customers: React.FC = () => {
                 <Hoverable>
                   {(hovered) => (
                     <div
+                      className="tour-customer-add-button-selector"
                       onClick={() => {
                         setIsOpenDrawer({ open: true, type: 'new' });
                         setPopup(false);
@@ -972,6 +882,60 @@ const Customers: React.FC = () => {
                     <div
                       onClick={() => {
                         setSelectedAction(
+                          selectedAction === CustomerActions.BulkUpload
+                            ? ''
+                            : CustomerActions.BulkUpload
+                        );
+                        goToUploadOrder();
+                      }}
+                      style={{
+                        backgroundColor:
+                          selectedAction === CustomerActions.BulkUpload ||
+                          hovered
+                            ? '#e8f4fb'
+                            : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.BulkUploadIcon}
+                          width={18}
+                          height={18}
+                          colors={{
+                            fill:
+                              selectedAction ===
+                                CustomerActions.SyncFromWhatApp || hovered
+                                ? '#000'
+                                : '#000',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color:
+                                selectedAction ===
+                                  CustomerActions.SyncFromWhatApp || hovered
+                                  ? theme.text.primary
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              paddingLeft: 8,
+                            },
+                          ]}
+                        >
+                          {CustomerActions.BulkUpload}
+                        </Text>
+                      </View>
+                    </div>
+                  )}
+                </Hoverable>
+
+                <Hoverable>
+                  {(hovered) => (
+                    <div
+                      onClick={() => {
+                        goToUploadOrder();
+                        setSelectedAction(
                           selectedAction === CustomerActions.SyncFromWhatApp
                             ? ''
                             : CustomerActions.SyncFromWhatApp
@@ -1014,58 +978,6 @@ const Customers: React.FC = () => {
                           ]}
                         >
                           {CustomerActions.SyncFromWhatApp}
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        setSelectedAction(
-                          selectedAction === CustomerActions.BulkUpload
-                            ? ''
-                            : CustomerActions.BulkUpload
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.BulkUpload ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.BulkUploadIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.BulkUpload ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction === CustomerActions.BulkUpload ||
-                                hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.BulkUpload}
                         </Text>
                       </View>
                     </div>
@@ -1414,7 +1326,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector"
+                className="joyride-add-customer-selector"
               >
                 <span>Add Customer</span>
               </Button>
@@ -1911,30 +1823,15 @@ const Customers: React.FC = () => {
   }, [selectedId, isCustomerDetailsDrawerOpen]);
 
   useEffect(() => {
-    if (
-      locationStates &&
-      locationStates?.openDrawer &&
-      locationStates?.openDrawer === 'add'
-    ) {
-      setIsOpenDrawer({ open: true, type: 'new' });
-      setSelectedAction(
-        selectedAction === CustomerActions.AddCustomer
-          ? ''
-          : CustomerActions.AddCustomer
-      );
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
-        state: {
-          ...locationStates,
-          openDrawer: null,
-        },
-        replace: true,
-      });
+    if (isTourActive) {
+      if (![2, 3, 5]?.includes(currentTourStepIndex)) {
+        setIsCustomerDetailsDrawerOpen(false);
+      }
+      if (currentTourStepIndex !== 4) {
+        setIsOpenDrawer({ open: false, type: 'new' });
+      }
     }
-  }, [location]);
-
-  useEffect(() => {
-    console.log('isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
-  }, [isCustomerDetailsDrawerOpen]);
+  }, [currentTourStepIndex, isTourActive]);
 
   return (
     <>
@@ -1964,6 +1861,7 @@ const Customers: React.FC = () => {
             isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
+          position: 'relative',
           borderRadius: 6,
           borderWidth: 1,
           borderStyle: 'solid',
@@ -2153,6 +2051,25 @@ const Customers: React.FC = () => {
                 width: '320px',
               }}
             />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant customers.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoCustomersImage}
@@ -2185,6 +2102,7 @@ const Customers: React.FC = () => {
               flexDirection: 'column',
             }}
             className="customer-screen-list-view"
+            id="tour-customer-step-1"
           >
             <CustomersData
               customersList={listData}
@@ -2312,6 +2230,7 @@ const Customers: React.FC = () => {
         setFormEdited={setFormEdited}
         setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
+        customerDetailsError={getCustomerDetailsResponse?.isError}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}
         selectedId={0}

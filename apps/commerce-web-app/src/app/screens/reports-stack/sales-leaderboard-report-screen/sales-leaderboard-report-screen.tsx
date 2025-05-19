@@ -4,7 +4,11 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  clearAppliedFilter,
+  dispatch,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import {
   EmptyViewNew,
   SHARED_PNGS,
@@ -25,6 +29,8 @@ import {
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-leaderboard-report-screen.scss';
 import { useSalesLeaderboardReport } from './hooks/useSalesLeaderboardReport';
+import { isEmpty } from 'lodash';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface SalesLeaderboardReportScreenProps {}
 
@@ -71,6 +77,7 @@ export const SalesLeaderboardReportScreen: React.FC<
     openTeamDetailsDrawer,
     setSelectedTab,
     selectedTab,
+    appliedFilters,
   } = useSalesLeaderboardReport();
 
   console.log('tableData', tableData);
@@ -175,6 +182,25 @@ export const SalesLeaderboardReportScreen: React.FC<
                 textContainerStyles={{
                   width: '320px',
                 }}
+              />
+            ) : !isEmpty(
+                Object.entries(appliedFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant reports.'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      dispatch(clearAppliedFilter());
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
               />
             ) : (
               <EmptyViewNew

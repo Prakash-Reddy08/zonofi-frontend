@@ -4,6 +4,7 @@ import {
   AppListCodes,
   dispatch,
   ErrorVariants,
+  GetAppsListResponse,
   getWorkspace,
   getWorkspaceId,
   showToast,
@@ -30,6 +31,8 @@ interface UseIntegrationDetailProps {
   appId?: string;
   isInstallView?: boolean;
   navigateToDataSyncTab?: () => void;
+  navigateToAppsTab?: () => void;
+  appListData?: GetAppsListResponse[];
 }
 
 export const useIntegrationDetail = ({
@@ -39,6 +42,8 @@ export const useIntegrationDetail = ({
   appId,
   isInstallView,
   navigateToDataSyncTab,
+  navigateToAppsTab,
+  appListData,
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -143,6 +148,13 @@ export const useIntegrationDetail = ({
     setIsInstallModalOpen(false);
   };
 
+  const onDownloadZosync = () => {
+    const url = appListData?.find((app) => app?.code === AppListCodes.CUSTOM)
+      ?.attributes?.download?.[0]?.link;
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
   const handleSuccessDone = () => {
     setIsSuccessModalOpen(false);
     handleBack();
@@ -155,6 +167,7 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
+    navigateToAppsTab?.();
   };
   const getDescription = () => {
     switch (id) {
@@ -306,8 +319,8 @@ export const useIntegrationDetail = ({
           createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
           createdBy: (
             <div className="apps-integration-customer-detail primary-font-regular">
-              <ZoAvatar title={item.teamMember.employeeName || 'Unknown'} />
-              {item.teamMember.employeeName || 'Unknown'}
+              <ZoAvatar title={item?.teamMember?.employeeName || 'Unknown'} />
+              {item?.teamMember?.employeeName || 'Unknown'}
             </div>
           ),
           actions: (
@@ -340,14 +353,8 @@ export const useIntegrationDetail = ({
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
       setIsSuccessModalOpen(true);
-      setInstalled(true);
     }
   }, [installAppAPIResponse]);
-  useEffect(() => {
-    if (unInstallAppAPIResponse?.isSuccess) {
-      setInstalled(false);
-    }
-  }, [unInstallAppAPIResponse]);
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
@@ -407,5 +414,6 @@ export const useIntegrationDetail = ({
     generateCredentialsResponse,
     openConfigSettings,
     setOpenConfigSettings,
+    onDownloadZosync,
   };
 };

@@ -17,13 +17,12 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
-  isOpenDrawerProps,
-  updateChecklistItemCompleted,
   dispatch,
   getShowChecklistSidebar,
   getChecklistSidebarCompletionStatus,
   getUserId,
-  updateActiveChecklistTaskItem,
+  getIsTourActive,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -33,7 +32,12 @@ import {
   CustomerAttribute,
 } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CustomBeacon,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
 import { useNavigate } from 'react-router-dom';
 
@@ -135,6 +139,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const updatedChecklistSidebarStatus = useAppSelector(
     getChecklistSidebarCompletionStatus
   );
+
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -252,6 +258,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
   return !isOtherDetailsOpen ? (
     <div
+      className={`joyride-${isEdit ? 'edit' : 'add'}-customer-drawer`}
       style={{
         height: '100%',
         display: 'flex',
@@ -281,7 +288,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
           <img
             src={SHARED_SVGS.CloseIconNew}
-            className="close-button"
+            className="close-button tour-customer-drawer-close-icon"
             onClick={onCancel}
           />
         </div>
@@ -604,50 +611,30 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // endIcon={<ArrowForwardIcon />}
             onClick={onCancel}
           />
-          <ZoButton
-            className="customer-details-add-customer-button font-semiBold"
-            style={{ width: '48%' }}
-            label={
-              isLoading
-                ? 'Adding...'
-                : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
-            }
-            variant="primary"
-            size="medium"
-            shape="squared"
-            startIcon={isLoading ? null : <Check size={20} />}
-            isLoading={isLoading}
-            // disabled={isLoading || isLoadingProduct}
-            onClick={() => {
-              isChecklistSidebarRendering &&
-                !isLoading &&
-                !isEdit &&
-                (() => {
-                  !updatedChecklistSidebarStatus?.[userId]?.find(
-                    (item) => item?.title === 'Add Customer'
-                  )?.isCompleted &&
-                    (() => {
-                      dispatch(updateChecklistItemCompleted('Add Customer'));
-                      // dispatch(
-                      //   updateActiveChecklistTaskItem('Review Product List')
-                      // );
-                    })();
-                  dispatch(
-                    updateActiveChecklistTaskItem('Review Product List')
-                  );
-                })();
-              submitForm(formData);
-              isChecklistSidebarRendering &&
-                !isLoading &&
-                !isEdit &&
-                !updatedChecklistSidebarStatus?.[userId]?.find(
-                  (item) => item?.title === 'Add Customer'
-                )?.isCompleted &&
-                navigate(ALL_ROUTES.HOME_PAGE.path);
-            }}
-          />
+          <div style={{ position: 'relative', flex: 1 }}>
+            <ZoButton
+              className="customer-details-add-customer-button font-semiBold"
+              label={
+                isLoading
+                  ? 'Adding...'
+                  : isEdit
+                  ? 'Update Customer'
+                  : 'Add Customer'
+              }
+              variant="primary"
+              size="medium"
+              shape="squared"
+              startIcon={isLoading ? null : <Check size={20} />}
+              isLoading={isLoading}
+              // disabled={isLoading || isLoadingProduct}
+              onClick={() => {
+                submitForm(formData);
+              }}
+            />
+            {currentTourStepIndex === 4 && (
+              <CustomBeacon style={{ top: '10%', left: '50%' }} />
+            )}
+          </div>
         </div>
       </form>
     </div>

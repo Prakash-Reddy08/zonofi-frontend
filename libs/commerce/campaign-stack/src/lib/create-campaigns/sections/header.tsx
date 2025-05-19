@@ -15,14 +15,13 @@ import {
   getShowChecklistSidebar,
   getUserId,
   PublishStatus,
-  updateChecklistItemCompleted,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
@@ -311,7 +310,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
-                        _.isEmpty(campaignData.startDate) ? true : false
+                        campaignData.scheduleEnable ? false : true
                       );
                       setPublishNow &&
                         setPublishNow(
@@ -326,10 +325,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       isChecklistSidebarRendering &&
                         !updatedChecklistItemsStatus[userId]?.find(
                           (item) => item?.title === 'Create Campaign'
-                        )?.isCompleted &&
-                        dispatch(
-                          updateChecklistItemCompleted('Create Campaign')
-                        );
+                        )?.isCompleted;
                       onButtonClick();
                       isChecklistSidebarRendering &&
                         !updatedChecklistItemsStatus[userId]?.find(

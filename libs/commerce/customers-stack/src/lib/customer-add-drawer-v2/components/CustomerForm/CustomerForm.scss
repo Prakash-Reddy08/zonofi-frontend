@@ -59,7 +59,7 @@ $font-family: 'Segoe-UI-VF';
 
     &:hover {
       color: $text-color;
-      background-color: #EBF6FD;
+      background-color: #ebf6fd;
       color: $primary-color;
     }
   }
@@ -368,7 +368,7 @@ $font-family: 'Segoe-UI-VF';
   }
 
   &:hover .chevron-icon {
-    color: #32A7E8;
+    color: #32a7e8;
   }
 
   &:hover {
@@ -416,7 +416,6 @@ $font-family: 'Segoe-UI-VF';
 //   )!important;
 // }
 
-
 @media screen and (max-width: 1440px) {
   .customer-form-header h2 {
     font-size: 14px;
@@ -443,4 +442,21 @@ $font-family: 'Segoe-UI-VF';
   .other-details-button-container h3 {
     font-size: 16px;
   }
+}
+
+.customer-add-drawer-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  flex: 1;
+}
+.customer-details-error-message {
+  font-family: 'Segoe-UI-regular';
+  padding: 12px 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  font-size: 16px;
 }

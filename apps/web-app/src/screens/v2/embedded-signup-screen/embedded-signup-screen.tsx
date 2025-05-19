@@ -7,6 +7,48 @@ import { useSearchParams } from 'react-router-dom';
 import { PNGS } from '@zonofi/zono-money-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
+
+export enum AbandonedFlowScreens {
+  BUSINESS_ACCOUNT_SELECTION = "BUSINESS_ACCOUNT_SELECTION",
+  WABA_PHONE_PROFILE_PICKER = "WABA_PHONE_PROFILE_PICKER",
+  WHATSAPP_BUSINESS_PROFILE_SETUP = "WHATSAPP_BUSINESS_PROFILE_SETUP",
+  PHONE_NUMBER_SETUP = "PHONE_NUMBER_SETUP",
+  PHONE_NUMBER_VERIFICATION = "PHONE_NUMBER_VERIFICATION",
+  PERMISSIONS = "PERMISSIONS",
+}
+
+export interface EmbeddedSignUpSuccessData {
+  phone_number_id: string;
+  waba_id: string;
+}
+
+export interface EmbeddedSignUpAbandonedData {
+  current_step: AbandonedFlowScreens;
+}
+
+export interface EmbeddedSignUpErrorData {
+  error_message: string;
+}
+
+export interface EmbeddedSignUpFinishDTO {
+  event: "FINISH";
+  data: EmbeddedSignUpSuccessData;
+  esLinkID: string;
+}
+
+export interface EmbeddedSignUpCancelDTO {
+  event: "CANCEL";
+  data: EmbeddedSignUpAbandonedData;
+  esLinkID: string;
+}
+
+export interface EmbeddedSignUpErrorDTO {
+  event: "ERROR";
+  data: EmbeddedSignUpErrorData;
+  esLinkID: string;
+}
+
+export type EmbeddedSignUpDTO = EmbeddedSignUpFinishDTO | EmbeddedSignUpCancelDTO | EmbeddedSignUpErrorDTO;
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
   const appURL = getConfigValue('LOGIN');
@@ -81,16 +123,23 @@ export const EmbeddedSignupScreen: React.FC = () => {
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           console.log('message event: ', data); // remove after testing
-          // your code goes here
-          embeddedSignupCallback({
+          let payload = {
             sellerWorkspaceId: sellerWorkspaceId,
             event: data.event,
             esLinkID: esLinkId,
-            data: {
-              phone_number_id: data.data.phone_number_id,
-              waba_id: data.data.waba_id,
-            },
-          });
+          }
+          if(data.event === 'START'){
+            
+          } else if (data.event === 'CANCEL'){
+            payload.data.current_step = data.data.current_step;
+          } else if (data.event === 'ERROR'){
+            payload.data.error_message = data.data.error_message;
+          } else if (data.event === 'FINISH'){
+            payload.data.phone_number_id = data.data.phone_number_id;
+            payload.data.waba_id = data.data.waba_id;
+          }
+          // your code goes here
+          embeddedSignupCallback(payload);
         }
       } catch {
         console.log('message event: ', event.data); // remove after testing
@@ -113,18 +162,19 @@ export const EmbeddedSignupScreen: React.FC = () => {
       window.FB.login(
         function (response) {
           console.log(response, 'response ===========>');
-          embeddedSignupCallback({
-            event: 'START',
-            esLinkID: esLinkId,
-            sellerWorkspaceId: sellerWorkspaceId,
-            data: {
-              phone_number_id: '',
-              waba_id: '',
-            },
-          });
+          
           if (response.authResponse) {
             console.log(response, 'response');
           } else {
+            embeddedSignupCallback({
+              event: 'CANCEL',
+              esLinkID: esLinkId,
+              sellerWorkspaceId: sellerWorkspaceId,
+              data: {
+                current_step: 'not_started',
+                
+              },
+            });
             console.log('User cancelled login or did not fully authorize.');
           }
         },
@@ -204,13 +254,13 @@ export const EmbeddedSignupScreen: React.FC = () => {
             <h1>
               {isSuccess
                 ? 'WhatsApp account created successfully!'
-                : 'WhatsApp Account Manager'}
+                : 'WABA Sign-up launcher'}
             </h1>
             <p>
               {isSuccess
                 ? `Now click on "Go to Zotok App" button to navigate back to 
 complete the flow.`
-                : 'You can get started to sign up with WhatsApp business manager'}
+                : 'The launcher will launch the Facebook business portal in a browser pop-up and will navigate you through the step by step flow. Click on the "Launch" button to start the flow.'}
             </p>
           </div>
 
@@ -255,13 +305,19 @@ complete the flow.`
                   // Open URL in new tab instead of redirecting current page
                   window.open(appURL, '_blank');
                 } else {
+                  embeddedSignupCallback({
+                    event: 'START',
+                    esLinkID: esLinkId,
+                    sellerWorkspaceId: sellerWorkspaceId,
+                    data: {}
+                  });
                   launchWhatsAppSignup();
                 }
               }}
               className="card__button"
               style={{ width: 250, padding: '0.75rem 2rem' }}
             >
-              {isSuccess ? 'Go to Zotok App' : 'Get Started'}
+              {isSuccess ? 'Go to Zotok App' : 'Launch Embedded Sign up'}
             </button>
           </div>
         </div>

@@ -6,11 +6,14 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  clearAppliedFilter,
   dispatch,
+  getAppliedFilters,
   ListInputItemOptions,
   ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   updateColumnToggleState,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   EmptyViewNew,
@@ -38,9 +41,11 @@ import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceRepo
 import { useNavigate } from 'react-router-dom';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 import { ZoButton } from '@zonofi/zo-components';
+import { isEmpty } from 'lodash';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const navigate = useNavigate();
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const { theme } = useContext(ThemeContext);
   const {
     searchText,
@@ -190,7 +195,8 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSiftFilterView />
+        {/* <AppliedSmartFilterView /> */}
         <div className="customer-performance-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
@@ -208,6 +214,25 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
                 textContainerStyles={{
                   width: '320px',
                 }}
+              />
+            ) : !isEmpty(
+                Object.entries(appliedFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant reports.'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      dispatch(clearAppliedFilter());
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
               />
             ) : (
               <EmptyViewNew

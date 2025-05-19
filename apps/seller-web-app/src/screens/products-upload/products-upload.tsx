@@ -50,6 +50,8 @@ export const ProductsUpload: React.FC = () => {
         {activeStep === 'Upload File' ? (
           <div className="upload-products-file">
             <UploadOrder
+              heading="Upload Product Bulk file"
+              text="No customers have been added yet. You’ll need to select a customer to start adding products to the cart."
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
             />

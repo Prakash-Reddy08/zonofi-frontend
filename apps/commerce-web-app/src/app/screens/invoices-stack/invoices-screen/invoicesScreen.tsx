@@ -11,7 +11,7 @@ import {
 } from '@zonofi/commerce-invoices-stack';
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
@@ -48,6 +48,7 @@ import {
   updateActionToastData,
   updateActionToastDataVisibility,
   getActionToastData,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -66,7 +67,7 @@ import {
   PaymentReminderDrawer,
   SendInvoiceDrawer,
 } from '@zonofi/commerce-common';
-import { ZoToast } from '@zonofi/zo-components';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { Tooltip } from '@mui/material';
 import { principalInvoiceScreenConfig } from '../principalInvoiceConfig';
 interface searchInvoice {
@@ -650,6 +651,26 @@ export const InvoicesScreen: React.FC = () => {
                 openSendInvoiceDrawer={openSendInvoiceDrawer}
                 setOpenSendInvoiceDrawer={setOpenSendInvoiceDrawer}
                 setSelectedInvoiceId={setSelectedInvoiceId}
+              />
+            ) : appliedFilters &&
+              !isEmpty(
+                Object.entries(appliedFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant invoice.'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      dispatch(clearAppliedFilter());
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
               />
             ) : isSearchShow ? (
               <EmptyViewNew

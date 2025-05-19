@@ -368,7 +368,7 @@ export enum CustomerActions {
   DownloadCustomers = 'Download Customers',
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
-  SyncFromWhatApp = 'Sync from WhatsApp'
+  SyncFromWhatApp = 'Sync from WhatsApp',
 }
 
 export interface CustomerData {
@@ -860,6 +860,7 @@ export interface CustomerSearchResponse {
   segments: CustomerSegment[];
   teamMembers: customerDetailTeamMemberResponse[];
   attributeValues?: Record<string, string | string[]>;
+  importSource?: string;
 }
 
 export interface CustomerPriceList {
@@ -964,7 +965,7 @@ export interface InActiveCustomerRequest {
 export interface CustomerDetailsData {
   inviteId: string;
   id?: string;
-  shippingPincode: string | number | Element | undefined;
+  shippingPincode?: string;
   customerCode: string;
   phoneNumber: string;
   phoneNumber2: string;
@@ -993,6 +994,7 @@ export interface CustomerDetailsData {
   segments?: CustomerSegment[];
   routes?: CustomerRoute[];
   teamMembers?: customerDetailTeamMemberResponse[];
+  importSource?: string;
 }
 
 export interface CreateCustomerRequest {

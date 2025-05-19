@@ -15,12 +15,18 @@ import {
   globalStyles,
   SuccessModal,
   CustomSvg,
+  EmptyViewNew,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
-import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
+import {
+  GetStatus,
+  GetString,
+  KebabMenu,
+  ZoButton,
+} from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -33,12 +39,12 @@ import {
   updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
-  updateChecklistItemCompleted,
   getShowChecklistSidebar,
   useAppSelector,
-  updateActiveChecklistTaskItem,
   getChecklistSidebarCompletionStatus,
   getUserId,
+  updateActiveChecklistItemIndex,
+  getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -71,15 +77,11 @@ export const CampaignScreen: React.FC<{}> = () => {
     campaignDayWiseReport,
     publishNow,
     setPublishNow,
+    searchKey,
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
-
-  const userId = useAppSelector(getUserId);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
@@ -87,19 +89,12 @@ export const CampaignScreen: React.FC<{}> = () => {
         <div
           className="campaign-screen-img-desc"
           onClick={() => {
+            dispatch(
+              updateActiveChecklistItemIndex(activeChecklistItemIndex + 1)
+            );
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
-            isChecklistSidebarRendering &&
-              !updatedChecklistItemsStatus[userId]?.find(
-                (item) => item?.title === 'View and Edit Campaigns'
-              )?.isCompleted &&
-              (() => {
-                dispatch(
-                  updateChecklistItemCompleted('View and Edit Campaign')
-                );
-                dispatch(updateActiveChecklistTaskItem('Create Campaign'));
-              })();
           }}
         >
           <img
@@ -267,21 +262,6 @@ export const CampaignScreen: React.FC<{}> = () => {
   };
   console.log('successModal', successModal);
 
-  useEffect(() => {
-    isChecklistSidebarRendering &&
-      updatedChecklistItemsStatus[userId]?.find(
-        (item) => item?.title === 'View and Edit Campaigns'
-      )?.isCompleted &&
-      (() => {
-        dispatch(updateChecklistItemCompleted('Review Campaign List'));
-        // setTimeout(
-        //   () =>
-        //     dispatch(updateActiveChecklistTaskItem('View and Edit Campaigns')),
-        //   5000
-        // );
-      })();
-  }, []);
-
   return (
     <>
       <div
@@ -398,25 +378,47 @@ export const CampaignScreen: React.FC<{}> = () => {
                     <TableSkeleton columnCount={5} />
                   </div>
                 ) : campaignListResponse?.data?.data?.length === 0 ? (
-                  <EmptyView
-                    header={'No campaign yet!'}
-                    subHeader={'No problem — let’s start one!'}
-                    headerStyle={{ marginTop: -4 }}
-                    justifyContent={'flex-start'}
-                    action={{
-                      text: 'Create Campaign',
-                      function: () => {
-                        setOpenCreateCampaign(true);
-                      },
-                    }}
-                    icon={
-                      <img
-                        src={SHARED_PNGS.CampaignIcon}
-                        alt=""
-                        style={{ height: 173, width: 174, marginLeft: 20 }}
-                      />
-                    }
-                  />
+                  searchKey ? (
+                    <EmptyViewNew
+                      imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                      heading={'No Search Results Found'}
+                      text={
+                        'We couldn’t find any campaigns matching your search. Try a different keyword.'
+                      }
+                      textContainerStyles={{
+                        width: '320px',
+                      }}
+                    />
+                  ) : (
+                    <EmptyViewNew
+                      imageUrl={SHARED_PNGS.NoCampaignsImage}
+                      heading="No Campaigns Available"
+                      text="This section lists all campaigns with details like name, audience, and performance. Insights will populate once campaigns are active"
+                      textContainerStyles={{
+                        width: '730px',
+                      }}
+                      button={
+                        <ZoButton
+                          onClick={() => {
+                            setOpenCreateCampaign(true);
+                          }}
+                          label={'Create'}
+                          startIcon={
+                            <img
+                              src={SHARED_SVGS.IconPlus}
+                              width={20}
+                              height={20}
+                            />
+                          }
+                          style={{
+                            width: '100px',
+                            color: '#ffffff',
+                            fontSize: '14px',
+                          }}
+                        />
+                      }
+                    />
+                  )
                 ) : (
                   <AllInclusiveTable
                     columns={columns}

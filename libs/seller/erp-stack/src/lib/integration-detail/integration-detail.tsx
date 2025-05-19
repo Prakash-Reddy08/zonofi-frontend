@@ -6,7 +6,7 @@ import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
 import { ZoButton } from '@zonofi/zo-components';
-import { AppListCodes } from '@zonofi/seller-rtk-store';
+import { AppListCodes, GetAppsListResponse } from '@zonofi/seller-rtk-store';
 import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 import { UploadWithZosyncDownload } from './upload-with-zosync-download';
 import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
@@ -49,6 +49,8 @@ interface IntegrationDetailProps {
   isInstallView?: boolean;
   appId?: string;
   navigateToDataSyncTab?: () => void;
+  navigateToAppsTab?: () => void;
+  appListData?: GetAppsListResponse[];
 }
 export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   availableIntegrations,
@@ -57,6 +59,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   appId,
   isInstallView,
   navigateToDataSyncTab,
+  navigateToAppsTab,
+  appListData,
 }) => {
   const {
     integration,
@@ -84,6 +88,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     generateCredentialsResponse,
     openConfigSettings,
     setOpenConfigSettings,
+    onDownloadZosync,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -91,6 +96,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     appId,
     isInstallView,
     navigateToDataSyncTab,
+    navigateToAppsTab,
+    appListData,
   });
   return (
     <>
@@ -171,7 +178,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         {installed && AppListCodes.TALLY === id && (
           <UploadWithZosyncDownload
             onFileUpload={onFileUpload}
-            onZoSyncDownload={() => {}}
+            onZoSyncDownload={onDownloadZosync}
             header={'Choose how you want to configure your Tally setup below.'}
             uploadConfig={{
               acceptedFileTypes: ['text/xml'],
@@ -186,7 +193,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         {installed && [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) && (
           <UploadWithZosyncDownload
             onFileUpload={onFileUpload}
-            onZoSyncDownload={() => {}}
+            onZoSyncDownload={onDownloadZosync}
             header={'Choose how you want to sync your data.'}
             uploadConfig={{
               acceptedFileTypes: [
