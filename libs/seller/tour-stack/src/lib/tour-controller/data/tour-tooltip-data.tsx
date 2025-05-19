@@ -1,6 +1,6 @@
 import {
   dispatch,
-  updateActiveChecklistTaskItem,
+  updateActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -9,7 +9,8 @@ import { Step } from 'react-joyride';
 
 export const TourTooltipData = (
   waitForDrawer: any,
-  currentTourStepIndex: any
+  currentTourStepIndex: number,
+  currentChecklistItemIndex: number
 ): Step[][] => {
   console.log('tooltip data called');
   return [
@@ -50,8 +51,10 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            dispatch(updateActiveChecklistTaskItem('View and Edit Customers'));
             primaryProps.onClick(e);
+            dispatch(
+              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
+            );
           },
           goBack: false,
         },
@@ -96,7 +99,7 @@ export const TourTooltipData = (
               <span role="img" aria-label="pointer">
                 👉
               </span>{' '}
-              Click Next to learn how to edit these details
+              Click Next to learn how to edit these details.
             </span>
           </div>
         ),
@@ -121,7 +124,6 @@ export const TourTooltipData = (
             backProps: { onClick: (arg0: any) => void },
             skipProps: any
           ) => {
-            // dispatch(updateCloseDrawer('details'));
             backProps.onClick(e);
           },
           goBack: true,
@@ -175,7 +177,6 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            // dispatch(updateCloseDrawer('edit'));
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
           stepsToSkip: 3,
@@ -313,7 +314,21 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            dispatch(updateActiveTourTooltipIndex(7));
+            backProps.onClick(e);
+          },
+          onAddClick: async (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {},
+          onSkipClick: (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
         },
       },
@@ -440,15 +455,23 @@ export const TourTooltipData = (
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',
-          onClick: () => {
-            dispatch(updateActiveChecklistTaskItem('View and Edit Products'));
+          onClick: (
+            e: any,
+            primaryProps: { onClick: (arg0: any) => void },
+            backProps: any,
+            skipProps: any
+          ) => {
+            dispatch(
+              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
+            );
+            primaryProps.onClick(e);
           },
           goBack: false,
         },
       },
       {
         target:
-          '.fixActionColumn.product-data-table .generic-table.table tbody tr td:nth-child(2) div',
+          '.fixActionColumn.product-data-table .generic-table.table tbody tr td:nth-child(1) div',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -465,7 +488,6 @@ export const TourTooltipData = (
         ),
         placement: 'right',
         spotlightClicks: true,
-
         data: { tooltip: true, goBack: false },
       },
       {
@@ -477,14 +499,14 @@ export const TourTooltipData = (
               product Details
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              You’ll be able to see contact info, assigned segments, routes,
-              teams, and everything needed about the product.
+              You’ll be able to view and manage product specs like MOQ,Pack
+              size, unit ,category, and SKU Code.
               <br />
               <br />
               <span role="img" aria-label="pointer">
                 👉
               </span>{' '}
-              Click Next to learn how to edit these details
+              Next to learn how to edit these fields.
             </span>
           </div>
         ),
@@ -494,10 +516,13 @@ export const TourTooltipData = (
         data: {
           step: 2,
           totalSteps: 3,
-          buttonName: 'Skip',
+          buttonName: 'Next',
           goBack: true,
-          onClick: () => {
-            // dispatch(updateCloseDrawer('details'));
+          onBackClick: (e, primaryProps, backProps, skipProps) => {
+            backProps.onClick(e);
+          },
+          onClick: (e, primaryProps, closeProps, skipProps) => {
+            primaryProps.onClick(e);
           },
         },
       },
@@ -524,9 +549,37 @@ export const TourTooltipData = (
         data: {
           step: 2,
           totalSteps: 3,
-          buttonName: 'Edit',
-          extraButton: 'Skip',
-          endIcon: SHARED_SVGS.EditPencilIconWhite,
+          buttonName: 'Skip',
+          editButton: true,
+          onEditClick: async (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
+            const editCustomerButton = document.querySelector(
+              '.edit-button-products'
+            ) as HTMLElement;
+            editCustomerButton?.click();
+            try {
+              await waitForDrawer('.joyride-edit-product-drawer');
+              console.log('drawer data loaded ');
+              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+            } catch (error) {
+              console.error('Tour progression failed:', error);
+            }
+          },
+          onBackClick: (e, primaryProps, backProps, skipProps) => {
+            backProps.onClick(e);
+          },
+          onSkipClick: (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+          },
           goBack: true,
         },
       },
@@ -555,10 +608,16 @@ export const TourTooltipData = (
           totalSteps: 3,
           buttonName: 'Skip',
           goBack: true,
+          onSkipClick: (e, primaryProps, backProps, skipProps) => {
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+          },
+          onBackClick: (e, primaryProps, backProps, skipProps) => {
+            backProps.onClick(e);
+          },
         },
       },
       {
-        target: '.product-details-drawer-close-icon',
+        target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -578,48 +637,44 @@ export const TourTooltipData = (
         data: { tooltip: true, goBack: false },
       },
       {
-        target: '.joyride-add-product-selector',
+        target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Add product
+              Edit Product
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              <span role="img" aria-label="rocket">
-                🚀
-              </span>{' '}
-              Quickly input new product details to expand your product database
-              and enhance your business relationships.
+              Tap on a edit button to
+              <span className="primary-font-semibold">“edit product”.</span>
+              <br />
+              <br />
+              <span className="tour-guide-popup-container-content-description-note">
+                Note: Click on “Skip” to skip the step.
+              </span>
             </span>
           </div>
         ),
-        placement: 'bottom-start',
+        placement: 'left-end',
         spotlightClicks: true,
-        offset: 0,
-        data: {
-          step: 3,
-          totalSteps: 3,
-          buttonName: 'Done',
-          endIcon: SHARED_SVGS.Task_Done,
-          fill: 'white',
-          goBack: true,
-        },
+        data: { tooltip: true, goBack: false },
       },
       {
         target: '.joyride-add-product-selector',
-        spotlightPadding: 5,
+        spotlightPadding: 7,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
               Add product
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Use the Add product button to manually enter a new product.
+              <span className="primary-font-semibold">Click Add Product</span>{' '}
+              to create a new SKU manually. You’ll be able to input product
+              name, pricing, pack size, and map it to a brand or category.
               <br />
               <br />
               <span className="primary-font-regular">
-                Fill in company name, mobile number, and route details.
+                Use Auto-Fill to try this quickly with test data.
               </span>
             </span>
           </div>
@@ -628,18 +683,69 @@ export const TourTooltipData = (
         spotlightClicks: true,
         offset: 0,
         data: {
-          step: 3,
-          totalSteps: 3,
-          buttonName: 'Add',
-          extraButton: 'Skip',
-          endIcon: SHARED_SVGS.AddCircleComp,
-          fill: 'white',
-          goBack: true,
+          tooltip: true,
+          goBack: false,
         },
       },
       {
-        target: '.create-products-auto-fill-data',
-        spotlightPadding: 5,
+        target: '.add-products-button',
+        spotlightPadding: 8,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Add product
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              <span className="primary-font-regular">
+                Use the Add Product button
+              </span>{' '}
+              to manually create a new product.
+              <br />
+              <br />
+              <span>
+                Fill in the product name, SKU code, price, pack size, and assign
+                it to a category or brand.
+              </span>
+            </span>
+          </div>
+        ),
+        placement: 'left-start',
+        spotlightClicks: true,
+        offset: 0,
+        data: {
+          step: 3,
+          totalSteps: 4,
+          goBack: true,
+          buttonName: 'Skip',
+          addButton: true,
+          onAddClick: async (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
+            const addProductButton = document.querySelector(
+              '.add-products-button'
+            ) as HTMLElement;
+            console.log('clicking add prduct button', addProductButton);
+            addProductButton?.click();
+            try {
+              await waitForDrawer('.joyride-add-product-drawer');
+              console.log('drawer data loaded ');
+              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+            } catch (error) {
+              console.error('Tour progression failed:', error);
+            }
+          },
+          onSkipClick: (e, primaryProps, backProps, skipProps) => {},
+          onBackClick: (e, primaryProps, backProps, skipProps) => {
+            backProps.onClick(e);
+          },
+        },
+      },
+      {
+        target: '.create-product-auto-fill-data',
+        spotlightPadding: 10,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -670,8 +776,9 @@ export const TourTooltipData = (
     ],
     [
       {
-        target: '.waba-setup-content',
+        target: '.waba-setup-content-wrapper',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -684,13 +791,9 @@ export const TourTooltipData = (
           </div>
         ),
         placement: 'left-end',
-        spotlightClicks: false,
+        spotlightClicks: true,
         data: {
-          step: 1,
-          totalSteps: 2,
-          onClick: () => {
-            dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
-          },
+          tooltip: true,
           goBack: false,
         },
       },
@@ -709,12 +812,14 @@ export const TourTooltipData = (
           </div>
         ),
         placement: 'left-end',
-        spotlightClicks: false,
+        spotlightClicks: true,
         data: {
           step: 2,
           totalSteps: 2,
           onClick: () => {
-            dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
+            dispatch(
+              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
+            );
           },
           goBack: false,
         },
@@ -723,21 +828,3 @@ export const TourTooltipData = (
     [],
   ];
 };
-
-// export const customerTourItem1: Step[] = [];
-
-// export const customerTourItem2: Step[] = [];
-
-// export const customerTourItem3: Step[] = [];
-
-// export const productTourItem1: Step[] = [
-// ];
-
-// export const productTourItem2: Step[] = [
-// ];
-
-// export const productTourItem3: Step[] = [
-// ];
-
-// export const wabaTourItem1: Step[] = [
-// ];

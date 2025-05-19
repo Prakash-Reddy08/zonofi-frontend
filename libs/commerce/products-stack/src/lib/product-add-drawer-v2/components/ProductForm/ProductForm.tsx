@@ -12,6 +12,7 @@ import {
 import { TextArea } from './TextArea';
 import {
   dispatch,
+  getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
@@ -20,7 +21,7 @@ import {
   getUserId,
   getWorkspaceId,
   Product,
-  updateActiveChecklistTaskItem,
+  updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -29,7 +30,14 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, SHARED_SVGS, Tooltip, globalStyles } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CustomBeacon,
+  SHARED_SVGS,
+  Tooltip,
+  globalStyles,
+  useAppNavigation,
+} from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
 import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -86,6 +94,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const updatedChecklistSidebarStatus = useAppSelector(
     getChecklistSidebarCompletionStatus
   );
+
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -157,6 +167,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         display: 'flex',
         flexDirection: 'column',
       }}
+      className={`joyride-${isEdit ? 'edit' : 'add'}-product-drawer`}
     >
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
@@ -195,8 +206,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                         className="product-details-header-close-icon"
                       /> */}
             <div
-              className="product-details-header-right-close-icon"
-              onClick={onCancel}
+              className="product-details-header-right-close-icon tour-product-drawer-close-icon"
+              onClick={() => {
+                onCancel();
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
+              }}
             >
               <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
             </div>
@@ -466,23 +482,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             padding: '1rem',
             paddingLeft: '24px',
             paddingRight: '24px',
-            backgroundColor: 'white',
             borderTop: '1px solid #e5e7eb',
             display: 'flex',
             justifyContent: 'space-around',
-            zIndex: 10,
+            zIndex: 99,
+            margin: 0,
+            width: '100%',
+            boxSizing: 'border-box',
+            backgroundColor: '#132c45',
           }}
         >
-          {/* <button
-            style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
-            type="button"
-            className="cancel-button"
-            onClick={onCancel}
-          >
-            <X size={18} color="#DD360C" />
-            Cancel
-          </button> */}
-
           <ZoButton
             className="font-semiBold add-product-cancel-button"
             style={{ width: '40%', marginLeft: 24 }}
@@ -508,47 +517,30 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 ? 'Update Product'
                 : 'Add Product'}
           </button> */}
-          <ZoButton
-            className="font-semiBold add-product-submit-button"
-            style={{ width: '40%', marginRight: 24 }}
-            label={
-              isLoading
-                ? 'Adding...'
-                : isEdit
-                ? 'Update Product'
-                : 'Add Product'
-            }
-            variant="primary"
-            size="medium"
-            shape="squared"
-            startIcon={isLoading ? null : <Check size={20} />}
-            isLoading={isLoading}
-            // disabled={isLoading || isLoadingProduct}
-            onClick={() => {
-              isChecklistSidebarRendering &&
-                !isLoading &&
-                !isEdit &&
-                (() => {
-                  !updatedChecklistSidebarStatus?.[userId]?.find(
-                    (item) => item?.title === 'Add Product'
-                  )?.isCompleted &&
-                    (() => {
-                      // dispatch(updateActiveChecklistTaskItem('Generate WABA Link'));
-                    })();
-                  dispatch(updateActiveChecklistTaskItem('Generate WABA Link'));
-                })();
-
-              onSubmit(formData);
-
-              isChecklistSidebarRendering &&
-                !isLoading &&
-                !isEdit &&
-                !updatedChecklistSidebarStatus?.[userId]?.find(
-                  (item) => item?.title === 'Add Product'
-                )?.isCompleted &&
-                navigate(ALL_ROUTES.HOME_PAGE.path);
-            }}
-          />
+          <div style={{ position: 'relative', flex: 1 }}>
+            <ZoButton
+              className="font-semiBold add-product-submit-button"
+              label={
+                isLoading
+                  ? 'Adding...'
+                  : isEdit
+                  ? 'Update Product'
+                  : 'Add Product'
+              }
+              variant="primary"
+              size="medium"
+              shape="squared"
+              startIcon={isLoading ? null : <Check size={20} />}
+              isLoading={isLoading}
+              // disabled={isLoading || isLoadingProduct}
+              onClick={() => {
+                onSubmit(formData);
+              }}
+            />
+            {currentTourStepIndex === 4 && (
+              <CustomBeacon style={{ top: '10%', left: '50%' }} />
+            )}
+          </div>
         </div>
       </form>
     </div>

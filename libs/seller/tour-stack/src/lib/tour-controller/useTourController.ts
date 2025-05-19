@@ -1,5 +1,4 @@
 import {
-  dispatch,
   getActiveChecklistItemIndex,
   getActiveTourModuleIndex,
   getActiveTourTooltipIndex,
@@ -9,7 +8,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TourTooltipData } from './data/tour-tooltip-data';
 import { useEffect, useRef, useState } from 'react';
-import { Step } from 'react-joyride';
 
 export const useTourController = () => {
   const [holdTourRun, setHoldTourRun] = useState<boolean>(false);
@@ -20,7 +18,7 @@ export const useTourController = () => {
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const activeItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const openModalWithChecklistCompletionStatus = useAppSelector(
     getShowChecklistCompletionModal
@@ -73,47 +71,33 @@ export const useTourController = () => {
       let interval: any;
 
       const checkElement = () => {
-        console.log('currentStepIndex: ', activeTourTooltipIndex);
-        let selector = '';
+        console.log(
+          'currentStepIndex: ',
+          activeTourTooltipIndex,
+          activeTourModuleIndex
+        );
+        const selectors = TourTooltipData(
+          waitForDrawer,
+          activeTourTooltipIndex,
+          activeChecklistItemIndex
+        )[activeTourModuleIndex];
+        const selector = selectors?.[activeTourTooltipIndex]?.target;
 
-        switch (activeTourTooltipIndex) {
-          case 0:
-            selector = '.customer-screen-list-view';
-            break;
-          case 1:
-            selector =
-              '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div';
-            break;
-          case 2:
-            selector = '.customer-details-drawer-container';
-            break;
-          case 3:
-            selector = '.customer-details-drawer-container';
-            break;
-          case 4:
-            selector = '.joyride-edit-customer-drawer';
-            break;
-          case 5:
-            selector = '.customer-details-drawer-close-icon';
-            break;
-          case 6:
-            selector = '.joyride-add-customer-selector';
-            break;
-          default:
-            return;
-        }
+        if (!selector) return;
 
         interval = setInterval(() => {
-          const tooltipElement = document.querySelector(selector);
+          const tooltipElement = document.querySelector(selector as string);
           console.log('tooltipElement: ', tooltipElement);
           if (tooltipElement) {
             console.log(
               `Step ${activeTourTooltipIndex} element found, running Joyride`,
-              activeItemIndex,
+              activeTourModuleIndex,
               ' tourData : ',
-              TourTooltipData(waitForDrawer, activeTourTooltipIndex)[
-                activeItemIndex
-              ]
+              TourTooltipData(
+                waitForDrawer,
+                activeTourTooltipIndex,
+                activeChecklistItemIndex
+              )[activeTourModuleIndex]
             );
             setHoldTourRun(false);
             clearInterval(interval);
@@ -125,7 +109,7 @@ export const useTourController = () => {
       checkElement();
       return () => clearInterval(interval);
     }
-    return;
+    return () => {};
   }, [activeTourTooltipIndex, activeTourModuleIndex]);
 
   return {
@@ -134,7 +118,6 @@ export const useTourController = () => {
     joyrideRef,
     openModal,
     setOpenModal,
-    activeItemIndex,
     openModalWithChecklistCompletionStatus,
     waitForDrawer,
     checkDrawerReady,

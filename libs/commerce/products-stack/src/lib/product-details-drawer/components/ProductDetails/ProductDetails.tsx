@@ -1,19 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X } from 'lucide-react';
 import TabHeader from './Tabs/TabHeader';
 import DetailsTab from './Details/DetailsTab';
 import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
   dispatch,
-  getActiveChecklistTaskItem,
-  getChecklistSidebarCompletionStatus,
-  getPrincipalWorkspaceDetails,
+  getActiveTourTooltipIndex,
   getSelectedCustomerDetails,
-  getShowChecklistSidebar,
-  getUserId,
   getWorkspaceId,
-  updateActiveChecklistTaskItem,
+  updateActiveTourTooltipIndex,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
@@ -23,7 +18,6 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { Spinner } from '@zonofi/seller-design-system';
-import { get } from 'lodash';
 
 interface ProductDetailsProps {
   onClose?: () => void;
@@ -52,13 +46,8 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const userID = useAppSelector(getUserId);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const customerId =
     selectedCustomerDetails?.id ||
@@ -179,7 +168,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   console.log(transformedProduct, 'transformedProduct', productDetails);
 
   return (
-    <div className="product-details">
+    <div className="product-details product-details-drawer-container">
       <div className="product-details-header">
         <span className="product-details-header-heading primary-font-semibold">
           Product Details
@@ -189,21 +178,8 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <img
               src={SHARED_SVGS.EditPencilBlack}
               alt="edit-icon"
-              className="product-details-header-right-edit-icon icon-button"
+              className="product-details-header-right-edit-icon edit-button-products icon-button"
               onClick={() => {
-                isChecklistSidebarRendering &&
-                  (() => {
-                    !updatedChecklistItemsStatus?.[userID]?.find(
-                      (item) => item?.title === 'View and Edit Products'
-                    )?.isCompleted && (() => {})();
-                    currentActiveChecklistItem === 'Review Product List'
-                      ? dispatch(
-                          updateActiveChecklistTaskItem(
-                            'View and Edit Products'
-                          )
-                        )
-                      : dispatch(updateActiveChecklistTaskItem('Add Product'));
-                  })();
                 onClose?.();
                 onOpenEditDrawer?.();
               }}
@@ -217,27 +193,17 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-close-icon"
             /> */}
             <div
-              className="product-details-header-right-close-icon"
+              className="product-details-header-right-close-icon product-details-drawer-close-icon tour-product-drawer-close-icon"
               onClick={() => {
-                isChecklistSidebarRendering &&
-                  (() => {
-                    !updatedChecklistItemsStatus?.[userID]?.find(
-                      (item) => item?.title === 'View and Edit Products'
-                    )?.isCompleted && (() => {})();
-                    currentActiveChecklistItem === 'Review Product List'
-                      ? dispatch(
-                          updateActiveChecklistTaskItem(
-                            'View and Edit Products'
-                          )
-                        )
-                      : dispatch(updateActiveChecklistTaskItem('Add Product'));
-                  })();
                 onClose?.();
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
+                );
               }}
             >
               <SHARED_SVGS.CloseIconNewComp
                 onClick={onClose}
-                className="product-details-header-close-icon icon-button"
+                className="product-details-header-close-icon' icon-button"
               />
             </div>
           </Tooltip>

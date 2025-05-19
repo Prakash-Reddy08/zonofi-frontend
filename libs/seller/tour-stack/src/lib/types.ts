@@ -8,5 +8,4 @@ export interface SidebarChecklistProps {
   ) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
   checklistData: any[];
   handleChecklistItemClick: (item: string) => void;
-  getActiveChecklistItem: (item: string) => boolean;
 }

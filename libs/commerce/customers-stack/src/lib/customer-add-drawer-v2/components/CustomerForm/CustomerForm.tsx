@@ -21,7 +21,6 @@ import {
   getShowChecklistSidebar,
   getChecklistSidebarCompletionStatus,
   getUserId,
-  updateActiveChecklistTaskItem,
   getIsTourActive,
   getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
@@ -629,7 +628,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading={isLoading}
               // disabled={isLoading || isLoadingProduct}
               onClick={() => {
-                dispatch(updateActiveChecklistTaskItem('Review Product List'));
                 submitForm(formData);
               }}
             />
