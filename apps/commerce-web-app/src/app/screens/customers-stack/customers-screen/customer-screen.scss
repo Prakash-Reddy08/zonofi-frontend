@@ -2,3 +2,14 @@
 //   position: relative; // required for accurate positioning
 //   z-index: 10; // or higher if needed
 // }
+
+.clear-filter-btn {
+  width: 110px;
+  background-color: transparent;
+  border: 1px solid #32a7e8;
+  color: #32a7e8;
+
+  &:hover {
+    background-color: #ebf6fd;
+  }
+}

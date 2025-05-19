@@ -17,6 +17,7 @@ import {
 import './history-tab.scss';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 
 export const HistoryTab: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -72,7 +73,7 @@ export const HistoryTab: React.FC = () => {
         >
           Something went wrong!
         </span>
-      ) : customerListDownloadedHistoryResponse?.data?.length || 0 > 0 ? (
+      ) : isEmpty(customerListDownloadedHistoryResponse?.data) ? (
         <EmptyViewNew
           imageUrl={SHARED_PNGS.NoDownloadsImage}
           text={

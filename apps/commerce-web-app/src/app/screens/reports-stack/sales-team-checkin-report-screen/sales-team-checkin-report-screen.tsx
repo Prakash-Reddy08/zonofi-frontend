@@ -7,7 +7,9 @@ import {
 import {
   EpochScreenType,
   SiftScreenEnum,
+  clearAppliedFiltersByScreen,
   dispatch,
+  getAppliedFiltersByScreen,
   getEpochRangeWithScreen,
   updateSearchKey,
   useAppSelector,
@@ -34,6 +36,8 @@ import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { isEmpty } from 'lodash';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface SalesTeamCheckinReportScreenProps {}
 
@@ -43,6 +47,10 @@ export const SalesTeamCheckinReportScreen: React.FC<
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
+  );
+
   const {
     searchText,
     lastUpdatedAt,
@@ -185,6 +193,30 @@ export const SalesTeamCheckinReportScreen: React.FC<
                 textContainerStyles={{
                   width: '320px',
                 }}
+              />
+            ) : appliedSiftFilters &&
+              !isEmpty(
+                Object.entries(appliedSiftFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant reports.'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      dispatch(
+                        clearAppliedFiltersByScreen({
+                          screen: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
+                        })
+                      );
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
               />
             ) : (
               <EmptyViewNew
