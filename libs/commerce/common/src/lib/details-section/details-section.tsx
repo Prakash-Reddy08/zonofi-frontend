@@ -3,6 +3,7 @@ import React, { useContext } from 'react';
 import { InfoTooltip, ThemeContext } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { I18nNamespace } from '@zonofi/i18n';
 
 export interface DetailsSectionProps {
   heading: string | JSX.Element;
@@ -12,6 +13,7 @@ export interface DetailsSectionProps {
   tooltip?: {
     path: string[];
     dataKey: string;
+    namespace: I18nNamespace;
   };
 }
 
@@ -54,7 +56,13 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
         ) : (
           heading
         )}
-        {tooltip && <InfoTooltip path={tooltip.path} title={tooltip.dataKey} />}
+        {tooltip && (
+          <InfoTooltip
+            namespace={tooltip.namespace}
+            path={tooltip.path}
+            title={tooltip.dataKey}
+          />
+        )}
       </View>
       {value}
       {divider && (
