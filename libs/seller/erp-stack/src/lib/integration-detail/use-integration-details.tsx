@@ -172,7 +172,6 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
-    navigateToAppsTab?.();
   };
   const getDescription = () => {
     switch (id) {
@@ -397,6 +396,11 @@ export const useIntegrationDetail = ({
     deleteApiKeyResponse,
     changeApiKeyStatusResponse,
   ]);
+  useEffect(() => {
+    if (unInstallAppAPIResponse.isSuccess) {
+      navigateToAppsTab?.();
+    }
+  }, [unInstallAppAPIResponse]);
   return {
     integration,
     metadata,
