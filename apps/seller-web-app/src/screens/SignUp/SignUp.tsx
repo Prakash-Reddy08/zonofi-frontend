@@ -147,7 +147,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
       businessCategory: sellerDetails?.category,
-      mobile: sellerDetails?.phoneNumber,
+      mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
       ...(planCode === 'Custom_Pricing'
         ? { planCode: 'custom' }
