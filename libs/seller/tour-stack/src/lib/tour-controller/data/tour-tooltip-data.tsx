@@ -262,7 +262,7 @@ export const TourTooltipData = (
         data: { tooltip: true, goBack: false },
       },
       {
-        target: '.joyride-add-customer-selector',
+        target: '.tour-add-customer-selector',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -287,7 +287,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.add-customer-button',
+        target: '.tour-customer-dropdown-add-button',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -320,14 +320,14 @@ export const TourTooltipData = (
           ) => {
             backProps.onClick(e);
           },
-          onSkipClick: (e, primaryProps, backProps, skipProps) => {
-            const checklistItemOrder = 3;
-            const getAddCustomerId = tourDataFromFirebase?.find(
-              (item) => item?.order === checklistItemOrder
-            )?.id;
-            dispatch(
-              updateShowChecklistCompletionModal({ completedChecklist: 0 })
-            );
+          onSkipClick: (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+            dispatch(updateShowChecklistCompletionModal(1));
           },
         },
       },
@@ -356,6 +356,12 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
         },
+      },
+      {
+        target: '.modal-container-joyride',
+        disableBeacon: false,
+        content: null,
+        disableOverlay: true,
       },
     ],
     [

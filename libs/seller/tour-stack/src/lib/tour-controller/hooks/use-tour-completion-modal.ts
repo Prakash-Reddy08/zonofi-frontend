@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { mainChecklistItems } from '../constants';
 import {
-  getChecklistSidebarCompletionStatus,
-  getUserId,
+  getShowChecklistCompletionModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
-export const useTourCompletionModal = (
-  openModalWithChecklistCompletionStatus
-) => {
-  const { completedChecklist } = openModalWithChecklistCompletionStatus;
+export const useTourCompletionModal = () => {
+  const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
 
   const [completionStatus, setCompletionStatus] = useState<any>({});
   const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
@@ -19,11 +16,6 @@ export const useTourCompletionModal = (
   const [cardStack, setCardStack] = useState(mainChecklistItems);
   const [topCardIndex, setTopCardIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-
-  const userId = useAppSelector(getUserId);
-  const updatedChecklistItems = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  )[userId];
 
   const toKebabCase = (str: string) => {
     return str
@@ -59,20 +51,20 @@ export const useTourCompletionModal = (
   let currentStage;
   let restartJourney;
 
-  switch (completedChecklist) {
-    case 0:
+  switch (openCompletionModal) {
+    case 1:
       currentStage = 1;
       restartJourney = 'Customer';
       break;
-    case 1:
+    case 2:
       currentStage = 2;
       restartJourney = 'Product';
       break;
-    case 2:
+    case 3:
       currentStage = 3;
       restartJourney = null;
       break;
-    case 3:
+    case 4:
       currentStage = 4;
       restartJourney = 'Campaign';
       break;
@@ -81,40 +73,6 @@ export const useTourCompletionModal = (
       restartJourney = null;
       break;
   }
-
-  useEffect(() => {
-    if (!updatedChecklistItems || updatedChecklistItems.length === 0) return;
-
-    setCompletionStatus((prev) => {
-      let newStatus = { ...prev };
-
-      // Check Build Customer List (first 3 items)
-      const buildCustomerCompleted = updatedChecklistItems
-        .slice(0, 3)
-        .every((item) => item?.isCompleted === true);
-      newStatus['Build Customer List'] = buildCustomerCompleted;
-
-      // Check Manage Catalog (next 3 items)
-      const manageCatalogCompleted = updatedChecklistItems
-        .slice(3, 6)
-        .every((item) => item?.isCompleted === true);
-      newStatus['Create Your Digital Catalog'] = manageCatalogCompleted;
-
-      // Check Set Up WABA (next 2 items)
-      const setupWABACompleted = updatedChecklistItems
-        .slice(6, 8)
-        .every((item) => item?.isCompleted === true);
-      newStatus['Set Up WABA'] = setupWABACompleted;
-
-      // Check Publish Campaign (next 3 items)
-      const publishCampaignCompleted = updatedChecklistItems
-        .slice(8, 11)
-        .every((item) => item?.isCompleted === true);
-      newStatus['Launch Your Campaign'] = publishCampaignCompleted;
-
-      return newStatus;
-    });
-  }, [updatedChecklistItems]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -140,9 +98,7 @@ export const useTourCompletionModal = (
     setActiveChecklistItem,
     completionStatus,
     activeChecklistItem,
-    userId,
     toKebabCase,
-    updatedChecklistItems,
     isAnimating,
     setIsAnimating,
   };
