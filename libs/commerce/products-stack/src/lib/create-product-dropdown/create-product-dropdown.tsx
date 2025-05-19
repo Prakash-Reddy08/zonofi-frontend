@@ -1,19 +1,21 @@
 import {
-  CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { Hoverable } from 'react-native-web-hover';
+import React, { useContext, useEffect, useState, CSSProperties } from 'react';
+import { Hoverable } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getActiveTourTooltipIndex,
+  isOpenDrawerProps,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
 
 // ✅ Import Material-UI Components
@@ -56,6 +58,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
   React.useEffect(() => {
     (window as any).setAddProductMenu = setPopup;
   }, []);
@@ -66,74 +70,32 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
 
   return (
     <Hoverable>
-      {({ hovered }) => (
+      {(isHovered) => (
         <CustomPopUp
           open={popup}
-          onOpen={() => setPopup(true)}
+          onOpen={() => {
+            setPopup(true);
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          }}
           onClose={() => setPopup(false)}
-          // icon={
-          //   <View
-          //     style={[
-          //       styles.buttonStyle,
-          //       {
-          //         width: 144,
-          //         backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
-          //         borderColor: hovered || popup ? '#78c4ef' : '#e8f4fb',
-          //       },
-          //     ]}
-          //   >
-          //     <View
-          //       style={{
-          //         // backgroundColor: '#33A7E8',
-          //         // borderRadius: 15,
-          //         flexDirection: 'row',
-          //         justifyContent: 'center',
-          //         alignItems: 'flex-end',
-          //         marginRight: 6,
-          //         height: 20,
-          //         width: 20,
-          //       }}
-          //     >
-          //       {/* <span style={{ color: '#fff' }}>+</span> */}
-          //       <Icon
-          //         type={'feather'}
-          //         name={'plus-circle'}
-          //         size={20}
-          //         color={'#33A7E8'}
-          //         style={{
-          //           fontWeight: 'bold',
-          //         }}
-          //       />
-          //     </View>
-          //     <Text
-          //       style={{
-          //         color: '#33A7E8',
-          //         fontFamily: theme.fontConfig.semiBold.fontFamily,
-          //         fontSize: 16,
-          //       }}
-          //     >
-          //       Add Products
-          //     </Text>
-          //   </View>
-          // }
           icon={
             <Button
               variant="outlined"
               startIcon={<AddCircleOutlineIcon />} // MUI Icon
               endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
-              className="product-button"
+              className="product-button joyride-add-product-selector"
               sx={{
                 // borderColor: '#78c4ef',
                 color: '#33A7E8',
                 textTransform: 'none',
                 // fontSize: 16,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
-                borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                borderColor: isHovered || popup ? '#78c4ef' : 'transparent',
                 '&:hover': {
                   backgroundColor: '#e0f2fe',
                   borderColor: '#33A7E8',
                 },
-                backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
+                backgroundColor: isHovered || popup ? '#e8f4fb' : '#e8f4fb',
                 fontSize: {
                   xs: 14, // Default for extra small screens
                   sm: 14, // Small screens
@@ -148,8 +110,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
           }
           iconStyles={{
             padding: 4,
-            // marginHorizontal: 2,
-            // marginVertical: 4,
             fontFamily: theme.fontConfig.bold.fontFamily,
             color: colors.steelBlue.color,
             cursor: 'pointer',
@@ -162,261 +122,312 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
           arrow={false}
           position={['bottom right', 'bottom right']}
           content={
-            <View
+            <div
               style={{
                 backgroundColor: theme.dropDown.background,
                 borderWidth: 1,
                 borderColor: colors.chineseWhite.primary,
                 borderRadius: 6,
                 borderStyle: 'solid',
-                paddingVertical: 8,
+                paddingBlock: 8,
+                paddingInline: 4,
               }}
             >
               <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    onPress={() => {
+                {(isHovered) => (
+                  <div
+                    className="add-products-button"
+                    onClick={() => {
                       setIsOpenDrawer({
                         open: true,
                         type: 'new',
                       });
                       setPopup(false);
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                      );
                     }}
                     style={{
-                      flexDirection: 'row',
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
                       alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                   >
-                    <View style={[styles.listItem]}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <CustomSvg
                         svg={SVGS.AddCircle}
                         colors={{
-                          fill: hovered
+                          fill: isHovered
                             ? theme.text.primary
                             : theme.text.primary,
                         }}
                         width={18}
                         height={18}
                       />
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
+                      <div
+                        style={{
+                          ...styles.listText,
+                          color: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
+                        }}
                       >
                         Add Product
-                      </Text>
-                    </View>
-                  </Pressable>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </Hoverable>
               <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    onPress={goToUploadProduct}
+                {(isHovered) => (
+                  <div
+                    onClick={goToUploadProduct}
                     style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                   >
-                    <View style={[styles.listItem]}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <CustomSvg
                         svg={SVGS.UploadFileLarge}
                         colors={{
-                          fill: hovered
+                          fill: isHovered
                             ? theme.text.primary
                             : theme.text.primary,
                         }}
                       />
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
+                      <div
+                        style={{
+                          ...styles.listText,
+                          color: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
+                        }}
                       >
                         Bulk Upload
-                      </Text>
-                    </View>
-                  </Pressable>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </Hoverable>
 
               <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    onPress={goToUploadProductHistory}
+                {(isHovered) => (
+                  <div
+                    onClick={goToUploadProductHistory}
                     style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                   >
-                    <View style={[styles.listItem]}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <CustomSvg
                         svg={SVGS.UploadHistory}
                         colors={{
-                          fill: hovered
+                          fill: isHovered
                             ? theme.text.primary
                             : theme.text.primary,
                         }}
                       />
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
+                      <div
+                        style={{
+                          ...styles.listText,
+                          color: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
+                        }}
                       >
                         Bulk Upload History
-                      </Text>
-                    </View>
-                  </Pressable>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </Hoverable>
               <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
+                {(isHovered) => (
+                  <div
                     style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
-                    onPress={() => {
+                    onClick={() => {
                       setCategoryEdit(true);
                       setCategoryActionType('assign');
                       setPopup(false);
                     }}
                   >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <div style={{ marginLeft: -3 }}>
                         <CustomSvg
                           svg={Z_SVGS.PencilLarge}
                           colors={{
-                            fill: hovered
+                            fill: isHovered
                               ? theme.text.primary
                               : theme.text.primary,
                           }}
                           height={25}
                           width={25}
                         />
-                      </View>
+                      </div>
 
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
+                      <div
+                        style={{
+                          ...styles.listText,
+                          color: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
+                        }}
                       >
                         Assign Category
-                      </Text>
-                    </View>
-                  </Pressable>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </Hoverable>
               <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    onPress={downloadProductList}
+                {(isHovered) => (
+                  <div
+                    onClick={downloadProductList}
                     style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
                   >
-                    <View style={[styles.listItem]}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
                       <CustomSvg
                         svg={SVGS.Download}
                         height={18.5}
                         width={18.5}
                         colors={{
-                          fill: hovered
+                          fill: isHovered
                             ? theme.text.primary
                             : theme.text.primary,
                         }}
                       />
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
+                      <div
+                        style={{
+                          ...styles.listText,
+                          color: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
+                        }}
                       >
                         Download Products
-                      </Text>
-                    </View>
-                  </Pressable>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </Hoverable>
               <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
+                {(isHovered) => (
+                  <div
                     style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
-                    onPress={() => {
+                    onClick={() => {
                       setEnableProducts(true);
                       setDisableProducts(false);
                       setPopup(false);
                     }}
                   >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <div style={{ marginLeft: -3 }}>
                         <CustomSvg
                           svg={SVGS.CheckTick}
                           colors={{
-                            fill: hovered
+                            fill: isHovered
                               ? theme.text.primary
                               : theme.text.primary,
                           }}
                           height={25}
                           width={25}
                         />
-                      </View>
+                      </div>
 
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
+                      <div
+                        style={{
+                          ...styles.listText,
+                          color: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
+                        }}
                       >
                         Enable Products
-                      </Text>
-                    </View>
-                  </Pressable>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </Hoverable>
               <div
@@ -428,19 +439,30 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 }}
               />
               <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
+                {(isHovered) => (
+                  <div
                     style={{
-                      backgroundColor: hovered ? '#fcebe7' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
-                    onPress={() => {
+                    onClick={() => {
                       setDisableProducts(true);
                       setEnableProducts(false);
                       setPopup(false);
                     }}
                   >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <div style={{ marginLeft: -3 }}>
                         <CustomSvg
                           //@ts-ignore
                           svg={SVGS.BlockSvg}
@@ -448,71 +470,75 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                           height={22}
                           width={22}
                         />
-                      </View>
+                      </div>
 
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
+                      <div
+                        style={{
+                          ...styles.listText,
+                          color: isHovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          paddingLeft: 10,
+                        }}
                       >
                         Disable Products
-                      </Text>
-                    </View>
-                  </Pressable>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </Hoverable>
               <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
+                {(isHovered) => (
+                  <div
                     style={{
-                      backgroundColor: hovered ? '#fcebe7' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                      backgroundColor: isHovered ? '#e8f4fb' : 'transparent',
+                      borderColor: isHovered ? '#78c4ef' : 'transparent',
+                      alignItems: 'center',
+                      padding: '4px 8px',
                     }}
-                    onPress={() => {
+                    onClick={() => {
                       setCategoryEdit(true);
                       setCategoryActionType('remove');
                       setPopup(false);
                     }}
                   >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
-                        <CustomSvg
-                          //@ts-ignore
-                          svg={SVGS.DeleteNewIconComponent}
-                          colors={{
-                            fill: '#DD360C',
-                          }}
-                          height={22}
-                          width={22}
-                        />
-                      </View>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 8,
+                        padding: '2px 4px',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <CustomSvg
+                        //@ts-ignore
+                        svg={SVGS.DeleteNewIconComponent}
+                        colors={{
+                          fill: '#DD360C',
+                        }}
+                        height={22}
+                        width={22}
+                      />
+                    </div>
 
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Remove Category
-                      </Text>
-                    </View>
-                  </Pressable>
+                    <div
+                      style={{
+                        ...styles.listText,
+                        color: isHovered
+                          ? theme.text.primary
+                          : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        paddingLeft: 10,
+                      }}
+                    >
+                      Remove Category
+                    </div>
+                  </div>
                 )}
               </Hoverable>
-            </View>
+            </div>
           }
         />
       )}
@@ -520,44 +546,44 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = {
   listItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingInline: 14,
+    paddingBlock: 10,
     cursor: 'pointer',
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-  },
+  } as CSSProperties,
   listText: {
     paddingLeft: 8,
     fontSize: 16,
-  },
+  } as CSSProperties,
   buttonText: {
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
-  },
+  } as CSSProperties,
   button: {
-    paddingVertical: 10,
+    paddingBlock: 10,
     borderRadius: 10,
-    paddingHorizontal: 15,
-  },
+    paddingInline: 15,
+  } as CSSProperties,
   headerContainer: {
     marginVertical: 10,
-    paddingVertical: '1%',
+    paddingBlock: '1%',
     borderRadius: 6,
     flexDirection: 'row',
-  },
+  } as CSSProperties,
   backIconStyle: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  } as CSSProperties,
   headerNavigation: {
     flexDirection: 'row',
     alignItems: 'center',
     fontSize: 22,
-  },
+  } as CSSProperties,
   buttonStyle: {
     flexDirection: 'row',
     display: 'flex',
@@ -568,5 +594,5 @@ const styles = EStyleSheet.create({
     borderWidth: 1,
     borderRadius: 4,
     borderStyle: 'solid',
-  },
-});
+  } as CSSProperties,
+};

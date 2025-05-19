@@ -6,34 +6,26 @@ import {
   AssignedTeamMemberAction,
   useAddCustomersMutation,
   dispatch,
-  updateChecklistItemCompleted,
-  getShowChecklistSidebar,
-  updateActiveChecklistTaskItem,
-  getChecklistSidebarCompletionStatus,
-  getUserId,
-  getActiveChecklistTaskItem,
-  getCurrentTourStepIndex,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
-  LoadingSpinner,
   ThemeContext,
   DrawerTab,
   TabNavigator,
-  Environment,
   SHARED_SVGS,
-  globalStyles,
   CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Drawer } from '@mui/material';
-import { View, Modal } from 'react-native';
+import { View } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
 import { CustomerDetails } from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
-import { getConfigValue } from '@zonofi/common';
 import { CustomFieldsView } from './common';
+import { TailSpin } from 'react-loader-spinner';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -69,13 +61,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   ellipsisEnabled = true,
   assignActionHandler,
 }) => {
-  const userId = useAppSelector(getUserId);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
-  const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -364,18 +351,14 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           zIndex: 999999,
         },
       }}
-      className="customer-details-drawer-container"
     >
       {isLoading ? (
-        <View
-          // @ts-ignore
-          style={{ height: '100vh' }}
-        >
-          <LoadingSpinner size={'large'} />
-        </View>
+        <div className="customer-add-drawer-spinner">
+          <TailSpin height={26} width={26} color={'#0000FF'} />
+        </div>
       ) : (
-        <>
-          <View
+        <div className="customer-details-drawer-container">
+          <div
             style={{
               display: 'flex',
               flexDirection: 'row',
@@ -424,6 +407,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               style={{
                 display: 'flex',
                 gap: '8px',
+                alignItems: 'center',
               }}
             >
               {onClickEdit ? (
@@ -431,68 +415,31 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   <img
                     src={SHARED_SVGS.EditPencilBlack}
                     alt="edit-icon"
-                    className="edit-button"
+                    className="edit-button-customer"
                     style={{
                       height: 20,
                       cursor: 'pointer',
                       padding: 8,
                     }}
                     onClick={() => {
-                      isChecklistSidebarRendering &&
-                        (() => {
-                          !updatedChecklistItemsStatus[userId]?.find(
-                            (item) => item?.title === 'View and Edit Customers'
-                          )?.isCompleted &&
-                            (() => {
-                              dispatch(
-                                updateChecklistItemCompleted(
-                                  'View and Edit Customers'
-                                )
-                              );
-                            })();
-                          currentActiveChecklistItem === 'Review Customer List'
-                            ? dispatch(
-                                updateActiveChecklistTaskItem(
-                                  'View and Edit Customers'
-                                )
-                              )
-                            : dispatch(
-                                updateActiveChecklistTaskItem('Add Customer')
-                              );
-                        })();
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
                       setIsCustomerDetailsDrawerOpen?.(false);
                       onClickEdit &&
                         onClickEdit(selectedId, customerCode ?? '');
                     }}
                   />
+                  {currentTourStepIndex === 3 && <CustomBeacon />}
                 </div>
               ) : null}
 
               <div
-                className="customer-details-drawer-close-icon"
+                className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
-                  isChecklistSidebarRendering &&
-                    (() => {
-                      !updatedChecklistItemsStatus[userId]?.find(
-                        (item) => item?.title === 'View and Edit Customers'
-                      )?.isCompleted &&
-                        (() => {
-                          dispatch(
-                            updateChecklistItemCompleted(
-                              'View and Edit Customers'
-                            )
-                          );
-                        })();
-                      currentActiveChecklistItem === 'Review Customer List'
-                        ? dispatch(
-                            updateActiveChecklistTaskItem(
-                              'View and Edit Customers'
-                            )
-                          )
-                        : dispatch(
-                            updateActiveChecklistTaskItem('Add Customer')
-                          );
-                    })();
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                  );
                   setIsCustomerDetailsDrawerOpen?.(false);
                 }}
               >
@@ -500,17 +447,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   src={SHARED_SVGS.CloseIconNew}
                   alt="close-icon"
                   onMouseLeave={handlePressOut}
-                  className="close-button"
+                  className="close-button-customer"
                 />
               </div>
             </div>
-          </View>
+          </div>
           <TabNavigator
             TabList={salesView ? tabs : tabs.slice(0, 2)}
             setSelectedTab={setSelectedTab}
             backgroundColor="white"
           />
-        </>
+        </div>
       )}
     </Drawer>
   );

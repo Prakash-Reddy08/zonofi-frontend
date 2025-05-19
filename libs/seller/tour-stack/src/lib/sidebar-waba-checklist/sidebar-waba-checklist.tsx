@@ -1,142 +1,60 @@
 import React from 'react';
+import './sidebar-waba-checklist.scss';
 import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
+import {
+  getActiveChecklistItemIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
-  getChecklistItemCompletionStatus,
+  isChecklistCompleted,
   handleChange,
-  updatedCachedChecklistItems,
+  checklistData,
   handleChecklistItemClick,
-  getActiveChecklistItem,
 }) => {
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   return expanded !== 'panel3' ? (
     <div
+      className="sidebar-waba-checklist-container"
       style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderRadius: '6px',
-        padding: getChecklistItemCompletionStatus('Set Up WABA') ? '2px' : 0,
-        background: getChecklistItemCompletionStatus('Set Up WABA')
+        padding: isChecklistCompleted('Set Up WABA') ? '2px' : 0,
+        background: isChecklistCompleted('Set Up WABA')
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          getChecklistItemCompletionStatus('Set Up WABA')
-            ? 'card-spotlight-completed'
-            : ''
+          isChecklistCompleted('Set Up WABA') ? 'card-spotlight-completed' : ''
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderRadius: '6px',
-            width: '100%',
-            padding: getChecklistItemCompletionStatus('Set Up WABA')
-              ? '2px'
-              : '0px',
-            boxSizing: 'border-box',
-            background:
-              'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
-          }}
-        >
+        <div className="sidebar-waba-checklist-card-wrapper">
           <Accordion
             expanded={false}
             onChange={handleChange('panel3')}
+            className="sidebar-waba-checklist-accordion"
             sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              padding: '12px 10px',
-              width: '100%',
-              boxSizing: 'border-box',
-              borderRadius: '6px',
-              margin: 0,
-              opacity: 1,
-              // '&:before': { display: 'none' },
-              backdropFilter: 'blur(4px)',
-              ZIndex: 10,
-              background:
-                'radial-gradient(100% 63.19% at 100% 113.19%, rgba(255, 255, 255, 0.24) 0%, rgba(153, 153, 153, 0) 100%)',
-              transition: 'all 0.3s ease-in-out',
-
-              '& .MuiCollapse-root': {
-                transition: 'height 0.3s ease-in-out !important',
-              },
-
-              // Make the expand icon rotate smoothly
-              '& .MuiAccordionSummary-expandIconWrapper': {
-                transition: 'transform 0.3s ease-in-out !important',
-              },
-
-              // Ensure background color transitions smoothly
-              '&.Mui-expanded': {
-                transition:
-                  'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
-              },
-
-              '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
-                {
-                  fill: 'white',
-                  transition: 'fill 0.3s ease-in-out',
-                },
+              background: 'transparent',
             }}
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
-              sx={{
-                width: '100%',
-                padding: '0px !important',
-                margin: '0px !important',
-                minHeight: '0px !important',
-                '&.MuiAccordionSummary-root .MuiAccordionSummary-content': {
-                  padding: '0px !important',
-                  margin: '0px !important',
-                },
-              }}
+              className="sidebar-waba-checklist-summary"
             >
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                  alignItems: 'flex-start',
-                  width: '100%',
-                }}
-              >
-                {getChecklistItemCompletionStatus('Set Up WABA') && (
-                  <span
-                    className="primary-font-semibold"
-                    style={{
-                      display: 'flex',
-                      padding: '2px 8px',
-                      borderRadius: '50px',
-                      background:
-                        'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
-                      fontSize: '10px',
-                      lineHeight: '14px',
-                    }}
-                  >
+              <div className="sidebar-waba-checklist-summary-content">
+                {isChecklistCompleted('Set Up WABA') && (
+                  <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
                     STEP 3
                   </span>
                 )}
-                <div style={{ display: 'flex', gap: '4px' }}>
+                <div className="sidebar-waba-checklist-title-row">
                   <SHARED_SVGS.SetupWABA width={22} height={22} />
-                  <span
-                    className="primary-font-semibold"
-                    style={{
-                      fontSize: '14px',
-                      lineHeight: '20px',
-                      color: 'white',
-                    }}
-                  >
+                  <span className="primary-font-semibold sidebar-waba-checklist-title-text-white">
                     Setup WABA
                   </span>
                 </div>
@@ -147,183 +65,51 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
       </SpotlightCard>
     </div>
   ) : (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        position: 'relative',
-        borderRadius: '6px',
-        padding: '2px',
-        background:
-          'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
-        width: 'auto', // Adjust based on your needs
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          borderRadius: '6px',
-          width: '100%',
-          padding: '0px',
-          boxSizing: 'border-box',
-          background:
-            'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
-        }}
-      >
+    <div className="sidebar-waba-checklist-border">
+      <div className="sidebar-waba-checklist-card-wrapper">
         <Accordion
           expanded={expanded === 'panel3'}
+          className="sidebar-waba-checklist-accordion"
           onChange={handleChange('panel3')}
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            padding: '12px 10px',
-            width: '100%',
-            boxSizing: 'border-box',
-            borderRadius: '6px',
-            margin: 0,
-            opacity: 1,
-            // '&:before': { display: 'none' },
-            background:
-              'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
-            '& .MuiCollapse-root': {
-              transition: 'height 0.3s ease-in-out !important',
-            },
-
-            // Make the expand icon rotate smoothly
-            '& .MuiAccordionSummary-expandIconWrapper': {
-              transition: 'transform 0.3s ease-in-out !important',
-            },
-
-            // Ensure background color transitions smoothly
-            '&.Mui-expanded': {
-              transition:
-                'background 0.3s ease-in-out, opacity 0.3s ease-in-out',
-            },
-
-            '&.MuiPaper-root .MuiButtonBase-root .MuiAccordionSummary-expandIconWrapper .MuiSvgIcon-root':
-              {
-                fill: 'white',
-                transition: 'fill 0.3s ease-in-out',
-              },
-          }}
         >
           <AccordionSummary
             expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
-            sx={{
-              width: '100%',
-              padding: '0px !important',
-              margin: '0px !important',
-              minHeight: '0px !important',
-              '&.MuiAccordionSummary-root .MuiAccordionSummary-content': {
-                padding: '0px !important',
-                margin: '0px !important',
-              },
-            }}
+            className="sidebar-waba-checklist-summary"
           >
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-                alignItems: 'flex-start',
-                width: '100%',
-              }}
-            >
+            <div className="sidebar-waba-checklist-summary-content">
               {expanded === 'panel3' && (
-                <span
-                  className="primary-font-semibold"
-                  style={{
-                    display: 'flex',
-                    padding: '2px 8px',
-                    borderRadius: '50px',
-                    background:
-                      'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
-                    fontSize: '10px',
-                    lineHeight: '14px',
-                  }}
-                >
-                  STEP 3{' '}
-                  {getChecklistItemCompletionStatus('Set Up WABA') &&
-                    '- Completed'}
+                <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
+                  STEP 3 {isChecklistCompleted('Set Up WABA') && '- Completed'}
                 </span>
               )}
-              <div style={{ display: 'flex', gap: '4px' }}>
+              <div className="sidebar-waba-checklist-title-row">
                 <SHARED_SVGS.SetupWABA width={22} height={22} />
-                <span
-                  className="primary-font-semibold"
-                  style={{
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    color: 'black',
-                  }}
-                >
+                <span className="primary-font-semibold sidebar-waba-checklist-title-text">
                   Setup WABA
                 </span>
               </div>
               {expanded === 'panel3' && (
-                <div
-                  style={{
-                    background:
-                      'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
-                    height: '1px',
-                    width: '100%',
-                  }}
-                />
+                <div className="sidebar-waba-checklist-divider" />
               )}
             </div>
           </AccordionSummary>
-          <AccordionDetails sx={{ padding: 0, margin: 0 }}>
-            <div
-              className="primary-font-semibold"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                width: '100%',
-                gap: '2px',
-                fontSize: '14px',
-                lineHeight: '20px',
-              }}
-            >
-              {updatedCachedChecklistItems?.slice(6, 8)?.map((item) => (
+          <AccordionDetails className="sidebar-waba-checklist-details">
+            <div className="primary-font-semibold sidebar-waba-checklist-items-container">
+              {checklistData?.slice(6, 8)?.map((item) => (
                 <div
                   key={item?.id}
-                  style={{
-                    display: 'flex',
-                    gap: '6px',
-                    padding: '2px 0px 2px 0px',
-                    boxSizing: 'border-box',
-                    justifyContent: 'space-between',
-                    cursor: 'pointer',
-                  }}
+                  className="sidebar-waba-checklist-item-container"
                   onClick={() => {
                     handleChecklistItemClick(item);
                   }}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      gap: '6px',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '20px',
-                        height: '20px',
-                      }}
-                    >
+                  <div className="sidebar-waba-checklist-item">
+                    <div className="sidebar-waba-checklist-item-status">
                       <CustomSvg
                         colors={{
                           fill: item?.isCompleted
                             ? 'var(--secondary-green-p-g6)'
-                            : getActiveChecklistItem(item)
+                            : activeChecklistItemIndex === item?.order
                             ? '#32A7E8'
                             : '#8C8C8C',
                         }}
@@ -339,29 +125,23 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
 
                     <span
                       className={`primary-font-${
-                        item?.isCompleted || getActiveChecklistItem(item)
+                        item?.isCompleted ||
+                        activeChecklistItemIndex === item?.order
                           ? 'semibold'
                           : 'regular'
                       }`}
                       style={{
-                        color: getActiveChecklistItem(item)
-                          ? '#32A7E8'
-                          : '#595959',
+                        color:
+                          activeChecklistItemIndex === item?.order
+                            ? '#32A7E8'
+                            : '#595959',
                       }}
                     >
                       {item?.title}
                     </span>
                   </div>
-                  {getActiveChecklistItem(item) && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '2px 0px 2px 0px',
-                        boxSizing: 'border-box',
-                      }}
-                    >
+                  {activeChecklistItemIndex === item?.order && (
+                    <div className="sidebar-waba-checklist-item-active">
                       <CustomSvg
                         colors={{ fill: '#32A7E8' }}
                         svg={SHARED_SVGS.RightArrowComp}

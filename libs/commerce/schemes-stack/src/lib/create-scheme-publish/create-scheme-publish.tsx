@@ -449,7 +449,15 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       type="text"
                       value={searchVal}
                       placeholder="Search with Customer name or code"
-                      onChange={(e) => onSearchCustomers(e?.target?.value)}
+                      onChange={(e) => {
+                        onSearchCustomers(e?.target?.value)
+                      } }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }
+                      }}
                       onFocus={onOpenCustomerDropdown}
                       className="primary-font-regular"
                     />
@@ -564,6 +572,12 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       placeholder="Search with CFA name or mobile number"
                       onChange={(e) => onSearchCfas(e?.target?.value)}
                       onFocus={onOpenCfasDropdown}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }
+                      }}
                       className="primary-font-regular"
                     />
                     {!hideDropdown && (
@@ -579,7 +593,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       className={`scheme-drawer-search-dropdown primary-font-regular ${
                         hideDropdown && ' hide-dropdown'
                       }`}
-                    >
+                    >,
                       {fetchCfasResponse?.isLoading ? (
                         <div className="scheme-drawer-search-dropdown-loading primary-font-regular">
                           <span>Loading...</span>

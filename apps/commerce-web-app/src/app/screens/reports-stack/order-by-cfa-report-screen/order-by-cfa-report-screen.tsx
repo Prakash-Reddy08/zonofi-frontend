@@ -141,7 +141,8 @@ export const OrderByCFAReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.SUPPLY_TRACKER}
           />
         </div>
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
+        <AppliedSiftFilterView />
         <div className="order-by-cfa-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (

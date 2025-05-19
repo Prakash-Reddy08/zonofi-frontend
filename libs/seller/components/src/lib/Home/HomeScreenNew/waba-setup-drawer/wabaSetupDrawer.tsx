@@ -1,15 +1,15 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './wabaSetupDrawer.scss';
 import {
   dispatch,
+  getActiveTourTooltipIndex,
   getShowChecklistSidebar,
   getUserData,
   getWorkspace,
   getWorkspaceId,
-  updateActiveChecklistTaskItem,
-  updateChecklistItemCompleted,
+  updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
@@ -40,6 +40,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
   const userData = useAppSelector(getUserData);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
 
@@ -78,6 +79,15 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
     return numStr;
   };
+
+  useEffect(() => {
+    if (
+      generateEmbeddedSignupLinkResponse &&
+      generateEmbeddedSignupLinkResponse?.isSuccess
+    ) {
+      dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+    }
+  }, [generateEmbeddedSignupLinkResponse]);
 
   const renderFirmDetails = () => {
     return (
@@ -201,8 +211,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     SUCCESS: 'WABA account created successfully!',
   };
 
-
-
   const renderInitialState = () => {
     return (
       <>
@@ -250,15 +258,12 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
             variant="primary"
             label="Generate Link"
             className="waba-setup-primary-button"
-            style={{ marginTop: '0px' }}
+            style={{ marginTop: '0px', width: '340px' }}
             isLoading={generateEmbeddedSignupLinkResponse.isLoading}
             onClick={() => {
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
-              isChecklistSidebarRendering &&
-                dispatch(updateChecklistItemCompleted('Generate WABA Link'));
-              dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
             }}
             type="button"
           />
@@ -275,7 +280,10 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
         <div className="waba-setup-status-text font-16-bold-tertiary">
           WABA Creation in progress...
         </div>
-        <div className="waba-setup-message font-14-regular-primary">
+        <div
+          style={{ width: '400px' }}
+          className="waba-setup-message font-14-regular-primary"
+        >
           {WABA_SETUP_MESSAGES.IN_PROGRESS}
         </div>
         {/* <ZoButton
@@ -347,16 +355,18 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
           />
         </div>
         <div className="waba-setup-content">
-          {wabaSetupStarted &&
-            !wabaSetupDone &&
-            !wabaSetupFailed &&
-            renderSetupStarted()}
-          {wabaSetupDone && renderSetupDone()}
-          {wabaSetupFailed && renderSetupFailed()}
-          {!wabaSetupStarted &&
-            !wabaSetupDone &&
-            !wabaSetupFailed &&
-            renderInitialState()}
+          <div className="waba-setup-content-wrapper">
+            {wabaSetupStarted &&
+              !wabaSetupDone &&
+              !wabaSetupFailed &&
+              renderSetupStarted()}
+            {wabaSetupDone && renderSetupDone()}
+            {wabaSetupFailed && renderSetupFailed()}
+            {!wabaSetupStarted &&
+              !wabaSetupDone &&
+              !wabaSetupFailed &&
+              renderInitialState()}
+          </div>
         </div>
       </div>
     </DrawerWrapperNew>

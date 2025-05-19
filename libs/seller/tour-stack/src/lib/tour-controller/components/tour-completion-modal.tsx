@@ -2,10 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   dispatch,
-  updateActiveChecklistTaskItem,
-  updateShowChecklistSidebar,
-  updateExpandPanelFromHomeScreen,
+  updateIsTourActive,
   Expanded,
+  updateActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
@@ -119,11 +118,8 @@ export const TourCompletionModal: React.FC<{
                     disabled={!(topCardIndex === idx)}
                     onClick={async (e) => {
                       e.stopPropagation();
-                      dispatch(updateShowChecklistSidebar(true));
-                      dispatch(
-                        updateExpandPanelFromHomeScreen(item?.panel as Expanded)
-                      );
-                      dispatch(updateActiveChecklistTaskItem(''));
+                      dispatch(updateIsTourActive(true));
+                      dispatch(updateActiveChecklistItemIndex(-1));
                       if (_.startCase(item.name) in redirectChecklistRoutes) {
                         navigate(
                           redirectChecklistRoutes[_.startCase(item.name)].route

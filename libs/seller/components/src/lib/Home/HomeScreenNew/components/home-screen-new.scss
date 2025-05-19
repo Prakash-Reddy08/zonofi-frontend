@@ -8,6 +8,7 @@
   @include flexGap(column, 24px);
   padding: 16px 12px;
   flex: 1;
+  overflow: hidden;
   background-image: radial-gradient(
       circle 315px at left 280px top 300px,
       rgba(52, 73, 232, 0.46),
@@ -41,6 +42,7 @@
     @include flexGap(column, 0px);
     border-radius: 8px;
     flex: 1;
+  overflow: hidden;
 
     &-bar {
       width: 100%;
@@ -59,6 +61,7 @@
     &-body {
       padding: 24px 20px;
       background-color: #ffffff;
+      overflow: auto;
       @include flexGap(column, 32px);
 
       &-header {

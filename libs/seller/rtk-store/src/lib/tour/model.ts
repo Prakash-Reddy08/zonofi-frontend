@@ -1,0 +1,11 @@
+export interface FirebaseTourProgress {
+  id: string;
+  status: string;
+  order: number;
+  createdAt: string;
+  category: string;
+  templateId: string;
+  title: string;
+}
+
+export type Expanded = 'panel1' | 'panel2' | 'panel3' | 'panel4' | null;

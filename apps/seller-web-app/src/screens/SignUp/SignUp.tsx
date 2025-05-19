@@ -7,7 +7,6 @@ import {
   ContactUsScreen,
   ErrorScreen,
   LoadingScreen,
-  PlanYourBusiness,
   RegistredScreen,
   SignUpGSTDetails,
   SignUpNow,
@@ -137,9 +136,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
           }
         : {}),
       spaceName: sellerDetails?.companyName,
-      ...(sellerDetails?.tradeName?.length !== 0
-        ? { companyName: sellerDetails?.tradeName }
-        : {}),
+      companyName: sellerDetails?.tradeName || sellerDetails?.companyName,
       address: {
         address1: sellerDetails?.address,
         address2: '',
@@ -282,32 +279,37 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
           <YourIndustry
             goBack={() => goToStep(SignUpStepEnum.BUSINESS_CATEGORY)}
             setPlanBusiness={() => goToStep(SignUpStepEnum.PLAN_BUSINESS)}
-            onRegister={() => goToStep(SignUpStepEnum.PLAN_BUSINESS)}
+            onRegister={() => {
+              onRegister('On_Demand');
+              goToStep(SignUpStepEnum.LOADING);
+            }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
             isRegistering={isRegistering}
-          />
-        );
-      case SignUpStepEnum.PLAN_BUSINESS:
-        return (
-          <PlanYourBusiness
-            setSellerDetails={setSellerDetails}
-            onSelect={(planCode) => {
-              onRegister(planCode);
-              if (planCode === 'custom') {
-                goToStep(SignUpStepEnum.CONTACT_US);
-              } else {
-                goToStep(SignUpStepEnum.LOADING);
-              }
-            }}
-            onError={() => {
-              goToStep(SignUpStepEnum.ERROR);
-            }}
-            onUpdateValue={onUpdateValue}
             errorObj={errorObj}
             closeErrorToast={closeErrorToast}
           />
         );
+      //   case SignUpStepEnum.PLAN_BUSINESS:
+      //     return (
+      //       <PlanYourBusiness
+      //         setSellerDetails={setSellerDetails}
+      //         onSelect={(planCode) => {
+
+      //           if (planCode === 'custom') {
+      //             goToStep(SignUpStepEnum.CONTACT_US);
+      //           } else {
+      //             goToStep(SignUpStepEnum.LOADING);
+      //           }
+      //         }}
+      //         onError={() => {
+      //           goToStep(SignUpStepEnum.ERROR);
+      //         }}
+      //         onUpdateValue={onUpdateValue}
+      //         errorObj={errorObj}
+      //         closeErrorToast={closeErrorToast}
+      //       />
+      //     );
       case SignUpStepEnum.LOADING:
         return <LoadingScreen />;
       case SignUpStepEnum.LAUNCH:
@@ -384,7 +386,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     } else if (registerSellerAPIResponse.isError) {
       const fullMessage = (registerSellerAPIResponse?.error as any)?.data
         ?.message;
-      const match = fullMessage.match(
+      const match = fullMessage?.match(
         /(?:Error while creating workspace:\s*)+(.*)/
       );
       const finalMessage = match ? match[1] : fullMessage;
@@ -392,7 +394,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         isError: true,
         errorMsg: finalMessage,
       });
-      goToStep(SignUpStepEnum.PLAN_BUSINESS);
+      goToStep(SignUpStepEnum.YOUR_INDUSTRY);
     }
   }, [registerSellerAPIResponse]);
 

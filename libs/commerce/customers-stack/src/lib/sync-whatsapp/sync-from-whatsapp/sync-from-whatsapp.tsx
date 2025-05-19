@@ -4,7 +4,7 @@ import { MultiToast, Z_SVGS } from '@zonofi/seller-design-system';
 import { GetString, ZoButton, ZoInputText } from '@zonofi/zo-components';
 import './sync-from-whatsapp.scss';
 import { SyncWhatsappSuccessfulContent } from '../components/sync-whatsapp-successful';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { SHARED_SVGS, Toast, globalStyles } from '@zonofi/shared';
 import {
   dispatch,
   updateActionToastDataVisibility,
@@ -53,7 +53,12 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
     wahaGroupMembers,
     groups,
     selectedWahaId,
-    onCreateBulkCustomers
+    onCreateBulkCustomers,
+    popup, 
+    setPopup,
+    nameMatch, 
+    setNameMatch,
+    isWahaGroupMembersLoading
   } = useSyncWhatsapp();
   const handleEdit = () => {
     setInputDisabled(false);
@@ -66,7 +71,7 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
 
   const steps = [
     {
-      title: 'Enter WhatsApp Active Mobile Number',
+      title: 'Enter WhatsApp active mobile number',
       input: true,
       inputType: 'mobile-number',
       number: 1,
@@ -130,6 +135,11 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
             name={isQrConnectfetched?.name}
             profilePic={isQrConnectfetched?.profilePic}
             onCreateBulkCustomers={onCreateBulkCustomers}
+            popup={popup}
+            setPopup={setPopup}
+            nameMatch={nameMatch}
+            setNameMatch={setNameMatch}
+            isWahaGroupMembersLoading={isWahaGroupMembersLoading}
           />
         ) : !isQrConnectfetched?.fetched ? (
           <div className="sync-whatsapp-account-body primary-font-regular">
@@ -233,7 +243,9 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
                           {step.subSteps.map((subStep, subIndex) => (
                             <li
                               key={subIndex}
-                              className="whatsapp-connect__substep"
+                              className={`whatsapp-connect__substep ${
+                                subIndex === 1 ? 'primary-font-semibold' : ''
+                              }`}
                             >
                               {subStep}
                             </li>
@@ -301,6 +313,8 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
           />
         )}
       </div>
+
+      
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

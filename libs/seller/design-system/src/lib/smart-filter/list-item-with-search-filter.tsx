@@ -3,12 +3,17 @@ import './list-item-with-search-filter.scss';
 import { ZoInputText } from '@zonofi/zo-components';
 import {
   dispatch,
+  getAppliedFiltersByScreen,
   getFilters,
+  getSiftByScreen,
   getWorkspaceId,
   InputItem,
   ListInputItemOptionsWithSearch,
+  SiftScreenEnum,
+  updateIndividualSiftByKeyAndScreen,
   updateListInputItem,
   updateListInputItemWithSearch,
+  updateSiftByScreen,
   useAppSelector,
   useLazyGetCustomerListSearchQuery,
   useLazySearchThreadsQuery,
@@ -17,12 +22,17 @@ import { SHARED_SVGS } from '@zonofi/shared';
 
 interface ListItemWithSearchFilterProps {
   type: ListInputItemOptionsWithSearch;
+  siftScreenType?: SiftScreenEnum;
 }
 export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
   type,
+  siftScreenType,
 }) => {
-  const storeFilterInputs = useAppSelector(getFilters);
-  const filters = storeFilterInputs?.listInputItemWithSearch?.[type] || [];
+  let allFilters: any = {};
+  if (siftScreenType) {
+    allFilters = useAppSelector(getSiftByScreen(siftScreenType));
+  }
+  const filters = allFilters?.customer || [];
   const workspaceId = useAppSelector(getWorkspaceId);
   const [searchKey, setSearchKey] = useState<string>('');
   const [searchThreadsAPI, searchThreadsAPIResponse] =
@@ -82,7 +92,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
       <div className="list-item-with-search-filter-options-section">
         {options?.map((item) => {
           const isSelected = filters?.find(
-            (filter) => filter.value === item.value
+            (filter: any) => filter.value === item.value
           )?.selected;
           return (
             <div
@@ -90,18 +100,21 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
               onClick={() => {
                 // check if the item.value is in filters[].value if not add else remove
                 const data = isSelected
-                  ? filters.filter((filter) => filter.value !== item.value)
+                  ? filters.filter((filter: any) => filter.value !== item.value)
                   : [
                       ...filters,
                       { id: item.value, value: item.value, selected: true },
                     ];
-
-                dispatch(
-                  updateListInputItemWithSearch({
-                    value: data,
-                    key: type,
-                  })
-                );
+                console.log(siftScreenType);
+                if (siftScreenType) {
+                  dispatch(
+                    updateIndividualSiftByKeyAndScreen({
+                      value: data,
+                      key: 'customer',
+                      screen: siftScreenType,
+                    })
+                  );
+                }
               }}
             >
               <img
