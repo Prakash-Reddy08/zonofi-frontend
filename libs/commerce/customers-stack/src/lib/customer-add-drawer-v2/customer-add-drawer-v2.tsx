@@ -18,6 +18,8 @@ import {
   OrderImportSourceEnum,
   useLazyFetchAllAttributesQuery,
   TimeFormatEnum,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -83,6 +85,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -343,7 +346,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     });
     return true;
   };
-  
 
   const updateCustomFieldValue = (
     id: string,
@@ -670,22 +672,21 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   };
   useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
-      setIsCustomerDetailsDrawerOpen?.(false);
-      setFormEdited(true);
-      dispatch(
-        showToast({
-          message: 'Customer edited successfully!',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
       if (
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
       ) {
         setFormEdited(true);
         setIsCustomerDetailsDrawerOpen?.(false);
+        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+        dispatch(
+          showToast({
+            message: 'Customer edited successfully!',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
@@ -961,8 +962,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   //     }
   //   },[getCustomerDetailsResponse])
 
-  
-
   return (
     <Drawer
       open={isOpenDrawer?.open}
@@ -980,12 +979,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     >
       {getCustomerDetailsIsLoading ? (
         <div className="customer-add-drawer-spinner">
-          <TailSpin
-            height={18}
-            width={18}
-            color={'#0000FF'}
-            strokeWidth={2.6}
-          />
+          <TailSpin height={26} width={26} color={'#0000FF'} />
         </div>
       ) : (
         // eslint-disable-next-line react/jsx-no-useless-fragment
@@ -996,7 +990,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             </div>
           ) : (
             <>
-              
               <CustomerForm
                 formData={formData}
                 setFormData={setFormData}
@@ -1006,6 +999,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 isLoading={createCustomersAPIResponse.isLoading}
                 onCancel={() => {
                   onCloseAddCustomerDrawer(false);
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                  );
                   isOpenDrawer?.type === 'edit' &&
                     !editOpenedFromList &&
                     setIsOpenDeatilsDrawer(true);

@@ -4,7 +4,7 @@ import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
 import {
   useAppSelector,
-  getCurrentTourStepIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 
 export const TourToolip: React.FC<TooltipRenderProps> = ({
@@ -14,7 +14,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
   backProps,
   skipProps,
 }) => {
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   return (
     <div className="tour-guide-popup-container" {...tooltipProps}>

@@ -59,7 +59,6 @@ export const Chips: React.FC<{ tags: ChipsListItem[] }> = ({ tags }) => {
   // const moreTags = useMemo(() => (tags || [])?.slice(2), [tags]);
 
   const [visibleTagsCount, setVisibleTagsCount] = useState(2);
-  console.log(tags);
 
   const updateVisibleTags = () => {
     if (window.innerWidth < 1460) {

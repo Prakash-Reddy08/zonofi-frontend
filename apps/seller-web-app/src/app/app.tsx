@@ -5,12 +5,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
-import {
-  getIsTourActive,
-  persistor,
-  store,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
@@ -20,7 +15,7 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
-import { getTourProgress, TourController } from '@zonofi/seller-tour-stack';
+import { TourController } from '@zonofi/seller-tour-stack';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { i18nResources } from '@zonofi/i18n';
@@ -91,7 +86,6 @@ const InnerApp: React.FC = () => {
 
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
-  const isTourRunning = useAppSelector(getIsTourActive);
 
   useEffect(() => {
     if (!i18next.isInitialized) {
@@ -115,10 +109,6 @@ const App: React.FC = () => {
     loadFacebookSDK();
   }, []);
 
-  useEffect(() => {
-    getTourProgress();
-  }, []);
-
   if (!i18nReady) return <div>Loading...</div>;
 
   return (
@@ -128,7 +118,7 @@ const App: React.FC = () => {
           <PersistGate loading={null} persistor={persistor}>
             <InnerApp />
             <ToastComponent />
-            <TourController run={isTourRunning} />
+            <TourController />
           </PersistGate>
         </ReduxProvider>
       </div>

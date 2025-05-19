@@ -17,16 +17,13 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
-  isOpenDrawerProps,
-  updateChecklistItemCompleted,
   dispatch,
   getShowChecklistSidebar,
   getChecklistSidebarCompletionStatus,
   getUserId,
   updateActiveChecklistTaskItem,
   getIsTourActive,
-  getCurrentTourStepIndex,
-  updateCurrentTourStepIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -144,8 +141,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     getChecklistSidebarCompletionStatus
   );
 
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
-  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -222,7 +218,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
     if (!hasErrors) {
       onSubmit(formData);
-      dispatch(updateCurrentTourStepIndex(7));
     }
   };
 
@@ -294,7 +289,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
           <img
             src={SHARED_SVGS.CloseIconNew}
-            className="close-button"
+            className="close-button tour-customer-drawer-close-icon"
             onClick={onCancel}
           />
         </div>
@@ -634,23 +629,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading={isLoading}
               // disabled={isLoading || isLoadingProduct}
               onClick={() => {
-                isChecklistSidebarRendering &&
-                  !isLoading &&
-                  !isEdit &&
-                  (() => {
-                    !updatedChecklistSidebarStatus?.[userId]?.find(
-                      (item) => item?.title === 'Add Customer'
-                    )?.isCompleted &&
-                      (() => {
-                        dispatch(updateChecklistItemCompleted('Add Customer'));
-                        // dispatch(
-                        //   updateActiveChecklistTaskItem('Review Product List')
-                        // );
-                      })();
-                    dispatch(
-                      updateActiveChecklistTaskItem('Review Product List')
-                    );
-                  })();
+                dispatch(updateActiveChecklistTaskItem('Review Product List'));
                 submitForm(formData);
               }}
             />

@@ -14,7 +14,6 @@ import {
   getUserId,
   getWorkspaceId,
   updateActiveChecklistTaskItem,
-  updateChecklistItemCompleted,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
@@ -196,13 +195,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   (() => {
                     !updatedChecklistItemsStatus?.[userID]?.find(
                       (item) => item?.title === 'View and Edit Products'
-                    )?.isCompleted &&
-                      (() => {
-                        dispatch(
-                          updateChecklistItemCompleted('View and Edit Products')
-                          // dispatch(updateActiveChecklistTaskItem('Add Product'));
-                        );
-                      })();
+                    )?.isCompleted && (() => {})();
                     currentActiveChecklistItem === 'Review Product List'
                       ? dispatch(
                           updateActiveChecklistTaskItem(
@@ -230,13 +223,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   (() => {
                     !updatedChecklistItemsStatus?.[userID]?.find(
                       (item) => item?.title === 'View and Edit Products'
-                    )?.isCompleted &&
-                      (() => {
-                        dispatch(
-                          updateChecklistItemCompleted('View and Edit Products')
-                          // dispatch(updateActiveChecklistTaskItem('Add Product'));
-                        );
-                      })();
+                    )?.isCompleted && (() => {})();
                     currentActiveChecklistItem === 'Review Product List'
                       ? dispatch(
                           updateActiveChecklistTaskItem(

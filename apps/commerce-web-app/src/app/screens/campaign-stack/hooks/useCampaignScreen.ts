@@ -50,7 +50,7 @@ export const useCampaingScreen = () => {
   );
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
-  const [publishNow, setPublishNow] = useState(false)
+  const [publishNow, setPublishNow] = useState(false);
   const [overAllCampaignReport, overAllCampaignReportResponse] =
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
@@ -454,7 +454,7 @@ export const useCampaingScreen = () => {
     getAllCampaignList,
     setPageNo,
     setPageSize,
-    openCreateCampaign, 
+    openCreateCampaign,
     setOpenCreateCampaign,
     getColor,
     isUserPermittedToCreateCampaign,
@@ -466,7 +466,8 @@ export const useCampaingScreen = () => {
     revenueReportData,
     revenueBreakdownData,
     campaignDayWiseReport,
-    publishNow, 
-    setPublishNow
+    publishNow,
+    setPublishNow,
+    searchKey,
   };
 };

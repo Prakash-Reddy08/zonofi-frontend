@@ -6,14 +6,14 @@ import {
   AssignedTeamMemberAction,
   useAddCustomersMutation,
   dispatch,
-  updateChecklistItemCompleted,
   getShowChecklistSidebar,
   updateActiveChecklistTaskItem,
   getChecklistSidebarCompletionStatus,
   getUserId,
   getActiveChecklistTaskItem,
-  getCurrentTourStepIndex,
+  getActiveTourTooltipIndex,
   getIsTourActive,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -35,6 +35,7 @@ import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
 import { getConfigValue } from '@zonofi/common';
 import { CustomFieldsView } from './common';
+import { TailSpin } from 'react-loader-spinner';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -78,7 +79,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const currentActiveChecklistItem = useAppSelector(getActiveChecklistTaskItem);
 
   const isTourActive = useAppSelector(getIsTourActive);
-  const currentTourStepIndex = useAppSelector(getCurrentTourStepIndex);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -369,11 +370,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       }}
     >
       {isLoading ? (
-        <div
-          // @ts-ignore
-          style={{ height: '100vh' }}
-        >
-          <LoadingSpinner size={'large'} />
+        <div className="customer-add-drawer-spinner">
+          <TailSpin height={26} width={26} color={'#0000FF'} />
         </div>
       ) : (
         <div className="customer-details-drawer-container">
@@ -441,28 +439,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       padding: 8,
                     }}
                     onClick={() => {
-                      isChecklistSidebarRendering &&
-                        (() => {
-                          !updatedChecklistItemsStatus[userId]?.find(
-                            (item) => item?.title === 'View and Edit Customers'
-                          )?.isCompleted &&
-                            (() => {
-                              dispatch(
-                                updateChecklistItemCompleted(
-                                  'View and Edit Customers'
-                                )
-                              );
-                            })();
-                          currentActiveChecklistItem === 'Review Customer List'
-                            ? dispatch(
-                                updateActiveChecklistTaskItem(
-                                  'View and Edit Customers'
-                                )
-                              )
-                            : dispatch(
-                                updateActiveChecklistTaskItem('Add Customer')
-                              );
-                        })();
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
                       setIsCustomerDetailsDrawerOpen?.(false);
                       onClickEdit &&
                         onClickEdit(selectedId, customerCode ?? '');
@@ -473,30 +452,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               ) : null}
 
               <div
-                className="customer-details-drawer-close-icon"
+                className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
-                  isChecklistSidebarRendering &&
-                    (() => {
-                      !updatedChecklistItemsStatus[userId]?.find(
-                        (item) => item?.title === 'View and Edit Customers'
-                      )?.isCompleted &&
-                        (() => {
-                          dispatch(
-                            updateChecklistItemCompleted(
-                              'View and Edit Customers'
-                            )
-                          );
-                        })();
-                      currentActiveChecklistItem === 'Review Customer List'
-                        ? dispatch(
-                            updateActiveChecklistTaskItem(
-                              'View and Edit Customers'
-                            )
-                          )
-                        : dispatch(
-                            updateActiveChecklistTaskItem('Add Customer')
-                          );
-                    })();
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                  );
                   setIsCustomerDetailsDrawerOpen?.(false);
                 }}
               >

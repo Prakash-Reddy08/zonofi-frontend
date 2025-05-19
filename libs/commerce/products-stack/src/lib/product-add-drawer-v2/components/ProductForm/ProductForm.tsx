@@ -21,7 +21,6 @@ import {
   getWorkspaceId,
   Product,
   updateActiveChecklistTaskItem,
-  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -534,7 +533,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     (item) => item?.title === 'Add Product'
                   )?.isCompleted &&
                     (() => {
-                      dispatch(updateChecklistItemCompleted('Add Product'));
                       // dispatch(updateActiveChecklistTaskItem('Generate WABA Link'));
                     })();
                   dispatch(updateActiveChecklistTaskItem('Generate WABA Link'));
