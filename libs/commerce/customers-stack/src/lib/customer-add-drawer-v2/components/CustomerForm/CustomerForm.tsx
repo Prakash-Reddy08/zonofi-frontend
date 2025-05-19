@@ -23,6 +23,7 @@ import {
   getUserId,
   getIsTourActive,
   getActiveTourTooltipIndex,
+  getWorkspaces
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -141,6 +142,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   );
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const workspaces = useAppSelector(getWorkspaces);
+
+  const isHulkFlow =
+  workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -273,7 +278,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             ...globalStyles.flexRowAlCenter,
           }}
         >
-          {!isEdit ? (
+          {!isEdit && isHulkFlow ? (
             <div
               className="create-customers-auto-fill-data semi-bold-14"
               style={{
