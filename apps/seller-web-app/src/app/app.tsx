@@ -20,10 +20,10 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+import i18n from 'i18next';
 import { getTourProgress, TourController } from '@zonofi/seller-tour-stack';
-import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { i18nResources } from '@zonofi/i18n';
+import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
 
 const rem = 1;
 EStyleSheet.build({
@@ -93,15 +93,20 @@ const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
 
   useEffect(() => {
-    if (!i18next.isInitialized) {
-      i18next
+    if (!i18n.isInitialized) {
+      i18n
         .use(initReactI18next)
         .init({
+          resources: i18nResources,
           lng: 'en',
           fallbackLng: 'en',
-          resources: i18nResources,
+          ns: i18nNamespaces,
+          defaultNS: undefined, // no default namespace
           interpolation: {
             escapeValue: false,
+          },
+          react: {
+            useSuspense: false,
           },
         })
         .then(() => setI18nReady(true));
