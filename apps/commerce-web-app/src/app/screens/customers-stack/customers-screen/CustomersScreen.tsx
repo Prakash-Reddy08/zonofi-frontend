@@ -1827,7 +1827,7 @@ const Customers: React.FC = () => {
       if (![2, 3, 5]?.includes(currentTourStepIndex)) {
         setIsCustomerDetailsDrawerOpen(false);
       }
-      if (currentTourStepIndex !== 4) {
+      if (![4, 5]?.includes(currentTourStepIndex)) {
         setIsOpenDrawer({ open: false, type: 'new' });
       }
     }
