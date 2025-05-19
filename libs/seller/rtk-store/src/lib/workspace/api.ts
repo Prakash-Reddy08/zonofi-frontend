@@ -14,6 +14,8 @@ import {
   BillingAndPlanDetailsResponse,
   DataFlushResponse,
   DataFlushRequest,
+  FlushChannelDataRequest,
+  FlushChannelDataResponse,
 } from './model';
 import { addWorkspace } from './slice';
 import { updateUserProfile } from '../auth/slice';
@@ -199,7 +201,19 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
-    
+    flushChannelData: builder.mutation<
+      FlushChannelDataResponse,
+      FlushChannelDataRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api//threads/purge-channel-data`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -217,4 +231,5 @@ export const {
   useLazyGetSignedUrlListQuery,
   useLazyGetBillingAndPlanDetailsQuery,
   useLazyDataFlushQuery,
+  useFlushChannelDataMutation,
 } = workspaceApi;
