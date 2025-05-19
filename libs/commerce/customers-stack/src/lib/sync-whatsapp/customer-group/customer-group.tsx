@@ -360,7 +360,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
       phone: string;
     }[]
   ) => {
-    if (nameMatch) {
+    if (nameMatch && !exist) {
       return createCustomerDropdown(id, name_match);
     } else if (exist) {
       return (
@@ -399,7 +399,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
             width={item?.exists ? '20px' : '15px'}
             height={item?.exists ? '20px' : '15px'}
             style={{
-              paddingLeft: '4px',
+              paddingLeft: item?.exists ? '2px' : '4px',
               paddingRight: '12px',
               cursor: 'pointer',
             }}
@@ -461,8 +461,8 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                     ...globalStyles.flexRowAlCenter,
                   }}
                 >
-                  <div style={{ ...globalStyles.mL4, ...globalStyles.mR4 }}>
-                    •
+                  <div style={{ ...globalStyles.mL6, ...globalStyles.mR6 }}>
+                    <GetString text={'•'} fontSize="16px" fontColor="#D99100" />
                   </div>
                   <GetString
                     text={'Partially Found'}
@@ -476,7 +476,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
           </div>
         </div>
       ),
-      mobileNumber: item?.phone ?  item?.phone?.replace('091', '+91 ') : '-',
+      mobileNumber: item?.phone ? item?.phone?.replace('091', '+91 ') : '-',
       groupStatus: getGroupStatus(
         item?.exists,
         typeof item?.name_match !== 'boolean',

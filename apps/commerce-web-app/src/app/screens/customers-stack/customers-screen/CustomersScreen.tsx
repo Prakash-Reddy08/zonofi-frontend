@@ -787,7 +787,7 @@ const Customers: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom right', 'bottom right']}
+            position={['bottom left', 'bottom left']}
             content={
               <View
                 style={{
@@ -1827,7 +1827,7 @@ const Customers: React.FC = () => {
       if (![2, 3, 5]?.includes(currentTourStepIndex)) {
         setIsCustomerDetailsDrawerOpen(false);
       }
-      if (currentTourStepIndex !== 4) {
+      if (![4, 5]?.includes(currentTourStepIndex)) {
         setIsOpenDrawer({ open: false, type: 'new' });
       }
     }
