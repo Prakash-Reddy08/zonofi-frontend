@@ -312,13 +312,8 @@ export const TourTooltipData = (
           totalSteps: 3,
           buttonName: 'Skip',
           goBack: true,
-          onBackClick: (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            backProps.onClick(e);
+          onBackClick: (e, primaryProps, backProps, skipProps) => {
+            dispatch(updateActiveTourTooltipIndex(0));
           },
           onSkipClick: (
             e: any,
@@ -666,7 +661,7 @@ export const TourTooltipData = (
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
           },
           onBackClick: (e, primaryProps, backProps, skipProps) => {
-            backProps.onClick(e);
+            dispatch(updateActiveTourTooltipIndex(0));
           },
         },
       },
