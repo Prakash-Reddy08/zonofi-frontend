@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
 import './customer-screen.scss';
 import {
   CustomerSearchCard,
@@ -715,273 +715,311 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSyncCustomers();
   };
 
-  const EmptyViewCreateCustomerDropdown = () => {
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPopup(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const CreateCustomerDropdown = () => {
     return (
-      <Hoverable>
-        {(hovered) => (
-          <CustomPopUp
-            open={createCustomerPopup}
-            onOpen={() => {
-              setCreateCustomerPopup(true);
-              setFormEdited(false);
-            }}
-            onClose={() => {
-              setFormEdited(true);
-
-              setCreateCustomerPopup(false);
-            }}
-            icon={
-              <Button
-                variant="outlined"
-                startIcon={
-                  <img
-                    src={SHARED_SVGS.AddCircleIconBlue}
-                    width={18}
-                    height={18}
-                    alt=""
-                  />
-                }
-                endIcon={
-                  <img
-                    src={SHARED_SVGS.ArrowDownBlue}
-                    alt=""
-                    style={{
-                      transition: 'transform 0.3s ease',
-                      transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-                    }}
-                  />
-                }
-                sx={{
-                  // borderColor: '#78c4ef',
-                  color: '#33A7E8',
-                  textTransform: 'none',
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                  '&:hover': {
-                    backgroundColor: '#e0f2fe',
-                    borderColor: '#33A7E8',
-                  },
-                  fontSize: {
-                    xs: 14, // Default for extra small screens
-                    sm: 14, // Small screens
-                    md: 14, // Medium screens
-                    lg: 14, // Large screens (up to 1440px)
-                    xl: 16, // Extra large screens (1441px and above)
-                  },
-                }}
-                className="joyride-add-customer-selector"
-              >
-                <span>Add Customer</span>
-              </Button>
+      <div ref={dropdownRef}>
+        <div
+          className="create-customer-button joyride-add-customer-selector"
+          onClick={() => {
+            setPopup(!popup);
+            setFormEdited(false);
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+          }}
+        >
+          <Button
+            variant="outlined"
+            startIcon={
+              <img
+                src={SHARED_SVGS.AddCircleIconBlue}
+                width={18}
+                height={18}
+                alt=""
+              />
             }
-            iconStyles={{
-              padding: 4,
-              // marginHorizontal: 2,
-              // marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom right', 'bottom right']}
-            content={
-              <View
+            endIcon={
+              <img
+                src={SHARED_SVGS.ArrowDownBlue}
+                alt=""
                 style={{
-                  backgroundColor: theme.dropDown.background,
-                  borderWidth: 1,
-                  borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
-                  borderStyle: 'solid',
-                  paddingTop: 8,
-                  paddingBottom: 8,
+                  transition: 'transform 0.3s ease',
+                  transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
                 }}
-              >
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        setIsOpenDrawer({ open: true, type: 'new' });
-                        setCreateCustomerPopup(false);
-                        setSelectedAction(
-                          selectedAction === CustomerActions.AddCustomer
-                            ? ''
-                            : CustomerActions.AddCustomer
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.AddCustomer ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                        borderColor:
-                          selectedAction === CustomerActions.AddCustomer ||
-                          hovered
-                            ? '#78c4ef'
-                            : 'transparent',
-                      }}
-                    >
-                      <div
-                        style={{ ...styles.listItem, padding: '10px 16px' }}
-                        className="customer-list-add-customer-button-text"
-                      >
-                        {/* <Icon
-                          type={'feather'}
-                          name={'plus-circle'}
-                          size={18}
-                          color={
-                            selectedAction === CustomerActions.AddCustomer ||
-                              hovered
-                              ? '#3E3C3C'
-                              : '#3E3C3C'
-                          }
-                          style={{
-                            marginTop: 2,
-                            fontWeight: 'bold',
-                          }}
-                        /> */}
-                        <CustomSvg
-                          svg={SVGS.AddCircleBlackIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.AddCustomer ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.AddCustomer || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.AddCustomer}
-                        </Text>
-                      </div>
-                    </div>
-                  )}
-                </Hoverable>
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        goToUploadOrder();
-                        setSelectedAction(
-                          selectedAction === CustomerActions.BulkUpload
-                            ? ''
-                            : CustomerActions.BulkUpload
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.BulkUpload ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.BulkUploadIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.BulkUpload ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction === CustomerActions.BulkUpload ||
-                                hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.BulkUpload}
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        goToUploadCustomersHistory();
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction ===
-                            CustomerActions.DownloadCustomers || hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.UploadHistory}
-                          height={18.5}
-                          width={18.5}
-                          colors={{
-                            fill:
-                              selectedAction ===
-                                CustomerActions.DownloadCustomers || hovered
-                                ? '#3E3C3C'
-                                : '#3E3C3C',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.DownloadCustomers || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          Bulk Upload History
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-              </View>
+              />
             }
-          />
+            sx={{
+              // borderColor: '#78c4ef',
+              color: '#33A7E8',
+              textTransform: 'none',
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              backgroundColor: popup ? '#e8f4fb' : '#e8f4fb',
+              borderColor: popup ? '#78c4ef' : 'transparent',
+              '&:hover': {
+                backgroundColor: '#e0f2fe',
+                borderColor: '#33A7E8',
+              },
+              fontSize: {
+                xs: 14, // Default for extra small screens
+                sm: 14, // Small screens
+                md: 14, // Medium screens
+                lg: 14, // Large screens (up to 1440px)
+                xl: 16, // Extra large screens (1441px and above)
+              },
+            }}
+            className="joyride-add-customer-selector"
+          >
+            <span>Add Customer</span>
+          </Button>
+        </div>
+        {popup && (
+          <div className="create-customer-pop-up">
+            <div
+              className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-add-button-selector"
+              onClick={() => {
+                setIsOpenDrawer({ open: true, type: 'new' });
+                setPopup(false);
+                setSelectedAction(
+                  selectedAction === CustomerActions.AddCustomer
+                    ? ''
+                    : CustomerActions.AddCustomer
+                );
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.AddCircleBlackIcon}
+                width={18}
+                height={18}
+                colors={{
+                  fill: '#000',
+                }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                {CustomerActions.AddCustomer}
+              </Text>
+            </div>
+            <div
+              className="create-customer-pop-up-item"
+              onClick={() => {
+                setSelectedAction(
+                  selectedAction === CustomerActions.BulkUpload
+                    ? ''
+                    : CustomerActions.BulkUpload
+                );
+                goToUploadOrder();
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.BulkUploadIcon}
+                width={18}
+                height={18}
+                colors={{
+                  fill: '#000',
+                }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    paddingLeft: 8,
+                  },
+                ]}
+              >
+                {CustomerActions.BulkUpload}
+              </Text>
+            </div>
+            <div
+              className="create-customer-pop-up-item"
+              onClick={() => {
+                goToUploadOrder();
+                setSelectedAction(
+                  selectedAction === CustomerActions.SyncFromWhatApp
+                    ? ''
+                    : CustomerActions.SyncFromWhatApp
+                );
+                goToSyncCustomers();
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.WhatsAppIconComponent}
+                width={18}
+                height={18}
+                colors={{
+                  fill: '#000',
+                }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    paddingLeft: 8,
+                  },
+                ]}
+              >
+                {CustomerActions.SyncFromWhatApp}
+              </Text>
+            </div>
+            <div
+              className="create-customer-pop-up-item"
+              onClick={() => {
+                goToUploadCustomersHistory();
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.UploadHistory}
+                height={18.5}
+                width={18.5}
+                colors={{
+                  fill: '#3E3C3C',
+                }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Bulk Upload History
+              </Text>
+            </div>
+            <div
+              className="create-customer-pop-up-item"
+              onClick={() => {
+                setSelectedAction(
+                  selectedAction === CustomerActions.DownloadCustomers
+                    ? ''
+                    : CustomerActions.DownloadCustomers
+                );
+                downloadCustomerList();
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.Download}
+                height={18}
+                width={18}
+                colors={{
+                  fill: '#000',
+                }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Download Customers
+              </Text>
+            </div>
+            <div
+              className="create-customer-pop-up-item"
+              onClick={() => {
+                setSelectedAction(
+                  selectedAction === CustomerActions.AssignSegments
+                    ? ''
+                    : CustomerActions.AssignSegments
+                );
+                setAssignSegments(
+                  selectedAction === CustomerActions.AssignSegments
+                    ? false
+                    : true
+                );
+                setBulkInvite(false);
+                setRemoveSegments(false);
+                setPopup(false);
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.EditPencilBlackIcon}
+                width={18}
+                height={18}
+                colors={{
+                  fill: '#000',
+                }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    paddingLeft: 8,
+                  },
+                ]}
+              >
+                Assign Segments/Routes
+              </Text>
+            </div>
+            <div
+              style={{
+                height: '1px',
+                width: '100%',
+                marginBlock: '4px',
+                backgroundColor: 'rgb(240, 240, 240)',
+              }}
+            />
+            <div
+              className="create-customer-pop-up-item"
+              onClick={() => {
+                setSelectedAction(
+                  selectedAction === CustomerActions.RemoveSegments
+                    ? ''
+                    : CustomerActions.RemoveSegments
+                );
+                setRemoveSegments(
+                  selectedAction === CustomerActions.RemoveSegments
+                    ? false
+                    : true
+                );
+                setBulkInvite(false);
+                setAssignSegments(false);
+                setPopup(false);
+              }}
+            >
+              <Icon
+                name="minuscircleo"
+                type="antdesign"
+                size={16}
+                color="#DD360C"
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    color: '#DD360C',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    paddingLeft: 8,
+                  },
+                ]}
+              >
+                Remove Segments/Routes
+              </Text>
+            </div>
+          </div>
         )}
-      </Hoverable>
+      </div>
     );
   };
 
