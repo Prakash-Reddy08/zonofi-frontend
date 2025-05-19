@@ -21,6 +21,7 @@ import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import { MasterEnum } from './integration-detail';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -63,6 +64,7 @@ export const useIntegrationDetail = ({
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
   const [openConfigSettings, setOpenConfigSettings] = useState(false);
+  const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
   const integration = availableIntegrations.find((item) => item.id === id);
 
   const metadata = useMemo(() => {
@@ -107,12 +109,15 @@ export const useIntegrationDetail = ({
     }
   }, [id]);
 
-  const onFileUpload = (uploadedFile: File, option?: string) => {
+  const onFileUpload = (uploadedFile: File, option?: MasterEnum) => {
     const formData = new FormData();
     if (id === AppListCodes.TALLY) {
       formData.append('files', uploadedFile);
     } else {
       formData.append('files', uploadedFile, `${option}-${uploadedFile?.name}`);
+    }
+    if (option) {
+      setSelectedMaster(option);
     }
     erpFileUploadAPI({
       workspaceId,
@@ -167,7 +172,6 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
-    navigateToAppsTab?.();
   };
   const getDescription = () => {
     switch (id) {
@@ -313,7 +317,7 @@ export const useIntegrationDetail = ({
                 item.isActive ? 'active' : 'inactive'
               }`}
             >
-              {item.isActive ? 'Active' : 'Inactive'}
+              {item.isActive ? 'Active' : 'Deactivated'}
             </div>
           ),
           createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
@@ -358,7 +362,11 @@ export const useIntegrationDetail = ({
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
-      navigateToDataSyncTab?.();
+      if (selectedMaster) {
+        setOpenConfigSettings(true);
+      } else {
+        navigateToDataSyncTab?.();
+      }
     }
   }, [erpFileUploadAPIResponse]);
   useEffect(() => {
@@ -388,6 +396,11 @@ export const useIntegrationDetail = ({
     deleteApiKeyResponse,
     changeApiKeyStatusResponse,
   ]);
+  useEffect(() => {
+    if (unInstallAppAPIResponse.isSuccess) {
+      navigateToAppsTab?.();
+    }
+  }, [unInstallAppAPIResponse]);
   return {
     integration,
     metadata,
@@ -415,5 +428,6 @@ export const useIntegrationDetail = ({
     openConfigSettings,
     setOpenConfigSettings,
     onDownloadZosync,
+    selectedMaster,
   };
 };

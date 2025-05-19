@@ -42,6 +42,7 @@ export const TourTooltipData = (
         placement: 'top-end',
         spotlightClicks: false,
         data: {
+          moduleStartTooltip: 1,
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',
@@ -79,6 +80,7 @@ export const TourTooltipData = (
         placement: 'right',
         spotlightClicks: true,
         data: {
+          moduleStartTooltip: 2,
           tooltip: true,
           goBack: false,
         },
@@ -275,6 +277,7 @@ export const TourTooltipData = (
         placement: 'bottom-start',
         spotlightClicks: true,
         data: {
+          moduleStartTooltip: 3,
           tooltip: true,
           goBack: false,
         },
@@ -452,6 +455,7 @@ export const TourTooltipData = (
         placement: 'top-end',
         spotlightClicks: false,
         data: {
+          moduleStartTooltip: 4,
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',
@@ -488,7 +492,11 @@ export const TourTooltipData = (
         ),
         placement: 'right',
         spotlightClicks: true,
-        data: { tooltip: true, goBack: false },
+        data: {
+          moduleStartTooltip: 5,
+          tooltip: true,
+          goBack: false,
+        },
       },
       {
         target: '.product-details-drawer-container',
@@ -683,6 +691,7 @@ export const TourTooltipData = (
         spotlightClicks: true,
         offset: 0,
         data: {
+          moduleStartTooltip: 6,
           tooltip: true,
           goBack: false,
         },
@@ -717,27 +726,9 @@ export const TourTooltipData = (
           totalSteps: 4,
           goBack: true,
           buttonName: 'Skip',
-          addButton: true,
-          onAddClick: async (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            const addProductButton = document.querySelector(
-              '.add-products-button'
-            ) as HTMLElement;
-            console.log('clicking add prduct button', addProductButton);
-            addProductButton?.click();
-            try {
-              await waitForDrawer('.joyride-add-product-drawer');
-              console.log('drawer data loaded ');
-              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
-            } catch (error) {
-              console.error('Tour progression failed:', error);
-            }
+          onSkipClick: (e, primaryProps, backProps, skipProps) => {
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
           },
-          onSkipClick: (e, primaryProps, backProps, skipProps) => {},
           onBackClick: (e, primaryProps, backProps, skipProps) => {
             backProps.onClick(e);
           },
@@ -767,10 +758,10 @@ export const TourTooltipData = (
         offset: 0,
         data: {
           tooltip: true,
-          buttonName: 'Add',
-          extraButton: 'Skip',
           tooltipButton: "I'll Fill it",
-          onClick: () => {},
+          onTooltipClick: (e, primaryProps, backProps, skipProps) => {
+            primaryProps.onClick(e);
+          },
         },
       },
     ],
@@ -793,6 +784,7 @@ export const TourTooltipData = (
         placement: 'left-end',
         spotlightClicks: true,
         data: {
+          moduleStartTooltip: 7,
           tooltip: true,
           goBack: false,
         },

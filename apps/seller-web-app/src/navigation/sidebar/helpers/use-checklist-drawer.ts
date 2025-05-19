@@ -1,4 +1,5 @@
 import {
+  ChecklistItemSidebar,
   dispatch,
   Expanded,
   getActiveTourModuleIndex,
@@ -14,16 +15,7 @@ import _ from 'lodash';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CHECKLIST_NAV_MAP } from './checklist-nav-map';
-
-interface ChecklistItemSidebar {
-  id: string;
-  title: string;
-  isCompleted: boolean;
-  buttonName: string;
-  order: number;
-  startCaseName: string;
-  imageKey: string;
-}
+import { TourTooltipData } from '@zonofi/seller-tour-stack';
 
 const ExpandedArray: Expanded[] = ['panel1', 'panel2', 'panel3', 'panel4'];
 
@@ -92,8 +84,13 @@ export const useChecklistDrawer = () => {
     }
   };
 
-  const handleChecklistItemClick = (item: any) => {
-    dispatch(updateActiveTourTooltipIndex(0));
+  const handleChecklistItemClick = (item: ChecklistItemSidebar) => {
+    console.log('checklist item clicked: ', item);
+    const tourData = TourTooltipData(null, -1, -1);
+    const tooltipIndex = tourData?.[
+      tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order))
+    ]?.findIndex((i) => i?.data?.moduleStartTooltip === item?.order);
+    dispatch(updateActiveTourTooltipIndex(tooltipIndex || 0));
     dispatch(updateActiveChecklistItemIndex(item?.order));
     dispatch(
       updateActiveTourModuleIndex(

@@ -440,6 +440,7 @@ export interface CustomerCfaReportRequest {
   pageSize?: number;
   cfaIds?: string[];
   slot?: string[];
+  inviteIds?: string[];
   filters?: {
     cfaIds?: string[];
     customerIds?: string[];

@@ -89,6 +89,13 @@
           width: 134px;
           gap: 8px;
 
+          &-tooltip {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 4px;
+          }
+
           &-heading {
             color: #8c8c8c;
             font-size: 12px;
