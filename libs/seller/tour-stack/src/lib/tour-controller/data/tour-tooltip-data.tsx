@@ -723,7 +723,7 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'left',
         spotlightClicks: true,
         data: {
           moduleStartTooltip: 7,
@@ -748,13 +748,7 @@ export const TourTooltipData = (
         placement: 'left-end',
         spotlightClicks: true,
         data: {
-          step: 2,
-          totalSteps: 2,
-          onClick: () => {
-            dispatch(
-              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
-            );
-          },
+          tooltip: true,
           goBack: false,
         },
       },

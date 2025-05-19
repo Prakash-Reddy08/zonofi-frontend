@@ -12,6 +12,7 @@ import { LinearProgress } from '@mui/material';
 import {
   dispatch,
   getActiveTourModuleIndex,
+  getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
   getToken,
   getWorkspaceId,
@@ -55,6 +56,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const accessToken = useAppSelector(getToken);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
   const [wabaSetupDone, setWabaSetupDone] = useState(false);
   const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
@@ -289,6 +291,23 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     getTourProgress();
     dispatch(updateIsTourActive(false));
   }, []);
+
+  useEffect(() => {
+    if (activeTourTooltipIndex === 0) {
+      let el;
+      dispatch(updateIsTourActive(false));
+      let waitForElement = setInterval(() => {
+        el = document.querySelector('.tour-waba-setup-content-wrapper');
+        if (el) {
+          console.log('found element after setup WABA click : ', el);
+          clearInterval(waitForElement);
+        }
+      }, 300);
+    }
+    if (isWabaSetupDrawerOpen) {
+      dispatch(updateIsTourActive(true));
+    }
+  }, [isWabaSetupDrawerOpen, activeTourTooltipIndex]);
 
   return (
     <div className="home-screen-new primary-font-regular">
