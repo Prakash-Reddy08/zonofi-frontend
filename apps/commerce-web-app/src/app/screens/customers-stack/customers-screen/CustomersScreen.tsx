@@ -1162,7 +1162,6 @@ const Customers: React.FC = () => {
                       popup={popup}
                       setPopup={setPopup}
                       setFormEdited={setFormEdited}
-                      currentTourStepIndex={currentTourStepIndex}
                       setIsOpenDrawer={setIsOpenDrawer}
                       setSelectedAction={setSelectedAction}
                       selectedAction={selectedAction}
