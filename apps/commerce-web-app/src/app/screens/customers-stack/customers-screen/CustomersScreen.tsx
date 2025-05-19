@@ -7,7 +7,6 @@ import {
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
-  CreateCustomerDropdown,
 } from '@zonofi/commerce-customers-stack';
 import { StyleSheet, View, Text } from 'react-native';
 import {
@@ -1454,25 +1453,7 @@ const Customers: React.FC = () => {
               loggedInUser !== 'distributor' &&
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
-                ? [
-                    <CreateCustomerDropdown
-                      popup={popup}
-                      setPopup={setPopup}
-                      setFormEdited={setFormEdited}
-                      setIsOpenDrawer={setIsOpenDrawer}
-                      setSelectedAction={setSelectedAction}
-                      isOpenDrawer={isOpenDrawer}
-                      CustomerActions={CustomerActions}
-                      selectedAction={selectedAction}
-                      goToUploadOrder={goToUploadOrder}
-                      goToSyncCustomers={goToSyncCustomers}
-                      goToUploadCustomersHistory={goToUploadCustomersHistory}
-                      downloadCustomerList={downloadCustomerList}
-                      setAssignSegments={setAssignSegments}
-                      setBulkInvite={setBulkInvite}
-                      setRemoveSegments={setRemoveSegments}
-                    />,
-                  ]
+                ? [<CreateCustomerDropdown />]
                 : isZonoDigital && loggedInUser !== 'distributor'
                 ? [
                     // <Hoverable>
