@@ -50,6 +50,9 @@ export const useSyncWhatsapp = () => {
   const [getConnectedUsersById, getConnectedUsersByIdResponse] =
     useLazyGetConnectedUsersDataApiQuery();
 
+  const [getExistedUsersById, existedUsersByIdResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
+
   const [updateWahaQrCode, updateWahaQrCodeResponse] =
     useLazyUpdateWahaQRCodeQuery();
 
@@ -123,7 +126,11 @@ export const useSyncWhatsapp = () => {
     //   default:
     //     return status;
     if (status === ConnectedUsersStatusEnum.WORKING) {
-      fetchContectedUserById(exisitUserId ?? '');
+      getExistedUsersById({
+        id: exisitUserId,
+        sellerWorkspaceId: workspaceId,
+      });
+
       setSelectedWahaId(exisitUserId ?? '');
       dispatch(
         updateActionToastData({
@@ -315,6 +322,22 @@ export const useSyncWhatsapp = () => {
     }
   }, [getConnectedUsersByIdResponse]);
 
+  useEffect(() => {
+    if (
+      existedUsersByIdResponse?.data &&
+      existedUsersByIdResponse?.isSuccess
+    ) {
+      const connection = existedUsersByIdResponse?.data?.[0];
+      seIsQrConnectfetched({
+        fetched: true,
+        success: true,
+        name: connection?.displayName,
+        phone: connection?.whatsappPhoneNo,
+        profilePic: connection?.profilePic ?? '',
+      });
+    }
+  }, [existedUsersByIdResponse]);
+
   const onClickBack = () => {
     navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
   };
@@ -348,7 +371,8 @@ export const useSyncWhatsapp = () => {
       ) ?? [];
     const customers = selectedData?.map((item) => ({
       //@ts-ignore
-      ...(item?.name_match && !nameMatch?.find((x) => x?.id === item?.id)?.createNew
+      ...(item?.name_match &&
+      !nameMatch?.find((x) => x?.id === item?.id)?.createNew
         ? {
             inviteId:
               nameMatch?.find((x) => x?.id === item?.id)?.inviteId ?? '',
@@ -363,7 +387,8 @@ export const useSyncWhatsapp = () => {
         },
       ],
       customerDetails: {
-        ...(item?.name_match && !nameMatch?.find((x) => x?.id === item?.id)?.createNew
+        ...(item?.name_match &&
+        !nameMatch?.find((x) => x?.id === item?.id)?.createNew
           ? //@ts-ignore
             {
               inviteId:
