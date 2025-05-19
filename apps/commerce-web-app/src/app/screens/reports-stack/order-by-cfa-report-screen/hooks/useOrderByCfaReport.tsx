@@ -95,6 +95,7 @@ export const useOrderByCfaReport = () => {
           : {}),
         cfaIds: cfaIds,
         slot: tags,
+        inviteIds: customer,
         // filters: {
         //   cfaIds: cfaIds,
         //   slot: '',
