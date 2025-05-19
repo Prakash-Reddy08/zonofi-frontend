@@ -325,16 +325,6 @@ export const useSyncWhatsapp = () => {
       wahaGroupsResponse?.data?.groups?.length > 0
     ) {
       setSelectedGroup(wahaGroupsResponse?.data?.groups?.[0]);
-      const groupIds = wahaGroupsResponse?.data?.groups?.[0]?.id
-        ? [wahaGroupsResponse?.data?.groups?.[0]?.id]
-        : [];
-      getWahaGroupMembers({
-        sellerWorkspaceId: workspaceId,
-        body: {
-          groupIds: groupIds,
-          id: selectedWahaId,
-        },
-      });
     }
   }, [wahaGroupsResponse]);
 
