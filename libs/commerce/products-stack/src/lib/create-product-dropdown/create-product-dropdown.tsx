@@ -14,6 +14,7 @@ import {
   getActiveTourTooltipIndex,
   isOpenDrawerProps,
   updateActiveTourTooltipIndex,
+  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
@@ -50,11 +51,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   setDisableProducts,
   goToUploadProductHistory,
 }) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const locationStates = location?.state;
-
-  const [locationState, setLocationState] = useState<any>(location?.state);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -65,48 +61,31 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   }, []);
 
   useEffect(() => {
-    if (locationStates) setLocationState(location?.state);
-  }, []);
-
-  useEffect(() => {
-    if (popup) {
-      const timeout = setTimeout(() => {
-        const el = document.querySelector('.add-products-button');
+    if (activeTourTooltipIndex === 6) {
+      let el;
+      dispatch(updateIsTourActive(false));
+      let waitForElement = setInterval(() => {
+        el = document.querySelector('.add-products-button');
         if (el) {
-          const clickHandler = () => {
-            // setIsOpenDrawer({ open: true, type: 'new' });
-
-            const waitTime = setInterval(() => {
-              const nextEl = document.querySelector(
-                '.create-product-auto-fill-data'
-              );
-              if (nextEl) {
-                console.log('next el found : ', nextEl, isOpenDrawer.open);
-                dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                );
-                clearInterval(waitTime); // Now it's cleared correctly
-              } else {
-                console.log('next el not found');
-              }
-            }, 300);
-          };
-
-          el.addEventListener('click', clickHandler);
-
-          return () => {
-            el.removeEventListener('click', clickHandler);
-          };
-        } else {
-          console.warn('Element not found yet');
-          return () => {};
+          console.log('found element : ', el);
+          dispatch(updateIsTourActive(true));
+          clearInterval(waitForElement);
         }
-      }, 100); // Portal-safe delay
-
-      return () => clearTimeout(timeout);
+      }, 300);
     }
-    return () => {};
-  }, [popup, activeTourTooltipIndex, dispatch]);
+    if (activeTourTooltipIndex === 8) {
+      let el;
+      dispatch(updateIsTourActive(false));
+      let waitForElement = setInterval(() => {
+        el = document.querySelector('.create-product-auto-fill-data');
+        if (el) {
+          console.log('found element : ', el);
+          dispatch(updateIsTourActive(true));
+          clearInterval(waitForElement);
+        }
+      }, 300);
+    }
+  }, [activeTourTooltipIndex, popup]);
 
   return (
     <Hoverable>
@@ -176,6 +155,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               <Hoverable>
                 {(isHovered) => (
                   <div
+                    className="add-products-button"
                     onClick={() => {
                       setIsOpenDrawer({
                         open: true,

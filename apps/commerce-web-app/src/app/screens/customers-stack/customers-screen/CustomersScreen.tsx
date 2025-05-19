@@ -248,7 +248,7 @@ const Customers: React.FC = () => {
   };
 
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
-  const [popup, setPopup] = useState(false);
+  const [popup, setPopup] = useState<boolean>(false);
   const [createCustomerPopup, setCreateCustomerPopup] = useState(false);
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
