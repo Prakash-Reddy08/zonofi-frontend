@@ -873,7 +873,7 @@ const Customers: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom right', 'bottom right']}
+            position={['bottom left', 'bottom left']}
             content={
               <View
                 style={{
