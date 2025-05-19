@@ -507,6 +507,9 @@ import NoGroupThreads from './pngs/no-group-threads.png';
 import NoCampaignsImage from './pngs/no-campaigns-image.png';
 import NoCampaignRevenue from './pngs/no-campaign-revenue.png';
 import NoRevenueBreakdown from './pngs/no-revenue-breakdown.png';
+import NoLocationDimensions from './pngs/no-location-dimensions.png';
+import NoChannelDimensions from './pngs/no-channel-dimensions.png';
+import NoProductDimensions from './pngs/no-product-dimensions.png';
 import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
 import NoDownloadsImage from './pngs/no-downloads-image.png';
 import SignUpBg from './svgs/signup-bg.svg';
@@ -553,6 +556,7 @@ import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
 import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
+import ZoaiAnalysis from './pngs/zoai-analysis.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -636,6 +640,10 @@ export const SHARED_PNGS = {
   NoDownloadsImage,
   AssignTeamMemberEmpty,
   FailedImage,
+  ZoaiAnalysis,
+  NoLocationDimensions,
+  NoChannelDimensions,
+  NoProductDimensions,
 };
 
 export const SHARED_SVGS = {

@@ -5,6 +5,8 @@ import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 import { getDocumentAsync, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 
 interface CloudUploadProps {
+  heading: string;
+  text: string;
   onUpload: (file: File) => void;
   isUploading: boolean;
 }
@@ -15,6 +17,8 @@ const allowedExtensions = [
   'text/csv',
 ];
 export const UploadOrder: React.FC<CloudUploadProps> = ({
+  heading,
+  text,
   onUpload,
   isUploading,
 }) => {
@@ -80,54 +84,60 @@ export const UploadOrder: React.FC<CloudUploadProps> = ({
   return (
     <div className="cloud-upload-container">
       <div className="header">
-        <div className="icon-container">
-          <img src={SHARED_PNGS.UploadOrder} alt="" />
-        </div>
+        <img src={SHARED_PNGS.UploadBulkFile} alt="" className="header-image" />
       </div>
-      <div
-        className={`drop-area ${isDragOver ? 'drag-over' : ''}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragOver(true);
-        }}
-        onDragLeave={() => setIsDragOver(false)}
-        onDrop={handleDrop}
-      >
-        {!uploadedFile && (
-          <div className="drop-content">
-            <img src={SHARED_SVGS.UploadFileBlack} alt="" />
-            <div className="drop-text-container">
-              <p className="drop-text primary-font-regular">
-                Drop file here or{' '}
-                <span className="browse-text" onClick={openFileSelector}>
-                  Browse
-                </span>
-              </p>
-              <p className="file-info primary-font-regular">
-                CSV or XLSX file of maximum 5MB Size
-              </p>
+      <div className="body">
+        <div className="body-header">
+          <span className="body-header-heading primary-font-semibold">
+            {heading}
+          </span>
+          <span className="body-header-text primary-font-regular">{text}</span>
+        </div>
+        <div
+          className={`drop-area ${isDragOver ? 'drag-over' : ''}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragOver(true);
+          }}
+          onDragLeave={() => setIsDragOver(false)}
+          onDrop={handleDrop}
+        >
+          {!uploadedFile && (
+            <div className="drop-content">
+              <img src={SHARED_SVGS.UploadFileBlack} alt="" />
+              <div className="drop-text-container">
+                <p className="drop-text primary-font-regular">
+                  Drop file here or{' '}
+                  <span className="browse-text" onClick={openFileSelector}>
+                    Browse
+                  </span>
+                </p>
+                <p className="file-info primary-font-regular">
+                  CSV or XLSX file of maximum 5MB Size
+                </p>
+              </div>
             </div>
-          </div>
-        )}
-        {uploadedFile && (
-          <div className="uploaded-file-container">
-            <div className="file-name primary-font-regular">
-              {uploadedFile?.name || 'Unknown File Name'}
+          )}
+          {uploadedFile && (
+            <div className="uploaded-file-container">
+              <div className="file-name primary-font-regular">
+                {uploadedFile?.name || 'Unknown File Name'}
+              </div>
+              <div className="file-actions">
+                <img
+                  src={SHARED_SVGS.CloseRed}
+                  onClick={() => setUploadedFile(undefined)}
+                  alt=""
+                />
+                <img
+                  src={SHARED_SVGS.RefreshIcon}
+                  alt=""
+                  onClick={openFileSelector}
+                />
+              </div>
             </div>
-            <div className="file-actions">
-              <img
-                src={SHARED_SVGS.CloseRed}
-                onClick={() => setUploadedFile(undefined)}
-                alt=""
-              />
-              <img
-                src={SHARED_SVGS.RefreshIcon}
-                alt=""
-                onClick={openFileSelector}
-              />
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <ZoButton

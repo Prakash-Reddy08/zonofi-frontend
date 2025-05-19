@@ -5,7 +5,11 @@ import {
   SchemesSearchCard,
   SchemeAddDrawer,
 } from '@zonofi/commerce-schemes-stack';
-import { findCfaId } from '@zonofi/seller-rtk-store';
+import {
+  clearAppliedFilter,
+  dispatch,
+  findCfaId,
+} from '@zonofi/seller-rtk-store';
 import {
   Button,
   colors,
@@ -57,7 +61,7 @@ import {
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
@@ -711,6 +715,25 @@ export const SchemesScreen: React.FC = () => {
               textContainerStyles={{
                 width: '320px',
               }}
+            />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant schemes.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
             />
           ) : (
             <EmptyViewNew
