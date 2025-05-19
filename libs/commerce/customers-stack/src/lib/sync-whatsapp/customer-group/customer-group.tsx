@@ -282,7 +282,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
             />
 
             <GetString
-              text="Or update to"
+              text="OR UPDATE TO"
               fontColor="#8C8C8C"
               fontSize="12px"
               fontStyle="semibold"
@@ -476,7 +476,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
           </div>
         </div>
       ),
-      mobileNumber: item?.phone ?? '-',
+      mobileNumber: item?.phone ?  item?.phone?.replace('091', '+91 ') : '-',
       groupStatus: getGroupStatus(
         item?.exists,
         typeof item?.name_match !== 'boolean',
