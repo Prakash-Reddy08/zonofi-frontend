@@ -109,6 +109,11 @@
     gap: 16px;
   }
 
+  &-buttons-group-tooltip {
+    display: flex;
+    justify-content: flex-start;
+  }
+
   &-buttons {
     display: flex;
     flex-direction: row;
