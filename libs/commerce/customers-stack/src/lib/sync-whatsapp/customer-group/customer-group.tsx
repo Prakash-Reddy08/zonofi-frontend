@@ -335,11 +335,20 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                     }}
                   >
                     <GetString
-                      text={item?.name}
+                      text={
+                        item?.name?.includes('091')
+                          ? item?.name?.replace('091', '+91 ')
+                          : item?.name
+                      }
                       fontStyle="semibold"
                       fontSize="14px"
                     />
-                    <GetString text={item?.phone} fontSize="12px" />
+                    <GetString
+                      text={
+                        item?.phone ? item?.phone?.replace('091', '+91 ') : '-'
+                      }
+                      fontSize="12px"
+                    />
                   </div>
                 )}
               </Hoverable>
