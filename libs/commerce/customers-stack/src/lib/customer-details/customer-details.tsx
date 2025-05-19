@@ -19,7 +19,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { DetailsSection } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import moment from 'moment';
 import { FormControl, Button } from '@mui/material';
 import './customer-details.scss';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -30,6 +29,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import Tooltip from '@mui/material/Tooltip';
 import { CustomerDetailsTooltip } from '../cutomer-details-tooltip/customer-details-tooltip';
+import { getFormattedAmount } from '@zonofi/common';
 
 const getInitials = (name = '') => {
   if (!name) return ''; // Handle undefined names safely
@@ -62,10 +62,8 @@ export interface CustomerDetailsProps {
 
 export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   customerDetails,
-  enableIcon,
   setSegmentDrawerType,
   setTab,
-  closeDrawer,
   setIsCustomerDetailsDrawerOpen,
   assignActionHandler,
   setOpenDrawer,
@@ -595,33 +593,18 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <div className="row" style={styles.row}>
             <div className="width" style={styles.width}>
               <DetailsItem
-                heading={'DL Number'}
-                value={customerDetails?.dlNumber}
+                heading={'Credit Limit'}
+                value={
+                  customerDetails?.creditLimit
+                    ? getFormattedAmount(customerDetails?.creditLimit)
+                    : '-'
+                }
               />
-            </div>
-            <DetailsItem
-              heading={'DL Expiry Date'}
-              value={
-                customerDetails?.dlExpiryDate
-                  ? moment(customerDetails?.dlExpiryDate).format('Do MMM, YYYY')
-                  : '-'
-              }
-            />
-          </div>
-          <div className="row" style={styles.row}>
-            <div className="width" style={styles.width}>
-              <DetailsItem heading={'Group'} value={customerDetails?.group} />
             </div>
             <CustomerDetailsItem
               heading={'Credit Days'}
               value={customerDetails?.creditLimitPeriod?.toString() || '-'}
               tooltipKey="creditDays"
-            />
-          </div>
-          <div style={styles.row}>
-            <DetailsItem
-              heading={'Language'}
-              value={customerDetails?.language}
             />
           </div>
         </div>

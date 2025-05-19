@@ -61,7 +61,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   ellipsisEnabled = true,
   assignActionHandler,
 }) => {
-
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const currentTheme = useContext(ThemeContext);
@@ -134,6 +133,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         status: data?.invite?.status,
         cfaDetails: data?.cfa,
         creditLimitPeriod: data?.creditLimitPeriod,
+        creditLimit: data?.grossCreditLimit,
         language: data?.languageCode
           ? data.languageCode === 'en'
             ? 'English'
