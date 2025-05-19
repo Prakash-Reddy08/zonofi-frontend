@@ -688,7 +688,7 @@ export const InvoicesScreen: React.FC = () => {
                 imageUrl={SHARED_PNGS.NoInvoicesImage}
                 heading={'No Invoices Available'}
                 text={
-                  'No customers have been added yet. You’ll need to select a customer to start adding products to the cart.'
+                  'No invoices available yet. This section will display uploaded invoices and their status for tracking collections and dues'
                 }
                 textContainerStyles={{
                   width: '570px',
