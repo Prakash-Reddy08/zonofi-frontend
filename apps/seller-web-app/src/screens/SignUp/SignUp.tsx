@@ -27,6 +27,7 @@ import {
   showToast,
   useAppSelector,
   useCreateSellerMutation,
+  useLazyGetBusinessPlanDetailsQuery,
   useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
   useLazyValidateGSTDetailsQuery,
@@ -84,7 +85,22 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     useLazyGetWorkspaceQuery();
   const [regenerateTokenAPI, regenerateTokenAPIResponse] =
     useRegenerateTokenMutation();
+  const [getBusinessPlanDetailsAPI, getBusinessPlanDetailsAPIResponse] =
+    useLazyGetBusinessPlanDetailsQuery();
 
+  const planCode = useMemo(() => {
+    if (
+      getBusinessPlanDetailsAPIResponse?.data &&
+      getBusinessPlanDetailsAPIResponse?.data?.plans?.length > 0
+    ) {
+      const onDemandPlanCode =
+        getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+          (plan) => plan?.name === 'On_Demand'
+        )?.plan_code;
+      return onDemandPlanCode;
+    }
+    return '';
+  }, [getBusinessPlanDetailsAPIResponse]);
   const isRegistering = useMemo(() => {
     return (
       registerSellerAPIResponse?.isLoading ||
@@ -122,7 +138,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     validateGSTAPI(sellerDetails?.gstin);
   }, [sellerDetails?.gstin]);
 
-  const onRegister = (planCode: string) => {
+  const onRegister = () => {
     registerSellerAPI({
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
@@ -147,10 +163,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
       businessCategory: sellerDetails?.category,
+      mobile: sellerDetails?.phoneNumber,
       industry: sellerDetails?.industry,
-      ...(planCode === 'Custom_Pricing'
-        ? { planCode: 'custom' }
-        : { planCode: planCode }),
+      planCode: planCode,
     });
     if (planCode === 'custom') {
       goToStep(SignUpStepEnum.CONTACT_US);
@@ -280,7 +295,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
             goBack={() => goToStep(SignUpStepEnum.BUSINESS_CATEGORY)}
             setPlanBusiness={() => goToStep(SignUpStepEnum.PLAN_BUSINESS)}
             onRegister={() => {
-              onRegister('On_Demand');
+              onRegister();
               goToStep(SignUpStepEnum.LOADING);
             }}
             sellerDetails={sellerDetails}
@@ -413,6 +428,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     }
   }, [fetchWorkspacesAPIResponse]);
 
+  useEffect(() => {
+    getBusinessPlanDetailsAPI();
+  }, []);
   console.log('sellerDetails: ', sellerDetails);
 
   return (

@@ -11,6 +11,7 @@ import {
   getShowChecklistSidebar,
   getUserId,
   getWorkspaceId,
+  getWorkspaces,
   Product,
   updateActiveTourTooltipIndex,
   useAppSelector,
@@ -82,7 +83,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const workspaces = useAppSelector(getWorkspaces);
 
+  const isHulkFlow =
+  workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
       listHeadDivisionAPI(selectedPrincipal.sellerId);
@@ -129,6 +133,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
+  console.log('formData', formData);
+
   if (isLoading) {
     return (
       <div
@@ -163,7 +169,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             ...globalStyles.displayFlex,
           }}
         >
-          {!isEdit ? (
+          {!isEdit && isHulkFlow ? (
             <Tooltip title="Auto Fill Data" arrow>
               <Hoverable>
                 {(isHovered) => (
@@ -176,6 +182,25 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       background: isHovered
                         ? 'var(--primary-cyan-prim-c1);'
                         : 'transparent',
+                    }}
+                    onClick={() => {
+                      setFormData({
+                        ...formData,
+                        title: 'Zot Test',
+                        sku: 'ZOT-P001',
+                        price: '499.99',
+                        categories: categories?.find(
+                          (category) =>
+                            category.name === 'Trial' ||
+                            category.name === 'Trail'
+                        )?.id?.toString() ? [
+                          categories?.find(
+                            (category) =>
+                              category.name === 'Trial' ||
+                              category.name === 'Trail'
+                          )?.id?.toString() ?? '',
+                        ] : [],
+                      });
                     }}
                   >
                     Auto Fill Data

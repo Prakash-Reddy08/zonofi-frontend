@@ -1244,26 +1244,45 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     } else if (
       listInputItemOptions?.includes(selectedFilterTab as ListInputItemOptions)
     ) {
-      const listArray = getListInputItem()?.filter((item) => {
-        console.log(
-          ListInputItemOptions[
-            item?.title as keyof typeof ListInputItemOptions
-          ] === selectedFilterTab,
-          selectedFilterTab,
-          ListInputItemOptions[
-            item?.title as keyof typeof ListInputItemOptions
-          ],
-          item,
-          'item?.title === selectedFilterTab'
-        );
-        return (
-          !_.isNull(item?.contents) &&
-          selectedFilterTab ===
+      let listArray = [];
+      if (
+        SiftScreenType &&
+        [
+          SiftScreenEnum.INVOICE_REPORTS,
+          SiftScreenEnum.PAYMENTS_REPORT,
+          SiftScreenEnum.ORDER_DETAILS_REPORT,
+          SiftScreenEnum.CAMPAIGN_CUSTOMER_REPORTS,
+          SiftScreenEnum.SALES_LEADERBOARD_REPORT,
+          SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+          SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+          SiftScreenEnum.SUPPLY_TRACKER,
+        ].includes(SiftScreenType)
+      ) {
+        listArray = getListInputItem()?.filter((item) => {
+          console.log(
             ListInputItemOptions[
               item?.title as keyof typeof ListInputItemOptions
-            ]
+            ] === selectedFilterTab,
+            selectedFilterTab,
+            ListInputItemOptions[
+              item?.title as keyof typeof ListInputItemOptions
+            ],
+            item,
+            'item?.title === selectedFilterTab'
+          );
+          return (
+            !_.isNull(item?.contents) &&
+            selectedFilterTab ===
+              ListInputItemOptions[
+                item?.title as keyof typeof ListInputItemOptions
+              ]
+          );
+        });
+      } else {
+        listArray = getListInputItem()?.filter(
+          (item) => !_.isNull(item?.contents)
         );
-      });
+      }
       return [...listArray].length > 0 ? [...listArray] : [];
     } else if (
       arithmeticInputItemOptions?.includes(

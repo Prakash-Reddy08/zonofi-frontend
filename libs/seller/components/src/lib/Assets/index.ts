@@ -197,6 +197,7 @@ import GSTDoc from './svgs/gst-doc.svg';
 import CustomersBlack from './svgs/customers-black.svg';
 import ProductsBlack from './svgs/products-black.svg';
 import Transactions from './svgs/transactions.svg';
+import ThreadsIcon from './svgs/threads-icon.svg';
 import UserBlack from './svgs/user-black.svg';
 import ArrowDown from './svgs/arrow-down.svg';
 import ArrowUp from './svgs/arrow-up.svg';
@@ -409,6 +410,7 @@ export const SVGS = {
   CustomersBlack,
   ProductsBlack,
   Transactions,
+  ThreadsIcon,
   UserBlack,
   ArrowDown,
   ArrowUp,

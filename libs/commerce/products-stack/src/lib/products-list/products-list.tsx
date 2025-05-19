@@ -642,15 +642,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               </TouchableOpacity>
               <ProductTitleWithImage
                 product={product}
-                onClick={() =>
-                  onOpenDrawer(Number(product?.id), Number(product?.productId))
-                }
+                onClick={() => {
+                  onOpenDrawer(Number(product?.id), Number(product?.productId));
+                  console.log('product678', product);
+                }}
               />
             </View>
           ) : (
             <ProductTitleWithImage
               product={product}
               onClick={() => {
+                console.log('product678', product);
+
                 onOpenDrawer(Number(product?.id), Number(product?.productId));
                 dispatch(
                   updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
@@ -664,6 +667,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             image: (
               <TouchableOpacity
                 onPress={() => {
+                  
                   if (selectedIds?.includes(product?.productVariantId)) {
                     setSelectedIds(
                       selectedIds.filter((x) => x !== product?.productVariantId)
@@ -706,6 +710,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             ),
             isHyperLink: true,
             navigate: () => {
+              console.log('product678', product);
               onOpenDrawer(Number(product?.id), Number(product?.productId));
             },
             textOverflowLimit: 50,
@@ -713,6 +718,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ) : (
           <div
             onClick={() => {
+              console.log('product678', product);
+              onOpenDrawer(Number(product?.id), Number(product?.productId));
+
+
               dispatch(
                 updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
               );

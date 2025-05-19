@@ -165,16 +165,16 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
 
                 <div className="create-scheme-form-card">
                   <div>
-                    <GetString
+                    {/* <GetString
                       text="Select Product"
                       fontSize="14px"
                       fontStyle="semibold"
-                    />
-                    <GetString
+                    /> */}
+                    {/* <GetString
                       text="Search and pick the product you want to create a scheme for."
                       fontSize="14px"
                       fontColor="#8C8C8C"
-                    />
+                    /> */}
                   </div>
 
                   <AllInclusiveTable
@@ -435,6 +435,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                               name={index === 0 ? 'Max Order Quantity' : ''}
                               title={index === 0 ? 'Max Order Quantity' : ''}
                               value={value}
+                              min={1}
                               inputFieldProps={{
                                 name: index === 0 ? 'Max Order Quantity' : '',
                                 value: value ?? '',
@@ -488,6 +489,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                     : 'Discount(%)'
                                   : ''
                               }
+                              min={1}
                               title={
                                 index === 0
                                   ? createSchemeData?.schemeType ==
