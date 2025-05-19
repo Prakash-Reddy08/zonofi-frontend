@@ -9,7 +9,7 @@ export const customerColumnConfig: Record<any, ColumnConfig> = {
       name: 'Routes',
       isComponent: true
     },
-    segment: {
+    segments: {
       name: 'Segments',
       isComponent: true
     },
