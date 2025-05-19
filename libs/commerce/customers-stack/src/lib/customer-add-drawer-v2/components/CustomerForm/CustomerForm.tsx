@@ -1,29 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 
-import {
-  ZoInputText,
-  ZoInputTextArea,
-  ZoButton,
-  MultiSelect,
-} from '@zonofi/zo-components';
+import { ZoInputText, ZoButton } from '@zonofi/zo-components';
 import {
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
-  Product,
   Customer,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
-  dispatch,
-  getShowChecklistSidebar,
-  getChecklistSidebarCompletionStatus,
-  getUserId,
-  getIsTourActive,
   getActiveTourTooltipIndex,
-  getWorkspaces
+  getWorkspaces,
+  dispatch,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -33,13 +22,7 @@ import {
   CustomerAttribute,
 } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import {
-  ALL_ROUTES,
-  CustomBeacon,
-  SHARED_SVGS,
-  globalStyles,
-} from '@zonofi/shared';
-import CircularProgress from '@mui/material/CircularProgress';
+import { CustomBeacon, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 interface CustomerFormProps {
@@ -134,18 +117,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   }, []);
 
-  const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistSidebarStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const workspaces = useAppSelector(getWorkspaces);
 
   const isHulkFlow =
-  workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
+    workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -298,6 +276,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   mobile: '9881217192',
                   name: 'Zotok',
                 });
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
               }}
             >
               Auto Fill Data
