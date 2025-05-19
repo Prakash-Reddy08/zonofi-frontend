@@ -786,6 +786,9 @@ const Customers: React.FC = () => {
               onClick={() => {
                 setIsOpenDrawer({ open: true, type: 'new' });
                 setPopup(false);
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
                 setSelectedAction(
                   selectedAction === CustomerActions.AddCustomer
                     ? ''
@@ -1305,7 +1308,7 @@ const Customers: React.FC = () => {
       if (![2, 3, 5]?.includes(currentTourStepIndex)) {
         setIsCustomerDetailsDrawerOpen(false);
       }
-      if (![4, 5]?.includes(currentTourStepIndex)) {
+      if (![4, 5, 8, 9, 10]?.includes(currentTourStepIndex)) {
         setIsOpenDrawer({ open: false, type: 'new' });
       }
     }
@@ -1510,7 +1513,7 @@ const Customers: React.FC = () => {
         {response?.isFetching || response?.isLoading ? (
           <View
             // @ts-ignore
-            style={{ height: '83vh' }}
+            style={{ height: '83vh', zIndex: -1 }}
           >
             <TableSkeleton
               // columnCount={Object?.keys(columnConfig)?.length}
