@@ -2,17 +2,21 @@ import {
   dispatch,
   updateActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Step } from 'react-joyride';
+import { updateTourProgress } from '../../firebase-controller';
 
 export const TourTooltipData = (
   waitForDrawer: any,
   currentTourStepIndex: number,
-  currentChecklistItemIndex: number
+  currentChecklistItemIndex: number,
+  tourDataFromFirebase
 ): Step[][] => {
   console.log('tooltip data called');
+
   return [
     [
       {
@@ -280,7 +284,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.tour-customer-add-button-selector',
+        target: '.add-customer-button',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -297,16 +301,13 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'bottom-start',
+        placement: 'left-start',
         spotlightClicks: true,
         offset: 0,
         data: {
           step: 3,
           totalSteps: 3,
-          buttonName: 'Add',
-          extraButton: 'Skip',
-          endIcon: SHARED_SVGS.AddCircleComp,
-          fill: 'white',
+          buttonName: 'Skip',
           goBack: true,
           onBackClick: (
             e: any,
@@ -316,19 +317,15 @@ export const TourTooltipData = (
           ) => {
             backProps.onClick(e);
           },
-          onAddClick: async (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {},
-          onSkipClick: (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+          onSkipClick: (e, primaryProps, backProps, skipProps) => {
+            const checklistItemOrder = 3;
+            const getAddCustomerId = tourDataFromFirebase?.find(
+              (item) => item?.order === checklistItemOrder
+            )?.id;
+            getAddCustomerId && updateTourProgress(getAddCustomerId);
+            dispatch(
+              updateShowChecklistCompletionModal({ completedChecklist: 0 })
+            );
           },
         },
       },
@@ -356,72 +353,6 @@ export const TourTooltipData = (
         offset: 0,
         data: {
           tooltip: true,
-          buttonName: 'Add',
-          extraButton: 'Skip',
-          tooltipButton: "I'll Fill it",
-          onClick: () => {},
-        },
-      },
-
-      {
-        target: '.joyride-add-customer-selector',
-        spotlightPadding: 5,
-        content: (
-          <div className="tour-guide-popup-container-content">
-            <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Add Customer
-            </span>
-            <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Use the Add Customer button to manually enter a new customer.
-              <br />
-              <br />
-              <span className="primary-font-regular">
-                Fill in company name, mobile number, and route details.
-              </span>
-            </span>
-          </div>
-        ),
-        placement: 'bottom-start',
-        spotlightClicks: true,
-        offset: 0,
-        data: {
-          step: 3,
-          totalSteps: 3,
-          buttonName: 'Add',
-          extraButton: 'Skip',
-          endIcon: SHARED_SVGS.AddCircleComp,
-          fill: 'white',
-          goBack: true,
-        },
-      },
-      {
-        target: '.create-customers-auto-fill-data',
-        spotlightPadding: 5,
-        content: (
-          <div className="tour-guide-popup-container-content">
-            <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Auto Fill Data
-            </span>
-            <span className="primary-font-regular tour-guide-popup-container-content-description">
-              You add customer details like name, contact number, route, or
-              segment.
-              <br />
-              <span className="primary-font-regular">
-                If you're just exploring, use the Auto-Fill Data option to
-                quickly prefill values and test the experience.
-              </span>
-            </span>
-          </div>
-        ),
-        placement: 'left-end',
-        spotlightClicks: true,
-        offset: 0,
-        data: {
-          tooltip: true,
-          buttonName: 'Add',
-          extraButton: 'Skip',
-          tooltipButton: "I'll Fill it",
-          onClick: () => {},
         },
       },
     ],

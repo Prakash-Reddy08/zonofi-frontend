@@ -60,19 +60,19 @@ export const useTourCompletionModal = (
   let restartJourney;
 
   switch (completedChecklist) {
-    case 'Build Customer List':
+    case 0:
       currentStage = 1;
       restartJourney = 'Customer';
       break;
-    case 'Create Your Digital Catalog':
+    case 1:
       currentStage = 2;
       restartJourney = 'Product';
       break;
-    case 'Set Up WABA':
+    case 2:
       currentStage = 3;
       restartJourney = null;
       break;
-    case 'Launch Your Campaign':
+    case 3:
       currentStage = 4;
       restartJourney = 'Campaign';
       break;

@@ -14,12 +14,7 @@ interface initialTourState {
 
   checklistSidebarCompletionStatus: any;
   showChecklistCompletionModal: {
-    completedChecklist:
-      | 'Build Customer List'
-      | 'Create Your Digital Catalog'
-      | 'Set Up WABA'
-      | 'Launch Your Campaign'
-      | null;
+    completedChecklist: 0 | 1 | 2 | 3 | null;
   };
 }
 

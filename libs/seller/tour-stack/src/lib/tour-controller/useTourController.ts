@@ -4,6 +4,7 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
   getShowChecklistCompletionModal,
+  getTourDataFromFirbase,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TourTooltipData } from './data/tour-tooltip-data';
@@ -19,6 +20,7 @@ export const useTourController = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const openModalWithChecklistCompletionStatus = useAppSelector(
     getShowChecklistCompletionModal
@@ -79,7 +81,8 @@ export const useTourController = () => {
         const selectors = TourTooltipData(
           waitForDrawer,
           activeTourTooltipIndex,
-          activeChecklistItemIndex
+          activeChecklistItemIndex,
+          tourDataFromFirebase
         )[activeTourModuleIndex];
         const selector = selectors?.[activeTourTooltipIndex]?.target;
 
@@ -96,7 +99,8 @@ export const useTourController = () => {
               TourTooltipData(
                 waitForDrawer,
                 activeTourTooltipIndex,
-                activeChecklistItemIndex
+                activeChecklistItemIndex,
+                tourDataFromFirebase
               )[activeTourModuleIndex]
             );
             setHoldTourRun(false);

@@ -9,6 +9,7 @@ import {
   getActiveTourTooltipIndex,
   getActiveTourModuleIndex,
   getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
@@ -31,6 +32,8 @@ export const TourController: React.FC = () => {
     waitForDrawer,
   } = useTourController();
 
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
   const steps = useMemo(() => {
     console.log(
       'steps data : ',
@@ -39,13 +42,15 @@ export const TourController: React.FC = () => {
       TourTooltipData(
         waitForDrawer,
         activeTourTooltipIndex,
-        activeChecklistItemIndex
+        activeChecklistItemIndex,
+        tourDataFromFirebase
       )[activeTourModuleIndex]
     );
     return TourTooltipData(
       waitForDrawer,
       activeTourTooltipIndex,
-      activeChecklistItemIndex
+      activeChecklistItemIndex,
+      tourDataFromFirebase
     )[activeTourModuleIndex];
   }, [waitForDrawer, activeTourTooltipIndex, activeTourModuleIndex]);
 
