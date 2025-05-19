@@ -197,7 +197,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
   };
 
   return (
-    <div className="app-container">
+    <div className="app-container" style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
       {/* Header */}
       <header className="header">
         <div className="header__content">
@@ -219,9 +219,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
           backgroundRepeat: 'no-repeat',
           position: 'relative',
           flexDirection: 'column',
+          fontFamily: 'Segoe-UI, sans-serif',
         }}
       >
-        <div className="card" style={{ position: 'relative' }}>
+        <div className="card" style={{ position: 'relative', fontFamily: 'Segoe-UI, sans-serif' }}>
           {/* Gradient Strip */}
           <div
             style={{
@@ -252,13 +253,13 @@ export const EmbeddedSignupScreen: React.FC = () => {
           </div>
 
           {/* Title and Description */}
-          <div className="card__title">
-            <h1>
+          <div className="card__title" style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
+            <h1 style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
               {isSuccess
                 ? 'WhatsApp account created successfully!'
                 : 'WABA Sign-up launcher'}
             </h1>
-            <p>
+            <p style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
               {isSuccess
                 ? `Now click on "Go to Zotok App" button to navigate back to 
 complete the flow.`
@@ -272,6 +273,7 @@ complete the flow.`
             style={{
               display: 'flex',
               justifyContent: 'center',
+              fontFamily: 'Segoe-UI, sans-serif',
             }}
           >
             <div
@@ -279,6 +281,7 @@ complete the flow.`
               style={{
                 display: 'inline-flex',
                 width: 'auto',
+                fontFamily: 'Segoe-UI, sans-serif',
               }}
             >
               <div className="card__form-input-prefix">
@@ -286,14 +289,15 @@ complete the flow.`
                   {firmName?.slice(0, 2).toUpperCase()}
                 </div>
               </div>
-              <div className="card__form-input-content">
-                <div className="card__form-input-content-label">Firm Name</div>
+              <div className="card__form-input-content" style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
+                <div className="card__form-input-content-label" style={{ fontFamily: 'Segoe-UI, sans-serif' }}>Firm Name</div>
                 <input
                   type="text"
                   disabled
                   value={firmName}
                   onChange={() => {}}
                   placeholder="Enter your firm name"
+                  style={{ fontFamily: 'Segoe-UI, sans-serif' }}
                 />
               </div>
             </div>
@@ -317,7 +321,7 @@ complete the flow.`
                 }
               }}
               className="card__button"
-              style={{ width: 250, padding: '0.75rem 2rem' }}
+              style={{ width: 250, padding: '0.75rem 2rem', fontFamily: 'Segoe-UI, sans-serif' }}
             >
               {isSuccess ? 'Go to Zotok App' : 'Launch Embedded Sign up'}
             </button>
