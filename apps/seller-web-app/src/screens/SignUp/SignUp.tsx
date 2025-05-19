@@ -122,36 +122,35 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   }, [sellerDetails?.gstin]);
 
   const onRegister = (planCode: string) => {
-    if (planCode === 'Custom_Pricing') {
-      goToStep(SignUpStepEnum.CONTACT_US);
-    } else {
-      registerSellerAPI({
-        ...(sellerDetails?.gstin?.length !== 0
-          ? { gstIn: sellerDetails?.gstin }
-          : {}),
-        ...(sellerDetails?.gstValidTill
-          ? {
-              gstValidityEndDate: moment(
-                sellerDetails?.gstValidTill,
-                'DD/MM/YYYY'
-              ).format('YYYY-MM-DD'),
-            }
-          : {}),
-        companyName: sellerDetails?.companyName,
-        address: {
-          address1: sellerDetails?.address,
-          address2: '',
-          city: sellerDetails?.city,
-          state: sellerDetails?.state,
-          pincode: sellerDetails?.pinCode,
-        },
-        firstName: sellerDetails?.contactName,
-        companyEmail: sellerDetails?.emailId,
-        businessCategory: sellerDetails?.category,
-        industry: sellerDetails?.industry,
-        planCode,
-      });
-    }
+    registerSellerAPI({
+      ...(sellerDetails?.gstin?.length !== 0
+        ? { gstIn: sellerDetails?.gstin }
+        : {}),
+      ...(sellerDetails?.gstValidTill
+        ? {
+            gstValidityEndDate: moment(
+              sellerDetails?.gstValidTill,
+              'DD/MM/YYYY'
+            ).format('YYYY-MM-DD'),
+          }
+        : {}),
+      spaceName: sellerDetails?.companyName,
+      companyName: sellerDetails?.tradeName || sellerDetails?.companyName,
+      address: {
+        address1: sellerDetails?.address,
+        address2: '',
+        city: sellerDetails?.city,
+        state: sellerDetails?.state,
+        pincode: sellerDetails?.pinCode,
+      },
+      firstName: sellerDetails?.contactName,
+      companyEmail: sellerDetails?.emailId,
+      businessCategory: sellerDetails?.category,
+      industry: sellerDetails?.industry,
+      ...(planCode === 'Custom_Pricing'
+        ? { planCode: 'custom' }
+        : { planCode: planCode }),
+    });
   };
   const handleGoBackFromCompanyDetails = () => {
     goToStep(SignUpStepEnum.GST_DETAILS);
