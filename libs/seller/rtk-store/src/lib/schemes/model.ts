@@ -297,9 +297,10 @@ export interface CreateSchemeInitialState {
   schemeCode: string;
   schemeType: string;
   slabs: {
-    minOrderQuantity: number[];
-    maxOrderQuantity: number[];
-    freeProduct: number[];
+    minOrderQuantity: number[]|null[];
+    maxOrderQuantity: number[]|null[];
+    freeProduct: number[]|null[];
+    discountPercentage: number[]|null[];
   };
   startDate: any;
   endDate: any;
@@ -309,4 +310,6 @@ export interface CreateSchemeInitialState {
   isSpecific: boolean;
   cfas: Location[];
   customers: CustomerData[];
+  stateCodes: any[];
+
 }

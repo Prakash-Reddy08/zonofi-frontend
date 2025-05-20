@@ -82,36 +82,40 @@ export const useCustomerPerformanceReport = () => {
     };
 
     const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
-    const pincodes = appliedFilters?.listInputItem?.[
-      ListInputItemOptions.pinCode
-    ]
-      ?.filter((i) => i.selected)
-      ?.map((item) => item.value);
-    const districts = appliedFilters?.listInputItem?.[
-      ListInputItemOptions.district
-    ]
-      ?.filter((i) => i.selected)
-      ?.map((item) => item.value);
-    const states = appliedFilters?.listInputItem?.[ListInputItemOptions.states]
-      ?.filter((i) => i.selected)
-      ?.map((item) => item.value);
-    const customers = appliedFilters?.listInputItemWithSearch?.[
-      ListInputItemOptionsWithSearch.customers
-    ]
-      ?.filter((i) => i.selected)
-      ?.map((item) => item.value);
+    // const pincodes = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.pinCode
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const districts = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.district
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const states = appliedFilters?.listInputItem?.[ListInputItemOptions.states]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const customers = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    const pincodes = appliedSiftFilters?.pincodes;
+    const districts = appliedSiftFilters?.districts;
+    const states = appliedSiftFilters?.state;
+    const customers = appliedSiftFilters?.customer;
     fetchApi({
       ...payload,
-      inviteIds: (customers || []) as any,
       filters: {
         district: (districts || []) as any,
         pinCode: (pincodes || []) as any,
         state: (states || []) as any,
+        customerId: (customers || []) as any,
         salesTeamMemberId: salesTeamMemberId,
       },
     });
   };
-
+  console.log('appliedSiftFilters', appliedSiftFilters);
   const getReportSearchResults = (data: CustomerByOrderValuee) => {
     const searchCardHeaderText = `${data?.companyName}`;
     const searchCardContentText = `Total Orders: ${
@@ -271,6 +275,7 @@ export const useCustomerPerformanceReport = () => {
     isSearchLoading: customerPerformanceReportSearchAPIResponse?.isLoading,
     isEnterLoading: customerPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
+    isApiUninitialised: customerPerformanceReportAPIResponse?.isUninitialized,
   };
 
   const footerData = {
@@ -389,6 +394,7 @@ export const useCustomerPerformanceReport = () => {
   }, [startDate, endDate]);
 
   return {
+    searchText,
     lastUpdatedAt,
     showSearchedResults,
     onEnterPagination,

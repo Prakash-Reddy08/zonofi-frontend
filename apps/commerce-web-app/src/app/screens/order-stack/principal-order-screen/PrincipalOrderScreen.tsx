@@ -12,6 +12,8 @@ import {
   useComponentDidUpdate,
   TableSkeleton,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
+  EmptyViewNew,
 } from '@zonofi/shared';
 
 import React, { useContext, useState, useEffect, useMemo } from 'react';
@@ -53,8 +55,9 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const PrincipalOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -334,8 +337,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
             Number(tagId)
           ),
-          sourceFilter: getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
- 
+          sourceFilter:
+            getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
         },
         skip: pageNo,
       },
@@ -694,7 +697,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading || importsResponse?.isFetching ? (
+          {response?.isUninitialized ||
+          response?.isLoading ||
+          importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
           ) : (
               selectedTab === 3
@@ -717,16 +722,52 @@ export const PrincipalOrderScreen: React.FC = () => {
               handleCheckBox={handleCheckBox}
               bulkImportsResponse={importsResponse?.data}
             />
-          ) : (
-            <EmptyView
-              image={SVGS.NoProducts}
-              minHeight={'75vh'}
-              header={
-                filterEmpty
-                  ? 'Sorry, we couldn’t find any orders.'
-                  : 'No matching orders for the applied filter.'
+          ) : searchTerm ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any orders matching your search. Try a different keyword.'
               }
-              subHeader={''}
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant schemes.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
+            />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoOrdersImage}
+              heading={'No Orders Available'}
+              text={
+                'No customer orders have been recorded yet. Order details will appear here to help you track value, volume, and fulfillment status.'
+              }
+              textContainerStyles={{
+                width: '570px',
+              }}
+              button={
+                <CreateOrderDropdown
+                  setHandleCheckBox={setHandleCheckBox}
+                  showCheckbox={handleCheckBox}
+                />
+              }
             />
           )}
         </View>

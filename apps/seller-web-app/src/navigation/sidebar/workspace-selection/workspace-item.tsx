@@ -1,7 +1,5 @@
 import {
   selectWorkspace,
-  clearSession,
-  removeEvents,
   dispatch,
   Workspace,
   getToken,
@@ -10,6 +8,7 @@ import {
   useLazyGetUserPermissionsQuery,
   useRegenerateTokenMutation,
   clearDataOnWorkspaceSwitch,
+  updateUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect } from 'react';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
@@ -35,21 +34,20 @@ export const WorkspaceItem: React.FC<WorkspaceItemProps> = ({
 
   const onWorkspaceSelection = () => {
     dispatch(selectWorkspace(workspace));
-    dispatch(clearSession());
-    dispatch(removeEvents());
-    navigate(ALL_ROUTES.HOME_PAGE.path);
     regenerateToken({
       token,
       refreshToken,
       workspaceId: workspace.id,
     });
-    onClick();
+    dispatch(updateUserInviteId(workspace.teamOwnerInviteId));
   };
 
   useEffect(() => {
     if (regenerateTokenResponse?.isSuccess) {
       getUserPermissions();
       clearDataOnWorkspaceSwitch();
+      navigate(ALL_ROUTES.HOME_PAGE.path);
+      onClick();
     }
   }, [regenerateTokenResponse.isSuccess]);
 

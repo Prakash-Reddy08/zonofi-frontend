@@ -1,13 +1,7 @@
-import React, { useMemo, useState, PropsWithChildren } from 'react';
-import {
-  ALL_ROUTES,
-  Tooltip as SharedTooltip,
-  Strings,
-  SUPPORT_USER_ROUTES,
-} from '@zonofi/shared';
+import React, { useMemo, useState } from 'react';
+import { ALL_ROUTES, Strings, SUPPORT_USER_ROUTES } from '@zonofi/shared';
 import { PopoverItem } from '../popover-item';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { tooltipClasses } from '@mui/material';
 import {
   getUserData,
   getWorkspace,
@@ -25,6 +19,7 @@ import { AccountIcon } from '@zonofi/seller-components';
 import { isEmpty } from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
+import { Tooltip } from '../tooltip';
 
 type AnchorType = 'help' | 'profile';
 
@@ -182,11 +177,9 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
               <div className="primary-font-regular sub-text">
                 {`+${user?.mobile?.slice(1, 3)} ${user?.mobile?.slice(3)}`}
               </div>
-              <div>
-                <div className="role-tag">
-                  <div className="primary-font-bold tag-text">
-                    {workspaceRole}
-                  </div>
+              <div className="role-tag">
+                <div className="primary-font-bold tag-text">
+                  {workspaceRole}
                 </div>
               </div>
             </div>
@@ -210,31 +203,6 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
     </div>
   );
 };
-
-type TooltipProps = PropsWithChildren<{
-  title: string;
-}>;
-
-const Tooltip: React.FC<TooltipProps> = React.memo(({ title, children }) => {
-  return (
-    <SharedTooltip
-      slotProps={{
-        popper: {
-          sx: {
-            [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
-              {
-                marginLeft: '0px',
-              },
-          },
-        },
-      }}
-      placement="right"
-      title={title}
-    >
-      <React.Fragment>{children}</React.Fragment>
-    </SharedTooltip>
-  );
-});
 
 const Copy: React.FC<{ text: string }> = ({ text }) => {
   const handleCopy = async (text: string) => {
@@ -265,7 +233,7 @@ const Item: React.FC<{
 }> = ({ className = 'item-text', text, icon, onClick }) => {
   return (
     <div className="profile-section section-item" onClick={onClick}>
-      <div className={className}>{text}</div>
+      <div className={`primary-font-regular ${className}`}>{text}</div>
       <img alt={text} src={icon} width={'20px'} height={'20px'} />
     </div>
   );

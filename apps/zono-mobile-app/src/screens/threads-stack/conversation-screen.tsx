@@ -325,6 +325,10 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.SEND_PAYMENT_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_PAYMENT_RECEIPT_SCREEN,
+        });
         break;
       case ChatActionType.SEND_DISPATCH_NOTES:
         //@ts-ignore

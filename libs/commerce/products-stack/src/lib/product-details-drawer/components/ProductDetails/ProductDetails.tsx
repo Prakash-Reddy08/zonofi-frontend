@@ -1,15 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X } from 'lucide-react';
 import TabHeader from './Tabs/TabHeader';
 import DetailsTab from './Details/DetailsTab';
 import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
   dispatch,
-  getPrincipalWorkspaceDetails,
+  getActiveTourTooltipIndex,
   getSelectedCustomerDetails,
   getWorkspaceId,
-  updateChecklistItemCompleted,
+  updateActiveTourTooltipIndex,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
@@ -34,8 +33,6 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   onClose,
   selectedId,
   onOpenEditDrawer,
-  open,
-  setDrawerOpen,
   getForSpecificCustomer,
   productId,
 }) => {
@@ -48,7 +45,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const location = useLocation();
   const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const customerId =
     selectedCustomerDetails?.id ||
     location.state?.customerId ||
@@ -168,7 +168,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   console.log(transformedProduct, 'transformedProduct', productDetails);
 
   return (
-    <div className="product-details">
+    <div className="product-details product-details-drawer-container">
       <div className="product-details-header">
         <span className="product-details-header-heading primary-font-semibold">
           Product Details
@@ -178,10 +178,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <img
               src={SHARED_SVGS.EditPencilBlack}
               alt="edit-icon"
-              className="product-details-header-right-edit-icon icon-button"
+              className="product-details-header-right-edit-icon edit-button-products icon-button"
               onClick={() => {
-                setDrawerOpen && setDrawerOpen(false);
-                onOpenEditDrawer && onOpenEditDrawer();
+                onClose?.();
+                onOpenEditDrawer?.();
               }}
             />
           </Tooltip>
@@ -193,15 +193,17 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-close-icon"
             /> */}
             <div
-              className="product-details-header-right-close-icon"
+              className="product-details-header-right-close-icon product-details-drawer-close-icon tour-product-drawer-close-icon"
               onClick={() => {
-                dispatch(updateChecklistItemCompleted('View And Edit Product'));
                 onClose?.();
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
+                );
               }}
             >
               <SHARED_SVGS.CloseIconNewComp
                 onClick={onClose}
-                className="product-details-header-close-icon icon-button"
+                className="product-details-header-close-icon' icon-button"
               />
             </div>
           </Tooltip>

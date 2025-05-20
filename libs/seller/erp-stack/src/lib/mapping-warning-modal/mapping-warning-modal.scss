@@ -1,0 +1,21 @@
+.column-mapping-warning-modal {
+  background-color: #ffffff;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 25px;
+  width: 550px;
+  text-align: center;
+  gap: 15px;
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.column-mapping-warning-modal-grey-text {
+  color: #595959;
+}

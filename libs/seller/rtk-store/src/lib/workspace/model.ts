@@ -29,6 +29,7 @@ export interface Workspace {
   code: string;
   user?: User;
   hostedPaymentPageUrl?: string;
+  teamOwnerInviteId?: string;
 }
 
 export interface Address {
@@ -371,4 +372,19 @@ export enum DataFlushEnum {
   ALLPRODUCTS = 'ALLPRODUCTS',
   TRAILPRODUCTS = 'TRAILPRODUCTS',
   ALLDATA = 'ALLDATA',
+  CHANNELDATA = 'CHANNELDATA',
 }
+
+export interface FlushChannelDataRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+    startTime: string;
+    endTime: string;
+  };
+}
+
+export interface FlushChannelDataResponse {}

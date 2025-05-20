@@ -39,7 +39,7 @@
   }
   .create-scheme {
     display: flex;
-    width: 80%;
+    width: 75%;
     align-self: center;
     &-form {
       &-wrapper {
@@ -100,9 +100,14 @@
         gap: 8px;
         margin-top: 10px;
         padding: 12px;
-        border-radius: 8px;
-        border: 1px solid #32a7e8;
+        border-radius: 12px;
+        border: 1.5px solid #32a7e8;
         width: 43%;
+        height: 112px;
+      }
+
+      &-radio-btn:hover {
+        border: 1.5px solid #32a7e8!important;
       }
     
       &-radio-text {
@@ -122,7 +127,8 @@
       flex-direction: column;
       gap: 8px;
       min-width: 328px;
-      max-width: 328px;
+      width: 29%;
+      max-width: 29%;
       max-height: fit-content;
       margin-top: 46px;
       &-title {

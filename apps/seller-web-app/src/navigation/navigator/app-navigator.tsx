@@ -42,7 +42,6 @@ import {
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
-import { HEADER_TRUE_PATHS } from './header-true-paths';
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
@@ -53,7 +52,6 @@ import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
-import BaseLayout from './base-layout/base-layout-new';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -139,14 +137,8 @@ const AppNavigator: React.FC = () => {
     }
   }
 
-  const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
-    location,
-    loggedInUserType
-  );
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
-  const shouldSettingsHeaderBeRendered =
-    determineShouldSettingsHeaderBeRendered(location);
 
   if (location.pathname === '/') {
     navigate(ALL_ROUTES.HOME_PAGE.path);
@@ -306,21 +298,11 @@ const AppNavigator: React.FC = () => {
             ))}
           <Route
             path="/admin/survey"
-            element={
-              <BaseLayout
-                component={permissions([], SellerSurveyCreator)}
-                header={false}
-              />
-            }
+            element={<Layout>{permissions([], SellerSurveyCreator)}</Layout>}
           />
           <Route
             path="/admin/surveyform"
-            element={
-              <BaseLayout
-                component={permissions([], SellerSurveyRenderer)}
-                header={false}
-              />
-            }
+            element={<Layout>{permissions([], SellerSurveyRenderer)}</Layout>}
           />
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
@@ -349,40 +331,6 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   return !_.isEmpty(matches);
 }
 
-function determineShouldHeaderBeRendered(location, loggedInUserType) {
-  let matching = false;
-
-  // FOR CFA AND PRINCIPAL CASE
-
-  const allRoutes = HEADER_TRUE_PATHS.map((item) => ({
-    path: item,
-  }));
-
-  const matches = matchRoutes(allRoutes, location);
-
-  if (!_.isEmpty(matches)) {
-    matching = true;
-  }
-  // FOR DT CASE
-  if (loggedInUserType === 'distributor') {
-    if (
-      [
-        'orders',
-        'ledgers',
-        'schemes',
-        'products',
-        'returns',
-        'invoices',
-        'workspace-config',
-      ].includes(location.pathname.split('/').slice(-1)[0])
-    ) {
-      matching = true;
-    }
-  }
-
-  return matching;
-}
-
 function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   let matching = false;
 
@@ -394,14 +342,6 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
     matching = true;
   }
 
-  return matching;
-}
-
-function determineShouldSettingsHeaderBeRendered(location: Location) {
-  let matching = false;
-  if (location.pathname.split('/').includes('settings')) {
-    matching = true;
-  }
   return matching;
 }
 

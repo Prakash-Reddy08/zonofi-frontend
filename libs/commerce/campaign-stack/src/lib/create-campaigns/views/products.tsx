@@ -17,13 +17,13 @@ import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
-import { CampaignDataProps } from '../CreateCampaigns';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
   dispatch,
   updateActionToastDataVisibility,
   CampaignActionType,
+  CampaignDataProps
 } from '@zonofi/seller-rtk-store';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { SearchSelectProductsDrawer } from './search-select-products-drawer';

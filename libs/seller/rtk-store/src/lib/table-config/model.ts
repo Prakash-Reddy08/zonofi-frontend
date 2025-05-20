@@ -516,7 +516,7 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action'
+  | 'action';
 // | 'priceList';
 // | 'gstNumber'
 
@@ -1197,6 +1197,11 @@ export type SendInvoicedProductsColumnKey =
   | 'orderedQty'
   | 'invoiceAmount';
 
+export type CustomFieldsDrawerTabelColumnKey =
+  | 'displayName'
+  | 'type'
+  | 'actions';
+
 export type TableKey =
   | 'priceProductListConfig'
   | 'priceProductListConfig2'
@@ -1317,6 +1322,9 @@ export type TableKey =
   | 'wabaUser'
   | 'principalSellerPayments'
   | 'sendInvoicedProducts'
+  | 'productCFATableKey'
+  | 'credits'
+  | 'customFieldsDrawerTableConfig'
   | 'productCFATableKey';
 
 export type BankAccountColumnKey =
@@ -1326,6 +1334,14 @@ export type BankAccountColumnKey =
   | 'ifscCode'
   | 'alias'
   | 'settings';
+
+export type CreditsColumnKey = 
+| 'date'
+| 'type'
+| 'count'
+| 'credit'
+| 'debit'
+| 'balance'
 
 export type UPIIdColumnKey =
   | 'UPIId'
@@ -1415,12 +1431,12 @@ export interface ColumnConfig {
   isActionable?: boolean;
   icon?: any;
   alignment?:
-  | 'flex-start'
-  | 'flex-end'
-  | 'center'
-  | 'space-between'
-  | 'space-around'
-  | 'space-evenly';
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
@@ -1437,6 +1453,7 @@ export interface ColumnConfig {
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
     onClick?: any;
     disabled?: boolean;
+    iconTextArray?:any[]
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;

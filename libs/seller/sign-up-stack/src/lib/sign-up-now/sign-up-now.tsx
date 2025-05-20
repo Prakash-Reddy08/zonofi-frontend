@@ -8,6 +8,7 @@ import OtpInput from 'react-otp-input';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/seller-rtk-store';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -22,6 +23,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   checkingExistingUser,
   sellerDetails,
 }) => {
+  const navigator = useNavigate();
   const {
     loginVal,
     setLoginVal,
@@ -43,16 +45,21 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     inputErrors,
     validateInput,
   } = useSignUpNow({ checkingExistingUser, onUpdateValue, sellerDetails });
+  const location = useLocation();
+  const isLoginScreen = location.pathname === '/login';
+  const navigate = useNavigate();
 
   return (
-    <SignUpContainer otpScreen={true}>
+    <SignUpContainer setShowOtpInput={setShowOtpInput} otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-bold seller-font-size-heading heading">
-            Join ZöTok in Seconds
+          <span className="primary-font-semibold seller-font-size-heading heading">
+            {isLoginScreen ? 'Login to Zötok!' : 'Join Zötok in Seconds'}
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
-            Just enter your email or phone number. Try it free for 15 days.
+            {isLoginScreen
+              ? 'You can do much more than just bulk messages on WhatsApp'
+              : 'Just enter your email or phone number. Try it free for 15 days.'}
           </span>
         </div>
         <div className="sign-up-now-inputs">
@@ -79,6 +86,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   } else {
                     value = e.target.value;
                   }
+                  console.log(errorMessage, value, '23 errorMessage');
+                  inputErrors?.isError && validateInput(value);
                   setLoginVal(value);
                 },
                 maxLength: !isEmail ? 10 : undefined,
@@ -140,7 +149,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   onChange={setOtpToLogin}
                   numInputs={4}
                   inputType="number"
-                  shouldAutoFocus={true}
+                  shouldAutoFocus={
+                    sendOtpAPIResponse?.data?.mobile?.otp ||
+                    sendOtpAPIResponse?.data?.email?.otp
+                      ? false
+                      : true
+                  }
                   renderInput={(props) => <input {...props} />}
                   renderSeparator={<> </>}
                   containerStyle={{
@@ -197,7 +211,48 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               />
             </>
           )}
+          {sendOtpAPIResponse?.data?.message &&
+            sendOtpAPIResponse?.data?.message !==
+              'We already found an account with the Mobile/email' &&
+            sendOtpAPIResponse?.data?.message !==
+              `Sorry we couldn't find your details. please sign-up to experience zotok` && (
+              <button
+                type="button"
+                className="login-container"
+                onClick={() => navigator('/login')}
+              >
+                <span className="login-container-text">Login</span>
+              </button>
+            )}
         </div>
+
+        {!isLoginScreen && (
+          <span
+            style={{
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onClick={() => {
+              setShowOtpInput(false);
+              navigate('/login');
+            }}
+            className="sign-up-container-terms seller-font-size-regular"
+          >
+            Already have an account?
+            <a
+              target="_blank"
+              style={{
+                textDecoration: 'underline',
+                marginLeft: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              Login
+            </a>
+          </span>
+        )}
       </div>
     </SignUpContainer>
   );

@@ -1,0 +1,433 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { IntegrationCardProps } from '../integration-cards/integration-cards';
+import {
+  AppListCodes,
+  dispatch,
+  ErrorVariants,
+  GetAppsListResponse,
+  getWorkspace,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useChangeApiKeyStatusMutation,
+  useDeleteApiKeyMutation,
+  useErpFileUploadMutation,
+  useGenerateCredentialsMutation,
+  useInstallAppMutation,
+  useLazyGetCredentialsQuery,
+  useUninstallAppMutation,
+} from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
+import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import { MasterEnum } from './integration-detail';
+interface UseIntegrationDetailProps {
+  availableIntegrations: Omit<
+    IntegrationCardProps,
+    'onInstall' | 'onViewDetails'
+  >[];
+  handleBack: () => void;
+  id: AppListCodes;
+  appId?: string;
+  isInstallView?: boolean;
+  navigateToDataSyncTab?: () => void;
+  navigateToAppsTab?: () => void;
+  appListData?: GetAppsListResponse[];
+}
+
+export const useIntegrationDetail = ({
+  availableIntegrations,
+  id,
+  handleBack,
+  appId,
+  isInstallView,
+  navigateToDataSyncTab,
+  navigateToAppsTab,
+  appListData,
+}: UseIntegrationDetailProps) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState(0);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
+  const [getCredentials, getCredentialsResponse] = useLazyGetCredentialsQuery();
+  const [generateCredentials, generateCredentialsResponse] =
+    useGenerateCredentialsMutation();
+  const [deleteApiKey, deleteApiKeyResponse] = useDeleteApiKeyMutation();
+  const [changeApiKeyStatus, changeApiKeyStatusResponse] =
+    useChangeApiKeyStatusMutation();
+  const [installed, setInstalled] = useState(isInstallView);
+  const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
+  const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
+  const [openConfigSettings, setOpenConfigSettings] = useState(false);
+  const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
+  const integration = availableIntegrations.find((item) => item.id === id);
+
+  const metadata = useMemo(() => {
+    switch (id) {
+      case AppListCodes.ZOTOKAPIS:
+        return {
+          deploymentType: 'API & Integrations',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.20',
+          category: 'Dev',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+      case AppListCodes.TALLY:
+        return {
+          deploymentType: 'Windows app',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.20',
+          category: 'Sales & Marketing',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+      case AppListCodes.ZOSYNC:
+      case AppListCodes.CUSTOM:
+        return {
+          deploymentType: 'API-built integrations',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.0',
+          category: 'Sales & Marketing',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+      default:
+        return {
+          deploymentType: 'Desktop app',
+          publishedDate: 'Feb 26, 2020',
+          version: 'v 1.0',
+          category: 'Integration',
+          pricing: 'Free',
+          compatibleEditions: 'Starter & Pro',
+        };
+    }
+  }, [id]);
+
+  const onFileUpload = (uploadedFile: File, option?: MasterEnum) => {
+    const formData = new FormData();
+    if (id === AppListCodes.TALLY) {
+      formData.append('files', uploadedFile);
+    } else {
+      formData.append('files', uploadedFile, `${option}-${uploadedFile?.name}`);
+    }
+    if (option) {
+      setSelectedMaster(option);
+    }
+    erpFileUploadAPI({
+      workspaceId,
+      params: {
+        syncType: 'Manual',
+        erpSystemCode: id === AppListCodes.TALLY ? 'TALLY' : 'CUSTOM',
+        companyCode: workspaceCode,
+        isBulkUpload: id === AppListCodes.TALLY ? false : true,
+      },
+      body: formData,
+    });
+  };
+  const handleGoBack = () => {
+    handleBack();
+  };
+
+  const handleInstall = () => {
+    setIsInstallModalOpen(true);
+  };
+
+  const handleConfirmInstall = () => {
+    console.log(appId);
+    if (!appId) return;
+    installAppAPI({
+      body: {
+        appId: appId || '',
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const handleCancelInstall = () => {
+    setIsInstallModalOpen(false);
+  };
+
+  const onDownloadZosync = () => {
+    const url = appListData?.find((app) => app?.code === AppListCodes.CUSTOM)
+      ?.attributes?.download?.[0]?.link;
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
+  const handleSuccessDone = () => {
+    setIsSuccessModalOpen(false);
+    handleBack();
+  };
+  const onUninstall = () => {
+    if (!appId) return;
+    unInstallAppAPI({
+      body: {
+        appId: appId || '',
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+  const getDescription = () => {
+    switch (id) {
+      case AppListCodes.ZOTOKAPIS:
+        return (
+          <p className="primary-font-regular">
+            Manage and generate secure API keys to connect your applications
+            with the Zōtok platform. Control access levels, monitor usage, and
+            integrate seamlessly with orders, invoices, payments, and customer
+            data APIs. Easily create, revoke, or rotate keys to ensure safe and
+            reliable connectivity for your business.
+          </p>
+        );
+      case AppListCodes.TALLY:
+        return (
+          <>
+            <p className="primary-font-semibold">
+              The Tally sync platform that helps you connect your data
+              seamlessly with Zotok.
+            </p>
+            <p className="primary-font-regular">
+              Sync your Tally data effortlessly with Zotok's smart integration.
+              Our TDL-based solution keeps your business in sync by
+              automatically pushing orders, invoices, payments, ledgers, and
+              customer details from Tally to the Zotok web app. This ensures
+              your accounts and operations are always up to date, reducing
+              manual work and errors. Get started by connecting your Tally with
+              Zotok for smooth and real-time data flow.
+            </p>
+            <div className="key-features primary-font-regular">
+              <p className="primary-font-semibold">Key features:</p>
+              <ul>
+                <li>
+                  Sync sales and purchase orders from Tally to your Zotok
+                  dashboard
+                </li>
+                <li>
+                  Automatically push invoices and payment records for real-time
+                  tracking
+                </li>
+                <li>
+                  Keep your customer and supplier databases updated across both
+                  platforms
+                </li>
+                <li>
+                  Sync ledger balances and transactions to maintain financial
+                  accuracy
+                </li>
+                <li>
+                  Save time with automated, scheduled syncs—no manual exports
+                  needed
+                </li>
+              </ul>
+            </div>
+          </>
+        );
+      case AppListCodes.ZOSYNC:
+        return (
+          <>
+            <p className="primary-font-semibold">
+              Transform your e-commerce operations and simplify your overall
+              billing management.
+            </p>
+            <p className="primary-font-regular">
+              With this extension, you can seamlessly integrate your Shopify
+              store with Zotok to enhance and automate your workflow. You can
+              sync your customers, items, and payments from Shopify to Zotok.
+              You can also create and send invoices automatically for your
+              customers when they purchase goods from Shopify to ensure smooth
+              billing management.
+            </p>
+            <div className="key-features primary-font-regular">
+              <p className="primary-font-semibold">Key features:</p>
+              <ul>
+                <li>Create items in Zotok when they are added to Shopify.</li>
+                <li>Sync customer information from Shopify to Zotok.</li>
+                <li>
+                  Generate and send invoices to your customers through Zotok
+                  upon purchase from Shopify.
+                </li>
+                <li>
+                  Record payments for the associated invoice in Zotok when a
+                  payment is recorded for orders through Shopify.
+                </li>
+              </ul>
+            </div>
+          </>
+        );
+      default:
+        return (
+          <p className="primary-font-regular">{integration?.description}</p>
+        );
+    }
+  };
+
+  const onDeleteApiKey = (id: string) => {
+    deleteApiKey({
+      clientId: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+  const onChangeStatus = (id: string, isActive: boolean) => {
+    changeApiKeyStatus({
+      body: {
+        sellerWorkspaceId: workspaceId,
+        clientId: id,
+        isActive,
+      },
+    });
+  };
+  const tabOptions = (() => {
+    if (
+      id === AppListCodes.ZOTOKAPIS ||
+      id === AppListCodes.ZOSYNC ||
+      id === AppListCodes.TALLY ||
+      id === AppListCodes.CUSTOM
+    ) {
+      return [{ tabName: 'Details' }];
+    }
+    return [];
+  })();
+  const onCopyToClipboard = (id: string) => {
+    navigator.clipboard.writeText(id);
+  };
+  const onGenerateCredentials = () => {
+    generateCredentials({
+      body: {
+        workspaceId: workspaceId,
+      },
+    });
+  };
+  const getCredentialsData = () => {
+    return (
+      getCredentialsResponse?.data?.records?.map((item, index) => {
+        return {
+          sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
+          apiKey: item.clientId,
+          status: (
+            <div
+              className={`primary-font-regular api-key-status ${
+                item.isActive ? 'active' : 'inactive'
+              }`}
+            >
+              {item.isActive ? 'Active' : 'Deactivated'}
+            </div>
+          ),
+          createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
+          createdBy: (
+            <div className="apps-integration-customer-detail primary-font-regular">
+              <ZoAvatar title={item?.teamMember?.employeeName || 'Unknown'} />
+              {item?.teamMember?.employeeName || 'Unknown'}
+            </div>
+          ),
+          actions: (
+            <KebabMenu
+              styles={{ width: '100%' }}
+              options={[
+                {
+                  icon: SHARED_SVGS.CloneIcon,
+                  text: 'Copy Key',
+                  onClick: () => onCopyToClipboard(item?.clientId),
+                },
+                {
+                  icon: SHARED_SVGS.DeactivateIconRed,
+                  text: item.isActive ? 'Deactivate' : 'Activate',
+                  onClick: () => onChangeStatus(item?.clientId, !item.isActive),
+                },
+                {
+                  icon: SHARED_SVGS.DeleteIconRed,
+                  text: 'Delete',
+                  onClick: () => onDeleteApiKey(item?.clientId),
+                },
+              ]}
+            />
+          ),
+        };
+      }) || []
+    );
+  };
+  useEffect(() => {
+    if (installAppAPIResponse?.isSuccess) {
+      setIsInstallModalOpen(false);
+      setIsSuccessModalOpen(true);
+    }
+  }, [installAppAPIResponse]);
+
+  useEffect(() => {
+    if (erpFileUploadAPIResponse?.isSuccess) {
+      if (selectedMaster) {
+        setOpenConfigSettings(true);
+      } else {
+        navigateToDataSyncTab?.();
+      }
+    }
+  }, [erpFileUploadAPIResponse]);
+  useEffect(() => {
+    if (isInstallView && id === AppListCodes.ZOTOKAPIS) {
+      getCredentials({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [isInstallView, id]);
+
+  useEffect(() => {
+    if (
+      generateCredentialsResponse.isSuccess ||
+      deleteApiKeyResponse?.isSuccess ||
+      changeApiKeyStatusResponse?.isSuccess
+    ) {
+      getCredentials({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [
+    generateCredentialsResponse,
+    deleteApiKeyResponse,
+    changeApiKeyStatusResponse,
+  ]);
+  useEffect(() => {
+    if (unInstallAppAPIResponse.isSuccess) {
+      navigateToAppsTab?.();
+    }
+  }, [unInstallAppAPIResponse]);
+  return {
+    integration,
+    metadata,
+    activeTab,
+    setActiveTab,
+    tabOptions,
+    handleGoBack,
+    handleInstall,
+    getDescription,
+    isInstallModalOpen,
+    isSuccessModalOpen,
+    handleConfirmInstall,
+    handleCancelInstall,
+    handleSuccessDone,
+    onFileUpload,
+    installed,
+    installAppAPIResponse,
+    onUninstall,
+    unInstallAppAPIResponse,
+    erpFileUploadAPIResponse,
+    getCredentialsData,
+    getCredentialsResponse,
+    onGenerateCredentials,
+    generateCredentialsResponse,
+    openConfigSettings,
+    setOpenConfigSettings,
+    onDownloadZosync,
+    selectedMaster,
+  };
+};

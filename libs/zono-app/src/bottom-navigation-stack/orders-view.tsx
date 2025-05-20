@@ -26,7 +26,7 @@ import {
   useListOrdersMutation,
   useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { uniqBy } from 'lodash';
 import moment from 'moment';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
@@ -50,7 +50,7 @@ interface OrdersViewProps {
   datesChanged?: boolean;
   isSelectable?: boolean;
   onSelectionChange?: (selectedIds: string[], ordersData: OrderData[]) => void;
-  needFilter?: boolean;
+  ignoreDraftFilter?: boolean;
 }
 
 export const OrdersView: React.FC<OrdersViewProps> = ({
@@ -60,7 +60,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   paddingBottom = 20,
   isSelectable = false,
   onSelectionChange,
-  needFilter = false,
+  ignoreDraftFilter = false,
 }) => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -190,7 +190,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 .format(),
           filterModel: {
             cfaIds,
-            status,
+            status:
+              status && status.length > 0
+                ? status
+                : ignoreDraftFilter
+                ? ['SubmittedByCustomer', 'Dispatched', 'Approved']
+                : [],
             divisionIds,
             customerIds,
             importSource,
@@ -208,24 +213,29 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       dateRange?.startDate,
       dateRange?.endDate,
       customerId,
+      ignoreDraftFilter,
     ]
   );
 
   useEffect(() => {
-    if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      !ordersResponse.isLoading &&
+      ordersResponse?.data
+    ) {
       let orders = (ordersResponse.data.order ?? []) as OrderData[];
 
-      if (needFilter) {
+      if (ignoreDraftFilter) {
         orders = orders.filter((order) => order.status !== 'AddingItems');
       }
 
-      if (pageNo === 1) {
-        setOrdersData(orders);
-      } else {
-        setOrdersData((prevData) => [...prevData, ...orders]);
-      }
+      setOrdersData((prevData) => {
+        const mergedOrders = pageNo === 1 ? orders : [...prevData, ...orders];
+        return uniqBy(mergedOrders, 'id');
+      });
     }
-  }, [ordersResponse, config, needFilter, pageNo]);
+  }, [ordersResponse, config, ignoreDraftFilter, pageNo]);
 
   useEffect(() => {
     paginate(ordersResponse, ordersResponse?.data?.order, () => {});
@@ -260,6 +270,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       customerId: selectedPrincipal?.inviteId ?? '',
       startDate: moment(dateRange?.startDate).format().toString(),
       endDate: moment(dateRange?.endDate).format().toString(),
+      filterModel: {
+        status: ignoreDraftFilter
+          ? ['SubmittedByCustomer', 'Dispatched', 'Approved']
+          : ['SubmittedByCustomer', 'Dispatched', 'Approved', 'AddingItems'],
+      },
     })
       .unwrap()
       .then(() => {

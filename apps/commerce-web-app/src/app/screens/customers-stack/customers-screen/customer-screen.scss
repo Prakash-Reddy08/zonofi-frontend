@@ -1,0 +1,48 @@
+// #tour-customer-step-1 {
+//   position: relative; // required for accurate positioning
+//   z-index: 10; // or higher if needed
+// }
+
+.clear-filter-btn {
+  width: 110px;
+  background-color: transparent;
+  border: 1px solid #32a7e8;
+  color: #32a7e8;
+
+  &:hover {
+    background-color: #ebf6fd;
+  }
+}
+
+.create-customer-button {
+  position: relative;
+}
+
+.create-customer-pop-up {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 100%;
+  left: 20%;
+
+  background-color: rgb(255, 255, 255);
+  border-width: 1px;
+  border-color: rgb(223, 224, 224);
+  border-radius: 6px;
+  border-style: solid;
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  &-item {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 16px;
+    flex-direction: row;
+  }
+
+  &-item:hover {
+    background-color: #e8f4fb;
+  }
+}

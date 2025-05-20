@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -27,9 +27,6 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
-  TableKey,
-  ColumnConfig,
-  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -39,7 +36,8 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
-  Environment,
+  SHARED_PNGS,
+  EmptyViewNew,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -113,7 +111,7 @@ export const OrderScreen: React.FC = () => {
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
 
-  const [showCheckboxes,setShowCheckboxes] = useState(false)
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
 
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
@@ -145,28 +143,28 @@ export const OrderScreen: React.FC = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
-  const modifiedOrderColumnConfig:any = ()=>{
-    let updatedOrderColumnConfig= {...orderColumnConfig}
-    console.log('showCheckboxes',showCheckboxes)
-    if(showCheckboxes){
-      updatedOrderColumnConfig ={
+  const modifiedOrderColumnConfig: any = () => {
+    let updatedOrderColumnConfig = { ...orderColumnConfig };
+    console.log('showCheckboxes', showCheckboxes);
+    if (showCheckboxes) {
+      updatedOrderColumnConfig = {
         ...updatedOrderColumnConfig,
-        orderNo:{
+        orderNo: {
           ...updatedOrderColumnConfig.orderNo,
-          isCheckboxField:true,
-        }
-      } 
-    }else{
-      updatedOrderColumnConfig ={
+          isCheckboxField: true,
+        },
+      };
+    } else {
+      updatedOrderColumnConfig = {
         ...updatedOrderColumnConfig,
-        orderNo:{
+        orderNo: {
           ...updatedOrderColumnConfig.orderNo,
-          isCheckboxField:false,
-        }
-      } 
+          isCheckboxField: false,
+        },
+      };
     }
     return updatedOrderColumnConfig;
-  }
+  };
   const handleNavigate = (
     id: number,
     customerId?: string,
@@ -507,8 +505,8 @@ export const OrderScreen: React.FC = () => {
       const selectedDateFilters = location?.state?.appliedFilters
         ?.calendarInputItem
         ? (Object.entries(
-          location?.state?.appliedFilters?.calendarInputItem
-        ).flat(1)[0] as string)
+            location?.state?.appliedFilters?.calendarInputItem
+          ).flat(1)[0] as string)
         : '';
       if (!_.isEmpty(selectedDateFilters)) {
         const temp = selectedDateFilters.split('-');
@@ -556,15 +554,15 @@ export const OrderScreen: React.FC = () => {
         ? response?.data?.totalOrderValue
         : selectedTab === 1 &&
           responsePo?.data?.summary?.grossOrderValue.toString()
-          ? responsePo?.data?.summary?.grossOrderValue.toString()
-          : 0,
+        ? responsePo?.data?.summary?.grossOrderValue.toString()
+        : 0,
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? response?.data?.totalAmountSaved
         : selectedTab === 1 &&
           responsePo?.data?.summary?.totalDiscount.toString()
-          ? responsePo?.data?.summary?.totalDiscount.toString()
-          : 0,
+        ? responsePo?.data?.summary?.totalDiscount.toString()
+        : 0,
     totalInvoicedValue:
       selectedTab === 0 ? response?.data?.invoicedTotalAmount ?? 0 : 0,
     totalInvoicedQty:
@@ -616,8 +614,8 @@ export const OrderScreen: React.FC = () => {
             ? ordersEnterlistResponse?.data?.[field]
             : response?.data?.[field]
           : isSearchShow
-            ? poOrderEnterResponse?.data?.[field]
-            : responsePo?.data?.[field]) ?? 0
+          ? poOrderEnterResponse?.data?.[field]
+          : responsePo?.data?.[field]) ?? 0
       );
     },
     [
@@ -686,10 +684,9 @@ export const OrderScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-        ? 'cfa'
-        : 'customer';
+      ? 'cfa'
+      : 'customer';
 
-  
   // const showAssignTag =
   // selectedTab === 0 && loggedInUserType === 'distributor';
 
@@ -705,7 +702,7 @@ export const OrderScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingHorizontal: 20, }}>
+        <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={loggedInUserType === 'distributor' ? ['tabs'] : []}
             right={[
@@ -723,10 +720,10 @@ export const OrderScreen: React.FC = () => {
                     ? [...listIputItems, ListInputItemOptions.poImportSource]
                     : [...listIputItems, ListInputItemOptions.importSource]
                   : [
-                    ...listIputItems,
-                    ListInputItemOptions.customers,
-                    ListInputItemOptions.importSource,
-                  ],
+                      ...listIputItems,
+                      ListInputItemOptions.customers,
+                      ListInputItemOptions.importSource,
+                    ],
               stringInputItemOptions: [],
             }}
             heading={{ text: 'Orders' }}
@@ -738,7 +735,7 @@ export const OrderScreen: React.FC = () => {
               pageNo: selectedTab === 1 ? poPageNo : pageNo,
               lastPage: Math.ceil(
                 getPaginationField('totalRecords') /
-                (selectedTab === 1 ? poPageSize : pageSize)
+                  (selectedTab === 1 ? poPageSize : pageSize)
               ),
               pageSize: selectedTab === 1 ? poPageSize : pageSize,
               setPageSize: onSelectPage,
@@ -789,9 +786,12 @@ export const OrderScreen: React.FC = () => {
                   : 'Search by PO Number',
             }}
             extraJSXElements={
-
               isUserPermittedToCreateOrder
-                ? [<CreateOrderDropdown setHandleCheckBox={setShowCheckboxes}/>]
+                ? [
+                    <CreateOrderDropdown
+                      setHandleCheckBox={setShowCheckboxes}
+                    />,
+                  ]
                 : null
             }
           />
@@ -799,7 +799,10 @@ export const OrderScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
-            response?.isLoading || ordersEnterlistResponse?.isLoading ? (
+            response?.isUninitialized ||
+            response?.isLoading ||
+            ordersEnterlistResponse?.isUninitialized ||
+            ordersEnterlistResponse?.isLoading ? (
               <View
                 // @ts-ignore
                 style={{ height: '72vh' }}
@@ -822,17 +825,27 @@ export const OrderScreen: React.FC = () => {
                 handleNavigate={handleNavigate}
                 // showCheckboxes={showAssignTag}
               />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                header={
-                  isSearchShow
-                    ? 'No matching orders for the applied filter.'
-                    : filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
+            ) : isSearchShow ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any orders matching your search. Try a different keyword.'
                 }
-                subHeader={''}
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Orders Available'}
+                text={
+                  'No customer orders have been recorded yet. Order details will appear here to help you track value, volume, and fulfillment status.'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (

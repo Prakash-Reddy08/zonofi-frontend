@@ -1,0 +1,264 @@
+.sync-whatsapp-account {
+  display: flex;
+  flex-direction: column;
+  background-color: #ebf0f6;
+  height: 100%;
+  border-left: 1px solid rgba(140, 140, 140, 1);
+}
+
+.sync-whatsapp-account-header {
+  display: flex;
+  justify-content: space-between;
+  width: auto;
+  background-color: #ebf0f6;
+  padding: 18px 16px 18px 16px;
+  align-items: center;
+  border-bottom: 1px solid rgba(217, 217, 217, 1);
+
+  &-name {
+    font-size: 16px;
+    line-height: 22px;
+    margin-left: 10px;
+  }
+}
+
+.sync-whatsapp-account-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 8px;
+  gap: 16px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.16);
+  height: -webkit-fill-available;
+  overflow: scroll;
+  padding-bottom: 30px;
+}
+
+.whatsapp-connect {
+  padding: 1.5rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  background-color: white;
+  border-radius: 0.5rem;
+
+  &__container {
+    position: relative;
+  }
+
+  &__input-mobile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    text-align: center;
+
+    &-field {
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 16px;
+      color: #8c8c8c;
+
+      &-error {
+        color: red;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+      }
+    }
+
+    &-edit-button {
+      font-size: 14px;
+      width: 100px;
+      height: 44px;
+      padding: 6px 12px 6px 12px;
+      font-weight: 400;
+      line-height: 20px;
+      color: #32a7e8;
+      border: 1px solid #32a7e8;
+      border-radius: 4px;
+    }
+
+    &-button {
+      // height: 36px;
+      width: 100px;
+      padding: 6px 12px 6px 12px;
+      border-radius: 4px;
+      background-color: #32a7e8;
+      color: white;
+    }
+  }
+
+  &__step {
+    margin-bottom: 1.5rem;
+    position: relative;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__connector {
+    position: absolute;
+    width: 2px;
+    background-color: #d1d5db;
+    top: calc(3rem + 4px);
+    height: calc(100% - 1.25rem);
+    left: 1rem;
+    // transform: translateX(-50%);
+  }
+
+  &__content {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  &__number {
+    width: 2rem;
+    height: 2rem;
+    top: 0.75rem;
+    border-radius: 9999px;
+    border: 2px dashed #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: white;
+    position: relative;
+    z-index: 10;
+
+    span {
+      color: #6b7280;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__details {
+    flex: 1;
+    margin-top: 12px;
+  }
+
+  &__title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #111827;
+    margin-bottom: 0.25rem;
+  }
+
+  &__subtitle {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 0.5rem;
+  }
+
+  &__substeps {
+    list-style-type: decimal;
+    margin-left: -20px;
+    font-size: 0.875rem;
+    color: #4b5563;
+
+    li {
+      padding-left: 0.25rem;
+      margin-top: 0.5rem;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+  }
+
+  &__QR-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    justify-content: center;
+    width: auto;
+    gap: 28px;
+
+    &-img {
+      display: flex;
+
+      &-inner {
+        position: absolute;
+        width: 239px;
+        // z-index: 10;
+        // top: 16px;
+        // left: 42px;
+      }
+
+      &-outer {
+        z-index: 10;
+      }
+    }
+
+    &-button {
+      background-color: #32a7e8;
+      color: white;
+    }
+  }
+}
+
+.sync-whatsapp-qr-placeholder {
+  width: 200px;
+  width: 200px;
+  min-height: 200px;
+  background-color: #eee;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  margin: 0 auto;
+
+  &__text {
+    color: #555;
+    font-size: 16px;
+    text-align: center;
+    padding: 0 10px;
+  }
+
+  &__corner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #999;
+    position: absolute;
+    margin: -6px;
+
+    &--top-left {
+      top: -2px;
+      left: -2px;
+      border-right: none;
+      border-bottom: none;
+      border-top-left-radius: 14px;
+    }
+
+    &--top-right {
+      top: -2px;
+      right: -2px;
+      border-left: none;
+      border-bottom: none;
+      border-top-right-radius: 14px;
+    }
+
+    &--bottom-left {
+      bottom: -2px;
+      left: -2px;
+      border-right: none;
+      border-top: none;
+      border-bottom-left-radius: 14px;
+    }
+
+    &--bottom-right {
+      bottom: -2px;
+      right: -2px;
+      border-left: none;
+      border-top: none;
+      border-bottom-right-radius: 14px;
+    }
+  }
+}

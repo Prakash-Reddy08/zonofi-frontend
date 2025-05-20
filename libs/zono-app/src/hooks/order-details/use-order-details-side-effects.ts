@@ -77,6 +77,7 @@ export const useOrderDetailsSideEffects = ({
 
   React.useEffect(() => {
     if (editOrderResponse.isSuccess && !editOrderResponse.data?.errors.length) {
+      getOrder();
       setOrderDetailsSummary({
         ...orderDetailsSummary,
         total: Number(editOrderResponse?.data?.order?.total || '0'),

@@ -16,18 +16,17 @@ import {
   useCreateCampaignMutation,
   useGetCampaignProductsMutation,
   useRemoveProductFromCampaignMutation,
-} from '@zonofi/seller-rtk-store';
-
-import {
+  CampaignDataProps,
   getPaginationKey,
   getSearchKey,
   getWorkspace,
   useAppSelector,
-  useGetProductsListMutation,
+  useGetProductsListMutation
 } from '@zonofi/seller-rtk-store';
+
 import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
-import { CampaignDataProps } from '../CreateCampaigns';
+import {  } from '../CreateCampaigns';
 import _ from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 import { parsedProductsList } from '../configs/parsedProducts';

@@ -5,6 +5,7 @@ import messaging from '@react-native-firebase/messaging';
 import { ImportSourceEnum } from '../types';
 import {
   dispatch,
+  updateCurrentChannel,
   updateNotifyOrderStatus,
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
@@ -81,7 +82,7 @@ export const useNotificationServices = () => {
       screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
     });
   };
-  
+
   // Handle the action when a notification is pressed
   const handleNotificationPress = (data: any) => {
     if (data?.status) {
@@ -96,6 +97,13 @@ export const useNotificationServices = () => {
         data?.poNumber,
         data?.orderType
       );
+    }
+
+    if (data.channelId && typeof data?.channelId === 'string') {
+      dispatch(updateCurrentChannel(data.channelId));
+      NavigationService.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
     }
   };
 
