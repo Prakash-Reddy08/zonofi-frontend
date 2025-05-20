@@ -433,7 +433,7 @@ export const useWhatsappTemplate = () => {
 
   useEffect(() => {
     if (getTemplateListDataRefreshResponse && getTemplateListDataRefreshResponse?.isSuccess) {
-      setWabaTemplateList(getTemplateListDataRefreshResponse?.data);
+      // setWabaTemplateList(getTemplateListDataRefreshResponse?.data);
     }
   }, [getTemplateListDataRefreshResponse]);
 
