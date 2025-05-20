@@ -14,8 +14,17 @@ import {
   getWorkspaceId,
   useGetLoggedInUserType,
   useCreateFolderMutation,
+  getChannelListSearchQuery,
+  getIsUnreadSwitchEnabled,
 } from '@zonofi/seller-rtk-store';
-import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
+import {
+  EmptyViewNew,
+  SHARED_PNGS,
+  Theme,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import * as React from 'react';
 import { AppSection } from './app-section';
 import './styles.css';
@@ -28,6 +37,7 @@ import { ChannelListModals } from './channel-list-modals';
 import Icon from 'react-native-easy-icon';
 import { WhatsAppChannel } from './whatsapp-channel';
 import { IFolderOption } from '../channel-route/views/about/components/creatable-folder-select';
+import { isEmpty } from 'lodash';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -109,6 +119,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const inviteId = useAppSelector(getUserData).inviteId || '';
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
+  const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
   const loggedInUser = useGetLoggedInUserType();
 
   const nestedChannelsList = useGetNestedChannelList();
@@ -222,85 +234,196 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         borderStyle: 'solid',
         borderLeftWidth: 0,
         borderTopWidth: 0,
+        flex: 1,
         // borderTopWidth: 1,
         borderBottomWidth: 0,
         borderRightWidth: 0,
         // overflowX: 'hidden',
       }}
     >
-      <List
-        sx={{
-          ...globalStyles.width100,
-          ...globalStyles.height100,
-          overflow: 'auto',
-        }}
-        component="nav"
-        aria-labelledby="nested-list-subheader"
-      >
-        {loggedInUser === 'distributor' && (
-          <ListItemButton
-            onClick={() => {
-              setCollapseChannel(!collapseChannel);
-            }}
-            style={{
-              width: '100%',
-            }}
-          >
-            <ListItemIcon style={styles.listItemIcon}>
-              <Icon
-                name={!collapseChannel ? 'caretdown' : 'caretright'}
-                style={{ marginRight: 8 }}
-                size={8}
-                color={colors.grey.color}
-                type="antdesign"
-              />
-            </ListItemIcon>
-            <div
-              style={styles.channelHeaderText}
-              className="comms-font-size-regular"
+      {channelListResponse?.isFetching && (
+        <List
+          sx={{
+            ...globalStyles.width100,
+            ...globalStyles.height100,
+            overflow: 'auto',
+          }}
+          component="nav"
+          aria-labelledby="nested-list-subheader"
+        >
+          {loggedInUser === 'distributor' && (
+            <ListItemButton
+              onClick={() => {
+                setCollapseChannel(!collapseChannel);
+              }}
+              style={{
+                width: '100%',
+              }}
             >
-              ALL CHANNELS
-            </div>
-          </ListItemButton>
-        )}
-        {/* {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
+              <ListItemIcon style={styles.listItemIcon}>
+                <Icon
+                  name={!collapseChannel ? 'caretdown' : 'caretright'}
+                  style={{ marginRight: 8 }}
+                  size={8}
+                  color={colors.grey.color}
+                  type="antdesign"
+                />
+              </ListItemIcon>
+              <div
+                style={styles.channelHeaderText}
+                className="comms-font-size-regular"
+              >
+                ALL CHANNELS
+              </div>
+            </ListItemButton>
+          )}
+          {/* {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
           <WhatsAppChannel
             {...channelItemProps}
             onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups}
           />
         ) : null} */}
-        <Collapse
-          in={!collapseChannel}
-          timeout="auto"
-          unmountOnExit
-          style={{
-            width: '100%',
+          <Collapse
+            in={!collapseChannel}
+            timeout="auto"
+            unmountOnExit
+            style={{
+              width: '100%',
+            }}
+          >
+            {items.map((item, index) => {
+              return (
+                <Skeleton
+                  sx={{ height: '16px', ...globalStyles.m4 }}
+                  animation="wave"
+                  key={index}
+                />
+              );
+            })}
+          </Collapse>
+          {/* <AppSection /> */}
+        </List>
+      )}
+      {!isEmpty(nestedChannelsList) && (
+        <List
+          sx={{
+            ...globalStyles.width100,
+            ...globalStyles.height100,
+            overflow: 'auto',
           }}
+          component="nav"
+          aria-labelledby="nested-list-subheader"
         >
-          {channelListResponse?.isFetching
-            ? items.map((item, index) => {
-                return (
-                  <Skeleton
-                    sx={{ height: '16px', ...globalStyles.m4 }}
-                    animation="wave"
-                    key={index}
-                  />
-                );
-              })
-            : nestedChannelsList?.map((chnl) => {
-                return (
-                  <ChannelItem
-                    {...channelItemProps}
-                    listItem={chnl}
-                    key={chnl.id}
-                    parentSectionName={formatToTitleCase(chnl.name)}
-                    parentSectionId={chnl.id}
-                  />
-                );
-              })}
-        </Collapse>
-        {/* <AppSection /> */}
-      </List>
+          {loggedInUser === 'distributor' && (
+            <ListItemButton
+              onClick={() => {
+                setCollapseChannel(!collapseChannel);
+              }}
+              style={{
+                width: '100%',
+              }}
+            >
+              <ListItemIcon style={styles.listItemIcon}>
+                <Icon
+                  name={!collapseChannel ? 'caretdown' : 'caretright'}
+                  style={{ marginRight: 8 }}
+                  size={8}
+                  color={colors.grey.color}
+                  type="antdesign"
+                />
+              </ListItemIcon>
+              <div
+                style={styles.channelHeaderText}
+                className="comms-font-size-regular"
+              >
+                ALL CHANNELS
+              </div>
+            </ListItemButton>
+          )}
+          {/* {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
+          <WhatsAppChannel
+            {...channelItemProps}
+            onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups}
+          />
+        ) : null} */}
+          <Collapse
+            in={!collapseChannel}
+            timeout="auto"
+            unmountOnExit
+            style={{
+              width: '100%',
+            }}
+          >
+            {channelListResponse?.isFetching
+              ? items.map((item, index) => {
+                  return (
+                    <Skeleton
+                      sx={{ height: '16px', ...globalStyles.m4 }}
+                      animation="wave"
+                      key={index}
+                    />
+                  );
+                })
+              : nestedChannelsList?.map((chnl) => {
+                  return (
+                    <ChannelItem
+                      {...channelItemProps}
+                      listItem={chnl}
+                      key={chnl.id}
+                      parentSectionName={formatToTitleCase(chnl.name)}
+                      parentSectionId={chnl.id}
+                    />
+                  );
+                })}
+          </Collapse>
+          {/* <AppSection /> */}
+        </List>
+      )}
+      {!channelListResponse?.isFetching &&
+        !channelListResponse?.isUninitialized &&
+        isEmpty(nestedChannelsList) && (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+              width: '100%',
+            }}
+          >
+            {channelListSearchQuery ? (
+              isUnreadSwitchEnabled ? (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoUnreadMessages}
+                  heading={'No Unread Messages'}
+                  text="You're all caught up. No unread messages across your connected channels"
+                  textContainerStyles={{
+                    width: '250px',
+                  }}
+                />
+              ) : (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                  heading={'No Search Results Found'}
+                  text="We couldn’t find any channel matching your search. Try a different keyword."
+                  textContainerStyles={{
+                    width: '250px',
+                  }}
+                />
+              )
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoChannelsImage}
+                heading={'No Channels Available'}
+                text="No channels available. Channels help you manage business communication through WhatsApp or other platforms"
+                textContainerStyles={{
+                  width: '230px',
+                }}
+              />
+            )}
+          </div>
+        )}
       <ChannelListModals
         moveFolderModalOpen={moveFolderModalOpen}
         setMoveFolderModalOpen={setMoveFolderModalOpen}
