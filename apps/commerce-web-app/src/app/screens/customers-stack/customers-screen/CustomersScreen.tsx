@@ -9,7 +9,7 @@ import {
   CustomerAttributesDrawer,
   CreateCustomerDropdown,
 } from '@zonofi/commerce-customers-stack';
-import { StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
@@ -19,7 +19,7 @@ import {
   MultiToast,
   Toast,
 } from '@zonofi/seller-design-system';
-import { SVGS, ToastType } from '@zonofi/commerce-design-system';
+import { ToastType } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   clearAppliedFilter,
@@ -53,25 +53,19 @@ import {
   DownloadCustomerListRequest,
   DownloadGeneratedCustomerListResponse,
   ColumnConfig,
-  CustomerActions,
   getUserId,
   SiftScreenEnum,
   getActionToastData,
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
-  getShowChecklistSidebar,
-  updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  updateIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES,
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
-  CustomPopUp,
   CustomSvg,
   EmptyViewNew,
   Environment,
@@ -81,24 +75,18 @@ import {
   TableSkeleton,
   ThemeContext,
   Tooltip,
-  colors,
-  Hoverable,
-  useOuterClick,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
-import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { Button } from '@mui/material';
 import { ZoButton } from '@zonofi/zo-components';
-import { setTime } from 'react-datepicker/dist/date_utils';
 
 interface SortBy {
   sortBy: string;
