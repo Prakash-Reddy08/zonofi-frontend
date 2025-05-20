@@ -76,7 +76,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
       'search',
       'filter',
       'calendar',
-      'newDownload',
+      // 'newDownload',
       'break',
       // 'other',
       // 'break',
