@@ -433,7 +433,14 @@ export const useWhatsappTemplate = () => {
 
   useEffect(() => {
     if (getTemplateListDataRefreshResponse && getTemplateListDataRefreshResponse?.isSuccess) {
-      // setWabaTemplateList(getTemplateListDataRefreshResponse?.data);
+      setWabaTemplateList({ ...wabaTemplateList,
+        wabaId: getTemplateListDataRefreshResponse?.data?.data?.id,
+        whatsappPhoneNo: getTemplateListDataRefreshResponse?.data?.data?.whatsappPhoneNo,
+        messageLimit: getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
+        qualityRating: getTemplateListDataRefreshResponse?.data?.data?.qualityRating,
+        provider: getTemplateListDataRefreshResponse?.data?.data?.provider,
+        status: getTemplateListDataRefreshResponse?.data?.data?.status,
+      });
     }
   }, [getTemplateListDataRefreshResponse]);
 
@@ -441,7 +448,7 @@ export const useWhatsappTemplate = () => {
     await getTemplateListDataRefresh({
       sellerWorkspaceId: workspaceId,
       payload: {
-        waConfigId: id || '',
+        waConfigId: getTemplateListDataResponse?.data?.id,
       },
     });
   };
