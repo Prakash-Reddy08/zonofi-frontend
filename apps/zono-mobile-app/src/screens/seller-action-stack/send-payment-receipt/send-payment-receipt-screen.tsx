@@ -126,6 +126,7 @@ export const SendPaymentReceiptScreen: React.FC<
         headerText={Strings.SEND_PAYMENT_RECEIPT}
         onCrossPress={onGoBack}
         subHeaderText={channelName}
+        truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 

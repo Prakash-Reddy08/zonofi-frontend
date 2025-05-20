@@ -118,6 +118,7 @@ export const SendOrderReceiptScreen: FC<
         headerText={Strings.SEND_ORDER_RECEIPT}
         onCrossPress={onGoBack}
         subHeaderText={channelName}
+        truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 

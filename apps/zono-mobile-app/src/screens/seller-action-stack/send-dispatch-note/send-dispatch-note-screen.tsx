@@ -113,6 +113,7 @@ export const SendDispatchNoteScreen: React.FC<
         headerText={Strings.SEND_DISPATCH_NOTE}
         onCrossPress={onGoBack}
         subHeaderText={channelName}
+        truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 

@@ -219,7 +219,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 },
               ]}
             >
-              {getOrderStatus(orderItem?.status)}
+              {getOrderStatus(String(orderItem?.status))}
             </Text>
           </View>
         </View>
