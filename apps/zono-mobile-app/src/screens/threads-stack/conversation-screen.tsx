@@ -2,6 +2,7 @@ import React, { useCallback, useEffect } from 'react';
 import { Conversation } from '@zonofi/chats-native';
 import {
   useCreateIssueThread,
+  useGetChannelDetails,
   useGetCurrentChannelData,
   useUpdateLastVisitedTime,
 } from '@zonofi/chats-common';
@@ -46,6 +47,10 @@ export const ConversationScreen: React.FC<
   const ref = React.useRef<ConversationModalRef>(null);
   const prevChannelIdRef = React.useRef<string | null>(null);
   const { updateLastVisit } = useUpdateLastVisitedTime();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => {},
+    onError: () => {},
+  });
 
   // Hooks
   const {
@@ -415,6 +420,12 @@ export const ConversationScreen: React.FC<
       });
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
+
+  useEffect(() => {
+    if (route.params?.fromNotification) {
+      getChannelDetails(String(route.params?.id));
+    }
+  }, [route.params]);
 
   useFocusEffect(
     useCallback(() => {

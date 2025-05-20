@@ -9,6 +9,7 @@ import {
   updateNotifyOrderStatus,
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
+import { InteractionManager } from 'react-native';
 
 export const useNotificationServices = () => {
   // Create a notification channel
@@ -100,10 +101,16 @@ export const useNotificationServices = () => {
     }
 
     if (data.channelId && typeof data?.channelId === 'string') {
-      dispatch(updateCurrentChannel(data.channelId));
-      NavigationService.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
+      setTimeout(() => {
+        dispatch(updateCurrentChannel(data.channelId));
+        NavigationService.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+          params: {
+            id: data.channelId,
+            fromNotification: true,
+          },
+        });
+      }, 100);
     }
   };
 
@@ -136,7 +143,9 @@ export const useNotificationServices = () => {
   const onMessagingInitialNotification = async () => {
     const notification = await messaging().getInitialNotification();
     if (notification?.data) {
-      handleNotificationPress(notification.data);
+      InteractionManager.runAfterInteractions(() => {
+        handleNotificationPress(notification.data);
+      });
     }
   };
 
