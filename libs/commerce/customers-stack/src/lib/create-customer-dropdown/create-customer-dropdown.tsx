@@ -52,40 +52,6 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
 }) => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
-  useEffect(() => {
-    // if (popup) {
-    //   if (activeTourTooltipIndex === 6) {
-    //     let el;
-    //     console.log('making tour false in create customer dropdown');
-    //     dispatch(updateIsTourActive(false));
-    //     let waitForElement = setInterval(() => {
-    //       el = document.querySelector('.tour-customer-dropdown-add-button');
-    //       if (el) {
-    //         console.log('found element after add customer : ', el);
-    //         clearInterval(waitForElement);
-    //       }
-    //     }, 300);
-    //   }
-    //   if (activeTourTooltipIndex === 7) {
-    //     dispatch(updateIsTourActive(true));
-    //   }
-    // }
-    // if (activeTourTooltipIndex === 7 && isOpenDrawer.open) {
-    //   let el;
-    //   dispatch(updateIsTourActive(false));
-    //   let waitForElement = setInterval(() => {
-    //     el = document.querySelector('.tour-customer-add-drawer');
-    //     if (el) {
-    //       console.log('found element after add customer click : ', el);
-    //       clearInterval(waitForElement);
-    //     }
-    //   }, 300);
-    // }
-    // if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
-    //   dispatch(updateIsTourActive(true));
-    // }
-  }, [activeTourTooltipIndex, popup, isOpenDrawer]);
-
   return (
     <div ref={dropdownRef}>
       <div
