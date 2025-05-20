@@ -25,14 +25,6 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
             <span className="primary-font-semibold tour-guide-popup-container-header-steps">
               STEP {step?.data?.step}/{step?.data?.totalSteps}
             </span>
-            <div className="tour-guide-popup-container-header-close">
-              <CustomSvg
-                svg={SHARED_SVGS.ChecklistCloseComp}
-                colors={{ fill: '#8C8C8C' }}
-                width={20}
-                height={20}
-              />
-            </div>
           </div>
         </>
       )}

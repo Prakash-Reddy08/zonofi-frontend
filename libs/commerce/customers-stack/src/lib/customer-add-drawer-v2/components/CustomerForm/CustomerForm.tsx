@@ -258,30 +258,38 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
         >
           {!isEdit && isHulkFlow ? (
             <div
-              className="create-customers-auto-fill-data semi-bold-14"
-              style={{
-                cursor: 'pointer',
-                color: '#32A7E8',
-                marginRight: '16px',
-              }}
-              onClick={() => {
-                // handleInputChange('firmName', 'Zotok');
-                // handleInputChange('code', 'Zo100');
-                // handleInputChange('mobile', '9881217192');
-
-                setFormData({
-                  ...formData,
-                  firmName: 'Zotok',
-                  code: 'Zo100',
-                  mobile: '9881217192',
-                  name: 'Zotok',
-                });
-                dispatch(
-                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                );
-              }}
+              className="primary-font-regular"
+              style={{ position: 'relative' }}
             >
-              Auto Fill Data
+              <div
+                className="create-customers-auto-fill-data semi-bold-14"
+                style={{
+                  cursor: 'pointer',
+                  color: '#32A7E8',
+                  marginRight: '16px',
+                }}
+                onClick={() => {
+                  // handleInputChange('firmName', 'Zotok');
+                  // handleInputChange('code', 'Zo100');
+                  // handleInputChange('mobile', '9881217192');
+
+                  setFormData({
+                    ...formData,
+                    firmName: 'Zotok',
+                    code: 'Zo100',
+                    mobile: '9881217192',
+                    name: 'Zotok',
+                  });
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                  );
+                }}
+              >
+                Auto Fill Data
+              </div>
+              {currentTourStepIndex === 8 && (
+                <CustomBeacon style={{ top: '50%', left: '-10%' }} />
+              )}
             </div>
           ) : null}
 
