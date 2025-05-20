@@ -33,9 +33,6 @@ export const CustomFieldTypeText: React.FC<CustomFieldTypeTextProps> = ({
       onBlur={() => {}}
       title={displayName}
       value={value}
-      customZoInputContainerTitle={{
-        fontSize: '12px',
-      }}
       inputFieldProps={{
         onChange: (e) => {
           const value = e.target.value;
