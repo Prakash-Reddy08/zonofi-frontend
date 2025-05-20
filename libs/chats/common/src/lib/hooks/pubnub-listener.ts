@@ -15,6 +15,7 @@ import {
   getUnreadMesssageCount,
   getUserChannelGroups,
   getUserId,
+  getWorkspaceId,
   removeChannel,
   store,
   updateUnreadMessageCount,
@@ -39,6 +40,7 @@ export const usePubnubListener = () => {
   const currentChannel = useAppSelector(getCurrentChannelId);
   const userId = useAppSelector(getUserId);
   const channelGroups = useAppSelector(getUserChannelGroups);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   // const { setMessageDelivered } = useSetMessageStatus();
 
@@ -261,6 +263,9 @@ export const usePubnubListener = () => {
           const channelMetadata = (data as any)?.['custom'] as ChannelMetaData;
           const channelObj: Partial<ChannelDetails> =
             formatChannelMetaData(channelMetadata);
+          const { sellerWorkspaceId } = channelObj;
+
+          if (sellerWorkspaceId !== workspaceId) return;
 
           dispatch(
             upsertChannel({
