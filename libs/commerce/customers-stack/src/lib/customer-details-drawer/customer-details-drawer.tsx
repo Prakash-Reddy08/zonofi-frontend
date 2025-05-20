@@ -81,7 +81,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   // const [updateCustomerAPI, updateCustomerAPIResponse] =
   //   useAddCustomersMutation();
   const [updateCustomerAPI, updateCustomerResponse] =
-  useOrgsUpdateCustomersMutation();
+    useOrgsUpdateCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
@@ -163,6 +163,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     updatedCfaDivision: any,
     cfaCode: string
   ) => {
+    console.log(cfaCode, 'return the cfaCode');
     const formatDivisionCodes = (divisions) =>
       divisions?.map((div) => ({ code: div?.code })) || [];
 
@@ -215,7 +216,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     };
 
     try {
-      await   updateCustomerAPI({
+      await updateCustomerAPI({
         workspaceId: workspaceId,
         inviteId: workspaceId || '',
         body: payload?.customers[0],

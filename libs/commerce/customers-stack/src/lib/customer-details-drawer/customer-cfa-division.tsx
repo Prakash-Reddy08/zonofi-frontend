@@ -131,12 +131,12 @@ const DivisionComponent = (props: {
     updateSelectedCfaDivisionDetails(updatedCfa);
   };
 
-  const handleDeleteCfaDivision = () => {
+  const handleDeleteCfaDivision = async () => {
     const updateCfa: any[] = [];
 
-    updateSelectedCfaDivisionDetails(updateCfa, data?.cfaCode);
+    await updateSelectedCfaDivisionDetails(updateCfa, data?.cfaCode);
     setIsDeleted(true); // <-- REMOVE COMPONENT
-    setAnchorEl(null);
+    
   };
 
   const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
