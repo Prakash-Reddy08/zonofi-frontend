@@ -832,7 +832,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       campaignData?.campaignFrequency?.startTime,
       'HH:mm:ss'
     )?.format('HH:mm:ss');
-    const dateTimeString = `${datePart} ${timePart === 'Invalid Date' ? '00:00:00' : timePart}`;
+    const dateTimeString = `${datePart} ${
+      timePart === 'Invalid Date' ? '00:00:00' : timePart
+    }`;
 
     const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')?.format(
       'DD/MM/YYYY hh:mm A'

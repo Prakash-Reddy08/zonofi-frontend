@@ -65,7 +65,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             gap: 8,
           }}
         >
-          <div style={{ width: '30%' }}>
+          <div style={{ width: '30%',  ...globalStyles.mR10 }}>
             <ZoDatePicker
               label={''}
               disablePast
@@ -85,19 +85,6 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               height={38}
               inputFieldProps={{ padding: '8px 10px' }}
               dateFeildStyleProps={{ padding: '8px 10px' }}
-            />
-          </div>
-          <div style={{ width: '20%', ...globalStyles.mT20 }}>
-            <ZoTimePicker
-              label=""
-              placeholder="HH:MM"
-              value={createSchemeData?.startTime ?? ''}
-              onChange={(newValue) => {
-                onChange('startTime', newValue);
-              }}
-              endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-              error={false}
-              inputFieldProps={{ padding: '8px 10px' }}
             />
           </div>
 
@@ -121,20 +108,6 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               )}
               inputFieldProps={{ padding: '8px 10px' }}
               dateFeildStyleProps={{ padding: '8px 10px' }}
-            />
-          </div>
-
-          <div style={{ width: '20%', ...globalStyles.mT20 }}>
-            <ZoTimePicker
-              label=""
-              placeholder="HH:MM"
-              value={createSchemeData?.endTime ?? ''}
-              onChange={(newValue) => {
-                onChange('endTime', newValue);
-              }}
-              endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-              error={false}
-              inputFieldProps={{ padding: '8px 10px' }}
             />
           </div>
         </div>
@@ -452,12 +425,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       onChange={(e) => {
                         onSearchCustomers(e?.target?.value)
                       } }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          setSearchVal('');
-                          setIsInputFocused(false);
-                        }
-                      }}
+             
                       onFocus={onOpenCustomerDropdown}
                       className="primary-font-regular"
                     />
@@ -572,12 +540,6 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       placeholder="Search with CFA name or mobile number"
                       onChange={(e) => onSearchCfas(e?.target?.value)}
                       onFocus={onOpenCfasDropdown}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          setSearchVal('');
-                          setIsInputFocused(false);
-                        }
-                      }}
                       className="primary-font-regular"
                     />
                     {!hideDropdown && (
