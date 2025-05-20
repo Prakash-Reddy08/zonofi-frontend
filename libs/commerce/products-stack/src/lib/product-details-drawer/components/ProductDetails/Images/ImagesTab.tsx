@@ -377,7 +377,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         />
         <h2 className="empty-state-title">No Product Images Yet</h2>
         <p className="empty-state-description">
-          Showcase your product with images to give customers a clearer view.
+          Add images to showcase your product and help customers get a better
+          look.
         </p>
 
         <div className="dropdown-wrapper">
@@ -401,7 +402,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               handleUploadClick();
             }}
           >
-            <Upload size={18} />
+            <img src={SVGS.AddImage} alt="Add Image" />
             Add Image
           </button>
 
