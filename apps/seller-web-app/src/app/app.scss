@@ -151,6 +151,14 @@ font-style: normal;
 font-weight: 400;
 line-height: 16px; /* 137.5% */
 }
+.font-12-regular-red {
+  color: var( #DD360C);
+font-family: 'Segoe-UI-VF';
+font-size: 12px;
+font-style: normal;
+font-weight: 400;
+line-height: 16px; /* 137.5% */
+}
 
 .font-12-regular-quaternary {
   color: var(--Text-Quaternary-p-Quaternary, #595959);

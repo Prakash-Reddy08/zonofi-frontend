@@ -13,6 +13,7 @@ import {
   customerDetailTeamMemberResponse,
   CustomerRoute,
   CustomerSegment,
+  getActiveTourTooltipIndex,
   getWorkspaceId,
   useAppSelector,
   useDeleteTeamMemberOrCustomerMutation,
@@ -73,6 +74,8 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const handleToggleTeams = () => {
     setVisibleTeams(
@@ -638,7 +641,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     src={SHARED_SVGS.AddCircle}
                     alt=""
                     className="head_sec_icon"
-                    onClick={handleAddSegment}
+                    onClick={() => {
+                      activeTourStepIndex !== 3 && handleAddSegment();
+                    }}
                   />
                 </Tooltip>
               </div>
@@ -730,7 +735,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     src={SHARED_SVGS.AddCircle}
                     alt=""
                     className="head_sec_icon"
-                    onClick={handleAddRoutes}
+                    onClick={() => {
+                      activeTourStepIndex !== 3 && handleAddRoutes();
+                    }}
                   />
                 </Tooltip>
               </div>
@@ -818,6 +825,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <span
             className="add_teamMember"
             onClick={() =>
+              activeTourStepIndex !== 3 &&
               assignActionHandler &&
               assignActionHandler({
                 customerId: customerDetails?.inviteId || '',

@@ -185,6 +185,8 @@ export const useSignUpNow = ({
           setResendEnabled(false);
         } else if (sendOtpAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
+        } else if (sendOtpAPIResponse?.data?.message){
+          setErrorMessage(sendOtpAPIResponse?.data?.message);
         }
       } else if (!sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
@@ -469,5 +471,6 @@ export const useSignUpNow = ({
     setErrorMessage,
     inputErrors,
     validateInput,
+    setInputErrors,
   };
 };

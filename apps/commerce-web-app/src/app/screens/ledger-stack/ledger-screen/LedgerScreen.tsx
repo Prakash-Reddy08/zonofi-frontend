@@ -799,7 +799,7 @@ export const LedgerScreen: React.FC = () => {
             />
           </View>
           <AppliedSmartFilterView />
-          customersResponse.isFetching ||
+          {customersResponse.isFetching ||
           ledgerTransactionResponse.isFetching ||
           response?.isUninitialized ||
           response.isLoading ? (
