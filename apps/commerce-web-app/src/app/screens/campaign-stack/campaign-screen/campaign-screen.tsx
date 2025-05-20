@@ -73,6 +73,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     publishNow,
     setPublishNow,
     searchKey,
+    setCampaignId
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
@@ -434,6 +435,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
+            setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
             setSuccessModal={setSuccessModal}
@@ -516,6 +518,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
+            console.log('triggered27', campaignId)
             if (campaignId) {
               navigate(
                 `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`

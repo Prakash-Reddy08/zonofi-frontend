@@ -43,6 +43,7 @@ interface CreateCampaignProps {
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
+  setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export interface fileData {
@@ -119,6 +120,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setActionType,
     setSuccessModal,
     successModal,
+    setCampaignId,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
@@ -403,7 +405,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
-        campaignFrequencyEnable: data_.isRecurring,
+        campaignFrequencyEnable: Object.keys(data_.schedule)?.includes(
+          'repeatFrequency'
+        )
+          ? true
+          : false,
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -421,8 +427,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           triggerOnDay: data_.triggerOnDay,
           triggerOnWeekDay: data_.triggerOnDay,
         },
-        scheduleEnable:
-          !_.isEmpty(data_.startDate) && !_.isEmpty(data_.endDate),
+        scheduleEnable: Object.keys(data_.schedule)?.includes('repeatFrequency')
+          ? false
+          : !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -639,7 +646,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         'repeatType',
         campaignData?.campaignFrequency?.repeatType ?? ''
       );
- 
+
       if (
         campaignData?.campaignFrequency?.repeatType === RepeatTypeEnum.MONTH
       ) {
@@ -737,6 +744,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
       if (createCampaignResponse?.data?.id) {
         onChange('selectedCampaignId', createCampaignResponse?.data?.id);
+        setCampaignId && setCampaignId(createCampaignResponse?.data?.id);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
@@ -819,7 +827,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     const datePart = campaignData?.campaignFrequency?.startDate;
     const timePart = campaignData?.campaignFrequency?.startTime;
     const dateTimeString = `${datePart} ${timePart || '00:00:00'}`;
-    const date = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')
+    const date = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss');
 
     const startDate = dayjs(date, 'DD/MM/YYYY HH:mm:ss')?.format(
       'DD/MM/YYYY HH:mm:ss'
