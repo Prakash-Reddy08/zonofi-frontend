@@ -81,6 +81,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     consumptionMetricsResponse,
     metricSummary,
     consumptionMtricColors,
+    onRefreshTemplate,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
