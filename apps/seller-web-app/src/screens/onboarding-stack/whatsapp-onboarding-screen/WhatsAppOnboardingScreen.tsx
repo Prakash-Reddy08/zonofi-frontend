@@ -223,6 +223,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         wabaResponse={wabaResponse}
         errorHandler={errorHandler}
       />
+      
       <WabaAddNewAccountDrawer
         isOpen={isAddNewWabaDrawerOpen}
         onClose={() => {

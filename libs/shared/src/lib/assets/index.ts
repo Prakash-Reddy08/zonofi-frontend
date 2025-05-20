@@ -559,6 +559,7 @@ import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
 import GenerateKey from './svgs/key-icon.svg';
+import ConnectIcon from './svgs/Connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1129,6 +1130,7 @@ export const SHARED_SVGS = {
   ArrowDownWhite,
   ExternalLinkWhite,
   GenerateKey,
+  ConnectIcon,
   CloseIconSmall,
 };
 
