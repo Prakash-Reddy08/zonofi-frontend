@@ -18,6 +18,10 @@
   position: relative;
 }
 
+.tour-add-customer-button {
+  position: relative;
+}
+
 .create-customer-pop-up {
   display: flex;
   flex-direction: column;
@@ -40,6 +44,10 @@
     gap: 4px;
     padding: 10px 16px;
     flex-direction: row;
+  }
+
+  .tour-customer-dropdown-add-button {
+    position: relative;
   }
 
   &-item:hover {

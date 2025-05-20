@@ -77,6 +77,11 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     searchAddPageNo,
     setSearchAddPageNo,
     actionToastData,
+    onSearchSelectEnter,
+    handleCancelSearch,
+    handleSearchSelectCancelSearch,
+    isCampaignCustomersLoading,
+    isSearchAddCustomersLoading
   } = useCustomersList({
     campaignData,
     onChange,
@@ -212,6 +217,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           searchActiveScreen: 'addCampaignCustomers',
           placeholderText: 'Search by Firm Name',
           showEnterIcon: true,
+          onCancelSearch: handleCancelSearch,
         }}
         filter={{
           listInputItemOptions: [
@@ -237,7 +243,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           />,
         ]}
       />
-      {campaignCustomersResponse?.isLoading ? (
+      {isCampaignCustomersLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={2} />
         </div>
@@ -366,6 +372,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         setPageSize={setSearchAddPageSize}
         searchAddCustomers={searchAddCustomers}
         isMappingLoading={isMappingLoading}
+        onSearchSelectEnter={onSearchSelectEnter}
+        isSearchAddCustomersLoading={isSearchAddCustomersLoading}
+        handleSearchSelectCancelSearch={handleSearchSelectCancelSearch}
       />
     </div>
   );

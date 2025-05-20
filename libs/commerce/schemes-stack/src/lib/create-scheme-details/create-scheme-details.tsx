@@ -387,6 +387,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                               name={index === 0 ? 'Min Order Quantity' : ''}
                               title={index === 0 ? 'Min Order Quantity' : ''}
                               value={value ?? ''}
+                              min={1}
                               inputFieldProps={{
                                 name: index === 0 ? 'Min Order Quantity' : '',
                                 value: value ?? '',

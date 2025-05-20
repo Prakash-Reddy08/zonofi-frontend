@@ -45,6 +45,7 @@ export const TourTooltipData = (
         ),
         placement: 'top-end',
         spotlightClicks: false,
+
         data: {
           moduleStartTooltip: 1,
           step: 1,
@@ -327,7 +328,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.create-customers-auto-fill-data',
+        target: '.tour-customer-add-drawer',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">

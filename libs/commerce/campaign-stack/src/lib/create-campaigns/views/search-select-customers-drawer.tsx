@@ -40,6 +40,9 @@ interface SearchSelectCustomeersDrawerProps {
   customersIds: string[];
   searchAddCustomers: () => void;
   isMappingLoading: boolean;
+  onSearchSelectEnter: () => void;
+  handleSearchSelectCancelSearch: () => void
+  isSearchAddCustomersLoading: boolean;
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
@@ -59,6 +62,9 @@ export const SearchSelectCustomersDrawer: React.FC<
   customersIds,
   searchAddCustomers,
   isMappingLoading,
+  onSearchSelectEnter,
+  handleSearchSelectCancelSearch,
+  isSearchAddCustomersLoading
 }) => {
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
@@ -191,6 +197,9 @@ export const SearchSelectCustomersDrawer: React.FC<
             search={{
               searchActiveScreen: 'campaignAddCustomers',
               placeholderText: 'Search by Firm Name',
+              handleKeyEnter: onSearchSelectEnter,
+              showEnterIcon: true,
+              onCancelSearch:  handleSearchSelectCancelSearch,
             }}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             filter={{
@@ -216,7 +225,7 @@ export const SearchSelectCustomersDrawer: React.FC<
         <div
           style={{ margin: '12px 16px', height: '90%', backgroundColor: '#FFF' }}
         >
-          {customersListResponse?.isLoading ? (
+          {isSearchAddCustomersLoading ? (
             <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
               <TableSkeleton columnCount={3} />
             </div>

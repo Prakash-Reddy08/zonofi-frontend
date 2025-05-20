@@ -342,6 +342,7 @@ export const ProductsScreen: React.FC = () => {
                         setEnableProducts={setEnableProducts}
                         setDisableProducts={setDisableProducts}
                         goToUploadProductHistory={goToUploadProductHistory}
+                        setIsOpenDownloads={setIsOpenDownloads}
                       />,
                     ]
                   : []
@@ -462,6 +463,7 @@ export const ProductsScreen: React.FC = () => {
                       setEnableProducts={setEnableProducts}
                       setDisableProducts={setDisableProducts}
                       goToUploadProductHistory={goToUploadProductHistory}
+                      setIsOpenDownloads={setIsOpenDownloads}
                     />
                   }
                 />

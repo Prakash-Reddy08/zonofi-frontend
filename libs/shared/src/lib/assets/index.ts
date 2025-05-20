@@ -265,6 +265,7 @@ import EditPencilIcon from './svgs/edit.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
 import EditPencilBlack from './svgs/edit-pencil-black.svg';
+import { ReactComponent as EditPencilBlackComp } from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
@@ -559,6 +560,7 @@ import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
 import GenerateKey from './svgs/key-icon.svg';
 import ConnectIcon from './svgs/Connect.svg';
+import CloseIconSmall from './svgs/close-small.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -715,6 +717,7 @@ export const SHARED_SVGS = {
   EditPencilIconWhite: EditPencilIconWhite,
   EditPencilIconWhiteComp: EditPencilIconWhiteComp,
   EditPencilBlack,
+  EditPencilBlackComp,
   ArrowLeftFC: ArrowLeftFC,
   DotmenuIcon,
   DotmenuActiveIcon,
@@ -1128,6 +1131,7 @@ export const SHARED_SVGS = {
   ExternalLinkWhite,
   GenerateKey,
   ConnectIcon,
+  CloseIconSmall,
 };
 
 export * from './svgs/sidebar-icons';
