@@ -61,6 +61,10 @@ export const TourTooltipData = (
             dispatch(
               updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
             );
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            updateTourProgress(checklistItemId);
           },
           goBack: false,
         },
@@ -180,7 +184,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.joyride-edit-customer-drawer',
+        target: '.tour-customer-edit-drawer',
         spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
