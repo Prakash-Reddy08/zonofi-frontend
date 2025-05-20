@@ -50,6 +50,7 @@ export const useCreateScheme = () => {
     useCreateBuyXGetYMutation();
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
+  const [selectedProductId, setSelectedProductId] = useState<number>()
 
   const getProductDetails = () => {
     productDetailsAPI({
@@ -59,7 +60,7 @@ export const useCreateScheme = () => {
         includeDivisions: true,
         includeCategoryCodesList: true,
         includeCfas: true,
-        productVariantId: Number(productId),
+       productVariantId: selectedProductId || Number(productId),
       },
       params: {
         pageNo: 1,
@@ -68,33 +69,35 @@ export const useCreateScheme = () => {
       },
     });
   };
-  useEffect(() => {
-    if (productId) {
-      getProductDetails();
-      const schemeInitialState_ = {
-        schemeName: '',
-        schemeCode: '',
-        schemeType: 'freeProduct',
-        slabs: {
-          minOrderQuantity: [null],
-          maxOrderQuantity: [null],
-          freeProduct: [null],
-          discountPercentage: [null],
-        },
-        startDate: '',
-        startTime: '',
-        endDate: '',
-        endTime: '',
-        applySchemeFor: 'customers',
-        isSpecific: false,
-        customers: [],
-        cfas: [],
-        stateCodes: [],
-      };
-      setCreateSchemeData(schemeInitialState_);
-    }
-  }, []);
 
+  useEffect(() => {
+    const schemeInitialState_ = {
+      schemeName: '',
+      schemeCode: '',
+      schemeType: 'freeProduct',
+      slabs: {
+        minOrderQuantity: [null],
+        maxOrderQuantity: [null],
+        freeProduct: [null],
+        discountPercentage: [null],
+      },
+      startDate: '',
+      startTime: '',
+      endDate: '',
+      endTime: '',
+      applySchemeFor: 'customers',
+      isSpecific: false,
+      customers: [],
+      cfas: [],
+      stateCodes: [],
+    };
+    setCreateSchemeData(schemeInitialState_);
+  },[])
+  useEffect(() => {
+    if (_.isEmpty(productId) || selectedProductId) {
+      getProductDetails();
+    }
+  }, [selectedProductId, productId]);
 
   const onChange = (key: string, val: any) => {
     setCreateSchemeData((prevState) => {
@@ -133,27 +136,17 @@ export const useCreateScheme = () => {
         ?.sku || '',
     ];
 
-    const startDate = 
-    `${createSchemeData?.startDate?.format('YYYY-MM-DD')} ${
-      !_.isEmpty(createSchemeData?.startTime)
-        ? createSchemeData?.startTime?.format('HH:mm:ss')
-        : '00:00:00'
-    }` || ''
+    const startDate = createSchemeData?.startDate?.format('YYYY-MM-DD');
 
-
-    const endDate =  `${createSchemeData?.endDate?.format('YYYY-MM-DD')} ${
-      !_.isEmpty(createSchemeData?.endTime)
-        ? createSchemeData?.endTime?.format('HH:mm:ss')
-        : '00:00:00'
-    }`
+    const endDate = createSchemeData?.endDate?.format('YYYY-MM-DD');
 
     if (createSchemeData?.schemeType === 'freeProduct') {
       createSchemeFreeProduct({
         workspaceId: workspaceId,
         name: createSchemeData?.schemeName,
         enabled: true,
-        startsAt:   startDate,
-        endsAt: endDate ,
+        startsAt: startDate,
+        endsAt: endDate,
         promotionCode: createSchemeData?.schemeCode,
         cfaDivisionCodes: cfaDivisionCodes,
         customerCodes: customerCodes,
@@ -174,8 +167,6 @@ export const useCreateScheme = () => {
           }),
       });
     } else {
-
-
       createSchemeDiscount({
         workspaceId: workspaceId,
         name: createSchemeData?.schemeName,
@@ -254,6 +245,8 @@ export const useCreateScheme = () => {
     }
   };
 
+  const fromSchemes = _.isEmpty(productId)
+
   return {
     createSchemeData,
     selectedProduct:
@@ -266,5 +259,8 @@ export const useCreateScheme = () => {
     onSubmit,
     isLoading,
     getPrimaryButtonStatus,
+    fromSchemes,
+    setSelectedProductId,
+    selectedProductId
   };
 };
