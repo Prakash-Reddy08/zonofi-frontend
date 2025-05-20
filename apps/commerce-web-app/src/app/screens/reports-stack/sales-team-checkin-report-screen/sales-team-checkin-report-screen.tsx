@@ -178,7 +178,8 @@ export const SalesTeamCheckinReportScreen: React.FC<
         />
         <div className="sales-team-checkin-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUnintialised ? (
             <div className="sales-team-checkin-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>

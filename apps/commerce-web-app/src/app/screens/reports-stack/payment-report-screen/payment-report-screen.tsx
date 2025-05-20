@@ -12,7 +12,12 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { EmptyViewNew, SHARED_PNGS, TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  EmptyViewNew,
+  SHARED_PNGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -139,7 +144,8 @@ export const PaymentReportScreen: React.FC = () => {
         <AppliedSiftFilterView />
         <div className="payment-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="payment-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>

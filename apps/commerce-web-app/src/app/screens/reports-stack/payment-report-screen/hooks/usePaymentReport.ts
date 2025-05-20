@@ -218,6 +218,7 @@ export const usePaymentReport = () => {
     isSearchLoading: paymentSearchResponse?.isLoading,
     isEnterLoading: paymentEnterResponse?.isLoading,
     isDataLoading: paymentResponse?.isLoading,
+    isApiUninitialised: paymentResponse?.isUninitialized,
   };
 
   const filters = [];
