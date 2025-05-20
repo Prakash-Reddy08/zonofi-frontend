@@ -713,6 +713,14 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         setIsCustomerDetailsDrawerOpen?.(false);
         dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
         onCloseAddCustomerDrawer(true);
+        isTourActive &&
+          (() => {
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === activeChecklistItemIndex
+            )?.id;
+            checklistItemId && updateTourProgress(checklistItemId);
+          })();
+        dispatch(updateShowChecklistCompletionModal(1));
         dispatch(
           showToast({
             message: 'Customer edited successfully!',
@@ -752,7 +760,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       isTourActive &&
         (() => {
           const checklistItemId = tourDataFromFirebase?.find(
-            (tour) => tour.order === currentChecklistItemIndex
+            (tour) => tour.order === activeChecklistItemIndex
           )?.id;
           checklistItemId && updateTourProgress(checklistItemId);
         })();
