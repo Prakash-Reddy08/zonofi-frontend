@@ -70,6 +70,7 @@ export const useChecklistDrawer = () => {
   };
 
   const handleClose = () => {
+    console.log('making tour false in useChecklistDrawer handleClose');
     dispatch(updateIsTourActive(false));
   };
 

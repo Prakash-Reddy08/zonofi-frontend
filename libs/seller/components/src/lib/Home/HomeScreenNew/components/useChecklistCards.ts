@@ -67,6 +67,7 @@ export const useChecklistCards = () => {
 
   useEffect(() => {
     getTourProgress();
+    console.log('making tour false in useChecklistCard for home-screen');
     dispatch(updateIsTourActive(false));
   }, []);
 

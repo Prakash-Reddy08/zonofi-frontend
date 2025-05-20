@@ -549,7 +549,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
-            dispatch(updateShowChecklistCompletionModal(0));
+            dispatch(updateShowChecklistCompletionModal(1));
           });
       }
     } catch (e) {
