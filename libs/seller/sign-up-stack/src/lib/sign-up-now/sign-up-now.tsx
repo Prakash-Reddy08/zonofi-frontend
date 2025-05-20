@@ -43,6 +43,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     resendOTPInput,
     setErrorMessage,
     inputErrors,
+    setInputErrors,
     validateInput,
   } = useSignUpNow({ checkingExistingUser, onUpdateValue, sellerDetails });
   const location = useLocation();
@@ -50,7 +51,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   const navigate = useNavigate();
 
   return (
-    <SignUpContainer setShowOtpInput={setShowOtpInput} otpScreen={true}>
+    <SignUpContainer
+      setErrorMessage={setErrorMessage}
+      setInputErrors={setInputErrors}
+      setShowOtpInput={setShowOtpInput}
+      otpScreen={true}
+    >
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
@@ -75,6 +81,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               disabled={showOtpInput}
               error={inputErrors?.isError}
               helperText={inputErrors?.errorMsg}
+              helperTextProps={{
+                style: {
+                  color: '#DD360C',
+                },
+              }}
               showIcon={inputErrors?.isError}
               inputFieldProps={{
                 name: 'loginVal',
@@ -119,7 +130,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           {!showOtpInput && (
             <>
               {errorMessage && (
-                <span className="error-message primary-font-semibold">
+                <span className="error-message font-12-regular-red">
                   {errorMessage}
                 </span>
               )}
@@ -139,7 +150,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           {showOtpInput && (
             <>
               <div className="otp-input-container">
-                <span>
+                <span style={{ color: errorMessage ? '#DD360C' : '#454545' }}>
                   {`Please enter 4 digit code sent to your ${
                     isEmail ? 'email id' : 'mobile number'
                   }`}
@@ -171,6 +182,22 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     fontWeight: '600',
                   }}
                 />
+                {errorMessage && (
+                  <span
+                    className="input_text__helper-text font-12-regular-red"
+                    style={{ color: '#DD360C' }}
+                  >
+                    <span className="input_text__helper-icon">
+                      <img
+                        style={{ transform: 'translateY(1px)' }}
+                        src={SHARED_SVGS.InputInfoError}
+                        alt={'Error Icon'}
+                      />
+                    </span>
+
+                    {errorMessage}
+                  </span>
+                )}
               </div>
               <div className="otp-resend-timer-wrapper">
                 {timer > 0 ? (
@@ -193,11 +220,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   variant="secondary"
                 />
               </div>
-              {errorMessage && (
+              {/* {errorMessage && (
                 <span className="error-message primary-font-semibold">
                   {showOtpInput && errorMessage}
                 </span>
-              )}
+              )} */}
               <ZoButton
                 onClick={onVerifyOtp}
                 isLoading={
@@ -211,7 +238,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               />
             </>
           )}
-          {sendOtpAPIResponse?.data?.message &&
+          {showOtpInput &&
+            sendOtpAPIResponse?.data?.message &&
             sendOtpAPIResponse?.data?.message !==
               'We already found an account with the Mobile/email' &&
             sendOtpAPIResponse?.data?.message !==
@@ -236,6 +264,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             }}
             onClick={() => {
               setShowOtpInput(false);
+              setErrorMessage('');
+              setInputErrors({
+                isError: false,
+                errorMsg: '',
+              });
               navigate('/login');
             }}
             className="sign-up-container-terms seller-font-size-regular"

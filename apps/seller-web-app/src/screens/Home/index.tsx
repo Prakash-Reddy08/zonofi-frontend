@@ -129,26 +129,23 @@ export const HomeLayout = () => {
   }, [USER_ID]);
 
   useEffect(() => {
-    if (workspace && workspaces) {
+    if (workspace && workspaces && USER_ID) {
       console.log('workspaces response : ', workspace);
-      if (workspace && workspaces) {
-        console.log('workspaces response : ', workspace);
-        setNewSellerName(workspace?.spaceName);
-        const shouldNewHomePageBeRendered =
-          workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
-        if (shouldNewHomePageBeRendered) {
-          setNewHomeScreen(true);
-          if (isAuthenticated) {
-            (async () => {
-              await initializeUserChecklist(USER_ID);
-            })();
-          }
-        } else {
-          setNewHomeScreen(false);
+      setNewSellerName(workspace?.spaceName);
+      const shouldNewHomePageBeRendered =
+        workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
+      if (shouldNewHomePageBeRendered) {
+        setNewHomeScreen(true);
+        if (isAuthenticated) {
+          (async () => {
+            await initializeUserChecklist(USER_ID);
+          })();
         }
+      } else {
+        setNewHomeScreen(false);
       }
     }
-  }, [workspaces, workspace]);
+  }, [workspaces, workspace, USER_ID]);
 
   return (
     <Suspense fallback={<div>Loading...</div>}>

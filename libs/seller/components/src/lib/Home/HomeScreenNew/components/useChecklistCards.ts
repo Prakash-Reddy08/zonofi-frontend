@@ -1,7 +1,9 @@
 import {
   dispatch,
+  getActiveTourModuleIndex,
   getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
+  getIsTourActive,
   getUserId,
   updateIsTourActive,
   useAppSelector,
@@ -9,11 +11,10 @@ import {
 import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { useEffect, useState } from 'react';
 
-export const useChecklistCards = (
-  isWabaSetupDrawerOpen,
-  setIsWabaSetupDrawerOpen
-) => {
+export const useChecklistCards = () => {
   const userId = useAppSelector(getUserId);
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const [completionStatus, setCompletionStatus] = useState<any>({});
 
@@ -66,29 +67,31 @@ export const useChecklistCards = (
 
   useEffect(() => {
     getTourProgress();
+    console.log('making tour false in useChecklistCard for home-screen');
     dispatch(updateIsTourActive(false));
   }, []);
 
-  useEffect(() => {
-    if (activeTourTooltipIndex === 0) {
-      let el;
-      dispatch(updateIsTourActive(false));
-      let waitForElement = setInterval(() => {
-        el = document.querySelector('.tour-waba-setup-content-wrapper');
-        if (el) {
-          console.log('found element after setup WABA click : ', el);
-          clearInterval(waitForElement);
-        }
-      }, 300);
-    }
-    if (isWabaSetupDrawerOpen) {
-      dispatch(updateIsTourActive(true));
-    }
-  }, [isWabaSetupDrawerOpen, activeTourTooltipIndex]);
+  // useEffect(() => {
+  //   if (
+  //     activeTourTooltipIndex === 0 &&
+  //     activeTourModuleIndex === 2 &&
+  //     isTourActive
+  //   ) {
+  //     let el;
+  //     dispatch(updateIsTourActive(false));
+  //     let waitForElement = setInterval(() => {
+  //       el = document.querySelector('.tour-waba-setup-content-wrapper');
+  //       if (el) {
+  //         console.log('found element after setup WABA click : ', el);
+  //         dispatch(updateIsTourActive(true));
+  //         clearInterval(waitForElement);
+  //       }
+  //     }, 300);
+  //   }
+  // }, [activeTourModuleIndex, activeTourTooltipIndex, isTourActive]);
 
   return {
     completionStatus,
-    setIsWabaSetupDrawerOpen,
     toKebabCase,
   };
 };
