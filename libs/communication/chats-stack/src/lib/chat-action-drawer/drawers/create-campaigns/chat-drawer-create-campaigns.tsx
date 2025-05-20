@@ -9,7 +9,7 @@ import {
   TexWithTruncate,
   SHARED_PNGS,
 } from '@zonofi/shared';
-import { ActiveCampaignView, CampaignMessage } from '@zonofi/seller-rtk-store';
+import { ActiveCampaignView, CampaignMessage, closeChatActionDrawer, dispatch } from '@zonofi/seller-rtk-store';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
 import { COMMS_SVGS } from '../../../assets';
@@ -1330,6 +1330,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         setSendNow(true);
                         fetchCreateCampaign(true, 'update', '');
                         sendCampaigns();
+                        dispatch(closeChatActionDrawer());
                       }
                     }}
                     style={{
