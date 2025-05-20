@@ -13,6 +13,9 @@ import {
   getWorkspaces,
   dispatch,
   updateActiveTourTooltipIndex,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
