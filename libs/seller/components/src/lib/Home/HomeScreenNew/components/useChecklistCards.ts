@@ -71,25 +71,6 @@ export const useChecklistCards = () => {
     dispatch(updateIsTourActive(false));
   }, []);
 
-  // useEffect(() => {
-  //   if (
-  //     activeTourTooltipIndex === 0 &&
-  //     activeTourModuleIndex === 2 &&
-  //     isTourActive
-  //   ) {
-  //     let el;
-  //     dispatch(updateIsTourActive(false));
-  //     let waitForElement = setInterval(() => {
-  //       el = document.querySelector('.tour-waba-setup-content-wrapper');
-  //       if (el) {
-  //         console.log('found element after setup WABA click : ', el);
-  //         dispatch(updateIsTourActive(true));
-  //         clearInterval(waitForElement);
-  //       }
-  //     }, 300);
-  //   }
-  // }, [activeTourModuleIndex, activeTourTooltipIndex, isTourActive]);
-
   return {
     completionStatus,
     toKebabCase,
