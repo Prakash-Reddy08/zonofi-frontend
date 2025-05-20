@@ -8,7 +8,7 @@ export const mainChecklistItems = [
     buttonName: 'Build Customers',
     imageKey: 'BuildCustomer',
     panel: 'panel1',
-    initialChecklistItemToBeActive: 0,
+    initialChecklistItemToBeActive: 1,
   },
   {
     name: 'Create Your Digital Catalog',
