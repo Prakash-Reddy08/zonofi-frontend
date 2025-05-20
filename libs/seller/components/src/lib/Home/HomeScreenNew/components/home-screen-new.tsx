@@ -16,6 +16,10 @@ import WabaSetupDrawer from '../waba-setup-drawer/wabaSetupDrawer';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ChecklistCards } from './checklist-cards';
+import {
+  resetTourProgress,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 export interface HomeScreenNewProps {
   newSellerName: string;
@@ -52,6 +56,10 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
+  const onResetTour = () => {
+    resetTourProgress(tourDataFromFirebase?.map((i) => i?.id));
+  };
 
   // Add this function to calculate completion percentage
   const calculateCompletionPercentage = () => {
@@ -188,6 +196,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               <span role="img" aria-label="rocket">
                 🚀
               </span>
+              <button onClick={onResetTour}>Reset Tour</button>
             </span>
             <span className="home-screen-new-container-body-header-subheading">
               Follow the steps in sequence, clicking Create to complete each

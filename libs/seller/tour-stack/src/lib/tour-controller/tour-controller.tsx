@@ -51,13 +51,13 @@ export const TourController: React.FC = () => {
 
   console.log('run: ', isTourRunning && !holdTourRun);
 
-  console.log('step: ', steps);
+  console.log('steps: ', steps);
 
   return (
     <>
       <Joyride
         ref={joyrideRef}
-        key={steps.length || activeTourModuleIndex || activeTourTooltipIndex}
+        key={steps?.length || activeTourModuleIndex || activeTourTooltipIndex}
         run={isTourRunning && !holdTourRun}
         stepIndex={activeTourTooltipIndex}
         tooltipComponent={TourToolip}
