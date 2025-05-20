@@ -24,6 +24,7 @@ import {
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
   useOrgsUpdateCustomersMutation,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -38,6 +39,7 @@ import { number } from 'prop-types';
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -146,6 +148,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -537,6 +540,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
+            isTourActive &&
+              (() => {
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              })();
           });
       } else {
         await createNewCustomerAPI(newCustomer)
@@ -551,6 +561,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
+            isTourActive &&
+              (() => {
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              })();
             dispatch(updateShowChecklistCompletionModal(1));
           });
       }
@@ -732,6 +749,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       );
       setFormEdited(false);
       dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+      isTourActive &&
+        (() => {
+          const checklistItemId = tourDataFromFirebase?.find(
+            (tour) => tour.order === currentChecklistItemIndex
+          )?.id;
+          checklistItemId && updateTourProgress(checklistItemId);
+        })();
       dispatch(updateShowChecklistCompletionModal(1));
     }
     if (

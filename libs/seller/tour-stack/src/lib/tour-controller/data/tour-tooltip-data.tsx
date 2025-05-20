@@ -61,6 +61,10 @@ export const TourTooltipData = (
             dispatch(
               updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
             );
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            updateTourProgress(checklistItemId);
           },
           goBack: false,
         },
@@ -166,6 +170,10 @@ export const TourTooltipData = (
             skipProps: any
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            checklistItemId && updateTourProgress(checklistItemId);
           },
           stepsToSkip: 3,
           goBack: true,
@@ -180,7 +188,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.joyride-edit-customer-drawer',
+        target: '.tour-customer-edit-drawer',
         spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -304,6 +312,10 @@ export const TourTooltipData = (
             skipProps: any
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 3));
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            checklistItemId && updateTourProgress(checklistItemId);
             dispatch(updateShowChecklistCompletionModal(1));
           },
         },
