@@ -1,35 +1,18 @@
-import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useState } from 'react';
 import './home-screen-new.scss';
-import {
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
-  CustomSvg,
-  SHARED_PNGS,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import {
-  dispatch,
   getActiveTourModuleIndex,
-  getActiveTourTooltipIndex,
-  getChecklistSidebarCompletionStatus,
   getToken,
   getTourDataFromFirbase,
-  getUserId,
   getWorkspaceId,
-  updateActiveChecklistItemIndex,
-  updateActiveTourModuleIndex,
-  updateActiveTourTooltipIndex,
-  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import WabaSetupDrawer from '../waba-setup-drawer/wabaSetupDrawer';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { ChecklistCards } from './checklist-cards';
 
 export interface HomeScreenNewProps {

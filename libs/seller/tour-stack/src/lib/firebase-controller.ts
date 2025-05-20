@@ -17,46 +17,50 @@ export const getTourProgress = async () => {
 
   console.log('userId from firebasecontroller :', userId);
 
-  const checklistRef = collection(
-    globalThis.sellerFirebasedb,
-    'users',
-    userId,
-    'checklist'
-  );
-  console.log('collectionRef from firebasecontroller :', checklistRef);
-  const snapshot = await getDocs(checklistRef);
-
-  console.log('snapshot: ', snapshot);
-  //@ts-ignore
-  const dataFromFirebase: FirebaseTourProgress[] = snapshot.docs.map((doc) => {
-    const data = doc.data();
-
-    return { id: doc.id, ...data };
-  });
-
-  const previouslyCompletedStepIndex = dataFromFirebase
-    ?.sort((a, b) => a.order - b.order)
-    ?.filter((i) => i?.status === 'completed')?.length;
-
-  let activeStep = 0;
-
-  if (previouslyCompletedStepIndex + 1 < dataFromFirebase?.length) {
-    activeStep = previouslyCompletedStepIndex + 1;
-  } else {
-    activeStep = previouslyCompletedStepIndex;
-  }
-
-  dispatch(updateActiveChecklistItemIndexDB(activeStep));
-  dispatch(updateActiveChecklistItemIndex(activeStep));
-  dispatch(updateTourDataFromFirebase(dataFromFirebase));
-
-  const getActiveContainerIndex = (checklistItemIndex: number) => {
-    return tourChecklistToModuleMap.findIndex((i) =>
-      i?.includes(checklistItemIndex)
+  if (userId) {
+    const checklistRef = collection(
+      globalThis.sellerFirebasedb,
+      'users',
+      userId,
+      'checklist'
     );
-  };
+    console.log('collectionRef from firebasecontroller :', checklistRef);
+    const snapshot = await getDocs(checklistRef);
 
-  dispatch(updateActiveTourModuleIndex(getActiveContainerIndex(activeStep)));
+    console.log('snapshot: ', snapshot);
+    //@ts-ignore
+    const dataFromFirebase: FirebaseTourProgress[] = snapshot.docs.map(
+      (doc) => {
+        const data = doc.data();
+
+        return { id: doc.id, ...data };
+      }
+    );
+
+    const previouslyCompletedStepIndex = dataFromFirebase
+      ?.sort((a, b) => a.order - b.order)
+      ?.filter((i) => i?.status === 'completed')?.length;
+
+    let activeStep = 0;
+
+    if (previouslyCompletedStepIndex + 1 < dataFromFirebase?.length) {
+      activeStep = previouslyCompletedStepIndex + 1;
+    } else {
+      activeStep = previouslyCompletedStepIndex;
+    }
+
+    dispatch(updateActiveChecklistItemIndexDB(activeStep));
+    dispatch(updateActiveChecklistItemIndex(activeStep));
+    dispatch(updateTourDataFromFirebase(dataFromFirebase));
+
+    const getActiveContainerIndex = (checklistItemIndex: number) => {
+      return tourChecklistToModuleMap.findIndex((i) =>
+        i?.includes(checklistItemIndex)
+      );
+    };
+
+    dispatch(updateActiveTourModuleIndex(getActiveContainerIndex(activeStep)));
+  }
 
   return;
 };
