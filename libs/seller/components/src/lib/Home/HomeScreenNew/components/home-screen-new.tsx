@@ -1,35 +1,20 @@
-import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useState } from 'react';
 import './home-screen-new.scss';
-import {
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
-  CustomSvg,
-  SHARED_PNGS,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import {
-  dispatch,
   getActiveTourModuleIndex,
   getActiveTourTooltipIndex,
-  getChecklistSidebarCompletionStatus,
+  getIsTourActive,
   getToken,
   getTourDataFromFirbase,
-  getUserId,
   getWorkspaceId,
-  updateActiveChecklistItemIndex,
-  updateActiveTourModuleIndex,
-  updateActiveTourTooltipIndex,
-  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import WabaSetupDrawer from '../waba-setup-drawer/wabaSetupDrawer';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { ChecklistCards } from './checklist-cards';
 
 export interface HomeScreenNewProps {
@@ -57,6 +42,9 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const accessToken = useAppSelector(getToken);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
+
   const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
   const [wabaSetupDone, setWabaSetupDone] = useState(false);
   const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
@@ -67,14 +55,19 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 
   // Add this function to calculate completion percentage
   const calculateCompletionPercentage = () => {
-    if (!tourDataFromFirebase) return 0;
+    if (tourDataFromFirebase && tourDataFromFirebase?.length === 0) {
+      return 0;
+    }
 
     const totalSteps = tourDataFromFirebase.length; // Total number of main checklist items
     const completedSteps = tourDataFromFirebase.filter(
       (value) => value.status === 'completed'
     ).length;
-
-    return Math.floor((completedSteps / totalSteps) * 100);
+    let res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
   };
 
   useEffect(() => {
@@ -162,6 +155,16 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (
+      activeTourTooltipIndex === 0 &&
+      activeTourModuleIndex === 2 &&
+      isTourActive
+    ) {
+      setIsWabaSetupDrawerOpen(true);
+    }
+  }, [activeTourModuleIndex, activeTourTooltipIndex, isTourActive]);
+
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -236,7 +239,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
             </div>
           </div>
 
-          <ChecklistCards setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen} />
+          <ChecklistCards />
         </div>
       </div>
       <WabaSetupDrawer
