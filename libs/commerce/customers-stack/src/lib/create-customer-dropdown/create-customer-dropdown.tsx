@@ -63,11 +63,10 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   }, []);
 
   return (
-    <div ref={dropdownRef}>
+    <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-customer-button tour-add-customer-selector"
         onClick={() => {
-          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           setPopup(!popup);
           setFormEdited(false);
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));

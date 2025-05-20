@@ -170,10 +170,6 @@ export const TourTooltipData = (
             skipProps: any
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
-            const checklistItemId = tourDataFromFirebase?.find(
-              (tour) => tour.order === currentChecklistItemIndex
-            )?.id;
-            checklistItemId && updateTourProgress(checklistItemId);
           },
           stepsToSkip: 3,
           goBack: true,
@@ -339,7 +335,7 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'left-start',
         spotlightClicks: true,
         offset: 0,
         data: {
