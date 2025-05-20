@@ -1360,3 +1360,24 @@ export enum TimeFormatEnum {
   TWELVE_HOUR = 'hh:mm A',
   TWENTY_FOUR_HOUR = 'HH:mm',
 }
+
+export interface CustomerCfaDivisions {
+  id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
+}
+
+export interface InputCfa {
+  id: string;
+  salesOrg: string;
+  cfaCode: string;
+  name: string;
+  divisions: CustomerCfaDivisions[];
+}
+
+export interface OutputCfa {
+  salesOrg: string;
+  cfaCode: string;
+  divisionCodes: { code: string }[];
+}
