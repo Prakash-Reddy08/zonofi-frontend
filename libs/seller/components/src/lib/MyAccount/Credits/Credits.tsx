@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CreditsMetrics } from './CreditsMetrics/CreditsMetrics';
 import { CreditsTable } from './CreditsTable/CreditsTable';
 import {
+  getAppliedFilters,
   getWorkspaceId,
   useAppSelector,
   useLazyGetBillingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect } from 'react';
 import moment from 'moment';
+import _ from 'lodash';
 interface ICreditsProps {
   setIsTopUpModalOpen: (val: boolean) => void;
 }
@@ -15,6 +17,10 @@ interface ICreditsProps {
 export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
   const { setIsTopUpModalOpen } = props;
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [startRecord, setStartRecord] = useState(0);
@@ -26,6 +32,10 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
   });
   const [openCalendar, setOpenCalendar] = useState(false);
   const [getBillingSummary, billingSummary] = useLazyGetBillingSummaryQuery();
+
+  const isLoading = useMemo(() => {
+    return billingSummary?.isFetching || billingSummary?.isLoading;
+  }, [billingSummary]);
   useEffect(() => {
     getBillingSummary({
       params: {
@@ -41,6 +51,15 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
       },
     });
   }, [pageNo, pageSize, dateSelectionRange]);
+
+  useEffect(() => {
+    if (_.isEmpty(selectedDateFilters)) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
 
   return (
     <div
@@ -71,6 +90,7 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
         setDateSelectionRange={setDateSelectionRange}
         openCalendar={openCalendar}
         setOpenCalendar={setOpenCalendar}
+        isLoading={isLoading}
       />
     </div>
   );
