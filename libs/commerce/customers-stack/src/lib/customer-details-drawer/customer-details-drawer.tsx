@@ -155,6 +155,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     updatedCfaDivision: any,
     cfaCode: string
   ) => {
+    console.log(cfaCode, 'return the cfaCode');
     const formatDivisionCodes = (divisions) =>
       divisions?.map((div) => ({ code: div?.code })) || [];
 

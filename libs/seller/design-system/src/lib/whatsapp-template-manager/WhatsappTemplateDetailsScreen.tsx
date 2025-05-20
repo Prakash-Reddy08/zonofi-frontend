@@ -457,9 +457,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     <>
       <div className="waba-templates-details">
         <div className="waba-templates-details-top-container">
-          <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+          <WabaTemplatesDetailsHeader onRefreshTemplate={onRefreshTemplate} wabaTemplateList={wabaTemplateList} />
           <WabaTemplatesDetailsInformation
             wabaTemplateList={wabaTemplateList}
+            
           />
         </div>
         <LinearGradientCard
@@ -480,8 +481,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                       'search',
                       'filter',
                       'break',
-                      'refresh',
-                      'break',
+                      // 'refresh',
+                      // 'break',
                       // 'columns',
                       // 'calendar',
                       ...(selectedTab === 1

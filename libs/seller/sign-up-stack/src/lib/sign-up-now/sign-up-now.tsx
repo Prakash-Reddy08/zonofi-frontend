@@ -13,15 +13,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string | boolean) => void;
-  checkingExistingUser: () => void;
   sellerDetails: SellerDetails;
+  onOtpVerified: () => void;
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
   isWorkspaceApiLoading,
   onUpdateValue,
-  checkingExistingUser,
   sellerDetails,
+  onOtpVerified,
 }) => {
   const navigator = useNavigate();
   const {
@@ -45,7 +45,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     inputErrors,
     setInputErrors,
     validateInput,
-  } = useSignUpNow({ checkingExistingUser, onUpdateValue, sellerDetails });
+  } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
   const location = useLocation();
   const isLoginScreen = location.pathname === '/login';
   const navigate = useNavigate();
