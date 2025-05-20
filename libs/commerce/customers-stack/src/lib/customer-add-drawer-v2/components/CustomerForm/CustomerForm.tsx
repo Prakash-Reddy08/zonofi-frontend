@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronRight, Check } from 'lucide-react';
 
 import { ZoInputText, ZoButton } from '@zonofi/zo-components';
 import {
@@ -218,26 +218,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   };
 
-  // const handleCategoryChange = (categories: string[]) => {
-  //   setFormData({
-  //     ...formData,
-  //     categories,
-  //   });
-  // };
-  // const handleCategoryChange = (selectedCategories: any) => {
-  //   setFormData({
-  //     ...formData,
-  //     categories: selectedCategories,
-  //   });
-  // };
-  const CustomDropdownIcon = () => (
-    <ChevronDown size={22} style={{ color: '#333', marginRight: '2px' }} />
-  );
   const showCFAError = formData.division && formData.cfas?.length === 0;
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
 
   return !isOtherDetailsOpen ? (
     <div

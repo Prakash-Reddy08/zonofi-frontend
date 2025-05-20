@@ -1,18 +1,5 @@
-import {
-  CustomPopUp,
-  CustomSvg,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
-import React, {
-  useContext,
-  useEffect,
-  useState,
-  CSSProperties,
-  useRef,
-} from 'react';
-import { Hoverable } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -20,16 +7,13 @@ import {
   getActiveTourTooltipIndex,
   isOpenDrawerProps,
   updateActiveTourTooltipIndex,
-  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
 
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Text } from 'react-native-paper';
-import { StyleSheet } from 'react-native';
 
 interface CreateProductDropdownProps {
   popup: boolean;
@@ -49,7 +33,6 @@ interface CreateProductDropdownProps {
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   popup,
   setPopup,
-  isOpenDrawer,
   setIsOpenDrawer,
   goToUploadProduct,
   setCategoryEdit,
@@ -78,37 +61,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (popup) {
-      if (activeTourTooltipIndex === 7) {
-        let el;
-        dispatch(updateIsTourActive(false));
-        let waitForElement = setInterval(() => {
-          el = document.querySelector('.tour-product-dropdown-add-button');
-          if (el) {
-            console.log('found element after add product : ', el);
-            dispatch(updateIsTourActive(true));
-            clearInterval(waitForElement);
-          }
-        }, 300);
-      }
-    }
-    if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
-      let el;
-      dispatch(updateIsTourActive(false));
-      let waitForElement = setInterval(() => {
-        el = document.querySelector('.create-product-auto-fill-data');
-        if (el) {
-          console.log('found element after add product click : ', el);
-          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          clearInterval(waitForElement);
-        }
-      }, 300);
-    }
-    if (activeTourTooltipIndex === 9 && isOpenDrawer.open) {
-      dispatch(updateIsTourActive(true));
-    }
-  }, [activeTourTooltipIndex, popup, isOpenDrawer]);
 
   return (
     <div ref={dropdownRef}>
@@ -410,35 +362,3 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
     </div>
   );
 };
-
-const styles = StyleSheet.create({
-  listItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    cursor: 'pointer',
-    alignItems: 'center',
-    gap: 4,
-    flexDirection: 'row',
-    display: 'flex',
-  },
-  listText: {
-    paddingLeft: 8,
-    fontSize: 16,
-  },
-  addActionSubHeaderContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-  },
-  buttonStyle: {
-    flexDirection: 'row',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 38,
-    width: 135,
-    borderWidth: 1.2,
-    borderRadius: 4,
-    borderStyle: 'solid',
-  },
-});
