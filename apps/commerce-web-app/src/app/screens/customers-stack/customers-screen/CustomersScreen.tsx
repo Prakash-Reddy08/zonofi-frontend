@@ -1234,7 +1234,9 @@ const Customers: React.FC = () => {
             }}
           />
         </div>
-        {response?.isFetching || response?.isLoading ? (
+        {response?.isUninitialized ||
+        response?.isFetching ||
+        response?.isLoading ? (
           <View
             // @ts-ignore
             style={{ height: '83vh', zIndex: -1 }}

@@ -373,7 +373,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                 epochScreenType={EpochScreenType.CAMPAIGN_LIST}
               />
               <div className="campaign-screen-view-table-wrapper">
-                {campaignListResponse.isLoading ? (
+                {campaignListResponse?.isUninitialized ||
+                campaignListResponse.isLoading ? (
                   <div style={{ flex: 1, display: 'flex' }}>
                     <TableSkeleton columnCount={5} />
                   </div>

@@ -151,7 +151,8 @@ export const InvoiceReportScreen: React.FC = () => {
         {/* <AppliedSmartFilterView /> */}
         <div className="invoice-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="invoice-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>

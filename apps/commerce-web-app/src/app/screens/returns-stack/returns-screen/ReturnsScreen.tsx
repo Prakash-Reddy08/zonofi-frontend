@@ -135,7 +135,10 @@ export const ReturnsScreen: React.FC = () => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const createReturnFromHome = useAppSelector(getCreateReturnFromHome);
   const isLoading = useMemo(
-    () => (eventType !== 'searchTerm' && response?.isLoading) || false,
+    () =>
+      (eventType !== 'searchTerm' && response?.isLoading) ||
+      response?.isUninitialized ||
+      false,
     [response?.isLoading, eventType]
   );
 

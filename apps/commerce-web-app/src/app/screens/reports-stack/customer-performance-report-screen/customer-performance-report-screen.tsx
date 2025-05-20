@@ -199,7 +199,8 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
         {/* <AppliedSmartFilterView /> */}
         <div className="customer-performance-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="customer-performance-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
