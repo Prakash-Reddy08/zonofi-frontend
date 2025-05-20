@@ -15,12 +15,15 @@ export const getTourProgress = async () => {
   console.log('Getting firebase tour data');
   const userId = getUserId(store.getState());
 
+  console.log('userId from firebasecontroller :', userId);
+
   const checklistRef = collection(
     globalThis.sellerFirebasedb,
     'users',
     userId,
     'checklist'
   );
+  console.log('collectionRef from firebasecontroller :', checklistRef);
   const snapshot = await getDocs(checklistRef);
 
   console.log('snapshot: ', snapshot);
