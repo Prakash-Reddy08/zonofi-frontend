@@ -413,9 +413,6 @@ export const MyAccount: React.FC = () => {
     }
   }, [updateUserResponse]);
 
-
-
-
   useEffect(() => {
     console.log('paymentProcessing: ', paymentProcessing);
     console.log('paymentSuccess: ', paymentSuccess);
@@ -483,7 +480,9 @@ export const MyAccount: React.FC = () => {
                 tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={workspaceData?.businessDetails?.physicalAddress?.formatted}
+                address={
+                  workspaceData?.businessDetails?.physicalAddress?.formatted
+                }
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
@@ -578,7 +577,6 @@ export const MyAccount: React.FC = () => {
               isSaving={updateWorkspaceDetailsResponse?.isLoading}
             />
           ) : null)}
-
         <TopUpModalDetails
           isOpen={isTopUpModalOpen}
           onClose={() => setIsTopUpModalOpen(false)}
@@ -601,7 +599,8 @@ export const MyAccount: React.FC = () => {
           setSelectedOrderAmount={setSelectedOrderAmount}
           selectedMessageAmount={selectedMessageAmount}
           setSelectedMessageAmount={setSelectedMessageAmount}
-        />spaceName
+        />
+        spaceName
         {paymentProcessing && <TopUpPaymentLoader />}
         {paymentStatusModal && (
           <TopUpStatusModal
@@ -624,7 +623,6 @@ export const MyAccount: React.FC = () => {
     );
   };
 
- 
   return (
     <div className="account-page">
       <div className="tabs-wrapper">
@@ -777,9 +775,9 @@ export const MyAccount: React.FC = () => {
           )}
         </div>
       ) : selectedTab === 1 ? (
-        <div>
-        <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
-        <TopUpModalDetails
+        <div className="credits-section">
+          <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
+          <TopUpModalDetails
             isOpen={isTopUpModalOpen}
             onClose={() => setIsTopUpModalOpen(false)}
             onConfirm={(amount) => {
