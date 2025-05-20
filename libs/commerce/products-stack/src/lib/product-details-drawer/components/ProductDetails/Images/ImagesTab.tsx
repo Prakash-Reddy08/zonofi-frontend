@@ -302,7 +302,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       const updateBody = {
         parentSku: productVariant.sku,
         name: productVariant.name,
-        id: productId,
+        id: existingProduct?.id,
         productVariants: [updatedVariant],
         productAttributes: [
           {
