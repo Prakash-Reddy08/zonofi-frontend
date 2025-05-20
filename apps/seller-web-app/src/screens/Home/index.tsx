@@ -155,7 +155,7 @@ export const HomeLayout = () => {
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
       ) : newHomeScreen ? (
-        <HomeScreenNew userId={userID} newSellerName={newSellerName} />
+        <HomeScreenNew newSellerName={newSellerName} />
       ) : (
         <CompanyHome />
       )}
