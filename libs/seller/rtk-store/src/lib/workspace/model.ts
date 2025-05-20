@@ -382,8 +382,8 @@ export interface FlushChannelDataRequest {
   body: {
     sellerWorkspaceId: string;
     workspaceId: string;
-    startDate: string;
-    endDate: string;
+    startTime: string;
+    endTime: string;
   };
 }
 
