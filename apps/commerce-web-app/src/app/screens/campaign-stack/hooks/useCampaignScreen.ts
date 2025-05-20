@@ -469,5 +469,6 @@ export const useCampaingScreen = () => {
     publishNow,
     setPublishNow,
     searchKey,
+    setCampaignId
   };
 };
