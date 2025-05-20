@@ -574,20 +574,22 @@ export const ProductsScreen: React.FC = () => {
         }}
         productId={selectedProductId}
       />
-      <ProductAddDrawerV2
-        setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
-        getProducts={getProducts}
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        productDetailsResponse={productDetailsAPIResponse?.data?.products}
-        productDetailsDivisionSummary={
-          productDetailsAPIResponse?.data?.divisionSummary[0]
-        }
-        selectedId={selectedId}
-        productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
-        editOpenedFromList={editOpenedFromList}
-        productId={selectedProductId}
-      />
+      {isOpenDrawer.open && (
+        <ProductAddDrawerV2
+          setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
+          getProducts={getProducts}
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          productDetailsResponse={productDetailsAPIResponse?.data?.products}
+          productDetailsDivisionSummary={
+            productDetailsAPIResponse?.data?.divisionSummary[0]
+          }
+          selectedId={selectedId}
+          productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
+          editOpenedFromList={editOpenedFromList}
+          productId={selectedProductId}
+        />
+      )}
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}

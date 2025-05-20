@@ -533,7 +533,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               return (
                 <div key={item.filename} className="media-item">
                   <div className="media-item-drag">
-                    <GripVertical size={16} />
+                    {/* <GripVertical size={16} /> */}
+                    <img src={SVGS.DragMoveGrab} alt="Grip" />
                   </div>
 
                   <div className="media-item-preview">
