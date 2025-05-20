@@ -15,7 +15,7 @@ export interface CompleteCustomerFormData {
   mobile2: string;
   email: string;
   code: string;
-
+  invited?: string;
   // Segments/Routes
   segments: any;
   routes: any;
