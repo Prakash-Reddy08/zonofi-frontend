@@ -128,13 +128,12 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                   ? ''
                   : CustomerActions.AddCustomer
               );
+              setPopup(false);
               setTimeout(() => {
-                console.log('is add customer drawer open : ', isOpenDrawer);
                 dispatch(
                   updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                 );
-              }, 150);
-              setPopup(false);
+              }, 300);
             }}
           >
             <CustomSvg

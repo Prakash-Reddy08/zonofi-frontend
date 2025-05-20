@@ -357,7 +357,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           <TailSpin height={26} width={26} color={'#0000FF'} />
         </div>
       ) : (
-        <div className="customer-details-drawer-container">
+        <div className="customer-details-drawer-container tour-customer-details-drawer">
           <div
             style={{
               display: 'flex',
@@ -442,10 +442,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
                   if (![2, 3].includes(currentTourStepIndex)) {
-                    dispatch(
-                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                    );
-                    setIsCustomerDetailsDrawerOpen?.(false);
                     isTourActive &&
                       (() => {
                         const checklistItemId = tourDataFromFirebase?.find(
@@ -453,6 +449,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         )?.id;
                         checklistItemId && updateTourProgress(checklistItemId);
                       })();
+                    dispatch(
+                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                    );
+                    setIsCustomerDetailsDrawerOpen?.(false);
                   }
                 }}
                 onMouseLeave={handlePressOut}

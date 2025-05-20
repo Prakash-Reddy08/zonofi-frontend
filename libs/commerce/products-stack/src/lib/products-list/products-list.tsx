@@ -667,7 +667,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             image: (
               <TouchableOpacity
                 onPress={() => {
-                  
                   if (selectedIds?.includes(product?.productVariantId)) {
                     setSelectedIds(
                       selectedIds.filter((x) => x !== product?.productVariantId)
@@ -719,9 +718,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <div
             onClick={() => {
               console.log('product678', product);
-              onOpenDrawer(Number(product?.id), Number(product?.productId));
-
-
               dispatch(
                 updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
               );

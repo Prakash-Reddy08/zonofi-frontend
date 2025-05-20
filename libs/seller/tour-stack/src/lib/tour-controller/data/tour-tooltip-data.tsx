@@ -95,7 +95,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.customer-details-drawer-container',
+        target: '.tour-customer-details-drawer',
         spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -141,7 +141,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.customer-details-drawer-container',
+        target: '.tour-customer-details-drawer',
         spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -340,6 +340,10 @@ export const TourTooltipData = (
         offset: 0,
         data: {
           tooltip: true,
+          tooltipButton: "I'll Fill it",
+          onTooltipClick: (e, primaryProps, backProps, skipProps) => {
+            primaryProps.onClick(e);
+          },
         },
       },
       {
@@ -392,10 +396,14 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
+            primaryProps.onClick(e);
             dispatch(
               updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
             );
-            primaryProps.onClick(e);
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            updateTourProgress(checklistItemId);
           },
           goBack: false,
         },
@@ -426,7 +434,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.product-details-drawer-container',
+        target: '.tour-product-details-drawer',
         spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -462,7 +470,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.product-details-drawer-container',
+        target: '.tour-product-details-drawer',
         spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -485,25 +493,6 @@ export const TourTooltipData = (
           step: 2,
           totalSteps: 3,
           buttonName: 'Skip',
-          editButton: true,
-          onEditClick: async (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            const editCustomerButton = document.querySelector(
-              '.edit-button-products'
-            ) as HTMLElement;
-            editCustomerButton?.click();
-            try {
-              await waitForDrawer('.joyride-edit-product-drawer');
-              console.log('drawer data loaded ');
-              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
-            } catch (error) {
-              console.error('Tour progression failed:', error);
-            }
-          },
           onBackClick: (e, primaryProps, backProps, skipProps) => {
             backProps.onClick(e);
           },
@@ -519,7 +508,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.joyride-edit-product-drawer',
+        target: '.tour-product-edit-drawer',
         spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -625,7 +614,7 @@ export const TourTooltipData = (
       },
       {
         target: '.tour-product-dropdown-add-button',
-        spotlightPadding: 8,
+        spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -655,15 +644,20 @@ export const TourTooltipData = (
           buttonName: 'Skip',
           onSkipClick: (e, primaryProps, backProps, skipProps) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            checklistItemId && updateTourProgress(checklistItemId);
+            dispatch(updateShowChecklistCompletionModal(2));
           },
           onBackClick: (e, primaryProps, backProps, skipProps) => {
-            dispatch(updateActiveTourTooltipIndex(0));
+            backProps.onClick(e);
           },
         },
       },
       {
-        target: '.create-product-auto-fill-data',
-        spotlightPadding: 10,
+        target: '.tour-product-add-drawer',
+        spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -680,7 +674,7 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'left-start',
         spotlightClicks: true,
         offset: 0,
         data: {
@@ -690,6 +684,12 @@ export const TourTooltipData = (
             primaryProps.onClick(e);
           },
         },
+      },
+      {
+        target: '.tour-product-add-button',
+        disableBeacon: false,
+        content: null,
+        disableOverlay: true,
       },
       {
         target: '.modal-container-joyride',

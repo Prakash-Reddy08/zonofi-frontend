@@ -174,6 +174,16 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
             )}
           </div>
         )}
+        {step?.data?.tooltipButton && (
+          <span
+            className="primary-font-semibold tour-guide-popup-container-buttons-secondary"
+            onClick={(e) =>
+              step?.data?.onTooltipClick(e, primaryProps, backProps, skipProps)
+            }
+          >
+            {step?.data?.tooltipButton}
+          </span>
+        )}
       </div>
     )
   );

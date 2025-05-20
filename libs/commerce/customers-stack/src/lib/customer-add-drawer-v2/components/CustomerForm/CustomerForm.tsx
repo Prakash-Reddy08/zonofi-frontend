@@ -121,13 +121,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   }, []);
 
+  const workspaces = useAppSelector(getWorkspaces);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
-  const workspaces = useAppSelector(getWorkspaces);
 
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
@@ -285,6 +285,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
           <img
             src={SHARED_SVGS.CloseIconNew}
+            alt="close-icon"
             className="close-button tour-customer-drawer-close-icon"
             onClick={onCancel}
           />
