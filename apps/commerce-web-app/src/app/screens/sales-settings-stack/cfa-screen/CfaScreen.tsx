@@ -455,7 +455,7 @@ export const CfaScreen: React.FC = () => {
         />
         <AppliedSmartFilterView />
       </View>
-      {response?.isLoading ? (
+      {response?.isUninitialized || response?.isLoading ? (
         <View
           // @ts-ignore
           style={{ height: '83vh' }}

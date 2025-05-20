@@ -275,6 +275,7 @@ export const useCustomerPerformanceReport = () => {
     isSearchLoading: customerPerformanceReportSearchAPIResponse?.isLoading,
     isEnterLoading: customerPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
+    isApiUninitialised: customerPerformanceReportAPIResponse?.isUninitialized,
   };
 
   const footerData = {

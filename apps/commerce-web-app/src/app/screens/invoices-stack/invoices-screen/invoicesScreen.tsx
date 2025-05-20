@@ -629,7 +629,9 @@ export const InvoicesScreen: React.FC = () => {
               flexDirection: 'column',
             }}
           >
-            {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
+            {invoicesResponse?.isUninitialized ||
+            invoicesResponse?.isFetching ||
+            searchEnterResponse?.isFetching ? (
               <TableSkeleton columnCount={5} />
             ) : listData?.length > 0 ? (
               <InvoicesList

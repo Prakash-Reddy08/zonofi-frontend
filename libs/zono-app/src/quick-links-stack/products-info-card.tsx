@@ -204,7 +204,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                     globalStyles.flexShrink1,
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
-                  numberOfLines={1}
                 >
                   {`${startCase(camelCase(item?.name))}`}
                 </Text>

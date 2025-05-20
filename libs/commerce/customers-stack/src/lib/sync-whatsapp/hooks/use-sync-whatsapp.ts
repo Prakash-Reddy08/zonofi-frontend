@@ -414,7 +414,7 @@ export const useSyncWhatsapp = () => {
       msg = msg + updatedMsg;
     }
     if (createdCount > 0 && updatedCount > 0) {
-      msg = msg + ' and';
+      msg = msg + ' and ';
     }
     if (createdCount > 0) {
       const createdMsg =

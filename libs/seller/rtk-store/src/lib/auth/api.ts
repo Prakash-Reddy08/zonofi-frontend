@@ -261,24 +261,21 @@ export const userApi = Api.injectEndpoints({
       },
     }),
 
-    logout: build.mutation<any, void>({
+    logout: build.mutation<string, void>({
       query() {
         dispatch(
           userApi.endpoints.trackEvent.initiate({
             eventType: TrackEventType.LOG_OUT,
           })
         );
-        return { url: 'logout', method: 'PUT' };
+        return {
+          url: 'logout',
+          method: 'PUT',
+          responseHandler(response) {
+            return response.text();
+          },
+        };
       },
-      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
-      //   queryFulfilled.then((response) => {
-      //     dispatch(
-      //       userApi.endpoints.trackEvent.initiate({
-      //         eventType: TrackEventType.LOG_OUT,
-      //       })
-      //     );
-      //   });
-      // },
     }),
 
     getWorkspaceAuthDetails: build.query<

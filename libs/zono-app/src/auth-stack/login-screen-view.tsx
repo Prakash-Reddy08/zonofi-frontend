@@ -327,10 +327,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                   <TouchableOpacity
                     onPress={() => {
                       inputRef.current?.onClear();
-                      setError((prevError) => ({
-                        ...errorInitialState,
-                        disabled: prevError.disabled,
-                      }));
+                      setError(errorInitialState);
                     }}
                   >
                     <LinearGradient

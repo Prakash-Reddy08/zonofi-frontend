@@ -697,7 +697,10 @@ export const PrincipalOrderScreen: React.FC = () => {
           {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading || importsResponse?.isFetching ? (
+          {response?.isUninitialized ||
+          response?.isLoading ||
+          importsResponse?.isUninitialized ||
+          importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
           ) : (
               selectedTab === 3
