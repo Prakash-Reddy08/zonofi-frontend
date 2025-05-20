@@ -88,7 +88,7 @@ export const useTourController = () => {
       return () => clearInterval(interval);
     }
     return () => {};
-  }, [activeTourTooltipIndex, activeTourModuleIndex]);
+  }, [activeTourTooltipIndex, activeTourModuleIndex, isTourActive]);
 
   return {
     holdTourRun,
