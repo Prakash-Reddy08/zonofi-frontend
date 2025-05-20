@@ -29,7 +29,8 @@
   
     &__content {
       max-width: 1280px;
-      margin: 0 auto;
+      margin-left: 12px;
+      // margin: 0 auto;
     }
   
     &__logo {
@@ -43,7 +44,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    // padding: 16px;
   }
   
   .card {
@@ -67,13 +68,13 @@
         background-color: white;
         border-radius: 50%;
         padding: 12px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        // box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
       }
     }
   
     &__logo {
-      background: linear-gradient(to bottom right, #4ade80, #16a34a);
-      border-radius: 50%;
+      // background: linear-gradient(to bottom right, #4ade80, #16a34a);
+      // border-radius: 50%;
       padding: 16px;
       display: flex;
       align-items: center;
@@ -92,10 +93,13 @@
         font-size: 24px;
         font-weight: 700;
         margin-bottom: 8px;
+        font-family: 'Segoe-UI-VF';
       }
   
       p {
         color: #6b7280;
+        font-family: 'Segoe-UI-VF';
+
       }
     }
   

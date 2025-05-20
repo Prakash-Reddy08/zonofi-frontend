@@ -211,7 +211,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                   fontSize: '14px',
                 }}
               />
-              <span className="add-waba-account-drawer-body-button-text1 primary-font-regular">
+              {/* <span className="add-waba-account-drawer-body-button-text1 primary-font-regular">
                 Or
               </span>
               <div
@@ -219,7 +219,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 onClick={handleCreate}
               >
                 Add New Account
-              </div>
+              </div> */}
             </div>
           </div>
         ) : (

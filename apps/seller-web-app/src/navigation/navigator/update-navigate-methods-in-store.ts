@@ -81,7 +81,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToUploadCustomers: () => {
       navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
-
+    navigateToSyncCustomers: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS);
+    },
     navigateToUploadProducts: () => {
       navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
     },

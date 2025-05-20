@@ -1,0 +1,14 @@
+.layout {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  height: 98%;
+  background: #ecf0f5;
+
+  .layout-content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+}

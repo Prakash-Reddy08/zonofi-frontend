@@ -4,6 +4,8 @@ import {
   VisitRequestParams,
   RecordCheckInResponse,
   RecordCheckInRequest,
+  RecordEngagementResponse,
+  RecordEngagementRequest,
 } from './visit-model';
 
 export const visitApi = zonoApi.injectEndpoints({
@@ -23,8 +25,22 @@ export const visitApi = zonoApi.injectEndpoints({
       }),
       invalidatesTags: ['Visits'],
     }),
+    recordEngagement: builder.mutation<
+      RecordEngagementResponse,
+      RecordEngagementRequest
+    >({
+      query: (RecordEngagementRequest) => ({
+        url: `/hub/communication-v2/api/communicate/engagement`,
+        method: 'POST',
+        body: RecordEngagementRequest,
+      }),
+    }),
   }),
   overrideExisting: true,
 });
 
-export const { useGetVisitsMutation, useRecordVisitMutation } = visitApi;
+export const {
+  useGetVisitsMutation,
+  useRecordVisitMutation,
+  useRecordEngagementMutation,
+} = visitApi;

@@ -26,6 +26,7 @@ export const useSyncNowCustom = () => {
   const [isAllMapped, setIsAllMapped] = useState(false);
   const config = useAppSelector(getSettingsPreference);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isOrder, setIsOrder] = useState(false);
 
   const [status, setStatus] = useState('');
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
@@ -149,9 +150,9 @@ export const useSyncNowCustom = () => {
     if (configData?.settings?.isInvoicedDocumentCustom) {
       await fetchAndUploadLocalFiles('INVOICE_INBOUND');
     } else {
-      toast.warning('Please select invoice document from settings!', {
-        position: 'top-right',
-      });
+      // toast.warning('Please select invoice document from settings!', {
+      //   position: 'top-right',
+      // });
     }
     if (
       !configData?.settings?.isSyncCustomer &&
@@ -210,12 +211,6 @@ export const useSyncNowCustom = () => {
           'LEDGER_DETAILS',
       ].filter(Boolean);
 
-      if (mappedMasters.length === 0) {
-        console.warn('No mapped masters available for sync.');
-        setIsSyncing(false);
-        return;
-      }
-
       // @ts-ignore
       window.electron
         .getLocalFiles({
@@ -258,12 +253,14 @@ export const useSyncNowCustom = () => {
               });
 
               console.log('formData: ', formData?.getAll('files'));
+              const selectedErpTypePref = configData?.userData?.selectedErpType;
+              const companyCodePref = configData?.userData?.code;
 
               erpFileUploadAPI({
                 params: {
                   syncType: 'Automatic',
-                  erpSystemCode: selectedErpType,
-                  companyCode,
+                  erpSystemCode: selectedErpTypePref,
+                  companyCode: companyCodePref,
                 },
                 workspaceId,
                 body: formData,
@@ -296,6 +293,7 @@ export const useSyncNowCustom = () => {
         );
         return;
       }
+      setIsOrder(true);
 
       console.log('Starting order synchronization...');
       const latestAuditLogDate = configDataOrder?.settings?.latestAuditLogDate;
@@ -375,6 +373,7 @@ export const useSyncNowCustom = () => {
           syncType: 'Custom',
           orders: updatedResponse,
         });
+        setIsOrder(false);
 
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
@@ -387,8 +386,9 @@ export const useSyncNowCustom = () => {
       }
     } catch (error) {
       console.error('Error in SyncOrderCustom:', error);
+      setIsOrder(false);
     }
   };
 
-  return { syncNow, SyncOrderCustom, isLoading, isSyncing };
+  return { syncNow, SyncOrderCustom, isLoading, isSyncing, isOrder };
 };

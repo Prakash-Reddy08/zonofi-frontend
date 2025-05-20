@@ -30,6 +30,7 @@ interface IReportDownloadHookProps {
   sortDirection?: string;
   pageNo?: number;
   pageSize?: number;
+  totalRecords?: number;
 }
 
 interface ReportDownloadHookReturnInterface {
@@ -59,6 +60,7 @@ export function useReportDownloadHook({
   sortDirection,
   pageNo,
   pageSize,
+  totalRecords,
 }: IReportDownloadHookProps): ReportDownloadHookReturnInterface {
   const customerAnalysisReportColumnConfig = useAppSelector(
     getConfigByTableKey('customerPerformanceReport')
@@ -156,10 +158,7 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      downloadXLSX(
-        downloadCfaReportsResponse?.data,
-        `order_Items_report`
-      );
+      downloadXLSX(downloadCfaReportsResponse?.data, `order_Items_report`);
     }
   }, [downloadCfaReportsResponse]);
 
@@ -262,6 +261,12 @@ export function useReportDownloadHook({
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
+      orderBy: [
+        {
+          column: sortBy || '',
+          order: sortDirection || '',
+        },
+      ],
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -307,8 +312,9 @@ export function useReportDownloadHook({
       case ReportType.SALES_LEADERBOARD_REPORT:
         salesLeaderboardReportDownload({
           ...commomParams,
-          noPagination: true,
-          filters: [{ range: pageSize ?? 20 }],
+          pageNo: 1,
+          pageSize: totalRecords,
+          filters: [{ range: totalRecords ?? 20 }],
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
@@ -381,10 +387,12 @@ export function useReportDownloadHook({
         const teamMemberIds = appliedSiftFilters?.teamMemberIds;
         salesTeamCheckinReportDownload({
           ...commomParams,
-          noPagination: true,
+          pageNo: 1,
+          pageSize: totalRecords,
           filters: {
             customerIds: customer,
             teamMemberIds: teamMemberIds,
+            range: totalRecords ?? 20,
           },
         });
         break;

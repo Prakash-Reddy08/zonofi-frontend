@@ -27,6 +27,7 @@ import {
   TreeInputItemOptions,
   MobileSiftApplied,
   MobileSearch,
+  ListInputItemOptionsWithSearch,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -107,10 +108,10 @@ const initialState: FiltersState = {
       startDate: new Date(moment().startOf('week').toDate()),
       endDate: new Date(moment().endOf('week').toDate()),
     },
-    [EpochScreenType.CONSUMPTION_METRICS]:{
-      startDate:new Date(moment().startOf('week').toDate()),
-      endDate:new Date(moment().endOf('week').toDate())
-    }
+    [EpochScreenType.CONSUMPTION_METRICS]: {
+      startDate: new Date(moment().startOf('week').toDate()),
+      endDate: new Date(moment().endOf('week').toDate()),
+    },
   },
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
@@ -217,6 +218,27 @@ export const filtersSlice = createSlice({
         }
       }
     },
+    addListInputItemsWithSearch(
+      state,
+      action: PayloadAction<{
+        inputItems: InputItem[];
+        key: string;
+        parentIdRequired?: boolean;
+      }>
+    ) {
+      const key = action.payload.key as ListInputItemOptionsWithSearch;
+      if (state.filters) {
+        if (state.filters.listInputItemWithSearch) {
+          state.filters.listInputItemWithSearch[key] =
+            action.payload.inputItems;
+        } else {
+          // @ts-ignore
+          state.filters.listInputItemWithSearch = {
+            [key]: action.payload.inputItems,
+          };
+        }
+      }
+    },
     addTreeInputItems(
       state,
       action: PayloadAction<{
@@ -282,6 +304,16 @@ export const filtersSlice = createSlice({
       if (state.filters.listInputItem) {
         state.filters.listInputItem[
           action.payload.key as ListInputItemOptions
+        ] = action.payload.value;
+      }
+    },
+    updateListInputItemWithSearch(
+      state,
+      action: PayloadAction<{ value: InputItem[]; key: string }>
+    ) {
+      if (state.filters.listInputItemWithSearch) {
+        state.filters.listInputItemWithSearch[
+          action.payload.key as ListInputItemOptionsWithSearch
         ] = action.payload.value;
       }
     },
@@ -696,6 +728,7 @@ export const filtersSlice = createSlice({
 });
 
 export const {
+  addListInputItemsWithSearch,
   updateTreeInputItem,
   updateListInputItem,
   addListInputItems,
@@ -732,6 +765,7 @@ export const {
   updateMobileAppliedFiltersByScreen,
   clearMobileAppliedFiltersByScreen,
   updateMobileSearchByScreen,
+  updateListInputItemWithSearch,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>

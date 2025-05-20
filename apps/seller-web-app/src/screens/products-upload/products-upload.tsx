@@ -1,6 +1,10 @@
 import React from 'react';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import { ColumnMapping, ERPProductsPreview } from '@zonofi/seller-erp-stack';
+import {
+  ColumnMapping,
+  ColumnMappingWarningModal,
+  ERPProductsPreview,
+} from '@zonofi/seller-erp-stack';
 import { UploadOrder } from '@zonofi/seller-design-system';
 import { useProductUpload } from './use-product-upload';
 import './products-upload.scss';
@@ -20,11 +24,13 @@ export const ProductsUpload: React.FC = () => {
     headerColumnData,
     columnData,
     rowData,
-    onSubmit,
     updateColumnMappingAPIResponse,
     mappedValue,
     totalValue,
     percentage,
+    onUpdateColumnMapping,
+    showWarning,
+    setShowWarning,
   } = useProductUpload();
 
   return (
@@ -44,13 +50,15 @@ export const ProductsUpload: React.FC = () => {
         {activeStep === 'Upload File' ? (
           <div className="upload-products-file">
             <UploadOrder
+              heading="Upload Product Bulk file"
+              text="No customers have been added yet. You’ll need to select a customer to start adding products to the cart."
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
             />
           </div>
         ) : activeStep === 'Column Mapping' ? (
           <ColumnMapping
-            onSubmit={onSubmit}
+            onSubmit={() => setShowWarning(true)}
             columns={columns}
             listData={listData}
             onSelectValue={onSelectValue}
@@ -70,6 +78,13 @@ export const ProductsUpload: React.FC = () => {
           <TableSkeleton columnCount={5} />
         ) : null}
       </div>
+      {showWarning && (
+        <ColumnMappingWarningModal
+          open={showWarning}
+          onClose={() => setShowWarning(false)}
+          onSubmit={(isChecked) => onUpdateColumnMapping(isChecked)}
+        />
+      )}
     </div>
   );
 };

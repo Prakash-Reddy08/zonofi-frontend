@@ -4,7 +4,6 @@ import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import { theme, FileUploadOutput } from '@zonofi/common';
 import {
-  ChatSVGS,
   ConversationProps,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Typography } from '@mui/material';
 import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
@@ -8,18 +8,22 @@ import {
   ConnectedUsersStatusEnum,
   GetConnectedUsersApiResponse,
 } from '@zonofi/seller-rtk-store';
+import { WabaSetupDrawer } from '@zonofi/seller-components';
 
 import {
   ALL_ROUTES,
   AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
-import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
 import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { WABACreateDropdown } from './waba-create-dropdown';
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -63,6 +67,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   updateWahaQrCodeApi,
   setWarningModal,
 }) => {
+  const dropdownRef = useRef(null);
+  const [popup, setPopup] = React.useState(false);
+    const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+  const [wabaSetupDone, setWabaSetupDone] = useState(false);
+  const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
+
+  const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
+
   const navigate = useNavigate();
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -174,27 +186,30 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     );
   };
 
-  const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+  const wabakebabMenuOptions = (
+    status: ConnectedUsersStatusEnum,
+    id: string
+  ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
     return [
       ...(isActive
         ? [
-          {
-            text: 'Make As Default',
-            icon: SHARED_SVGS.RightBlack,
-            onClick: (id) => {
-              makeWabaAsDefaultApi(id, true);
+            {
+              text: 'Make As Default',
+              icon: SHARED_SVGS.RightBlack,
+              onClick: (sessionId) => {
+                makeWabaAsDefaultApi(id, true);
+              },
             },
-          },
-        ]
+          ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
         icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
         fontColor: isActive ? '#DD360C' : '#262626',
-        onClick: (id) => {
+        onClick: (sessionId) => {
           if (isActive) {
             setWarningModal({
               open: true,
@@ -214,7 +229,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     ];
   };
 
-  const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+  const wahakebabMenuOptions = (
+    status: ConnectedUsersStatusEnum,
+    id: string
+  ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -223,7 +241,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: isActive ? 'Disconnect' : 'Connect',
         fontColor: isActive ? '#DD360C' : '#262626',
         icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.connectIcon,
-        onClick: (id, payload) => {
+        onClick: (sessionId, payload) => {
           if (isActive) {
             setWarningModal({
               open: true,
@@ -358,7 +376,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         messageLimit: item?.messageLimit ?? '-',
         qualityRating: item?.qualityRating
           ? item.qualityRating.charAt(0).toUpperCase() +
-          item.qualityRating.slice(1).toLowerCase()
+            item.qualityRating.slice(1).toLowerCase()
           : '-',
 
         serviceProvider: 'Redington Group',
@@ -366,7 +384,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wabakebabMenuOptions(item?.status)}
+              options={wabakebabMenuOptions(item?.status, item?.id)}
               CamId={item?.id}
             />
           </div>
@@ -384,7 +402,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wahakebabMenuOptions(item?.status)}
+              options={wahakebabMenuOptions(item?.status, item?.id)}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
             />
@@ -393,6 +411,17 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       })) ?? []
     );
   };
+
+  React.useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPopup(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
     <div className="whatsapp-manager">
@@ -451,28 +480,41 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="primary-font-semibold">WABA Accounts</span>
-          <div
+          <WABACreateDropdown setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen} setIsWabaOpen={setIsWabaOpen} dropdownRef={dropdownRef} setPopup={setPopup} popup={popup} />
+          {/* <div
             className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
           >
-            <img src={Z_SVGS.Add} alt="add" height={20} width={20} />
+            <img src={SHARED_SVGS.RefreshIconCampaign} alt="add" height={20} width={20} />
             <GetString
-              text={'Connect/Create WABA'}
+              text={'Add WABA'}
               fontSize="16px"
               fontColor="#32A7E8"
               fontStyle="semibold"
             />
-          </div>
+          </div> */}
+          <WabaSetupDrawer 
+                isOpen={isWabaSetupDrawerOpen}
+                onClose={() => {
+                  setIsWabaSetupDrawerOpen(false);
+                }}
+                setWabaSetupStarted={setWabaSetupStarted}
+                wabaSetupStarted={wabaSetupStarted}
+                wabaSetupDone={wabaSetupDone}
+                wabaSetupFailed={wabaSetupFailed}
+                setWabaSetupFailed={setWabaSetupFailed}
+                setWabaSetupDone={setWabaSetupDone}
+              />
         </div>
         <div
           className="whatsapp-manager__accounts-table"
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'redington')
               ?.length === 0
-              ? { minHeight: '216px' }
-              : { maxHeight: '216px' }),
+              ? { height: '300px' }
+              : { height: '300px' }),
           }}
         >
           {isDataLoading ? (
@@ -497,19 +539,37 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'redington')
                   ?.length === 0) && (
-                  <EmptyView
-                    image={null}
-                    header={'No WABA is linked yet'}
-                    subHeader={''}
-                    minHeight="150px"
-                    EmptyViewHeaderStyle={{
-                      fontSize: 14,
-                      fontWeight: '400',
-                      lineHeight: 20,
-                      color: '#595959',
-                    }}
-                  />
-                )}
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoWabaImage}
+                  heading={'No WABA Linked'}
+                  text={
+                    'No WABA account linked. Connect your WhatsApp Business API account to start managing automated campaigns and messages'
+                  }
+                  textContainerStyles={{
+                    width: '570px',
+                  }}
+                  button={
+                    <ZoButton
+                      onClick={() => {
+                        setIsWabaOpen(true);
+                      }}
+                      label={'Add Waba'}
+                      startIcon={
+                        <img
+                          src={SHARED_SVGS.IconPlus}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        width: '130px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                      }}
+                    />
+                  }
+                />
+              )}
             </>
           )}
         </div>
@@ -541,8 +601,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'WAHA')
               ?.length === 0
-              ? { minHeight: '216px' }
-              : {}),
+              ? { height: '300px' }
+              : { height: '300px' }),
           }}
         >
           {isDataLoading ? (
@@ -554,7 +614,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWahaData(
                     connectedUserData?.filter((x) => x?.provider === 'WAHA') ??
-                    []
+                      []
                   ) || []
                 }
                 // overrideCellWidth={true}
@@ -563,23 +623,43 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   borderBottom: '1px solid #EEEFF2',
                 }}
               />
+              
+
 
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'WAHA')
                   ?.length === 0) && (
-                  <EmptyView
-                    image={null}
-                    header={'No personal WhatsApp account is linked yet'}
-                    subHeader={''}
-                    minHeight="150px"
-                    EmptyViewHeaderStyle={{
-                      fontSize: 14,
-                      fontWeight: '400',
-                      lineHeight: 20,
-                      color: '#595959',
-                    }}
-                  />
-                )}
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoWabaImage}
+                  heading={'No personal WhatsApp account linked'}
+                  text={
+                    'No personal WhatsApp account linked. Connect it to enable manual follow-ups and personalized messaging'
+                  }
+                  textContainerStyles={{
+                    width: '570px',
+                  }}
+                  button={
+                    <ZoButton
+                      onClick={() => {
+                        setIsLinkWhatsappOpen(true);
+                      }}
+                      label={'Link Existing Whatsapp'}
+                      startIcon={
+                        <img
+                          src={SHARED_SVGS.IconPlus}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        width: '210px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                      }}
+                    />
+                  }
+                />
+              )}
             </>
           )}
         </div>

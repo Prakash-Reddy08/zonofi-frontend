@@ -68,7 +68,7 @@ const CFAsTab: React.FC<{
     data?.cfaSummary || []
   );
   const [isEditing, setIsEditing] = useState(false);
-  console.log(isEditing,"return the isEditin")
+  console.log(isEditing, 'return the isEditin');
   const [updateProduct] = usePostProductDetailsMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -243,9 +243,7 @@ const CFAsTab: React.FC<{
     <div className="cfas-tab">
       <div className="cfas-header">
         {selectedCFAs.length > 0 && (
-          <>
-            <p>Below are CFAs assigned to this productsdfdsfdsf.</p>
-          </>
+          <p>Below are CFAs assigned to this products.</p>
         )}
       </div>
 

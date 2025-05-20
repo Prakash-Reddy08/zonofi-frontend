@@ -8,6 +8,7 @@ import LeftArrow from './pngs/icon-left-back-grey.png';
 import SelectCustomersImage from './pngs/select-customers-image.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
+import EscIcon from './svgs/EscIcon.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CloseIcon from './svgs/closeIcon.svg';
@@ -106,9 +107,12 @@ import CheckedBig from './svgs/checked_big.svg';
 import UncheckedBig from './svgs/unchecked_big.svg';
 import DownloadPath from './svgs/download.svg';
 import { ReactComponent as Download } from './svgs/download.svg';
+import { ReactComponent as EditPencilBlackIcon } from './svgs/EditPencilBlackIcon.svg';
 import OrderHistory from './svgs/order_history.svg';
 import { ReactComponent as ReOrder } from './svgs/reorder.svg';
 import { ReactComponent as UploadIcon } from './svgs/upload.svg';
+import { ReactComponent as BulkUploadIcon } from './svgs/BulkUploadIcon.svg';
+import { ReactComponent as AddCircleBlackIcon } from './svgs/AddCircleBlackIcon.svg';
 import { ReactComponent as SearchLarge } from './svgs/searchLarge.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
@@ -176,9 +180,12 @@ import Invoice from './svgs/invoice.svg';
 import RemoveIcon from './svgs/remove-icon.svg';
 import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
 import NoProductSVG from './svgs/NoproductSVG.svg';
-
+import MenuIcon from './svgs/menu-icon.svg';
+import AddImage from './svgs/add-image.svg';
+import DragMoveGrab from './svgs/drag-move-grab.svg';
 export const SVGS = {
   DownloadCircle: DownloadCircle,
+  EscIcon: EscIcon,
   DownloadBlue: DownloadBlue,
   DownloadGrey: DownloadGrey,
   CheckBoxGreen: CheckBoxGreen,
@@ -236,7 +243,7 @@ export const SVGS = {
   DefaultCheck: DefaultCheck,
   Checked: Checked,
   Map: Map,
-
+  MenuIcon,
   New: New,
   offer: offer,
   Special: Special,
@@ -279,11 +286,14 @@ export const SVGS = {
   CheckedBig: CheckedBig,
   UncheckedBig: UncheckedBig,
   Download: Download,
+  EditPencilBlackIcon: EditPencilBlackIcon,
   DownloadPath,
   DownloadIcon: DownloadIcon,
   OrderHistory: OrderHistory,
   ReOrder: ReOrder,
   UploadIcon: UploadIcon,
+  BulkUploadIcon: BulkUploadIcon,
+  AddCircleBlackIcon: AddCircleBlackIcon,
   SearchLarge: SearchLarge,
   InfoIcon: InfoIcon,
   Tick: Tick,
@@ -347,6 +357,8 @@ export const SVGS = {
   RemoveIcon,
   UploadHistory,
   NoProductSVG,
+  AddImage,
+  DragMoveGrab,
 };
 
 export const PNGS = {

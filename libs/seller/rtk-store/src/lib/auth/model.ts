@@ -454,6 +454,7 @@ export enum TrackEventType {
   CLICK_CALENDAR = 'click_calendar',
   CLICK_CALENDAR_APPLY = 'click_calendar_apply',
   CLICK_CHECKINS = 'click_checkins',
+  CLICK_DISPATCH = 'click_dispatch',
   CLICK_CLOSE_ISSUE = 'click_close_issue',
   CLICK_HOME = 'click_home',
   CLICK_INVOICE = 'click_invoice',

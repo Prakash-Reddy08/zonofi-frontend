@@ -42,14 +42,23 @@ const DivisionComponent = (props: {
   setShowDivisions: (index: number) => void;
   showDivisions: number;
   data: any;
-  updateSelectedCfaDivisionDetails: (updateCfaDivision: any,cfaCode?:string) => void;
+  updateSelectedCfaDivisionDetails: (
+    updateCfaDivision: any,
+    cfaCode?: string
+  ) => void;
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [expanded, setExpanded] = useState(false);
   // const [divisions, setDivisions] = useState(props.data.divisions);
   const [viewMore, setViewMore] = useState(false);
-  const { index, expandedIndex, setExpandedIndex, data,updateSelectedCfaDivisionDetails } = props;
+  const {
+    index,
+    expandedIndex,
+    setExpandedIndex,
+    data,
+    updateSelectedCfaDivisionDetails,
+  } = props;
   const isExpanded = expandedIndex === index; // Check if this is the open accordion
   const [divisions, setDivisions] = useState(data.divisions);
   const [isDeleted, setIsDeleted] = useState(false);
@@ -109,9 +118,8 @@ const DivisionComponent = (props: {
 
   const updateSelectedCfa = () => {
     const divisionsCodes = getDivisionsResponse
-  .filter((eachDivision) => selectedDivisions.includes(eachDivision?.id))
-  .map((each) => ({ code: each?.code }));
-
+      .filter((eachDivision) => selectedDivisions.includes(eachDivision?.id))
+      .map((each) => ({ code: each?.code }));
 
     const updatedCfa = [
       {
@@ -122,14 +130,12 @@ const DivisionComponent = (props: {
     ];
     updateSelectedCfaDivisionDetails(updatedCfa);
   };
- 
 
-  const handleDeleteCfaDivision = () => {
-    const updateCfa: any[]=[]
-    
-    updateSelectedCfaDivisionDetails(updateCfa,data?.cfaCode)
+  const handleDeleteCfaDivision = async () => {
+    const updateCfa: any[] = [];
+
+    await updateSelectedCfaDivisionDetails(updateCfa, data?.cfaCode);
     setIsDeleted(true); // <-- REMOVE COMPONENT
-    setAnchorEl(null);
     
   };
 
@@ -170,7 +176,7 @@ const DivisionComponent = (props: {
           width: '100%',
           boxShadow: 'none',
           border: '1px solid #ddd',
-          borderRadius: 6,
+          borderRadius: 12,
           ...theme.fontConfig.regular,
         }}
       >
@@ -306,9 +312,7 @@ const DivisionComponent = (props: {
                     fontWeight: '600',
                   }}
                   onClick={() => {
-                    setSelectedDivisions(
-                      data?.divisions.map((each) => each?.id)
-                    );
+                    setSelectedDivisions([]);
                   }}
                 >
                   Clear Selection
@@ -544,8 +548,8 @@ const DivisionComponent = (props: {
               //   setAnchorEl(null);
               //   console.log("Delete clicked");
               // }}
-              onClick={() => {
-                handleDeleteCfaDivision();
+              onClick={async () => {
+                await handleDeleteCfaDivision();
                 handleMenuClose(); // ⬅ Close menu after deleting
               }}
               sx={{

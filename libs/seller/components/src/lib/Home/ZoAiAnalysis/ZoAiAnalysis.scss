@@ -28,4 +28,10 @@
       line-height: 20px;
     }
   }
+
+  &-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 }

@@ -1,5 +1,11 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { ThemeContext, Theme, WarningModal, SHARED_PNGS } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Theme,
+  WarningModal,
+  SHARED_PNGS,
+  ALL_ROUTES,
+} from '@zonofi/shared';
 import './style.scss';
 import {
   LinkToWhatsAppAccountDrawer,
@@ -12,8 +18,11 @@ import { MultiToast } from '@zonofi/seller-design-system';
 import {
   MultiToastType,
   dispatch,
+  getShowChecklistSidebar,
   updateActionToastDataVisibility,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface Props {}
 
@@ -79,6 +88,9 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setErrorHandler,
   } = useWhatsappManager();
 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationStates = location?.state;
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [isOnboarded, setIsOnboarded] = useState(false);
@@ -93,6 +105,10 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isAddNewWabaDrawerOpen, setIsAddNewWabaDrawerOpen] =
     useState<boolean>(false);
+
+  const shouldChecklistSidebarBeRendered = useAppSelector(
+    getShowChecklistSidebar
+  );
 
   // const handleError = () => {
   //   setIsShowBackGroundBlur(false);
@@ -143,7 +159,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   }, [isWabaDrawerOpen]);
 
   useEffect(() => {
-    const baseLayoutComponent = document.getElementById('base-layout');
+    const baseLayoutComponent = document.getElementById('layout');
+    console.log('baseLayout div element : ', baseLayoutComponent);
     if (isShowBackgroundBlur)
       baseLayoutComponent.style.setProperty('filter', 'blur(4px)');
     else {
@@ -153,6 +170,23 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
       baseLayoutComponent.style.setProperty('filter', 'blur(0px)');
     };
   }, [isShowBackgroundBlur]);
+
+  useEffect(() => {
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates.openDrawer === 'add'
+    ) {
+      setIsAddNewWabaDrawerOpen(true);
+      navigate(ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path, {
+        state: {
+          ...locationStates,
+          openDrawer: null,
+        },
+        replace: true,
+      });
+    }
+  }, [location]);
 
   return (
     <>
@@ -189,6 +223,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         wabaResponse={wabaResponse}
         errorHandler={errorHandler}
       />
+      
       <WabaAddNewAccountDrawer
         isOpen={isAddNewWabaDrawerOpen}
         onClose={() => {

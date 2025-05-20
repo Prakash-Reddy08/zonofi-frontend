@@ -472,11 +472,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     const uploadPromises = uploadedFiles.map(async (item, index) => {
       const response = await uploadDocument({
         workspaceId: workspaceId,
-         documentType: 'invoice',
+        documentType: 'invoice',
         entityId: invoiceId,
         mimeType: item?.file?.type,
         subType: 'official',
-        // sequenceNo: (index + 1).toString()
+        // sequenceNo: (index + 1).toString(),
       }).unwrap();
 
       if (response?.presignedUrl) {

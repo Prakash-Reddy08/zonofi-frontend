@@ -394,7 +394,7 @@ export const OrderDetailsEditScreen: React.FC<
         data={isLoading ? [] : editLines}
         ListHeaderComponent={renderHeader}
         contentContainerStyle={{
-          paddingTop: 16,
+          paddingTop: poOrderSourceFiles.length > 0 ? 0 : 16,
         }}
         renderItem={({ item }) => {
           return (
@@ -416,7 +416,7 @@ export const OrderDetailsEditScreen: React.FC<
         keyboardShouldPersistTaps={'never'}
         ListEmptyComponent={
           isLoading ? (
-            <ActivityIndicator size={'large'} style={globalStyles.mT16} />
+            <ActivityIndicator size={'small'} style={globalStyles.mT16} />
           ) : null
         }
       />
@@ -436,6 +436,7 @@ export const OrderDetailsEditScreen: React.FC<
         orderSummary={orderDetailsSummary}
         orderId={currentOrderId}
         getOrder={getOrder}
+        orderLevelDiscount={data?.orderDiscount}
       />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}

@@ -33,6 +33,7 @@ import {
   useLazyGetConsumptionReportQuery,
   EpochScreenType,
   getEpochRangeWithScreen,
+  useTemplatListRefreshMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
@@ -145,6 +146,8 @@ export const useWhatsappTemplate = () => {
 
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
+  const [getTemplateListDataRefresh, getTemplateListDataRefreshResponse] =
+  useTemplatListRefreshMutation();
   const [deleteTemplateApi, deleteTemplateApiResponse] =
     useDeleteTemplateMutation();
   const [searchTemplateApi, searchTemplateApiResponse] =
@@ -429,6 +432,27 @@ export const useWhatsappTemplate = () => {
   }, [getTemplateListDataResponse]);
 
   useEffect(() => {
+    if (getTemplateListDataRefreshResponse && getTemplateListDataRefreshResponse?.isSuccess) {
+      setWabaTemplateList({ ...wabaTemplateList,
+        wabaId: getTemplateListDataRefreshResponse?.data?.data?.id,
+        whatsappPhoneNo: getTemplateListDataRefreshResponse?.data?.data?.whatsappPhoneNo,
+        messageLimit: getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
+        qualityRating: getTemplateListDataRefreshResponse?.data?.data?.qualityRating,
+        provider: getTemplateListDataRefreshResponse?.data?.data?.provider,
+        status: getTemplateListDataRefreshResponse?.data?.data?.status,
+      });
+    }
+  }, [getTemplateListDataRefreshResponse]);
+
+  const onRefreshTemplate = async () => {
+    await getTemplateListDataRefresh({
+      sellerWorkspaceId: workspaceId,
+      payload: {
+        waConfigId: getTemplateListDataResponse?.data?.id,
+      },
+    });
+  };
+  useEffect(() => {
     (async () => {
       await handleGetTemplateList(filters);
     })();
@@ -686,6 +710,7 @@ export const useWhatsappTemplate = () => {
     wabaTemplateConfig,
     consumptionMetricsResponse,
     metricSummary,
-    consumptionMtricColors
+    consumptionMtricColors,
+    onRefreshTemplate,
   };
 };

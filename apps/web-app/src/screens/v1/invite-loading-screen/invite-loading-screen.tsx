@@ -7,6 +7,7 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useContext, useEffect, useState } from 'react';
@@ -31,9 +32,11 @@ export const InviteLoadingScreen: React.FC = () => {
   const invoiceId = searchParams.get('invoiceId');
   const campaignId = searchParams.get('campaignId');
   const pricelistId = searchParams.get('pricelistId');
+  const surveyFormId = searchParams.get('formId');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
   const esLinkId = searchParams.get('esLinkID');
+  const firmName = searchParams.get('firmName');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -44,7 +47,7 @@ export const InviteLoadingScreen: React.FC = () => {
     code: null,
     details: null,
   });
-
+  const [recordEngagement] = useRecordEngagementMutation();
   useEffect(() => {
     console.log('1st console log');
     if (token) {
@@ -120,11 +123,19 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
-          } else if (campaignId)
+          } else if (campaignId) {
+            recordEngagement({
+              campaignId: campaignId,
+              customerId: inviteId,
+              sellerWorkspaceId: sellerWorkspaceId,
+              workspaceId: sellerWorkspaceId,
+            });
             navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
-          else if (pricelistId)
+          } else if (pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
-          else if (target) {
+          } else if (surveyFormId && target === 'survey') {
+            navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
+          } else if (target) {
             if (target === 'catalog') {
               navigate(`${WEBROUTES.CATALOGUE}`);
             } else if (target === 'kyc') {
@@ -156,7 +167,9 @@ export const InviteLoadingScreen: React.FC = () => {
   React.useEffect(() => {
     console.log('targettttttttttttt', target, esLinkId, searchParams);
     if (target === 'es') {
-      navigate(`${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}`);
+      navigate(
+        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}`
+      );
     }
   }, [target]);
 

@@ -44,6 +44,7 @@ export const CustomerActionsComponent: React.FC = () => {
 
   const onSegmentsPress = () => {
     onUpdateSelectedPrincipal();
+    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
       screen: ZONOAPPROUTES.SEGMENTS_SCREEN,
     });

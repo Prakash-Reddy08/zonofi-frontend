@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar, ListShimmerLoader, SectionList, TouchableEvent } from '.';
 import Icon from 'react-native-easy-icon';
@@ -17,6 +17,7 @@ export interface ThreadMemberItem {
   disabled?: boolean;
   role?: string;
   listBackgroundColor?: string;
+  customerId?: string;
 }
 
 interface ThreadMemberProps {
@@ -44,14 +45,14 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
     listBackgroundColor,
   }) => {
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {
-      const { id, name, isFirst, isLast, disabled, role } = item;
+      const { id, customerId, name, isFirst, isLast, disabled, role } = item;
       const selected = selectedIds?.includes(id);
       return (
         <>
           <TouchableEvent
             disabled={disabled}
             activeOpacity={0.8}
-            onPress={() => onItemPress(id, name)}
+            onPress={() => onItemPress(customerId || id, name)}
             eventType={TrackEventType.SELECT_MEMBER_FROM_LIST}
           >
             <View

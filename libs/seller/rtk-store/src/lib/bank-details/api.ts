@@ -1,4 +1,5 @@
 import { Api } from '../api/root-api';
+import { GetBankAccountResponse } from '../bank-account';
 import {
   CreateBankAccountRequest,
   CreateUpiIdRequest,
@@ -8,6 +9,8 @@ import {
   GetAccountsReponse,
   GetOneAccountRequest,
   HealtApiRequest,
+  GetBillingSummaryRequest,
+  GetBillingSummaryResponse,
 } from './model';
 
 export const bankDetailsApi = Api.injectEndpoints({
@@ -79,6 +82,16 @@ export const bankDetailsApi = Api.injectEndpoints({
         };
       },
     }),
+    getBillingSummary: builder.query<GetBillingSummaryResponse, GetBillingSummaryRequest>({
+      query(args) {
+        return {
+          url: `hub/rewards-vault/api/billing/summary/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -90,4 +103,5 @@ export const {
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
   useLazyHealthApiQuery,
+  useLazyGetBillingSummaryQuery,
 } = bankDetailsApi;

@@ -74,7 +74,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     isError: false,
     errorMsg: '',
   });
-
+  const [gstError, setGstError] = useState<string>('');
   const [registerSellerAPI, registerSellerAPIResponse] =
     useCreateSellerMutation();
   const [validateGSTAPI, validateGSTAPIResponse] =
@@ -134,6 +134,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   };
 
   const validateGST = useCallback(() => {
+    resetData();
     validateGSTAPI(sellerDetails?.gstin);
   }, [sellerDetails?.gstin]);
 
@@ -162,9 +163,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
       businessCategory: sellerDetails?.category,
+      mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
       planCode: planCode,
     });
+    if (planCode === 'custom') {
+      goToStep(SignUpStepEnum.CONTACT_US);
+    }
   };
   const handleGoBackFromCompanyDetails = () => {
     goToStep(SignUpStepEnum.GST_DETAILS);
@@ -186,10 +191,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     regenerateTokenAPI({ token, refreshToken });
   };
 
-  const checkingExistingUser = () => {
-    fetchWorkspacesAPI();
-  };
-
   const closeErrorToast = () => {
     setErrorObj({
       isError: false,
@@ -201,7 +202,15 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     setStep(step);
     setSearchParams({ step });
   };
-
+  const resetData = () => {
+    setSellerDetails((prev) => ({
+      ...prev,
+      ...(prev.emailId ? { phoneNumber: '' } : { emailId: '' }),
+      contactName: '',
+      category: undefined,
+      industry: undefined,
+    }));
+  };
   const renderStep = () => {
     switch (currentStep) {
       case SignUpStepEnum.OTP || SignUpStepEnum.PHONE:
@@ -209,17 +218,22 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
           <SignUpNow
             isWorkspaceApiLoading={fetchWorkspacesAPIResponse?.isLoading}
             onUpdateValue={onUpdateValue}
-            checkingExistingUser={checkingExistingUser}
+            sellerDetails={sellerDetails}
+            onOtpVerified={() => goToStep(SignUpStepEnum.GST_DETAILS)}
           />
         );
       case SignUpStepEnum.GST_DETAILS:
         return (
           <SignUpGSTDetails
-            setShowWithoutGstin={() => goToStep(SignUpStepEnum.WITHOUT_GSTIN)}
+            setShowWithoutGstin={() => {
+              setGstError('');
+              goToStep(SignUpStepEnum.WITHOUT_GSTIN);
+            }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
             validateGST={validateGST}
             isValidatingGST={validateGSTAPIResponse?.isLoading}
+            gstErrorMessage={gstError}
           />
         );
       case SignUpStepEnum.WITHOUT_GSTIN:
@@ -237,9 +251,10 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         return (
           <CompanyDetailsScreen
             goBack={handleGoBackFromCompanyDetails}
-            setShowContactDetails={() =>
-              goToStep(SignUpStepEnum.CONTACT_DETAILS)
-            }
+            setShowContactDetails={() => {
+              resetData();
+              goToStep(SignUpStepEnum.CONTACT_DETAILS);
+            }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
@@ -247,10 +262,16 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       case SignUpStepEnum.CONTACT_DETAILS:
         return (
           <ContactDetailsScreen
-            goBack={() => goToStep(SignUpStepEnum.COMPANY_DETAILS)}
-            setBusinessCategory={() =>
-              goToStep(SignUpStepEnum.BUSINESS_CATEGORY)
+            goBack={() =>
+              goToStep(
+                sellerDetails.gstin?.length === 0
+                  ? SignUpStepEnum.WITHOUT_GSTIN
+                  : SignUpStepEnum.COMPANY_DETAILS
+              )
             }
+            setBusinessCategory={() => {
+              goToStep(SignUpStepEnum.BUSINESS_CATEGORY);
+            }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
@@ -337,17 +358,19 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
           };
         });
       }
+      setGstError('');
       goToStep(SignUpStepEnum.COMPANY_DETAILS);
     } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
-      dispatch(
-        showToast({
-          message: (validateGSTAPIResponse.error as any)?.data?.message,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      //   dispatch(
+      //     showToast({
+      //       message: (validateGSTAPIResponse.error as any)?.data?.message,
+      //       type: ErrorVariants.DANGER,
+      //       canDisplay: true,
+      //       responseStatus: 'Error',
+      //     })
+      //   );
+      setGstError((validateGSTAPIResponse.error as any)?.data?.message);
     }
   }, [validateGSTAPIResponse]);
 
@@ -395,7 +418,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         dispatch(authenticate());
         navigate(ALL_ROUTES.HOME_PAGE.path);
         localStorage.removeItem('selectedPlan');
-      } else {
+      } else if (step !== SignUpStepEnum.LAUNCH) {
         goToStep(SignUpStepEnum.GST_DETAILS);
       }
     }

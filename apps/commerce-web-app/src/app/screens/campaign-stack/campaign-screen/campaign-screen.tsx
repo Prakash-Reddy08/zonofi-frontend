@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
@@ -15,13 +15,18 @@ import {
   globalStyles,
   SuccessModal,
   CustomSvg,
+  EmptyViewNew,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
-import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
-import { EmptyView } from '@zonofi/commerce-design-system';
+import {
+  GetStatus,
+  GetString,
+  KebabMenu,
+  ZoButton,
+} from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   DayWiseReport,
@@ -33,7 +38,8 @@ import {
   updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
-  updateChecklistItemCompleted,
+  useAppSelector,
+  getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -66,9 +72,12 @@ export const CampaignScreen: React.FC<{}> = () => {
     campaignDayWiseReport,
     publishNow,
     setPublishNow,
+    searchKey,
+    setCampaignId
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
@@ -79,7 +88,6 @@ export const CampaignScreen: React.FC<{}> = () => {
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
-            dispatch(updateChecklistItemCompleted('View and Edit Campaign'));
           }}
         >
           <img
@@ -247,10 +255,6 @@ export const CampaignScreen: React.FC<{}> = () => {
   };
   console.log('successModal', successModal);
 
-  useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Campaign List'));
-  }, []);
-
   return (
     <>
       <div
@@ -362,30 +366,53 @@ export const CampaignScreen: React.FC<{}> = () => {
                 epochScreenType={EpochScreenType.CAMPAIGN_LIST}
               />
               <div className="campaign-screen-view-table-wrapper">
-                {campaignListResponse.isLoading ? (
+                {campaignListResponse?.isUninitialized ||
+                campaignListResponse.isLoading ? (
                   <div style={{ flex: 1, display: 'flex' }}>
                     <TableSkeleton columnCount={5} />
                   </div>
                 ) : campaignListResponse?.data?.data?.length === 0 ? (
-                  <EmptyView
-                    header={'No campaign yet!'}
-                    subHeader={'No problem — let’s start one!'}
-                    headerStyle={{ marginTop: -4 }}
-                    justifyContent={'flex-start'}
-                    action={{
-                      text: 'Create Campaign',
-                      function: () => {
-                        setOpenCreateCampaign(true);
-                      },
-                    }}
-                    icon={
-                      <img
-                        src={SHARED_PNGS.CampaignIcon}
-                        alt=""
-                        style={{ height: 173, width: 174, marginLeft: 20 }}
-                      />
-                    }
-                  />
+                  searchKey ? (
+                    <EmptyViewNew
+                      imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                      heading={'No Search Results Found'}
+                      text={
+                        'We couldn’t find any campaigns matching your search. Try a different keyword.'
+                      }
+                      textContainerStyles={{
+                        width: '320px',
+                      }}
+                    />
+                  ) : (
+                    <EmptyViewNew
+                      imageUrl={SHARED_PNGS.NoCampaignsImage}
+                      heading="No Campaigns Available"
+                      text="This section lists all campaigns with details like name, audience, and performance. Insights will populate once campaigns are active"
+                      textContainerStyles={{
+                        width: '730px',
+                      }}
+                      button={
+                        <ZoButton
+                          onClick={() => {
+                            setOpenCreateCampaign(true);
+                          }}
+                          label={'Create'}
+                          startIcon={
+                            <img
+                              src={SHARED_SVGS.IconPlus}
+                              width={20}
+                              height={20}
+                            />
+                          }
+                          style={{
+                            width: '100px',
+                            color: '#ffffff',
+                            fontSize: '14px',
+                          }}
+                        />
+                      }
+                    />
+                  )
                 ) : (
                   <AllInclusiveTable
                     columns={columns}
@@ -408,6 +435,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
+            setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
             setSuccessModal={setSuccessModal}
@@ -490,6 +518,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
+            console.log('triggered27', campaignId)
             if (campaignId) {
               navigate(
                 `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`

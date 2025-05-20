@@ -1,7 +1,13 @@
 import React from 'react';
 import './customers-upload-history.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { CustomersUploadHistoryList } from '@zonofi/commerce-customers-stack';
 import { ZoButton } from '@zonofi/zo-components';
 import { useCustomerUploadHistory } from './use-customer-upload-history';
@@ -50,6 +56,14 @@ export const CustomersUploadHistory: React.FC = () => {
               className="customers-upload-history-new-upload-btn"
               startIcon={<img src={SHARED_SVGS.FileUploadBlue} alt="" />}
             />,
+            <ZoButton
+              variant="secondary"
+              label={'Refresh'}
+              onClick={() => {
+                getCustomersBulkUploads();
+              }}
+              className="customers-upload-history-new-upload-btn"
+            />,
           ]}
           pagination={{
             startRecord:
@@ -67,14 +81,47 @@ export const CustomersUploadHistory: React.FC = () => {
           }}
         />
       </div>
-      <CustomersUploadHistoryList
-        data={getCustomersBulkUploadAPIResponse?.data?.records}
-        startRecord={getCustomersBulkUploadAPIResponse?.data?.startRecord}
-        isLoading={
-          getCustomersBulkUploadAPIResponse?.isLoading ||
-          getCustomersBulkUploadAPIResponse?.isFetching
-        }
-      />
+
+      {(getCustomersBulkUploadAPIResponse?.data?.totalRecords || 0) > 0 ? (
+        <CustomersUploadHistoryList
+          data={getCustomersBulkUploadAPIResponse?.data?.records}
+          startRecord={getCustomersBulkUploadAPIResponse?.data?.startRecord}
+          isLoading={
+            getCustomersBulkUploadAPIResponse?.isLoading ||
+            getCustomersBulkUploadAPIResponse?.isFetching
+          }
+        />
+      ) : (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoBulkUploads}
+          heading={'No Bulk Uploads Yet'}
+          text="You haven’t uploaded any bulk files yet. Once completed, all uploaded records like customers will be listed here for reference."
+          textContainerStyles={{
+            width: '335px',
+          }}
+          button={
+            <ZoButton
+              onClick={() => {
+                navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
+              }}
+              label={'New Upload'}
+              startIcon={
+                <CustomSvg
+                  width={20}
+                  height={20}
+                  svg={SHARED_SVGS.FileUploadComponent}
+                  colors={{
+                    fill: '#ffffff',
+                  }}
+                />
+              }
+              style={{
+                width: '140px',
+              }}
+            />
+          }
+        />
+      )}
     </div>
   );
 };

@@ -292,7 +292,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({ value }) => {
             <CountDown
               until={TIMEOUT}
               digitStyle={styles.digitBackgroundStyle}
-              digitTxtStyle={styles.digitTextStyle}
+              digitTxtStyle={styles.digitTxtStyle}
               onFinish={() => {
                 setResendCodeEnabled(true);
                 setOtp('');
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     width: 'auto',
     height: 'auto',
   },
-  digitTextStyle: { color: colors.white.color },
+  digitTxtStyle: { color: colors.white.color },
   seperatorStyle: { color: 'white', marginTop: -4 },
   expireText: {
     fontSize: 12,

@@ -4,12 +4,64 @@ import './embedded-signup-screen.scss';
 import { MessageCircle } from 'lucide-react';
 import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
+import { PNGS } from '@zonofi/zono-money-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/common';
+
+export enum AbandonedFlowScreens {
+  BUSINESS_ACCOUNT_SELECTION = 'BUSINESS_ACCOUNT_SELECTION',
+  WABA_PHONE_PROFILE_PICKER = 'WABA_PHONE_PROFILE_PICKER',
+  WHATSAPP_BUSINESS_PROFILE_SETUP = 'WHATSAPP_BUSINESS_PROFILE_SETUP',
+  PHONE_NUMBER_SETUP = 'PHONE_NUMBER_SETUP',
+  PHONE_NUMBER_VERIFICATION = 'PHONE_NUMBER_VERIFICATION',
+  PERMISSIONS = 'PERMISSIONS',
+}
+
+export interface EmbeddedSignUpSuccessData {
+  phone_number_id: string;
+  waba_id: string;
+}
+
+export interface EmbeddedSignUpAbandonedData {
+  current_step: AbandonedFlowScreens;
+}
+
+export interface EmbeddedSignUpErrorData {
+  error_message: string;
+}
+
+export interface EmbeddedSignUpFinishDTO {
+  event: 'FINISH';
+  data: EmbeddedSignUpSuccessData;
+  esLinkID: string;
+}
+
+export interface EmbeddedSignUpCancelDTO {
+  event: 'CANCEL';
+  data: EmbeddedSignUpAbandonedData;
+  esLinkID: string;
+}
+
+export interface EmbeddedSignUpErrorDTO {
+  event: 'ERROR';
+  data: EmbeddedSignUpErrorData;
+  esLinkID: string;
+}
+
+export type EmbeddedSignUpDTO =
+  | EmbeddedSignUpFinishDTO
+  | EmbeddedSignUpCancelDTO
+  | EmbeddedSignUpErrorDTO;
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
+  const appURL = getConfigValue('LOGIN');
+  const [isSuccess, setIsSuccess] = React.useState(false);
   const [embeddedSignupCallback, embeddedSignupCallbackResponse] =
     useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
+  const firmName = searchParams.get('firmName');
+  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   console.log('esLinkId', esLinkId);
   useEffect(() => {
     // Facebook Pixel initialization
@@ -69,17 +121,28 @@ export const EmbeddedSignupScreen: React.FC = () => {
         return;
       try {
         const data = JSON.parse(event.data);
+        if (data.event === 'FINISH') {
+          setIsSuccess(true);
+        }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           console.log('message event: ', data); // remove after testing
-          // your code goes here
-          embeddedSignupCallback({
+          let payload = {
+            sellerWorkspaceId: sellerWorkspaceId,
             event: data.event,
             esLinkID: esLinkId,
-            data: {
-              phone_number_id: data.phone_number_id,
-              waba_id: data.waba_id,
-            },
-          });
+          };
+          if (data.event === 'START') {
+          } else if (data.event === 'CANCEL') {
+            payload.data.current_step = data.data.current_step;
+          } else if (data.event === 'ERROR') {
+            payload.data.error_message = data.data.error_message;
+          } else if (data.event === 'FINISH' || data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'){
+
+            payload.data.phone_number_id = data.data.phone_number_id;
+            payload.data.waba_id = data.data.waba_id;
+          }
+          // your code goes here
+          embeddedSignupCallback(payload);
         }
       } catch {
         console.log('message event: ', event.data); // remove after testing
@@ -102,17 +165,18 @@ export const EmbeddedSignupScreen: React.FC = () => {
       window.FB.login(
         function (response) {
           console.log(response, 'response ===========>');
-          embeddedSignupCallback({
-            event: 'START',
-            esLinkID: esLinkId,
-            data: {
-              phone_number_id: '',
-              waba_id: '',
-            },
-          });
+
           if (response.authResponse) {
             console.log(response, 'response');
           } else {
+            embeddedSignupCallback({
+              event: 'CANCEL',
+              esLinkID: esLinkId,
+              sellerWorkspaceId: sellerWorkspaceId,
+              data: {
+                current_step: 'not_started',
+              },
+            });
             console.log('User cancelled login or did not fully authorize.');
           }
         },
@@ -120,8 +184,9 @@ export const EmbeddedSignupScreen: React.FC = () => {
           config_id: '656976636768601',
           response_type: 'code',
           override_default_response_type: true,
+
           extras: {
-            featureType: '',
+            featureType: 'whatsapp_business_app_onboarding', // set to 'whatsapp_business_app_onboarding'
             sessionInfoVersion: '3',
             setup: { solutionID: '973279847657464' },
           },
@@ -133,12 +198,12 @@ export const EmbeddedSignupScreen: React.FC = () => {
   };
 
   return (
-    <div className="app-container">
+    <div className="app-container" style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
       {/* Header */}
       <header className="header">
         <div className="header__content">
           <img
-            src="https://zotok.com/wp-content/uploads/2023/03/zotok-logo.png"
+            src={SHARED_SVGS.ZotokLogo}
             alt="Zotok Logo"
             className="header__logo"
           />
@@ -146,48 +211,122 @@ export const EmbeddedSignupScreen: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <div className="main-content">
-        <div className="card">
+      <div
+        className="main-content"
+        style={{
+          backgroundImage: `url(${PNGS.ESBG1})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          position: 'relative',
+          flexDirection: 'column',
+          fontFamily: 'Segoe-UI, sans-serif',
+        }}
+      >
+        <div className="card" style={{ position: 'relative', fontFamily: 'Segoe-UI, sans-serif' }}>
+          {/* Gradient Strip */}
+          <div
+            style={{
+              width: '100%',
+              height: '8px',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              background:
+                'linear-gradient(90deg, #8C3CFF -0.88%, #32A7E8 24.28%, #2ABB7F 49.35%, #0067FF 74.08%, #262626 99.16%)',
+            }}
+          ></div>
+
           {/* WhatsApp Logo */}
           <div className="card__logo-container">
             <div className="card__logo-wrapper">
               <div className="card__logo-wrapper-inner">
                 <div className="card__logo">
-                  <MessageCircle size={40} />
+                  <img
+                    src={isSuccess ? SHARED_SVGS.SuccessTick : PNGS.Whatsapp3D}
+                    width={120}
+                    height={120}
+                    alt="WhatsApp Logo"
+                  />
                 </div>
               </div>
             </div>
           </div>
 
           {/* Title and Description */}
-          <div className="card__title">
-            <h1>WhatsApp Account Manager</h1>
-            <p>You can get started to sign up with whatsapp business manager</p>
+          <div className="card__title" style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
+            <h1 style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
+              {isSuccess
+                ? 'WhatsApp account created successfully!'
+                : 'WABA Sign-up launcher'}
+            </h1>
+            <p style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
+              {isSuccess
+                ? `Now click on "Go to Zotok App" button to navigate back to 
+complete the flow.`
+                : 'The launcher will launch the Facebook business portal in a browser pop-up and will navigate you through the step by step flow. Click on the "Launch" button to start the flow.'}
+            </p>
           </div>
 
           {/* Form */}
-          <div className="card__form">
-            <div className="card__form-input">
+          <div
+            className="card__form"
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              fontFamily: 'Segoe-UI, sans-serif',
+            }}
+          >
+            <div
+              className="card__form-input"
+              style={{
+                display: 'inline-flex',
+                width: 'auto',
+                fontFamily: 'Segoe-UI, sans-serif',
+              }}
+            >
               <div className="card__form-input-prefix">
-                <div className="card__form-input-prefix-initials">{'NH'}</div>
+                <div className="card__form-input-prefix-initials">
+                  {firmName?.slice(0, 2).toUpperCase()}
+                </div>
               </div>
-              <div className="card__form-input-content">
-                <div className="card__form-input-content-label">Firm Name</div>
+              <div className="card__form-input-content" style={{ fontFamily: 'Segoe-UI, sans-serif' }}>
+                <div className="card__form-input-content-label" style={{ fontFamily: 'Segoe-UI, sans-serif' }}>Firm Name</div>
                 <input
                   type="text"
                   disabled
-                  value={'FIrm Name'}
+                  value={firmName}
                   onChange={() => {}}
                   placeholder="Enter your firm name"
+                  style={{ fontFamily: 'Segoe-UI, sans-serif' }}
                 />
               </div>
             </div>
           </div>
 
           {/* Button */}
-          <button onClick={launchWhatsAppSignup} className="card__button">
-            Get Started
-          </button>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <button
+              onClick={() => {
+                if (isSuccess) {
+                  // Open URL in new tab instead of redirecting current page
+                  window.open(appURL, '_blank');
+                } else {
+                  embeddedSignupCallback({
+                    event: 'START',
+                    esLinkID: esLinkId,
+                    sellerWorkspaceId: sellerWorkspaceId,
+                    data: {},
+                  });
+                  launchWhatsAppSignup();
+                }
+              }}
+              className="card__button"
+              style={{ width: 250, padding: '0.75rem 2rem', fontFamily: 'Segoe-UI, sans-serif' }}
+            >
+              {isSuccess ? 'Go to Zotok App' : 'Launch Embedded Sign up'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

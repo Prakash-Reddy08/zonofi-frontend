@@ -262,7 +262,7 @@ export const SelectProductListComponent: React.FC<
           ListFooterComponent={
             !isEmpty(productVariantsData) && config.paginatedLoading ? (
               <ActivityIndicator
-                size={'large'}
+                size={'small'}
                 color={colors['lightTheme'].secondaryBlack}
               />
             ) : null

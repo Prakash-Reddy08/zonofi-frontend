@@ -204,7 +204,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         <View style={styles.container}>
           <View style={styles.center}>
             <img
-              src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+              src={Z_SVGS.ZonoLogo}
               // @ts-ignore
               style={{
                 ...styles.brandLogo,
