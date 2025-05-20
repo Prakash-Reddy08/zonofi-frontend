@@ -123,15 +123,18 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-dropdown-add-button"
             onClick={() => {
               setIsOpenDrawer({ open: true, type: 'new' });
-              setPopup(false);
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-              );
               setSelectedAction(
                 selectedAction === CustomerActions.AddCustomer
                   ? ''
                   : CustomerActions.AddCustomer
               );
+              setTimeout(() => {
+                console.log('is add customer drawer open : ', isOpenDrawer);
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }, 150);
+              setPopup(false);
             }}
           >
             <CustomSvg

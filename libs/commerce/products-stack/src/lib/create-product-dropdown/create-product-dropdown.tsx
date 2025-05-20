@@ -33,6 +33,7 @@ interface CreateProductDropdownProps {
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   popup,
   setPopup,
+  isOpenDrawer,
   setIsOpenDrawer,
   goToUploadProduct,
   setCategoryEdit,
@@ -61,9 +62,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-
   return (
-    <div ref={dropdownRef}>
+    <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-product-button tour-add-product-selector"
         onClick={() => {
@@ -123,6 +123,12 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 open: true,
                 type: 'new',
               });
+              setTimeout(() => {
+                console.log('is add prodcut drawer open : ', isOpenDrawer);
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }, 150);
               setPopup(false);
             }}
           >

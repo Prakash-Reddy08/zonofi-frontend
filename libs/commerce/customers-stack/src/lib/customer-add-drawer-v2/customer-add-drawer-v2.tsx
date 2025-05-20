@@ -561,14 +561,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
-            isTourActive &&
-              (() => {
-                const checklistItemId = tourDataFromFirebase?.find(
-                  (tour) => tour.order === activeChecklistItemIndex
-                )?.id;
-                checklistItemId && updateTourProgress(checklistItemId);
-              })();
-            dispatch(updateShowChecklistCompletionModal(1));
           });
       }
     } catch (e) {
@@ -710,9 +702,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         'customer updated successfully'
       ) {
         setFormEdited(true);
-        setIsCustomerDetailsDrawerOpen?.(false);
-        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
-        onCloseAddCustomerDrawer(true);
         isTourActive &&
           (() => {
             const checklistItemId = tourDataFromFirebase?.find(
@@ -720,6 +709,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             )?.id;
             checklistItemId && updateTourProgress(checklistItemId);
           })();
+        setIsCustomerDetailsDrawerOpen?.(false);
+        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+        onCloseAddCustomerDrawer(true);
         dispatch(updateShowChecklistCompletionModal(1));
         dispatch(
           showToast({
@@ -746,6 +738,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        console.log('checklistItemId', checklistItemId);
+        checklistItemId && updateTourProgress(checklistItemId);
+      }
       onCloseAddCustomerDrawer(true);
       dispatch(
         showToast({
@@ -757,13 +756,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       );
       setFormEdited(false);
       dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
-      isTourActive &&
-        (() => {
-          const checklistItemId = tourDataFromFirebase?.find(
-            (tour) => tour.order === activeChecklistItemIndex
-          )?.id;
-          checklistItemId && updateTourProgress(checklistItemId);
-        })();
       dispatch(updateShowChecklistCompletionModal(1));
     }
     if (
