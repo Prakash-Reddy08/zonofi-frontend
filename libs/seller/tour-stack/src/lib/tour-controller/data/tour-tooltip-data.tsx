@@ -110,7 +110,7 @@ export const TourTooltipData = (
           </div>
         ),
         placement: 'left-start',
-        spotlightClicks: true,
+        spotlightClicks: false,
         offset: 0,
         data: {
           step: 2,
