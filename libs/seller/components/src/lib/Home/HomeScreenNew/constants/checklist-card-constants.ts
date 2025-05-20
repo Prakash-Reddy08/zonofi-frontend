@@ -8,6 +8,7 @@ export const mainChecklistItems = [
     buttonName: 'Build Customers',
     imageKey: 'BuildCustomer',
     panel: 'panel1',
+    initialChecklistItemToBeActive: 0,
   },
   {
     name: 'Create Your Digital Catalog',
@@ -16,6 +17,7 @@ export const mainChecklistItems = [
     buttonName: 'Build Catalogue',
     imageKey: 'ManageCatalogue',
     panel: 'panel2',
+    initialChecklistItemToBeActive: 4,
   },
   {
     name: 'Set Up WABA',
@@ -24,6 +26,7 @@ export const mainChecklistItems = [
     buttonName: 'SetupWABA',
     imageKey: 'SetupWABA',
     panel: 'panel3',
+    initialChecklistItemToBeActive: 7,
   },
   {
     name: 'Launch Your Campaign',
@@ -32,6 +35,7 @@ export const mainChecklistItems = [
     buttonName: 'Publish',
     imageKey: 'PublishCampaign',
     panel: 'panel4',
+    initialChecklistItemToBeActive: 9,
   },
 ];
 

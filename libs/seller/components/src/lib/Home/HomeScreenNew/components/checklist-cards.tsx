@@ -75,6 +75,11 @@ export const ChecklistCards: React.FC = () => {
                   dispatch(updateIsTourActive(true));
                   dispatch(updateActiveTourTooltipIndex(0));
                   dispatch(updateActiveTourModuleIndex(idx));
+                  dispatch(
+                    updateActiveChecklistItemIndex(
+                      item?.initialChecklistItemToBeActive
+                    )
+                  );
 
                   if (_.startCase(item.name) in RedirectChecklistRoutes) {
                     console.log('navigating to : 87555', item?.name);
