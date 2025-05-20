@@ -34,6 +34,12 @@ export interface WabaAccountDetails {
   email: string;
 }
 
+export interface NameMatch {
+  inviteId?: string;
+  id: string;
+  createNew: boolean;
+}
+
 export const useSyncWhatsapp = () => {
   const [getConnectedUsersData, getConnectedUsersDataResponse] =
     useLazyGetConnectedUsersDataApiQuery();
@@ -42,6 +48,9 @@ export const useSyncWhatsapp = () => {
     useCreateLinkUserApiMutation();
 
   const [getConnectedUsersById, getConnectedUsersByIdResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
+
+  const [getExistedUsersById, existedUsersByIdResponse] =
     useLazyGetConnectedUsersDataApiQuery();
 
   const [updateWahaQrCode, updateWahaQrCodeResponse] =
@@ -65,6 +74,11 @@ export const useSyncWhatsapp = () => {
     profilePic: '',
     phone: '',
   });
+  const [popup, setPopup] = useState({
+    open: false,
+    id: '',
+  });
+  const [nameMatch, setNameMatch] = useState<NameMatch[]>([]);
 
   const [getWahaGroups, wahaGroupsResponse] = useLazyGetWahaGroupsQuery();
   const [getWahaGroupMembers, wahaGroupMembersResponse] =
@@ -112,7 +126,11 @@ export const useSyncWhatsapp = () => {
     //   default:
     //     return status;
     if (status === ConnectedUsersStatusEnum.WORKING) {
-      fetchContectedUserById(exisitUserId ?? '');
+      getExistedUsersById({
+        id: exisitUserId,
+        sellerWorkspaceId: workspaceId,
+      });
+
       setSelectedWahaId(exisitUserId ?? '');
       dispatch(
         updateActionToastData({
@@ -304,6 +322,19 @@ export const useSyncWhatsapp = () => {
     }
   }, [getConnectedUsersByIdResponse]);
 
+  useEffect(() => {
+    if (existedUsersByIdResponse?.data && existedUsersByIdResponse?.isSuccess) {
+      const connection = existedUsersByIdResponse?.data?.[0];
+      seIsQrConnectfetched({
+        fetched: true,
+        success: true,
+        name: connection?.displayName,
+        phone: connection?.whatsappPhoneNo,
+        profilePic: connection?.profilePic ?? '',
+      });
+    }
+  }, [existedUsersByIdResponse]);
+
   const onClickBack = () => {
     navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
   };
@@ -314,16 +345,6 @@ export const useSyncWhatsapp = () => {
       wahaGroupsResponse?.data?.groups?.length > 0
     ) {
       setSelectedGroup(wahaGroupsResponse?.data?.groups?.[0]);
-      const groupIds = wahaGroupsResponse?.data?.groups?.[0]?.id
-        ? [wahaGroupsResponse?.data?.groups?.[0]?.id]
-        : [];
-      getWahaGroupMembers({
-        sellerWorkspaceId: workspaceId,
-        body: {
-          groupIds: groupIds,
-          id: selectedWahaId,
-        },
-      });
     }
   }, [wahaGroupsResponse]);
 
@@ -347,7 +368,13 @@ export const useSyncWhatsapp = () => {
       ) ?? [];
     const customers = selectedData?.map((item) => ({
       //@ts-ignore
-      ...(item?.name_match ? { inviteId: item?.name_match?.inviteId } : {}),
+      ...(item?.name_match &&
+      !nameMatch?.find((x) => x?.id === item?.id)?.createNew
+        ? {
+            inviteId:
+              nameMatch?.find((x) => x?.id === item?.id)?.inviteId ?? '',
+          }
+        : {}),
       phone: item?.phone,
       customerName: item?.name,
       groups: [
@@ -357,9 +384,13 @@ export const useSyncWhatsapp = () => {
         },
       ],
       customerDetails: {
-        ...(item?.name_match
+        ...(item?.name_match &&
+        !nameMatch?.find((x) => x?.id === item?.id)?.createNew
           ? //@ts-ignore
-            { inviteId: item?.name_match?.inviteId }
+            {
+              inviteId:
+                nameMatch?.find((x) => x?.id === item?.id)?.inviteId ?? '',
+            }
           : { customerCode: uuidv4() }),
         companyName: item?.name,
       },
@@ -373,11 +404,74 @@ export const useSyncWhatsapp = () => {
     });
   };
 
+  const getDescription = (updatedCount: number, createdCount: number) => {
+    let msg = '';
+    if (updatedCount > 0) {
+      const updatedMsg =
+        updatedCount === 1
+          ? `${updatedCount} customer updated`
+          : `${updatedCount} customers updated`;
+      msg = msg + updatedMsg;
+    }
+    if (createdCount > 0 && updatedCount > 0) {
+      msg = msg + ' and';
+    }
+    if (createdCount > 0) {
+      const createdMsg =
+        createdCount === 1
+          ? `${createdCount} customer created`
+          : `${createdCount} customers created`;
+      msg = msg + createdMsg;
+    }
+  };
+
   useEffect(() => {
     if (
       createBulkWAHACustomersResponse?.data &&
       createBulkWAHACustomersResponse?.isSuccess
     ) {
+      if (
+        createBulkWAHACustomersResponse?.data &&
+        Object.keys(createBulkWAHACustomersResponse?.data)?.includes(
+          'errors'
+        ) &&
+        Object.keys(createBulkWAHACustomersResponse?.data?.errors)?.length > 0
+      ) {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'ERROR',
+            description: `${
+              createBulkWAHACustomersResponse?.data?.errors?.[0]?.message ??
+              'customer creation is Failed'
+            }`,
+            type: MultiToastType.ERROR,
+          })
+        );
+      } else {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Success',
+            description: `${getDescription(
+              createBulkWAHACustomersResponse?.data?.customersUpdatedCount,
+              createBulkWAHACustomersResponse?.data?.customersCreatedCount
+            )} Successfully`,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+        if (selectedGroup?.id) {
+          getWahaGroupMembers({
+            sellerWorkspaceId: workspaceId,
+            body: {
+              groupIds: [selectedGroup?.id],
+              id: selectedWahaId,
+            },
+          });
+          setSelectedIds([]);
+        }
+      }
+
       // navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
     }
   }, [createBulkWAHACustomersResponse]);
@@ -422,5 +516,9 @@ export const useSyncWhatsapp = () => {
     wahaGroupMembers: wahaGroupMembersResponse?.data?.members ?? [],
     onCreateBulkCustomers,
     selectedWahaId,
+    popup,
+    setPopup,
+    nameMatch,
+    setNameMatch,
   };
 };

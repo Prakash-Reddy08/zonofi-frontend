@@ -1,4 +1,9 @@
-import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import {
+  ChartSkeleton,
+  EmptyViewNew,
+  SHARED_PNGS,
+  globalStyles,
+} from '@zonofi/shared';
 import React from 'react';
 import {
   BarChart,
@@ -97,22 +102,18 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
       <ChartSkeleton />
     </div>
   ) : isDataEmpty ? (
-    <div
-      style={{
-        height: '100%',
-        width: '100%',
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcCenter,
-      }}
-    >
-      <img
-        src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 88, ...globalStyles.mB10 }}
+    <div>
+      <EmptyViewNew
+        imageUrl={SHARED_PNGS.NoCampaignRevenue}
+        heading="No Campaign Revenue Available"
+        text="Track how much revenue your campaigns are generating over time. Insights appear here once customers begin placing orders from campaigns"
+        textContainerStyles={{
+          width: '400px',
+        }}
       />
-      <GetString text="No data to show" style={{ ...globalStyles.mL16 }} />
     </div>
   ) : (
-    <ResponsiveContainer width="100%" height="90%" maxHeight={280}  >
+    <ResponsiveContainer width="100%" height="90%" maxHeight={280}>
       <ComposedChart
         data={data}
         barSize={20}

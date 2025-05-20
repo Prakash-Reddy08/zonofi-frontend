@@ -1,7 +1,4 @@
-import {
-  dispatch,
-  updateChecklistTemplateSidebar,
-} from '@zonofi/seller-rtk-store';
+import { dispatch } from '@zonofi/seller-rtk-store';
 import {
   collection,
   addDoc,
@@ -155,8 +152,6 @@ export const getChecklistTemplate = async () => {
     templateItems.forEach((item, index) => {
       console.log(`Item ${index + 1}:`, JSON.stringify(item, null, 2));
     });
-
-    dispatch(updateChecklistTemplateSidebar(templateItems));
 
     return templateItems;
   } catch (e) {

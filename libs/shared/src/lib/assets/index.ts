@@ -507,7 +507,11 @@ import NoGroupThreads from './pngs/no-group-threads.png';
 import NoCampaignsImage from './pngs/no-campaigns-image.png';
 import NoCampaignRevenue from './pngs/no-campaign-revenue.png';
 import NoRevenueBreakdown from './pngs/no-revenue-breakdown.png';
+import NoLocationDimensions from './pngs/no-location-dimensions.png';
+import NoChannelDimensions from './pngs/no-channel-dimensions.png';
+import NoProductDimensions from './pngs/no-product-dimensions.png';
 import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
+import NoDownloadsImage from './pngs/no-downloads-image.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -551,7 +555,9 @@ import MetaIcon from './pngs/meta-logo.png';
 import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
 import FailedImage from './pngs/failed-image.png';
-
+import ExternalLinkWhite from './svgs/external-link-white.svg';
+import ZoaiAnalysis from './pngs/zoai-analysis.png';
+import GenerateKey from './svgs/key-icon.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -631,8 +637,13 @@ export const SHARED_PNGS = {
   NoCampaignsImage,
   NoCampaignRevenue,
   NoRevenueBreakdown,
+  NoDownloadsImage,
   AssignTeamMemberEmpty,
   FailedImage,
+  ZoaiAnalysis,
+  NoLocationDimensions,
+  NoChannelDimensions,
+  NoProductDimensions,
 };
 
 export const SHARED_SVGS = {
@@ -1113,6 +1124,8 @@ export const SHARED_SVGS = {
   OoduIcon,
   RefreshIconNew,
   ArrowDownWhite,
+  ExternalLinkWhite,
+  GenerateKey,
 };
 
 export * from './svgs/sidebar-icons';

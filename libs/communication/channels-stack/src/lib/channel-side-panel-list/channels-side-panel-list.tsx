@@ -263,12 +263,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             </div>
           </ListItemButton>
         )}
-        {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
+        {/* {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
           <WhatsAppChannel
             {...channelItemProps}
             onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups}
           />
-        ) : null}
+        ) : null} */}
         <Collapse
           in={!collapseChannel}
           timeout="auto"
@@ -299,7 +299,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 );
               })}
         </Collapse>
-        <AppSection />
+        {/* <AppSection /> */}
       </List>
       <ChannelListModals
         moveFolderModalOpen={moveFolderModalOpen}

@@ -29,6 +29,9 @@ export const usePaymentReport = () => {
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.PAYMENTS_REPORT)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -45,19 +48,19 @@ export const usePaymentReport = () => {
   const [paymentFilterAPI] = useRecentPaymentsReportFilterMutation();
 
   const fetchReport = (type?: string) => {
-    // const customer = appliedSiftFilters?.customer;
-    // const paymentStatus = appliedSiftFilters?.paymentStatus;
-    // const orderNumber = appliedSiftFilters?.orderNumber;
-    const customer = appliedFilters?.listInputItemWithSearch?.[
-      ListInputItemOptionsWithSearch.customers
-    ]
-      ?.filter((item) => item.selected)
-      ?.map((item) => item.value);
-    const paymentStatus = appliedFilters?.listInputItem?.[
-      ListInputItemOptions.paymentStatus
-    ]
-      ?.filter((item) => item.selected)
-      ?.map((item) => item.value);
+    const customer = appliedSiftFilters?.customer;
+    const paymentStatus = appliedSiftFilters?.paymentStatus;
+    const orderNumber = appliedSiftFilters?.orderNumber;
+    // const customer = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const paymentStatus = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.paymentStatus
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const apiRequest =
       type === 'search'
         ? paymentSearchReq

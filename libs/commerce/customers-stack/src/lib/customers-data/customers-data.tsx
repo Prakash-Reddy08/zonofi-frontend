@@ -35,7 +35,8 @@ import {
   updateSearchKey,
   updateSearchActive,
   AssignedTeamMember as MemberList,
-  updateChecklistItemCompleted,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -132,6 +133,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   selectedRows,
   setSelectedRows,
 }) => {
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
     useInviteViaEmailMutation();
@@ -408,8 +412,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
-
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (
@@ -418,7 +420,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     pageSize: number
   ) => {
     return customersList.map((item: CustomerData, index: number) => {
-      console.log(item, 'each customerStastu');
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
       // const segmentsChips: ChipsListItem[] =
@@ -466,20 +467,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 text: 'N.A',
               },
             ];
-      locationStates?.openDrawer &&
-        locationStates?.openDrawer === 'edit' &&
-        index === 0 &&
-        (() => {
-          setSelectedId && setSelectedId(item?.id);
-          setIsCustomerDetailsDrawerOpen?.(true);
-          navigateTo(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
-            state: {
-              ...locationStates,
-              openDrawer: null,
-            },
-            replace: true,
-          });
-        })();
 
       return {
         checkBox: bulkInvite ? (
@@ -592,6 +579,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen?.(true);
+                dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
               }}
             />
 
@@ -669,6 +657,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
             setIsCustomerDetailsDrawerOpen?.(true);
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
           },
           textOverflowLimit: 40,
         },

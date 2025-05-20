@@ -106,7 +106,6 @@ export const SyncWhatsappSuccessfulContent: React.FC<
           text="Connect error. Please refetch the QR and rescan the the QR"
           fontColor="#454545"
           style={{
-            maxWidth: '42%',
             alignSelf: 'center',
             textAlign: 'center',
             margin: 'auto',

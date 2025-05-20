@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { mainChecklistItems } from '../constants';
 import {
-  getChecklistSidebarCompletionStatus,
-  getUserId,
+  getShowChecklistCompletionModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
-export const useTourCompletionModal = (
-  openModalWithChecklistCompletionStatus
-) => {
-  const { completedChecklist } = openModalWithChecklistCompletionStatus;
+export const useTourCompletionModal = () => {
+  const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
 
   const [completionStatus, setCompletionStatus] = useState<any>({});
   const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
@@ -20,16 +17,29 @@ export const useTourCompletionModal = (
   const [topCardIndex, setTopCardIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
 
-  const userId = useAppSelector(getUserId);
-  const updatedChecklistItems = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  )[userId];
-
   const toKebabCase = (str: string) => {
     return str
       .replace(/([a-z])([A-Z])/g, '$1-$2') // add dash between camelCase
       .replace(/\s+|_+/g, '-') // replace spaces and underscores with dash
       .toLowerCase(); // convert to lowercase
+  };
+
+  const completeCurrentTour = () => {
+    setIsAnimating(true);
+
+    // Mark current card as completed
+    // Mark current top card as completed
+    setCompletionStatus((prev) => ({
+      ...prev,
+      [cardStack[topCardIndex].name]: true,
+    }));
+
+    setTimeout(() => {
+      // Move to next card
+      // No need to rotate, just update which card is top
+      // The next card will automatically become top since we filter completed cards
+      setIsAnimating(false);
+    }, 600);
   };
 
   const rotateCards = useCallback(() => {
@@ -59,20 +69,20 @@ export const useTourCompletionModal = (
   let currentStage;
   let restartJourney;
 
-  switch (completedChecklist) {
-    case 'Build Customer List':
+  switch (openCompletionModal) {
+    case 1:
       currentStage = 1;
       restartJourney = 'Customer';
       break;
-    case 'Create Your Digital Catalog':
+    case 2:
       currentStage = 2;
       restartJourney = 'Product';
       break;
-    case 'Set Up WABA':
+    case 3:
       currentStage = 3;
       restartJourney = null;
       break;
-    case 'Launch Your Campaign':
+    case 4:
       currentStage = 4;
       restartJourney = 'Campaign';
       break;
@@ -81,40 +91,6 @@ export const useTourCompletionModal = (
       restartJourney = null;
       break;
   }
-
-  useEffect(() => {
-    if (!updatedChecklistItems || updatedChecklistItems.length === 0) return;
-
-    setCompletionStatus((prev) => {
-      let newStatus = { ...prev };
-
-      // Check Build Customer List (first 3 items)
-      const buildCustomerCompleted = updatedChecklistItems
-        .slice(0, 3)
-        .every((item) => item?.isCompleted === true);
-      newStatus['Build Customer List'] = buildCustomerCompleted;
-
-      // Check Manage Catalog (next 3 items)
-      const manageCatalogCompleted = updatedChecklistItems
-        .slice(3, 6)
-        .every((item) => item?.isCompleted === true);
-      newStatus['Create Your Digital Catalog'] = manageCatalogCompleted;
-
-      // Check Set Up WABA (next 2 items)
-      const setupWABACompleted = updatedChecklistItems
-        .slice(6, 8)
-        .every((item) => item?.isCompleted === true);
-      newStatus['Set Up WABA'] = setupWABACompleted;
-
-      // Check Publish Campaign (next 3 items)
-      const publishCampaignCompleted = updatedChecklistItems
-        .slice(8, 11)
-        .every((item) => item?.isCompleted === true);
-      newStatus['Launch Your Campaign'] = publishCampaignCompleted;
-
-      return newStatus;
-    });
-  }, [updatedChecklistItems]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -140,10 +116,9 @@ export const useTourCompletionModal = (
     setActiveChecklistItem,
     completionStatus,
     activeChecklistItem,
-    userId,
     toKebabCase,
-    updatedChecklistItems,
     isAnimating,
     setIsAnimating,
+    completeCurrentTour,
   };
 };

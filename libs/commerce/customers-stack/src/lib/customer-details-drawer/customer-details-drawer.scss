@@ -5,7 +5,7 @@ $text-color: black;
   padding: 0;
   margin: 0;
 
-  .close-button {
+  .close-button-customer {
     background: none;
     border: none;
     color: #6b7280;
@@ -30,7 +30,7 @@ $text-color: black;
 
   position: relative;
 
-  .edit-button {
+  .edit-button-customer {
     background: none;
     border: none;
     color: #6b7280;
@@ -47,4 +47,10 @@ $text-color: black;
       color: $primary-color;
     }
   }
+}
+
+.customer-details-drawer-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }

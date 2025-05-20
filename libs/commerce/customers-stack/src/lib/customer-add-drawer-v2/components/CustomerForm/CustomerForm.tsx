@@ -1,29 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 
-import {
-  ZoInputText,
-  ZoInputTextArea,
-  ZoButton,
-  MultiSelect,
-} from '@zonofi/zo-components';
+import { ZoInputText, ZoButton } from '@zonofi/zo-components';
 import {
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
-  Product,
   Customer,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
-  isOpenDrawerProps,
-  updateChecklistItemCompleted,
+  getActiveTourTooltipIndex,
+  getWorkspaces,
   dispatch,
-  getShowChecklistSidebar,
-  getChecklistSidebarCompletionStatus,
-  getUserId,
-  updateActiveChecklistTaskItem,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -33,8 +22,7 @@ import {
   CustomerAttribute,
 } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, SHARED_SVGS, globalStyles } from '@zonofi/shared';
-import CircularProgress from '@mui/material/CircularProgress';
+import { CustomBeacon, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 interface CustomerFormProps {
@@ -129,12 +117,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   }, []);
 
-  const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistSidebarStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
+
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const workspaces = useAppSelector(getWorkspaces);
+
+  const isHulkFlow =
+    workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -267,13 +256,29 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             ...globalStyles.flexRowAlCenter,
           }}
         >
-          {!isEdit ? (
+          {!isEdit && isHulkFlow ? (
             <div
               className="create-customers-auto-fill-data semi-bold-14"
               style={{
                 cursor: 'pointer',
                 color: '#32A7E8',
                 marginRight: '16px',
+              }}
+              onClick={() => {
+                // handleInputChange('firmName', 'Zotok');
+                // handleInputChange('code', 'Zo100');
+                // handleInputChange('mobile', '9881217192');
+
+                setFormData({
+                  ...formData,
+                  firmName: 'Zotok',
+                  code: 'Zo100',
+                  mobile: '9881217192',
+                  name: 'Zotok',
+                });
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
               }}
             >
               Auto Fill Data
@@ -282,7 +287,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
           <img
             src={SHARED_SVGS.CloseIconNew}
-            className="close-button"
+            className="close-button tour-customer-drawer-close-icon"
             onClick={onCancel}
           />
         </div>
@@ -605,50 +610,30 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // endIcon={<ArrowForwardIcon />}
             onClick={onCancel}
           />
-          <ZoButton
-            className="customer-details-add-customer-button font-semiBold"
-            style={{ width: '48%' }}
-            label={
-              isLoading
-                ? 'Adding...'
-                : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
-            }
-            variant="primary"
-            size="medium"
-            shape="squared"
-            startIcon={isLoading ? null : <Check size={20} />}
-            isLoading={isLoading}
-            // disabled={isLoading || isLoadingProduct}
-            onClick={() => {
-              isChecklistSidebarRendering &&
-                !isLoading &&
-                !isEdit &&
-                (() => {
-                  !updatedChecklistSidebarStatus?.[userId]?.find(
-                    (item) => item?.title === 'Add Customer'
-                  )?.isCompleted &&
-                    (() => {
-                      dispatch(updateChecklistItemCompleted('Add Customer'));
-                      // dispatch(
-                      //   updateActiveChecklistTaskItem('Review Product List')
-                      // );
-                    })();
-                  dispatch(
-                    updateActiveChecklistTaskItem('Review Product List')
-                  );
-                })();
-              submitForm(formData);
-              isChecklistSidebarRendering &&
-                !isLoading &&
-                !isEdit &&
-                !updatedChecklistSidebarStatus?.[userId]?.find(
-                  (item) => item?.title === 'Add Customer'
-                )?.isCompleted &&
-                navigate(ALL_ROUTES.HOME_PAGE.path);
-            }}
-          />
+          <div style={{ position: 'relative', flex: 1 }}>
+            <ZoButton
+              className="customer-details-add-customer-button font-semiBold"
+              label={
+                isLoading
+                  ? 'Adding...'
+                  : isEdit
+                  ? 'Update Customer'
+                  : 'Add Customer'
+              }
+              variant="primary"
+              size="medium"
+              shape="squared"
+              startIcon={isLoading ? null : <Check size={20} />}
+              isLoading={isLoading}
+              // disabled={isLoading || isLoadingProduct}
+              onClick={() => {
+                submitForm(formData);
+              }}
+            />
+            {[4, 10].includes(currentTourStepIndex) && (
+              <CustomBeacon style={{ top: '10%', left: '50%' }} />
+            )}
+          </div>
         </div>
       </form>
     </div>

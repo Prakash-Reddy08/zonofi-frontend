@@ -6,6 +6,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import { Divider } from 'react-native-paper';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 import { InfoTooltip } from '../info-tooltip/info-tooltip';
+import { I18nNamespace } from '@zonofi/i18n';
 
 export interface DetailsItemProps {
   heading?: string;
@@ -27,6 +28,7 @@ export interface DetailsItemProps {
   tooltip?: {
     path: string[];
     dataKey: string;
+    namespace: I18nNamespace;
   };
 }
 
@@ -89,7 +91,11 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
               {truncateText(heading, 15, ellipsisEnabled)}
             </Text>
             {tooltip && (
-              <InfoTooltip path={tooltip.path} title={tooltip.dataKey} />
+              <InfoTooltip
+                namespace={tooltip.namespace}
+                path={tooltip.path}
+                title={tooltip.dataKey}
+              />
             )}
           </View>
         )}
