@@ -824,21 +824,23 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const getCampaignFrequencyText = () => {
-    const datePart = campaignData?.campaignFrequency?.startDate;
-    const timePart = campaignData?.campaignFrequency?.startTime;
-    const dateTimeString = `${datePart} ${timePart || '00:00:00'}`;
-    const date = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss');
-
-    const startDate = dayjs(date, 'DD/MM/YYYY HH:mm:ss')?.format(
+    const datePart = dayjs(
+      campaignData?.campaignFrequency?.startDate,
       'DD/MM/YYYY HH:mm:ss'
+    )?.format('DD/MM/YYYY');
+    const timePart = dayjs(
+      campaignData?.campaignFrequency?.startTime,
+      'HH:mm:ss'
+    )?.format('HH:mm:ss');
+    const dateTimeString = `${datePart} ${timePart === 'Invalid Date' ? '00:00:00' : timePart}`;
+
+    const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')?.format(
+      'DD/MM/YYYY hh:mm A'
     );
     switch (campaignData?.campaignFrequency?.repeatType) {
       case RepeatTypeEnum.DAY:
         return campaignData?.campaignFrequency?.repeatFrequency === '1'
-          ? `Occurs every day starting ${dayjs(
-              campaignData?.campaignFrequency?.startDate,
-              'DD/MMYYYY HH:mm:ss'
-            )?.valueOf()}`
+          ? `Occurs every day starting ${startDate}`
           : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} days starting ${startDate}
         `;
       case RepeatTypeEnum.WEEK:
