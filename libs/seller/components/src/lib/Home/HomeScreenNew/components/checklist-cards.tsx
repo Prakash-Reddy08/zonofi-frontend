@@ -18,13 +18,8 @@ import _ from 'lodash';
 import { ZoButton } from '@zonofi/zo-components';
 import { useChecklistCards } from './useChecklistCards';
 
-export const ChecklistCards: React.FC<{
-  setIsWabaSetupDrawerOpen: (val: boolean) => void;
-}> = ({ setIsWabaSetupDrawerOpen }) => {
-  const { completionStatus, toKebabCase } = useChecklistCards(
-    setIsWabaSetupDrawerOpen,
-    setIsWabaSetupDrawerOpen
-  );
+export const ChecklistCards: React.FC = () => {
+  const { completionStatus, toKebabCase } = useChecklistCards();
 
   const navigate = useNavigate();
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
@@ -80,15 +75,13 @@ export const ChecklistCards: React.FC<{
                   dispatch(updateIsTourActive(true));
                   dispatch(updateActiveTourTooltipIndex(0));
                   dispatch(updateActiveTourModuleIndex(idx));
-                  activeTourModuleIndex !== idx &&
-                    dispatch(updateActiveChecklistItemIndex(0));
+                  dispatch(
+                    updateActiveChecklistItemIndex(
+                      item?.initialChecklistItemToBeActive
+                    )
+                  );
 
-                  if (item?.name === 'Set Up WABA') {
-                    console.log('setting waba setup drawer open 87555');
-                    setIsWabaSetupDrawerOpen(true);
-                  } else if (
-                    _.startCase(item.name) in RedirectChecklistRoutes
-                  ) {
+                  if (_.startCase(item.name) in RedirectChecklistRoutes) {
                     console.log('navigating to : 87555', item?.name);
                     navigate(
                       RedirectChecklistRoutes[_.startCase(item.name)].route

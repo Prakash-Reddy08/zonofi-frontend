@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
@@ -27,7 +27,6 @@ import {
   KebabMenu,
   ZoButton,
 } from '@zonofi/zo-components';
-import { EmptyView } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   DayWiseReport,
@@ -39,11 +38,7 @@ import {
   updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
-  getShowChecklistSidebar,
   useAppSelector,
-  getChecklistSidebarCompletionStatus,
-  getUserId,
-  updateActiveChecklistItemIndex,
   getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -89,9 +84,6 @@ export const CampaignScreen: React.FC<{}> = () => {
         <div
           className="campaign-screen-img-desc"
           onClick={() => {
-            dispatch(
-              updateActiveChecklistItemIndex(activeChecklistItemIndex + 1)
-            );
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
