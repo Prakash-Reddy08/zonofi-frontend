@@ -77,7 +77,6 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
     //     el = document.querySelector('.tour-customer-add-drawer');
     //     if (el) {
     //       console.log('found element after add customer click : ', el);
-    //       dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
     //       clearInterval(waitForElement);
     //     }
     //   }, 300);
@@ -149,6 +148,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             onClick={() => {
               setIsOpenDrawer({ open: true, type: 'new' });
               setPopup(false);
+              dispatch(
+                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+              );
               setSelectedAction(
                 selectedAction === CustomerActions.AddCustomer
                   ? ''
