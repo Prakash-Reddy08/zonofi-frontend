@@ -199,6 +199,7 @@ export const useCFACustomerWiseProductReport = () => {
     isSearchLoading: reportSearchResponse?.isLoading,
     isEnterLoading: reportEnterResponse?.isLoading,
     isDataLoading: reportResponse?.isLoading,
+    isApiUninitialised: reportResponse?.isUninitialized,
   };
 
   const filters = [

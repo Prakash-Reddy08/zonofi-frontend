@@ -15,13 +15,14 @@ import {
   useLazyGetUserChannelGroupsQuery,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
-import {finService} from '@zonofi/shared';
+import { finService } from '@zonofi/shared';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
 import Intercom from '@intercom/messenger-js-sdk';
+import { isEmpty } from 'lodash';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -69,27 +70,20 @@ function Routes() {
     };
   }, []);
 
-  
-
- useEffect(() => {
-  if (isAuthenticated) {
-   finService.trackNavigation({ location  });
-  }
-}, [location]);
-
-
-
   useEffect(() => {
     if (isAuthenticated) {
+      finService.trackNavigation({ location });
+    }
+  }, [location]);
+
+  useEffect(() => {
+    if (isAuthenticated && !isEmpty(workspaceId)) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
       finService.init('orq3qg0n', {
-        
-          app_id: 'orq3qg0n',  
-          email: userData?.email,
-          name: userData?.firstName + ' ' + userData?.lastName,
-          user_id: userData?.id,
-      
-       
+        app_id: 'orq3qg0n',
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        user_id: userData?.id,
       });
     }
   }, [workspaceId, isAuthenticated]);
@@ -102,8 +96,6 @@ function Routes() {
     suppressLeaveEvents: true,
     logVerbosity: true,
   });
-
-
 
   return (
     <PubNubProvider client={pubnub}>

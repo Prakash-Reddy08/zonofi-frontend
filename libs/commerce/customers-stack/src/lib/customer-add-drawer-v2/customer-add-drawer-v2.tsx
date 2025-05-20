@@ -20,6 +20,9 @@ import {
   TimeFormatEnum,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -137,6 +140,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     customAttributes: {},
   });
   const [customFields, setCustomFields] = useState<CustomerAttribute[]>([]);
+
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -536,6 +542,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
+            dispatch(updateShowChecklistCompletionModal(0));
           });
       }
     } catch (e) {

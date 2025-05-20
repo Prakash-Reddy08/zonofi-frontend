@@ -439,6 +439,11 @@ export enum ChannelTypeEnum {
   ZOAI = 'zo.ai',
 }
 
+export type ThreadTypeEnum =
+  | ChannelTypeEnum.CUSTOMERTHREAD
+  | ChannelTypeEnum.ISSUETHREAD
+  | ChannelTypeEnum.GROUPTHREAD;
+
 export enum RemoveThreadAction {
   MAKEADMIN = 'MakeAdmin',
   ADMIN = 'admin',

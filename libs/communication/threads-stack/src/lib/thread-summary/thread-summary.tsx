@@ -67,7 +67,7 @@ export const ThreadSummary: React.FC = () => {
   const { getChannelDetails } = useGetChannelDetails({});
   const channel = useAppSelector(getCurrentChannel);
 
-  const customerSegment = channel?.customerInfo?.customer_segment;
+  const customerSegment = channel?.customerInfo?.segments;
   const updatedChipSegment = customerSegment?.map((each) => ({
     text: each?.channelName,
   }));
@@ -290,7 +290,7 @@ export const ThreadSummary: React.FC = () => {
       name: channel?.customerIsLoading ? '-----' : customer?.name ?? 'N/A',
       mobile: channel?.customerIsLoading
         ? '-----'
-        : customer?.phone || customer?.mobile,
+        : customer?.phone || customer?.mobile || customer?.telephone,
       email: channel?.customerIsLoading ? '-----' : customer?.email ?? 'N/A',
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);

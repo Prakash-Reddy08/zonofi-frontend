@@ -31,9 +31,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   }, [loggedInUserType]);
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
-  const shouldChecklistSidebarBeRendered =
-    useAppSelector(getIsTourActive) &&
-    location.pathname !== ALL_ROUTES.HOME_PAGE.path;
+  const isTourActive = useAppSelector(getIsTourActive);
 
   if (['super-admin', 'support'].includes(loggedInUserType))
     return <AdminSidebar {...props} />;
@@ -42,7 +40,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
     <div
       className="sidebar-root"
       style={
-        shouldChecklistSidebarBeRendered
+        isTourActive
           ? {
               margin: 0,
               borderRadius: 0,
@@ -50,7 +48,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           : {}
       }
     >
-      {shouldChecklistSidebarBeRendered ? (
+      {isTourActive ? (
         <ChecklistDrawer />
       ) : (
         <SidebarPrimary
@@ -59,7 +57,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           selectedKey={selectedKey}
         />
       )}
-      {selectedKey !== 'home' && !shouldChecklistSidebarBeRendered && (
+      {selectedKey !== 'home' && !isTourActive && (
         <SidebarSecondary selectedKey={selectedKey} />
       )}
     </div>

@@ -355,7 +355,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
           />
         </div>
         <div className="waba-setup-content">
-          <div className="waba-setup-content-wrapper">
+          <div className="waba-setup-content-wrapper tour-waba-setup-content-wrapper">
             {wabaSetupStarted &&
               !wabaSetupDone &&
               !wabaSetupFailed &&

@@ -1,0 +1,352 @@
+import React, { useEffect } from 'react';
+import { Text } from 'react-native';
+import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  dispatch,
+  CustomerActions,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+  updateIsTourActive,
+  getActiveTourTooltipIndex,
+} from '@zonofi/seller-rtk-store';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
+import { Button } from '@mui/material';
+
+interface CreateCustomerDropdownProps {
+  dropdownRef: React.RefObject<HTMLDivElement>;
+  popup: boolean;
+  setPopup: React.Dispatch<React.SetStateAction<boolean>>;
+  setFormEdited: React.Dispatch<React.SetStateAction<boolean>>;
+  isOpenDrawer: { open: boolean; type: string };
+  setIsOpenDrawer: React.Dispatch<
+    React.SetStateAction<{ open: boolean; type: string }>
+  >;
+  setSelectedAction: React.Dispatch<React.SetStateAction<string>>;
+  selectedAction: string;
+  goToUploadOrder: () => void;
+  goToSyncCustomers: () => void;
+  goToUploadCustomersHistory: () => void;
+  downloadCustomerList: () => void;
+  setAssignSegments: React.Dispatch<React.SetStateAction<boolean>>;
+  setBulkInvite: React.Dispatch<React.SetStateAction<boolean>>;
+  setRemoveSegments: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
+  dropdownRef,
+  popup,
+  setPopup,
+  setFormEdited,
+  isOpenDrawer,
+  setIsOpenDrawer,
+  setSelectedAction,
+  selectedAction,
+  goToUploadOrder,
+  goToSyncCustomers,
+  goToUploadCustomersHistory,
+  downloadCustomerList,
+  setAssignSegments,
+  setBulkInvite,
+  setRemoveSegments,
+}) => {
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
+  useEffect(() => {
+    if (popup) {
+      if (activeTourTooltipIndex === 6) {
+        let el;
+        dispatch(updateIsTourActive(false));
+        let waitForElement = setInterval(() => {
+          el = document.querySelector('.tour-customer-dropdown-add-button');
+          if (el) {
+            console.log('found element after add customer : ', el);
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+            clearInterval(waitForElement);
+          }
+        }, 300);
+      }
+      if (activeTourTooltipIndex === 7) {
+        dispatch(updateIsTourActive(true));
+      }
+    }
+    if (activeTourTooltipIndex === 7 && isOpenDrawer.open) {
+      let el;
+      dispatch(updateIsTourActive(false));
+      let waitForElement = setInterval(() => {
+        el = document.querySelector('.create-customers-auto-fill-data');
+        if (el) {
+          console.log('found element after add customer click : ', el);
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          clearInterval(waitForElement);
+        }
+      }, 300);
+    }
+    if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
+      dispatch(updateIsTourActive(true));
+    }
+  }, [activeTourTooltipIndex, popup, isOpenDrawer]);
+
+  return (
+    <div ref={dropdownRef}>
+      <div
+        className="create-customer-button tour-add-customer-selector"
+        onClick={() => {
+          setPopup(!popup);
+          setFormEdited(false);
+        }}
+      >
+        <Button
+          variant="outlined"
+          startIcon={
+            <img
+              src={SHARED_SVGS.AddCircleIconBlue}
+              width={18}
+              height={18}
+              alt=""
+            />
+          }
+          endIcon={
+            <img
+              src={SHARED_SVGS.ArrowDownBlue}
+              alt=""
+              style={{
+                transition: 'transform 0.3s ease',
+                transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
+              }}
+            />
+          }
+          sx={{
+            // borderColor: '#78c4ef',
+            color: '#33A7E8',
+            textTransform: 'none',
+            backgroundColor: popup ? '#e8f4fb' : '#e8f4fb',
+            borderColor: popup ? '#78c4ef' : 'transparent',
+            '&:hover': {
+              backgroundColor: '#e0f2fe',
+              borderColor: '#33A7E8',
+            },
+            fontSize: {
+              xs: 14, // Default for extra small screens
+              sm: 14, // Small screens
+              md: 14, // Medium screens
+              lg: 14, // Large screens (up to 1440px)
+              xl: 16, // Extra large screens (1441px and above)
+            },
+          }}
+        >
+          <span className="primary-font-semibold">Add Customer</span>
+        </Button>
+      </div>
+      {popup && (
+        <div className="create-customer-pop-up">
+          <div
+            className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-dropdown-add-button"
+            onClick={() => {
+              setIsOpenDrawer({ open: true, type: 'new' });
+              setPopup(false);
+              setSelectedAction(
+                selectedAction === CustomerActions.AddCustomer
+                  ? ''
+                  : CustomerActions.AddCustomer
+              );
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.AddCircleBlackIcon}
+              width={18}
+              height={18}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+              {CustomerActions.AddCustomer}
+            </Text>
+          </div>
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              setSelectedAction(
+                selectedAction === CustomerActions.BulkUpload
+                  ? ''
+                  : CustomerActions.BulkUpload
+              );
+              goToUploadOrder();
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.BulkUploadIcon}
+              width={18}
+              height={18}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              {CustomerActions.BulkUpload}
+            </Text>
+          </div>
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              goToUploadOrder();
+              setSelectedAction(
+                selectedAction === CustomerActions.SyncFromWhatApp
+                  ? ''
+                  : CustomerActions.SyncFromWhatApp
+              );
+              goToSyncCustomers();
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.WhatsAppIconComponent}
+              width={18}
+              height={18}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              {CustomerActions.SyncFromWhatApp}
+            </Text>
+          </div>
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              goToUploadCustomersHistory();
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.UploadHistory}
+              height={18.5}
+              width={18.5}
+              colors={{
+                fill: '#3E3C3C',
+              }}
+            />
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+              Bulk Upload History
+            </Text>
+          </div>
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              setSelectedAction(
+                selectedAction === CustomerActions.DownloadCustomers
+                  ? ''
+                  : CustomerActions.DownloadCustomers
+              );
+              downloadCustomerList();
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.Download}
+              height={18}
+              width={18}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+              Download Customers
+            </Text>
+          </div>
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              setSelectedAction(
+                selectedAction === CustomerActions.AssignSegments
+                  ? ''
+                  : CustomerActions.AssignSegments
+              );
+              setAssignSegments(
+                selectedAction === CustomerActions.AssignSegments ? false : true
+              );
+              setBulkInvite(false);
+              setRemoveSegments(false);
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.EditPencilBlackIcon}
+              width={18}
+              height={18}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Assign Segments/Routes
+            </Text>
+          </div>
+          <div
+            style={{
+              height: '1px',
+              width: '100%',
+              marginBlock: '4px',
+              backgroundColor: 'rgb(240, 240, 240)',
+            }}
+          />
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              setSelectedAction(
+                selectedAction === CustomerActions.RemoveSegments
+                  ? ''
+                  : CustomerActions.RemoveSegments
+              );
+              setRemoveSegments(
+                selectedAction === CustomerActions.RemoveSegments ? false : true
+              );
+              setBulkInvite(false);
+              setAssignSegments(false);
+              setPopup(false);
+            }}
+          >
+            <Icon
+              name="minuscircleo"
+              type="antdesign"
+              size={16}
+              color="#DD360C"
+            />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  color: '#DD360C',
+
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Remove Segments/Routes
+            </Text>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

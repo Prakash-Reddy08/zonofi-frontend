@@ -374,7 +374,8 @@ export const PriceList: React.FC = () => {
           flexDirection: 'column',
         }}
       >
-        {!searchKey && priceListResonse.isLoading ? (
+        {(!searchKey && priceListResonse.isLoading) ||
+        priceListResonse?.isUninitialized ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>

@@ -9,6 +9,7 @@ import {
   SHARED_PNGS,
   EmptyViewNew,
 } from '@zonofi/shared';
+import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
@@ -565,9 +566,9 @@ export const ProductsScreen: React.FC = () => {
         showAddToCart={selectedTab !== 1}
         fetchProducts={getProducts}
         onOpenEditDrawer={() => {
-          setEditOpenedFromList(false);
-          setIsOpenDeatilsDrawer(false);
-          setIsOpenDrawer({ open: true, type: 'edit' });
+          //   setEditOpenedFromList(false);
+          //   setIsOpenDrawer({ open: true, type: 'edit' });
+          onClickEdit(selectedId, selectedProductId);
         }}
         productId={selectedProductId}
       />

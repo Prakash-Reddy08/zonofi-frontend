@@ -3,7 +3,12 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './sidebar-tour-header.scss';
 
-export const SidebarTourHeader: React.FC<any> = ({
+interface SidebarTourHeaderProps {
+  handleClose: () => void;
+  completed: number;
+}
+
+export const SidebarTourHeader: React.FC<SidebarTourHeaderProps> = ({
   handleClose,
   completed,
 }) => {

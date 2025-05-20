@@ -1,9 +1,8 @@
-import React from 'react';
+import React, { CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   dispatch,
   updateIsTourActive,
-  Expanded,
   updateActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
@@ -12,9 +11,7 @@ import _ from 'lodash';
 import { mainChecklistItems, redirectChecklistRoutes } from '../constants';
 import { useTourCompletionModal } from '../hooks/use-tour-completion-modal';
 
-export const TourCompletionModal: React.FC<{
-  openModalWithChecklistCompletionStatus: any;
-}> = ({ openModalWithChecklistCompletionStatus }) => {
+export const TourCompletionModal: React.FC = () => {
   const {
     currentStage,
     restartJourney,
@@ -25,9 +22,29 @@ export const TourCompletionModal: React.FC<{
     activeChecklistItem,
     isAnimating,
     toKebabCase,
-  } = useTourCompletionModal(openModalWithChecklistCompletionStatus);
+    completeCurrentTour, // Add this to your hook
+  } = useTourCompletionModal();
 
-  const navigate = useNavigate();
+  const visibleCards = cardStack.filter((item) => !completionStatus[item.name]);
+
+  const getCardStyle = (index: number) => {
+    const isTop = index === 0; // First visible card is always top
+    const isCompleted = completionStatus[cardStack[index].name];
+
+    return {
+      zIndex: visibleCards.length - index,
+      left: `${index * 75}px`,
+      transition: isAnimating ? 'all 0.6s ease' : 'none',
+      transform: isTop ? 'scale(1)' : 'scale(0.95)',
+      opacity: isTop ? 1 : 0.7,
+      filter: isTop ? 'none' : 'blur(2px)',
+      pointerEvents: isTop ? 'auto' : 'none',
+      ...(isCompleted && {
+        transform: 'translateX(-100px) scale(0.9)',
+        opacity: 0,
+      }),
+    };
+  };
 
   return (
     <div className="modal-container-joyride">
@@ -46,7 +63,7 @@ export const TourCompletionModal: React.FC<{
           )}
           {restartJourney && (
             <span className="modal-container-joyride-header-content-restart">
-              Explore {restartJourney} Again
+              Explore {restartJourney} Journey Again
             </span>
           )}
         </div>
@@ -55,22 +72,18 @@ export const TourCompletionModal: React.FC<{
         Or click below to start with Manage Catalogue Listing
       </span>
       <div className="modal-container-joyride-card-stack-container">
-        {mainChecklistItems?.map((item, idx) => {
-          console.log('testing checklist-items from map : ', item);
-
-          const positionIndex =
-            (idx - topCardIndex + cardStack.length) % cardStack.length;
-          const isTop = positionIndex === 0;
+        {cardStack?.map((item, idx) => {
+          const isTop =
+            (idx - topCardIndex + cardStack.length) % cardStack.length === 0;
+          const isCompleted = completionStatus[item.name];
 
           return (
             <div
-              key={`${item.name}-${idx}`} // Use a unique ID if available
-              className={`card-stack-item ${isTop ? 'top' : ''}`}
-              style={{
-                zIndex: cardStack.length - positionIndex,
-                left: `${positionIndex * 75}px`,
-                transition: isAnimating ? 'all 0.6s ease' : 'none',
-              }}
+              key={`${item.name}-${idx}`}
+              className={`card-stack-item ${isTop ? 'top' : ''} ${
+                isCompleted ? 'completed' : ''
+              }`}
+              style={getCardStyle(idx) as CSSProperties}
               onClick={(e) => {
                 if (!isTop) return;
                 e.stopPropagation();
@@ -78,24 +91,17 @@ export const TourCompletionModal: React.FC<{
               }}
             >
               <div
-                className={`${
+                className={
                   activeChecklistItem === idx
                     ? 'border-container-selected'
                     : 'border-container'
-                }`}
+                }
               >
-                <div
-                  className={`home-screen-new-container-body-steps-item`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveChecklistItem(idx);
-                  }}
-                >
+                <div className="home-screen-new-container-body-steps-item">
                   <div className="home-screen-new-container-body-steps-item-body">
                     <span className="home-screen-new-container-body-steps-item-body-label">
                       Step {idx + 1}
                     </span>
-
                     <div className="home-screen-new-container-body-steps-item-body-container">
                       <img
                         src={SHARED_PNGS[item.imageKey]}
@@ -115,15 +121,14 @@ export const TourCompletionModal: React.FC<{
 
                   <ZoButton
                     label={item?.buttonName}
-                    disabled={!(topCardIndex === idx)}
+                    disabled={!isTop}
                     onClick={async (e) => {
                       e.stopPropagation();
                       dispatch(updateIsTourActive(true));
                       dispatch(updateActiveChecklistItemIndex(-1));
+                      completeCurrentTour(); // Trigger the card transition
                       if (_.startCase(item.name) in redirectChecklistRoutes) {
-                        navigate(
-                          redirectChecklistRoutes[_.startCase(item.name)].route
-                        );
+                        // navigate(redirectChecklistRoutes[_.startCase(item.name)].route);
                       }
                     }}
                     startIcon={

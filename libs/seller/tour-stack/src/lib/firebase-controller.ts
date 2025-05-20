@@ -18,7 +18,7 @@ export const getTourProgress = async () => {
   const checklistRef = collection(
     globalThis.sellerFirebasedb,
     'users',
-    '37637d24-2cc3-41d5-850d-81f2b2c44ee4',
+    userId,
     'checklist'
   );
   const snapshot = await getDocs(checklistRef);

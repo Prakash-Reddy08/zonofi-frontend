@@ -9,6 +9,7 @@ import {
   getActiveTourTooltipIndex,
   getActiveTourModuleIndex,
   getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
@@ -27,9 +28,11 @@ export const TourController: React.FC = () => {
     joyrideRef,
     openModal,
     setOpenModal,
-    openModalWithChecklistCompletionStatus,
+    openCompletionModal,
     waitForDrawer,
   } = useTourController();
+
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const steps = useMemo(() => {
     console.log(
@@ -39,13 +42,15 @@ export const TourController: React.FC = () => {
       TourTooltipData(
         waitForDrawer,
         activeTourTooltipIndex,
-        activeChecklistItemIndex
+        activeChecklistItemIndex,
+        tourDataFromFirebase
       )[activeTourModuleIndex]
     );
     return TourTooltipData(
       waitForDrawer,
       activeTourTooltipIndex,
-      activeChecklistItemIndex
+      activeChecklistItemIndex,
+      tourDataFromFirebase
     )[activeTourModuleIndex];
   }, [waitForDrawer, activeTourTooltipIndex, activeTourModuleIndex]);
 
@@ -114,13 +119,7 @@ export const TourController: React.FC = () => {
       <Modal
         open={openModal}
         onClickClose={() => setOpenModal(false)}
-        modalContent={
-          <TourCompletionModal
-            openModalWithChecklistCompletionStatus={
-              openModalWithChecklistCompletionStatus
-            }
-          />
-        }
+        modalContent={<TourCompletionModal />}
         customModalCloseButtonStyle={{ display: 'none' }}
         customModalStyle={{
           display: 'flex',

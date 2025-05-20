@@ -306,6 +306,7 @@ export const useSalesLeaderboardReport = () => {
     isSearchLoading: salesLeaderboardSearchResponse?.isLoading,
     isEnterLoading: salesLeaderboardEnterResponse?.isLoading,
     isDataLoading: salesLeaderboardResponse?.isLoading,
+    isApiUninitialised: salesLeaderboardResponse?.isUninitialized,
   };
 
   return {

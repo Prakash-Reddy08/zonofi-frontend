@@ -6,14 +6,12 @@ import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   ChannelTypeEnum,
+  ThreadTypeEnum,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
 interface ThreadsTabBarProps {
-  handleChange: (
-    event: React.SyntheticEvent,
-    newValue: ChannelTypeEnum
-  ) => void;
+  handleChange: (event: React.SyntheticEvent, newValue: ThreadTypeEnum) => void;
 }
 
 interface ThreadsTabBarDataProps {

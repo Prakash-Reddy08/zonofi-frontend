@@ -50,6 +50,9 @@ export const useSyncWhatsapp = () => {
   const [getConnectedUsersById, getConnectedUsersByIdResponse] =
     useLazyGetConnectedUsersDataApiQuery();
 
+  const [getExistedUsersById, existedUsersByIdResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
+
   const [updateWahaQrCode, updateWahaQrCodeResponse] =
     useLazyUpdateWahaQRCodeQuery();
 
@@ -123,7 +126,11 @@ export const useSyncWhatsapp = () => {
     //   default:
     //     return status;
     if (status === ConnectedUsersStatusEnum.WORKING) {
-      fetchContectedUserById(exisitUserId ?? '');
+      getExistedUsersById({
+        id: exisitUserId,
+        sellerWorkspaceId: workspaceId,
+      });
+
       setSelectedWahaId(exisitUserId ?? '');
       dispatch(
         updateActionToastData({
@@ -315,6 +322,19 @@ export const useSyncWhatsapp = () => {
     }
   }, [getConnectedUsersByIdResponse]);
 
+  useEffect(() => {
+    if (existedUsersByIdResponse?.data && existedUsersByIdResponse?.isSuccess) {
+      const connection = existedUsersByIdResponse?.data?.[0];
+      seIsQrConnectfetched({
+        fetched: true,
+        success: true,
+        name: connection?.displayName,
+        phone: connection?.whatsappPhoneNo,
+        profilePic: connection?.profilePic ?? '',
+      });
+    }
+  }, [existedUsersByIdResponse]);
+
   const onClickBack = () => {
     navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
   };
@@ -348,7 +368,8 @@ export const useSyncWhatsapp = () => {
       ) ?? [];
     const customers = selectedData?.map((item) => ({
       //@ts-ignore
-      ...(item?.name_match && !nameMatch?.find((x) => x?.id === item?.id)?.createNew
+      ...(item?.name_match &&
+      !nameMatch?.find((x) => x?.id === item?.id)?.createNew
         ? {
             inviteId:
               nameMatch?.find((x) => x?.id === item?.id)?.inviteId ?? '',
@@ -363,7 +384,8 @@ export const useSyncWhatsapp = () => {
         },
       ],
       customerDetails: {
-        ...(item?.name_match && !nameMatch?.find((x) => x?.id === item?.id)?.createNew
+        ...(item?.name_match &&
+        !nameMatch?.find((x) => x?.id === item?.id)?.createNew
           ? //@ts-ignore
             {
               inviteId:
@@ -380,6 +402,27 @@ export const useSyncWhatsapp = () => {
         customers: customers,
       },
     });
+  };
+
+  const getDescription = (updatedCount: number, createdCount: number) => {
+    let msg = '';
+    if (updatedCount > 0) {
+      const updatedMsg =
+        updatedCount === 1
+          ? `${updatedCount} customer updated`
+          : `${updatedCount} customers updated`;
+      msg = msg + updatedMsg;
+    }
+    if (createdCount > 0 && updatedCount > 0) {
+      msg = msg + ' and ';
+    }
+    if (createdCount > 0) {
+      const createdMsg =
+        createdCount === 1
+          ? `${createdCount} customer created`
+          : `${createdCount} customers created`;
+      msg = msg + createdMsg;
+    }
   };
 
   useEffect(() => {
@@ -410,7 +453,10 @@ export const useSyncWhatsapp = () => {
           updateActionToastData({
             visibility: true,
             title: 'Success',
-            description: `Customers Created Successfully`,
+            description: `${getDescription(
+              createBulkWAHACustomersResponse?.data?.customersUpdatedCount,
+              createBulkWAHACustomersResponse?.data?.customersCreatedCount
+            )} Successfully`,
             type: MultiToastType.SUCCESS,
           })
         );
