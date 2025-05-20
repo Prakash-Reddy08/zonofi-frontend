@@ -19,7 +19,10 @@ export const CreateSchemeScreen: React.FC = () => {
     selectedProduct,
     onSubmit,
     isLoading,
-    getPrimaryButtonStatus
+    getPrimaryButtonStatus,
+    fromSchemes,
+    setSelectedProductId,
+    selectedProductId
   } = useCreateScheme();
 
   return (
@@ -36,9 +39,11 @@ export const CreateSchemeScreen: React.FC = () => {
       <CreateSchemeDetails
         createSchemeData={createSchemeData}
         onChange={onChange}
+        fromSchemes={fromSchemes}
         selectedProduct={selectedProduct}
         currentStep={currentStep}
-      />
+        setSelectedProductId={setSelectedProductId} 
+        selectedProductId={selectedProductId}/>
     </div>
   );
 };

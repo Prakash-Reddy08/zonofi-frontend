@@ -111,20 +111,7 @@ export const useSyncWhatsapp = () => {
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.id;
 
-    // switch (status) {
-    //   case ConnectedUsersStatusEnum.FAILED:
-    //     return 'Failed';
-    //   case ConnectedUsersStatusEnum.SCAN_QR_CODE:
-    //     return 'Scan';
-    //   case ConnectedUsersStatusEnum.STARTING:
-    //     return 'Starting';
-    //   case ConnectedUsersStatusEnum.STOPPED:
-    //     return 'Failed';
-    //   case ConnectedUsersStatusEnum.active:
-    //   case ConnectedUsersStatusEnum.WORKING:
-    //     return 'Active Now';
-    //   default:
-    //     return status;
+
     if (status === ConnectedUsersStatusEnum.WORKING) {
       getExistedUsersById({
         id: exisitUserId,
