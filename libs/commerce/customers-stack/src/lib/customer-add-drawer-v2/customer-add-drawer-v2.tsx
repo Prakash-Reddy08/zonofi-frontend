@@ -148,7 +148,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
-  const isTourActive = useAppSelctor(getIsTourActive);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -749,6 +749,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       );
       setFormEdited(false);
       dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+      isTourActive &&
+        (() => {
+          const checklistItemId = tourDataFromFirebase?.find(
+            (tour) => tour.order === currentChecklistItemIndex
+          )?.id;
+          checklistItemId && updateTourProgress(checklistItemId);
+        })();
       dispatch(updateShowChecklistCompletionModal(1));
     }
     if (

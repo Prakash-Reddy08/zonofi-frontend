@@ -73,6 +73,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [customerDetails, setCustomerDetails] = useState<any>({});
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -229,7 +230,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           customerDetails={customerDetails}
           setSegmentDrawerType={setSegmentDrawerType}
           setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
-          setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
           assignActionHandler={assignActionHandler}
@@ -339,7 +339,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     <Drawer
       open={open}
       onClose={() => {
-        setOpenDrawer(false);
         setCustomerDetails({});
         closeDrawer();
       }}
