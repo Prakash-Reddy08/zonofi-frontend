@@ -699,7 +699,6 @@ export const PrincipalOrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isUninitialized ||
           response?.isLoading ||
-          importsResponse?.isUninitialized ||
           importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
           ) : (

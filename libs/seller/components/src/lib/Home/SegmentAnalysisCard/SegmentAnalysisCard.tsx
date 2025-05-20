@@ -81,7 +81,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     setDrillDown(false);
     setDefaultDrillDown?.(false);
     drilldownRef.current = false;
-  }, [selectedDate, metric, appliedFiltersData]);
+  }, [selectedDate, compare, metric, appliedFiltersData]);
 
   if (isLoading) {
     return (

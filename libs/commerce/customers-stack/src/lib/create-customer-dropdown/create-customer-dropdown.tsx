@@ -9,7 +9,7 @@ import {
   updateIsTourActive,
   getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { Button } from '@mui/material';
@@ -138,6 +138,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         >
           <span className="primary-font-semibold">Add Customer</span>
         </Button>
+        {activeTourTooltipIndex === 6 && (
+          <CustomBeacon style={{ top: '5%', left: '50%' }} />
+        )}
       </div>
       {popup && (
         <div className="create-customer-pop-up">
@@ -164,6 +167,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
               {CustomerActions.AddCustomer}
             </Text>
+            {activeTourTooltipIndex === 7 && (
+              <CustomBeacon style={{ top: '25%', left: '70%' }} />
+            )}
           </div>
           <div
             className="create-customer-pop-up-item"

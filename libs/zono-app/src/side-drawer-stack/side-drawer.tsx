@@ -1,5 +1,5 @@
-import React from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { LayoutChangeEvent, Platform, View } from 'react-native';
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
@@ -7,14 +7,17 @@ import {
 } from '@react-navigation/drawer';
 import { Text, Avatar } from '../common';
 import {
+  DevicePlatform,
   dispatch,
   getUserData,
+  getUserId,
   getWorkspace,
   logOut,
   store,
   useAppSelector,
   useGetLoggedInUserType,
   useLogoutMutation,
+  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -31,8 +34,9 @@ import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
-import { InviteUserType } from '../types';
+import { AppName, InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
+import { upperCase } from 'lodash';
 
 export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   const {
@@ -43,14 +47,30 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   } = useAppSelector(getUserData);
 
   const workspace = getWorkspace(store.getState());
+  const userId = useAppSelector(getUserId);
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
-  const [logout] = useLogoutMutation();
+  const [logout, logoutResponse] = useLogoutMutation();
+  const [updateFCMToken] = useUpdateFCMTokenMutation();
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
   };
+
+  useEffect(() => {
+    if (logoutResponse.isSuccess) {
+      dispatch(logOut());
+      updateFCMToken({
+        appName: AppName.SELLER,
+        devicePlatform: upperCase(Platform.OS) as DevicePlatform,
+        token: '',
+        userId: userId,
+        deviceId: '',
+        sellerWorkspaceId: workspace?.id,
+      });
+    }
+  }, [logoutResponse]);
 
   const profilePicTag = React.useMemo(() => {
     let tag = workspaceRoles?.[0];
@@ -76,7 +96,6 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
 
   const onLogout = () => {
     logout();
-    dispatch(logOut());
   };
 
   const topItem = [

@@ -17,6 +17,7 @@ import {
   TabNavigator,
   SHARED_SVGS,
   CustomBeacon,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Drawer } from '@mui/material';
@@ -419,9 +420,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             >
               {onClickEdit ? (
                 <div className="customer-details-drawer-edit-icon">
-                  <img
-                    src={SHARED_SVGS.EditPencilBlack}
-                    alt="edit-icon"
+                  <CustomSvg
+                    svg={SHARED_SVGS.EditPencilBlackComp}
+                    colors={{
+                      fill: currentTourStepIndex === 2 ? '#8c8c8c' : 'black',
+                    }}
                     className="edit-button-customer"
                     style={{
                       height: 20,
@@ -429,12 +432,14 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       padding: 8,
                     }}
                     onClick={() => {
-                      dispatch(
-                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                      );
-                      setIsCustomerDetailsDrawerOpen?.(false);
-                      onClickEdit &&
-                        onClickEdit(selectedId, customerCode ?? '');
+                      if (currentTourStepIndex !== 2) {
+                        dispatch(
+                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                        );
+                        setIsCustomerDetailsDrawerOpen?.(false);
+                        onClickEdit &&
+                          onClickEdit(selectedId, customerCode ?? '');
+                      }
                     }}
                   />
                   {currentTourStepIndex === 3 && <CustomBeacon />}
@@ -444,16 +449,22 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               <div
                 className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                  );
-                  setIsCustomerDetailsDrawerOpen?.(false);
+                  if (![2, 3].includes(currentTourStepIndex)) {
+                    dispatch(
+                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                    );
+                    setIsCustomerDetailsDrawerOpen?.(false);
+                  }
                 }}
+                onMouseLeave={handlePressOut}
               >
-                <img
-                  src={SHARED_SVGS.CloseIconNew}
-                  alt="close-icon"
-                  onMouseLeave={handlePressOut}
+                <CustomSvg
+                  svg={SHARED_SVGS.CloseIconNewComp}
+                  colors={{
+                    fill: [2, 3].includes(currentTourStepIndex)
+                      ? '#8c8c8c'
+                      : '#000',
+                  }}
                   className="close-button-customer"
                 />
               </div>

@@ -110,7 +110,7 @@ export const TourTooltipData = (
           </div>
         ),
         placement: 'left-start',
-        spotlightClicks: true,
+        spotlightClicks: false,
         offset: 0,
         data: {
           step: 2,
@@ -321,7 +321,7 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 3));
             dispatch(updateShowChecklistCompletionModal(1));
           },
         },
@@ -351,6 +351,12 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
         },
+      },
+      {
+        target: '.customer-details-add-customer-button',
+        disableBeacon: false,
+        content: null,
+        disableOverlay: true,
       },
       {
         target: '.modal-container-joyride',

@@ -33,6 +33,7 @@ import {
   useLazyGetConsumptionReportQuery,
   EpochScreenType,
   getEpochRangeWithScreen,
+  useTemplatListRefreshMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
@@ -145,6 +146,8 @@ export const useWhatsappTemplate = () => {
 
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
+  const [getTemplateListDataRefresh, getTemplateListDataRefreshResponse] =
+  useTemplatListRefreshMutation();
   const [deleteTemplateApi, deleteTemplateApiResponse] =
     useDeleteTemplateMutation();
   const [searchTemplateApi, searchTemplateApiResponse] =
@@ -429,6 +432,20 @@ export const useWhatsappTemplate = () => {
   }, [getTemplateListDataResponse]);
 
   useEffect(() => {
+    if (getTemplateListDataRefreshResponse && getTemplateListDataRefreshResponse?.isSuccess) {
+      // setWabaTemplateList(getTemplateListDataRefreshResponse?.data);
+    }
+  }, [getTemplateListDataRefreshResponse]);
+
+  const onRefreshTemplate = async () => {
+    await getTemplateListDataRefresh({
+      sellerWorkspaceId: workspaceId,
+      payload: {
+        waConfigId: id || '',
+      },
+    });
+  };
+  useEffect(() => {
     (async () => {
       await handleGetTemplateList(filters);
     })();
@@ -686,6 +703,7 @@ export const useWhatsappTemplate = () => {
     wabaTemplateConfig,
     consumptionMetricsResponse,
     metricSummary,
-    consumptionMtricColors
+    consumptionMtricColors,
+    onRefreshTemplate,
   };
 };
