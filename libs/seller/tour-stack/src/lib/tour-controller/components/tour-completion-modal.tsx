@@ -127,8 +127,8 @@ export const TourCompletionModal: React.FC = () => {
               >
                 <div className="home-screen-new-container-body-steps-item">
                   <div className="home-screen-new-container-body-steps-item-body">
-                    <span className="home-screen-new-container-body-steps-item-body-label">
-                      Step {idx + 1}
+                    <span className="primary-font-semibold home-screen-new-container-body-steps-item-body-label">
+                      Step {item.order}
                     </span>
                     <div className="home-screen-new-container-body-steps-item-body-container">
                       <img
@@ -137,10 +137,10 @@ export const TourCompletionModal: React.FC = () => {
                         className="home-screen-new-container-body-steps-item-body-container-image"
                       />
                       <div className="home-screen-new-container-body-steps-item-body-container-text">
-                        <span className="home-screen-new-container-body-steps-item-body-container-text-heading primary-font-semibold">
+                        <span className="primary-font-semibold home-screen-new-container-body-steps-item-body-container-text-heading primary-font-semibold">
                           {item?.name}
                         </span>
-                        <span className="home-screen-new-container-body-steps-item-body-container-text-subheading">
+                        <span className="primary-font-regular home-screen-new-container-body-steps-item-body-container-text-subheading">
                           {item?.description}
                         </span>
                       </div>
