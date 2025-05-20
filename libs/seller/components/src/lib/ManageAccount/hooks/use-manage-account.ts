@@ -95,10 +95,10 @@ export const useManageAccount = () => {
         body: {
           sellerWorkspaceId: workspaceId,
           workspaceId: workspaceId,
-          startDate: dayjs(threadsDateRange.startDate).format(
+          startTime: dayjs(threadsDateRange.startDate).format(
             'YYYY-MM-DDTHH:mm:ss[Z]'
           ),
-          endDate: dayjs(threadsDateRange.endDate).format(
+          endTime: dayjs(threadsDateRange.endDate).format(
             'YYYY-MM-DDTHH:mm:ss[Z]'
           ),
         },
