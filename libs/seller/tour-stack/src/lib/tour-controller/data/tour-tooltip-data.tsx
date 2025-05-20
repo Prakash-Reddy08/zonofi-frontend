@@ -318,7 +318,7 @@ export const TourTooltipData = (
       },
       {
         target: '.tour-customer-add-drawer',
-        spotlightPadding: 5,
+        spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">

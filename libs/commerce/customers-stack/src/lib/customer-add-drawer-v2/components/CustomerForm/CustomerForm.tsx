@@ -615,7 +615,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   )?.id;
                   checklistItemId && updateTourProgress(checklistItemId);
                 })();
-              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
             }}
           />
           <div style={{ position: 'relative', flex: 1 }}>
