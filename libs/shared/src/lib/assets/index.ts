@@ -513,6 +513,7 @@ import NoChannelDimensions from './pngs/no-channel-dimensions.png';
 import NoProductDimensions from './pngs/no-product-dimensions.png';
 import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
 import NoDownloadsImage from './pngs/no-downloads-image.png';
+import NoUnreadMessages from './pngs/no-unread-messages.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -647,6 +648,7 @@ export const SHARED_PNGS = {
   NoLocationDimensions,
   NoChannelDimensions,
   NoProductDimensions,
+  NoUnreadMessages,
 };
 
 export const SHARED_SVGS = {
