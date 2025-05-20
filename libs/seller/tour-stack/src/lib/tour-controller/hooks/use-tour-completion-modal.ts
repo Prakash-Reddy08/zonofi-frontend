@@ -1,20 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { mainChecklistItems } from '../constants';
 import {
+  getActiveTourModuleIndex,
   getShowChecklistCompletionModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { setTime } from 'react-datepicker/dist/date_utils';
 
 export const useTourCompletionModal = () => {
   const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
-
-  const [completionStatus, setCompletionStatus] = useState<any>({});
-  const [activeChecklistItem, setActiveChecklistItem] = useState<number | null>(
-    0
-  );
+  const currentChecklistModule = useAppSelector(getActiveTourModuleIndex);
 
   const [cardStack, setCardStack] = useState(mainChecklistItems);
-  const [topCardIndex, setTopCardIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const toKebabCase = (str: string) => {
@@ -25,46 +22,38 @@ export const useTourCompletionModal = () => {
   };
 
   const completeCurrentTour = () => {
-    setIsAnimating(true);
+    if (isAnimating) setTimeout(() => {}, 1000);
 
-    // Mark current card as completed
-    // Mark current top card as completed
-    setCompletionStatus((prev) => ({
-      ...prev,
-      [cardStack[topCardIndex].name]: true,
-    }));
-
+    setTimeout(() => setIsAnimating(true), 5000);
+    // Animation completes after 600ms
     setTimeout(() => {
-      // Move to next card
-      // No need to rotate, just update which card is top
-      // The next card will automatically become top since we filter completed cards
       setIsAnimating(false);
-    }, 600);
+    }, 2000);
   };
 
-  const rotateCards = useCallback(() => {
-    if (isAnimating) return;
+  const getCardSpacing = (idx: number, totalCards: number) => {
+    const containerWidth = 480; // Match your container width
+    const cardWidth = 280; // Your card width
+    const maxSpacing = 90; // Maximum spacing between cards
 
-    setIsAnimating(true);
+    if (totalCards <= 1) {
+      // Center single card
+      return (containerWidth - cardWidth) / 2;
+    }
 
-    // Animate all cards simultaneously
-    setTopCardIndex((prev) => (prev + 1) % cardStack.length);
+    // Calculate available space after accounting for card widths
+    const availableSpace = containerWidth - totalCards * cardWidth;
+    // Distribute space evenly between cards
+    const spacing = Math.min(maxSpacing, availableSpace / (totalCards - 1));
 
-    // Reset animation lock after transition completes
-    setTimeout(() => {
-      setIsAnimating(false);
-      // Optional: Move first card to end after animation
-      setCardStack((prev) => {
-        const [first, ...rest] = prev;
-        return [...rest, first];
-      });
-      setTopCardIndex(0); // Reset index since we rotated the array
-    }, 600); // Match this with your CSS transition duration
-  }, [cardStack.length, isAnimating]);
-
-  useEffect(() => {
-    setActiveChecklistItem(topCardIndex);
-  }, [topCardIndex]);
+    // Calculate position with centered alignment
+    return (
+      idx * (cardWidth + spacing) -
+      ((totalCards - 1) * (cardWidth + spacing)) / 2 +
+      containerWidth / 2 -
+      cardWidth / 2
+    );
+  };
 
   let currentStage;
   let restartJourney;
@@ -93,32 +82,22 @@ export const useTourCompletionModal = () => {
   }
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      setTopCardIndex((prev) => (prev + 1) % mainChecklistItems.length);
-    }, 5000); // 5 sec delay before first animation
-
-    return () => clearTimeout(timeout);
-  }, []);
-
-  useEffect(() => {
-    if (activeChecklistItem === null) {
-      setActiveChecklistItem(0);
-    } else {
-      setActiveChecklistItem(topCardIndex);
-    }
-  }, []);
+    setCardStack(
+      mainChecklistItems.slice(
+        currentChecklistModule,
+        mainChecklistItems.length
+      )
+    );
+  }, [currentChecklistModule]);
 
   return {
     currentStage,
     restartJourney,
-    topCardIndex,
     cardStack,
-    setActiveChecklistItem,
-    completionStatus,
-    activeChecklistItem,
     toKebabCase,
     isAnimating,
     setIsAnimating,
     completeCurrentTour,
+    getCardSpacing,
   };
 };
