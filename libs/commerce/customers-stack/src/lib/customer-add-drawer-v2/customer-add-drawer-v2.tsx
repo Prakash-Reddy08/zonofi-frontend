@@ -112,7 +112,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     routes: '',
 
     teamMember: '',
-    invited:'',
+    invited: '',
     address1: '',
     address2: '',
     pin: '',
@@ -455,21 +455,23 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           }),
           ...(isSwitchOn && {
             shippingAddress: {
-              shippingAddress1: formData.address1 || formData?.shippingCity || '',
+              shippingAddress1:
+                formData.address1 || formData?.shippingCity || '',
               shippingAddress2: formData.address2 || '',
-              city: formData?.shippingCity ||  '',
-              state: formData?.stateCode || formData?.state ||  '',
+              city: formData?.shippingCity || '',
+              state: formData?.stateCode || formData?.state || '',
               countryCode: 'IN',
               pincode: formData?.pin,
             },
           }),
 
           ...((formData?.shippingAddress1 || formData?.shippingPin) && {
-            shippingAddress: { 
-              shippingAddress1: formData?.shippingAddress1 ||formData?.shippingCity || '',
+            shippingAddress: {
+              shippingAddress1:
+                formData?.shippingAddress1 || formData?.shippingCity || '',
               shippingAddress2: formData?.shippingAddress2 || '',
               city: formData?.shippingCity || '',
-              state: formData?.shippingStateCode || formData?.state ||'',
+              state: formData?.shippingStateCode || formData?.state || '',
               countryCode: formData?.shippingCountry || '',
               pincode: formData?.shippingPin || '',
             },
@@ -693,6 +695,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         setFormEdited(true);
         setIsCustomerDetailsDrawerOpen?.(false);
         dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+        onCloseAddCustomerDrawer(true);
         dispatch(
           showToast({
             message: 'Customer edited successfully!',
@@ -707,7 +710,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           message: updateCustomerResponse?.data?.message.message,
         });
       }
-      onCloseAddCustomerDrawer(true);
     }
     if (updateCustomerResponse?.isError) {
       setErrorModal({
@@ -913,7 +915,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         segments: details?.segments || [],
         routes: details?.routes || [],
         teamMember: details?.teamMember || null,
-        invited:details?.inviteId
+        invited: details?.inviteId,
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
@@ -969,16 +971,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [fetchCustomerAttributesRes]);
 
-  React.useEffect(() => {}, [formData]);
-
-  //   useEffect(()=>{
-  //     if(getCustomerDetailsResponse?.isSuccess){
-  //         setFormData({
-  //             boxQty: getCustomerDetailsResponse?.data?.name
-  //         })
-  //     }
-  //   },[getCustomerDetailsResponse])
-
   return (
     <Drawer
       open={isOpenDrawer?.open}
@@ -1013,9 +1005,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 onSubmit={(formData) => {
                   handleCreateCustomer(formData);
                 }}
-                isLoading={updateCustomerResponse.isLoading || createCustomersAPIResponse.isLoading ||
-                  createNewCustomerAPIResponse.isLoading}
-
+                isLoading={
+                  updateCustomerResponse.isLoading ||
+                  createCustomersAPIResponse.isLoading ||
+                  createNewCustomerAPIResponse.isLoading
+                }
                 onCancel={() => {
                   onCloseAddCustomerDrawer(false);
                   dispatch(

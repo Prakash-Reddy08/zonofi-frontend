@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Text } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -6,7 +6,6 @@ import {
   CustomerActions,
   updateActiveTourTooltipIndex,
   useAppSelector,
-  updateIsTourActive,
   getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
@@ -14,7 +13,6 @@ import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 
 interface CreateCustomerDropdownProps {
-  dropdownRef: React.RefObject<HTMLDivElement>;
   popup: boolean;
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   setFormEdited: React.Dispatch<React.SetStateAction<boolean>>;
@@ -34,7 +32,6 @@ interface CreateCustomerDropdownProps {
 }
 
 export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
-  dropdownRef,
   popup,
   setPopup,
   setFormEdited,
@@ -50,7 +47,20 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   setBulkInvite,
   setRemoveSegments,
 }) => {
+  const dropdownRef = useRef(null);
+
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPopup(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
     <div ref={dropdownRef}>
@@ -60,6 +70,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           setPopup(!popup);
           setFormEdited(false);
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >
         <Button
