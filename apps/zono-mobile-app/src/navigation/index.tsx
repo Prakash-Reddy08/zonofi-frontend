@@ -184,6 +184,7 @@ export const RootNavigator = () => {
     };
 
     getUrl();
+    onMessagingInitialNotification();
   }, []);
 
   return (
@@ -192,7 +193,6 @@ export const RootNavigator = () => {
         ref={navigationRef}
         fallback={<Text>Loading ...</Text>}
         linking={linking}
-        onReady={onMessagingInitialNotification}
         onStateChange={(state) => {
           if (isNewrelicStarted) NewRelic.onStateChange(state);
         }}
