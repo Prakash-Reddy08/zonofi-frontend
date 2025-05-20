@@ -265,6 +265,7 @@ import EditPencilIcon from './svgs/edit.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
 import EditPencilBlack from './svgs/edit-pencil-black.svg';
+import { ReactComponent as EditPencilBlackComp } from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
@@ -714,6 +715,7 @@ export const SHARED_SVGS = {
   EditPencilIconWhite: EditPencilIconWhite,
   EditPencilIconWhiteComp: EditPencilIconWhiteComp,
   EditPencilBlack,
+  EditPencilBlackComp,
   ArrowLeftFC: ArrowLeftFC,
   DotmenuIcon,
   DotmenuActiveIcon,

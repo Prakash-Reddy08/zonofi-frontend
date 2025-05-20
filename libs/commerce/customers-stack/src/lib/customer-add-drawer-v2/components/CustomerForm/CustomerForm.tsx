@@ -630,7 +630,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 submitForm(formData);
               }}
             />
-            {[4, 10].includes(currentTourStepIndex) && (
+            {[4, 9].includes(currentTourStepIndex) && (
               <CustomBeacon style={{ top: '10%', left: '50%' }} />
             )}
           </div>
