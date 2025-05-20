@@ -195,30 +195,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
                   width: '320px',
                 }}
               />
-            ) : appliedSiftFilters &&
-              !isEmpty(
-                Object.entries(appliedSiftFilters).filter(
-                  ([key]) => key !== 'sortField'
-                )
-              ) ? (
-              <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoFilteredResults}
-                heading={'No Filter Results Found'}
-                text={'Adjust the filters to view relevant reports.'}
-                button={
-                  <ZoButton
-                    onClick={() => {
-                      dispatch(
-                        clearAppliedFiltersByScreen({
-                          screen: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
-                        })
-                      );
-                    }}
-                    label={'Clear Filter'}
-                    className="clear-filter-btn primary-font-semibold"
-                  />
-                }
-              />
             ) : (
               <EmptyViewNew
                 imageUrl={SHARED_PNGS.NoReportsImage}

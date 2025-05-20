@@ -45,6 +45,7 @@ export const TourTooltipData = (
         ),
         placement: 'top-end',
         spotlightClicks: false,
+
         data: {
           moduleStartTooltip: 1,
           step: 1,
@@ -157,25 +158,6 @@ export const TourTooltipData = (
         data: {
           step: 2,
           totalSteps: 3,
-          editButton: true,
-          onEditClick: async (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            const editCustomerButton = document.querySelector(
-              '.edit-button-customer'
-            ) as HTMLElement;
-            editCustomerButton?.click();
-            try {
-              await waitForDrawer('.joyride-edit-customer-drawer');
-              console.log('drawer data loaded ');
-              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
-            } catch (error) {
-              console.error('Tour progression failed:', error);
-            }
-          },
           buttonName: 'Skip',
           onSkipClick: (
             e: any,
@@ -327,7 +309,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.create-customers-auto-fill-data',
+        target: '.tour-customer-add-drawer',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">

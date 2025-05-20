@@ -23,6 +23,7 @@ import {
   updateShowChecklistCompletionModal,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -84,6 +85,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const [fetchCustomerAttributesReq, fetchCustomerAttributesRes] =
     useLazyFetchAllAttributesQuery();
   const [isSwitchOn, setIsSwitchOn] = useState(true);
+  const [updateCustomerAPI, updateCustomerResponse] =
+    useOrgsUpdateCustomersMutation();
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -109,7 +112,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     routes: '',
 
     teamMember: '',
-
+    invited:'',
     address1: '',
     address2: '',
     pin: '',
@@ -452,21 +455,21 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           }),
           ...(isSwitchOn && {
             shippingAddress: {
-              shippingAddress1: formData.address1 || '',
+              shippingAddress1: formData.address1 || formData?.shippingCity || '',
               shippingAddress2: formData.address2 || '',
-              city: formData?.shippingCity || '',
-              state: formData?.stateCode || '',
+              city: formData?.shippingCity ||  '',
+              state: formData?.stateCode || formData?.state ||  '',
               countryCode: 'IN',
               pincode: formData?.pin,
             },
           }),
 
           ...((formData?.shippingAddress1 || formData?.shippingPin) && {
-            shippingAddress: {
-              shippingAddress1: formData?.shippingAddress1 || '',
+            shippingAddress: { 
+              shippingAddress1: formData?.shippingAddress1 ||formData?.shippingCity || '',
               shippingAddress2: formData?.shippingAddress2 || '',
               city: formData?.shippingCity || '',
-              state: formData?.shippingStateCode || '',
+              state: formData?.shippingStateCode || formData?.state ||'',
               countryCode: formData?.shippingCountry || '',
               pincode: formData?.shippingPin || '',
             },
@@ -511,12 +514,16 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       // });
 
       if (isOpenDrawer?.type === 'edit') {
-        const payload = {
-          sellerWorkspaceId: workspaceId,
-          customers: [newCustomer],
-        };
+        // const payload = {
+        //   sellerWorkspaceId: workspaceId,
+        //   customers: [newCustomer],
+        // };
 
-        await createCustomersAPI(payload)
+        await updateCustomerAPI({
+          workspaceId: workspaceId,
+          inviteId: formData?.invited || customerId.toString() || '',
+          body: newCustomer,
+        })
           .unwrap()
           .then((res) => {
             console.log('res edit customer :', res);
@@ -542,7 +549,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
-            dispatch(updateShowChecklistCompletionModal(0));
+            dispatch(updateShowChecklistCompletionModal(1));
           });
       }
     } catch (e) {
@@ -678,10 +685,10 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     // }
   };
   useEffect(() => {
-    if (createCustomersAPIResponse?.isSuccess) {
+    if (updateCustomerResponse?.isSuccess) {
       if (
-        createCustomersAPIResponse?.data?.message ===
-        'All operations successful'
+        updateCustomerResponse?.data?.message ===
+        'customer updated successfully'
       ) {
         setFormEdited(true);
         setIsCustomerDetailsDrawerOpen?.(false);
@@ -694,21 +701,21 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             responseStatus: 'Success',
           })
         );
-      } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
+      } else if (updateCustomerResponse?.data?.message?.message) {
         setErrorModal({
           show: true,
-          message: createCustomersAPIResponse?.data?.errors[0]?.message,
+          message: updateCustomerResponse?.data?.message.message,
         });
       }
       onCloseAddCustomerDrawer(true);
     }
-    if (createCustomersAPIResponse?.isError) {
+    if (updateCustomerResponse?.isError) {
       setErrorModal({
         show: true,
-        message: createCustomersAPIResponse?.data?.message,
+        message: updateCustomerResponse?.data?.message,
       });
     }
-  }, [createCustomersAPIResponse]);
+  }, [updateCustomerResponse]);
 
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
@@ -906,6 +913,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         segments: details?.segments || [],
         routes: details?.routes || [],
         teamMember: details?.teamMember || null,
+        invited:details?.inviteId
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
@@ -1005,10 +1013,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 onSubmit={(formData) => {
                   handleCreateCustomer(formData);
                 }}
-                isLoading={
-                  createCustomersAPIResponse.isLoading ||
-                  createNewCustomerAPIResponse.isLoading
-                }
+                isLoading={updateCustomerResponse.isLoading || createCustomersAPIResponse.isLoading ||
+                  createNewCustomerAPIResponse.isLoading}
+
                 onCancel={() => {
                   onCloseAddCustomerDrawer(false);
                   dispatch(

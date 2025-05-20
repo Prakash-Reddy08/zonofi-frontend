@@ -43,6 +43,7 @@ interface CreateProductDropdownProps {
   setEnableProducts: (val: boolean) => void;
   setDisableProducts: (val: boolean) => void;
   goToUploadProductHistory: () => void;
+  setIsOpenDownloads: (val: boolean) => void;
 }
 
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
@@ -57,6 +58,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   setEnableProducts,
   setDisableProducts,
   goToUploadProductHistory,
+  setIsOpenDownloads,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -127,16 +129,16 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               alt=""
             />
           }
-          endIcon={
-            <img
-              src={SHARED_SVGS.ArrowDownBlue}
-              alt=""
-              style={{
-                transition: 'transform 0.3s ease',
-                transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-              }}
-            />
-          }
+          //   endIcon={
+          //     <img
+          //       src={SHARED_SVGS.ArrowDownBlue}
+          //       alt=""
+          //       style={{
+          //         transition: 'transform 0.3s ease',
+          //         transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
+          //       }}
+          //     />
+          //   }
           sx={{
             // borderColor: '#78c4ef',
             color: '#33A7E8',
@@ -214,7 +216,14 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Bulk Upload
             </Text>
           </div>
-
+          <div
+            style={{
+              width: '100%',
+              height: '1px',
+              backgroundColor: '#F0F0F0',
+              marginBlock: '4px',
+            }}
+          />
           <div
             className="create-product-pop-up-item"
             onClick={goToUploadProductHistory}
@@ -227,29 +236,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
               Bulk Upload History
-            </Text>
-          </div>
-          <div
-            className="create-product-pop-up-item"
-            onClick={() => {
-              setCategoryEdit(true);
-              setCategoryActionType('assign');
-              setPopup(false);
-            }}
-          >
-            <div style={{ marginLeft: -3 }}>
-              <CustomSvg
-                svg={Z_SVGS.PencilLarge}
-                colors={{
-                  fill: '#000',
-                }}
-                height={25}
-                width={25}
-              />
-            </div>
-
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
-              Assign Category
             </Text>
           </div>
           <div
@@ -278,6 +264,54 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
           <div
             className="create-product-pop-up-item"
             onClick={() => {
+              setIsOpenDownloads(true);
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.UploadHistory}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+              Download History
+            </Text>
+          </div>
+          <div
+            style={{
+              width: '100%',
+              height: '1px',
+              backgroundColor: '#F0F0F0',
+              marginBlock: '4px',
+            }}
+          />
+          <div
+            className="create-product-pop-up-item"
+            onClick={() => {
+              setCategoryEdit(true);
+              setCategoryActionType('assign');
+              setPopup(false);
+            }}
+          >
+            <div style={{ marginLeft: -3, display: 'flex' }}>
+              <CustomSvg
+                svg={Z_SVGS.PencilLarge}
+                colors={{
+                  fill: '#000',
+                }}
+                height={20}
+                width={20}
+              />
+            </div>
+
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+              Assign Category
+            </Text>
+          </div>
+          <div
+            className="create-product-pop-up-item"
+            onClick={() => {
               setEnableProducts(true);
               setDisableProducts(false);
               setPopup(false);
@@ -288,16 +322,15 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               colors={{
                 fill: '#000',
               }}
-              height={25}
-              width={25}
+              height={18}
+              width={18}
             />
 
             <Text
               style={[
                 { paddingLeft: 8, fontSize: 16 },
                 {
-                  color: '#DD360C',
-
+                  color: '#000',
                   paddingLeft: 8,
                 },
               ]}
@@ -325,8 +358,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               //@ts-ignore
               svg={SVGS.BlockSvg}
               colors={{}}
-              height={22}
-              width={22}
+              height={18}
+              width={18}
             />
 
             <Text
@@ -356,8 +389,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               colors={{
                 fill: '#DD360C',
               }}
-              height={22}
-              width={22}
+              height={18}
+              width={18}
             />
             <Text
               style={[

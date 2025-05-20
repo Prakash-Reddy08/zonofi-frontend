@@ -29,8 +29,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   LoggedInUserType,
-  getUserId,
-  getUserChannelGroups,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -46,7 +44,6 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
-import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
@@ -54,7 +51,6 @@ import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
 
 const AppNavigator: React.FC = () => {
-  const pubnub = usePubNub();
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const navigate = useNavigate();
@@ -62,15 +58,9 @@ const AppNavigator: React.FC = () => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
-  const userId = useAppSelector(getUserId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  const channelGroups = useAppSelector(getUserChannelGroups);
 
   useUpdateNavigateMethodsInStore();
-  useEffect(() => {
-    if (userId) pubnub.setUUID(userId);
-  }, [userId]);
-
   usePubnubListener();
   useHandleLastVisitTime();
 
@@ -165,23 +155,6 @@ const AppNavigator: React.FC = () => {
       });
     }
   }, []);
-
-  useEffect(() => {
-    if (pubnub && userId) {
-      try {
-        pubnub.setUUID(userId);
-
-        if (channelGroups.length !== 0) {
-          pubnub.subscribe({
-            channels: [],
-            channelGroups: channelGroups,
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  }, [channelGroups, userId]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);

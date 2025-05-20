@@ -11,7 +11,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import _ from 'lodash';
 import { Button } from '@mui/material';
 
 interface CreateCustomerDropdownProps {
@@ -53,46 +52,12 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
 }) => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
-  useEffect(() => {
-    if (popup) {
-      if (activeTourTooltipIndex === 6) {
-        let el;
-        dispatch(updateIsTourActive(false));
-        let waitForElement = setInterval(() => {
-          el = document.querySelector('.tour-customer-dropdown-add-button');
-          if (el) {
-            console.log('found element after add customer : ', el);
-            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-            clearInterval(waitForElement);
-          }
-        }, 300);
-      }
-      if (activeTourTooltipIndex === 7) {
-        dispatch(updateIsTourActive(true));
-      }
-    }
-    if (activeTourTooltipIndex === 7 && isOpenDrawer.open) {
-      let el;
-      dispatch(updateIsTourActive(false));
-      let waitForElement = setInterval(() => {
-        el = document.querySelector('.create-customers-auto-fill-data');
-        if (el) {
-          console.log('found element after add customer click : ', el);
-          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          clearInterval(waitForElement);
-        }
-      }, 300);
-    }
-    if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
-      dispatch(updateIsTourActive(true));
-    }
-  }, [activeTourTooltipIndex, popup, isOpenDrawer]);
-
   return (
     <div ref={dropdownRef}>
       <div
         className="create-customer-button tour-add-customer-selector"
         onClick={() => {
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           setPopup(!popup);
           setFormEdited(false);
         }}
@@ -149,6 +114,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             onClick={() => {
               setIsOpenDrawer({ open: true, type: 'new' });
               setPopup(false);
+              dispatch(
+                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+              );
               setSelectedAction(
                 selectedAction === CustomerActions.AddCustomer
                   ? ''

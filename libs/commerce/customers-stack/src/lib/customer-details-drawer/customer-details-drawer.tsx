@@ -8,6 +8,7 @@ import {
   dispatch,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -77,8 +78,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const salesView = selectedPrincipal?.type === 'S';
 
   const [isHovered, setIsHovered] = useState(false);
-  const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
+  // const [updateCustomerAPI, updateCustomerAPIResponse] =
+  //   useAddCustomersMutation();
+  const [updateCustomerAPI, updateCustomerResponse] =
+  useOrgsUpdateCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
@@ -212,7 +215,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     };
 
     try {
-      await createCustomersAPI(payload);
+      await   updateCustomerAPI({
+        workspaceId: workspaceId,
+        inviteId: workspaceId || '',
+        body: payload?.customers[0],
+      });
     } catch (error) {
       console.error('Failed to create customer:', error);
     }

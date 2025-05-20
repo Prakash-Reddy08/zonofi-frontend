@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { X, ChevronDown } from 'lucide-react';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { SHARED_SVGS, getTagItem, globalStyles } from '@zonofi/shared';
 
 interface CategoryOption {
   id: number;
@@ -71,8 +71,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
     }
   };
 
-  const handleRemoveCategory = (categoryId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleRemoveCategory = (categoryId: string) => {
     onChange(selectedCategories.filter((c) => c !== categoryId));
   };
 
@@ -163,18 +162,26 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         <div className="selected-categories">
           {selectedCategories.length > 0 ? (
             <div className="category-tags">
-              {selectedCategories.map((categoryId) => (
-                <span key={categoryId} className="category-tag">
-                  {getCategoryName(categoryId)}
-                  <button
-                    type="button"
-                    onClick={(e) => handleRemoveCategory(categoryId, e)}
-                    className="remove-category"
-                  >
-                    <X size={14} />
-                  </button>
-                </span>
-              ))}
+              {selectedCategories.map((categoryId) =>
+                // <span key={categoryId} className="category-tag">
+                //   {getCategoryName(categoryId)}
+                //   <button
+                //     type="button"
+                //     onClick={(e) => handleRemoveCategory(categoryId, e)}
+                //     className="remove-category"
+                //   >
+                //     <X size={14} />
+                //   </button>
+                // </span>
+                getTagItem(
+                  getCategoryName(categoryId),
+                  17,
+                  false,
+                  true,
+                  () => handleRemoveCategory(categoryId),
+                  SHARED_SVGS.CloseIconSmall
+                )
+              )}
             </div>
           ) : (
             <span className="placeholder">Select categories</span>
