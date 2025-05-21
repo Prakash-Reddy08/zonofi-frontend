@@ -194,7 +194,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         text="Search and pick the product you want to create a scheme for."
                         fontSize="14px"
                         fontColor="#8C8C8C"
-                        style={{...globalStyles.mB16}}
+                        style={{ ...globalStyles.mB16 }}
                       />
 
                       <div className="scheme-drawer-search">
@@ -202,7 +202,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         <input
                           type="text"
                           value={searchVal}
-                          placeholder="Search with Customer name or code"
+                          placeholder="Search with product name or sku"
                           onChange={(e) => {
                             onSearchProducts(e?.target?.value);
                           }}
@@ -243,12 +243,14 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                 return (
                                   <div
                                     className="scheme-drawer-search-card"
-                                    style={{...globalStyles.mB12}}
+                                    style={{ ...globalStyles.mB12 }}
                                     onClick={() => {
                                       option?.productVariantId &&
                                         setSelectedProductId(
                                           option?.productVariantId
                                         );
+                                      setSearchVal('');
+                                      setIsInputFocused(false);
                                     }}
                                   >
                                     <div>
@@ -291,6 +293,22 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                           )}
                         </div>
                       </div>
+                      {productListApiResponse?.data?.products &&
+                        productListApiResponse?.data?.products?.length > 0 && !hideDropdown && (
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              height: '100vh',
+                              width: '100vw',
+                            }}
+                            onClick={() => {
+                              setSearchVal('');
+                              setIsInputFocused(false);
+                            }}
+                          />
+                        )}
                     </div>
                   )}
                   {selectedProduct && (

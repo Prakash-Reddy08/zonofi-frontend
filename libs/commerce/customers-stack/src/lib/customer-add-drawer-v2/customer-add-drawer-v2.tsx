@@ -806,6 +806,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         inviteId: customerId?.toString(),
         includeInactive: true,
         includeCFA: true,
+        includeAttributes: true,
         customerCode: eachCustomerCode,
       });
     }
@@ -878,6 +879,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           ? customerDetails?.division[0]?.divisionCode
           : '',
         language: '',
+        customAttributes: customerDetails?.attributeValues || {},
       });
     }
   }, [customerDetailsRes]);
@@ -948,6 +950,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         routes: details?.routes || [],
         teamMember: details?.teamMember || null,
         invited: details?.inviteId,
+        customAttributes: details?.attributeValues,
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
@@ -1002,6 +1005,47 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       setCustomFields(attributes);
     }
   }, [fetchCustomerAttributesRes]);
+
+  useEffect(() => {
+    const attributeValues = formData.customAttributes || {};
+    const fields = customFields.map((item) => {
+      const attribute = attributeValues[item?.displayName || ''];
+      let value;
+      switch (item?.fieldType) {
+        case FieldTypeEnum.TEXT:
+        case FieldTypeEnum.NUMBER:
+        case FieldTypeEnum.DATE:
+        case FieldTypeEnum.PICKLIST:
+          value =
+            typeof attribute === 'string' || typeof attribute === 'number'
+              ? attribute
+              : '';
+          break;
+        case FieldTypeEnum.MULTI_PICKLIST:
+          value =
+            item?.attributeOptions?.map((option) => ({
+              optionId: option?.optionId || '',
+              textOptionValue: option?.textOptionValue || '',
+              isSelected: Array.isArray(attribute)
+                ? attribute.includes(option?.textOptionValue)
+                : false,
+            })) || [];
+          break;
+        default:
+          value = '';
+          break;
+      }
+      return {
+        ...item,
+        value: value,
+      };
+    });
+    setCustomFields(fields);
+  }, [formData.customAttributes]);
+
+  useEffect(() => {
+    console.log('customfields: ', customFields);
+  }, [customFields]);
 
   return (
     <Drawer

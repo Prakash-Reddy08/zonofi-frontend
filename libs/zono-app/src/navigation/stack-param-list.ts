@@ -140,6 +140,7 @@ export type BottomNavigationStackParamList = {
   };
   ThreadsScreen: {
     bottomInsets: number;
+    refetch?: boolean;
   };
   MoreOptionsScreen: {
     bottomInsets: number;

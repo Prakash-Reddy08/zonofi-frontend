@@ -13,6 +13,7 @@ interface ModalProps {
   onPrimaryClick?: () => void;
   onSecondaryClick?: () => void;
   isLoading?: boolean;
+  secondBtnDisable?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -25,6 +26,7 @@ export const Modal: React.FC<ModalProps> = ({
   onPrimaryClick,
   onSecondaryClick,
   isLoading,
+  secondBtnDisable,
 }) => {
   useEffect(() => {
     // Add event listener to handle escape key press
@@ -93,7 +95,7 @@ export const Modal: React.FC<ModalProps> = ({
               variant="primary"
               label={primaryBtnText}
               isLoading={isLoading}
-              disabled={isLoading}
+              disabled={isLoading || secondBtnDisable}
             />
           )}
         </div>
