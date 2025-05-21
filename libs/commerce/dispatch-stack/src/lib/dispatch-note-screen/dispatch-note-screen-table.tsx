@@ -28,6 +28,7 @@ export const DispatchNoteTableScreen = () => {
   const {
     pageNo,
     pageSize,
+    searchKey,
     selectedId,
     isOpenDeatilsDrawer,
     columns,
@@ -188,15 +189,30 @@ export const DispatchNoteTableScreen = () => {
         <AppliedSmartFilterView />
       </div>
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
-        {dispatchNoteListRes.isFetching ? (
+        {dispatchNoteListRes.isFetching ||
+        dispatchNoteListRes?.isUninitialized ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
         ) : dispatchNoteData?.length === 0 ? (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoDispatchImage}
-            text={'No dispatch note to show'}
-          />
+          searchKey ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any dispatch note matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoDispatchImage}
+              heading={'No Dispatch Notes Available'}
+              text="You don’t have any dispatch notes yet."
+            />
+          )
         ) : (
           <AllInclusiveTable
             customStyles={{

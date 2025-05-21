@@ -11,7 +11,13 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -36,6 +42,7 @@ export const OrderByCFAReportScreen: React.FC<
   OrderByCFAReportScreenProps
 > = () => {
   const {
+    searchText,
     lastUpdatedAt,
     summaryData,
     isSearchShow,
@@ -140,15 +147,39 @@ export const OrderByCFAReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.SUPPLY_TRACKER}
           />
         </div>
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
+        <AppliedSiftFilterView />
         <div className="order-by-cfa-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="order-by-cfa-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : tableData?.length === 0 ? (
-            <EmptyReportScreen />
+            searchText ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any reports matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoReportsImage}
+                heading={'No Reports Available'}
+                text={
+                  'No data available for the selected date range. Track SKUs, customers, CFAs, and order metrics here once activity begins'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
+              />
+            )
           ) : (
             <ReportList
               reportsData={tableData ?? []}

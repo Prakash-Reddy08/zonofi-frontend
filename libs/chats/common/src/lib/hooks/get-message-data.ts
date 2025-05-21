@@ -231,7 +231,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
     const errorKey = Object.keys(actions?.['failure'])?.[0];
-    failedToSend = errorKey;
+    if (!errorKey.includes('Skipped sending message for mock customer'))
+      failedToSend = errorKey;
   }
   const acceptCustomer = !isUndefined(actions?.['acceptCustomer']);
 

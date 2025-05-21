@@ -1,21 +1,29 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
-import { CustomFieldsForm, InputTypeEnum } from '../interface';
+import {
+  CustomFieldsForm,
+  CustomFieldsFormErrors,
+  InputTypeEnum,
+} from '../interface';
 import { ZoInputText } from '@zonofi/zo-components';
+import { isEmpty } from 'lodash';
 
 interface FieldInputTypeProps {
   customFieldsFormData: CustomFieldsForm;
+  customFieldsFormErrors: CustomFieldsFormErrors;
   updateFieldProps: (key: string, value: any) => void;
 }
 
 export const FieldInputType: React.FC<FieldInputTypeProps> = ({
   customFieldsFormData,
+  customFieldsFormErrors,
   updateFieldProps,
 }) => {
   return (
     <div className="field-input-type">
       <span className="field-input-type-heading primary-font-semibold">
-        Input Type<span>*</span>
+        Input Type <span className="sub-text">{'(Validation Rules)'}</span>
+        <span>*</span>
       </span>
       <div className="field-input-type-item">
         <img
@@ -66,6 +74,19 @@ export const FieldInputType: React.FC<FieldInputTypeProps> = ({
         />
         <span className="field-input-type-item-text">Textbox</span>
       </div>
+      {customFieldsFormErrors?.fieldProps?.inputType?.isError &&
+        !customFieldsFormData.fieldProps.inputType && (
+          <div className="field-input-type-error">
+            <img
+              src={SHARED_SVGS.Danger}
+              alt=""
+              className="field-input-type-error-icon"
+            />
+            <span className="field-input-type-error-text">
+              Input type is required
+            </span>
+          </div>
+        )}
       {customFieldsFormData.fieldProps.inputType === InputTypeEnum.TEXTBOX && (
         <ZoInputText
           name=""
@@ -75,6 +96,19 @@ export const FieldInputType: React.FC<FieldInputTypeProps> = ({
             width: '150px',
             paddingLeft: '28px',
           }}
+          error={
+            isEmpty(customFieldsFormData.fieldProps.pattern) &&
+            customFieldsFormErrors.fieldProps?.pattern?.isError
+          }
+          showIcon={
+            isEmpty(customFieldsFormData.fieldProps.pattern) &&
+            customFieldsFormErrors.fieldProps?.pattern?.isError
+          }
+          helperText={
+            isEmpty(customFieldsFormData.fieldProps.pattern)
+              ? customFieldsFormErrors.fieldProps?.pattern?.errorMsg
+              : ''
+          }
           inputFieldProps={{
             onChange: (e) => {
               const value = e.target.value;

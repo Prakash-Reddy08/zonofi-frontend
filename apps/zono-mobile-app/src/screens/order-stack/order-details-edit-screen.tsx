@@ -436,6 +436,7 @@ export const OrderDetailsEditScreen: React.FC<
         orderSummary={orderDetailsSummary}
         orderId={currentOrderId}
         getOrder={getOrder}
+        orderLevelDiscount={data?.orderDiscount}
       />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}

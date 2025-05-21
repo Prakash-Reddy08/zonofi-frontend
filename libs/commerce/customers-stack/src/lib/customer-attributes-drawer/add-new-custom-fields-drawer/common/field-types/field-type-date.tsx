@@ -1,5 +1,9 @@
 import React from 'react';
-import { FieldSeperator, FieldValidationRules } from '../fields';
+import {
+  FieldDateRange,
+  FieldSeperator,
+  FieldValidationRules,
+} from '../fields';
 import { CustomFieldsForm } from '../interface';
 
 interface FieldTypeDateProps {
@@ -15,6 +19,10 @@ export const FieldTypeDate: React.FC<FieldTypeDateProps> = ({
     <div className="add-new-custom-fields-drawer-body-fieldtype-container">
       <FieldSeperator />
       <FieldValidationRules
+        customFieldsFormData={customFieldsFormData}
+        updateFieldProps={updateFieldProps}
+      />
+      <FieldDateRange
         customFieldsFormData={customFieldsFormData}
         updateFieldProps={updateFieldProps}
       />

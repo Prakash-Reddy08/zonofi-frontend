@@ -55,8 +55,9 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const PrincipalOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -696,7 +697,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading || importsResponse?.isFetching ? (
+          {response?.isUninitialized ||
+          response?.isLoading ||
+          importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
           ) : (
               selectedTab === 3
@@ -719,10 +722,46 @@ export const PrincipalOrderScreen: React.FC = () => {
               handleCheckBox={handleCheckBox}
               bulkImportsResponse={importsResponse?.data}
             />
+          ) : searchTerm ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any orders matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant orders.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoOrdersImage}
-              text={'No orders to show'}
+              heading={'No Orders Available'}
+              text={
+                'No customer orders have been recorded yet. Order details will appear here to help you track value, volume, and fulfillment status.'
+              }
+              textContainerStyles={{
+                width: '570px',
+              }}
               button={
                 <CreateOrderDropdown
                   setHandleCheckBox={setHandleCheckBox}

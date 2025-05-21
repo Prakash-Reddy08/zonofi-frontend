@@ -1,23 +1,21 @@
-import {
-  CustomPopUp,
-  CustomSvg,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
-import React, { useContext } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { Hoverable } from 'react-native-web-hover';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
+  isOpenDrawerProps,
+  updateActiveTourTooltipIndex,
+  updateIsTourActive,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
 
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { Text } from 'react-native-paper';
 
 interface CreateProductDropdownProps {
   popup: boolean;
@@ -31,6 +29,7 @@ interface CreateProductDropdownProps {
   setEnableProducts: (val: boolean) => void;
   setDisableProducts: (val: boolean) => void;
   goToUploadProductHistory: () => void;
+  setIsOpenDownloads: (val: boolean) => void;
 }
 
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
@@ -45,517 +44,319 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   setEnableProducts,
   setDisableProducts,
   goToUploadProductHistory,
+  setIsOpenDownloads,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  React.useEffect(() => {
-    (window as any).setAddProductMenu = setPopup;
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
+
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPopup(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   return (
-    <Hoverable>
-      {({ hovered }) => (
-        <CustomPopUp
-          open={popup}
-          onOpen={() => setPopup(true)}
-          onClose={() => setPopup(false)}
-          // icon={
-          //   <View
-          //     style={[
-          //       styles.buttonStyle,
-          //       {
-          //         width: 144,
-          //         backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
-          //         borderColor: hovered || popup ? '#78c4ef' : '#e8f4fb',
-          //       },
-          //     ]}
-          //   >
-          //     <View
-          //       style={{
-          //         // backgroundColor: '#33A7E8',
-          //         // borderRadius: 15,
-          //         flexDirection: 'row',
-          //         justifyContent: 'center',
-          //         alignItems: 'flex-end',
-          //         marginRight: 6,
-          //         height: 20,
-          //         width: 20,
-          //       }}
-          //     >
-          //       {/* <span style={{ color: '#fff' }}>+</span> */}
-          //       <Icon
-          //         type={'feather'}
-          //         name={'plus-circle'}
-          //         size={20}
-          //         color={'#33A7E8'}
-          //         style={{
-          //           fontWeight: 'bold',
-          //         }}
-          //       />
-          //     </View>
-          //     <Text
-          //       style={{
-          //         color: '#33A7E8',
-          //         fontFamily: theme.fontConfig.semiBold.fontFamily,
-          //         fontSize: 16,
-          //       }}
-          //     >
-          //       Add Products
-          //     </Text>
-          //   </View>
-          // }
-          icon={
-            <Button
-              variant="outlined"
-              startIcon={<AddCircleOutlineIcon />} // MUI Icon
-              endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
-              className="product-button"
-              sx={{
-                // borderColor: '#78c4ef',
-                color: '#33A7E8',
-                textTransform: 'none',
-                // fontSize: 16,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                '&:hover': {
-                  backgroundColor: '#e0f2fe',
-                  borderColor: '#33A7E8',
-                },
-                backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
-                fontSize: {
-                  xs: 14, // Default for extra small screens
-                  sm: 14, // Small screens
-                  md: 14, // Medium screens
-                  lg: 14, // Large screens (up to 1440px)
-                  xl: 16, // Extra large screens (1441px and above)
-                },
-              }}
-            >
-              Add Products
-            </Button>
+    <div ref={dropdownRef} style={{ position: 'relative' }}>
+      <div
+        className="create-product-button tour-add-product-selector"
+        onClick={() => {
+          setPopup(!popup);
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+        }}
+      >
+        <Button
+          variant="outlined"
+          startIcon={
+            <img
+              src={SHARED_SVGS.AddCircleIconBlue}
+              width={18}
+              height={18}
+              alt=""
+            />
           }
-          iconStyles={{
-            padding: 4,
-            // marginHorizontal: 2,
-            // marginVertical: 4,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            borderRadius: 4,
+          sx={{
+            // borderColor: '#78c4ef',
+            color: '#33A7E8',
+            textTransform: 'none',
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            backgroundColor: popup ? '#e8f4fb' : '#e8f4fb',
+            borderColor: popup ? '#78c4ef' : 'transparent',
+            '&:hover': {
+              backgroundColor: '#e0f2fe',
+              borderColor: '#33A7E8',
+            },
+            fontSize: {
+              xs: 14, // Default for extra small screens
+              sm: 14, // Small screens
+              md: 14, // Medium screens
+              lg: 14, // Large screens (up to 1440px)
+              xl: 16, // Extra large screens (1441px and above)
+            },
           }}
-          event="click"
-          arrow={false}
-          position={['bottom right', 'bottom right']}
-          content={
-            <View
-              style={{
-                backgroundColor: theme.dropDown.background,
-                borderWidth: 1,
-                borderColor: colors.chineseWhite.primary,
-                borderRadius: 6,
-                borderStyle: 'solid',
-                paddingVertical: 8,
+        >
+          <span className="primary-font-semibold">Add Product</span>
+        </Button>
+      </div>
+      {popup && (
+        <div className="create-product-pop-up">
+          <div
+            className="create-product-pop-up-item tour-product-dropdown-add-button"
+            onClick={() => {
+              setIsOpenDrawer({
+                open: true,
+                type: 'new',
+              });
+              setTimeout(() => {
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }, 300);
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.AddCircleBlackIcon}
+              width={18}
+              height={18}
+              colors={{
+                fill: '#000',
               }}
+            />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
             >
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    onPress={() => {
-                      setIsOpenDrawer({
-                        open: true,
-                        type: 'new',
-                      });
-                      setPopup(false);
-                    }}
-                    style={{
-                      flexDirection: 'row',
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <CustomSvg
-                        svg={SVGS.AddCircle}
-                        colors={{
-                          fill: hovered
-                            ? theme.text.primary
-                            : theme.text.primary,
-                        }}
-                        width={18}
-                        height={18}
-                      />
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Add Product
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    onPress={goToUploadProduct}
-                    style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <CustomSvg
-                        svg={SVGS.UploadFileLarge}
-                        colors={{
-                          fill: hovered
-                            ? theme.text.primary
-                            : theme.text.primary,
-                        }}
-                      />
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Bulk Upload
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    onPress={goToUploadProductHistory}
-                    style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <CustomSvg
-                        svg={SVGS.UploadHistory}
-                        colors={{
-                          fill: hovered
-                            ? theme.text.primary
-                            : theme.text.primary,
-                        }}
-                      />
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Bulk Upload History
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
-                    }}
-                    onPress={() => {
-                      setCategoryEdit(true);
-                      setCategoryActionType('assign');
-                      setPopup(false);
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
-                        <CustomSvg
-                          svg={Z_SVGS.PencilLarge}
-                          colors={{
-                            fill: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                          }}
-                          height={25}
-                          width={25}
-                        />
-                      </View>
-
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Assign Category
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    onPress={downloadProductList}
-                    style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <CustomSvg
-                        svg={SVGS.Download}
-                        height={18.5}
-                        width={18.5}
-                        colors={{
-                          fill: hovered
-                            ? theme.text.primary
-                            : theme.text.primary,
-                        }}
-                      />
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Download Products
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
-                    }}
-                    onPress={() => {
-                      setEnableProducts(true);
-                      setDisableProducts(false);
-                      setPopup(false);
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
-                        <CustomSvg
-                          svg={SVGS.CheckTick}
-                          colors={{
-                            fill: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                          }}
-                          height={25}
-                          width={25}
-                        />
-                      </View>
-
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Enable Products
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-              <div
-                style={{
-                  width: '100%',
-                  height: '1px',
-                  backgroundColor: '#F0F0F0',
-                  marginBlock: '4px',
+              Add Product
+            </Text>
+          </div>
+          <div
+            className="create-product-pop-up-item"
+            onClick={goToUploadProduct}
+          >
+            <CustomSvg
+              svg={SVGS.BulkUploadIcon}
+              width={18}
+              height={18}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Bulk Upload
+            </Text>
+          </div>
+          <div
+            style={{
+              width: '100%',
+              height: '1px',
+              backgroundColor: '#F0F0F0',
+              marginBlock: '4px',
+            }}
+          />
+          <div
+            className="create-product-pop-up-item"
+            onClick={goToUploadProductHistory}
+          >
+            <CustomSvg
+              svg={SVGS.UploadHistory}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+              Bulk Upload History
+            </Text>
+          </div>
+          <div
+            className="create-product-pop-up-item"
+            onClick={downloadProductList}
+          >
+            <CustomSvg
+              svg={SVGS.Download}
+              height={18.5}
+              width={18.5}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Download Products
+            </Text>
+          </div>
+          <div
+            className="create-product-pop-up-item"
+            onClick={() => {
+              setIsOpenDownloads(true);
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.UploadHistory}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+              Download History
+            </Text>
+          </div>
+          <div
+            style={{
+              width: '100%',
+              height: '1px',
+              backgroundColor: '#F0F0F0',
+              marginBlock: '4px',
+            }}
+          />
+          <div
+            className="create-product-pop-up-item"
+            onClick={() => {
+              setCategoryEdit(true);
+              setCategoryActionType('assign');
+              setPopup(false);
+            }}
+          >
+            <div style={{ marginLeft: -3, display: 'flex' }}>
+              <CustomSvg
+                svg={Z_SVGS.PencilLarge}
+                colors={{
+                  fill: '#000',
                 }}
+                height={20}
+                width={20}
               />
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    style={{
-                      backgroundColor: hovered ? '#fcebe7' : 'transparent',
-                    }}
-                    onPress={() => {
-                      setDisableProducts(true);
-                      setEnableProducts(false);
-                      setPopup(false);
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
-                        <CustomSvg
-                          //@ts-ignore
-                          svg={SVGS.BlockSvg}
-                          colors={{}}
-                          height={22}
-                          width={22}
-                        />
-                      </View>
+            </div>
 
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Disable Products
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
-                    style={{
-                      backgroundColor: hovered ? '#fcebe7' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
-                    }}
-                    onPress={() => {
-                      setCategoryEdit(true);
-                      setCategoryActionType('remove');
-                      setPopup(false);
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
-                        <CustomSvg
-                          //@ts-ignore
-                          svg={SVGS.DeleteNewIconComponent}
-                          colors={{
-                            fill: '#DD360C',
-                          }}
-                          height={22}
-                          width={22}
-                        />
-                      </View>
+            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+              Assign Category
+            </Text>
+          </div>
+          <div
+            className="create-product-pop-up-item"
+            onClick={() => {
+              setEnableProducts(true);
+              setDisableProducts(false);
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.CheckTick}
+              colors={{
+                fill: '#000',
+              }}
+              height={18}
+              width={18}
+            />
 
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            color: hovered
-                              ? theme.text.primary
-                              : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            paddingLeft: 10,
-                          },
-                        ]}
-                      >
-                        Remove Category
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-            </View>
-          }
-        />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  color: '#000',
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Enable Products
+            </Text>
+          </div>
+          <div
+            style={{
+              width: '100%',
+              height: '1px',
+              backgroundColor: '#F0F0F0',
+              marginBlock: '4px',
+            }}
+          />
+          <div
+            className="create-product-pop-up-item"
+            onClick={() => {
+              setDisableProducts(true);
+              setEnableProducts(false);
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              //@ts-ignore
+              svg={SVGS.BlockSvg}
+              colors={{}}
+              height={18}
+              width={18}
+            />
+
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  color: '#DD360C',
+
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Disable Products
+            </Text>
+          </div>
+          <div
+            className="create-product-pop-up-item"
+            onClick={() => {
+              setCategoryEdit(true);
+              setCategoryActionType('remove');
+              setPopup(false);
+            }}
+          >
+            <CustomSvg
+              //@ts-ignore
+              svg={SVGS.DeleteNewIconComponent}
+              colors={{
+                fill: '#DD360C',
+              }}
+              height={18}
+              width={18}
+            />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16 },
+                {
+                  color: '#DD360C',
+
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Remove Category
+            </Text>
+          </div>
+        </div>
       )}
-    </Hoverable>
+    </div>
   );
 };
-
-const styles = EStyleSheet.create({
-  listItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    cursor: 'pointer',
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
-  },
-  listText: {
-    paddingLeft: 8,
-    fontSize: 16,
-  },
-  buttonText: {
-    color: colors.white.color,
-    fontSize: 16,
-    textAlign: 'center',
-  },
-  button: {
-    paddingVertical: 10,
-    borderRadius: 10,
-    paddingHorizontal: 15,
-  },
-  headerContainer: {
-    marginVertical: 10,
-    paddingVertical: '1%',
-    borderRadius: 6,
-    flexDirection: 'row',
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerNavigation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    fontSize: 22,
-  },
-  buttonStyle: {
-    flexDirection: 'row',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 38,
-    width: 135,
-    borderWidth: 1,
-    borderRadius: 4,
-    borderStyle: 'solid',
-  },
-});

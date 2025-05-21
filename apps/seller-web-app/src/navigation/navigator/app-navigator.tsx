@@ -29,8 +29,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   LoggedInUserType,
-  getUserId,
-  getUserChannelGroups,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -42,21 +40,17 @@ import {
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
-import { HEADER_TRUE_PATHS } from './header-true-paths';
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
-import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
-import BaseLayout from './base-layout/base-layout-new';
 
 const AppNavigator: React.FC = () => {
-  const pubnub = usePubNub();
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const navigate = useNavigate();
@@ -64,15 +58,9 @@ const AppNavigator: React.FC = () => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
-  const userId = useAppSelector(getUserId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  const channelGroups = useAppSelector(getUserChannelGroups);
 
   useUpdateNavigateMethodsInStore();
-  useEffect(() => {
-    if (userId) pubnub.setUUID(userId);
-  }, [userId]);
-
   usePubnubListener();
   useHandleLastVisitTime();
 
@@ -139,14 +127,8 @@ const AppNavigator: React.FC = () => {
     }
   }
 
-  const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
-    location,
-    loggedInUserType
-  );
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
-  const shouldSettingsHeaderBeRendered =
-    determineShouldSettingsHeaderBeRendered(location);
 
   if (location.pathname === '/') {
     navigate(ALL_ROUTES.HOME_PAGE.path);
@@ -173,23 +155,6 @@ const AppNavigator: React.FC = () => {
       });
     }
   }, []);
-
-  useEffect(() => {
-    if (pubnub && userId) {
-      try {
-        pubnub.setUUID(userId);
-
-        if (channelGroups.length !== 0) {
-          pubnub.subscribe({
-            channels: [],
-            channelGroups: channelGroups,
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  }, [channelGroups, userId]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);
@@ -339,40 +304,6 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   return !_.isEmpty(matches);
 }
 
-function determineShouldHeaderBeRendered(location, loggedInUserType) {
-  let matching = false;
-
-  // FOR CFA AND PRINCIPAL CASE
-
-  const allRoutes = HEADER_TRUE_PATHS.map((item) => ({
-    path: item,
-  }));
-
-  const matches = matchRoutes(allRoutes, location);
-
-  if (!_.isEmpty(matches)) {
-    matching = true;
-  }
-  // FOR DT CASE
-  if (loggedInUserType === 'distributor') {
-    if (
-      [
-        'orders',
-        'ledgers',
-        'schemes',
-        'products',
-        'returns',
-        'invoices',
-        'workspace-config',
-      ].includes(location.pathname.split('/').slice(-1)[0])
-    ) {
-      matching = true;
-    }
-  }
-
-  return matching;
-}
-
 function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   let matching = false;
 
@@ -384,14 +315,6 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
     matching = true;
   }
 
-  return matching;
-}
-
-function determineShouldSettingsHeaderBeRendered(location: Location) {
-  let matching = false;
-  if (location.pathname.split('/').includes('settings')) {
-    matching = true;
-  }
   return matching;
 }
 

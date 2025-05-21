@@ -12,6 +12,8 @@ import { CustomFieldTypeText } from './custom-field-type-text';
 import { CustomFieldTypeNumber } from './custom-field-type-number';
 import { CustomFieldTypeDropdown } from './custom-field-type-dropdown';
 import { CustomFieldTypeCheckbox } from './custom-field-type-checkbox';
+import { CustomFieldTypeDate } from './custom-field-type-date';
+import { CustomFieldTypeTime } from './custom-field-type-time';
 
 interface CustomFieldsTabFormProps {
   customFields: CustomerAttribute[];
@@ -19,11 +21,13 @@ interface CustomFieldsTabFormProps {
     id: string,
     value: string | AttributeOptionValue[]
   ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
   customFields,
   updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   return (
     <div className="custom-fields-tab-form primary-font-regular">
@@ -35,7 +39,7 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
         />
         <span className="custom-fields-tab-form-warning-text">
           To edit custom fields{' '}
-          <span onClick={() => {}} className="text-btn">
+          <span onClick={openCustomFieldsDrawer} className="text-btn">
             click here
           </span>
         </span>
@@ -92,6 +96,25 @@ export const CustomFieldsTabForm: React.FC<CustomFieldsTabFormProps> = ({
                   description={item?.description || ''}
                   updateCustomFieldValue={updateCustomFieldValue}
                   customFields={customFields}
+                />
+              );
+            case FieldTypeEnum.DATE:
+              return (
+                <CustomFieldTypeDate
+                  id={item?.id || ''}
+                  value={(item?.value as string) || ''}
+                  displayName={item?.displayName || ''}
+                  updateCustomFieldValue={updateCustomFieldValue}
+                />
+              );
+            case FieldTypeEnum.TIME:
+              return (
+                <CustomFieldTypeTime
+                  id={item?.id || ''}
+                  value={(item?.value as string) || ''}
+                  displayName={item?.displayName || ''}
+                  timeFormat={item?.timeFormat}
+                  updateCustomFieldValue={updateCustomFieldValue}
                 />
               );
             default:

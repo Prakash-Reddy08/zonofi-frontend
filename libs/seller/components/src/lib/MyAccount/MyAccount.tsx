@@ -213,10 +213,6 @@ export const MyAccount: React.FC = () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, [hostedPageId, workspaceId]);
-  useEffect(() => {
-    fetchWorkspace();
-    getHierarchyList({ workspaceId: workspaceId });
-  }, []);
 
   useEffect(() => {
     if (paymentStatusRes?.data?.status === 'paid') {
@@ -227,6 +223,39 @@ export const MyAccount: React.FC = () => {
       setPaymentStatusModal(true);
     }
   }, [paymentStatusRes]);
+
+  useEffect(() => {
+    const firmDetaisLanguageConfig =
+      firmDetails.language === 'English' ? 'en' : 'hi';
+    if (
+      firmDetails.gstin !== workspaceData?.businessDetails?.gstin ||
+      firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
+      firmDetails.firmName !== workspaceData?.spaceName ||
+      firmDetails.companyRefCode !==
+        workspaceData?.businessDetails?.companyRefCode ||
+      firmDetails.spaceName !== workspaceData?.businessDetails?.legalName ||
+      firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
+      firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
+      firmDetails.physicalAddress.city !== physicalAddress?.city ||
+      firmDetails.physicalAddress.state !== physicalAddress?.state ||
+      details.timeZone !== workspaceData?.timeZone ||
+      details.currency !== workspaceData?.defaultCurrencyCode ||
+      firmDetaisLanguageConfig !== workspaceData?.isoLanguageCode ||
+      _.isNull(physicalAddress)
+    ) {
+      // setIsworkspaceUpdated(true);
+    } else {
+      // setIsworkspaceUpdated(false);
+    }
+  }, [firmDetails, details]);
+
+  useEffect(() => {
+    if (userData.firstName !== userDetails.username) {
+      // setIsUserUpdated(true);
+    } else {
+      // setIsUserUpdated(false);
+    }
+  }, [userDetails]);
 
   useEffect(() => {
     setFirmDetailsValues();
@@ -293,9 +322,11 @@ export const MyAccount: React.FC = () => {
         companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
+        // communicationHierarchy: hierarchy.communicationHierarchy,
         spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
-        ...(firmDetails.gstin ? { gstin: firmDetails.gstin } : {}),
+        // routeHierarchy: hierarchy.routeHierarchy,
+        ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
         // ...(firmDetails?.language
         //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
@@ -330,7 +361,6 @@ export const MyAccount: React.FC = () => {
     };
   }, [getCreditAndBillilngAPIResponse.data]);
 
-
   useEffect(() => {
     if (
       updateWorkspaceDetailsResponse?.data &&
@@ -346,6 +376,8 @@ export const MyAccount: React.FC = () => {
         })
       );
       onCloseModal();
+      // setIsworkspaceUpdated(false);
+      fetchWorkspace();
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
         showToast({
@@ -444,11 +476,13 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <CompanyDetails
-                companyName={workspaceData?.businessDetails?.legalName}
-                tradeName={workspaceData?.spaceName}
+                companyName={workspaceData?.spaceName}
+                tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={workspaceData?.businessDetails?.physicalAddress?.formatted}
+                address={
+                  workspaceData?.businessDetails?.physicalAddress?.formatted
+                }
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
@@ -465,12 +499,12 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <ContactDetails
-                name={user?.firstName || '-'}
-                phoneNumber={`+${user?.mobile?.slice(
+                name={userData?.firstName}
+                phoneNumber={`+${userData?.mobile?.slice(
                   1,
-                  user?.mobile?.length - 10
-                )} ${user?.mobile?.slice(3)}`}
-                email={user?.email}
+                  userData?.mobile?.length - 10
+                )} ${userData?.mobile?.slice(3)}`}
+                email={userData?.email}
                 isVerified={true}
                 onEdit={openContactEdit}
               />
@@ -487,10 +521,10 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
               <OtherDetails
-                language={workspaceData?.isoLanguageCode}
                 onEdit={openOtherDetailsEdit}
                 timeZone={workspaceData?.timeZone}
                 currency={workspaceData?.defaultCurrencyCode}
+                language={workspaceData?.isoLanguageCode}
               />
             </div>
 
@@ -543,7 +577,6 @@ export const MyAccount: React.FC = () => {
               isSaving={updateWorkspaceDetailsResponse?.isLoading}
             />
           ) : null)}
-
         <TopUpModalDetails
           isOpen={isTopUpModalOpen}
           onClose={() => setIsTopUpModalOpen(false)}
@@ -567,6 +600,7 @@ export const MyAccount: React.FC = () => {
           selectedMessageAmount={selectedMessageAmount}
           setSelectedMessageAmount={setSelectedMessageAmount}
         />
+        spaceName
         {paymentProcessing && <TopUpPaymentLoader />}
         {paymentStatusModal && (
           <TopUpStatusModal
@@ -587,19 +621,6 @@ export const MyAccount: React.FC = () => {
         )}
       </div>
     );
-  };
-
-  const renderTab = () => {
-    switch (selectedTab) {
-      case 0:
-        return myAccountSection();
-      case 1:
-        return <Credits />;
-      case 2:
-        return <ManageAccount />;
-      default:
-        return null;
-    }
   };
 
   return (
@@ -634,7 +655,9 @@ export const MyAccount: React.FC = () => {
                   tradeName={workspaceData?.businessDetails?.legalName}
                   gstin={workspaceData?.businessDetails?.gstin}
                   validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                  address={workspaceData?.businessDetails?.physicalAddress?.formatted}
+                  address={
+                    workspaceData?.businessDetails?.physicalAddress?.address1
+                  }
                   email={workspaceData?.businessDetails.companyEmail || '-'}
                   referenceCode={workspaceData?.code || '-'}
                   onEdit={openCompanyEdit}
@@ -752,7 +775,32 @@ export const MyAccount: React.FC = () => {
           )}
         </div>
       ) : selectedTab === 1 ? (
-        <Credits />
+        <div className="credits-section">
+          <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
+          <TopUpModalDetails
+            isOpen={isTopUpModalOpen}
+            onClose={() => setIsTopUpModalOpen(false)}
+            onConfirm={(amount) => {
+              console.log('Top up with:', amount);
+              setIsTopUpModalOpen(false);
+              // handle actual top-up logic
+            }}
+            amount={topUpAmount}
+            setAmount={setTopUpAmount}
+            availableMessageCredits={getFormattedAmount(
+              accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                ?.amount
+            )}
+            availableOrderCredits={getFormattedAmount(
+              accountBalance?.find((x) => x?.balanceType === 'transactions')
+                ?.amount
+            )}
+            selectedOrderAmount={selectedOrderAmount}
+            setSelectedOrderAmount={setSelectedOrderAmount}
+            selectedMessageAmount={selectedMessageAmount}
+            setSelectedMessageAmount={setSelectedMessageAmount}
+          />
+        </div>
       ) : (
         <ManageAccount />
       )}

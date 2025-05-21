@@ -64,6 +64,13 @@ $font-family: 'Segoe-UI-VF', sans-serif;
   section {
     margin-bottom: 2rem;
 
+    .title-with-tooltip {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+    }
+
     h3 {
       font-size: 16px;
       font-weight: 600;
@@ -207,7 +214,6 @@ $font-family: 'Segoe-UI-VF', sans-serif;
         display: flex;
 
         .input-wrapper {
-
           input,
           select {
             width: 100%;
@@ -308,6 +314,7 @@ $font-family: 'Segoe-UI-VF', sans-serif;
   .form-content.scrollable {
     flex: 1;
     overflow-y: auto;
+    padding-bottom: 16px;
   }
 }
 
@@ -412,7 +419,7 @@ $font-family: 'Segoe-UI-VF', sans-serif;
     color: #32a7e8;
     font-size: 12px;
     text-decoration: underline;
-    font-family: "Segoe-UI-VF", sans-serif;
+    font-family: 'Segoe-UI-VF', sans-serif;
   }
 }
 
@@ -557,7 +564,6 @@ $font-family: 'Segoe-UI-VF', sans-serif;
         display: flex;
 
         .input-wrapper {
-
           input,
           select {
             width: 100%;
@@ -750,14 +756,18 @@ input[type='number'] {
   padding: 16px;
 }
 
-.zo-select-container .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root .MuiSelect-select {
+.zo-select-container
+  .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root
+  .MuiSelect-select {
   color: #454545;
   font-family: 'Segoe-UI-VF';
   padding-top: 10px;
   padding-bottom: 10px;
 }
 
-.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused .MuiOutlinedInput-notchedOutline .MuiSelect-select {
+.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
+  .MuiOutlinedInput-notchedOutline
+  .MuiSelect-select {
   color: #000;
 }
 
@@ -1046,6 +1056,13 @@ input[type='number'] {
     .division_head_sec {
       font-family: 'Segoe-UI-VF', sans-serif;
       font-size: 12px;
+    }
+
+    .title-with-tooltip {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
     }
 
     .division_items {

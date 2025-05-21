@@ -5,9 +5,15 @@ import {
   SchemesSearchCard,
   SchemeAddDrawer,
 } from '@zonofi/commerce-schemes-stack';
-import { findCfaId } from '@zonofi/seller-rtk-store';
+import {
+  clearAppliedFilter,
+  dispatch,
+  findCfaId,
+} from '@zonofi/seller-rtk-store';
 import {
   Button,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
   colors,
   CustomPopUp,
   CustomSvg,
@@ -17,6 +23,7 @@ import {
   KeyboardItemMetaData,
   LinearGradientCard,
   SHARED_PNGS,
+  SHARED_SVGS,
   SuccessModal,
   TableSkeleton,
   ThemeContext,
@@ -56,10 +63,12 @@ import {
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
+import { ZoButton } from '@zonofi/zo-components';
+import { useNavigate } from 'react-router-dom';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -90,6 +99,7 @@ export const SchemesScreen: React.FC = () => {
     type: 'new',
   });
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const navigate = useNavigate();
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -451,7 +461,7 @@ export const SchemesScreen: React.FC = () => {
           <CustomPopUp
             open={popup}
             onOpen={() => setPopup(true)}
-            onClose={() => setPopup(false)}
+            // onClose={() => setPopup(false)}
             icon={
               <View
                 style={[
@@ -526,7 +536,10 @@ export const SchemesScreen: React.FC = () => {
               >
                 <Pressable
                   onPress={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
+                    navigate(
+                      CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW
+                    );
+                    // setIsOpenDrawer({ open: true, type: 'new' });
                     setPopup(false);
                   }}
                   style={[
@@ -593,6 +606,10 @@ export const SchemesScreen: React.FC = () => {
       </Hoverable>
     );
   };
+
+  useEffect(() => {
+    console.log('isOpenDrawer: ', isOpenDrawer);
+  }, [isOpenDrawer]);
 
   return (
     <>
@@ -695,11 +712,59 @@ export const SchemesScreen: React.FC = () => {
               }
               onClickEdit={onClickEdit}
             />
+          ) : isSearchShow ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any schemes matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant schemes.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoSchemesImage}
-              text={'No schemes added yet, would you like to add now?'}
-              button={<CreateSchemeDropdown />}
+              heading={'No Schemes Available'}
+              text={
+                'No schemes created yet. Schemes help promote products with offers, discounts, or free units'
+              }
+              button={
+                <ZoButton
+                  onClick={() => {
+                    setIsOpenDrawer({ open: true, type: 'new' });
+                  }}
+                  label={'Add Scheme'}
+                  startIcon={
+                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                  }
+                  style={{
+                    width: '140px',
+                    color: '#ffffff',
+                    fontSize: '14px',
+                  }}
+                />
+              }
             />
           )}
         </LinearGradientCard>

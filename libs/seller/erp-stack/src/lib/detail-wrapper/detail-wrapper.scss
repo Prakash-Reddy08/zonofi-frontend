@@ -1,5 +1,6 @@
 .integration-detail-wrapper {
   display: flex;
+  flex: 1;
   gap: 24px;
   align-items: baseline;
   &__left {
@@ -7,10 +8,12 @@
   }
   &__right {
     flex: 1;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     &-container {
+      height: 100%;
       width: 80%;
       display: flex;
       flex-direction: column;
@@ -46,14 +49,18 @@
 
   &__actions {
     margin-left: auto;
+    display: flex;
+    gap: 16px;
   }
 
   &__install-button {
     width: max-content;
+    &.generate-button {
+      background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+    }
   }
 
   &__content {
     flex: 1;
-    overflow-y: auto;
   }
 }

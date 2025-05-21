@@ -9,7 +9,8 @@ export const useGetLoggedInUserType = (): LoggedInUserType => {
   const workspaceData = getWorkspace(store.getState());
   const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
   // return 'super-admin';
-  if (!workspaceData.id && userData.role === 'admin' && !isLoggedInOnBehalf) {
+  if (userData.role === 'admin' && !isLoggedInOnBehalf) {
+    console.log('super-admin 986');
     return 'super-admin';
   }
   if (!workspaceData.id && userData.role === 'support' && !isLoggedInOnBehalf) {

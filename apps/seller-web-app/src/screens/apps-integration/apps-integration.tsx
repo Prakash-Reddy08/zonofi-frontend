@@ -2,13 +2,29 @@ import React from 'react';
 import './apps-integration.scss';
 import { useIntegrations } from './hooks/useIntegrations';
 import { IntegrationCard, IntegrationDetail } from '@zonofi/seller-erp-stack';
-export const AppsIntegration = () => {
+import { GetAppsListResponse } from '@zonofi/seller-rtk-store';
+import { NewSwitchTabsProps } from '@zonofi/shared';
+
+interface AppsIntegrationProps {
+  appListData: GetAppsListResponse[];
+  tabs: NewSwitchTabsProps['tabs'];
+  setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
+  refreshAppsList: () => void;
+}
+export const AppsIntegration: React.FC<AppsIntegrationProps> = ({
+  appListData,
+  tabs,
+  setSelectedTab,
+  refreshAppsList,
+}) => {
   const {
     availableIntegrations,
     selectedIntegrationId,
     installIntegration,
     setSelectedIntegrationId,
-  } = useIntegrations();
+    onViewDetails,
+    appId,
+  } = useIntegrations({ appListData, tabs, setSelectedTab });
 
   return !selectedIntegrationId ? (
     <div className="integration-cards-grid">
@@ -17,6 +33,7 @@ export const AppsIntegration = () => {
           key={integration.id}
           {...integration}
           onInstall={installIntegration}
+          onViewDetails={onViewDetails}
         />
       ))}
     </div>
@@ -24,8 +41,13 @@ export const AppsIntegration = () => {
     <div className="integration-details-screen">
       <IntegrationDetail
         id={selectedIntegrationId}
-        handleBack={() => setSelectedIntegrationId(null)}
+        handleBack={() => {
+          setSelectedIntegrationId(null);
+          refreshAppsList();
+        }}
         availableIntegrations={availableIntegrations}
+        appId={appId}
+        appListData={appListData}
       />
     </div>
   );

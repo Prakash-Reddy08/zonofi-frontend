@@ -92,3 +92,29 @@
     text-decoration: underline;
   }
 }
+.zosync-download-button {
+  width: max-content;
+  padding: 6px 12px;
+  height: max-content;
+}
+
+.api-key-status {
+  border-radius: 4px;
+  padding: 4px 8px;
+  line-height: 16px;
+  font-size: 12px;
+  &.active {
+    background-color: #ccefe0;
+    color: #135439;
+  }
+  &.inactive {
+    background-color: #f7cfc5;
+    color: #631805;
+  }
+}
+
+.apps-integration-customer-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

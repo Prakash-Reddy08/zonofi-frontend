@@ -27,36 +27,7 @@ import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import CfaDivision from './CfaDivision';
 import { PriceListDropdown } from '@zonofi/shared';
 import { CustomFieldsTab } from './custom-fields-tab';
-
-// Sample segments data
-const segments = [
-  'Frequent Orders',
-  'Monthly 5th day Segment',
-  'Monthly 6th day Segment',
-  'TestOne',
-  'Testing',
-  'New Segment',
-];
-
-// Sample routes data
-const routes = [
-  'Frequent Orders',
-  'Monthly 5th day Routes',
-  'Monthly 6th day Routes',
-  'TestOne',
-  'Testing',
-  'New Routes',
-];
-
-// Sample teams member data
-const teams = [
-  'Jacob King',
-  'Jackson Jenkins',
-  'Amarkanth',
-  'Addi',
-  'Sales Demo',
-  'Sales Operator',
-];
+import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
 
 // Handle 'Add Segment' click
 const handleAddSegment = () => {
@@ -174,6 +145,7 @@ interface OtherDetailsProps {
     id: string,
     value: string | AttributeOptionValue[]
   ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 interface DivisionOption {
@@ -215,6 +187,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   setIsSwitchOn,
   customFields,
   updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
   // RTK Queries
 
@@ -454,7 +427,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   };
 
   return (
-    <div className="other-details-container">
+    <div className="other-details-container tour-customer-edit-drawer tour-customer-add-drawer">
       <div className="customer-form-header fixed">
         <div className="header-left">
           <button className="back-button" onClick={onBack}>
@@ -685,7 +658,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </FormControl>
           </section> */}
           <section className="price-list">
-            <h3>Price List</h3>
+            <div className="title-with-tooltip">
+              <h3>Price List</h3>
+              <CustomerDetailsTooltip tooltipKey="priceList" />
+            </div>
             <p className="section-description">
               Add specific price list to this customer
             </p>
@@ -948,6 +924,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       handleInputChange('creditLimitPeriod', e.target.value),
                   }}
                   name={''}
+                  extraTitle={
+                    <CustomerDetailsTooltip tooltipKey="creditDays" />
+                  }
                 />
               </div>
             </div>
@@ -1034,9 +1013,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div>
             </div>
           </section>
-
-          {/* Add extra space at bottom for footer visibility */}
-          <div style={{ height: '100px' }} />
         </div>
       )}
       {selectedTab === 1 && (
@@ -1066,9 +1042,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <CustomFieldsTab
           customFields={customFields}
           updateCustomFieldValue={updateCustomFieldValue}
+          openCustomFieldsDrawer={openCustomFieldsDrawer}
         />
       )}
 
+      <div style={{ height: '70px' }} />
       {/* Add form actions footer */}
       <div
         className="form-actions"

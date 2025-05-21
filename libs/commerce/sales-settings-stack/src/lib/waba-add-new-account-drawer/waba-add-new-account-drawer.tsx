@@ -1,15 +1,13 @@
 import React from 'react';
-import { Spinner } from '@zonofi/commerce-common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './waba-add-new-account-drawer.scss';
 import {
-  dispatch,
-  getPrincipalWorkspaceDetails,
+  getActiveChecklistItemIndex,
+  getShowChecklistSidebar,
   getUserData,
   getWorkspace,
   getWorkspaceId,
-  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
@@ -25,9 +23,12 @@ export const WabaAddNewAccountDrawer: React.FC<
 > = ({ isOpen, onClose }) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const userData = useAppSelector(getUserData);
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
+
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
   const renderEntityIsAvailable = (
     entityValue: string,
@@ -250,7 +251,6 @@ export const WabaAddNewAccountDrawer: React.FC<
                   generateEmbeddedSignupLink({
                     sellerWorkspaceId: sellerWorkspaceId,
                   });
-                  dispatch(updateChecklistItemCompleted('Generate WABA Link'));
                 }}
                 type="button"
               />

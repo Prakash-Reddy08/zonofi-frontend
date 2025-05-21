@@ -31,20 +31,15 @@ export const CustomFieldTypeNumber: React.FC<CustomFieldTypeNumberProps> = ({
       onBlur={() => {}}
       title={displayName}
       value={value}
-      extraTitle={
-        <ZoTooltip title={description} arrowDirection="right">
-          <img src={SHARED_SVGS.InfoIconBlack} className="input-tooltip" />
-        </ZoTooltip>
-      }
+      inputType="number"
       inputFieldProps={{
         onChange: (e) => {
-          const value = e.target.value;
-          updateCustomFieldValue(id, value);
+          const val = e.target.value;
+          updateCustomFieldValue(id, val);
         },
       }}
-      customZoInputContinaerTitle={{
-        fontSize: '12px',
-      }}
+      showIcon={description !== '' || description !== undefined}
+      helperText={description && description}
       placeholder="Enter"
     />
   );

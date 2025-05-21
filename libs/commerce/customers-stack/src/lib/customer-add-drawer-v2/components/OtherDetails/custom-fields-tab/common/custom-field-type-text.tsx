@@ -33,20 +33,14 @@ export const CustomFieldTypeText: React.FC<CustomFieldTypeTextProps> = ({
       onBlur={() => {}}
       title={displayName}
       value={value}
-      extraTitle={
-        <ZoTooltip title={description} arrowDirection="right">
-          <img src={SHARED_SVGS.InfoIconBlack} className="input-tooltip" />
-        </ZoTooltip>
-      }
-      customZoInputContinaerTitle={{
-        fontSize: '12px',
-      }}
       inputFieldProps={{
         onChange: (e) => {
           const value = e.target.value;
           updateCustomFieldValue(id, value);
         },
       }}
+      showIcon={description !== '' || description !== undefined}
+      helperText={description && description}
       placeholder="Enter"
     />
   );

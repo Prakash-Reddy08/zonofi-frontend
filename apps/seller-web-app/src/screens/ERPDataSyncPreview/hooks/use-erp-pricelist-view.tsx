@@ -199,26 +199,29 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
         upload_status: item?.upload_status,
         mdmerror: item?.mdmerror,
       });
-
-      JSON.parse(item?.priceListItems)?.forEach((product) => {
-        tableList?.push({
-          id: '',
-          rowType: 'child',
-          code: '',
-          name: '',
-          productSku: product?.skuCode || '-',
-          productTitle: product?.productName || '-',
-          productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-          productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
-          priceListItems: '',
-          toBeProcessed: false,
-          sNo: '',
-          customers: item?.customers,
-          mapping_status: null,
-          upload_status: item?.upload_status,
-          mdmerror: item?.mdmerror,
+      try {
+        JSON.parse(item?.priceListItems || '[]')?.forEach((product) => {
+          tableList?.push({
+            id: '',
+            rowType: 'child',
+            code: '',
+            name: '',
+            productSku: product?.skuCode || '-',
+            productTitle: product?.productName || '-',
+            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
+            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
+            priceListItems: '',
+            toBeProcessed: false,
+            sNo: '',
+            customers: item?.customers,
+            mapping_status: null,
+            upload_status: item?.upload_status,
+            mdmerror: item?.mdmerror,
+          });
         });
-      });
+      } catch (error) {
+        console.log(error);
+      }
     });
 
     console.log('tableList: ', tableList);

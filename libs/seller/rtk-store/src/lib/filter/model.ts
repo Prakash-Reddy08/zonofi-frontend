@@ -92,6 +92,14 @@ export enum ListInputItemOptions {
   district = 'District',
   salesmen = 'Salesmen',
   fulfillments = 'Fulfillments',
+  formType = 'Type',
+  formStatus = 'Status',
+  formCustomers = 'Customer',
+  state = 'States',
+  pincode = 'Pin Code',
+  category = 'Categories',
+  division = 'Divisions',
+  refOrderNumber = 'Order Number',
 }
 
 export enum TreeInputItemOptions {
