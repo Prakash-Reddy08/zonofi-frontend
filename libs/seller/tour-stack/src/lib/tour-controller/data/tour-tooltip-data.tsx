@@ -10,7 +10,6 @@ import { Step } from 'react-joyride';
 import { updateTourProgress } from '../../firebase-controller';
 
 export const TourTooltipData = (
-  waitForDrawer: any,
   currentTourStepIndex: number,
   currentChecklistItemIndex: number,
   tourDataFromFirebase

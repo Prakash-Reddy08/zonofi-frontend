@@ -531,7 +531,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         })
           .unwrap()
           .then((res) => {
-            console.log('res edit customer :', res);
+            console.log('res edit customer :');
             dispatch(
               showToast({
                 message: 'Customer details updated!',
@@ -547,6 +547,14 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
               })();
+          })
+          .catch((err) => {
+            console.error(
+              'Error updating customer : ',
+              err,
+              ' with inviteId : ',
+              formData?.invited || customerId.toString() || ''
+            );
           });
       } else {
         await createNewCustomerAPI(newCustomer)
@@ -712,7 +720,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         setIsCustomerDetailsDrawerOpen?.(false);
         dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
         onCloseAddCustomerDrawer(true);
-        dispatch(updateShowChecklistCompletionModal(1));
         dispatch(
           showToast({
             message: 'Customer edited successfully!',

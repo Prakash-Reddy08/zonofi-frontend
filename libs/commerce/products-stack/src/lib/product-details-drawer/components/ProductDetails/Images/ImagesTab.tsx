@@ -18,6 +18,8 @@ import {
   Products,
   usePostProductDetailsMutation,
   getPrincipalWorkspaceDetails,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import {
@@ -56,6 +58,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
@@ -398,7 +403,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             className="add-image-btn"
             onClick={() => {
               // setShowEmptyState(false);
-              setIsDropdownOpen(!isDropdownOpen);
+              ![2, 3].includes(currentTourStepIndex) &&
+                setIsDropdownOpen(!isDropdownOpen);
               handleUploadClick();
             }}
           >
@@ -588,14 +594,23 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                             : 'transparent',
                         cursor: 'pointer',
                       }}
-                      onClick={handleKebabClick}
+                      onClick={(e) => {
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          handleKebabClick(e);
+                      }}
                       onMouseEnter={() => {
-                        setKebabMenuHovered(`images${idx}`);
-                        setHoveredItemIndex(idx);
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          (() => {
+                            setKebabMenuHovered(`images${idx}`);
+                            setHoveredItemIndex(idx);
+                          })();
                       }}
                       onMouseLeave={() => {
-                        setKebabMenuHovered(null);
-                        setHoveredItemIndex(null);
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          (() => {
+                            setKebabMenuHovered(null);
+                            setHoveredItemIndex(null);
+                          })();
                       }}
                     >
                       <CustomSvg
