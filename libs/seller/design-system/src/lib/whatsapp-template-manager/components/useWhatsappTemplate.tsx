@@ -135,6 +135,8 @@ export const useWhatsappTemplate = () => {
       limit: 0,
       totalPages: 0,
     },
+    refreshedMessageLimit: null,
+    refreshedQualityRating: null,
   };
 
   const [wabaTemplateList, setWabaTemplateList] =
