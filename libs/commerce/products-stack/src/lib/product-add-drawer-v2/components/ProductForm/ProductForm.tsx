@@ -5,10 +5,13 @@ import { CategorySelector } from './CategorySelector';
 import { ZoInputText, ZoInputTextArea, ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
+  getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
+  getIsTourActive,
   getPrincipalWorkspaceDetails,
   getShowChecklistSidebar,
+  getTourDataFromFirbase,
   getUserId,
   getWorkspaceId,
   getWorkspaces,
@@ -32,6 +35,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { Spinner } from '@zonofi/seller-design-system';
 import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -77,13 +81,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistSidebarStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
+
+  const workspaces = useAppSelector(getWorkspaces);
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
-  const workspaces = useAppSelector(getWorkspaces);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
@@ -159,7 +163,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         display: 'flex',
         flexDirection: 'column',
       }}
-      className={`joyride-${isEdit ? 'edit' : 'add'}-product-drawer`}
+      className="tour-product-add-drawer tour-product-edit-drawer"
     >
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
@@ -227,7 +231,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 );
               }}
             >
-              <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
+              <img
+                src={SHARED_SVGS.CloseIconNew}
+                alt="close-icon"
+                className="product-details-header-close-icon icon-button"
+              />
             </div>
           </Tooltip>
         </div>
@@ -514,7 +522,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             shape="squared"
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
-            onClick={onCancel}
+            onClick={() => {
+              isTourActive &&
+                (() => {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour?.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                })();
+              onCancel();
+            }}
           />
 
           {/* <button
@@ -532,7 +549,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           </button> */}
           <div style={{ position: 'relative', flex: 1 }}>
             <ZoButton
-              className="font-semiBold add-product-submit-button"
+              className="font-semiBold add-product-submit-button tour-product-add-button"
               label={
                 isLoading
                   ? 'Adding...'
