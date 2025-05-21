@@ -10,6 +10,7 @@ import { setTime } from 'react-datepicker/dist/date_utils';
 export const useTourCompletionModal = () => {
   const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
   const currentChecklistModule = useAppSelector(getActiveTourModuleIndex);
+  const completedModal = useAppSelector(getShowChecklistCompletionModal) ?? 0;
 
   const [cardStack, setCardStack] = useState(mainChecklistItems);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -22,37 +23,38 @@ export const useTourCompletionModal = () => {
   };
 
   const completeCurrentTour = () => {
-    if (isAnimating) setTimeout(() => {}, 1000);
+    if (isAnimating) return;
 
-    setTimeout(() => setIsAnimating(true), 5000);
+    setIsAnimating(true);
     // Animation completes after 600ms
     setTimeout(() => {
       setIsAnimating(false);
-    }, 2000);
+    }, 2500);
   };
 
   const getCardSpacing = (idx: number, totalCards: number) => {
-    const containerWidth = 480; // Match your container width
-    const cardWidth = 280; // Your card width
-    const maxSpacing = 90; // Maximum spacing between cards
+    console.log('totalCards: ', totalCards, ' index : ', idx);
+    const containerWidth = 480; // Width of the container
+    const cardWidth = 280; // Width of each card
+    const maxOffset = 40; // Max horizontal offset between cards
 
     if (totalCards <= 1) {
-      // Center single card
-      return (containerWidth - cardWidth) / 2;
+      return (containerWidth - cardWidth) / 2; // Center single card
     }
 
-    // Calculate available space after accounting for card widths
-    const availableSpace = containerWidth - totalCards * cardWidth;
-    // Distribute space evenly between cards
-    const spacing = Math.min(maxSpacing, availableSpace / (totalCards - 1));
-
-    // Calculate position with centered alignment
-    return (
-      idx * (cardWidth + spacing) -
-      ((totalCards - 1) * (cardWidth + spacing)) / 2 +
-      containerWidth / 2 -
-      cardWidth / 2
+    // Dynamic offset (smaller for more cards)
+    const offset = Math.min(
+      maxOffset,
+      (containerWidth - cardWidth) / (totalCards - 1)
     );
+
+    // Total width occupied by the stack
+    const stackWidth = cardWidth + offset * (totalCards - 1);
+
+    // Start X to center the stacked cards
+    const startX = (containerWidth - stackWidth) / 2;
+
+    return startX + idx * offset;
   };
 
   let currentStage;
@@ -82,13 +84,21 @@ export const useTourCompletionModal = () => {
   }
 
   useEffect(() => {
-    setCardStack(
+    console.log(
+      'currentChecklistModule: ',
+      currentChecklistModule,
+      'mainChecklistItems length: ',
+      mainChecklistItems.length,
+      ' slice : ',
       mainChecklistItems.slice(
         currentChecklistModule,
         mainChecklistItems.length
       )
     );
-  }, [currentChecklistModule]);
+    setCardStack(
+      mainChecklistItems.slice(completedModal - 1, mainChecklistItems.length)
+    );
+  }, [completedModal]);
 
   return {
     currentStage,

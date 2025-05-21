@@ -10,6 +10,7 @@ import {
   updateShowChecklistCompletionModal,
   updateActiveTourModuleIndex,
   tourChecklistToModuleMap,
+  getShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
@@ -27,13 +28,11 @@ export const TourCompletionModal: React.FC = () => {
     completeCurrentTour, // Add this to your hook
     getCardSpacing,
   } = useTourCompletionModal();
-
-  const currentChecklistModuleIndex = useAppSelector(getActiveTourModuleIndex);
-
   // const navigate = useNavigate();
+  const completedModal = useAppSelector(getShowChecklistCompletionModal) ?? 0;
 
   const visibleIndices = cardStack
-    .slice(currentChecklistModuleIndex, cardStack.length + 1)
+    .slice(completedModal - 1, cardStack.length + 1)
     ?.map((_, idx) => idx);
 
   const getCardStyle = (index: number, isAnimating: boolean) => {
@@ -42,26 +41,24 @@ export const TourCompletionModal: React.FC = () => {
     const nextTop = positionInStack === 1 || 0;
     const remainingCards = visibleIndices.length;
 
+    const detachedTop = isTop && isAnimating;
+
     // Calculate positions
-    const currentLeft = getCardSpacing(
+    getCardSpacing(
       positionInStack,
-      remainingCards + (isAnimating ? 1 : 0)
-    );
-    const targetLeft = getCardSpacing(
-      positionInStack - (isTop ? 1 : 0),
-      remainingCards
+      remainingCards // Don't artificially increase card count
     );
 
     return {
       zIndex: cardStack.length - positionInStack,
       position: 'absolute',
-      left: isAnimating ? `${currentLeft}px` : `${targetLeft}px`,
-      transition: isAnimating ? 'all 0.6s ease' : 'none',
-      transform: isTop || nextTop ? 'scale(1)' : 'scale(0.95)',
-      opacity: isTop || nextTop ? 1 : 0.7,
-      filter: isTop || nextTop ? 'none' : 'blur(2px)',
-      pointerEvents: isTop || nextTop ? 'auto' : 'none',
-      animation: isTop && isAnimating ? 'fadeOutLeft 0.6s forwards' : 'none',
+      left: `${getCardSpacing(positionInStack, remainingCards)}px`,
+      transition: detachedTop ? 'none' : 'all 0.6s ease',
+      transform: detachedTop ? 'scale(1)' : 'scale(0.95)',
+      opacity: detachedTop ? 1 : nextTop ? 1 : 0.7,
+      filter: detachedTop ? 'none' : nextTop ? 'none' : 'blur(2px)',
+      pointerEvents: nextTop || isTop ? 'auto' : 'none',
+      animation: detachedTop ? 'fadeOutLeft 0.6s forwards' : 'none',
     };
   };
   useEffect(() => {
@@ -152,13 +149,13 @@ export const TourCompletionModal: React.FC = () => {
                     disabled={!nextTop}
                     onClick={async (e) => {
                       e.stopPropagation();
-                      dispatch(updateActiveTourTooltipIndex(0));
                       dispatch(updateActiveTourModuleIndex(idx));
                       dispatch(
                         updateActiveChecklistItemIndex(
                           tourChecklistToModuleMap[idx][0]
                         )
                       );
+                      dispatch(updateActiveTourTooltipIndex(0));
                       dispatch(updateIsTourActive(true));
                       dispatch(updateShowChecklistCompletionModal(null));
                       if (_.startCase(item.name) in redirectChecklistRoutes) {
