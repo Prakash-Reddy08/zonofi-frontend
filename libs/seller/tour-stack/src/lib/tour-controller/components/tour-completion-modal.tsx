@@ -5,7 +5,6 @@ import {
   updateIsTourActive,
   updateActiveChecklistItemIndex,
   useAppSelector,
-  getActiveTourModuleIndex,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   updateActiveTourModuleIndex,
@@ -15,7 +14,7 @@ import {
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import _ from 'lodash';
-import { mainChecklistItems, redirectChecklistRoutes } from '../constants';
+import { redirectChecklistRoutes } from '../constants';
 import { useTourCompletionModal } from '../hooks/use-tour-completion-modal';
 
 export const TourCompletionModal: React.FC = () => {
