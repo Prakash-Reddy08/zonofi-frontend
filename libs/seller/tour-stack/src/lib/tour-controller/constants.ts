@@ -43,7 +43,7 @@ export const mainChecklistItems = [
     description:
       'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
     buttonName: 'SetupWABA',
-    imageKey: 'SetupWABA',
+    imageKey: 'Setup WABA',
     panel: 'panel3',
     order: 3,
   },
