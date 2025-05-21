@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { AddressErrorMsg, FirmDetails_ } from '../FirmAddress';
 import { Modal } from './modal';
-import { ZoDatePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import {
+  ZoDatePicker,
+  ZoInputText,
+  ZoSelect,
+} from '@zonofi/zo-components';
 import {
   getUserData,
   useAppSelector,
@@ -12,6 +16,7 @@ import './company-edit-modal.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ErrorMessage } from '../ErrroMessage';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { CircularProgress } from '@mui/material';
 interface CompanyEditModalProps {
   firmDetails: FirmDetails_;
   setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
@@ -51,7 +56,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
   useEffect(() => {
     getStatesAPI();
   }, []);
-  const [isValidGst, setIsValidGst] = useState(false);
+  const [isValidGst, setIsValidGst] = useState(isGstinDisabled);
   console.log(isValidGst, 'return the validGst');
   useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {
@@ -75,17 +80,17 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
   useEffect(() => {
     if (validateGSTAPIResponse?.isSuccess) {
       setIsValidGst(true);
-      setIsSaveActive(true)
-    } 
+      setIsSaveActive(true);
+    }
   }, [validateGSTAPIResponse]);
 
-  
   return (
     <Modal
       header="Edit Company Details"
       isOpen={isOpen}
       onClose={onClose}
       primaryBtnText="Save"
+      secondBtnDisable={!isValidGst && firmDetails?.gstin?.length > 0}
       secondaryBtnText="Cancel"
       onPrimaryClick={onSave}
       onSecondaryClick={onClose}
@@ -165,7 +170,8 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
               title="GSTIN"
               value={firmDetails?.gstin}
               disabled={isGstinDisabled}
-              onBlur={() => {}} // Remove highlight on blur
+              onBlur={() => {}}
+              // Remove highlight on blur
               inputFieldProps={{
                 onChange: (e) => {
                   // Update GST number without special characters, ensuring only alphanumeric input
@@ -175,7 +181,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                     ...addressErrorMsg,
                     gstNumber: { isShow: false, msg: '' },
                   });
-                  if (newValue.length <= 15) {
+                  if (newValue?.length <= 15) {
                     setFirmDetails({
                       ...firmDetails,
                       gstin: newValue,
@@ -184,6 +190,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
 
                   setIsSaveActive(true);
                 },
+                maxLength: 15,
               }}
               {...(!isGstinDisabled
                 ? {
@@ -198,12 +205,16 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                           >
                             <span
                               className={`${
-                                firmDetails?.gstin.length > 14
+                                firmDetails?.gstin?.length > 14
                                   ? 'gst-container-verify-active'
                                   : 'gst-container-verify-Inactive'
                               }`}
                             >
-                              verify
+                              {validateGSTAPIResponse?.isLoading ? (
+                                <CircularProgress size={16}/>
+                              ) : (
+                                'Verify'
+                              )}
                             </span>
                           </div>
                         ) : (
@@ -218,8 +229,8 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             />
 
             <ErrorMessage
-              message={addressErrorMsg?.gstNumber.msg}
-              isShow={addressErrorMsg?.gstNumber.isShow}
+              message={'Please enter a valid GST number'}
+              isShow={!isValidGst && firmDetails?.gstin?.length > 0}
             />
           </div>
 
