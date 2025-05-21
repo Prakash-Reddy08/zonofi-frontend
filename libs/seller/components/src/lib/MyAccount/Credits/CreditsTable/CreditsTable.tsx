@@ -1,7 +1,11 @@
-import { CustomHeader, HeaderFeatures } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  HeaderFeatures,
+} from '@zonofi/seller-design-system';
 import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable } from '@zonofi/shared';
+import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import * as React from 'react';
 import { useState } from 'react';
 import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
@@ -26,6 +30,7 @@ interface ICreditsTableProps {
   setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   openCalendar: boolean;
   setOpenCalendar: (val: boolean) => void;
+  isLoading: boolean;
 }
 
 export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
@@ -44,6 +49,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
   setDateSelectionRange,
   openCalendar,
   setOpenCalendar,
+  isLoading,
 }) => {
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
 
@@ -66,17 +72,17 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     CUSTOMER: 'Customer',
     PAID_FOR_WHATSAPP: 'Paid For Whatsapp',
     PAID_FOR_ORDERS: 'Paid For Orders',
-    SPENT_ON_ORDER: 'Spend on Order',
-    SPENT_ON_WHATSAPP: 'Spend On Whatsapp',
+    SPENT_ON_ORDER: 'Spent on Order',
+    SPENT_ON_WHATSAPP: 'Spent On Whatsapp',
     PAID_FOR_SERVICE: 'Paid For Service',
   };
 
   const renderTableHeader = () => {
     const customHeaderRightOptions: HeaderFeatures[] = [
-      'search',
-      'filter',
+      // 'search',
+      // 'filter',
       'calendar',
-      'newDownload',
+      // 'newDownload',
       'break',
       // 'other',
       // 'break',
@@ -152,6 +158,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
           extraJSXElements={[]}
           customHeight={50}
         />
+        <AppliedSmartFilterView />
       </div>
     );
   };
@@ -205,11 +212,15 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
           overflowY: 'scroll',
         }}
       >
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(billingSummary) ?? []}
-          overrideCellWidth={true}
-        />
+        {isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(billingSummary) ?? []}
+            overrideCellWidth={true}
+          />
+        )}
       </div>
     );
   };
