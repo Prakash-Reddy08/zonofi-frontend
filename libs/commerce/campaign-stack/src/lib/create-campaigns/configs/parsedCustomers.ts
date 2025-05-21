@@ -6,9 +6,9 @@ export const parsedCustomersList: Record<any, ColumnConfig> = {
     isCheckboxField: true,
     field: 'checkboxText',
   },
-  segment: {
+  segments: {
     name: 'Segments',
-    field: 'component',
+    isComponent: true,
   },
   routes: {
     name: 'routes',

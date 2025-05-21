@@ -188,7 +188,7 @@ export const ProductsScreen: React.FC = () => {
       if (![2, 3, 5]?.includes(activeTourTooltipIndex)) {
         setIsOpenDeatilsDrawer(false);
       }
-      if (![4, 9].includes(activeTourTooltipIndex)) {
+      if (![4, 9, 10].includes(activeTourTooltipIndex)) {
         setIsOpenDrawer({ open: false, type: 'new' });
       }
     }

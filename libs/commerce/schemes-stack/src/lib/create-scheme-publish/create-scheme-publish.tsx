@@ -60,12 +60,12 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         <div
           style={{
             ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.flexRowAlCenter,
             width: '100%',
             gap: 8,
           }}
         >
-          <div style={{ width: '30%',  ...globalStyles.mR10 }}>
+          <div style={{ width: '30%', marginRight: 20 }}>
             <ZoDatePicker
               label={''}
               disablePast
@@ -234,7 +234,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               </div>
             )}
           </Hoverable>
-          <Hoverable style={{ width: '27.5%' }}>
+          {/* <Hoverable style={{ width: '27.5%' }}>
             {(hovered) => (
               <div
                 style={{
@@ -284,7 +284,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                 />
               </div>
             )}
-          </Hoverable>
+          </Hoverable> */}
         </div>
 
         <GetString
@@ -423,9 +423,8 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       value={searchVal}
                       placeholder="Search with Customer name or code"
                       onChange={(e) => {
-                        onSearchCustomers(e?.target?.value)
-                      } }
-             
+                        onSearchCustomers(e?.target?.value);
+                      }}
                       onFocus={onOpenCustomerDropdown}
                       className="primary-font-regular"
                     />
@@ -500,6 +499,22 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       )}
                     </div>
                   </div>
+                  {fetchCustomersResponse?.data?.customers &&
+                    fetchCustomersResponse?.data?.customers?.length > 0 && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          height: '100vh',
+                          width: '100vw',
+                        }}
+                        onClick={() => {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }}
+                      />
+                    )}
                 </>
               )}
               {createSchemeData.applySchemeFor === 'customers' &&
@@ -555,7 +570,8 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       className={`scheme-drawer-search-dropdown primary-font-regular ${
                         hideDropdown && ' hide-dropdown'
                       }`}
-                    >,
+                    >
+                      ,
                       {fetchCfasResponse?.isLoading ? (
                         <div className="scheme-drawer-search-dropdown-loading primary-font-regular">
                           <span>Loading...</span>
@@ -610,6 +626,23 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       )}
                     </div>
                   </div>
+
+                  {fetchCfasResponse?.data?.cfas &&
+                    fetchCfasResponse?.data?.cfas?.length > 0 && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          height: '100vh',
+                          width: '100vw',
+                        }}
+                        onClick={() => {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }}
+                      />
+                    )}
                 </>
               )}
 
