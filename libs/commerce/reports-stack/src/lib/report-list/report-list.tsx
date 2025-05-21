@@ -328,12 +328,12 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?teamMemberIds=${item?.salesTeamMemberId}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?salesTeamMembers=${item?.salesTeamMemberId}`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.SALES_TEAM_CHECKINS_REPORT,
-                  value: { teamMemberIds: [item?.salesTeamMemberId] },
+                  value: { salesTeamMembers: [item?.salesTeamMemberId] },
                 })
               );
             }}
@@ -460,15 +460,15 @@ export const ReportList: React.FC<ReportListProps> = ({
                 (item?.salesTeamMemberId || item?.id)
               ) {
                 navigate(
-                  `${
-                    PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
-                  }?salesmenIds=${item?.salesTeamMemberId || item?.id}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?salesmen=${
+                    item?.salesTeamMemberId || item?.id
+                  }`
                 );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
                     value: {
-                      salesmenIds: [item?.salesTeamMemberId || item?.id],
+                      salesmen: [item?.salesTeamMemberId || item?.id],
                     },
                   })
                 );

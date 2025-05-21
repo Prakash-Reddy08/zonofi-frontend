@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
@@ -27,7 +27,6 @@ import {
   KebabMenu,
   ZoButton,
 } from '@zonofi/zo-components';
-import { EmptyView } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   DayWiseReport,
@@ -39,11 +38,7 @@ import {
   updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
-  getShowChecklistSidebar,
   useAppSelector,
-  getChecklistSidebarCompletionStatus,
-  getUserId,
-  updateActiveChecklistItemIndex,
   getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -78,6 +73,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     publishNow,
     setPublishNow,
     searchKey,
+    setCampaignId
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
@@ -89,9 +85,6 @@ export const CampaignScreen: React.FC<{}> = () => {
         <div
           className="campaign-screen-img-desc"
           onClick={() => {
-            dispatch(
-              updateActiveChecklistItemIndex(activeChecklistItemIndex + 1)
-            );
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
@@ -373,7 +366,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                 epochScreenType={EpochScreenType.CAMPAIGN_LIST}
               />
               <div className="campaign-screen-view-table-wrapper">
-                {campaignListResponse.isLoading ? (
+                {campaignListResponse?.isUninitialized ||
+                campaignListResponse.isLoading ? (
                   <div style={{ flex: 1, display: 'flex' }}>
                     <TableSkeleton columnCount={5} />
                   </div>
@@ -441,6 +435,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
+            setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
             setSuccessModal={setSuccessModal}
@@ -523,6 +518,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
+            console.log('triggered27', campaignId)
             if (campaignId) {
               navigate(
                 `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`

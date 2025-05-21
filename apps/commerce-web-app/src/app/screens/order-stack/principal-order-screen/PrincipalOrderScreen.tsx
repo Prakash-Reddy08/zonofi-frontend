@@ -697,7 +697,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading || importsResponse?.isFetching ? (
+          {response?.isUninitialized ||
+          response?.isLoading ||
+          importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
           ) : (
               selectedTab === 3
@@ -739,7 +741,7 @@ export const PrincipalOrderScreen: React.FC = () => {
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoFilteredResults}
               heading={'No Filter Results Found'}
-              text={'Adjust the filters to view relevant schemes.'}
+              text={'Adjust the filters to view relevant orders.'}
               button={
                 <ZoButton
                   onClick={() => {

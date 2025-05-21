@@ -1,4 +1,5 @@
 import {
+  ChecklistItemSidebar,
   dispatch,
   Expanded,
   getActiveTourModuleIndex,
@@ -14,16 +15,7 @@ import _ from 'lodash';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CHECKLIST_NAV_MAP } from './checklist-nav-map';
-
-interface ChecklistItemSidebar {
-  id: string;
-  title: string;
-  isCompleted: boolean;
-  buttonName: string;
-  order: number;
-  startCaseName: string;
-  imageKey: string;
-}
+import { TourTooltipData } from '@zonofi/seller-tour-stack';
 
 const ExpandedArray: Expanded[] = ['panel1', 'panel2', 'panel3', 'panel4'];
 
@@ -31,14 +23,23 @@ export const useChecklistDrawer = () => {
   const [expanded, setExpanded] = useState<Expanded>();
 
   const [checklistData, setChecklistData] = useState<ChecklistItemSidebar[]>();
-  const [completed, setCompleted] = useState(false);
+  const [completed, setCompleted] = useState<number>(0);
 
   const navigate = useNavigate();
-  const location = useLocation();
-  const currentRoute = location.pathname;
 
   const dataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  // Add this function to calculate completion percentage
+  const calculateCompletionPercentage = () => {
+    if (!dataFromFirebase) return 0;
+
+    const totalSteps = dataFromFirebase.length; // Total number of main checklist items
+    const completedSteps = dataFromFirebase.filter(
+      (value) => value.status === 'completed'
+    ).length;
+
+    return Math.floor((completedSteps / totalSteps) * 100);
+  };
 
   const processChecklistItems = (
     checklistData: any[]
@@ -69,6 +70,7 @@ export const useChecklistDrawer = () => {
   };
 
   const handleClose = () => {
+    console.log('making tour false in useChecklistDrawer handleClose');
     dispatch(updateIsTourActive(false));
   };
 
@@ -92,8 +94,13 @@ export const useChecklistDrawer = () => {
     }
   };
 
-  const handleChecklistItemClick = (item: any) => {
-    dispatch(updateActiveTourTooltipIndex(0));
+  const handleChecklistItemClick = (item: ChecklistItemSidebar) => {
+    console.log('checklist item clicked: ', item);
+    const tourData = TourTooltipData(null, -1, -1, dataFromFirebase);
+    const tooltipIndex = tourData?.[
+      tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order))
+    ]?.findIndex((i) => i?.data?.moduleStartTooltip === item?.order);
+    dispatch(updateActiveTourTooltipIndex(tooltipIndex || 0));
     dispatch(updateActiveChecklistItemIndex(item?.order));
     dispatch(
       updateActiveTourModuleIndex(
@@ -116,6 +123,12 @@ export const useChecklistDrawer = () => {
   useEffect(() => {
     setExpanded(ExpandedArray[activeTourModuleIndex]);
   }, [activeTourModuleIndex]);
+
+  useEffect(() => {
+    if (dataFromFirebase) {
+      setCompleted(calculateCompletionPercentage());
+    }
+  }, [dataFromFirebase]);
 
   console.log('checklistData: ', checklistData);
 

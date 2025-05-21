@@ -519,7 +519,9 @@ export const DivisionScreen: React.FC = () => {
           }}
         >
           {listDivisionAPIResponse?.isLoading ||
-          listHeadDivisionAPIResponse?.isLoading ? (
+          listDivisionAPIResponse?.isUninitialized ||
+          listHeadDivisionAPIResponse?.isLoading ||
+          listHeadDivisionAPIResponse?.isUninitialized ? (
             <View
               // @ts-ignore
               style={{ height: '83vh' }}

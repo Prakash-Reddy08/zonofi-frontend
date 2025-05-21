@@ -271,7 +271,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   };
 
   return (
-    <div className="other-details-container">
+    <div className="other-details-container tour-product-add-drawer tour-product-edit-drawer">
       <div className="product-form-header fixed">
         <div className="header-left">
           <button className="back-button" onClick={onBack}>
@@ -287,20 +287,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
         </div>
-        <button
-          className="close-button"
-          onClick={onClose}
-          style={{
-            backgroundColor: '#d9d9d9',
-            borderRadius: '50%',
-            padding: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <X size={18} />
-        </button>
+        <Tooltip title="Close" arrow>
+          <div
+            className="product-details-header-right-close-icon tour-product-drawer-close-icon"
+            onClick={() => {
+              onClose();
+            }}
+          >
+            <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
+          </div>
+        </Tooltip>
       </div>
 
       <div className="form-content scrollable">
@@ -753,6 +749,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 onSelectValue={(value) =>
                   handleInputChange('taxCategory', value)
                 }
+                renderValue={(val) => {
+                  const foundLabel = taxOptions.find(
+                    (option) => option.value === val
+                  )?.label;
+                  return (
+                    <div className="primary-font-regular">
+                      {foundLabel || val}
+                    </div>
+                  );
+                }}
                 required={false} // Set `true` if the field is required
                 // endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
                 // customInputStyle={{
@@ -878,14 +884,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   required={false}
                   name={''}
                 />
-                {/* <Tooltip
-                  title="Enter the Pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
-                  arrow
-                >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
+                <ZoTooltip
+                  title="Number of units in a single pack. Helps define how the product is sold or dispatched"
+                  arrowDirection="bottom"
+                  buttonText="i"
+                  theme="dark"
+                />
               </div>
             </div>
           </div>

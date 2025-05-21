@@ -427,7 +427,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   };
 
   return (
-    <div className="other-details-container">
+    <div className="other-details-container tour-customer-edit-drawer tour-customer-add-drawer">
       <div className="customer-form-header fixed">
         <div className="header-left">
           <button className="back-button" onClick={onBack}>
@@ -658,7 +658,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </FormControl>
           </section> */}
           <section className="price-list">
-            <h3>Price List</h3>
+            <div className="title-with-tooltip">
+              <h3>Price List</h3>
+              <CustomerDetailsTooltip tooltipKey="priceList" />
+            </div>
             <p className="section-description">
               Add specific price list to this customer
             </p>

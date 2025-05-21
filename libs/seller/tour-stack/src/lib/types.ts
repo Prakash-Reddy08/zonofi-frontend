@@ -1,4 +1,4 @@
-import { Expanded } from '@zonofi/seller-rtk-store';
+import { ChecklistItemSidebar, Expanded } from '@zonofi/seller-rtk-store';
 
 export interface SidebarChecklistProps {
   expanded: Expanded;
@@ -6,6 +6,6 @@ export interface SidebarChecklistProps {
   handleChange: (
     panel: Expanded
   ) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
-  checklistData: any[];
-  handleChecklistItemClick: (item: string) => void;
+  checklistData: ChecklistItemSidebar[];
+  handleChecklistItemClick: (item: ChecklistItemSidebar) => void;
 }

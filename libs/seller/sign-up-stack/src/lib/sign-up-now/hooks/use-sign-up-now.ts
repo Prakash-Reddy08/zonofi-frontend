@@ -25,7 +25,11 @@ import {
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, SUPER_ADMIN_ROUTES, SUPPORT_USER_ROUTES } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  SUPER_ADMIN_ROUTES,
+  SUPPORT_USER_ROUTES,
+} from '@zonofi/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
@@ -35,11 +39,11 @@ type SendOTPRequest =
   | { authChannel: 'mobile'; mobile: string };
 
 export const useSignUpNow = ({
-  checkingExistingUser,
+  onOtpVerified,
   onUpdateValue,
   sellerDetails,
 }: {
-  checkingExistingUser: () => void;
+  onOtpVerified: () => void;
   onUpdateValue: (key: string, value: string | boolean) => void;
   sellerDetails: SellerDetails;
 }) => {
@@ -54,9 +58,7 @@ export const useSignUpNow = ({
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
-    const loggedInUserType = useGetLoggedInUserType();
-
-
+  const loggedInUserType = useGetLoggedInUserType();
 
   const mobileOtpFromStore = useAppSelector(getOtp);
 
@@ -76,12 +78,10 @@ export const useSignUpNow = ({
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [createConfigSettings] = useCreateConfigSettingsMutation();
   const [getMappedWorkspacesForSupportUser] =
-  useGetMappedWorkspacesForSupportUserMutation();
+    useGetMappedWorkspacesForSupportUserMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [getAllAssignedCustomers, getAllAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
-
-
 
   const [timer, setTimer] = useState<number>(120);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
@@ -124,13 +124,13 @@ export const useSignUpNow = ({
       payload = {
         authChannel: 'email',
         email: loginVal,
-        isSelfOnboarding: !isLoginScreen ?true: false,
+        isSelfOnboarding: !isLoginScreen ? true : false,
       };
     } else {
       payload = {
         authChannel: 'mobile',
         mobile: `091${loginVal}`,
-        isSelfOnboarding: !isLoginScreen ?true: false,
+        isSelfOnboarding: !isLoginScreen ? true : false,
       };
     }
     if (isValid) {
@@ -185,6 +185,8 @@ export const useSignUpNow = ({
           setResendEnabled(false);
         } else if (sendOtpAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
+        } else if (sendOtpAPIResponse?.data?.message) {
+          setErrorMessage(sendOtpAPIResponse?.data?.message);
         }
       } else if (!sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
@@ -193,10 +195,10 @@ export const useSignUpNow = ({
           setResendEnabled(false);
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
-        }else if (sendOtpAPIResponse?.data?.message){
+        } else if (sendOtpAPIResponse?.data?.message) {
           setInputErrors({
-            isError:true,
-            errorMsg:sendOtpAPIResponse?.data?.message
+            isError: true,
+            errorMsg: sendOtpAPIResponse?.data?.message,
           });
         }
       } else {
@@ -207,106 +209,107 @@ export const useSignUpNow = ({
     }
   }, [sendOtpAPIResponse]);
 
-
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (isLoginScreen ) {
-          // Update user invite Id
-          dispatch(updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? ''));
-          // Update user roles
-          !_.isEmpty(verifyOtpAPIResponse?.data?.workspaceRoles) &&
-            dispatch(
-              updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? [])
-            );
-          dispatch(updateLoginTime(moment().valueOf()));
-  
-          getOrderConfigDetails({
-            workspaceId: verifyOtpAPIResponse?.data?.workspaceId ?? '',
-            module: ConfigModule.ORDER,
-            rollback: false,
-          })
-            ?.unwrap()
-            ?.then((res) => {
-              const isOrderSplitByIncludes = Object.keys(
-                res?.config ?? {}
-              )?.includes('orderSplitBy');
-              const cfaApprovalRequiredIncludes = Object.keys(
-                res?.config ?? {}
-              )?.includes('cfaApprovalRequired');
-  
-              if (!isOrderSplitByIncludes || !cfaApprovalRequiredIncludes) {
-                createConfigSettings({
-                  //@ts-ignore
-                  config: {
-                    ...(!isOrderSplitByIncludes
-                      ? { orderSplitBy: OrderSplitBy.cfa }
-                      : {}),
-                    ...(!cfaApprovalRequiredIncludes
-                      ? { cfaApprovalRequired: 'true' }
-                      : {}),
-                  },
-                  module: ConfigModule.ORDER,
-                  hierarchy: Hierarchy.WORKSPACE,
-                  workspaceId: verifyOtpAPIResponse?.data?.workspaceId ?? '',
-                });
-              }
-            });
-  
-         
-  
-          // if (mfaStatus) {
-          //   // MFA is enabled, second channel not added, go to add channel
-          //   navigateFunction('/add-mfa-channel', {
-          //     state: {
-          //       isMobile: isMobile,
-          //       availableContact: value,
-          //       fromURL: fromURL,
-          //       mfaStatus: mfaStatus,
-          //       isPhoneAvailable: isPhoneAvailable,
-          //       isEmailAvailable: isEmailAvailable,
-          //     },
-          //   });
-          // } else 
-          // if (!isMobile && !customerMobile) {
-          //   navigateToAddMobile && navigateToAddMobile(value);
-          // } else
-           if (verifyOtpAPIResponse?.data?.role === 'support') {
-            getMappedWorkspacesForSupportUser({
-              supportUserId: verifyOtpAPIResponse?.data?.id,
-            });
-            dispatch(authenticate());
-            navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
-          } else if (verifyOtpAPIResponse?.data?.role === 'admin') {
-            dispatch(authenticate());
-            navigate(SUPER_ADMIN_ROUTES.ROLES_LIST);
-          } else {
-            if (!['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)) {
-              getUserPermissions()?.then((res) => {
-                fetchWorkspaces();
+      } else if (isLoginScreen) {
+        // Update user invite Id
+        dispatch(
+          updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? '')
+        );
+        // Update user roles
+        !_.isEmpty(verifyOtpAPIResponse?.data?.workspaceRoles) &&
+          dispatch(
+            updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? [])
+          );
+        dispatch(updateLoginTime(moment().valueOf()));
+
+        getOrderConfigDetails({
+          workspaceId: verifyOtpAPIResponse?.data?.workspaceId ?? '',
+          module: ConfigModule.ORDER,
+          rollback: false,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            const isOrderSplitByIncludes = Object.keys(
+              res?.config ?? {}
+            )?.includes('orderSplitBy');
+            const cfaApprovalRequiredIncludes = Object.keys(
+              res?.config ?? {}
+            )?.includes('cfaApprovalRequired');
+
+            if (!isOrderSplitByIncludes || !cfaApprovalRequiredIncludes) {
+              createConfigSettings({
+                //@ts-ignore
+                config: {
+                  ...(!isOrderSplitByIncludes
+                    ? { orderSplitBy: OrderSplitBy.cfa }
+                    : {}),
+                  ...(!cfaApprovalRequiredIncludes
+                    ? { cfaApprovalRequired: 'true' }
+                    : {}),
+                },
+                module: ConfigModule.ORDER,
+                hierarchy: Hierarchy.WORKSPACE,
+                workspaceId: verifyOtpAPIResponse?.data?.workspaceId ?? '',
               });
             }
-            if (loggedInUserType === 'sales') {
-              getAllAssignedCustomers({
-                teamMemberId: verifyOtpAPIResponse?.data?.inviteId || '',
-                workspaceId: verifyOtpAPIResponse?.data?.workspaceId || '',
-              })?.then((res) => {
-                fetchWorkspaces();
-              });
-            } else {
+          });
+
+        // if (mfaStatus) {
+        //   // MFA is enabled, second channel not added, go to add channel
+        //   navigateFunction('/add-mfa-channel', {
+        //     state: {
+        //       isMobile: isMobile,
+        //       availableContact: value,
+        //       fromURL: fromURL,
+        //       mfaStatus: mfaStatus,
+        //       isPhoneAvailable: isPhoneAvailable,
+        //       isEmailAvailable: isEmailAvailable,
+        //     },
+        //   });
+        // } else
+        // if (!isMobile && !customerMobile) {
+        //   navigateToAddMobile && navigateToAddMobile(value);
+        // } else
+        if (verifyOtpAPIResponse?.data?.role === 'support') {
+          getMappedWorkspacesForSupportUser({
+            supportUserId: verifyOtpAPIResponse?.data?.id,
+          });
+          dispatch(authenticate());
+          navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+        } else if (verifyOtpAPIResponse?.data?.role === 'admin') {
+          dispatch(authenticate());
+          navigate(SUPER_ADMIN_ROUTES.ROLES_LIST);
+        } else {
+          if (
+            !['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)
+          ) {
+            getUserPermissions()?.then((res) => {
               fetchWorkspaces();
-              getUserPermissions();
-            }
+            });
           }
+          if (loggedInUserType === 'sales') {
+            getAllAssignedCustomers({
+              teamMemberId: verifyOtpAPIResponse?.data?.inviteId || '',
+              workspaceId: verifyOtpAPIResponse?.data?.workspaceId || '',
+            })?.then((res) => {
+              fetchWorkspaces();
+            });
+          } else {
+            fetchWorkspaces();
+            getUserPermissions();
+          }
+        }
+      } else if (!isLoginScreen) {
+        if (!sellerDetails.isEmail) {
+          onUpdateValue('phoneNumber', loginVal || '');
+        } else {
+          onUpdateValue('emailId', loginVal || '');
+        }
+        onOtpVerified();
       }
-      console.log(verifyOtpAPIResponse?.data);
-      if (!sellerDetails.isEmail) {
-        onUpdateValue('phoneNumber', loginVal || '');
-      } else {
-        onUpdateValue('emailId', loginVal || '');
-      }
-      checkingExistingUser();
     }
   }, [verifyOtpAPIResponse]);
 
@@ -469,5 +472,6 @@ export const useSignUpNow = ({
     setErrorMessage,
     inputErrors,
     validateInput,
+    setInputErrors,
   };
 };

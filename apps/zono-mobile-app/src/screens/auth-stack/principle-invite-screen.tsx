@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, FlatList, TouchableOpacity } from 'react-native';
+import { View, FlatList, TouchableOpacity, Platform } from 'react-native';
 import {
   PrincipalDetailsBottomSheetModal,
   PrincipleInviteModal,
@@ -39,6 +39,7 @@ import {
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import messaging from '@react-native-firebase/messaging';
+import { upperCase } from 'lodash';
 
 export const PrincipleInviteScreen: React.FC<
   AuthStackNavProps<'PrincipleInviteScreen'>
@@ -204,7 +205,7 @@ export const PrincipleInviteScreen: React.FC<
     const fcmtoken = await messaging().getToken();
     updateFCMToken({
       appName: AppName.SELLER,
-      devicePlatform: DevicePlatform.ANDROID,
+      devicePlatform: upperCase(Platform.OS) as DevicePlatform,
       token: fcmtoken,
       userId: user?.id,
       deviceId: fcmtoken,

@@ -288,6 +288,7 @@ export const useOrderDetailsReport = () => {
     isSearchLoading: orderReportSearchResponse?.isLoading,
     isEnterLoading: orderReportEnterResponse?.isLoading,
     isDataLoading: orderReportResponse?.isLoading,
+    isApiUninitialised: orderReportResponse?.isUninitialized,
   };
 
   const filters = [];

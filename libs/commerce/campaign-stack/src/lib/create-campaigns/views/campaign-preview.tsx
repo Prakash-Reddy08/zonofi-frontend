@@ -89,6 +89,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               size={30}
               onChange={() => {
                 onChange('scheduleEnable', !campaignData?.scheduleEnable);
+                onChange(
+                  'campaignFrequencyEnable',
+                  false
+                );
               }}
             />
           </div>
@@ -214,6 +218,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                 onChange(
                   'campaignFrequencyEnable',
                   !campaignData?.campaignFrequencyEnable
+                );
+                onChange(
+                  'scheduleEnable',
+                  false
                 );
               }}
             />

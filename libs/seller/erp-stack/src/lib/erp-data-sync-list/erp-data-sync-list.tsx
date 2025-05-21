@@ -102,7 +102,8 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
           }}
         />
       </div>
-      {listErpUploadsAPIResponse?.isLoading ? (
+      {listErpUploadsAPIResponse?.isLoading ||
+      listErpUploadsAPIResponse?.isUninitialized ? (
         <TableSkeleton columnCount={5} />
       ) : listErpUploadsAPIResponse?.data?.records?.length === 0 ||
         listErpUploadsAPIResponse?.isError ? (

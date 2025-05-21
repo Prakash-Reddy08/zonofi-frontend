@@ -270,6 +270,7 @@ export const useInvoiceReport = () => {
     isSearchLoading: invoicePerformanceReportSearchAPIResponse?.isLoading,
     isEnterLoading: invoicePerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: invoicePerformanceReportAPIResponse?.isLoading,
+    isApiUninitialised: invoicePerformanceReportAPIResponse?.isUninitialized,
   };
 
   const footerData = {

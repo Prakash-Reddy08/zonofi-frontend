@@ -9,9 +9,11 @@ import messaging from '@react-native-firebase/messaging';
 import { ImportSourceEnum } from '../types';
 import {
   dispatch,
+  updateCurrentChannel,
   updateNotifyOrderStatus,
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
+import { InteractionManager } from 'react-native';
 
 // Create a notification channel
 const getChannel = async (type: string) => {
@@ -115,6 +117,19 @@ export const useNotificationServices = () => {
         data?.orderType
       );
     }
+
+    if (data.channelId && typeof data?.channelId === 'string') {
+      setTimeout(() => {
+        dispatch(updateCurrentChannel(data.channelId));
+        NavigationService.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+          params: {
+            id: data.channelId,
+            fromNotification: true,
+          },
+        });
+      }, 1000);
+    }
   };
 
   // Set up an event listener for foreground notifications
@@ -147,7 +162,9 @@ export const useNotificationServices = () => {
   const onMessagingInitialNotification = async () => {
     const notification = await messaging().getInitialNotification();
     if (notification?.data) {
-      handleNotificationPress(notification.data);
+      InteractionManager.runAfterInteractions(() => {
+        handleNotificationPress(notification.data);
+      });
     }
   };
 

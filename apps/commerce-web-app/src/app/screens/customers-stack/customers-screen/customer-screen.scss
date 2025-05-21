@@ -13,3 +13,47 @@
     background-color: #ebf6fd;
   }
 }
+
+.tour-add-customer-selector {
+  position: relative;
+}
+
+.tour-add-customer-button {
+  position: relative;
+}
+
+.create-customer-pop-up {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  width: 220px;
+  top: 100%;
+  right: 0;
+  top: 100%;
+  left: 20%;
+
+  background-color: rgb(255, 255, 255);
+  border-width: 1px;
+  border-color: rgb(223, 224, 224);
+  border-radius: 6px;
+  border-style: solid;
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  &-item {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 16px;
+    flex-direction: row;
+  }
+
+  .tour-customer-dropdown-add-button {
+    position: relative;
+  }
+
+  &-item:hover {
+    background-color: #e8f4fb;
+  }
+}

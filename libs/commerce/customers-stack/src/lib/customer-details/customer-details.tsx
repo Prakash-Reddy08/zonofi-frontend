@@ -13,13 +13,13 @@ import {
   customerDetailTeamMemberResponse,
   CustomerRoute,
   CustomerSegment,
+  getActiveTourTooltipIndex,
   getWorkspaceId,
   useAppSelector,
   useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { DetailsSection } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import moment from 'moment';
 import { FormControl, Button } from '@mui/material';
 import './customer-details.scss';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -30,6 +30,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import Tooltip from '@mui/material/Tooltip';
 import { CustomerDetailsTooltip } from '../cutomer-details-tooltip/customer-details-tooltip';
+import { getFormattedAmount } from '@zonofi/common';
 
 const getInitials = (name = '') => {
   if (!name) return ''; // Handle undefined names safely
@@ -55,26 +56,24 @@ export interface CustomerDetailsProps {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
-  setOpenDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
   handleGetCustomerDetails: () => void;
 }
 
 export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   customerDetails,
-  enableIcon,
   setSegmentDrawerType,
   setTab,
-  closeDrawer,
   setIsCustomerDetailsDrawerOpen,
   assignActionHandler,
-  setOpenDrawer,
   handleGetCustomerDetails,
 }) => {
   const [visibleTeams, setVisibleTeams] = useState(3);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const handleToggleTeams = () => {
     setVisibleTeams(
@@ -172,14 +171,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const handleAddSegment = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
-    setOpenDrawer?.(false);
     setTab?.(1);
   };
 
   const handleAddRoutes = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
-    setOpenDrawer?.(false);
     setTab?.(0);
   };
 
@@ -595,33 +592,18 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <div className="row" style={styles.row}>
             <div className="width" style={styles.width}>
               <DetailsItem
-                heading={'DL Number'}
-                value={customerDetails?.dlNumber}
+                heading={'Credit Limit'}
+                value={
+                  customerDetails?.creditLimit
+                    ? getFormattedAmount(customerDetails?.creditLimit)
+                    : '-'
+                }
               />
-            </div>
-            <DetailsItem
-              heading={'DL Expiry Date'}
-              value={
-                customerDetails?.dlExpiryDate
-                  ? moment(customerDetails?.dlExpiryDate).format('Do MMM, YYYY')
-                  : '-'
-              }
-            />
-          </div>
-          <div className="row" style={styles.row}>
-            <div className="width" style={styles.width}>
-              <DetailsItem heading={'Group'} value={customerDetails?.group} />
             </div>
             <CustomerDetailsItem
               heading={'Credit Days'}
               value={customerDetails?.creditLimitPeriod?.toString() || '-'}
               tooltipKey="creditDays"
-            />
-          </div>
-          <div style={styles.row}>
-            <DetailsItem
-              heading={'Language'}
-              value={customerDetails?.language}
             />
           </div>
         </div>
@@ -655,7 +637,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     src={SHARED_SVGS.AddCircle}
                     alt=""
                     className="head_sec_icon"
-                    onClick={handleAddSegment}
+                    onClick={() => {
+                      activeTourStepIndex !== 3 && handleAddSegment();
+                    }}
                   />
                 </Tooltip>
               </div>
@@ -747,7 +731,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     src={SHARED_SVGS.AddCircle}
                     alt=""
                     className="head_sec_icon"
-                    onClick={handleAddRoutes}
+                    onClick={() => {
+                      activeTourStepIndex !== 3 && handleAddRoutes();
+                    }}
                   />
                 </Tooltip>
               </div>
@@ -835,6 +821,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <span
             className="add_teamMember"
             onClick={() =>
+              activeTourStepIndex !== 3 &&
               assignActionHandler &&
               assignActionHandler({
                 customerId: customerDetails?.inviteId || '',

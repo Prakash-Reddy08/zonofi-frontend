@@ -34,16 +34,7 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
         },
       }}
       placement="right"
-      title={
-        <span>
-          <SHARED_SVGS.InfoIconComponent
-            color="#000000"
-            height={12}
-            width={12}
-          />
-          {value}
-        </span>
-      }
+      title={value}
     >
       <SHARED_SVGS.InfoIconComponent color="#000000" />
     </Tooltip>

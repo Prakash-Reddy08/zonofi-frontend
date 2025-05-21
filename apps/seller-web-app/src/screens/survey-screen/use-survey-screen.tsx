@@ -123,6 +123,7 @@ export const useSurveyScreen = () => {
     return (
       listSurveyFormsAPIResponse?.isFetching ||
       listSurveyFormsAPIResponse?.isLoading ||
+      listSurveyFormsAPIResponse?.isUninitialized ||
       updateSurveyFormAPIResponse?.isLoading
     );
   }, [listSurveyFormsAPIResponse, updateSurveyFormAPIResponse]);

@@ -9,6 +9,9 @@ import {
   getActiveTourTooltipIndex,
   getActiveTourModuleIndex,
   getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  updateShowChecklistCompletionModal,
+  getShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
@@ -21,15 +24,10 @@ export const TourController: React.FC = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
 
-  const {
-    holdTourRun,
-    joyrideRef,
-    openModal,
-    setOpenModal,
-    openModalWithChecklistCompletionStatus,
-    waitForDrawer,
-  } = useTourController();
+  const { holdTourRun, joyrideRef, waitForDrawer } = useTourController();
 
   const steps = useMemo(() => {
     console.log(
@@ -39,25 +37,27 @@ export const TourController: React.FC = () => {
       TourTooltipData(
         waitForDrawer,
         activeTourTooltipIndex,
-        activeChecklistItemIndex
+        activeChecklistItemIndex,
+        tourDataFromFirebase
       )[activeTourModuleIndex]
     );
     return TourTooltipData(
       waitForDrawer,
       activeTourTooltipIndex,
-      activeChecklistItemIndex
+      activeChecklistItemIndex,
+      tourDataFromFirebase
     )[activeTourModuleIndex];
   }, [waitForDrawer, activeTourTooltipIndex, activeTourModuleIndex]);
 
   console.log('run: ', isTourRunning && !holdTourRun);
 
-  console.log('step: ', steps);
+  console.log('steps: ', steps);
 
   return (
     <>
       <Joyride
         ref={joyrideRef}
-        key={steps.length || activeTourModuleIndex || activeTourTooltipIndex}
+        key={steps?.length || activeTourModuleIndex || activeTourTooltipIndex}
         run={isTourRunning && !holdTourRun}
         stepIndex={activeTourTooltipIndex}
         tooltipComponent={TourToolip}
@@ -112,15 +112,9 @@ export const TourController: React.FC = () => {
         }}
       />
       <Modal
-        open={openModal}
-        onClickClose={() => setOpenModal(false)}
-        modalContent={
-          <TourCompletionModal
-            openModalWithChecklistCompletionStatus={
-              openModalWithChecklistCompletionStatus
-            }
-          />
-        }
+        open={Boolean(openCompletionModal)}
+        onClickClose={() => dispatch(updateShowChecklistCompletionModal(false))}
+        modalContent={<TourCompletionModal />}
         customModalCloseButtonStyle={{ display: 'none' }}
         customModalStyle={{
           display: 'flex',

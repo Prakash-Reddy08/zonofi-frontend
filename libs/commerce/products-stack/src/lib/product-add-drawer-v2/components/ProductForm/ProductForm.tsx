@@ -1,25 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
-import { TextInput } from './TextInput';
 
-import {
-  ZoInputText,
-  ZoInputTextArea,
-  ZoButton,
-  MultiSelect,
-} from '@zonofi/zo-components';
-import { TextArea } from './TextArea';
+import { ZoInputText, ZoInputTextArea, ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
+  getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
+  getIsTourActive,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
   getShowChecklistSidebar,
+  getTourDataFromFirbase,
   getUserId,
   getWorkspaceId,
+  getWorkspaces,
   Product,
   updateActiveTourTooltipIndex,
   useAppSelector,
@@ -31,19 +26,16 @@ import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES,
   CustomBeacon,
   SHARED_SVGS,
   Tooltip,
   globalStyles,
-  useAppNavigation,
 } from '@zonofi/shared';
-import CircularProgress from '@mui/material/CircularProgress';
-import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Spinner } from '@zonofi/seller-design-system';
-import { Hoverable } from 'react-native-web-hover';
+import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -66,7 +58,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoadingProduct,
   isEdit,
 }) => {
-  const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
@@ -90,13 +81,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistSidebarStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
+
+  const workspaces = useAppSelector(getWorkspaces);
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
 
+  const isHulkFlow =
+    workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
       listHeadDivisionAPI(selectedPrincipal.sellerId);
@@ -143,6 +137,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
+  console.log('formData', formData);
+
   if (isLoading) {
     return (
       <div
@@ -167,7 +163,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         display: 'flex',
         flexDirection: 'column',
       }}
-      className={`joyride-${isEdit ? 'edit' : 'add'}-product-drawer`}
+      className="tour-product-add-drawer tour-product-edit-drawer"
     >
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
@@ -177,25 +173,46 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             ...globalStyles.displayFlex,
           }}
         >
-          {!isEdit ? (
+          {!isEdit && isHulkFlow ? (
             <Tooltip title="Auto Fill Data" arrow>
-              <Hoverable>
-                {({ hovered }) => (
-                  <div
-                    className="create-product-auto-fill-data semi-bold-14"
-                    style={{
-                      cursor: 'pointer',
-                      color: '#32A7E8',
-                      ...globalStyles.mR10,
-                      background: hovered
-                        ? 'var(--primary-cyan-prim-c1);'
-                        : 'transparent',
-                    }}
-                  >
-                    Auto Fill Data
-                  </div>
-                )}
-              </Hoverable>
+              <div
+                className="create-product-auto-fill-data primary-font-semibold"
+                style={{
+                  cursor: 'pointer',
+                  color: '#32A7E8',
+                  ...globalStyles.mR10,
+                  background: 'var(--primary-cyan-prim-c1);',
+                }}
+                onClick={() => {
+                  setFormData({
+                    ...formData,
+                    title: 'Zot Test',
+                    sku: 'ZOT-P001',
+                    price: '499.99',
+                    categories: categories
+                      ?.find(
+                        (category) =>
+                          category.name === 'Trial' || category.name === 'Trail'
+                      )
+                      ?.id?.toString()
+                      ? [
+                          categories
+                            ?.find(
+                              (category) =>
+                                category.name === 'Trial' ||
+                                category.name === 'Trail'
+                            )
+                            ?.id?.toString() ?? '',
+                        ]
+                      : [],
+                  });
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                  );
+                }}
+              >
+                Auto Fill Data
+              </div>
             </Tooltip>
           ) : null}
           <Tooltip title="Close" arrow>
@@ -214,7 +231,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 );
               }}
             >
-              <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
+              <img
+                src={SHARED_SVGS.CloseIconNew}
+                alt="close-icon"
+                className="product-details-header-close-icon icon-button"
+              />
             </div>
           </Tooltip>
         </div>
@@ -501,7 +522,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             shape="squared"
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
-            onClick={onCancel}
+            onClick={() => {
+              isTourActive &&
+                (() => {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour?.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                })();
+              onCancel();
+            }}
           />
 
           {/* <button
@@ -519,7 +549,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           </button> */}
           <div style={{ position: 'relative', flex: 1 }}>
             <ZoButton
-              className="font-semiBold add-product-submit-button"
+              className="font-semiBold add-product-submit-button tour-product-add-button"
               label={
                 isLoading
                   ? 'Adding...'
@@ -537,7 +567,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 onSubmit(formData);
               }}
             />
-            {currentTourStepIndex === 4 && (
+            {[4, 10].includes(currentTourStepIndex) && (
               <CustomBeacon style={{ top: '10%', left: '50%' }} />
             )}
           </div>
