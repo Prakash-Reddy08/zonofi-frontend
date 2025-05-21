@@ -408,14 +408,14 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               handleUploadClick();
             }}
           >
-            <img src={SVGS.AddImage} alt="Add Image" />
+            <img src={SVGS.AddImage} alt="Add" />
             Add Image
           </button>
 
           {isDropdownOpen && (
             <div className="dropdown-menu">
               <button className="menu-item" onClick={handleUploadClick}>
-                <Upload size={18} />
+                <img src={SVGS.AddImage} alt="Add" />
                 Upload Image
               </button>
               {/* <button className="menu-item">

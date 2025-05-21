@@ -36,6 +36,7 @@ import { Spinner } from '@zonofi/seller-design-system';
 import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { validate } from 'uuid';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -48,6 +49,11 @@ interface ProductFormProps {
   isEdit: boolean;
 }
 
+const initialErrors = {
+  productTitle: '',
+  price: '',
+  skuCode: '',
+};
 export const ProductForm: React.FC<ProductFormProps> = ({
   formData,
   setFormData,
@@ -88,7 +94,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
-
+  const [errors, setErrors] = useState(initialErrors);
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
   useEffect(() => {
@@ -118,6 +124,24 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       ...formData,
       [name]: value,
     });
+  };
+  const validateForm = () => {
+    let isFormValid = true;
+    const errors: any = {};
+    if (!formData.title) {
+      errors.productTitle = 'Product title is required';
+      isFormValid = false;
+    }
+    if (!formData.price) {
+      errors.price = 'Price is required';
+      isFormValid = false;
+    }
+    if (!formData.sku) {
+      errors.skuCode = 'Sku code is required';
+      isFormValid = false;
+    }
+    setErrors(errors);
+    return isFormValid;
   };
 
   // const handleCategoryChange = (categories: string[]) => {
@@ -288,6 +312,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 placeholder="Enter Product Title"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
+                error={!!errors.productTitle}
+                helperText={errors.productTitle}
+                showIcon
                 inputFieldProps={{
                   name: 'title',
                   value: formData.title,
@@ -361,6 +388,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     handleInputChange('price', e.target.value),
                   type: 'number',
                 }}
+                error={!!errors.price}
+                helperText={errors.price}
+                showIcon
                 required={true}
                 startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
@@ -396,6 +426,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   maxLength: 12,
                 }}
                 required={true}
+                error={!!errors.skuCode}
+                helperText={errors.skuCode}
+                showIcon
                 endAdornment={
                   <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
                     {formData.sku?.length || 0}/12
@@ -564,7 +597,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               isLoading={isLoading}
               // disabled={isLoading || isLoadingProduct}
               onClick={() => {
-                onSubmit(formData);
+                if (validateForm()) {
+                  onSubmit(formData);
+                }
               }}
             />
             {[4, 10].includes(currentTourStepIndex) && (
