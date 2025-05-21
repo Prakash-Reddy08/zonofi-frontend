@@ -1,17 +1,10 @@
-import { Button, Skeleton } from '@mui/material';
+import { Button } from '@mui/material';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHeader } from '../hooks/useHeader';
-import {
-  CampaignDetails,
-  PublishStatus,
-  dispatch,
-  getActiveTourTooltipIndex,
-  updateActiveTourTooltipIndex,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { CampaignDetails, PublishStatus } from '@zonofi/seller-rtk-store';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -28,7 +21,6 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   onRefresh,
 }) => {
   const navigate = useNavigate();
-  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
     useHeader({
       customerCount: campaginDetails?.data?.customerCount,
@@ -97,12 +89,8 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             height: '34px',
             padding: '6px 12px',
           }}
-          onClick={() => {
-            setOpenAction(!openAction);
-            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          }}
+          onClick={() => setOpenAction(!openAction)}
           endIcon={<img src={SHARED_SVGS.DownArrowBlue} />}
-          className="tour-campaign-actions-button"
         >
           <GetString
             text="Actions"

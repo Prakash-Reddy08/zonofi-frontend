@@ -767,7 +767,7 @@ export const TourTooltipData = (
         target: '.tour-campaign-screen',
         spotlightPadding: 5,
         disableBeacon: true,
-        placement: 'center',
+        placement: 'left-start',
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -881,45 +881,16 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.tour-campaign-actions-button',
-        spotlightPadding: 5,
-        content: (
-          <div className="tour-guide-popup-container-content">
-            <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Action Menu
-            </span>
-            <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Tap on a actions menu button to
-              <span className="primary-font-semibold">
-                “edit the campaign”.
-              </span>
-            </span>
-          </div>
-        ),
-        placement: 'left-end',
-        spotlightClicks: true,
-        data: {
-          moduleStartTooltip: 2,
-          tooltip: true,
-          goBack: false,
-        },
-      },
-      {
         target: '.tour-campaign-edit-button',
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Edit Campaign
+              Craft a High-Converting Message
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Tap on a edit button to
-              <span className="primary-font-semibold">“edit campaign”.</span>
-            </span>
-            <br />
-            <br />
-            <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Note: Click on next to skip the step.
+              Edit your campaign copy, header media, and variables. Make the
+              message compelling, personal, and time-sensitive.
             </span>
           </div>
         ),
