@@ -14,8 +14,8 @@ import { isAndroid } from '@zonofi/common';
 
 interface AnimatedPickerProps {
   dataList: any[];
-  selectedValue: string;
-  onValueChange: (value: string) => void;
+  selectedValue: string | number;
+  onValueChange: (value: string | number) => void;
   editable?: boolean;
   label?: string;
   containerStyle?: StyleProp<ViewStyle>;
@@ -64,7 +64,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   const animatedLabelStyle = useAnimatedStyle(() => {
     const topValue = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
     return {
-      top: interpolate(animatedShared.value, [0, 1], [topValue, -7]),
+      top: interpolate(animatedShared.value, [0, 1], [topValue, -6]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
       fontFamily:
         animatedShared.value === 0
