@@ -57,6 +57,12 @@ export const useCreateScheme = () => {
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
   const [selectedProductId, setSelectedProductId] = useState<number>();
 
+
+  const fromSchemes = _.isEmpty(productId);
+
+  const fromSchemeEdit = !_.isEmpty(schemeId)
+
+
   const getProductDetails = () => {
     productDetailsAPI({
       workspaceId: selectedPrincipal.sellerId || workspaceId,
@@ -125,7 +131,13 @@ export const useCreateScheme = () => {
   const onClose = () => {
     setCurrentStep('Details');
     setCreateSchemeData(schemeInitialState);
-    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+    if (fromSchemeEdit || fromSchemes) {
+      navigate(CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST);
+    } else {
+      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+    }
+
+
   };
 
   const onSubmit = () => {
@@ -258,10 +270,6 @@ export const useCreateScheme = () => {
       );
     }
   };
-
-  const fromSchemes = _.isEmpty(productId);
-
-  const fromSchemeEdit = !_.isEmpty(schemeId)
 
   useEffect(() => {
     if (schemeDetailsAPIResponse?.isSuccess && schemeDetailsAPIResponse?.data) {
