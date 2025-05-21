@@ -10,7 +10,6 @@ import { Step } from 'react-joyride';
 import { updateTourProgress } from '../../firebase-controller';
 
 export const TourTooltipData = (
-  waitForDrawer: any,
   currentTourStepIndex: number,
   currentChecklistItemIndex: number,
   tourDataFromFirebase
@@ -73,6 +72,7 @@ export const TourTooltipData = (
         target:
           '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -97,6 +97,7 @@ export const TourTooltipData = (
       {
         target: '.tour-customer-details-drawer',
         spotlightPadding: 0,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -115,7 +116,7 @@ export const TourTooltipData = (
           </div>
         ),
         placement: 'left-start',
-        spotlightClicks: false,
+        spotlightClicks: true,
         offset: 0,
         data: {
           step: 2,
@@ -143,6 +144,7 @@ export const TourTooltipData = (
       {
         target: '.tour-customer-details-drawer',
         spotlightPadding: 0,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -186,6 +188,7 @@ export const TourTooltipData = (
       {
         target: '.tour-customer-edit-drawer',
         spotlightPadding: 0,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -215,7 +218,7 @@ export const TourTooltipData = (
             backProps: { onClick: (arg0: any) => void },
             skipProps: any
           ) => {
-            backProps.onClick(e);
+            dispatch(updateActiveTourTooltipIndex(1));
           },
           onSkipClick: (
             e: any,
@@ -230,6 +233,7 @@ export const TourTooltipData = (
       {
         target: '.tour-customer-drawer-close-icon',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -250,6 +254,7 @@ export const TourTooltipData = (
       {
         target: '.tour-add-customer-selector',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -275,6 +280,7 @@ export const TourTooltipData = (
       {
         target: '.tour-customer-dropdown-add-button',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -299,7 +305,7 @@ export const TourTooltipData = (
           buttonName: 'Skip',
           goBack: true,
           onBackClick: (e, primaryProps, backProps, skipProps) => {
-            dispatch(updateActiveTourTooltipIndex(0));
+            dispatch(updateActiveTourTooltipIndex(6));
           },
           onSkipClick: (
             e: any,
@@ -319,6 +325,7 @@ export const TourTooltipData = (
       {
         target: '.tour-customer-add-drawer',
         spotlightPadding: 0,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -348,13 +355,13 @@ export const TourTooltipData = (
       },
       {
         target: '.customer-details-add-customer-button',
-        disableBeacon: false,
+        disableBeacon: true,
         content: null,
         disableOverlay: true,
       },
       {
         target: '.modal-container-joyride',
-        disableBeacon: false,
+        disableBeacon: true,
         content: null,
         disableOverlay: true,
       },
@@ -413,6 +420,7 @@ export const TourTooltipData = (
         target:
           '.fixActionColumn.product-data-table .generic-table.table tbody tr td:nth-child(1) div',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -437,6 +445,7 @@ export const TourTooltipData = (
       {
         target: '.tour-product-details-drawer',
         spotlightPadding: 0,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -473,6 +482,7 @@ export const TourTooltipData = (
       {
         target: '.tour-product-details-drawer',
         spotlightPadding: 0,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -511,6 +521,7 @@ export const TourTooltipData = (
       {
         target: '.tour-product-edit-drawer',
         spotlightPadding: 0,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -544,6 +555,7 @@ export const TourTooltipData = (
       {
         target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -564,6 +576,7 @@ export const TourTooltipData = (
       {
         target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -587,6 +600,7 @@ export const TourTooltipData = (
       {
         target: '.tour-add-product-selector',
         spotlightPadding: 7,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -616,6 +630,7 @@ export const TourTooltipData = (
       {
         target: '.tour-product-dropdown-add-button',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -659,6 +674,7 @@ export const TourTooltipData = (
       {
         target: '.tour-product-add-drawer',
         spotlightPadding: 0,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -688,13 +704,13 @@ export const TourTooltipData = (
       },
       {
         target: '.tour-product-add-button',
-        disableBeacon: false,
+        disableBeacon: true,
         content: null,
         disableOverlay: true,
       },
       {
         target: '.modal-container-joyride',
-        disableBeacon: false,
+        disableBeacon: true,
         content: null,
         disableOverlay: true,
       },
@@ -726,6 +742,7 @@ export const TourTooltipData = (
       {
         target: '.embedded-signup-card',
         spotlightPadding: 5,
+        disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
