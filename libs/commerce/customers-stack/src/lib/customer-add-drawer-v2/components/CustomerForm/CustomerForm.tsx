@@ -16,6 +16,7 @@ import {
   getIsTourActive,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
+  updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -287,7 +288,11 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             src={SHARED_SVGS.CloseIconNew}
             alt="close-icon"
             className="close-button tour-customer-drawer-close-icon"
-            onClick={onCancel}
+            onClick={() => {
+              [5, 8, 9].includes(currentTourStepIndex) &&
+                isTourActive &&
+                onCancel();
+            }}
           />
         </div>
       </div>
@@ -617,6 +622,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   checklistItemId && updateTourProgress(checklistItemId);
                 })();
               dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+              dispatch(updateShowChecklistCompletionModal(1));
             }}
           />
           <div style={{ position: 'relative', flex: 1 }}>
