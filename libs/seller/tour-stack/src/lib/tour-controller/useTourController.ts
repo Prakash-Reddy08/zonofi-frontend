@@ -53,7 +53,6 @@ export const useTourController = () => {
           activeTourModuleIndex
         );
         const selectors = TourTooltipData(
-          waitForDrawer,
           activeTourTooltipIndex,
           activeChecklistItemIndex,
           tourDataFromFirebase
@@ -71,7 +70,6 @@ export const useTourController = () => {
               activeTourModuleIndex,
               ' tourData : ',
               TourTooltipData(
-                waitForDrawer,
                 activeTourTooltipIndex,
                 activeChecklistItemIndex,
                 tourDataFromFirebase

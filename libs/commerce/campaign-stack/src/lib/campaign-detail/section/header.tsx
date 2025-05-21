@@ -4,7 +4,14 @@ import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHeader } from '../hooks/useHeader';
-import { CampaignDetails, PublishStatus } from '@zonofi/seller-rtk-store';
+import {
+  CampaignDetails,
+  PublishStatus,
+  dispatch,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -21,6 +28,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   onRefresh,
 }) => {
   const navigate = useNavigate();
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
     useHeader({
       customerCount: campaginDetails?.data?.customerCount,
@@ -30,20 +38,16 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
         : false,
     });
 
-    
   return (
     <div className="campaign-detail-header">
-      <div
-        className="campaign-detail-header-back-btn"
-        
-      >
+      <div className="campaign-detail-header-back-btn">
         <img
           alt="back-btn"
           src={SHARED_SVGS.LeftArrowIcon}
           height={'20px'}
           width={'20px'}
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
-          className='campaign-detail-header-back-btn-img'
+          className="campaign-detail-header-back-btn-img"
         />
         <GetString
           text={'Detail View'}
@@ -93,8 +97,12 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             height: '34px',
             padding: '6px 12px',
           }}
-          onClick={() => setOpenAction(!openAction)}
+          onClick={() => {
+            setOpenAction(!openAction);
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          }}
           endIcon={<img src={SHARED_SVGS.DownArrowBlue} />}
+          className="tour-campaign-actions-button"
         >
           <GetString
             text="Actions"
