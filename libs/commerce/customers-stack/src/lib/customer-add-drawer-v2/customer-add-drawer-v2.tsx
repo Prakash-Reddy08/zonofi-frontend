@@ -363,6 +363,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     id: string,
     value: string | AttributeOptionValue[]
   ) => {
+    console.log('value: ', value);
     setCustomFields((prevFields) =>
       prevFields.map((field) => (field.id === id ? { ...field, value } : field))
     );
