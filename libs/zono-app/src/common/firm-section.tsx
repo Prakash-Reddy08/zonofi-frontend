@@ -5,7 +5,6 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
 import Icon from 'react-native-easy-icon';
-import { isEmpty } from 'lodash';
 import { Text } from './text';
 import { AnimatedTextInput } from './animated-text-input';
 import { RowInputFields } from './row-input-fields';

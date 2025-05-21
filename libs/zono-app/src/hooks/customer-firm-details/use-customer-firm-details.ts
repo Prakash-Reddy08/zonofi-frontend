@@ -18,7 +18,6 @@ import {
   ErrorVariants,
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Strings } from '../../constants';
 import { useGetIsUserPermitted } from '../get-is-user-permitted';
@@ -117,8 +116,16 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
   }, [updateCustomerResponse]);
 
   const handleSavePress = useCallback(
-    (section: 'details' | 'address' | 'savecfa' | 'removecfa', data: any) => {
-      const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
+    (data: any, section?: 'savecfa' | 'removecfa') => {
+      function isValidValue(value: any): boolean {
+        return (
+          !isEmpty(value) &&
+          value !== 'N.A.' &&
+          !isNull(value) &&
+          !isUndefined(value) &&
+          value !== 0
+        );
+      }
       const AvailableCfaData =
         getCustomer?.cfa?.map((cfaData) => ({
           cfaCode: cfaData?.cfaCode,
@@ -129,103 +136,124 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
 
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
-        phone:
-          section === 'details'
-            ? '091' + handleValue(data.companyPhone1)
-            : (getCustomer?.invite?.phone as string),
-        ...(section === 'details'
-          ? !isEmpty(data.companyPhone2) && data.companyPhone2 !== 'N.A.'
-            ? { phone2: '091' + handleValue(data.companyPhone2) }
-            : {}
-          : !isEmpty(getCustomer?.invite?.phone2)
+        phone: isValidValue(data?.companyPhone1)
+          ? '091' + String(data.companyPhone1)
+          : String(getCustomer?.invite?.phone),
+        ...(isValidValue(data?.companyPhone2)
+          ? { phone2: '091' + data.companyPhone2 }
+          : isValidValue(getCustomer?.invite?.phone2)
           ? { phone2: getCustomer?.invite?.phone2 }
           : {}),
         inviteId: String(getCustomer?.inviteId) || String(customerId),
         customerDetails: {
-          ...(section === 'details'
-            ? {
-                name: handleValue(data.spaceName),
-                companyName: handleValue(data.companyName),
-                telephone: '091' + handleValue(data.companyPhone1),
-                email: handleValue(data.companyEmail),
-                CSTNumber: handleValue(data.cstnumber),
-                gstin: handleValue(data.gstin),
-                dlNumber: handleValue(data.dlNumber),
-                dlExpiry: handleValue(data.dlExpiry),
-                distributorCode: handleValue(data.customerCode.toUpperCase()),
-              }
-            : {
-                name: getCustomer?.name as string,
-                companyName: getCustomer?.companyName as string,
-                telephone: isNull(getCustomer?.telephone)
-                  ? getCustomer?.invite?.phone
-                  : getCustomer?.telephone,
-                email: (getCustomer?.email as string) ?? '',
-                CSTNumber: getCustomer?.CSTNumber ?? '',
-                gstin: getCustomer?.gstin ?? '',
-                ...(!isEmpty(getCustomer?.dlNumber)
-                  ? { dlNumber: getCustomer?.dlNumber }
-                  : {}),
-                ...(!isEmpty(getCustomer?.dlExpiry) &&
-                !isNull(getCustomer?.dlExpiry) &&
-                !isUndefined(getCustomer?.dlExpiry)
-                  ? {
-                      dlExpiry: moment(getCustomer?.dlExpiry).format(
-                        'YYYY-MM-DD'
-                      ),
-                    }
-                  : {}),
-                distributorCode:
-                  getCustomer?.distributorCode.toUpperCase() ?? '',
-              }),
+          name: isValidValue(data?.spaceName)
+            ? data.spaceName
+            : getCustomer?.name,
+          companyName: isValidValue(data?.companyName)
+            ? data.companyName
+            : getCustomer?.companyName,
+          ...(isValidValue(data?.companyPhone1)
+            ? { telephone: '091' + data.companyPhone1 }
+            : isValidValue(getCustomer?.telephone)
+            ? { telephone: getCustomer?.invite?.phone }
+            : { telephone: getCustomer?.telephone }),
+          ...(isValidValue(data?.companyEmail)
+            ? { email: data.companyEmail }
+            : isValidValue(getCustomer?.email)
+            ? { email: getCustomer?.email }
+            : {}),
+          ...(isValidValue(data?.cstnumber)
+            ? { CSTNumber: data.cstnumber }
+            : isValidValue(getCustomer?.CSTNumber)
+            ? { CSTNumber: getCustomer?.CSTNumber }
+            : {}),
+          ...(isValidValue(data?.gstin)
+            ? { gstin: data.gstin }
+            : isValidValue(getCustomer?.gstin)
+            ? { gstin: getCustomer?.gstin }
+            : {}),
+          ...(isValidValue(data?.customerCode)
+            ? { distributorCode: data.customerCode.toUpperCase() }
+            : isValidValue(getCustomer?.distributorCode)
+            ? { distributorCode: getCustomer?.distributorCode.toUpperCase() }
+            : {}),
           id: getCustomer?.id,
           inviteId: getCustomer?.inviteId,
-          ...(section === 'address'
+          ...(isValidValue(data?.postcode)
+            ? { postalCode: data.postcode }
+            : isValidValue(getCustomer?.postalCode)
+            ? { postalCode: getCustomer?.postalCode }
+            : {}),
+          countryCode: 'IN',
+          ...(isValidValue(data?.stateCode)
+            ? { stateCode: data.stateCode }
+            : isValidValue(getCustomer?.stateDetails?.stateCode)
+            ? { stateCode: getCustomer?.stateDetails?.stateCode }
+            : {}),
+          ...(isValidValue(data?.city)
+            ? { cityName: data.city }
+            : isValidValue(getCustomer?.cityName)
+            ? { cityName: getCustomer?.cityName }
+            : {}),
+          ...(isValidValue(data?.physicalAddress?.address1) ||
+          isValidValue(data.physicalAddress?.address2) ||
+          isValidValue(getCustomer?.physicalAddress?.address1) ||
+          isValidValue(getCustomer?.physicalAddress?.address2)
             ? {
                 physicalAddress: {
-                  address1: handleValue(data.physicalAddress.address1),
-                  address2: handleValue(data.physicalAddress.address2),
+                  ...(isValidValue(data?.physicalAddress?.address1)
+                    ? { address1: data.physicalAddress.address1 }
+                    : isValidValue(getCustomer?.physicalAddress?.address1)
+                    ? { address1: getCustomer?.physicalAddress?.address1 }
+                    : {}),
+                  ...(isValidValue(data?.physicalAddress?.address2)
+                    ? { address2: data.physicalAddress.address2 }
+                    : isValidValue(getCustomer?.physicalAddress?.address2)
+                    ? { address2: getCustomer?.physicalAddress?.address2 }
+                    : {}),
                 },
-                shippingAddress: {
-                  shippingAddress1: handleValue(
-                    data.physicalShippingAddress.address1
-                  ),
-                  shippingAddress2: handleValue(
-                    data.physicalShippingAddress.address2
-                  ),
-                  city: handleValue(data.shippingCity),
-                  state: handleValue(data.shippingState),
-                  countryCode: 'IN',
-                  pincode: handleValue(data.shippingPostcode),
-                },
-                postalCode: handleValue(data.postcode),
-                stateCode: handleValue(data?.stateCode),
-                countryCode: 'IN',
-                cityName: handleValue(data.city),
               }
-            : {
-                physicalAddress: {
-                  address1: getCustomer?.physicalAddress?.address1 ?? '',
-                  address2: getCustomer?.physicalAddress?.address2 ?? '',
-                },
-                shippingAddress: {
+            : {}),
+          shippingAddress: {
+            countryCode: 'IN',
+            ...(isValidValue(data?.physicalShippingAddress?.address1)
+              ? { shippingAddress1: data.physicalShippingAddress.address1 }
+              : isValidValue(getCustomer?.shippingAddress?.shippingAddress1)
+              ? {
                   shippingAddress1:
-                    getCustomer?.shippingAddress?.shippingAddress1 ?? '',
+                    getCustomer?.shippingAddress?.shippingAddress1,
+                }
+              : {}),
+            ...(isValidValue(data?.physicalShippingAddress?.address2)
+              ? { shippingAddress2: data.physicalShippingAddress.address2 }
+              : isValidValue(getCustomer?.shippingAddress?.shippingAddress2)
+              ? {
                   shippingAddress2:
-                    getCustomer?.shippingAddress?.shippingAddress2 ?? '',
-                  city: getCustomer?.cityName ?? '',
-                  state: (getCustomer?.stateDetails?.name as string) ?? '',
-                  countryCode: 'IN',
-                  pincode: getCustomer?.postalCode ?? '',
-                },
-                postalCode: getCustomer?.postalCode ?? '',
-                stateCode:
-                  (getCustomer?.stateDetails?.stateCode as string) ?? '',
-                countryCode: 'IN',
-                cityName: getCustomer?.cityName ?? '',
-              }),
-          grossCreditLimit: Number(getCustomer?.grossCreditLimit),
-          creditLimitPeriod: Number(getCustomer?.creditLimitPeriod),
+                    getCustomer?.shippingAddress?.shippingAddress2,
+                }
+              : {}),
+            ...(isValidValue(data?.shippingCity)
+              ? { city: data.shippingCity }
+              : isValidValue(getCustomer?.cityName)
+              ? { city: getCustomer?.cityName }
+              : {}),
+            ...(isValidValue(data?.shippingState)
+              ? { state: data.shippingState }
+              : isValidValue(getCustomer?.stateDetails?.name)
+              ? { state: getCustomer?.stateDetails?.name }
+              : {}),
+            ...(isValidValue(data?.shippingPostcode)
+              ? { pincode: data.shippingPostcode }
+              : isValidValue(getCustomer?.postalCode)
+              ? { pincode: getCustomer?.postalCode }
+              : {}),
+          },
+          ...(isValidValue(getCustomer?.grossCreditLimit)
+            ? { grossCreditLimit: Number(getCustomer?.grossCreditLimit) }
+            : {}),
+          ...(isValidValue(getCustomer?.creditLimitPeriod)
+            ? { creditLimitPeriod: Number(getCustomer?.creditLimitPeriod) }
+            : {}),
         },
         cfa:
           section === 'savecfa' || section === 'removecfa'
