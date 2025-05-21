@@ -719,7 +719,51 @@ export const TourTooltipData = (
     ],
     [
       {
-        target: '.waba-setup-content-wrapper',
+        target: '.tour-waba-add-selector',
+        spotlightPadding: 5,
+        disableBeacon: true,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Add WABA Account
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click the "Add WABA" button create your WABA account.
+            </span>
+          </div>
+        ),
+        placement: 'left-end',
+        spotlightClicks: true,
+        data: {
+          moduleStartTooltip: 7,
+          tooltip: true,
+          goBack: false,
+        },
+      },
+      {
+        target: '.tour-waba-add-button',
+        spotlightPadding: 5,
+        disableBeacon: true,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Add WABA
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on "Add WABA" button from the dropdown to create your waba
+              account.
+            </span>
+          </div>
+        ),
+        placement: 'left-end',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          goBack: false,
+        },
+      },
+      {
+        target: '.tour-waba-setup-content-wrapper',
         spotlightPadding: 5,
         disableBeacon: true,
         content: (
@@ -742,7 +786,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.embedded-signup-card',
+        target: '.tour-waba-embedded-signup-card',
         spotlightPadding: 5,
         disableBeacon: true,
         content: (

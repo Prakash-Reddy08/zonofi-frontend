@@ -9,8 +9,8 @@ export const redirectChecklistRoutes = {
     route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     action: false,
   },
-  'Set Up WABA': {
-    route: ALL_ROUTES.HOME_PAGE.path,
+  'Setup WABA': {
+    route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     action: 'startWABATour',
   },
   'Launch Your Campaign': {
