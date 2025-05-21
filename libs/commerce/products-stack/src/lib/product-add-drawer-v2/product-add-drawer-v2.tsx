@@ -267,7 +267,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         await createProduct({
           workspaceId: selectedPrincipal?.sellerId,
           //@ts-ignore
-          body: { ...createBody, id: productId },
+          body: { ...createBody, id: productId || productDetailsResponse?.[0]?.id },
         })
           .unwrap()
           .then((res) => {

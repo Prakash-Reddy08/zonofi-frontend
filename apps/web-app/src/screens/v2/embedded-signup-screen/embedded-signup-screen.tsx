@@ -120,6 +120,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
       )
         return;
       try {
+        console.log('event.data: ', event); // remove after testing
         const data = JSON.parse(event.data);
         console.log('message event: ', data); // remove after testing
 
