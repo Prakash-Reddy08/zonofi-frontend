@@ -411,7 +411,7 @@ export const TourTooltipData = (
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            updateTourProgress(checklistItemId);
+            checklistItemId && updateTourProgress(checklistItemId);
           },
           goBack: false,
         },
@@ -491,7 +491,9 @@ export const TourTooltipData = (
             <span className="primary-font-regular tour-guide-popup-container-content-description">
               <span className="primry-font-semibold">Tap the pencil icon</span>{' '}
               to update fields like product Name, assigned team, segment.
-            </span>
+            </span>{' '}
+            <br />
+            <br />
             <span className="primary-font-regular tour-guide-popup-container-content-description-note">
               Note: Click on “Skip” to skip the step.
             </span>
