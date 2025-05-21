@@ -7,10 +7,15 @@ import { colors, globalStyles } from '../../styles';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { AnimatedPicker, AnimatedTextInput, Text } from '../../common';
-import { DatePickerInput } from 'react-native-paper-dates';
+import {
+  AnimatedDatePicker,
+  AnimatedPicker,
+  AnimatedTextInput,
+  Text,
+} from '../../common';
 import Icon from 'react-native-easy-icon';
 import { valueRequired } from '@zonofi/common';
+import moment from 'moment';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -30,6 +35,11 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   isDisableOrderSelection,
   orderList,
 }) => {
+  const [pickerState, setPickerState] = React.useState({
+    showDatePicker: false,
+    selectedDateKey: '',
+  });
+
   const onUpdateOrderNumber = (orderId: number) => {
     const foundOrderNumber = orderList.find(
       (order) => order.orderId === orderId
@@ -79,6 +89,29 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
     ];
     return items;
   }, [invoiceDetails, isDisableOrderSelection]);
+
+  const onDatePress = (key: string) => {
+    setPickerState({
+      showDatePicker: true,
+      selectedDateKey: key,
+    });
+  };
+
+  const onDismissDate = () => {
+    setPickerState({
+      showDatePicker: false,
+      selectedDateKey: '',
+    });
+  };
+
+  const onConfirmDate = (params: any) => {
+    const { selectedDateKey } = pickerState;
+    onDismissDate();
+    const formattedDate = new Date(params.date).toISOString();
+    const finalDate = moment(formattedDate).format('DD/MM/YYYY');
+    onUpdateInvoiceDetails(selectedDateKey, finalDate);
+  };
+
   return (
     <View
       style={[
@@ -121,30 +154,38 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                     checkFocus={false}
                   />
                 );
-              case 'date':
+              case 'date': {
+                const currentValue = invoiceDetails?.[inputProps.key];
+                const displayValue = currentValue
+                  ? moment(currentValue).isValid()
+                    ? moment(currentValue).format('DD/MM/YYYY')
+                    : currentValue
+                  : '';
+
                 return (
-                  <DatePickerInput
-                    locale="en"
-                    label={inputProps.label}
-                    value={invoiceDetails?.[inputProps.key]}
-                    onChange={(date) => {
-                      onUpdateInvoiceDetails(inputProps.key, date);
-                    }}
-                    inputMode="start"
-                    style={[
-                      globalStyles.borderWidth1,
-                      {
-                        backgroundColor: colors['lightTheme'].white,
-                        borderColor: colors['lightTheme'].textSecondary,
-                      },
-                    ]}
-                    calendarIcon="calendar-month-outline"
-                    underlineColor={'transparent'}
-                    activeUnderlineColor={colors['lightTheme'].textSecondary}
-                    underlineColorAndroid="transparent"
-                    // withDateFormatInLabel={false}
+                  <AnimatedDatePicker
+                    key={inputProps.key}
+                    title={inputProps.label}
+                    dateValue={displayValue}
+                    date={
+                      displayValue
+                        ? moment(displayValue, 'DD/MM/YYYY').toDate()
+                        : new Date()
+                    }
+                    onDatePress={() => onDatePress(inputProps.key)}
+                    containerStyle={[globalStyles.width100]}
+                    labeltextColor={colors['lightTheme'].dimGray}
+                    borderColor={colors['lightTheme'].dimGray}
+                    labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+                    visible={
+                      pickerState.showDatePicker &&
+                      pickerState.selectedDateKey === inputProps.key
+                    }
+                    onDismissSingle={onDismissDate}
+                    onConfirmSingle={(params) => onConfirmDate(params)}
                   />
                 );
+              }
               default:
                 return (
                   <View style={globalStyles.gap12}>
