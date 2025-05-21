@@ -382,6 +382,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/customers/upload',
     permissions: [],
   },
+  SYNC_CUSTOMERS: {
+    path: '/admin/customers/sync',
+    permissions: ['customer_read'],
+  },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 
@@ -450,6 +454,18 @@ export const ALL_ROUTES: any = {
     path: '/admin/divisions/bulk/upload',
     permissions: [],
   },
+  SURVEYS_SCREEN: {
+    path: '/admin/forms',
+    permissions: [],
+  },
+  SURVEYS_DETAILS_SCREEN: {
+    path: '/admin/form/details',
+    permissions: [],
+  },
+  SURVEYS_CREATOR_SCREEN: {
+    path: '/admin/form/create',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -483,7 +499,9 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   CREATE_SCHEME_VIEW: {
     path: '/admin/principal/:principal/schemes/create',
     method: (id: string, principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/schemes/create?id=${id}`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/schemes/create?id=${id}`,
     permissions: ['promotion_read'],
   },
   ORDERS_LIST: {

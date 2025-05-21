@@ -522,9 +522,11 @@ export type ThreadsStackParamList = {
   ConversationScreen: {
     // to identify issue thread
     id?: string;
+    fromNotification?: boolean;
   };
   IssueThreadScreen: {
     id: string;
+    fromNotification?: boolean;
   };
   ClosedThreadScreen: undefined;
   MediaScreen: undefined;
@@ -681,6 +683,7 @@ export type SellerActionStackParamList = {
   };
   SendOrderReceiptScreen: undefined;
   SendDispatchNoteScreen: undefined;
+  SendPaymentReceiptScreen: undefined;
 };
 
 /**

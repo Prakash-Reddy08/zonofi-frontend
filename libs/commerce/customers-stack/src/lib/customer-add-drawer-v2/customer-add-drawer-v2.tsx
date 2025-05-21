@@ -16,14 +16,30 @@ import {
   useAddCustomersMutation,
   useCreateNewCustomerMutation,
   OrderImportSourceEnum,
+  useLazyFetchAllAttributesQuery,
+  TimeFormatEnum,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  useOrgsUpdateCustomersMutation,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
+import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
 import dayjs from 'dayjs';
-import { CompleteCustomerFormData } from './types';
+import {
+  AttributeOptionValue,
+  CompleteCustomerFormData,
+  CustomerAttribute,
+} from './types';
 import { number } from 'prop-types';
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
+import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -36,10 +52,12 @@ interface CustomerAddDrawerV2Props {
   setIsOpenDeatilsDrawer: (val: boolean) => void;
   editOpenedFromList: boolean;
   setFormEdited?: any;
+  customerDetailsError?: any;
   eachCustomerCode?: string;
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  openCustomFieldsDrawer?: () => void;
 }
 
 // Add interface for complete form data
@@ -54,8 +72,10 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   setIsOpenDeatilsDrawer,
   editOpenedFromList,
   setFormEdited,
+  customerDetailsError,
   eachCustomerCode,
   setIsCustomerDetailsDrawerOpen,
+  openCustomFieldsDrawer,
 }) => {
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
@@ -64,11 +84,16 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     useCreateNewCustomerMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
+  const [fetchCustomerAttributesReq, fetchCustomerAttributesRes] =
+    useLazyFetchAllAttributesQuery();
   const [isSwitchOn, setIsSwitchOn] = useState(true);
+  const [updateCustomerAPI, updateCustomerResponse] =
+    useOrgsUpdateCustomersMutation();
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -89,7 +114,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     routes: '',
 
     teamMember: '',
-
+    invited: '',
     address1: '',
     address2: '',
     pin: '',
@@ -117,7 +142,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     allCfa: [],
     language: '',
     priceListDisable: false,
+    customAttributes: {},
   });
+  const [customFields, setCustomFields] = useState<CustomerAttribute[]>([]);
+
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -170,6 +201,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         cfaMap: {},
         language: '',
       });
+      setCustomFields([]);
     }
   }, [isOpenDrawer]);
 
@@ -232,6 +264,93 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       return false;
     }
 
+    for (const item of customFields) {
+      if (item?.fieldType === FieldTypeEnum.TEXT) {
+        const value = item?.value as string;
+        if (item?.isRequired && !value.trim()) {
+          setErrorModal({
+            show: true,
+            message: `${item?.displayName} is required`,
+          });
+          return false;
+        }
+        if (value?.trim()) {
+          if (item?.minLength && value.length < item?.minLength) {
+            setErrorModal({
+              show: true,
+              message: `${item?.displayName} should be at least ${item?.minLength} characters.`,
+            });
+            return false;
+          }
+
+          if (item?.maxLength && value.length > item?.maxLength) {
+            setErrorModal({
+              show: true,
+              message: `${item?.displayName} should not exceed ${item?.maxLength} characters.`,
+            });
+            return false;
+          }
+        }
+      }
+      if (item?.fieldType === FieldTypeEnum.NUMBER) {
+        if (
+          item?.isRequired &&
+          (item.value === '' || item.value === null || item.value === undefined)
+        ) {
+          setErrorModal({
+            show: true,
+            message: `${item.displayName} is required`,
+          });
+          return false;
+        }
+        if (
+          item.value !== '' &&
+          item.value !== null &&
+          item.value !== undefined
+        ) {
+          const value = Number(item.value);
+          if (!isNaN(value)) {
+            if (typeof item?.min === 'number' && value < item?.min) {
+              setErrorModal({
+                show: true,
+                message: `${item.displayName} should be greater than or equal to ${item.min}`,
+              });
+              return false;
+            }
+
+            if (typeof item?.max === 'number' && value > item?.max) {
+              setErrorModal({
+                show: true,
+                message: `${item.displayName} should not be greater than ${item.max}`,
+              });
+              return false;
+            }
+          }
+        }
+      }
+      if (item.fieldType === FieldTypeEnum.MULTI_PICKLIST && item.isRequired) {
+        const selected = (item.value as AttributeOptionValue[]).filter(
+          (opt) => opt.isSelected
+        );
+        if (selected.length === 0) {
+          setErrorModal({
+            show: true,
+            message: `${item.displayName} is required`,
+          });
+          return false;
+        }
+      }
+      if (item.fieldType === FieldTypeEnum.PICKLIST) {
+        const value = item?.value as string;
+        if (item.isRequired && !value.trim()) {
+          setErrorModal({
+            show: true,
+            message: `${item?.displayName} is required`,
+          });
+          return false;
+        }
+      }
+    }
     // If all fields are valid
     setErrorModal({
       show: false,
@@ -239,7 +358,16 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     });
     return true;
   };
-  console.log(isOpenDrawer, 'isOpenDraweer');
+
+  const updateCustomFieldValue = (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => {
+    console.log('value: ', value);
+    setCustomFields((prevFields) =>
+      prevFields.map((field) => (field.id === id ? { ...field, value } : field))
+    );
+  };
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
     if (!validateFormData()) {
@@ -268,6 +396,39 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
           )
         : [];
+      const customAttributes = customFields?.reduce((acc, item) => {
+        const id = item?.id || '';
+        const value = item?.value;
+
+        const hasValue =
+          value !== null &&
+          value !== undefined &&
+          (typeof value === 'string' ? value.trim() !== '' : true);
+
+        if (!item?.isRequired && !hasValue) {
+          return acc;
+        }
+
+        if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
+          const selectedOptions = (value as AttributeOptionValue[])
+            ?.filter((option) => option?.isSelected)
+            .map((option) => option?.textOptionValue);
+
+          if (item?.isRequired || selectedOptions.length > 0) {
+            acc[id] = selectedOptions;
+          }
+        } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
+          const numericValue = Number(value);
+          if (item?.isRequired || !isNaN(numericValue)) {
+            acc[id] = isNaN(numericValue) ? 0 : numericValue;
+          }
+        } else {
+          acc[id] = (value as string) || '';
+        }
+
+        return acc;
+      }, {} as Record<string, string | string[] | number>);
+
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
         phone: '091' + formData?.mobile,
@@ -298,10 +459,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           }),
           ...(isSwitchOn && {
             shippingAddress: {
-              shippingAddress1: formData.address1 || '',
+              shippingAddress1:
+                formData.address1 || formData?.shippingCity || '',
               shippingAddress2: formData.address2 || '',
               city: formData?.shippingCity || '',
-              state: formData?.stateCode || '',
+              state: formData?.stateCode || formData?.state || '',
               countryCode: 'IN',
               pincode: formData?.pin,
             },
@@ -309,10 +471,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
           ...((formData?.shippingAddress1 || formData?.shippingPin) && {
             shippingAddress: {
-              shippingAddress1: formData?.shippingAddress1 || '',
+              shippingAddress1:
+                formData?.shippingAddress1 || formData?.shippingCity || '',
               shippingAddress2: formData?.shippingAddress2 || '',
               city: formData?.shippingCity || '',
-              state: formData?.shippingStateCode || '',
+              state: formData?.shippingStateCode || formData?.state || '',
               countryCode: formData?.shippingCountry || '',
               pincode: formData?.shippingPin || '',
             },
@@ -335,11 +498,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         priceListCriteria: formData?.priceList?.criteria || undefined,
         ...(filterCFAData &&
           filterCFAData.length > 0 && { cfa: filterCFAData }),
+        customAttributes: customAttributes,
       };
 
       if (customerDetails?.id !== '') {
         newCustomer = {
           ...newCustomer,
+          inviteId: formData?.invited || customerId.toString() || '',
           customerDetails: {
             ...newCustomer?.customerDetails,
             id: customerDetails?.id,
@@ -356,12 +521,16 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       // });
 
       if (isOpenDrawer?.type === 'edit') {
-        const payload = {
-          sellerWorkspaceId: workspaceId,
-          customers: [newCustomer],
-        };
+        // const payload = {
+        //   sellerWorkspaceId: workspaceId,
+        //   customers: [newCustomer],
+        // };
 
-        await createCustomersAPI(payload)
+        await updateCustomerAPI({
+          workspaceId: workspaceId,
+          inviteId: formData?.invited || customerId.toString() || '',
+          body: newCustomer,
+        })
           .unwrap()
           .then((res) => {
             console.log('res edit customer :', res);
@@ -373,6 +542,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
+            isTourActive &&
+              (() => {
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              })();
           });
       } else {
         await createNewCustomerAPI(newCustomer)
@@ -522,30 +698,56 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     // }
   };
   useEffect(() => {
-    if (createCustomersAPIResponse?.isSuccess) {
+    if (updateCustomerResponse?.isSuccess) {
       if (
-        createCustomersAPIResponse?.data?.message ===
-        'All operations successful'
+        updateCustomerResponse?.data?.message ===
+        'customer updated successfully'
       ) {
+        setFormEdited(true);
+        isTourActive &&
+          (() => {
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === activeChecklistItemIndex
+            )?.id;
+            checklistItemId && updateTourProgress(checklistItemId);
+          })();
+        setIsCustomerDetailsDrawerOpen?.(false);
+        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
         onCloseAddCustomerDrawer(true);
-        setFormEdited(false);
-        setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
-      } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
+        dispatch(updateShowChecklistCompletionModal(1));
+        dispatch(
+          showToast({
+            message: 'Customer edited successfully!',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      } else if (updateCustomerResponse?.data?.message?.message) {
         setErrorModal({
           show: true,
-          message: createCustomersAPIResponse?.data?.errors[0]?.message,
+          message: updateCustomerResponse?.data?.message.message,
         });
       }
-    } else if (createCustomersAPIResponse?.isError) {
+    }
+    if (updateCustomerResponse?.isError) {
       setErrorModal({
         show: true,
-        message: createCustomersAPIResponse?.data?.message,
+        message: updateCustomerResponse?.data?.message,
       });
     }
-  }, [createCustomersAPIResponse]);
+  }, [updateCustomerResponse]);
 
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        console.log('checklistItemId', checklistItemId);
+        checklistItemId && updateTourProgress(checklistItemId);
+      }
+      onCloseAddCustomerDrawer(true);
       dispatch(
         showToast({
           message: 'Customer created successfully!',
@@ -554,8 +756,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           responseStatus: 'Success',
         })
       );
-      onCloseAddCustomerDrawer(true);
       setFormEdited(false);
+      dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+      dispatch(updateShowChecklistCompletionModal(1));
     }
     if (
       createNewCustomerAPIResponse?.isError &&
@@ -738,19 +941,61 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         segments: details?.segments || [],
         routes: details?.routes || [],
         teamMember: details?.teamMember || null,
+        invited: details?.inviteId,
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
 
-  React.useEffect(() => {}, [formData]);
+  useEffect(() => {
+    if (isOpenDrawer.open) {
+      fetchCustomerAttributesReq({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [isOpenDrawer]);
 
-  //   useEffect(()=>{
-  //     if(getCustomerDetailsResponse?.isSuccess){
-  //         setFormData({
-  //             boxQty: getCustomerDetailsResponse?.data?.name
-  //         })
-  //     }
-  //   },[getCustomerDetailsResponse])
+  useEffect(() => {
+    if (
+      fetchCustomerAttributesRes?.isSuccess &&
+      fetchCustomerAttributesRes?.data
+    ) {
+      const data = fetchCustomerAttributesRes?.data;
+      const attributes = data?.map((item) => {
+        return {
+          id: item?.id || '',
+          displayName: item?.displayName || '',
+          description: item?.description || '',
+          fieldType: item?.dataType || '',
+          isRequired: item?.isRequired || false,
+          min: item?.validationRules?.min || 0,
+          max: item?.validationRules?.max || 0,
+          minLength: item?.validationRules?.minLength || 0,
+          maxLength: item?.validationRules?.maxLength || 0,
+          minDate: item?.validationRules?.minDate || '',
+          maxDate: item?.validationRules?.maxDate || '',
+          pattern: item?.validationRules?.pattern || '',
+          attributeOptions:
+            item?.attributeOptions?.map((option) => ({
+              optionId: option?.id || '',
+              textOptionValue: option?.textOptionValue || '',
+              isSelected: false, // or 'false' if required
+            })) || [],
+          value:
+            item?.dataType === FieldTypeEnum.MULTI_PICKLIST
+              ? item?.attributeOptions?.map((option) => ({
+                  optionId: option?.id || '',
+                  textOptionValue: option?.textOptionValue || '',
+                  isSelected: false,
+                })) || []
+              : '',
+          timeFormat: item?.validationRules?.timeFormat as TimeFormatEnum,
+        };
+      });
+      setCustomFields(attributes);
+    }
+  }, [fetchCustomerAttributesRes]);
 
   return (
     <Drawer
@@ -767,59 +1012,86 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         },
       }}
     >
-      <CustomerForm
-        formData={formData}
-        setFormData={setFormData}
-        onSubmit={(formData) => {
-          handleCreateCustomer(formData);
-        }}
-        isLoading={createCustomersAPIResponse.isLoading}
-        onCancel={() => {
-          onCloseAddCustomerDrawer(false);
-          isOpenDrawer?.type === 'edit' &&
-            !editOpenedFromList &&
-            setIsOpenDeatilsDrawer(true);
-        }}
-        existingCustomer={customerDetailsResponse?.[0]}
-        isLoadingCustomer={getCustomerDetailsIsLoading}
-        isEdit={isOpenDrawer?.type === 'edit'}
-        isSwitchOn={isSwitchOn}
-        setIsSwitchOn={setIsSwitchOn}
-      />
-      <WarningModal
-        open={errorModal.show}
-        onClose={() =>
-          setErrorModal({
-            show: false,
-            message: '',
-          })
-        }
-        heading={
-          customerDetails?.id
-            ? 'Customer Update Failed!'
-            : 'Customer Creation Failed!'
-        }
-        content={errorModal.message}
-        cancelButton={{
-          text: 'Discard',
-          onPress: () => {
-            setErrorModal({
-              show: false,
-              message: '',
-            });
-            onCloseAddCustomerDrawer(false);
-            // setFormEdited(false);
-          },
-        }}
-        primaryButton={{
-          text: 'Continue Editing',
-          onPress: () =>
-            setErrorModal({
-              show: false,
-              message: '',
-            }),
-        }}
-      />
+      {getCustomerDetailsIsLoading ? (
+        <div className="customer-add-drawer-spinner">
+          <TailSpin height={26} width={26} color={'#0000FF'} />
+        </div>
+      ) : (
+        // eslint-disable-next-line react/jsx-no-useless-fragment
+        <>
+          {customerDetailsError ? (
+            <div className="customer-details-error-message">
+              Something went wrong. Please try again later.
+            </div>
+          ) : (
+            <>
+              <CustomerForm
+                formData={formData}
+                setFormData={setFormData}
+                onSubmit={(formData) => {
+                  handleCreateCustomer(formData);
+                }}
+                isLoading={
+                  updateCustomerResponse.isLoading ||
+                  createCustomersAPIResponse.isLoading ||
+                  createNewCustomerAPIResponse.isLoading
+                }
+                onCancel={() => {
+                  onCloseAddCustomerDrawer(false);
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                  );
+                  isOpenDrawer?.type === 'edit' &&
+                    !editOpenedFromList &&
+                    setIsOpenDeatilsDrawer(true);
+                }}
+                existingCustomer={customerDetailsResponse?.[0]}
+                isLoadingCustomer={getCustomerDetailsIsLoading}
+                isEdit={isOpenDrawer?.type === 'edit'}
+                isSwitchOn={isSwitchOn}
+                setIsSwitchOn={setIsSwitchOn}
+                customFields={customFields}
+                updateCustomFieldValue={updateCustomFieldValue}
+                openCustomFieldsDrawer={openCustomFieldsDrawer ?? (() => {})}
+              />
+              <WarningModal
+                open={errorModal.show}
+                onClose={() =>
+                  setErrorModal({
+                    show: false,
+                    message: '',
+                  })
+                }
+                heading={
+                  customerDetails?.id
+                    ? 'Customer Update Failed!'
+                    : 'Customer Creation Failed!'
+                }
+                content={errorModal.message}
+                cancelButton={{
+                  text: 'Discard',
+                  onPress: () => {
+                    setErrorModal({
+                      show: false,
+                      message: '',
+                    });
+                    onCloseAddCustomerDrawer(false);
+                    // setFormEdited(false);
+                  },
+                }}
+                primaryButton={{
+                  text: 'Continue Editing',
+                  onPress: () =>
+                    setErrorModal({
+                      show: false,
+                      message: '',
+                    }),
+                }}
+              />
+            </>
+          )}
+        </>
+      )}
     </Drawer>
   );
 };

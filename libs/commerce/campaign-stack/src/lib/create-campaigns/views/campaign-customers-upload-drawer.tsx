@@ -2,7 +2,7 @@ import React from 'react';
 import { useCustomersUpload } from '../hooks/useCustomerUpload';
 import { DrawerWrapperNew, DualButton, GetString } from '@zonofi/zo-components';
 import { CampaignHeader } from '../sections/header';
-import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, CampaignCustomer, CampaignDataProps } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
@@ -18,7 +18,6 @@ import { getConfigValue } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { CustomerUploadFooter } from '../sections/customer-upload-footer';
 import './campaign-customers-upload-drawer.scss';
-import { CampaignDataProps } from '../CreateCampaigns';
 
 interface CampaignCustomerUploadProps {
   open: boolean;

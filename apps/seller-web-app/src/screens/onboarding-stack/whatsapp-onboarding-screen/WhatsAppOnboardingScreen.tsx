@@ -1,5 +1,11 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { ThemeContext, Theme, WarningModal, SHARED_PNGS } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Theme,
+  WarningModal,
+  SHARED_PNGS,
+  ALL_ROUTES,
+} from '@zonofi/shared';
 import './style.scss';
 import {
   LinkToWhatsAppAccountDrawer,
@@ -16,6 +22,7 @@ import {
   updateActionToastDataVisibility,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface Props {}
 
@@ -81,6 +88,9 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setErrorHandler,
   } = useWhatsappManager();
 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationStates = location?.state;
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [isOnboarded, setIsOnboarded] = useState(false);
@@ -161,6 +171,23 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     };
   }, [isShowBackgroundBlur]);
 
+  useEffect(() => {
+    if (
+      locationStates &&
+      locationStates?.openDrawer &&
+      locationStates.openDrawer === 'add'
+    ) {
+      setIsAddNewWabaDrawerOpen(true);
+      navigate(ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path, {
+        state: {
+          ...locationStates,
+          openDrawer: null,
+        },
+        replace: true,
+      });
+    }
+  }, [location]);
+
   return (
     <>
       <WhatsAppAccountManager
@@ -196,6 +223,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         wabaResponse={wabaResponse}
         errorHandler={errorHandler}
       />
+      
       <WabaAddNewAccountDrawer
         isOpen={isAddNewWabaDrawerOpen}
         onClose={() => {

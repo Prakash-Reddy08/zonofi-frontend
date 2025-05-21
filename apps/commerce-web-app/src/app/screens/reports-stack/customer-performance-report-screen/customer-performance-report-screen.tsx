@@ -6,14 +6,19 @@ import {
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  clearAppliedFilter,
   dispatch,
+  getAppliedFilters,
   ListInputItemOptions,
   ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   updateColumnToggleState,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  EmptyViewNew,
   PRINCIPAL_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -35,11 +40,15 @@ import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
 import { useNavigate } from 'react-router-dom';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { ZoButton } from '@zonofi/zo-components';
+import { isEmpty } from 'lodash';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const navigate = useNavigate();
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const { theme } = useContext(ThemeContext);
   const {
+    searchText,
     lastUpdatedAt,
     showSearchedResults,
     onEnterPagination,
@@ -186,15 +195,58 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             SiftScreenType={SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSiftFilterView />
+        {/* <AppliedSmartFilterView /> */}
         <div className="customer-performance-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="customer-performance-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : tableData?.length === 0 ? (
-            <EmptyReportScreen />
+            searchText ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any reports matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : !isEmpty(
+                Object.entries(appliedFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant reports.'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      dispatch(clearAppliedFilter());
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoReportsImage}
+                heading={'No Reports Available'}
+                text={
+                  'No data available for the selected date range. Track SKUs, customers, CFAs, and order metrics here once activity begins'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
+              />
+            )
           ) : (
             <ReportList
               reportsData={newTableData ?? []}

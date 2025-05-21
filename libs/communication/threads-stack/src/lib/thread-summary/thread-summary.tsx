@@ -67,7 +67,7 @@ export const ThreadSummary: React.FC = () => {
   const { getChannelDetails } = useGetChannelDetails({});
   const channel = useAppSelector(getCurrentChannel);
 
-  const customerSegment = channel?.customerInfo?.customer_segment;
+  const customerSegment = channel?.customerInfo?.segments;
   const updatedChipSegment = customerSegment?.map((each) => ({
     text: each?.channelName,
   }));
@@ -290,7 +290,7 @@ export const ThreadSummary: React.FC = () => {
       name: channel?.customerIsLoading ? '-----' : customer?.name ?? 'N/A',
       mobile: channel?.customerIsLoading
         ? '-----'
-        : customer?.phone || customer?.mobile,
+        : customer?.phone || customer?.mobile || customer?.telephone,
       email: channel?.customerIsLoading ? '-----' : customer?.email ?? 'N/A',
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
@@ -593,6 +593,7 @@ export const ThreadSummary: React.FC = () => {
             renderSummaryCard(x?.heading, x?.value?.toString(), x?.color)
           )}
         </div>
+
         {latestInvoicesResponse?.isFetching ||
         latestInvoicesResponse?.isLoading ? (
           <div className="thread-summary-card-loader">
@@ -605,23 +606,38 @@ export const ThreadSummary: React.FC = () => {
           </div>
         ) : (
           !_.isEmpty(latestInvoices) && (
-            <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
-              {latestInvoices?.map((invoice: Invoice, index) => {
-                const isShowhr =
-                  latestInvoices?.length - 1 === index ? false : true;
+            <>
+              <div
+                className="comms-font-size-regular"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font14,
+                  color: '#000',
+                  ...globalStyles.mL14,
 
-                return getThreadInvoiceItem(
-                  invoice,
-                  theme,
-                  '100%',
-                  0,
-                  isShowhr,
-                  50,
-                  SelectedTabEnum.DETAILS,
-                  false
-                );
-              })}
-            </div>
+                  fontWeight: 600,
+                }}
+              >
+                Recent Invoices
+              </div>
+              <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
+                {latestInvoices?.map((invoice: Invoice, index) => {
+                  const isShowhr =
+                    latestInvoices?.length - 1 === index ? false : true;
+
+                  return getThreadInvoiceItem(
+                    invoice,
+                    theme,
+                    '100%',
+                    0,
+                    isShowhr,
+                    50,
+                    SelectedTabEnum.DETAILS,
+                    false
+                  );
+                })}
+              </div>
+            </>
           )
         )}
       </div>

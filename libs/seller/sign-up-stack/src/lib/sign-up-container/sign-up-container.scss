@@ -12,6 +12,11 @@
   &.company-details-screen-wrapper {
     max-height: 70%;
   }
+  &.register-screen {
+    img {
+      margin: auto;
+    }
+  }
   &-img {
     width: 100px;
   }

@@ -8,20 +8,22 @@ import OtpInput from 'react-otp-input';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/seller-rtk-store';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string | boolean) => void;
-  checkingExistingUser: () => void;
   sellerDetails: SellerDetails;
+  onOtpVerified: () => void;
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
   isWorkspaceApiLoading,
   onUpdateValue,
-  checkingExistingUser,
   sellerDetails,
+  onOtpVerified,
 }) => {
+  const navigator = useNavigate();
   const {
     loginVal,
     setLoginVal,
@@ -41,18 +43,29 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     resendOTPInput,
     setErrorMessage,
     inputErrors,
+    setInputErrors,
     validateInput,
-  } = useSignUpNow({ checkingExistingUser, onUpdateValue, sellerDetails });
+  } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
+  const location = useLocation();
+  const isLoginScreen = location.pathname === '/login';
+  const navigate = useNavigate();
 
   return (
-    <SignUpContainer otpScreen={true}>
+    <SignUpContainer
+      setErrorMessage={setErrorMessage}
+      setInputErrors={setInputErrors}
+      setShowOtpInput={setShowOtpInput}
+      otpScreen={true}
+    >
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            Join ZöTok in Seconds
+            {isLoginScreen ? 'Login to Zötok!' : 'Join Zötok in Seconds'}
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
-            Just enter your email or phone number. Try it free for 15 days.
+            {isLoginScreen
+              ? 'You can do much more than just bulk messages on WhatsApp'
+              : 'Just enter your email or phone number. Try it free for 15 days.'}
           </span>
         </div>
         <div className="sign-up-now-inputs">
@@ -68,6 +81,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               disabled={showOtpInput}
               error={inputErrors?.isError}
               helperText={inputErrors?.errorMsg}
+              helperTextProps={{
+                style: {
+                  color: '#DD360C',
+                },
+              }}
               showIcon={inputErrors?.isError}
               inputFieldProps={{
                 name: 'loginVal',
@@ -79,6 +97,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   } else {
                     value = e.target.value;
                   }
+                  console.log(errorMessage, value, '23 errorMessage');
+                  inputErrors?.isError && validateInput(value);
                   setLoginVal(value);
                 },
                 maxLength: !isEmail ? 10 : undefined,
@@ -110,7 +130,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           {!showOtpInput && (
             <>
               {errorMessage && (
-                <span className="error-message primary-font-semibold">
+                <span className="error-message font-12-regular-red">
                   {errorMessage}
                 </span>
               )}
@@ -130,7 +150,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           {showOtpInput && (
             <>
               <div className="otp-input-container">
-                <span>
+                <span style={{ color: errorMessage ? '#DD360C' : '#454545' }}>
                   {`Please enter 4 digit code sent to your ${
                     isEmail ? 'email id' : 'mobile number'
                   }`}
@@ -140,7 +160,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   onChange={setOtpToLogin}
                   numInputs={4}
                   inputType="number"
-                  shouldAutoFocus={true}
+                  shouldAutoFocus={
+                    sendOtpAPIResponse?.data?.mobile?.otp ||
+                    sendOtpAPIResponse?.data?.email?.otp
+                      ? false
+                      : true
+                  }
                   renderInput={(props) => <input {...props} />}
                   renderSeparator={<> </>}
                   containerStyle={{
@@ -157,6 +182,22 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     fontWeight: '600',
                   }}
                 />
+                {errorMessage && (
+                  <span
+                    className="input_text__helper-text font-12-regular-red"
+                    style={{ color: '#DD360C' }}
+                  >
+                    <span className="input_text__helper-icon">
+                      <img
+                        style={{ transform: 'translateY(1px)' }}
+                        src={SHARED_SVGS.InputInfoError}
+                        alt={'Error Icon'}
+                      />
+                    </span>
+
+                    {errorMessage}
+                  </span>
+                )}
               </div>
               <div className="otp-resend-timer-wrapper">
                 {timer > 0 ? (
@@ -179,11 +220,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   variant="secondary"
                 />
               </div>
-              {errorMessage && (
+              {/* {errorMessage && (
                 <span className="error-message primary-font-semibold">
                   {showOtpInput && errorMessage}
                 </span>
-              )}
+              )} */}
               <ZoButton
                 onClick={onVerifyOtp}
                 isLoading={
@@ -197,7 +238,54 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               />
             </>
           )}
+          {showOtpInput &&
+            sendOtpAPIResponse?.data?.message &&
+            sendOtpAPIResponse?.data?.message !==
+              'We already found an account with the Mobile/email' &&
+            sendOtpAPIResponse?.data?.message !==
+              `Sorry we couldn't find your details. please sign-up to experience zotok` && (
+              <button
+                type="button"
+                className="login-container"
+                onClick={() => navigator('/login')}
+              >
+                <span className="login-container-text">Login</span>
+              </button>
+            )}
         </div>
+
+        {!isLoginScreen && (
+          <span
+            style={{
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onClick={() => {
+              setShowOtpInput(false);
+              setErrorMessage('');
+              setInputErrors({
+                isError: false,
+                errorMsg: '',
+              });
+              navigate('/login');
+            }}
+            className="sign-up-container-terms seller-font-size-regular"
+          >
+            Already have an account?
+            <a
+              target="_blank"
+              style={{
+                textDecoration: 'underline',
+                marginLeft: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              Login
+            </a>
+          </span>
+        )}
       </div>
     </SignUpContainer>
   );

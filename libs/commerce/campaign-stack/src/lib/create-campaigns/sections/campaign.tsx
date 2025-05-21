@@ -2,11 +2,10 @@ import React from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
-import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, CampaignCustomer, CampaignDataProps } from '@zonofi/seller-rtk-store';
 import { TemplatePreview } from '@zonofi/shared';
 import _ from 'lodash';
 
@@ -37,6 +36,7 @@ interface CampaignProps {
   addCustomerSuccess: () => void;
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
+  getCampaignFrequencyText: () => string;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -62,6 +62,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   setOpenProductsDrawer,
   openProductsDrawer,
   addProductSuccess,
+  getCampaignFrequencyText
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -92,11 +93,12 @@ export const Campaign: React.FC<CampaignProps> = ({
               openFileSelector={openFileSelector}
               currentStep={currentStep}
               actionType={actionType}
+              getCampaignFrequencyText={getCampaignFrequencyText}
             />
           )}
 
           {currentStep === 'Preview' && (
-            <CampaignPreview campaignData={campaignData} onChange={onChange} />
+            <CampaignPreview campaignData={campaignData} onChange={onChange} getCampaignFrequencyText={getCampaignFrequencyText} />
           )}
 
           <CampaignMobilePreview

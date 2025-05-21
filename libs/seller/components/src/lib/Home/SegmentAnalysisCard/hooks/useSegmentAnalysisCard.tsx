@@ -20,6 +20,7 @@ import { EChartsOption } from 'echarts';
 import moment from 'moment';
 interface SegmentAnalysisCardHookProps {
   segmentData: SegmentAnalysisResponse[];
+  initialData?: SegmentAnalysisResponse[];
   segmentDimention: SegmentDimension;
   appliedFiltersData: DashboardAppliedFilter[];
   selectedDate?: any;
@@ -36,6 +37,7 @@ export const useSegmentAnalysisCard = ({
   metric,
   selectedDate,
   defaultDrillDown,
+  initialData,
 }: SegmentAnalysisCardHookProps) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -132,7 +134,7 @@ export const useSegmentAnalysisCard = ({
         segmentData?.map((item) => {
           return {
             id: item?.id,
-            name: item?.name,
+            name: item?.companyName || item?.name,
             value: item?.currPercent ? Number(item?.currPercent) : 0,
             valueIncrease:
               item?.percentInc && item?.percentInc !== 'NaN'
@@ -153,13 +155,15 @@ export const useSegmentAnalysisCard = ({
       dataset: [
         {
           source:
-            segmentData?.map((data, index) => ({
-              value: data?.currPercent ?? '0',
-              name: data?.name,
-              itemId: data?.id,
-              groupId: data?.name,
-              index,
-            })) || [],
+            (initialData?.length > 0 ? initialData : segmentData)?.map(
+              (data, index) => ({
+                value: data?.currPercent ?? '0',
+                name: data?.companyName || data?.name,
+                itemId: data?.id,
+                groupId: data?.name,
+                index,
+              })
+            ) || [],
         },
       ],
       series: [
@@ -185,8 +189,10 @@ export const useSegmentAnalysisCard = ({
         },
       ],
     });
-    setPieChartData(generateBarChartData(segmentData));
-  }, [mainColors, segmentData]);
+    setPieChartData(
+      generateBarChartData(initialData?.length > 0 ? initialData : segmentData)
+    );
+  }, [mainColors, segmentData, initialData]);
 
   const fetchSegmentAnalysis = useCallback(
     async (
@@ -244,7 +250,7 @@ export const useSegmentAnalysisCard = ({
             const subData =
               data?.data?.map((item) => {
                 return {
-                  name: item?.name,
+                  name: item?.companyName || item?.name,
                   value: item?.currPercent ? Number(item?.currPercent) : 0,
                   itemId: item?.id,
                 };
@@ -295,7 +301,7 @@ export const useSegmentAnalysisCard = ({
   );
   useEffect(() => {
     setChartOptions({
-      color: mainColors,
+      color: defaultDrillDown ? generateColors(mainColors[0]) : mainColors,
       tooltip: {
         trigger: 'item',
       },
@@ -304,7 +310,7 @@ export const useSegmentAnalysisCard = ({
           source:
             segmentData?.map((data, index) => ({
               value: data?.currPercent ? Number(data?.currPercent) : 0,
-              name: data?.name,
+              name: data?.companyName || data?.name,
               itemId: data?.id,
               groupId: data?.name,
               index,
@@ -340,8 +346,8 @@ export const useSegmentAnalysisCard = ({
       setDrillDown(true);
       drilldownRef.current = true;
       setselectedDrilldownObj({
-        id: 'Category',
-        name: 'Category',
+        id: segmentDimention,
+        name: segmentDimention,
         value: 0,
       });
     }

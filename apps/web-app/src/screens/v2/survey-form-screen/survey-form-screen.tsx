@@ -33,6 +33,7 @@ export const SurveyFormScreen: React.FC = () => {
   const survey = useMemo(() => {
     const model = new Model(formJson);
     model.showCompletedPage = false;
+    model.showTitle = false;
     return model;
   }, [formJson]);
 
@@ -41,6 +42,7 @@ export const SurveyFormScreen: React.FC = () => {
       formId: formId,
       params: {
         sellerWorkspaceId: workspaceId,
+        customerId: customerId,
       },
     });
   }, [formId]);

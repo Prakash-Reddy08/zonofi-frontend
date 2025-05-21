@@ -81,6 +81,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     consumptionMetricsResponse,
     metricSummary,
     consumptionMtricColors,
+    onRefreshTemplate,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -456,9 +457,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     <>
       <div className="waba-templates-details">
         <div className="waba-templates-details-top-container">
-          <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+          <WabaTemplatesDetailsHeader onRefreshTemplate={onRefreshTemplate} wabaTemplateList={wabaTemplateList} />
           <WabaTemplatesDetailsInformation
             wabaTemplateList={wabaTemplateList}
+            
           />
         </div>
         <LinearGradientCard
@@ -479,8 +481,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                       'search',
                       'filter',
                       'break',
-                      'refresh',
-                      'break',
+                      // 'refresh',
+                      // 'break',
                       // 'columns',
                       // 'calendar',
                       ...(selectedTab === 1
@@ -646,7 +648,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                     }}
                   />
                 </div>
-                <div>
+                <div className="allInclusive-templateDetails-screen">
                   <AllInclusiveTable
                     columns={metricsConfig}
                     data={getConsumptionMetric() || []}

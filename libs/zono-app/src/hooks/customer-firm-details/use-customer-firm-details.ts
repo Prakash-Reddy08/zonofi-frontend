@@ -4,7 +4,6 @@ import {
   getSellerCustomerDetail,
   getWorkspaceId,
   useAppSelector,
-  useCreateCustomerMutation,
   useLazySearchCustomerQuery,
   updateErrorMessage,
   dispatch,
@@ -17,6 +16,7 @@ import {
   getCurrentChannel,
   store,
   ErrorVariants,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty, isNull, isUndefined } from 'lodash';
@@ -43,15 +43,15 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
   const channel = getCurrentChannel(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
-  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const getCustomer = useAppSelector(getSellerCustomerDetail);
   const { customerId } = channel || {};
 
-  const [createCustomerAPI, createCustomerAPIResponse] =
-    useCreateCustomerMutation();
+  const [updateCustomerAPI, updateCustomerResponse] =
+    useOrgsUpdateCustomersMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
   const [divisionsAPI] = useLazyGetDivisionsQuery();
 
-  const { cfa = [] } = getSellerCustomer ?? {};
+  const { cfa = [] } = getCustomer ?? {};
 
   const setErrorMessage = (key: string, msg: string) => {
     dispatch(updateErrorMessage({ key, msg }));
@@ -81,7 +81,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
   const getCustomerDetailsApi = () => {
     getCustomerDetails({
       workspaceId: workspaceId,
-      inviteId: isEmpty(inviteId) ? String(customerId) : inviteId,
+      inviteId: isEmpty(inviteId) ? String(customerId) : String(inviteId),
       includeInactive: true,
       includeCFA: true,
     })
@@ -93,7 +93,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
   };
 
   useEffect(() => {
-    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
+    if (updateCustomerResponse.isSuccess && updateCustomerResponse.data) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -103,25 +103,24 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         })
       );
       getCustomerDetailsApi();
-    } else if (createCustomerAPIResponse.isError) {
+    } else if (updateCustomerResponse.isError) {
       dispatch(updateShowLoaderState({ resetAll: true }));
       dispatch(
         showToast({
           canDisplay: true,
-          //@ts-ignore
-          message: createCustomerAPIResponse.error?.data?.message,
+          message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
       );
     }
-  }, [createCustomerAPIResponse]);
+  }, [updateCustomerResponse]);
 
   const handleSavePress = useCallback(
     (section: 'details' | 'address' | 'savecfa' | 'removecfa', data: any) => {
       const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
       const AvailableCfaData =
-        getSellerCustomer?.cfa?.map((cfaData) => ({
+        getCustomer?.cfa?.map((cfaData) => ({
           cfaCode: cfaData?.cfaCode,
           divisionCodes: cfaData?.divisions?.map((division) => ({
             code: division?.code,
@@ -133,14 +132,15 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         phone:
           section === 'details'
             ? '091' + handleValue(data.companyPhone1)
-            : (getSellerCustomer?.invite?.phone as string),
+            : (getCustomer?.invite?.phone as string),
         ...(section === 'details'
-          ? !isEmpty(data.companyPhone2)
+          ? !isEmpty(data.companyPhone2) && data.companyPhone2 !== 'N.A.'
             ? { phone2: '091' + handleValue(data.companyPhone2) }
             : {}
-          : !isEmpty(getSellerCustomer?.invite?.phone2)
-          ? { phone2: getSellerCustomer?.invite?.phone2 }
+          : !isEmpty(getCustomer?.invite?.phone2)
+          ? { phone2: getCustomer?.invite?.phone2 }
           : {}),
+        inviteId: String(getCustomer?.inviteId) || String(customerId),
         customerDetails: {
           ...(section === 'details'
             ? {
@@ -155,31 +155,31 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
                 distributorCode: handleValue(data.customerCode.toUpperCase()),
               }
             : {
-                name: getSellerCustomer?.name as string,
-                companyName: getSellerCustomer?.companyName as string,
-                telephone: isNull(getSellerCustomer?.telephone)
-                  ? getSellerCustomer?.invite?.phone
-                  : getSellerCustomer?.telephone,
-                email: (getSellerCustomer?.email as string) ?? '',
-                CSTNumber: getSellerCustomer?.CSTNumber ?? '',
-                gstin: getSellerCustomer?.gstin ?? '',
-                ...(!isEmpty(getSellerCustomer?.dlNumber)
-                  ? { dlNumber: getSellerCustomer?.dlNumber }
+                name: getCustomer?.name as string,
+                companyName: getCustomer?.companyName as string,
+                telephone: isNull(getCustomer?.telephone)
+                  ? getCustomer?.invite?.phone
+                  : getCustomer?.telephone,
+                email: (getCustomer?.email as string) ?? '',
+                CSTNumber: getCustomer?.CSTNumber ?? '',
+                gstin: getCustomer?.gstin ?? '',
+                ...(!isEmpty(getCustomer?.dlNumber)
+                  ? { dlNumber: getCustomer?.dlNumber }
                   : {}),
-                ...(!isEmpty(getSellerCustomer?.dlExpiry) &&
-                !isNull(getSellerCustomer?.dlExpiry) &&
-                !isUndefined(getSellerCustomer?.dlExpiry)
+                ...(!isEmpty(getCustomer?.dlExpiry) &&
+                !isNull(getCustomer?.dlExpiry) &&
+                !isUndefined(getCustomer?.dlExpiry)
                   ? {
-                      dlExpiry: moment(getSellerCustomer?.dlExpiry).format(
+                      dlExpiry: moment(getCustomer?.dlExpiry).format(
                         'YYYY-MM-DD'
                       ),
                     }
                   : {}),
                 distributorCode:
-                  getSellerCustomer?.distributorCode.toUpperCase() ?? '',
+                  getCustomer?.distributorCode.toUpperCase() ?? '',
               }),
-          id: getSellerCustomer?.id,
-          inviteId: getSellerCustomer?.inviteId,
+          id: getCustomer?.id,
+          inviteId: getCustomer?.inviteId,
           ...(section === 'address'
             ? {
                 physicalAddress: {
@@ -205,28 +205,27 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
               }
             : {
                 physicalAddress: {
-                  address1: getSellerCustomer?.physicalAddress?.address1 ?? '',
-                  address2: getSellerCustomer?.physicalAddress?.address2 ?? '',
+                  address1: getCustomer?.physicalAddress?.address1 ?? '',
+                  address2: getCustomer?.physicalAddress?.address2 ?? '',
                 },
                 shippingAddress: {
                   shippingAddress1:
-                    getSellerCustomer?.shippingAddress?.shippingAddress1 ?? '',
+                    getCustomer?.shippingAddress?.shippingAddress1 ?? '',
                   shippingAddress2:
-                    getSellerCustomer?.shippingAddress?.shippingAddress2 ?? '',
-                  city: getSellerCustomer?.cityName ?? '',
-                  state:
-                    (getSellerCustomer?.stateDetails?.name as string) ?? '',
+                    getCustomer?.shippingAddress?.shippingAddress2 ?? '',
+                  city: getCustomer?.cityName ?? '',
+                  state: (getCustomer?.stateDetails?.name as string) ?? '',
                   countryCode: 'IN',
-                  pincode: getSellerCustomer?.postalCode ?? '',
+                  pincode: getCustomer?.postalCode ?? '',
                 },
-                postalCode: getSellerCustomer?.postalCode ?? '',
+                postalCode: getCustomer?.postalCode ?? '',
                 stateCode:
-                  (getSellerCustomer?.stateDetails?.stateCode as string) ?? '',
+                  (getCustomer?.stateDetails?.stateCode as string) ?? '',
                 countryCode: 'IN',
-                cityName: getSellerCustomer?.cityName ?? '',
+                cityName: getCustomer?.cityName ?? '',
               }),
-          grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
-          creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
+          grossCreditLimit: Number(getCustomer?.grossCreditLimit),
+          creditLimitPeriod: Number(getCustomer?.creditLimitPeriod),
         },
         cfa:
           section === 'savecfa' || section === 'removecfa'
@@ -234,15 +233,16 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
             : AvailableCfaData,
       };
       if (isValidate(newCustomer)) {
-        createCustomerAPI({
+        updateCustomerAPI({
           workspaceId: workspaceId,
           body: newCustomer,
+          inviteId: String(getCustomer?.inviteId) || String(customerId),
         });
       } else {
         dispatch(updateShowLoaderState({ resetAll: true }));
       }
     },
-    [createCustomerAPI, getSellerCustomer, workspaceId]
+    [updateCustomerAPI, getCustomer]
   );
 
   const isValidate = (newCustomer: CreateCustomerRequest) => {

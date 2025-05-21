@@ -28,6 +28,13 @@ export interface ModalProps {
   customModalCloseButtonStyle?: StyleProp<TextStyle>;
   type?: ModalType;
   customModalTypeStyles?: SxProps<Theme>;
+  width?: string;
+  height?: string;
+  top?: string;
+  left?: string;
+  paddingVertical?: number;
+  paddingHorizontal?: number;
+  borderRadius?: number;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -38,6 +45,13 @@ export const Modal: React.FC<ModalProps> = ({
   customModalCloseButtonStyle,
   type = ModalType.NATIVE,
   customModalTypeStyles,
+  width,
+  height,
+  top,
+  left,
+  paddingVertical,
+  paddingHorizontal,
+  borderRadius,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -73,10 +87,10 @@ export const Modal: React.FC<ModalProps> = ({
   ) : (
     <MuiModal
       sx={{
-        width: 548,
-        height: 495,
-        top: '20%',
-        left: '35%',
+        width: width || 548,
+        height: height || 495,
+        top: top || '20%',
+        left: left || '35%',
         ...customModalTypeStyles,
       }}
       open={open}
@@ -86,9 +100,9 @@ export const Modal: React.FC<ModalProps> = ({
         style={[
           {
             backgroundColor: colors.zonoWhite.color,
-            borderRadius: 10,
-            paddingVertical: 30,
-            paddingHorizontal: 40,
+            borderRadius: borderRadius || 10,
+            paddingVertical: paddingVertical || 30,
+            paddingHorizontal: paddingHorizontal || 40,
           },
           customModalStyle,
         ]}
@@ -105,7 +119,7 @@ export const Modal: React.FC<ModalProps> = ({
             top: 13,
           }}
         />
-        <View> {modalContent}</View>
+        <View>{modalContent}</View>
       </View>
     </MuiModal>
   );
