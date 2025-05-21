@@ -277,7 +277,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               >
                 Auto Fill Data
               </div>
-              {currentTourStepIndex === 8 && (
+              {currentTourStepIndex === 8 && isTourActive && (
                 <CustomBeacon style={{ top: '50%', left: '-10%' }} />
               )}
             </div>
@@ -639,7 +639,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 submitForm(formData);
               }}
             />
-            {[4, 9].includes(currentTourStepIndex) && (
+            {[4, 9].includes(currentTourStepIndex) && isTourActive && (
               <CustomBeacon style={{ top: '10%', left: '50%' }} />
             )}
           </div>

@@ -567,7 +567,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 onSubmit(formData);
               }}
             />
-            {[4, 10].includes(currentTourStepIndex) && (
+            {[4, 10].includes(currentTourStepIndex) && isTourActive && (
               <CustomBeacon style={{ top: '10%', left: '50%' }} />
             )}
           </div>
