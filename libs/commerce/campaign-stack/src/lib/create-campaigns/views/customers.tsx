@@ -275,7 +275,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       ) : !_.isUndefined(customersData) && customersData?.length > 0 ? (
         <AllInclusiveTable
           columns={parsedColumns}
-          data={getCustomerData(customersData ?? []) || []}
+          data={
+            getCustomerData(
+              customersData?.filter(
+                (invite, index, self) =>
+                  index ===
+                  self.findIndex((i) => i.inviteId === invite.inviteId)
+              ) ?? []
+            ) || []
+          }
           overrideCellWidth={true}
           customStyles={{
             borderTop: '1px solid #EEEFF2',
