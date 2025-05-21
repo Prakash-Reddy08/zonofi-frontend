@@ -40,13 +40,16 @@ import {
   EpochScreenType,
   useAppSelector,
   getActiveChecklistItemIndex,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
-
   const location = useLocation();
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const {
     columns,
     campaignListResponse,
@@ -73,11 +76,10 @@ export const CampaignScreen: React.FC<{}> = () => {
     publishNow,
     setPublishNow,
     searchKey,
-    setCampaignId
+    setCampaignId,
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
-  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
@@ -88,6 +90,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           }}
         >
           <img
@@ -258,7 +261,7 @@ export const CampaignScreen: React.FC<{}> = () => {
   return (
     <>
       <div
-        className="campaign-screen"
+        className="campaign-screen tour-campaign-screen"
         style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
       >
         {!openCreateCampaign ? (
@@ -423,7 +426,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                       borderTop: '1px solid #EEEFF2',
                       borderBottom: '1px solid #EEEFF2',
                     }}
-                    wrapperClassName={'fixActionColumn product-data-table'}
+                    wrapperClassName={
+                      'fixActionColumn product-data-table tour-campaign-data-table'
+                    }
                   />
                 )}
               </div>
@@ -518,7 +523,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
-            console.log('triggered27', campaignId)
+            console.log('triggered27', campaignId);
             if (campaignId) {
               navigate(
                 `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`

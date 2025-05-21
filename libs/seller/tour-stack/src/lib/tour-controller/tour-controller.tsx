@@ -35,14 +35,12 @@ export const TourController: React.FC = () => {
       activeTourTooltipIndex,
       activeTourModuleIndex,
       TourTooltipData(
-        waitForDrawer,
         activeTourTooltipIndex,
         activeChecklistItemIndex,
         tourDataFromFirebase
       )[activeTourModuleIndex]
     );
     return TourTooltipData(
-      waitForDrawer,
       activeTourTooltipIndex,
       activeChecklistItemIndex,
       tourDataFromFirebase
