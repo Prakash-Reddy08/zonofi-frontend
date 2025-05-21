@@ -30,8 +30,7 @@ import { WABACreateDropdown } from './waba-create-dropdown';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { getConfigValue } from '@zonofi/common';
 import { ERPEventResponse } from 'libs/seller/components/src/lib/Home/HomeScreenNew/components/home-screen-new';
-import React from 'react';
-import React from 'react';
+
 
 export interface UsageData {
   marketingCentralBalance: number;
