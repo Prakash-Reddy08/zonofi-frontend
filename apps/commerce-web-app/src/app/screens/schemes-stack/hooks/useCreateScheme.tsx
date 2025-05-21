@@ -94,7 +94,7 @@ export const useCreateScheme = () => {
     setCreateSchemeData(schemeInitialState_);
   },[])
   useEffect(() => {
-    if (_.isEmpty(productId) || selectedProductId) {
+    if (!_.isEmpty(productId) || selectedProductId) {
       getProductDetails();
     }
   }, [selectedProductId, productId]);
@@ -246,6 +246,7 @@ export const useCreateScheme = () => {
   };
 
   const fromSchemes = _.isEmpty(productId)
+
 
   return {
     createSchemeData,
