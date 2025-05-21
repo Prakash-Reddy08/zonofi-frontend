@@ -53,8 +53,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const [wabaSetupDone, setWabaSetupDone] = useState(false);
   const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
 
-  const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
-
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const onResetTour = () => {
@@ -251,18 +249,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           <ChecklistCards />
         </div>
       </div>
-      <WabaSetupDrawer
-        isOpen={isWabaSetupDrawerOpen}
-        onClose={() => {
-          setIsWabaSetupDrawerOpen(false);
-        }}
-        setWabaSetupStarted={setWabaSetupStarted}
-        wabaSetupStarted={wabaSetupStarted}
-        wabaSetupDone={wabaSetupDone}
-        wabaSetupFailed={wabaSetupFailed}
-        setWabaSetupFailed={setWabaSetupFailed}
-        setWabaSetupDone={setWabaSetupDone}
-      />
     </div>
   );
 };

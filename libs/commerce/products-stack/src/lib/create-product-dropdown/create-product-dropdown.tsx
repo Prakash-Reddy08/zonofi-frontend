@@ -118,7 +118,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
       {popup && (
         <div className="primary-font-regular create-product-pop-up">
           <div
-            className="create-product-pop-up-item tour-product-dropdown-add-button"
+            className="primary-font-regular create-product-pop-up-item tour-product-dropdown-add-button"
             onClick={() => {
               setIsOpenDrawer({
                 open: true,
@@ -152,7 +152,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={goToUploadProduct}
           >
             <CustomSvg
@@ -183,7 +183,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             }}
           />
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={goToUploadProductHistory}
           >
             <CustomSvg
@@ -197,7 +197,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={downloadProductList}
           >
             <CustomSvg
@@ -220,7 +220,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setIsOpenDownloads(true);
               setPopup(false);
@@ -245,7 +245,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             }}
           />
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setCategoryEdit(true);
               setCategoryActionType('assign');
@@ -268,7 +268,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setEnableProducts(true);
               setDisableProducts(false);
@@ -305,7 +305,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             }}
           />
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setDisableProducts(true);
               setEnableProducts(false);
@@ -334,7 +334,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setCategoryEdit(true);
               setCategoryActionType('remove');
