@@ -32,29 +32,40 @@ export const useTourCompletionModal = () => {
     }, 2500);
   };
 
-  const getCardSpacing = (idx: number, totalCards: number) => {
-    console.log('totalCards: ', totalCards, ' index : ', idx);
-    const containerWidth = 480; // Width of the container
-    const cardWidth = 280; // Width of each card
-    const maxOffset = 40; // Max horizontal offset between cards
+  const getCardSpacing = (
+    positionInStack: number,
+    totalVisibleCards: number
+  ) => {
+    const containerWidth = 480;
+    const cardWidth = 280;
+    const maxOffset = 40;
 
-    if (totalCards <= 1) {
-      return (containerWidth - cardWidth) / 2; // Center single card
-    }
-
-    // Dynamic offset (smaller for more cards)
+    // Calculate offset based on number of visible cards
     const offset = Math.min(
       maxOffset,
-      (containerWidth - cardWidth) / (totalCards - 1)
+      (containerWidth - cardWidth) / Math.max(1, totalVisibleCards - 1)
     );
 
-    // Total width occupied by the stack
-    const stackWidth = cardWidth + offset * (totalCards - 1);
+    // For a single card or the first card in stack, center it
+    if (totalVisibleCards <= 1 || positionInStack === 0) {
+      return (containerWidth - cardWidth) / 2;
+    }
 
-    // Start X to center the stacked cards
+    // Calculate the total width of the stack
+    const stackWidth = cardWidth + offset * (totalVisibleCards - 1);
+
+    // Calculate starting position to center the entire stack
     const startX = (containerWidth - stackWidth) / 2;
 
-    return startX + idx * offset;
+    console.log('getSpacingData : ', {
+      stackWidth,
+      startX,
+      positionInStack,
+      offset,
+    });
+
+    // Position each card with consistent offsets from the left
+    return startX + positionInStack * offset - 90;
   };
 
   let currentStage;
@@ -95,9 +106,7 @@ export const useTourCompletionModal = () => {
         mainChecklistItems.length
       )
     );
-    setCardStack(
-      mainChecklistItems.slice(completedModal - 1, mainChecklistItems.length)
-    );
+    setCardStack(mainChecklistItems.slice(completedModal - 1));
   }, [completedModal]);
 
   return {

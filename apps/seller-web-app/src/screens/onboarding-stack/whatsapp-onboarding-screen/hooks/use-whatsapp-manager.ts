@@ -199,7 +199,6 @@ export const useWhatsappManager = () => {
         }
       });
     }
-    fetchUpdateWahaQrCodeApi();
     fetchUpdateWahaQrCodeApi(id);
   };
 
