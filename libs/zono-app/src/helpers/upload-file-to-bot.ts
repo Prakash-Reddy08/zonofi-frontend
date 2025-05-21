@@ -1,4 +1,4 @@
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isIos } from '@zonofi/common';
 import { getToken, store } from '@zonofi/seller-rtk-store';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
@@ -28,8 +28,10 @@ export const UploadFileToBotApi = async (
         path: filePath,
       }).fetch('GET', fileSource);
     } else {
-      filePath = fileSource;
+      filePath = isIos() ? fileSource.replace('file://', '') : fileSource;
     }
+
+    console.log('filePath-=-=-=-=-=-=-<>>>>', filePath);
 
     await ReactNativeBlobUtil.fetch(
       'POST',
@@ -51,11 +53,11 @@ export const UploadFileToBotApi = async (
     )
       .then((response) => response.json())
       .then((result) => {
-        console.log('result-=-=-=-=-<>>>', result);
+        console.log('result-=-=-=-=-=-=-<>>>>', result);
         onSuccess(result);
       })
       .catch((error) => {
-        console.log('error-=-=-=-=-<>>>', error);
+        console.log('error-=-=-=-=-=-=-<>>>>', error);
         onError?.(error);
       });
   } catch (error) {

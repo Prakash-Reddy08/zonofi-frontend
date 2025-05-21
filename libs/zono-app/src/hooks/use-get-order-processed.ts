@@ -9,6 +9,7 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import { useParseFile } from '@zonofi/chats-common';
 import { UploadFileToBotApi } from '../helpers';
+import { types } from 'react-native-document-picker';
 
 interface UseGetOrderProcessedProps {
   onSuccess?: (value?: any) => void;
@@ -91,7 +92,10 @@ export const useGetOrderProcessed = ({
   }, [baseActivity, file]);
 
   const isCSV = useMemo(
-    () => ['text/csv', 'text/comma-separated-values'].includes(contentType),
+    () =>
+      [types.csv, 'text/csv', 'text/comma-separated-values'].includes(
+        contentType
+      ),
     [contentType]
   );
 
