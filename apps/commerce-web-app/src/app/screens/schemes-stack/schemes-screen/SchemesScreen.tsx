@@ -131,14 +131,9 @@ export const SchemesScreen: React.FC = () => {
   );
 
   const onClickEdit = (selectedSchemeId: number) => {
-    setIsOpenDrawer({
-      open: true,
-      type: 'edit',
-    });
-    schemeDetailsAPI({
-      principalWorkspaceId: sellerWorkspaceId,
-      id: selectedSchemeId,
-    });
+    navigate(
+      `${CFA_COMMERCE_ROUTES_VARIABLES.SCHEME_VIEW_DETAILS(selectedSchemeId)}`
+    );
   };
 
   React.useEffect(() => {
@@ -539,7 +534,6 @@ export const SchemesScreen: React.FC = () => {
                     navigate(
                       CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW
                     );
-                    // setIsOpenDrawer({ open: true, type: 'new' });
                     setPopup(false);
                   }}
                   style={[
@@ -752,7 +746,9 @@ export const SchemesScreen: React.FC = () => {
               button={
                 <ZoButton
                   onClick={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
+                    navigate(
+                      CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW
+                    );
                   }}
                   label={'Add Scheme'}
                   startIcon={
