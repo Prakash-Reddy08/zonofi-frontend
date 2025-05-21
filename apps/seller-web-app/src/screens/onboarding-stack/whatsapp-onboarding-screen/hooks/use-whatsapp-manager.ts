@@ -425,6 +425,7 @@ export const useWhatsappManager = () => {
   };
 
   const fetchDeletedUserEntry = (id: string) => {
+    console.log('hook id: ', id);
     deleteUserEntry({
       id,
       sellerWorkspaceId: workspaceId,
