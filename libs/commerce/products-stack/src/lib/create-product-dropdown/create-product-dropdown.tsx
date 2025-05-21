@@ -1,4 +1,9 @@
-import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  CustomBeacon,
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -106,6 +111,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         >
           <span className="primary-font-semibold">Add Product</span>
         </Button>
+        {activeTourTooltipIndex === 7 && isTourActive && (
+          <CustomBeacon style={{ top: '5%', left: '50%' }} />
+        )}
       </div>
       {popup && (
         <div className="primary-font-regular create-product-pop-up">
