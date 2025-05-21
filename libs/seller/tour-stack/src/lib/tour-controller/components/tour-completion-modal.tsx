@@ -39,13 +39,12 @@ export const TourCompletionModal: React.FC = () => {
     return {
       zIndex: cardStack.length - index,
       position: 'absolute',
-      left: `${getCardSpacing(index, remainingCards)}px`,
+      left: `${90 * index}px`,
       transition: isAnimating ? 'all 0.6s ease' : 'none',
-      transform: isTop ? 'scale(1)' : nextTop ? 'scale(1)' : 'scale(0.95)',
       opacity: isTop ? 1 : nextTop ? 1 : 0.7,
       filter: isTop ? 'none' : nextTop ? 'none' : 'blur(2px)',
       pointerEvents: isTop || nextTop ? 'auto' : 'none',
-      // animation: isTop && isAnimating ? 'fadeOutLeft 0.6s forwards' : 'none',
+      animation: isTop && isAnimating ? 'fadeOutLeft 0.6s forwards' : 'none',
     };
   };
   useEffect(() => {
@@ -100,8 +99,17 @@ export const TourCompletionModal: React.FC = () => {
               }`}
               style={getCardStyle(idx, isAnimating) as CSSProperties}
               onClick={(e) => {
-                if (!isTop) return;
                 e.stopPropagation();
+                if (!isTop) {
+                  let el = document.querySelector(
+                    `.card-stack-item-${idx}`
+                  ) as HTMLElement;
+                  if (!el) console.log('el not found');
+                  setTimeout(() => {
+                    el.style.left = `-${10 * idx}%`;
+                    el.style.transition = 'all 1.2s ease';
+                  }, 300);
+                }
               }}
             >
               <div
