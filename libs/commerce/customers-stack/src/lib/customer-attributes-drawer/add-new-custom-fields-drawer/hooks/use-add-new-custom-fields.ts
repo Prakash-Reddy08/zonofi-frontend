@@ -325,6 +325,18 @@ export const useAddNewCustomFields = ({
       }
     }
 
+    if (
+      customFieldsFormData.fieldProps?.inputType === InputTypeEnum.TEXTBOX &&
+      !customFieldsFormData.fieldProps?.pattern?.trim()
+    ) {
+      fieldPropsErrors['pattern'] = {
+        isError: true,
+        errorMsg: 'Pattern is required',
+      };
+    } else {
+      delete fieldPropsErrors['pattern'];
+    }
+
     if (Object.keys(fieldPropsErrors).length > 0) {
       errors.fieldProps = fieldPropsErrors;
     }
@@ -462,6 +474,10 @@ export const useAddNewCustomFields = ({
         handleAddCheckboxOption();
       }
     }
+    setCustomFieldsFormErrors((prev) => ({
+      ...prev,
+      fieldProps: {},
+    }));
   }, [customFieldsFormData.fieldType]);
 
   useEffect(() => {

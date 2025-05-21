@@ -6,6 +6,7 @@ import {
   InputTypeEnum,
 } from '../interface';
 import { ZoInputText } from '@zonofi/zo-components';
+import { isEmpty } from 'lodash';
 
 interface FieldInputTypeProps {
   customFieldsFormData: CustomFieldsForm;
@@ -73,18 +74,19 @@ export const FieldInputType: React.FC<FieldInputTypeProps> = ({
         />
         <span className="field-input-type-item-text">Textbox</span>
       </div>
-      {customFieldsFormErrors?.fieldProps?.inputType?.isError && (
-        <div className="field-input-type-error">
-          <img
-            src={SHARED_SVGS.Danger}
-            alt=""
-            className="field-input-type-error-icon"
-          />
-          <span className="field-input-type-error-text">
-            Input type is required
-          </span>
-        </div>
-      )}
+      {customFieldsFormErrors?.fieldProps?.inputType?.isError &&
+        !customFieldsFormData.fieldProps.inputType && (
+          <div className="field-input-type-error">
+            <img
+              src={SHARED_SVGS.Danger}
+              alt=""
+              className="field-input-type-error-icon"
+            />
+            <span className="field-input-type-error-text">
+              Input type is required
+            </span>
+          </div>
+        )}
       {customFieldsFormData.fieldProps.inputType === InputTypeEnum.TEXTBOX && (
         <ZoInputText
           name=""
@@ -94,6 +96,19 @@ export const FieldInputType: React.FC<FieldInputTypeProps> = ({
             width: '150px',
             paddingLeft: '28px',
           }}
+          error={
+            isEmpty(customFieldsFormData.fieldProps.pattern) &&
+            customFieldsFormErrors.fieldProps?.pattern?.isError
+          }
+          showIcon={
+            isEmpty(customFieldsFormData.fieldProps.pattern) &&
+            customFieldsFormErrors.fieldProps?.pattern?.isError
+          }
+          helperText={
+            isEmpty(customFieldsFormData.fieldProps.pattern)
+              ? customFieldsFormErrors.fieldProps?.pattern?.errorMsg
+              : ''
+          }
           inputFieldProps={{
             onChange: (e) => {
               const value = e.target.value;
