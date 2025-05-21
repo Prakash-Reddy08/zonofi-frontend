@@ -294,7 +294,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         </div>
                       </div>
                       {productListApiResponse?.data?.products &&
-                        productListApiResponse?.data?.products?.length > 0 && (
+                        productListApiResponse?.data?.products?.length > 0 && !hideDropdown && (
                           <div
                             style={{
                               position: 'absolute',
