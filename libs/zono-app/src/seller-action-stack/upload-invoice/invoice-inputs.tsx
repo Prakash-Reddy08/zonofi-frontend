@@ -7,9 +7,8 @@ import { colors, globalStyles } from '../../styles';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { AnimatedTextInput, Text } from '../../common';
+import { AnimatedPicker, AnimatedTextInput, Text } from '../../common';
 import { DatePickerInput } from 'react-native-paper-dates';
-import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { valueRequired } from '@zonofi/common';
 
@@ -87,6 +86,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         isLoading && globalStyles.gap12,
         globalStyles.p16,
         globalStyles.borderRd12,
+        globalStyles.mB20,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
@@ -166,53 +166,21 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         color={colors['lightTheme'].brandiesBlue}
                       />
                     </View>
-                    <View
-                      style={[
-                        globalStyles.borderWidth1,
-                        globalStyles.borderRd12,
-                        {
-                          borderColor: colors['lightTheme'].textSecondary,
-                        },
-                      ]}
-                    >
-                      <Picker
-                        key={inputProps.key}
-                        dropdownIconColor={colors['lightTheme'].black}
-                        selectedValue={invoiceDetails.orderNumbers.orderId}
-                        enabled={!isDisableOrderSelection}
-                        mode="dropdown"
-                        onValueChange={(itemValue, itemIndex) => {
-                          onUpdateOrderNumber(Number(itemValue));
-                        }}
-                        style={[
-                          globalStyles.ttHovesMedium16,
-                          {
-                            color: colors['lightTheme'].primaryTextBlack,
-                          },
-                        ]}
-                        itemStyle={[
-                          globalStyles.ttHovesMedium16,
-                          {
-                            color: colors['lightTheme'].primaryTextBlack,
-                          },
-                        ]}
-                        placeholder="Order Number"
-                      >
-                        {orderList.map((item) => (
-                          <Picker.Item
-                            label={item.refOrderNumber}
-                            value={item.orderId}
-                            style={[
-                              globalStyles.ttHovesMedium16,
-                              {
-                                color: colors['lightTheme'].primaryTextBlack,
-                                backgroundColor: colors['lightTheme'].white,
-                              },
-                            ]}
-                          />
-                        ))}
-                      </Picker>
-                    </View>
+                    <AnimatedPicker
+                      key={inputProps.key}
+                      dataList={orderList}
+                      selectedValue={invoiceDetails.orderNumbers.orderId}
+                      onValueChange={(itemValue) => {
+                        onUpdateOrderNumber(Number(itemValue));
+                      }}
+                      label={` ${Strings.OTHER_DETAILS} `}
+                      containerStyle={globalStyles.width100}
+                      labeltextColor={colors['lightTheme'].textSecondary}
+                      borderColor={colors['lightTheme'].textSecondary}
+                      labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+                      labelType="refOrderNumber"
+                      valueType="orderId"
+                    />
                   </View>
                 );
             }
