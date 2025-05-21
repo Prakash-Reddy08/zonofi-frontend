@@ -303,7 +303,7 @@ export const useGetThreads = () => {
     ]
   );
 
-  return { fetchThreads, isLoadingThreads };
+  return { fetchThreads, isLoadingThreads, threadsSelectorMap: selectorMap };
 };
 
 function waitForStoreUpdate<T>(

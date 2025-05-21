@@ -205,13 +205,7 @@ export const TabView: React.FC<TabViewProps> = ({
         },
       ]}
     >
-      <View
-        style={[
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
-        ]}
-      >
+      <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
         {tabBarConfig?.showHeader && <TopHeader {...topHeaderProps} />}
         <View style={[globalStyles.bottomBorderR12]}>
           <TabBar

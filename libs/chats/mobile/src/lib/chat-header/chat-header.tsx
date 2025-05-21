@@ -13,7 +13,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, isUndefined, startCase } from 'lodash';
+import { isUndefined } from 'lodash';
 import React from 'react';
 import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
@@ -38,7 +38,6 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   onGoBack,
   onOpenDetails,
   onCheckInOrOut = false,
-
   rightSection = [],
   isIssueThread = false,
   issueThreadData,
@@ -93,7 +92,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
                   },
                 ]}
               >
-                {titleTruncate(startCase(camelCase(title)), 30)}
+                {titleTruncate(title || '', 30)}
               </Text>
               {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
@@ -128,7 +127,10 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
                 )}
               </TouchableOpacity>
             )}
-          {!!rightSection.length && rightSection?.map((section) => section)}
+          {!!rightSection.length &&
+            rightSection?.map((section, index) => (
+              <React.Fragment key={index}>{section}</React.Fragment>
+            ))}
           {!isIssueThread && type === ChannelTypeEnum.CUSTOMERTHREAD && (
             <View style={[conversationStyles.flexRowAlCenter]}>
               <TouchableEvent

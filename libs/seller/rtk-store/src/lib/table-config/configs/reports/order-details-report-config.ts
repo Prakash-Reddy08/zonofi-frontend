@@ -20,7 +20,7 @@ export const orderDetailsReportConfig: Record<
     isComponent: true,
   },
   customerName: {
-    name: 'Customer Name',
+    name: 'Customer Firm Name',
     sortField: 'customername',
   },
   totalSku: {

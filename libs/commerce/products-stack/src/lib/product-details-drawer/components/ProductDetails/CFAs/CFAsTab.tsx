@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useContext, useRef } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import './CFAsTab.scss';
-import { getConfigByTableKey, Products } from '@zonofi/seller-rtk-store';
+import { Products } from '@zonofi/seller-rtk-store';
 import {
   Select,
   MenuItem,
@@ -16,32 +16,13 @@ import {
   getPrincipalWorkspaceDetails,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  AvatarNameStatus,
-  AllInclusiveTable,
-  SHARED_SVGS,
-  Avatar,
-  Tag,
-  CustomSvg,
-  useOuterClick,
-  colors,
-} from '@zonofi/shared';
+import { ThemeContext, AvatarNameStatus } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
-import { Hoverable } from 'react-native-web-hover';
-import { KebabMenu } from '@zonofi/zo-components';
-import { hash, titleTruncate } from '@zonofi/common';
-import { Text } from 'react-native-paper';
-import { productCFATabConfig } from 'libs/seller/rtk-store/src/lib/table-config/configs';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { boxSizing } from '@mui/system';
 
 interface CFA {
   cfaCode: string;
   name: string;
-  cfaId: string;
-  cfaDivisions: any;
   contact: string;
   phone: string;
   moq: number;
@@ -65,7 +46,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI-VF',
+    fontFamily: 'Segoe-UI',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -87,33 +68,10 @@ const CFAsTab: React.FC<{
     data?.cfaSummary || []
   );
   const [isEditing, setIsEditing] = useState(false);
+  console.log(isEditing, 'return the isEditin');
   const [updateProduct] = usePostProductDetailsMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [sortby, setSortBy] = useState<string>('');
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [kebabMenuOpen, setKebabMenuOpen] = useState<boolean>(false);
-  const [kebabMenuHovered, setKebabMenuHovered] = useState<boolean>(false);
-  const [hoveredItemIndex, setHoveredItemIndex] = useState<number | null>(null);
-
-  const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
-
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuListRef = useOuterClick((event) => {
-    if ((event.target as Element).closest('.kebab-menu-list-ref')) return;
-    setKebabMenuOpen(false);
-  });
-
-  const handleKebabClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setMenuPos({ x: e.clientX, y: e.clientY });
-    setKebabMenuOpen(true);
-  };
-
-  const productCFATableConfig = useAppSelector(
-    getConfigByTableKey('productCFATableKey')
-  );
 
   const handleCfaSearch = (searchValue: string) => {
     setCfaSearchTerm(searchValue);
@@ -135,8 +93,6 @@ const CFAsTab: React.FC<{
   const cfas = data?.cfaSummary?.map((cfa) => ({
     cfaCode: cfa.cfaCode,
     name: cfa.supplierName,
-    cfaId: cfa?.cfaId,
-    cfaDivisions: [],
     contact: '-',
     phone: '-',
     moq: cfa.minOrderQty || 1,
@@ -283,284 +239,11 @@ const CFAsTab: React.FC<{
     setSelectedCFAs(selectedCFAs.filter((cfa) => cfa.cfaCode !== cfaCode));
   };
 
-  const getCFAListActions = (cfa: any) => {
-    return [
-      {
-        icon: SHARED_SVGS.EditPencilBlack,
-        text: 'Edit',
-        onClick: () => {},
-        fontColor: 'black',
-      },
-      {
-        icon: SVGS.RemoveIcon,
-        text: 'Remove',
-        onClick: () => {},
-        fontColor: 'black',
-      },
-    ];
-  };
-
-  const columns = useReactTableCell(
-    productCFATableConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SHARED_SVGS.SortIcon
-  );
-
-  const backGrounds = [
-    colors.metallicSunburst.color,
-    colors.hollyHock.color,
-    colors.darkOliveGreen.color,
-    colors.maroon.color,
-    colors.queenBlue.color,
-    colors.palmLeaf.color,
-    colors.navyBlue.color,
-    colors.mediumTeal.color,
-    colors.gunmetalGray.color,
-    colors.milkChocolate.color,
-  ];
-
-  const getRowCellDataMap = (data: CFA[]) => {
-    console.log('data recevied : ', data);
-    return data.map((cfa, index) => {
-      const cfa_hash = hash(cfa?.cfaCode, backGrounds.length);
-      return {
-        cfaWithImage: (
-          <div className="primary-font-regular product-cfa-tab-container">
-            <div className="product-cfa-tab-container-info">
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  position: 'relative',
-                  borderRadius: '50%',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#F0F0F0',
-                }}
-                title={cfa?.name}
-              >
-                <div
-                  style={{
-                    width: '12.8px',
-                    height: '12.8px',
-                    borderRadius: '50%',
-                    backgroundColor: backGrounds[cfa_hash],
-                    position: 'absolute',
-                    bottom: '14.4px',
-                  }}
-                />
-                <div
-                  style={{
-                    width: '22.34px',
-                    height: '22.34px',
-                    borderRadius: '50%',
-                    backgroundColor: backGrounds[cfa_hash],
-                    position: 'absolute',
-                    bottom: '-11.2px',
-                  }}
-                />
-              </div>
-              <div className="product-cfa-tab-container-info-details">
-                <span className="primary-font-semibold">{cfa.name}</span>
-                <span
-                  className="primary-font-regular"
-                  style={{
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    color: '#8C8C8C',
-                  }}
-                >
-                  {cfa.contact}
-                </span>
-              </div>
-            </div>
-            <div className="product-cfa-tab-container-divisions">
-              <span className="product-cfa-tab-container-divisions-label">
-                Division:{' '}
-              </span>
-              {cfa?.cfaDivisions &&
-                cfa?.cfaDivisions?.map((cfaDivision) => (
-                  <div className="product-cfa-tab-container-divisions-list">
-                    {cfaDivision?.name}
-                  </div>
-                ))}
-            </div>
-          </div>
-        ),
-        moq: cfa?.moq,
-        stock: cfa?.stock,
-        action: (
-          <div
-            className="primary-font-regular"
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'center',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                position: 'relative',
-              }}
-            >
-              <div
-                ref={menuRef}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: 8,
-                  borderRadius: '2px',
-                  backgroundColor: kebabMenuHovered ? '#ceeaf9' : 'transparent',
-                  cursor: 'pointer',
-                }}
-                onClick={handleKebabClick}
-                onMouseEnter={() => {
-                  setKebabMenuHovered(true);
-                }}
-                onMouseLeave={() => {
-                  setKebabMenuHovered(false);
-                }}
-              >
-                <CustomSvg
-                  svg={SHARED_SVGS.KebabMenuComp}
-                  colors={{
-                    fill: kebabMenuHovered ? '#32A7E8' : '#000000',
-                  }}
-                  width={20}
-                  height={20}
-                />
-              </div>
-              {menuPos && kebabMenuOpen && (
-                <div
-                  ref={menuListRef}
-                  className="kebab-menu-list-ref"
-                  style={{
-                    display: 'flex',
-                    position: 'fixed',
-                    top: menuPos.y + 18,
-                    right:
-                      window.innerWidth -
-                      (menuRef?.current?.getBoundingClientRect()?.right || 0),
-                    flexDirection: 'column',
-                    alignItems: 'flex-start',
-                    background: '#FFFFFF',
-                    borderRadius: '6px',
-                    paddingBlock: '8px',
-                    zIndex: '9999999',
-                    gap: '4px',
-                    boxShadow: '0px 0px 12px 0px rgba(0, 0, 0, 0.25)',
-                  }}
-                >
-                  {getCFAListActions(cfa)?.map((action, index) => (
-                    <React.Fragment key={index}>
-                      {index > 0 && index < getCFAListActions(cfa)?.length && (
-                        <div
-                          style={{
-                            display: 'flex',
-                            width: '100%',
-                            height: '1px',
-                            background: '#F0F0F0',
-                          }}
-                        />
-                      )}
-                      <div
-                        onMouseEnter={() => setHoveredItemIndex(index)}
-                        onMouseLeave={() => setHoveredItemIndex(null)}
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'row',
-                          padding: '8px 16px',
-                          boxSizing: 'border-box',
-                          gap: '12px',
-                          width: '100%',
-                          cursor: 'pointer',
-                          background:
-                            hoveredItemIndex === index
-                              ? '#EBF6FD'
-                              : 'transparent',
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          action.onClick();
-                          setKebabMenuOpen(false);
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                        >
-                          <img
-                            src={action.icon}
-                            width={20}
-                            height={20}
-                            alt="edit-icon"
-                          />
-                        </div>
-                        <span
-                          className="primary-font-regular"
-                          style={{
-                            fontSize: '14px',
-                            lineHeight: '20px',
-                            color: action.fontColor,
-                          }}
-                        >
-                          {action.text}
-                        </span>
-                      </div>
-                    </React.Fragment>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        ),
-      };
-    });
-  };
-
-  // useEffect(() => {
-  //   function handleClickOutside(event: MouseEvent) {
-  //     if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-  //       setKebabMenuOpen(false);
-  //     }
-  //   }
-  //   document.addEventListener('mousedown', handleClickOutside);
-  //   return () => {
-  //     document.removeEventListener('mousedown', handleClickOutside);
-  //   };
-  // }, []);
-
-  useEffect(() => {
-    console.log(
-      'menuPos',
-      menuPos,
-      ' kebabMenuOpen : ',
-      kebabMenuOpen,
-      ' right : ',
-      window.innerWidth - (menuRef?.current?.getBoundingClientRect()?.left || 0)
-    );
-  }, [menuPos, kebabMenuOpen]);
-
   return (
     <div className="cfas-tab">
       <div className="cfas-header">
         {selectedCFAs.length > 0 && (
-          <p
-            className="primary-font-regular"
-            style={{ fontSize: '12x', lineHeight: '16px' }}
-          >
-            Below are CFAs assigned to this product.
-          </p>
+          <p>Below are CFAs assigned to this products.</p>
         )}
       </div>
 
@@ -644,26 +327,9 @@ const CFAsTab: React.FC<{
             )}
           />
         )}
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(cfas ?? [])}
-          wrapperClassName="product-cfa-tab-data-table"
-          tableContainerStyles={{
-            borderRadius: '12px',
-            border: '1px solid #D9D9D9',
-            background: '#FFFFFF',
-            boxSizing: 'border-box',
-          }}
-          TableStyles={{
-            '.product-cfa-tab-data-table .generic-table.table tr': {
-              '&:hover': {
-                background: '#ebf6fd !important',
-              },
-            },
-          }}
-        />
-        {/* <div className="cfa-list"> */}
-        {/* {selectedCFAs.length > 0 ? (
+
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
             selectedCFAs.map((cfa) => (
               <div key={cfa.cfaCode} className="cfa-item">
                 <AvatarNameStatus
@@ -696,15 +362,15 @@ const CFAsTab: React.FC<{
                       }
                       type="number"
                       sx={{ marginRight: '8px', maxWidth: 120 }}
-                    /> */}
-        {/* <Icon
+                    />
+                    {/* <Icon
                     name="delete"
                     type="antdesign"
                     size={14}
                     color="#FF4D4F"
                     onPress={() => handleDeleteCfa(cfa.cfaCode)}
                   /> */}
-        {/* </div>
+                  </div>
                 ) : (
                   <div className="moq">
                     <div className="value">{cfa.minOrderQty}</div>
@@ -727,8 +393,8 @@ const CFAsTab: React.FC<{
                 <div>Please select divisions before adding CFAs</div>
               )}
             </div>
-          )} */}
-        {/* </div> */}
+          )}
+        </div>
 
         {data?.divisionSummary?.length > 0 && (
           <button className="edit-button" onClick={handleButtonClick}>

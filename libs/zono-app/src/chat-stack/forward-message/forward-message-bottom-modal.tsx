@@ -100,12 +100,15 @@ export const ForwardMessageBottomModal = forwardRef(
           {
             title: Strings.CUSTOMERS,
             data:
-              customerData?.map(({ id, companyName, channelName }, index) => ({
-                id: id,
-                name: companyName || channelName || '-',
-                isFirst: index === 0,
-                isLast: index === customerData.length - 1,
-              })) || [],
+              customerData?.map(
+                ({ id, companyName, channelName, customerId }, index) => ({
+                  id: id,
+                  name: companyName || channelName || '-',
+                  isFirst: index === 0,
+                  isLast: index === customerData.length - 1,
+                  customerId: customerId,
+                })
+              ) || [],
           },
         ];
       } else if (channelType?.includes('TH')) {
@@ -190,7 +193,7 @@ export const ForwardMessageBottomModal = forwardRef(
         if (searchResponse?.isFetching || searchResponse?.isLoading) {
           return (
             <ActivityIndicator
-              size={'large'}
+              size={'small'}
               color={colors['lightTheme'].secondaryTextBlack}
               style={[globalStyles.mT20]}
             />

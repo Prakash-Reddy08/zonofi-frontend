@@ -17,3 +17,4 @@ export * from './lib/product';
 export * from './lib/campaign';
 export * from './lib/price-list';
 export * from './lib/config';
+export * from './lib/survey-forms';

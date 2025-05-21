@@ -91,40 +91,56 @@ export const useReactTableCell = (
             onOpen={() => setInfo(true)}
             onClose={() => setInfo(false)}
             content={
-              <View
-                style={[
-                  { backgroundColor: theme.primary },
-                  {
-                    padding: 16,
-                    width: 250,
-                    shadowColor: colors.black.color,
-                    shadowOpacity: 0.08,
-                    shadowRadius: 12,
-                    shadowOffset: { height: 4, width: 0 },
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    {
-                      ...theme.fontConfig.bold,
-                      color: theme.filter.text,
-                    },
-                    { letterSpacing: 1, fontSize: 12 },
-                  ]}
-                >
-                  {title}
-                </Text>
-                <Text
-                  style={{
-                    ...theme.fontConfig.regular,
-                    color: theme.text.primary,
-                    fontSize: 16,
-                  }}
-                >
-                  {details}
-                </Text>
-              </View>
+              <span>
+                {headerExtra?.iconTextArray ? (
+                  <div className="info-text-container">
+                    {headerExtra.iconTextArray.map((each) => (
+                      <div className="info-text-container-each-item">
+                        <img
+                          src={each?.icon}
+                          alt="eachImage"
+                          className="info-text-container-each-item-img"
+                        />
+                        <span
+                          style={{ color: each?.textColor }}
+                          className="info-text-container-each-item-text"
+                        >
+                          {each?.text}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      backgroundColor: theme.primary,
+                      padding: 16,
+                      width: 250,
+                      boxShadow: `0px 4px 12px rgba(0, 0, 0, 0.08)`,
+                    }}
+                  >
+                    <p
+                      style={{
+                        ...theme.fontConfig.bold,
+                        color: theme.filter.text,
+                        letterSpacing: 1,
+                        fontSize: 12,
+                      }}
+                    >
+                      {title}
+                    </p>
+                    <p
+                      style={{
+                        ...theme.fontConfig.regular,
+                        color: theme.text.primary,
+                        fontSize: 16,
+                      }}
+                    >
+                      {details}
+                    </p>
+                  </div>
+                )}
+              </span>
             }
           />
         );
@@ -267,7 +283,7 @@ export const useReactTableCell = (
               }}
               disabled={disableCheckbox}
               style={{
-                paddingRight: 20,
+                paddingRight: 0,
                 paddingLeft: 5,
               }}
             >
@@ -276,6 +292,7 @@ export const useReactTableCell = (
                 style={{
                   height: checkboxData?.checkboxHeight || 16,
                   width: checkboxData?.checkboxWidth || 16,
+                  marginRight: '12px'
                 }}
               />
             </TouchableOpacity>

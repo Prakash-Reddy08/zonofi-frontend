@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import './message-bot-setting-container.scss';
-import { Switch, styled } from '@mui/material';
+import { Switch } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import { ZoSelect } from '@zonofi/zo-components';
 import { DefaultBotOperatorEnum } from '@zonofi/seller-rtk-store';
 

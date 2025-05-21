@@ -6,15 +6,18 @@ import { Configure } from './views/configure';
 import { Mapping } from './views/mapping';
 import { Download } from './views/download';
 import './erp-sync-config-drawer.scss';
+import { MasterEnum } from '../integration-detail/integration-detail';
 
 interface ErpSyncConfigDrawerProps {
   open: boolean;
   onCloseDrawer: () => any;
+  selectedMaster?: MasterEnum;
 }
 
 export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
   open,
   onCloseDrawer,
+  selectedMaster,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -64,7 +67,12 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
       case 'configSetting':
         return <Configure />;
       case 'columnMapping':
-        return <Mapping onMappingComplete={onCloseDrawer}/>;
+        return (
+          <Mapping
+            onMappingComplete={onCloseDrawer}
+            defaultSelectedMaster={selectedMaster}
+          />
+        );
       case 'download':
         return <Download />;
       default:

@@ -1,7 +1,11 @@
 import React from 'react';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import { ColumnMapping, ERPCustomersPreview } from '@zonofi/seller-erp-stack';
-import { UploadOrder } from '@zonofi/seller-design-system';
+import {
+  ColumnMapping,
+  ERPCustomersPreview,
+  ColumnMappingWarningModal,
+} from '@zonofi/seller-erp-stack';
+import { UploadFile, UploadOrder } from '@zonofi/seller-design-system';
 import { useCustomersUpload } from './use-customers-upload';
 import './customers-upload.scss';
 
@@ -20,11 +24,13 @@ export const CustomersUpload: React.FC = () => {
     headerColumnData,
     columnData,
     rowData,
-    onSubmit,
     updateColumnMappingAPIResponse,
     mappedValue,
     totalValue,
     percentage,
+    onUpdateColumnMapping,
+    showWarning,
+    setShowWarning,
   } = useCustomersUpload();
 
   return (
@@ -43,14 +49,16 @@ export const CustomersUpload: React.FC = () => {
       <div className="upload-customers-flow-content">
         {activeStep === 'Upload File' ? (
           <div className="upload-customers-file">
-            <UploadOrder
+            <UploadFile
+              heading="Upload Customer Bulk file"
+              text="No customers have been added yet. You’ll need to select a customer to start adding products to the cart."
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
             />
           </div>
         ) : activeStep === 'Column Mapping' ? (
           <ColumnMapping
-            onSubmit={onSubmit}
+            onSubmit={() => setShowWarning(true)}
             columns={columns}
             listData={listData}
             onSelectValue={onSelectValue}
@@ -70,6 +78,13 @@ export const CustomersUpload: React.FC = () => {
           <TableSkeleton columnCount={5} />
         ) : null}
       </div>
+      {showWarning && (
+        <ColumnMappingWarningModal
+          open={showWarning}
+          onClose={() => setShowWarning(false)}
+          onSubmit={(isChecked) => onUpdateColumnMapping(isChecked)}
+        />
+      )}
     </div>
   );
 };

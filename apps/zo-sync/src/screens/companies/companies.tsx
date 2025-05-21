@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './companies.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { useCompanies } from './useCompanies';
 import { WarningModal } from '@zonofi/sync-components';
 import { useSyncData } from './sync-data-tally';
+import { LinearProgressWithLabel } from '../helper/statusBar';
+import { ToolTip } from '../helper/toolTip';
 
 export const Companies: React.FC = () => {
   const {
@@ -29,6 +31,28 @@ export const Companies: React.FC = () => {
     checkCompanyName,
     orderLoading,
   } = useSyncData();
+
+  const [uploadedBatches, setUploadedBatches] = useState(0);
+  const [totalBatches, setTotalBatches] = useState(0);
+
+  useEffect(() => {
+    const updateBatchCounts = async () => {
+      try {
+        // @ts-ignore
+        const preferences = await window.electron?.getPreferences();
+        if (preferences?.settings) {
+          setUploadedBatches(Number(preferences.settings.uploadedBatches) || 0);
+          setTotalBatches(Number(preferences.settings.totalBatches) || 0);
+        }
+      } catch (error) {
+        console.error('Error fetching preferences:', error);
+      }
+    };
+    updateBatchCounts();
+    const interval = setInterval(updateBatchCounts, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="companies">
@@ -92,40 +116,42 @@ export const Companies: React.FC = () => {
           <div className="head_right">
             <ul>
               <li className="syncnow">
-                <button
-                  onClick={() => SyncData(true)}
-                  disabled={Syncing}
+                <ToolTip
                   title={
                     Syncing
                       ? 'Syncing in progress, please wait...'
-                      : 'Click to import Ledgers,StockItems,PriceLists,Vouchers'
+                      : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                   }
                 >
-                  {Syncing ? 'Syncing...' : 'Import Data'}
-                </button>
+                  <button onClick={() => SyncData(true)} disabled={Syncing}>
+                    {Syncing ? 'Syncing...' : 'Import Data'}
+                  </button>
+                </ToolTip>
               </li>
               <li className="syncOrders">
-                <button
-                  onClick={() => SyncOrder(true)}
-                  disabled={orderLoading}
+                <ToolTip
                   title={
                     orderLoading
                       ? 'Exporting in progress, please wait...'
                       : 'Click to Export Sales Orders'
                   }
                 >
-                  {orderLoading ? 'Exporting...' : 'Export Orders'}
-                </button>
+                  <button
+                    onClick={() => SyncOrder(true)}
+                    disabled={orderLoading}
+                  >
+                    {orderLoading ? 'Exporting...' : 'Export Orders'}
+                  </button>
+                </ToolTip>
               </li>
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
-                <button
-                  onClick={fetchCompaniesData}
-                  title="Click to get available company"
-                >
-                  {Refreshing ? 'Refreshing...' : 'Refresh'}
-                </button>
+                <ToolTip title="Click to get available company">
+                  <button onClick={fetchCompaniesData}>
+                    {Refreshing ? 'Refreshing...' : 'Refresh'}
+                  </button>
+                </ToolTip>
               </li>
             </ul>
           </div>
@@ -171,10 +197,7 @@ export const Companies: React.FC = () => {
                         <h2>{company.name}</h2>
                         {isMatch && (
                           <div className="sync-warning">
-                            <img
-                              src={ZO_SVGS.warningVector}
-                              alt="Warning Icon"
-                            />
+                            {/* <img src={ZO_SVGS.warning} alt="Warning Icon" /> */}
                             <h3 className="infoCompany">Last Synced.</h3>
                           </div>
                         )}
@@ -186,22 +209,31 @@ export const Companies: React.FC = () => {
                                 src={ZO_SVGS.warningVector}
                                 alt="Company Info"
                               />
-                              This company is not currently connected to ZoTok.
-                              Syncing it may result in overwriting & merging the
-                              current ZoTok dataset.
+
+                              <ToolTip title="This company is not currently connected to ZoTok. Syncing it may result in overwriting & merging the current ZoTok dataset.">
+                                <div className="textOverflow">
+                                  This company is not currently connected to
+                                  ZoTok. Syncing it may result in overwriting &
+                                  merging the current ZoTok dataset.
+                                </div>
+                              </ToolTip>
                             </>
                           )}
+
                           {companyInfo && isActive && (
-                            <div
+                            <ToolTip
                               title={`To connect switch company to ${
-                                matchedCompanyName || config?.companyName
+                                matchedCompanyName ||
+                                config?.companyNamePrev ||
+                                config?.companyName
                               } in Tally`}
                             >
                               <img
                                 src={ZO_SVGS.infoCompanies}
                                 alt="Company Info"
+                                style={{ cursor: 'pointer' }}
                               />
-                            </div>
+                            </ToolTip>
                           )}
                         </h3>
                       </div>
@@ -211,6 +243,24 @@ export const Companies: React.FC = () => {
                       <span className="sync-status">
                         {company.name} Syncing...
                       </span>
+                    )}
+
+                    {isActive && uploadedBatches < totalBatches && (
+                      <div className="progress-container">
+                        Importing
+                        <LinearProgressWithLabel
+                          value={
+                            totalBatches
+                              ? Math.round(
+                                  (uploadedBatches / totalBatches) * 100
+                                )
+                              : 0
+                          }
+                        />
+                        <div className="batch-count">
+                          Batch {uploadedBatches} / {totalBatches} Completed
+                        </div>
+                      </div>
                     )}
 
                     <div

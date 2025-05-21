@@ -517,7 +517,10 @@ export const useCatalogScreen = () => {
       ) {
         setCategories(listProductsAPIResponse?.data?.categoryTree?.[0]);
       }
-      if (selectedCategories?.length === 0) {
+      if (
+        selectedCategories?.length === 0 &&
+        listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1
+      ) {
         setProductsList((prevState) => {
           return [...prevState, ...productsToAdd];
         });
@@ -781,7 +784,15 @@ export const useCatalogScreen = () => {
       });
       const newData = getCampaignProductsAPIResponse?.data?.data?.products?.map(
         (item) => {
-          let pv = item?.productVariants?.[0];
+          const pv = item?.productVariants?.[0];
+          const disc = Number(pv?.promotions[0]?.discount);
+
+          let discountedPrice;
+          if (disc) {
+            const orgPrice = pv?.price / 100;
+            const discAmt = (orgPrice / 100) * disc;
+            discountedPrice = orgPrice - discAmt;
+          }
           return {
             name: pv?.name,
             productVariantId: pv?.id,
@@ -792,7 +803,7 @@ export const useCatalogScreen = () => {
             addedQty: null,
             lineInOrder: undefined,
             promotions: pv?.promotions ?? [],
-            discountedPrice: 0,
+            discountedPrice,
             productImage: pv?.assets?.[0]?.redirectUrl || '',
             categories: pv?.categories,
           };
@@ -820,7 +831,10 @@ export const useCatalogScreen = () => {
           getCampaignProductsAPIResponse?.data?.data?.categoryTree?.[0]
         );
       }
-      if (selectedCategories?.length === 0) {
+      if (
+        selectedCategories?.length === 0 &&
+        getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1
+      ) {
         setProductsList((prevState) => {
           return [...prevState, ...newData];
         });
@@ -1084,6 +1098,8 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
+
+  console.log('products: ', productsList);
 
   return {
     showSearch,

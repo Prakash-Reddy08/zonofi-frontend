@@ -46,6 +46,7 @@ import {
   store,
   TreeInputItem,
   Folder,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -68,9 +69,11 @@ import { useDummySmartFilter } from './use-dummy-smart-filter';
 import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
+import { ListItemWithSearchFilter } from './list-item-with-search-filter';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
+  listInputItemOptionsWithSearch?: ListInputItemOptionsWithSearch[];
   stringInputItemOptions?: StringInputItemOptions[];
   treeInputItemOptions?: TreeInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
@@ -88,6 +91,7 @@ interface SmartFilterProps {
 
 export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
+  listInputItemOptionsWithSearch,
   booleanInputItemOptions,
   stringInputItemOptions,
   treeInputItemOptions,
@@ -128,6 +132,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     arithmeticInputItemOptions,
     listInputItemOptions,
     treeInputItemOptions,
+    listInputItemOptionsWithSearch,
   });
   console.log(selectedFilterTab, 'selectedFilterTab');
   const importSource = [
@@ -145,19 +150,19 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     },
     ...(isPharmConnect
       ? [
-        {
-          id: 'e-mail',
-          value: 'Email Order',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'dt-erp',
-          value: 'DT-ERP Order',
-          selected: false,
-          eitherOr: true,
-        },
-      ]
+          {
+            id: 'e-mail',
+            value: 'Email Order',
+            selected: false,
+            eitherOr: true,
+          },
+          {
+            id: 'dt-erp',
+            value: 'DT-ERP Order',
+            selected: false,
+            eitherOr: true,
+          },
+        ]
       : []),
   ];
 
@@ -815,7 +820,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           type: 'listinput',
           contents: !isEmpty(filterArr) ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {filterArr.map((item) => {
+              {filterArr.map((item, i) => {
+                console.log(item, i, 'return the item');
                 return (
                   <div>
                     <DummySmartFilterCheckListItem
@@ -825,15 +831,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                         const newValue = filterArr?.map((item: any) => {
                           return item?.eitherOr
                             ? {
-                              ...item,
-                              selected:
-                                item.id === id ? !item.selected : false,
-                            }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                             : {
-                              ...item,
-                              selected:
-                                item.id === id ? isSelected : item.selected,
-                            };
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         });
                         if (item.eitherOr) {
                           setListKey(Math.random());
@@ -856,45 +862,45 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               })}
             </div>
           ) : // <FlatList
-            //   data={filterArr}
-            //   extraData={filterArr}
-            //   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-            //   renderItem={({ item }) => (
-            //     <SmartFilterCheckListItem
-            //       key={listKey}
-            //       eitherOr={item?.eitherOr || false}
-            //       setSelectedValue={(id, value, isSelected) => {
-            //         const newValue = filterArr?.map((item: any) => {
-            //           return item?.eitherOr
-            //             ? {
-            //                 ...item,
-            //                 selected: item.id === id ? !item.selected : false,
-            //               }
-            //             : {
-            //                 ...item,
-            //                 selected:
-            //                   item.id === id ? isSelected : item.selected,
-            //               };
-            //         });
-            //         if (item.eitherOr) {
-            //           setListKey(Math.random());
-            //         }
-            //         dispatch(
-            //           updateIndividualSiftByKeyAndScreen({
-            //             value: newValue,
-            //             key: key,
-            //             screen: SiftScreenType,
-            //           })
-            //         );
-            //       }}
-            //       listItem={item}
-            //       containerStyle={{
-            //         flex: 1,
-            //       }}
-            //     />
-            //   )}
-            // />
-            null,
+          //   data={filterArr}
+          //   extraData={filterArr}
+          //   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+          //   renderItem={({ item }) => (
+          //     <SmartFilterCheckListItem
+          //       key={listKey}
+          //       eitherOr={item?.eitherOr || false}
+          //       setSelectedValue={(id, value, isSelected) => {
+          //         const newValue = filterArr?.map((item: any) => {
+          //           return item?.eitherOr
+          //             ? {
+          //                 ...item,
+          //                 selected: item.id === id ? !item.selected : false,
+          //               }
+          //             : {
+          //                 ...item,
+          //                 selected:
+          //                   item.id === id ? isSelected : item.selected,
+          //               };
+          //         });
+          //         if (item.eitherOr) {
+          //           setListKey(Math.random());
+          //         }
+          //         dispatch(
+          //           updateIndividualSiftByKeyAndScreen({
+          //             value: newValue,
+          //             key: key,
+          //             screen: SiftScreenType,
+          //           })
+          //         );
+          //       }}
+          //       listItem={item}
+          //       containerStyle={{
+          //         flex: 1,
+          //       }}
+          //     />
+          //   )}
+          // />
+          null,
         };
       });
     }
@@ -952,15 +958,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                           const newValue = inputitem?.map((item: any) => {
                             return item?.eitherOr
                               ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                                  ...item,
+                                  selected:
+                                    item.id === id ? !item.selected : false,
+                                }
                               : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                                  ...item,
+                                  selected:
+                                    item.id === id ? isSelected : item.selected,
+                                };
                           });
                           if (item.eitherOr) {
                             setListKey(Math.random());
@@ -1124,14 +1130,31 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   onChange={(e) => {
                     setLocalSearchkey(e.target.value);
                   }}
+                  placeholder={`Search ${key}`}
                   style={{
                     display: 'flex',
                     justifyContent: 'center',
                     flex: 1,
-                    margin: '10px 12px 10px 4px',
+                    margin: '4px 12px 0px 4px',
                     width: '230px',
                     border: '1px solid #D9D9D9',
                     borderRadius: 6,
+                  }}
+                  inputProps={{
+                    style: {
+                      fontSize: '14px',
+                      color: '#000', // Actual input text color
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF',
+                    },
+                  }}
+                  sx={{
+                    '& input::placeholder': {
+                      color: '#595959',
+                      fontSize: '14px',
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF',
+                    },
                   }}
                   disableUnderline={true}
                   startAdornment={
@@ -1191,20 +1214,75 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
+  const getListInputItemWithSearch = () => {
+    return (
+      listInputItemOptionsWithSearch
+        ?.filter((key) => key === selectedFilterTab)
+        .map((key) => {
+          return {
+            title: key,
+            type: 'listInputWithSearch',
+            contents: (
+              <ListItemWithSearchFilter
+                type={key}
+                siftScreenType={SiftScreenType}
+              />
+            ),
+          };
+        }) || []
+    );
+  };
+
   const accordionList = () => {
     const stringArray = getStringInputItem();
 
     const operationArray = getArithmaticInputItem();
     const treeArray = getTreeInputItem();
-
+    const listInputItemWithSearch = getListInputItemWithSearch();
     if (selectedFilterTab === 'Others') {
       return [...stringArray].length > 0 ? [...stringArray] : [];
     } else if (
       listInputItemOptions?.includes(selectedFilterTab as ListInputItemOptions)
     ) {
-      const listArray = getListInputItem()?.filter(
-        (item) => !_.isNull(item?.contents)
-      );
+      let listArray = [];
+      if (
+        SiftScreenType &&
+        [
+          SiftScreenEnum.INVOICE_REPORTS,
+          SiftScreenEnum.PAYMENTS_REPORT,
+          SiftScreenEnum.ORDER_DETAILS_REPORT,
+          SiftScreenEnum.CAMPAIGN_CUSTOMER_REPORTS,
+          SiftScreenEnum.SALES_LEADERBOARD_REPORT,
+          SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+          SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+          SiftScreenEnum.SUPPLY_TRACKER,
+        ].includes(SiftScreenType)
+      ) {
+        listArray = getListInputItem()?.filter((item) => {
+          console.log(
+            ListInputItemOptions[
+              item?.title as keyof typeof ListInputItemOptions
+            ] === selectedFilterTab,
+            selectedFilterTab,
+            ListInputItemOptions[
+              item?.title as keyof typeof ListInputItemOptions
+            ],
+            item,
+            'item?.title === selectedFilterTab'
+          );
+          return (
+            !_.isNull(item?.contents) &&
+            selectedFilterTab ===
+              ListInputItemOptions[
+                item?.title as keyof typeof ListInputItemOptions
+              ]
+          );
+        });
+      } else {
+        listArray = getListInputItem()?.filter(
+          (item) => !_.isNull(item?.contents)
+        );
+      }
       return [...listArray].length > 0 ? [...listArray] : [];
     } else if (
       arithmeticInputItemOptions?.includes(
@@ -1216,6 +1294,14 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       treeInputItemOptions?.includes(selectedFilterTab as TreeInputItemOptions)
     ) {
       return [...treeArray].length > 0 ? [...treeArray] : [];
+    } else if (
+      listInputItemOptionsWithSearch?.includes(
+        selectedFilterTab as ListInputItemOptionsWithSearch
+      )
+    ) {
+      return listInputItemWithSearch.length > 0
+        ? [...listInputItemWithSearch]
+        : [];
     }
     return [...operationArray].length > 0 ? [...operationArray] : [];
   };
@@ -1239,8 +1325,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               ...(highlight
                 ? theme.filterButton.selected
                 : baseColor
-                  ? { backgroundColor: baseColor, borderColor: baseColor }
-                  : theme.filterButton.unselected),
+                ? { backgroundColor: baseColor, borderColor: baseColor }
+                : theme.filterButton.unselected),
               paddingLeft: '5px',
               paddingRight: '5px',
               paddingTop: '5px',

@@ -1,6 +1,9 @@
 import {
   EpochScreenType,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
+  getAppliedFilters,
   getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
@@ -25,6 +28,7 @@ export const usePaymentReport = () => {
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.PAYMENTS_REPORT)
   );
@@ -47,7 +51,16 @@ export const usePaymentReport = () => {
     const customer = appliedSiftFilters?.customer;
     const paymentStatus = appliedSiftFilters?.paymentStatus;
     const orderNumber = appliedSiftFilters?.orderNumber;
-
+    // const customer = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const paymentStatus = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.paymentStatus
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const apiRequest =
       type === 'search'
         ? paymentSearchReq
@@ -205,11 +218,13 @@ export const usePaymentReport = () => {
     isSearchLoading: paymentSearchResponse?.isLoading,
     isEnterLoading: paymentEnterResponse?.isLoading,
     isDataLoading: paymentResponse?.isLoading,
+    isApiUninitialised: paymentResponse?.isUninitialized,
   };
 
   const filters = [];
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

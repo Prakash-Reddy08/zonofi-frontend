@@ -202,6 +202,12 @@ export const useUploadedBulkFileView = () => {
         });
       case 'PRODUCT_MASTER':
         return data?.map((i) => {
+          let cfas = '';
+          if (Array.isArray(JSON.parse(i?.divisionCFACodes))) {
+            cfas = `"${JSON.parse(i?.divisionCFACodes)
+              ?.map((i) => i?.cfaCode)
+              ?.join(',')}"`;
+          }
           return {
             productName: i?.name ?? '',
             description: i?.shortDescription ?? '',
@@ -242,9 +248,7 @@ export const useUploadedBulkFileView = () => {
             grossWeight: i?.grossWeight ?? '',
             netWeight: i?.grossWeight ?? '',
             volume: i?.volume ?? '',
-            cfa:
-              `"${i?.divisionCFACodes?.map((i) => i?.cfaCode)?.join(',')}"` ??
-              '',
+            cfa: cfas ?? '',
           };
         });
       case 'CUSTOMER_MASTER':
@@ -596,10 +600,14 @@ export const useUploadedBulkFileView = () => {
       let divisionCode = '-';
       let cfaCodes;
       if (item?.divisionCFACodes?.length) {
-        divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
+        if (Array.isArray(JSON.parse(item?.divisionCFACodes))) {
+          divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
+        }
       }
       if (item?.divisionCFACodes?.length) {
-        cfaCodes = item?.divisionCFACodes?.map((i) => i?.cfaCode);
+        if (Array.isArray(JSON.parse(item?.divisionCFACodes))) {
+          cfaCodes = JSON.parse(item?.divisionCFACodes)?.map((i) => i?.cfaCode);
+        }
       } else {
         cfaCodes = '-';
       }

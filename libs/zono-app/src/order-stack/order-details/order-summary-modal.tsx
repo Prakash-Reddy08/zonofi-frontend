@@ -92,9 +92,9 @@ export const OrderSummaryModal = React.forwardRef(
           >
             <OrderLedgerDetails
               legderData={{
-                totalOrderValue: Number(data?.total) + Number(data?.discount),
+                totalOrderValue: Number(data?.total),
                 schemeSavings: Number(data?.discount),
-                grossOrderValue: Number(data?.total),
+                grossOrderValue: Number(data?.total) - Number(data?.discount),
                 netOrderValue: Number(data?.totalWithTax),
                 tax: Number(data?.tax),
               }}

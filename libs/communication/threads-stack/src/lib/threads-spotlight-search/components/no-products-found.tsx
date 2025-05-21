@@ -1,6 +1,6 @@
-import { SVGS } from '@zonofi/seller-components';
 import React from 'react';
 import './no-products-found.scss';
+import { SHARED_SVGS } from '@zonofi/shared';
 interface NoProductsFoundProps {
   searchText: string;
 }
@@ -9,7 +9,11 @@ export const NoProductsFound: React.FC<NoProductsFoundProps> = ({
 }) => {
   return (
     <div className="no-products-found">
-      <img src={SVGS.SearchIcon} alt="" className="no-products-found-img" />
+      <img
+        src={SHARED_SVGS.SearchIcon}
+        alt=""
+        className="no-products-found-img"
+      />
       <div className="no-products-found-title primary-font-semibold">
         No results found
       </div>

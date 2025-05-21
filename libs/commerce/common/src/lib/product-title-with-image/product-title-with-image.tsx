@@ -8,12 +8,16 @@ interface ProductTitleWithImageProps {
   product: ProductVariants;
   onClick: () => any;
   noAction?: boolean;
+  filter?: any;
+  customStyles?: any;
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   product,
   onClick,
   noAction,
+  filter,
+  customStyles,
 }) => {
   const additionalOffers = product?.promotions?.slice(2);
   return (
@@ -23,10 +27,14 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           ? 'product-title-with-image'
           : 'product-title-with-image-not-clickable'
       }
+      style={{ ...(customStyles ? customStyles : {}) }}
       onClick={onClick}
     >
       <div className="proImage">
-        <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+        <ProductImage
+          productImage={product?.assets?.[0]?.redirectUrl}
+          filter={filter}
+        />
       </div>
       <div className="product-title-with-image-info">
         <div className="product-title-with-image-title">

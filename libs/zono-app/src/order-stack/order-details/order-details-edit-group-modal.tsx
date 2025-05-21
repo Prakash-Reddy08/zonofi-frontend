@@ -4,6 +4,7 @@ import {
   ComOrderDataLine,
   dispatch,
   getSuccessOrderModal,
+  OrderDiscount,
   ProductVariants,
   SuccessOrderModalType,
   updateSuccesOrderModal,
@@ -47,6 +48,7 @@ interface OrderDetailsEditModalGroupProps {
   ) => void;
   getOrder: () => void;
   orderId: string;
+  orderLevelDiscount?: OrderDiscount;
 }
 
 export const OrderDetailsEditModalGroup = forwardRef(
@@ -68,6 +70,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
       onApplyDiscount,
       getOrder,
       orderId,
+      orderLevelDiscount,
     } = props;
 
     // reduxt
@@ -181,6 +184,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
           orderDiscountType={orderDiscountType}
           data={selectedLine}
           orderSummary={orderSummary}
+          orderLevelDiscount={orderLevelDiscount}
         />
         <OrderDownloadModal
           ref={downloadRef}

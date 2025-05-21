@@ -3,6 +3,7 @@ import {
   EpochScreenType,
   Scheduler,
   SiftScreenEnum,
+  getAppliedFilters,
   getAppliedFiltersByScreen,
   getEpochRangeWithScreen,
   getSearchKey,
@@ -40,6 +41,7 @@ export const useReportCore = ({
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenType)
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const searchText = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = useState(initialSortValue);
   const [sortDirection, setSortDirection] = useState('DESC');
@@ -69,8 +71,6 @@ export const useReportCore = ({
     setPageSize(pageSize);
     setPageNo(1);
   };
-
-
 
   useEffect(() => {
     if (searchText && searchText?.length > 2) {
@@ -102,6 +102,7 @@ export const useReportCore = ({
     startDate,
     endDate,
     JSON.stringify(appliedSiftFilters),
+    JSON.stringify(appliedFilters),
   ]);
 
   console.log('appliedSiftFilters: ', appliedSiftFilters);

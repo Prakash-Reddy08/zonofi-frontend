@@ -156,6 +156,7 @@ import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import InfoIcon2 from './svgs/infoIcon2.svg';
+import InfoIcon3 from './svgs/infoIcon3.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
@@ -233,6 +234,9 @@ import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
 import { ReactComponent as Refresh } from './svgs/Refresh.svg';
 import { ReactComponent as DownloadHistory } from './svgs/download_history.svg';
+import { ReactComponent as ERPConfigTabIcon1 } from './svgs/erp-config-tab.svg';
+import { ReactComponent as ERPConfigTabIcon2 } from './svgs/erp-column-mapping-tab.svg';
+import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -447,12 +451,16 @@ export const Z_SVGS = {
   TickGreenRound,
   TickBlueRound,
   InfoIcon2,
+  InfoIcon3,
   NewCustomer,
   NewProduct,
   XLSFile,
   SearchEnter,
   GreenSuccessTick,
   SearchIcon: SearchIcon,
+  ERPConfigTabIcon1,
+  ERPConfigTabIcon2,
+  ERPConfigTabIcon3,
 };
 
 export const Z_PNGS = {

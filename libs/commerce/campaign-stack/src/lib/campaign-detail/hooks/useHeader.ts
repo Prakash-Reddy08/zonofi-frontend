@@ -29,9 +29,9 @@ export const useHeader = (props: HeaderProps) => {
 
   const getBaseUrl = () => {
     if (getConfigValue('APP_ENV') === 'PROD') {
-      return 'https://app.zono.money';
+      return 'https://mobile.zotok.ai';
     } else  {
-      return 'https://stage.app.zono.money';
+      return 'https://mobile-qa.zotok.ai';
     } 
   };
 

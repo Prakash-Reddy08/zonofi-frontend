@@ -22,7 +22,7 @@ export const DummySmartFilterAccordian: React.FC<AccordionProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <div style={{ flexDirection: 'column', height: 'auto'}}>
+    <div style={{ flexDirection: 'column', height: 'auto' }}>
       <div
         style={{
           flexDirection: 'column',
@@ -95,7 +95,7 @@ export const DummySmartFilterAccordian: React.FC<AccordionProps> = ({
             )}
             {item.type === 'treeInput' && (
               <div style={{ textAlign: 'center', fontFamily: '14px' }}>
-                 <View
+                <View
                   style={[
                     styles.container,
                     {
@@ -108,6 +108,21 @@ export const DummySmartFilterAccordian: React.FC<AccordionProps> = ({
                 >
                   {item.contents}
                 </View>
+              </div>
+            )}
+            {item.type === 'listInputWithSearch' && (
+              <div style={{ fontFamily: '14px' }}>
+                <div
+                  style={{
+                    ...(styles?.container || {}),
+                    backgroundColor:
+                      expandedId === index.toString() && theme.enableEdit
+                        ? 'rgb(52, 53, 62)'
+                        : theme.primary,
+                  }}
+                >
+                  {item.contents}
+                </div>
               </div>
             )}
           </>
