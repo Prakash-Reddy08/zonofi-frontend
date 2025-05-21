@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Typography } from '@mui/material';
 import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
@@ -7,6 +7,9 @@ import { useNavigate } from 'react-router-dom';
 import {
   ConnectedUsersStatusEnum,
   GetConnectedUsersApiResponse,
+  getToken,
+  getWorkspaceId,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { WabaSetupDrawer } from '@zonofi/seller-components';
 
@@ -24,6 +27,11 @@ import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { WABACreateDropdown } from './waba-create-dropdown';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { getConfigValue } from '@zonofi/common';
+import { ERPEventResponse } from 'libs/seller/components/src/lib/Home/HomeScreenNew/components/home-screen-new';
+import React from 'react';
+import React from 'react';
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -421,6 +429,94 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+  
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const accessToken = useAppSelector(getToken);
+
+useEffect(() => {
+    console.log('useEffect running eventListener');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+
+            onopen: async (res) => {
+              console.log('connection established eventListener');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: eventListener ', event);
+              console.log('event.data: eventListener ', event?.data);
+              if (!event?.data?.length) {
+                return;
+              }
+              const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+              // const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+
+              console.log('eventResponse: ', eventResponse);
+              if (eventResponse?.eventType === 'START') {
+                setWabaSetupStarted(true);
+              }
+              if (eventResponse?.eventType === 'FINISH') {
+                setWabaSetupDone(true);
+              }
+              if (
+                eventResponse?.eventType === 'FAILED' ||
+                eventResponse?.eventType === 'ERROR' ||
+                eventResponse?.eventType === 'CANCEL'
+              ) {
+                setWabaSetupFailed(true);
+              }
+              // onRefreshList();
+            },
+            onclose() {
+              console.log('Connection closed by the server eventListener');
+              console.log('aborting connection eventListener');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered eventListener');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: eventListener ', error);
+        console.log('aborting connection eventListener');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
   }, []);
 
   return (
