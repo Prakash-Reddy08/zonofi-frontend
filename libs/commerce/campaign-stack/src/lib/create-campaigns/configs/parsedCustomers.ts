@@ -8,7 +8,7 @@ export const parsedCustomersList: Record<any, ColumnConfig> = {
   },
   segment: {
     name: 'Segments',
-    field: 'component',
+    isComponent: true,
   },
   routes: {
     name: 'routes',
