@@ -161,16 +161,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (
-      activeTourTooltipIndex === 0 &&
-      activeTourModuleIndex === 2 &&
-      isTourActive
-    ) {
-      setIsWabaSetupDrawerOpen(true);
-    }
-  }, [activeTourModuleIndex, activeTourTooltipIndex, isTourActive]);
-
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
