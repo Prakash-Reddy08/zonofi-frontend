@@ -34,6 +34,7 @@ interface CreateSchemeDetailsProps {
   fromSchemes: boolean;
   setSelectedProductId: React.Dispatch<React.SetStateAction<number>>;
   selectedProductId: number;
+  fromSchemeEdit: boolean
 }
 
 export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
@@ -44,6 +45,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
   fromSchemes,
   setSelectedProductId,
   selectedProductId,
+  fromSchemeEdit
 }) => {
   const columns = useReactTableCell(
     productList,
@@ -166,6 +168,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             onChange('schemeCode', e.target.value),
                           type: 'text',
                         }}
+                        disabled={fromSchemeEdit}
                         placeholder="Enter"
                         required={true}
                         onFocus={() => {}}

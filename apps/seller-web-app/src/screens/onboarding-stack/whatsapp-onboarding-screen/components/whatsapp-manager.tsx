@@ -31,7 +31,6 @@ import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { getConfigValue } from '@zonofi/common';
 import { ERPEventResponse } from 'libs/seller/components/src/lib/Home/HomeScreenNew/components/home-screen-new';
 
-
 export interface UsageData {
   marketingCentralBalance: number;
   marketingTemplateCredit: number;
@@ -76,7 +75,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 }) => {
   const dropdownRef = useRef(null);
   const [popup, setPopup] = React.useState(false);
-    const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+  const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
   const [wabaSetupDone, setWabaSetupDone] = useState(false);
   const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
 
@@ -238,7 +237,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
   const wahakebabMenuOptions = (
     status: ConnectedUsersStatusEnum,
-    id: string
+    id: string,
+    phoneNumber: string
   ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
@@ -261,7 +261,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             });
           } else {
             setIsLinkWhatsappOpen(true);
-            updateWahaQrCodeApi(id, payload);
+            updateWahaQrCodeApi(id, phoneNumber);
           }
         },
       },
@@ -269,7 +269,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: 'Remove',
         icon: SHARED_SVGS.DeleteIconRed,
         fontColor: '#DD360C',
-        onClick: (id) => {
+        onClick: () => {
           setWarningModal({
             open: true,
             heading: `Remove WhatsApp Account`,
@@ -409,7 +409,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wahakebabMenuOptions(item?.status, item?.id)}
+              options={wahakebabMenuOptions(
+                item?.status,
+                item?.id,
+                item?.whatsappPhoneNo
+              )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
             />
@@ -429,11 +433,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-  
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const accessToken = useAppSelector(getToken);
 
-useEffect(() => {
+  useEffect(() => {
     console.log('useEffect running eventListener');
     let ctrl = new AbortController();
     const fetchData = async () => {
@@ -575,7 +579,13 @@ useEffect(() => {
       <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="primary-font-semibold">WABA Accounts</span>
-          <WABACreateDropdown setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen} setIsWabaOpen={setIsWabaOpen} dropdownRef={dropdownRef} setPopup={setPopup} popup={popup} />
+          <WABACreateDropdown
+            setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen}
+            setIsWabaOpen={setIsWabaOpen}
+            dropdownRef={dropdownRef}
+            setPopup={setPopup}
+            popup={popup}
+          />
           {/* <div
             className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
             onClick={() => {
@@ -590,18 +600,18 @@ useEffect(() => {
               fontStyle="semibold"
             />
           </div> */}
-          <WabaSetupDrawer 
-                isOpen={isWabaSetupDrawerOpen}
-                onClose={() => {
-                  setIsWabaSetupDrawerOpen(false);
-                }}
-                setWabaSetupStarted={setWabaSetupStarted}
-                wabaSetupStarted={wabaSetupStarted}
-                wabaSetupDone={wabaSetupDone}
-                wabaSetupFailed={wabaSetupFailed}
-                setWabaSetupFailed={setWabaSetupFailed}
-                setWabaSetupDone={setWabaSetupDone}
-              />
+          <WabaSetupDrawer
+            isOpen={isWabaSetupDrawerOpen}
+            onClose={() => {
+              setIsWabaSetupDrawerOpen(false);
+            }}
+            setWabaSetupStarted={setWabaSetupStarted}
+            wabaSetupStarted={wabaSetupStarted}
+            wabaSetupDone={wabaSetupDone}
+            wabaSetupFailed={wabaSetupFailed}
+            setWabaSetupFailed={setWabaSetupFailed}
+            setWabaSetupDone={setWabaSetupDone}
+          />
         </div>
         <div
           className="whatsapp-manager__accounts-table"
@@ -718,8 +728,6 @@ useEffect(() => {
                   borderBottom: '1px solid #EEEFF2',
                 }}
               />
-              
-
 
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'WAHA')
