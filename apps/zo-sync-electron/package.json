@@ -1,0 +1,5 @@
+{
+  "scripts": {
+    "prepare-update": "ts-node scripts/prepare-update.ts"
+  }
+}

@@ -28,6 +28,7 @@ import * as fs from 'fs';
 import { CronJob } from 'cron';
 import { blobToBase64, convertToBlob } from './helpers';
 import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
+import UpdateEvents from './events/update.events';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -65,16 +66,23 @@ export default class App {
     }
   }
 
-  private static onReady() {
+  private static async onReady(): Promise<void> {
     // This method will be called when Electron has finished
     // initialization and is ready to create browser windows.
     // Some APIs can only be used after this event occurs.
     if (rendererAppName) {
-      App.initMainWindow();
+      await App.initMainWindow();
       if (!App.application.isPackaged) {
         App.mainWindow.webContents.openDevTools();
       }
-      App.loadMainWindow();
+      await App.loadMainWindow();
+
+      // Check for updates
+      try {
+        await UpdateEvents.startUpdateProcess();
+      } catch (error) {
+        console.error('Update check failed:', error);
+      }
     }
   }
 
@@ -106,14 +114,6 @@ export default class App {
         nodeIntegration: true, // Allow React to access Node.js APIs
       },
     });
-
-    // const userDataPath = ElectronApp.getPath('userData');
-    // const fileName =
-    //   process.env[`NX_APP_ENV`] === 'PROD'
-    //     ? 'preferences-prod.json'
-    //     : 'preferences.json';
-    // const preferencesFile = path.join(userDataPath, fileName);
-    // JSON.parse(readFileSync(preferencesFile, 'utf8'));
 
     // Create a custom menu
     const menuTemplate: Electron.MenuItemConstructorOptions[] = [
@@ -197,24 +197,120 @@ export default class App {
   }
 
   private static loadMainWindow() {
-    // load the index.html of the app.
-    if (!App.application.isPackaged) {
-      // if (false) {
-      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}/home`);
-    } else {
-      App.mainWindow.loadURL(
-        format({
-          pathname: join(__dirname, '..', rendererAppName, 'index.html'),
-          protocol: 'file:',
-          slashes: true,
-        })
-      );
-    }
+    try {
+      if (!App.application.isPackaged) {
+        // Development mode
+        App.mainWindow.loadURL(`http://localhost:${rendererAppPort}/home`);
+      } else {
+        // Production mode
+        const possiblePaths = [
+          // 1. UserData directory (after update)
+          path.join(
+            App.application.getPath('userData'),
+            'app',
+            'dist',
+            'apps',
+            rendererAppName,
+            'index.html'
+          ),
+          // 2. Resources directory (app.asar)
+          path.join(
+            App.application.getAppPath(),
+            'app.asar',
+            'dist',
+            'apps',
+            rendererAppName,
+            'index.html'
+          ),
+          // 3. App path
+          path.join(
+            App.application.getAppPath(),
+            'dist',
+            'apps',
+            rendererAppName,
+            'index.html'
+          ),
+          // 4. Resources path
+          path.join(
+            process.resourcesPath,
+            'app',
+            'dist',
+            'apps',
+            rendererAppName,
+            'index.html'
+          ),
+        ];
 
-    // Install Redux DevTools
-    installExtension(REDUX_DEVTOOLS)
-      .then((name) => console.log(`Added Extension: ${name}`))
-      .catch((err) => console.log('An error occurred: ', err));
+        let indexHtmlPath = null;
+        for (const filePath of possiblePaths) {
+          console.log('Checking path:', filePath);
+          if (fs.existsSync(filePath)) {
+            indexHtmlPath = filePath;
+            console.log('Found index.html at:', filePath);
+            break;
+          }
+        }
+
+        if (indexHtmlPath) {
+          console.log('Loading from:', indexHtmlPath);
+          App.mainWindow.loadFile(indexHtmlPath);
+        } else {
+          // If we couldn't find the file, try to recover
+          console.error('Could not find index.html in any location');
+
+          // Check if we need to restore from backup
+          const userDataPath = App.application.getPath('userData');
+          const backupPath = path.join(userDataPath, 'backup');
+
+          if (fs.existsSync(backupPath)) {
+            console.log('Attempting to restore from backup...');
+            try {
+              const appPath = path.join(userDataPath, 'app');
+              if (fs.existsSync(appPath)) {
+                fs.rmSync(appPath, { recursive: true, force: true });
+              }
+              fs.cpSync(backupPath, appPath, { recursive: true });
+              console.log('Restored from backup successfully');
+
+              // Try loading again after restore
+              const restoredPath = path.join(
+                appPath,
+                'dist',
+                'apps',
+                rendererAppName,
+                'index.html'
+              );
+              if (fs.existsSync(restoredPath)) {
+                console.log('Loading from restored backup:', restoredPath);
+                App.mainWindow.loadFile(restoredPath);
+                return;
+              }
+            } catch (restoreError) {
+              console.error('Failed to restore from backup:', restoreError);
+            }
+          }
+
+          // If we still can't find the file, show error and quit
+          dialog.showErrorBox(
+            'Application Error',
+            'Could not find the application files. Please reinstall the application.'
+          );
+          App.application.quit();
+        }
+      }
+
+      // Install Redux DevTools
+      installExtension(REDUX_DEVTOOLS)
+        .then((name) => console.log(`Added Extension: ${name}`))
+        .catch((err) => console.log('An error occurred: ', err));
+    } catch (error) {
+      console.error('Error loading main window:', error);
+      dialog.showErrorBox(
+        'Application Error',
+        'An error occurred while loading the application. Please reinstall.'
+      );
+      App.application.quit();
+    }
   }
 
   static main(app: Electron.App, browserWindow: typeof BrowserWindow) {
@@ -224,7 +320,13 @@ export default class App {
     // makes the code easier to write tests for
 
     // Define log file location
-    const logFilePath = path.join(app.getPath('userData'), 'app.log');
+    const userDataPath = app.getPath('userData');
+    const logFilePath = path.join(userDataPath, 'app.log');
+
+    // Ensure user data directory exists
+    if (!existsSync(userDataPath)) {
+      mkdirSync(userDataPath, { recursive: true });
+    }
 
     // Ensure log file exists
     fs.writeFileSync(logFilePath, '', { flag: 'a' });
@@ -247,6 +349,39 @@ export default class App {
 
     App.BrowserWindow = browserWindow;
     App.application = app;
+
+    // Ensure all file operations use userDataPath
+    const fileName =
+      process.env[`NX_APP_ENV`] === 'PROD'
+        ? 'preferences-prod.json'
+        : 'preferences.json';
+    const preferencesFile = path.join(userDataPath, fileName);
+
+    // Load preferences
+    function loadPreferences() {
+      try {
+        if (!existsSync(preferencesFile)) {
+          // Create default preferences file if it doesn't exist
+          writeFileSync(preferencesFile, JSON.stringify({}, null, 2));
+          return {};
+        }
+        return JSON.parse(readFileSync(preferencesFile, 'utf8'));
+      } catch (error) {
+        console.error('Error loading preferences:', error);
+        return {}; // Return default preferences if file does not exist
+      }
+    }
+
+    // Save preferences
+    function savePreferences(preferences) {
+      try {
+        console.log('userDataPath: ', userDataPath);
+        console.log('preferencesFile: ', preferencesFile);
+        writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
+      } catch (error) {
+        console.error('Error saving preferences:', error);
+      }
+    }
 
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
@@ -930,7 +1065,7 @@ export default class App {
       let lastFolderPath = savedPreferences?.settings?.folderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
-        defaultPath: lastFolderPath || app.getPath('documents'),
+        defaultPath: lastFolderPath || ElectronApp.getPath('documents'),
       });
 
       if (result.canceled) {
@@ -946,7 +1081,7 @@ export default class App {
       let lastSalesFolderPath = savedPreferences?.settings?.salesFolderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
-        defaultPath: lastSalesFolderPath || app.getPath('desktop'),
+        defaultPath: lastSalesFolderPath || ElectronApp.getPath('desktop'),
       });
 
       if (result.canceled) {
@@ -963,7 +1098,7 @@ export default class App {
         savedPreferences?.settings?.invoicedFolderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
-        defaultPath: lastInvoicedFolderPath || app.getPath('desktop'),
+        defaultPath: lastInvoicedFolderPath || ElectronApp.getPath('desktop'),
       });
 
       if (result.canceled) {
@@ -980,7 +1115,8 @@ export default class App {
         savedPreferences?.settings?.invoicedFolderPathCustom;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
-        defaultPath: lastInvoicedFolderPathCustom || app.getPath('desktop'),
+        defaultPath:
+          lastInvoicedFolderPathCustom || ElectronApp.getPath('desktop'),
       });
 
       if (result.canceled) {
@@ -1382,30 +1518,6 @@ export default class App {
       }
     });
 
-    const userDataPath = app.getPath('userData');
-    const fileName =
-      process.env[`NX_APP_ENV`] === 'PROD'
-        ? 'preferences-prod.json'
-        : 'preferences.json';
-    const preferencesFile = path.join(userDataPath, fileName);
-
-    // Load preferences
-    function loadPreferences() {
-      try {
-        return JSON.parse(readFileSync(preferencesFile, 'utf8'));
-      } catch (error) {
-        return {}; // Return default preferences if file does not exist
-      }
-    }
-
-    // Save preferences
-    function savePreferences(preferences) {
-      console.log('userDataPath: ', userDataPath);
-      console.log('preferencesFile: ', preferencesFile);
-      writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
-    }
-
-    // Listen for IPC events
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
@@ -1986,7 +2098,7 @@ export default class App {
                 .replace('Z', '')
             : '';
 
-          const userDataPath = app.getPath('userData');
+          const userDataPath = ElectronApp.getPath('userData');
           const salesOrderFolderPath = path.join(
             userDataPath,
             `salesOrderHistory${syncType}`
@@ -2044,7 +2156,7 @@ export default class App {
 
         if (!erpSystemCode) return [];
 
-        const userDataPath = app.getPath('userData');
+        const userDataPath = ElectronApp.getPath('userData');
         const metaDataPath = path.join(
           userDataPath,
           `salesOrderHistory${erpSystemCode}`,
@@ -2074,7 +2186,7 @@ export default class App {
 
         if (!erpSystemCode || !timestamp) return [];
 
-        const userDataPath = app.getPath('userData');
+        const userDataPath = ElectronApp.getPath('userData');
         const filePath = path.join(
           userDataPath,
           `salesOrderHistory${erpSystemCode}`,
@@ -2106,7 +2218,7 @@ export default class App {
           }));
 
           const timestamp = new Date().toISOString().split('T')[0];
-          const userDataPath = app.getPath('userData');
+          const userDataPath = ElectronApp.getPath('userData');
           const savePath = path.join(
             userDataPath,
             `upload_status_${timestamp}.xlsx`

@@ -105,4 +105,23 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('get-sales-data', timestamp, erpSystemCode),
   createExcelFile: (fileName, status) =>
     ipcRenderer.invoke('createExcelFile', fileName, status),
+  checkForUpdates: () => ipcRenderer.invoke('check-for-updates'),
+  onUpdateReady: (callback) => {
+    ipcRenderer.removeAllListeners('update-ready');
+    ipcRenderer.on('update-ready', (_, data) => {
+      console.log('Received update-ready in Preload:', data);
+      if (typeof callback === 'function') callback(data);
+    });
+  },
+  removeUpdateReadyListener: () => {
+    ipcRenderer.removeAllListeners('update-ready');
+  },
+  applyUpdate: (updateInfo) => ipcRenderer.send('apply-update', updateInfo),
+  send: (channel, data) => {
+    // Whitelist channels that can be sent to
+    const validChannels = ['apply-update'];
+    if (validChannels.includes(channel)) {
+      ipcRenderer.send(channel, data);
+    }
+  },
 });

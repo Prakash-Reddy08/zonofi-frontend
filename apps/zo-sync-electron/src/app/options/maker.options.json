@@ -2,7 +2,42 @@
   "$schema": "../../../../../node_modules/nx-electron/src/validation/maker.schema.json",
   "productName": "Zo Sync",
   "copyright": "Copyright © 2024 Zono Tradetech Pvt. Ltd.",
+  "publish": {
+    "provider": "generic",
+    "url": "https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/auto-update",
+    "updaterCacheDirName": "zosync-updater"
+  },
   "win": {
-    "icon": "apps/zo-sync-electron/src/assets/favicon.png"
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "apps/zo-sync-electron/src/assets/icon.png"
+  },
+
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "ZoSync",
+    "installerIcon": "apps/zo-sync-electron/src/assets/favicon.ico",
+    "uninstallerIcon": "apps/zo-sync-electron/src/assets/favicon.ico",
+    "installerHeaderIcon": "apps/zo-sync-electron/src/assets/favicon.ico",
+    "menuCategory": true,
+    "perMachine": false,
+    "license": "apps/zo-sync-electron/src/assets/license.txt",
+    "allowElevation": true,
+    "deleteAppDataOnUninstall": false,
+    "installerLanguages": ["en_US"],
+    "displayLanguageSelector": false,
+    "warningsAsErrors": false,
+    "artifactName": "ZoSync-Setup-${version}.${ext}"
+  },
+  "mac": {
+    "target": "pkg",
+    "icon": "apps/zo-sync-electron/src/assets/icon.png"
   }
 }

@@ -22,6 +22,21 @@ const App: React.FC = () => {
         'IST Time:',
         new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
       );
+
+      // Add update-ready event handler
+      console.log('Setting up update-ready event handler...');
+      // @ts-ignore
+      window.electron.onUpdateReady((data) => {
+        console.log('Update ready event received:', data);
+        // Send apply-update event back to main process
+        // @ts-ignore
+        window.electron.applyUpdate({
+          reactBundlePath: data.reactBundlePath,
+          electronCodePath: data.electronCodePath,
+        });
+        console.log('apply-update event sent to main process');
+      });
+      console.log('update-ready event handler set up');
     } else {
       console.error('window.electron is not available!');
     }
@@ -31,6 +46,8 @@ const App: React.FC = () => {
       if (window.electron) {
         // @ts-ignore
         window.electron.removeSyncDataListener();
+        // @ts-ignore
+        window.electron.removeUpdateReadyListener();
       }
     };
   }, []);

@@ -1,8 +1,9 @@
 import * as path from 'path';
-import { app, BrowserWindow, Tray, Menu,dialog } from 'electron';
+import { app, BrowserWindow, Tray, Menu, dialog } from 'electron';
 import AutoLaunch from 'auto-launch';
 import SquirrelEvents from './app/events/squirrel.events';
 import ElectronEvents from './app/events/electron.events';
+import UpdateEvents from './app/events/update.events';
 import App from './app/app';
 
 export default class Main {
@@ -44,7 +45,7 @@ export default class Main {
     App.main(app, BrowserWindow);
     console.log('Application initialized');
 
-    App.application.on('ready', () => { 
+    App.application.on('ready', () => {
       // Setup tray after the app is ready
       Main.setupTray();
 
@@ -68,13 +69,6 @@ export default class Main {
       });
 
       App.application.on('window-all-closed', () => {});
-
-      // Ensure app relaunches instead of quitting
-      // app.on('before-quit', (event) => {
-      //   event.preventDefault();
-      //   app.relaunch();
-      //   app.exit(0);
-      // });
     });
   }
 
@@ -82,7 +76,7 @@ export default class Main {
     if (this.tray && !this.tray.isDestroyed()) return;
 
     const trayIconPath = path.join(__dirname, 'assets', 'favicon.png');
-    console.log('iconpath',trayIconPath);
+    console.log('iconpath', trayIconPath);
     console.log('Setting up tray');
 
     this.tray = new Tray(trayIconPath);
@@ -109,7 +103,9 @@ export default class Main {
 
     this.tray.on('click', () => {
       if (App.mainWindow) {
-        App.mainWindow.isVisible() ? App.mainWindow.hide() : App.mainWindow.show();
+        App.mainWindow.isVisible()
+          ? App.mainWindow.hide()
+          : App.mainWindow.show();
       }
     });
 
@@ -156,10 +152,8 @@ export default class Main {
 
   static bootstrapAppEvents() {
     ElectronEvents.bootstrapElectronEvents();
-
-    if (!App.isDevelopmentMode()) {
-      // UpdateEvents.initAutoUpdateService();
-    }
+    UpdateEvents.initAutoUpdateService();
+    UpdateEvents.initUpdateEvents();
   }
 }
 
