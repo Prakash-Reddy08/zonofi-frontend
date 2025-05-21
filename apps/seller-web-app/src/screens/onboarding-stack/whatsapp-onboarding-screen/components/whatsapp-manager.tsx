@@ -251,7 +251,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
   const wahakebabMenuOptions = (
     status: ConnectedUsersStatusEnum,
-    id: string
+    id: string,
+    phoneNumber: string
   ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
@@ -274,7 +275,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             });
           } else {
             setIsLinkWhatsappOpen(true);
-            updateWahaQrCodeApi(id, payload);
+            updateWahaQrCodeApi(id, phoneNumber);
           }
         },
       },
@@ -282,7 +283,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: 'Remove',
         icon: SHARED_SVGS.DeleteIconRed,
         fontColor: '#DD360C',
-        onClick: (id) => {
+        onClick: () => {
           setWarningModal({
             open: true,
             heading: `Remove WhatsApp Account`,
@@ -422,7 +423,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wahakebabMenuOptions(item?.status, item?.id)}
+              options={wahakebabMenuOptions(
+                item?.status,
+                item?.id,
+                item?.whatsappPhoneNo
+              )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
             />

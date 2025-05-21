@@ -414,7 +414,7 @@ export const useWhatsappTemplate = () => {
       const data = getTemplateListDataResponse?.data;
       if (data) {
         setTableData(getRowData());
-        setWabaTemplateList(data);
+        setWabaTemplateList({...wabaTemplateList, ...data});
       }
       console.log(
         'lastUpdated : ',
