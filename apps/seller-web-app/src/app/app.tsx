@@ -3,7 +3,7 @@ import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
-import { BrowserRouter as Router } from 'react-router-dom';
+import { BrowserRouter, BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
@@ -52,6 +52,7 @@ const InnerApp: React.FC = () => {
       <ThemeContextProvider>
         <Router>
           <Routes />
+          <TourController />
         </Router>
       </ThemeContextProvider>
       <ToastComponent />
@@ -98,7 +99,6 @@ const App: React.FC = () => {
           <PersistGate loading={null} persistor={persistor}>
             <InnerApp />
             <ToastComponent />
-            <TourController />
           </PersistGate>
         </ReduxProvider>
       </div>
