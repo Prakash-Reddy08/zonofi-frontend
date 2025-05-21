@@ -251,6 +251,7 @@ const common = {
   jetBlack: '#262626',
   cyanCobaltBlue: '#164B68',
   romanSilver: '#868D9A',
+  classicGreen: '#006400',
 };
 
 const zonoDigitalColors = {

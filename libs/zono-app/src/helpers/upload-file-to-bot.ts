@@ -31,8 +31,6 @@ export const UploadFileToBotApi = async (
       filePath = isIos() ? fileSource.replace('file://', '') : fileSource;
     }
 
-    console.log('filePath-=-=-=-=-=-=-<>>>>', filePath);
-
     await ReactNativeBlobUtil.fetch(
       'POST',
       apiUrl,
@@ -53,11 +51,11 @@ export const UploadFileToBotApi = async (
     )
       .then((response) => response.json())
       .then((result) => {
-        console.log('result-=-=-=-=-=-=-<>>>>', result);
+        console.log('result-=-=-=-=-=-=-<>>>', result);
         onSuccess(result);
       })
       .catch((error) => {
-        console.log('error-=-=-=-=-=-=-<>>>>', error);
+        console.log('error-=-=-=-=-=-=-<>>>', error);
         onError?.(error);
       });
   } catch (error) {
