@@ -5,10 +5,13 @@ import { CategorySelector } from './CategorySelector';
 import { ZoInputText, ZoInputTextArea, ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
+  getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
+  getIsTourActive,
   getPrincipalWorkspaceDetails,
   getShowChecklistSidebar,
+  getTourDataFromFirbase,
   getUserId,
   getWorkspaceId,
   getWorkspaces,
@@ -32,6 +35,8 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { Spinner } from '@zonofi/seller-design-system';
 import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { validate } from 'uuid';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -44,6 +49,11 @@ interface ProductFormProps {
   isEdit: boolean;
 }
 
+const initialErrors = {
+  productTitle: '',
+  price: '',
+  skuCode: '',
+};
 export const ProductForm: React.FC<ProductFormProps> = ({
   formData,
   setFormData,
@@ -77,14 +87,14 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistSidebarStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
 
-  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const workspaces = useAppSelector(getWorkspaces);
 
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
+  const [errors, setErrors] = useState(initialErrors);
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
   useEffect(() => {
@@ -114,6 +124,24 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       ...formData,
       [name]: value,
     });
+  };
+  const validateForm = () => {
+    let isFormValid = true;
+    const errors: any = {};
+    if (!formData.title) {
+      errors.productTitle = 'Product title is required';
+      isFormValid = false;
+    }
+    if (!formData.price) {
+      errors.price = 'Price is required';
+      isFormValid = false;
+    }
+    if (!formData.sku) {
+      errors.skuCode = 'Sku code is required';
+      isFormValid = false;
+    }
+    setErrors(errors);
+    return isFormValid;
   };
 
   // const handleCategoryChange = (categories: string[]) => {
@@ -159,7 +187,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         display: 'flex',
         flexDirection: 'column',
       }}
-      className={`joyride-${isEdit ? 'edit' : 'add'}-product-drawer`}
+      className="tour-product-add-drawer tour-product-edit-drawer"
     >
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
@@ -227,7 +255,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 );
               }}
             >
-              <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
+              <img
+                src={SHARED_SVGS.CloseIconNew}
+                alt="close-icon"
+                className="product-details-header-close-icon icon-button"
+              />
             </div>
           </Tooltip>
         </div>
@@ -280,6 +312,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 placeholder="Enter Product Title"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
+                error={!!errors.productTitle}
+                helperText={errors.productTitle}
+                showIcon
                 inputFieldProps={{
                   name: 'title',
                   value: formData.title,
@@ -353,6 +388,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     handleInputChange('price', e.target.value),
                   type: 'number',
                 }}
+                error={!!errors.price}
+                helperText={errors.price}
+                showIcon
                 required={true}
                 startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
@@ -388,6 +426,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   maxLength: 12,
                 }}
                 required={true}
+                error={!!errors.skuCode}
+                helperText={errors.skuCode}
+                showIcon
                 endAdornment={
                   <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
                     {formData.sku?.length || 0}/12
@@ -514,7 +555,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             shape="squared"
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
-            onClick={onCancel}
+            onClick={() => {
+              isTourActive &&
+                (() => {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour?.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                })();
+              onCancel();
+            }}
           />
 
           {/* <button
@@ -532,7 +582,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           </button> */}
           <div style={{ position: 'relative', flex: 1 }}>
             <ZoButton
-              className="font-semiBold add-product-submit-button"
+              className="font-semiBold add-product-submit-button tour-product-add-button"
               label={
                 isLoading
                   ? 'Adding...'
@@ -547,10 +597,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               isLoading={isLoading}
               // disabled={isLoading || isLoadingProduct}
               onClick={() => {
-                onSubmit(formData);
+                if (validateForm()) {
+                  onSubmit(formData);
+                }
               }}
             />
-            {[4, 10].includes(currentTourStepIndex) && (
+            {[4, 10].includes(currentTourStepIndex) && isTourActive && (
               <CustomBeacon style={{ top: '10%', left: '50%' }} />
             )}
           </div>

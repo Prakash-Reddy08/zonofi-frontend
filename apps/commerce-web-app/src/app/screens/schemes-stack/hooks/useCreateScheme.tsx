@@ -8,10 +8,12 @@ import {
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
   useGetProductsListMutation,
+  useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
+import dayjs from 'dayjs';
 
 const schemeInitialState = {
   schemeName: '',
@@ -42,6 +44,8 @@ export const useCreateScheme = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const productId = params?.get('id') || '';
+  const schemeId = params?.get('schemeId') || '';
+
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -50,7 +54,8 @@ export const useCreateScheme = () => {
     useCreateBuyXGetYMutation();
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
-  const [selectedProductId, setSelectedProductId] = useState<number>()
+  const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [selectedProductId, setSelectedProductId] = useState<number>();
 
   const getProductDetails = () => {
     productDetailsAPI({
@@ -60,7 +65,7 @@ export const useCreateScheme = () => {
         includeDivisions: true,
         includeCategoryCodesList: true,
         includeCfas: true,
-       productVariantId: selectedProductId || Number(productId),
+        productVariantId: selectedProductId || Number(productId),
       },
       params: {
         pageNo: 1,
@@ -92,12 +97,21 @@ export const useCreateScheme = () => {
       stateCodes: [],
     };
     setCreateSchemeData(schemeInitialState_);
-  },[])
+  }, []);
   useEffect(() => {
-    if (_.isEmpty(productId) || selectedProductId) {
+    if (!_.isEmpty(productId) || selectedProductId) {
       getProductDetails();
     }
   }, [selectedProductId, productId]);
+
+  useEffect(() => {
+    if (!_.isEmpty(schemeId)) {
+      schemeDetailsAPI({
+        principalWorkspaceId: selectedPrincipal.sellerId || workspaceId,
+        id: Number(schemeId),
+      });
+    }
+  }, [schemeId]);
 
   const onChange = (key: string, val: any) => {
     setCreateSchemeData((prevState) => {
@@ -245,7 +259,73 @@ export const useCreateScheme = () => {
     }
   };
 
-  const fromSchemes = _.isEmpty(productId)
+  const fromSchemes = _.isEmpty(productId);
+
+  const fromSchemeEdit = !_.isEmpty(schemeId)
+
+  useEffect(() => {
+    if (schemeDetailsAPIResponse?.isSuccess && schemeDetailsAPIResponse?.data) {
+      const minOrderQuantity = schemeDetailsAPIResponse?.data?.slabs?.map(
+        (slab) =>
+          Number(
+            slab.args?.find(
+              (x) => x?.name === 'minimumQty' || x?.name === 'qtyXFrom'
+            )?.value
+          )
+      );
+      const maxOrderQuantity = schemeDetailsAPIResponse?.data?.slabs?.map(
+        (slab) =>
+          Number(
+            slab.args?.find(
+              (x) => x?.name === 'maximumQty' || x?.name === 'qtyXTo'
+            )?.value
+          )
+      );
+      const discountPercentage = schemeDetailsAPIResponse?.data?.slabs?.map(
+        (slab) => Number(slab.args?.find((x) => x?.name === 'discount')?.value)
+      );
+      const freeProduct = schemeDetailsAPIResponse?.data?.slabs?.map((slab) =>
+        Number(slab.args?.find((x) => x?.name === 'qtyY')?.value)
+      );
+
+      const productIds: string[] = schemeDetailsAPIResponse?.data
+        ?.productVariantIds
+        ? JSON.parse(schemeDetailsAPIResponse?.data?.productVariantIds)
+        : [];
+      setSelectedProductId(Number(productIds[0]));
+
+      const state = {
+        schemeName: schemeDetailsAPIResponse?.data?.name ?? '',
+        schemeCode: schemeDetailsAPIResponse?.data?.promotionCode ?? '',
+        schemeType:
+          schemeDetailsAPIResponse?.data?.promotionType === 'buy_x_get_y_free'
+            ? 'freeProduct'
+            : 'discount',
+        slabs: {
+          minOrderQuantity,
+          maxOrderQuantity,
+          freeProduct,
+          discountPercentage,
+        },
+        startDate: dayjs(
+          schemeDetailsAPIResponse?.data?.startsAt,
+          'DD-MM-YYYY HH:mm:ss'
+        ),
+        startTime: '',
+        endDate: dayjs(
+          schemeDetailsAPIResponse?.data?.endsAt,
+          'DD-MM-YYYY HH:mm:ss'
+        ),
+        endTime: '',
+        applySchemeFor: 'customers',
+        isSpecific: true,
+        customers: [],
+        cfas: [],
+        stateCodes: [],
+      };
+      setCreateSchemeData(state);
+    }
+  }, [schemeDetailsAPIResponse]);
 
   return {
     createSchemeData,
@@ -261,6 +341,7 @@ export const useCreateScheme = () => {
     getPrimaryButtonStatus,
     fromSchemes,
     setSelectedProductId,
-    selectedProductId
+    selectedProductId,
+    fromSchemeEdit,
   };
 };

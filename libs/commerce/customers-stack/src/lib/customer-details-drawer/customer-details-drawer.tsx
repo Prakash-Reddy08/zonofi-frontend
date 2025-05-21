@@ -8,10 +8,11 @@ import {
   dispatch,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
-  useOrgsUpdateCustomersMutation,
   getTourDataFromFirbase,
   getActiveChecklistItemIndex,
   getIsTourActive,
+  InputCfa,
+  OutputCfa,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -85,10 +86,16 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [isHovered, setIsHovered] = useState(false);
   // const [updateCustomerAPI, updateCustomerAPIResponse] =
   //   useAddCustomersMutation();
-  const [updateCustomerAPI, updateCustomerResponse] =
-    useOrgsUpdateCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
+
+  const transform = (input: InputCfa[]): OutputCfa[] => {
+    return input.map(({ salesOrg, cfaCode, divisions }) => ({
+      salesOrg,
+      cfaCode,
+      divisionCodes: divisions.map((d) => ({ code: d.code })),
+    }));
+  };
 
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
@@ -129,6 +136,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         isActive: data?.invite?.isActive,
         status: data?.invite?.status,
         cfaDetails: data?.cfa,
+        customerCfaDivisionCodes: transform(data?.cfa),
         creditLimitPeriod: data?.creditLimitPeriod,
         creditLimit: data?.grossCreditLimit,
         language: data?.languageCode
@@ -150,74 +158,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       // setCustomerName(data.companyName);
       setIsLoading(false);
     }
-  };
-
-  const updateSelectedCfaDivisionDetails = async (
-    updatedCfaDivision: any,
-    cfaCode: string
-  ) => {
-    console.log(cfaCode, 'return the cfaCode');
-    const formatDivisionCodes = (divisions) =>
-      divisions?.map((div) => ({ code: div?.code })) || [];
-
-    let remainingCfaCode = customerDetails?.cfaDetails;
-
-    if (!remainingCfaCode) {
-      remainingCfaCode = [];
-    } else if (cfaCode) {
-      remainingCfaCode = remainingCfaCode
-        .filter((cfa) => cfa?.cfaCode !== cfaCode)
-        .map((cfa) => ({
-          divisionCodes: formatDivisionCodes(cfa?.divisions),
-          cfaCode: cfa?.cfaCode,
-          salesOrg: '',
-        }));
-    } else {
-      const updatedCfa = updatedCfaDivision?.[0];
-
-      remainingCfaCode = remainingCfaCode.map((cfa) =>
-        cfa?.cfaCode === updatedCfa?.cfaCode
-          ? {
-              divisionCodes: updatedCfa?.divisionCodes,
-              cfaCode: updatedCfa?.cfaCode,
-              salesOrg: '',
-            }
-          : {
-              divisionCodes: formatDivisionCodes(cfa?.divisions),
-              cfaCode: cfa?.cfaCode,
-              salesOrg: '',
-            }
-      );
-    }
-
-    const payload = {
-      sellerWorkspaceId: workspaceId,
-      customers: [
-        {
-          senderWorkspaceId: workspaceId,
-          phone: customerDetails?.phoneNumber,
-          customerDetails: {
-            name: customerDetails?.name,
-            companyName: customerDetails?.companyName,
-            telephone: customerDetails?.phoneNumber,
-            customerCode: customerDetails?.customerCode,
-            importSource: 'manual',
-          },
-          cfa: remainingCfaCode,
-        },
-      ],
-    };
-
-    try {
-      await updateCustomerAPI({
-        workspaceId: workspaceId,
-        inviteId: workspaceId || '',
-        body: payload?.customers[0],
-      });
-    } catch (error) {
-      console.error('Failed to create customer:', error);
-    }
-    handleGetCustomerDetails();
   };
 
   const tabs = [
@@ -249,7 +189,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           data={customerDetails?.cfaDetails}
           isLoading={false}
           type={'Customer'}
-          updateSelectedCfaDivisionDetails={updateSelectedCfaDivisionDetails}
+          customerDetails={customerDetails}
+          handleGetCustomerDetails={handleGetCustomerDetails}
         />
       ),
     },
@@ -357,7 +298,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           <TailSpin height={26} width={26} color={'#0000FF'} />
         </div>
       ) : (
-        <div className="customer-details-drawer-container">
+        <div className="customer-details-drawer-container tour-customer-details-drawer">
           <div
             style={{
               display: 'flex',
@@ -434,7 +375,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       }
                     }}
                   />
-                  {currentTourStepIndex === 3 && <CustomBeacon />}
+                  {currentTourStepIndex === 3 && isTourActive && (
+                    <CustomBeacon />
+                  )}
                 </div>
               ) : null}
 
@@ -442,10 +385,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
                   if (![2, 3].includes(currentTourStepIndex)) {
-                    dispatch(
-                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                    );
-                    setIsCustomerDetailsDrawerOpen?.(false);
                     isTourActive &&
                       (() => {
                         const checklistItemId = tourDataFromFirebase?.find(
@@ -453,6 +392,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         )?.id;
                         checklistItemId && updateTourProgress(checklistItemId);
                       })();
+                    dispatch(
+                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                    );
+                    setIsCustomerDetailsDrawerOpen?.(false);
                   }
                 }}
                 onMouseLeave={handlePressOut}

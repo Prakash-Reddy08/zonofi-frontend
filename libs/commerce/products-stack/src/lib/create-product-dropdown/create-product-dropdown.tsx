@@ -5,8 +5,10 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   dispatch,
   getActiveTourTooltipIndex,
+  getIsTourActive,
   isOpenDrawerProps,
   updateActiveTourTooltipIndex,
+  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
@@ -33,6 +35,7 @@ interface CreateProductDropdownProps {
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   popup,
   setPopup,
+  isOpenDrawer,
   setIsOpenDrawer,
   goToUploadProduct,
   setCategoryEdit,
@@ -47,6 +50,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   const { theme } = currentTheme;
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const dropdownRef = useRef(null);
 
@@ -61,9 +65,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-
   return (
-    <div ref={dropdownRef}>
+    <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-product-button tour-add-product-selector"
         onClick={() => {
@@ -81,16 +84,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               alt=""
             />
           }
-          //   endIcon={
-          //     <img
-          //       src={SHARED_SVGS.ArrowDownBlue}
-          //       alt=""
-          //       style={{
-          //         transition: 'transform 0.3s ease',
-          //         transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-          //       }}
-          //     />
-          //   }
           sx={{
             // borderColor: '#78c4ef',
             color: '#33A7E8',
@@ -123,6 +116,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 open: true,
                 type: 'new',
               });
+              setTimeout(() => {
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }, 300);
               setPopup(false);
             }}
           >

@@ -336,7 +336,7 @@ export const useSyncWhatsapp = () => {
   }, [wahaGroupsResponse]);
 
   useEffect(() => {
-    if (selectedGroup) {
+    if (selectedGroup && selectedWahaId) {
       getWahaGroupMembers({
         sellerWorkspaceId: workspaceId,
         body: {
@@ -346,7 +346,7 @@ export const useSyncWhatsapp = () => {
       });
       setSelectedIds([]);
     }
-  }, [selectedGroup]);
+  }, [selectedGroup, selectedWahaId]);
 
   const onCreateBulkCustomers = () => {
     const selectedData =
@@ -409,7 +409,9 @@ export const useSyncWhatsapp = () => {
           ? `${createdCount} customer created`
           : `${createdCount} customers created`;
       msg = msg + createdMsg;
+      console.log('check47', createdMsg, msg)
     }
+
   };
 
   useEffect(() => {
@@ -436,6 +438,11 @@ export const useSyncWhatsapp = () => {
           })
         );
       } else {
+
+        console.log('check47', getDescription(
+          createBulkWAHACustomersResponse?.data?.customersUpdatedCount,
+          createBulkWAHACustomersResponse?.data?.customersCreatedCount
+        ))
         dispatch(
           updateActionToastData({
             visibility: true,

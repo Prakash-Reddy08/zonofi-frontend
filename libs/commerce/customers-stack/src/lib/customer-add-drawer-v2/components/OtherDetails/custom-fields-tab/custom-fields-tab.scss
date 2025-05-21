@@ -48,7 +48,7 @@
         @include flexGap(column, 12px);
 
         .section-header {
-          font-size: 12px;
+          font-size: 14px;
           line-height: 16px;
 
           span {
@@ -61,6 +61,7 @@
 
           &-item {
             @include flexGap(row, 8px);
+            align-items: center;
 
             &-checkbox {
               width: 20px;
@@ -69,7 +70,7 @@
 
             &-text {
               line-height: 16px;
-              font-size: 12px;
+              font-size: 14px;
             }
           }
         }

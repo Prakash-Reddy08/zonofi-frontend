@@ -25,12 +25,13 @@ import {
   TreeInputItemOptions,
   CampaignCustomer,
   updateActionToastDataVisibility,
-  CampaignDataProps
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
 import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
 import _ from 'lodash';
+import { Chips, ChipsListItem } from '../components/chips';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -81,7 +82,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     handleCancelSearch,
     handleSearchSelectCancelSearch,
     isCampaignCustomersLoading,
-    isSearchAddCustomersLoading
+    isSearchAddCustomersLoading,
   } = useCustomersList({
     campaignData,
     onChange,
@@ -96,90 +97,109 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   }, []);
 
   const getCustomerData = (customerList: CampaignCustomer[]) => {
-    return customerList?.map((item) => ({
-      firmName: {
-        title: (
-          <div className="campaign-customer-list-avatar-name">
-            <Avatar size={32} title={item.firmName} cfa={true} />
-            <div
-              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
-            >
-              <GetString
-                text={item.firmName || 'NA'}
-                fontColor="#32A7E8"
-                style={{ cursor: 'pointer' }}
-              />
-              <GetString
-                text={`${item.firstName} | ${
-                  item.phoneNumber ? item.phoneNumber.slice(3) : ''
-                }`}
-                fontColor="#595959"
-                fontSize="12px"
-              />
+    return customerList?.map((item) => {
+      const segmentsChips: ChipsListItem[] =
+        item?.customerChannels && item?.customerChannels.length > 0
+          ? item.customerChannels.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.channelName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+      return {
+        firmName: {
+          title: (
+            <div className="campaign-customer-list-avatar-name">
+              <Avatar size={32} title={item.firmName} cfa={true} />
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+              >
+                <GetString
+                  text={item.firmName || 'NA'}
+                  fontColor="#32A7E8"
+                  style={{ cursor: 'pointer' }}
+                />
+                <GetString
+                  text={`${item.firstName} | ${
+                    item.phoneNumber ? item.phoneNumber.slice(3) : ''
+                  }`}
+                  fontColor="#595959"
+                  fontSize="12px"
+                />
+              </div>
             </div>
+          ),
+          image: (
+            <img
+              src={
+                assignedParsedCustomerIds?.includes(item.inviteId)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
+              }
+              width={'15px'}
+              height={'15px'}
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                assignedParsedCustomerIds?.some((id) => item.inviteId === id)
+                  ? onChange(
+                      'assignedParsedCustomerIds',
+                      assignedParsedCustomerIds?.filter(
+                        (x) => x !== item?.inviteId
+                      )
+                    )
+                  : onChange('assignedParsedCustomerIds', [
+                      ...(assignedParsedCustomerIds
+                        ? assignedParsedCustomerIds
+                        : []),
+                      item?.inviteId,
+                    ]);
+              }}
+            />
+          ),
+        },
+
+        segments: <Chips tags={segmentsChips} />,
+        // segment: (
+        //   <TexWithTruncate
+        //     title={
+        //       item?.customerChannels && !_.isEmpty(item?.customerChannels)
+        //         ? item?.customerChannels?.map((x) => x?.channelName)?.join(',')
+        //         : '-'
+        //     }
+        //     truncateValue={20}
+        //   />
+        // ),
+
+        routes: '-',
+        action: (
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              removeCustomer([item?.inviteId]);
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS?.DeleteIconComponent}
+              colors={{
+                fill: '#DD360C',
+              }}
+              height={20}
+              width={20}
+            />
           </div>
         ),
-        image: (
-          <img
-            src={
-              assignedParsedCustomerIds?.includes(item.inviteId)
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
-            }
-            width={'15px'}
-            height={'15px'}
-            style={{
-              paddingLeft: '4px',
-              paddingRight: '12px',
-              cursor: 'pointer',
-            }}
-            onClick={() => {
-              assignedParsedCustomerIds?.some((id) => item.inviteId === id)
-                ? onChange(
-                    'assignedParsedCustomerIds',
-                    assignedParsedCustomerIds?.filter(
-                      (x) => x !== item?.inviteId
-                    )
-                  )
-                : onChange('assignedParsedCustomerIds', [
-                    ...(assignedParsedCustomerIds
-                      ? assignedParsedCustomerIds
-                      : []),
-                    item?.inviteId,
-                  ]);
-            }}
-          />
-        ),
-      },
-      segment: (
-        <TexWithTruncate
-          title={
-            item?.customerChannels && !_.isEmpty(item?.customerChannels)
-              ? item?.customerChannels?.map((x) => x?.channelName)?.join(',')
-              : '-'
-          }
-          truncateValue={20}
-        />
-      ),
-      routes: '-',
-      action: (
-        <div
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            removeCustomer([item?.inviteId]);
-          }}
-        >
-          <CustomSvg
-            svg={SHARED_SVGS?.DeleteIconComponent}
-            colors={{
-              fill: '#DD360C',
-            }}
-            height={20}
-            width={20}
-          />
-        </div>
-      ),
-    }));
+      };
+    });
   };
 
   return (
@@ -255,7 +275,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       ) : !_.isUndefined(customersData) && customersData?.length > 0 ? (
         <AllInclusiveTable
           columns={parsedColumns}
-          data={getCustomerData(customersData ?? []) || []}
+          data={
+            getCustomerData(
+              customersData?.filter(
+                (invite, index, self) =>
+                  index ===
+                  self.findIndex((i) => i.inviteId === invite.inviteId)
+              ) ?? []
+            ) || []
+          }
           overrideCellWidth={true}
           customStyles={{
             borderTop: '1px solid #EEEFF2',

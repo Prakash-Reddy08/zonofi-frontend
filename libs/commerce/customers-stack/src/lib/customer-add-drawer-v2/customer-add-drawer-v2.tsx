@@ -503,6 +503,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       if (customerDetails?.id !== '') {
         newCustomer = {
           ...newCustomer,
+          inviteId: formData?.invited || customerId.toString() || '',
           customerDetails: {
             ...newCustomer?.customerDetails,
             id: customerDetails?.id,
@@ -531,7 +532,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         })
           .unwrap()
           .then((res) => {
-            console.log('res edit customer :', res);
+            console.log('res edit customer :');
             dispatch(
               showToast({
                 message: 'Customer details updated!',
@@ -547,6 +548,14 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
               })();
+          })
+          .catch((err) => {
+            console.error(
+              'Error updating customer : ',
+              err,
+              ' with inviteId : ',
+              formData?.invited || customerId.toString() || ''
+            );
           });
       } else {
         await createNewCustomerAPI(newCustomer)
@@ -561,14 +570,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
-            isTourActive &&
-              (() => {
-                const checklistItemId = tourDataFromFirebase?.find(
-                  (tour) => tour.order === activeChecklistItemIndex
-                )?.id;
-                checklistItemId && updateTourProgress(checklistItemId);
-              })();
-            dispatch(updateShowChecklistCompletionModal(1));
           });
       }
     } catch (e) {
@@ -710,9 +711,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         'customer updated successfully'
       ) {
         setFormEdited(true);
-        setIsCustomerDetailsDrawerOpen?.(false);
-        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
-        onCloseAddCustomerDrawer(true);
         isTourActive &&
           (() => {
             const checklistItemId = tourDataFromFirebase?.find(
@@ -720,7 +718,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             )?.id;
             checklistItemId && updateTourProgress(checklistItemId);
           })();
-        dispatch(updateShowChecklistCompletionModal(1));
+        setIsCustomerDetailsDrawerOpen?.(false);
+        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+        onCloseAddCustomerDrawer(true);
         dispatch(
           showToast({
             message: 'Customer edited successfully!',
@@ -746,6 +746,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        console.log('checklistItemId', checklistItemId);
+        checklistItemId && updateTourProgress(checklistItemId);
+      }
       onCloseAddCustomerDrawer(true);
       dispatch(
         showToast({
@@ -757,13 +764,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       );
       setFormEdited(false);
       dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
-      isTourActive &&
-        (() => {
-          const checklistItemId = tourDataFromFirebase?.find(
-            (tour) => tour.order === activeChecklistItemIndex
-          )?.id;
-          checklistItemId && updateTourProgress(checklistItemId);
-        })();
       dispatch(updateShowChecklistCompletionModal(1));
     }
     if (
@@ -806,6 +806,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         inviteId: customerId?.toString(),
         includeInactive: true,
         includeCFA: true,
+        includeAttributes: true,
         customerCode: eachCustomerCode,
       });
     }
@@ -878,6 +879,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           ? customerDetails?.division[0]?.divisionCode
           : '',
         language: '',
+        customAttributes: customerDetails?.attributeValues || {},
       });
     }
   }, [customerDetailsRes]);
@@ -948,6 +950,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         routes: details?.routes || [],
         teamMember: details?.teamMember || null,
         invited: details?.inviteId,
+        customAttributes: details?.attributeValues,
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
@@ -1002,6 +1005,47 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       setCustomFields(attributes);
     }
   }, [fetchCustomerAttributesRes]);
+
+  useEffect(() => {
+    const attributeValues = formData.customAttributes || {};
+    const fields = customFields.map((item) => {
+      const attribute = attributeValues[item?.displayName || ''];
+      let value;
+      switch (item?.fieldType) {
+        case FieldTypeEnum.TEXT:
+        case FieldTypeEnum.NUMBER:
+        case FieldTypeEnum.DATE:
+        case FieldTypeEnum.PICKLIST:
+          value =
+            typeof attribute === 'string' || typeof attribute === 'number'
+              ? attribute
+              : '';
+          break;
+        case FieldTypeEnum.MULTI_PICKLIST:
+          value =
+            item?.attributeOptions?.map((option) => ({
+              optionId: option?.optionId || '',
+              textOptionValue: option?.textOptionValue || '',
+              isSelected: Array.isArray(attribute)
+                ? attribute.includes(option?.textOptionValue)
+                : false,
+            })) || [];
+          break;
+        default:
+          value = '';
+          break;
+      }
+      return {
+        ...item,
+        value: value,
+      };
+    });
+    setCustomFields(fields);
+  }, [formData.customAttributes]);
+
+  useEffect(() => {
+    console.log('customfields: ', customFields);
+  }, [customFields]);
 
   return (
     <Drawer
