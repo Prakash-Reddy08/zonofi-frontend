@@ -548,7 +548,6 @@ export const AssignCustomerToTeamMember: React.FC<
           }}
           search={{
             handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
             searchData: customerSearchListRes?.data?.customers ?? [],
             showSearchCard: showSearchCard,
             isLoading: customerSearchListRes?.isLoading,
@@ -592,7 +591,7 @@ export const AssignCustomerToTeamMember: React.FC<
           left={
             <Text
               style={{
-                color: theme.text.primary,
+                color: '#ffffff',
                 fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >{`${selectedIds.length} Customers Selected`}</Text>

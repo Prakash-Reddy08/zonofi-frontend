@@ -1,58 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './products-upload-history.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { ProductsUploadHistoryList } from '@zonofi/commerce-products-stack';
 import {
-  BulkImportEntityType,
-  dispatch,
-  getPaginationKey,
-  getWorkspace,
-  getWorkspaceId,
-  updatePaginationKey,
-  useAppSelector,
-  useLazyGetBulkImportsListQuery,
-} from '@zonofi/seller-rtk-store';
-import {
   ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
 import { ZoButton } from '@zonofi/zo-components';
+import { useProductsUploadHistory } from './use-products-upload-history';
+import { useNavigate } from 'react-router-dom';
 
 export const ProductsUploadHistory: React.FC = () => {
   const navigate = useNavigate();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const pagination = useAppSelector(getPaginationKey);
-  const companyCode = useAppSelector(getWorkspace)?.code;
-
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(pagination);
-
-  const [getProductBulkUploadsAPI, getProductBulkUploadsAPIResponse] =
-    useLazyGetBulkImportsListQuery();
-
-  const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
-  const onClickBack = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
-  };
-
-  useEffect(() => {
-    getProductBulkUploadsAPI({
-      companyCode: companyCode,
-      pageNo: pageNo,
-      pageSize: pageSize,
-      body: {
-        entity: BulkImportEntityType.PRODUCT_MASTER,
-        includeCustomerCount: true,
-      },
-    });
-  }, [pageNo, pageSize]);
+  const {
+    pagination,
+    pageSize,
+    pageNo,
+    setPageNo,
+    onClickBack,
+    onSelectPage,
+    getProductBulkUploads,
+    getProductBulkUploadsAPIResponse,
+  } = useProductsUploadHistory();
 
   return (
     <div className="products-upload-history">
@@ -85,6 +57,14 @@ export const ProductsUploadHistory: React.FC = () => {
               className="products-upload-history-new-upload-btn"
               startIcon={<img src={SHARED_SVGS.FileUploadBlue} alt="" />}
             />,
+            <ZoButton
+              variant="secondary"
+              label={'Reload'}
+              onClick={() => {
+                getProductBulkUploads();
+              }}
+              className="products-upload-history-new-upload-btn"
+            />,
           ]}
           pagination={{
             startRecord:
@@ -102,14 +82,46 @@ export const ProductsUploadHistory: React.FC = () => {
           }}
         />
       </div>
-      <ProductsUploadHistoryList
-        data={getProductBulkUploadsAPIResponse?.data?.records}
-        startRecord={getProductBulkUploadsAPIResponse?.data?.startRecord}
-        isLoading={
-          getProductBulkUploadsAPIResponse?.isLoading ||
-          getProductBulkUploadsAPIResponse?.isFetching
-        }
-      />
+      {getProductBulkUploadsAPIResponse?.data?.totalRecords || 0 > 0 ? (
+        <ProductsUploadHistoryList
+          data={getProductBulkUploadsAPIResponse?.data?.records}
+          startRecord={getProductBulkUploadsAPIResponse?.data?.startRecord}
+          isLoading={
+            getProductBulkUploadsAPIResponse?.isLoading ||
+            getProductBulkUploadsAPIResponse?.isFetching
+          }
+        />
+      ) : (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoBulkUploads}
+          heading={'No Bulk Uploads Yet'}
+          text="You haven’t uploaded any bulk files yet. Once completed, all uploaded records like products will be listed here for reference."
+          textContainerStyles={{
+            width: '335px',
+          }}
+          button={
+            <ZoButton
+              onClick={() => {
+                navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
+              }}
+              label={'New Upload'}
+              startIcon={
+                <CustomSvg
+                  width={20}
+                  height={20}
+                  svg={SHARED_SVGS.FileUploadComponent}
+                  colors={{
+                    fill: '#ffffff',
+                  }}
+                />
+              }
+              style={{
+                width: '140px',
+              }}
+            />
+          }
+        />
+      )}
     </div>
   );
 };

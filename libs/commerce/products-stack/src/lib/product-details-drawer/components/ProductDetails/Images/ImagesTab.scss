@@ -52,7 +52,6 @@ $white: #ffffff;
   justify-content: center;
   gap: 0.5rem;
   padding: 0.625rem 1rem;
-  background-color: #2b8ec5;
   color: $white;
   border: none;
   border-radius: 0.375rem;
@@ -60,9 +59,10 @@ $white: #ffffff;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s;
+  background-color: var(--primary-cyan-prim-p-c6);
 
   &:hover {
-    background-color: darken($primary-blue, 5%);
+    background-color: var(--primary-cyan-prim-c7);
   }
 }
 

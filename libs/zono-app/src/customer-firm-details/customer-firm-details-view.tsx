@@ -131,6 +131,12 @@ export const CustomerFirmDetailsView: React.FC<
     }, 0);
   };
 
+  const nonEditableFields = [
+    `${Strings.PHONE_NUMBER} *`,
+    `${Strings.PHONE_NUMBER} 2`,
+    `${Strings.CUSTOMER_CODE} *`,
+  ];
+
   const firmDetails = [
     {
       icon: <SVGS.FirmName />,
@@ -306,6 +312,7 @@ export const CustomerFirmDetailsView: React.FC<
               loading={section.loading}
               onValidateError={onValidateError}
               errors={errors}
+              nonEditableFields={nonEditableFields}
             />
           </View>
         ))}

@@ -504,7 +504,9 @@ export const useWhatsappManager = () => {
     wahaLinkQRCode,
     setWahaLinkQRCode,
     connectedUserData: getConnectedUsersDataResponse?.data,
-    isDataLoading: getConnectedUsersDataResponse?.isLoading,
+    isDataLoading:
+      getConnectedUsersDataResponse?.isLoading ||
+      getConnectedUsersDataResponse?.isUninitialized,
     wahaColumns,
     wabaColumns,
     wabaAccountDetails,

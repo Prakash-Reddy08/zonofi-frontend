@@ -1,5 +1,13 @@
-import { ListInputItemOptions, SiftScreenEnum } from '../filter/model';
-import { addListInputItems, updateSiftByScreen } from '../filter/slice';
+import {
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
+  SiftScreenEnum,
+} from '../filter/model';
+import {
+  addListInputItems,
+  addListInputItemsWithSearch,
+  updateSiftByScreen,
+} from '../filter/slice';
 import { Api } from '../api/root-api';
 import { InvoiceStatusNames } from '../helpers';
 import {
@@ -376,25 +384,29 @@ export const reportsApi = Api.injectEndpoints({
       onQueryStarted(request, { dispatch, queryFulfilled }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
-              response?.data?.customers,
-              'inviteId',
-              'customerName',
-              ''
-            )?.filter((x: any) => x.value);
-
             const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.cfas,
               'cfaId',
               'cfaName',
               ''
             )?.filter((x: any) => x.value);
-
+            dispatch(
+              addListInputItems({
+                inputItems: fulfillmentsInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+            dispatch(
+              addListInputItemsWithSearch({
+                inputItems: [],
+                key: ListInputItemOptionsWithSearch.customers,
+              })
+            );
             dispatch(
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: customerInputItems,
+                  customer: [],
                   cfa: fulfillmentsInputItems,
                 },
               })
@@ -526,13 +538,6 @@ export const reportsApi = Api.injectEndpoints({
       onQueryStarted(request, { dispatch, queryFulfilled }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
-              response?.data?.customers,
-              'inviteId',
-              'customerName',
-              ''
-            )?.filter((x: any) => x.value);
-
             const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
               response?.data?.fulfillments,
               'cfaId',
@@ -565,13 +570,31 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: customerInputItems,
+                  customer: [],
                   cfa: fulfillmentsInputItems,
                   salesmen: salesManInputItems,
                   // tags: tagsItems,
                 },
               })
             );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: fulfillmentsInputItems,
+            //     key: ListInputItemOptions.cfa,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: salesManInputItems,
+            //     key: ListInputItemOptions.salesmen,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },
@@ -768,10 +791,40 @@ export const reportsApi = Api.injectEndpoints({
                   refOrderNumber: orderNumberDataInputItems,
                   dueDate: dueDateDataInputItems,
                   dispatchDate: dispatchDateDataInputItems,
-                  customer: customerInputItems,
+                  customer: [],
                 },
               })
             );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: dispatchDateDataInputItems,
+            //     key: ListInputItemOptions.dispatchDate,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: orderNumberDataInputItems,
+            //     key: ListInputItemOptions.orderNumber,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: dueDateDataInputItems,
+            //     key: ListInputItemOptions.dueDate,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: invoioceStatusInputItems,
+            //     key: ListInputItemOptions.invoiceStatus,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },
@@ -881,9 +934,28 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   category: categoriesInputItems,
                   division: divisionInputItems,
+                  customer: [],
                 },
               })
             );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: categoriesInputItems,
+            //     key: ListInputItemOptions.categories,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: divisionInputItems,
+            //     key: ListInputItemOptions.divisions,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },
@@ -933,9 +1005,34 @@ export const reportsApi = Api.injectEndpoints({
                   district: districtInputItems,
                   state: stateInputItems,
                   pincode: pincodeInputItems,
+                  customer: [],
                 },
               })
             );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: districtInputItems,
+            //     key: ListInputItemOptions.district,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: stateInputItems,
+            //     key: ListInputItemOptions.states,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: pincodeInputItems,
+            //     key: ListInputItemOptions.pinCode,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },
@@ -955,13 +1052,13 @@ export const reportsApi = Api.injectEndpoints({
       onQueryStarted(request, { dispatch, queryFulfilled }) {
         if (request?.filterScreen as SiftScreenEnum) {
           queryFulfilled?.then((response) => {
-            const customerInputItems = response?.data?.customer?.map((item) => {
-              return {
-                id: item?.customerId,
-                value: item?.customerName,
-                selected: false,
-              };
-            });
+            // const customerInputItems = response?.data?.customer?.map((item) => {
+            //   return {
+            //     id: item?.customerId,
+            //     value: item?.customerName,
+            //     selected: false,
+            //   };
+            // });
 
             const paymentStatusInputItems = response?.data?.paymentStatus?.map(
               (val) => {
@@ -973,26 +1070,38 @@ export const reportsApi = Api.injectEndpoints({
               }
             );
 
-            // const orderNumberInputItems = response?.data?.orderNumber?.map(
-            //   (val) => {
-            //     return {
-            //       id: val,
-            //       value: val,
-            //       selected: false,
-            //     };
-            //   }
-            // );
+            const orderNumberInputItems = response?.data?.orderNumber?.map(
+              (val) => {
+                return {
+                  id: val,
+                  value: val,
+                  selected: false,
+                };
+              }
+            );
 
             dispatch(
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: customerInputItems,
+                  customer: [],
                   paymentStatus: paymentStatusInputItems,
                   // orderNumber: orderNumberInputItems,
                 },
               })
             );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: paymentStatusInputItems,
+            //     key: ListInputItemOptions.paymentStatus,
+            //   })
+            // );
           });
         }
       },
@@ -1033,19 +1142,31 @@ export const reportsApi = Api.injectEndpoints({
               (x: any) => x.value
             );
 
-            dispatch(
-              addListInputItems({
-                inputItems: tagsItems,
-                key: ListInputItemOptions.tags,
-              })
-            );
-
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: tagsItems,
+            //     key: ListInputItemOptions.tags,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: fulfillmentsInputItems,
+            //     key: ListInputItemOptions.fulfillments,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
             dispatch(
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
                   fulfillments: fulfillmentsInputItems,
                   tags: tagsItems,
+                  customer: [],
                 },
               })
             );

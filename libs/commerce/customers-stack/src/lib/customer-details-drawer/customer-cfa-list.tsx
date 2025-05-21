@@ -1,30 +1,28 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { Cfa } from '@zonofi/seller-rtk-store';
-import { colors, LoadingSpinner } from '@zonofi/shared';
-import _ from 'lodash';
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-
+import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import { Text, View } from 'react-native';
 import DivisionComponent from './customer-cfa-division';
-/* eslint-disable-next-line */
+
 export interface CustomerCfaListProps {
   data: Cfa[];
   isLoading: boolean;
   type: string;
-  updateSelectedCfaDivisionDetails: (
-    updateCfaDivision: any,
-    cfaCode: string
-  ) => void;
+  customerDetails: any;
+  handleGetCustomerDetails: any;
 }
 
 export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
   data,
   isLoading,
   type,
-  updateSelectedCfaDivisionDetails,
+  handleGetCustomerDetails,
+  customerDetails,
 }) => {
   const [showDivisions, setShowDivisions] = useState(0);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const { theme } = useContext(ThemeContext);
 
   return (
     <View
@@ -47,6 +45,25 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
             padding: 16,
           }}
         >
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+              paddingVertical: 8,
+            }}
+          >
+            <SHARED_SVGS.InfoIconComponent />
+            <Text
+              style={[
+                theme.fontConfig.regular,
+                { color: theme.text.primary, fontSize: 12 },
+              ]}
+            >
+              A parent location or operating unit that manages inventory,
+              orders, or regional customer assignments.
+            </Text>
+          </View>
           {data?.length > 0 ? (
             data?.map((i, index) => (
               <DivisionComponent
@@ -56,9 +73,8 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
                 setShowDivisions={setShowDivisions}
                 expandedIndex={expandedIndex}
                 setExpandedIndex={setExpandedIndex}
-                updateSelectedCfaDivisionDetails={
-                  updateSelectedCfaDivisionDetails
-                }
+                customerDetails={customerDetails}
+                handleGetCustomerDetails={handleGetCustomerDetails}
               />
             ))
           ) : (
@@ -82,25 +98,5 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-
-const styles = EStyleSheet.create({
-  text: {
-    fontSize: 13,
-    color: colors.labelColor.grey,
-  },
-  white: { color: colors.white.color },
-  margin: { marginTop: '3%', marginLeft: '1%' },
-  icon: {
-    height: 24,
-    width: 24,
-    borderRadius: 12,
-    backgroundColor: '#9295A51A',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-  },
-});
 
 export default CustomerCfaList;

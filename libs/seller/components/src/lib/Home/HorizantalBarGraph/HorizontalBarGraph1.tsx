@@ -17,10 +17,31 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
   data = data?.reverse();
   const isEmpty = !data || data.length === 0;
 
-  const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.value));
-  const maxVal = isEmpty ? 1 : Math.max(...data.map((i) => i.value));
-  const areAllZero = data?.every((item) => item?.value === 0);
-  const effectiveMax = areAllZero ? 1 : maxVal;
+  const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.valueIncrease));
+  const maxVal = isEmpty ? 1 : Math.max(...data.map((i) => i.valueIncrease));
+  //   const areAllZero = data?.every((item) => item?.valueIncrease === 0);
+  //   const effectiveMax = areAllZero ? 1 : maxVal;
+  const allPositive = data.every((i) => i.valueIncrease >= 0);
+  const allNegative = data.every((i) => i.valueIncrease <= 0);
+  const allZero = data.every((i) => i.valueIncrease === 0);
+
+  let xAxisMin = 0;
+  let xAxisMax = 0;
+
+  if (allZero) {
+    xAxisMin = -1;
+    xAxisMax = 1;
+  } else if (allPositive) {
+    xAxisMin = 0;
+    xAxisMax = maxVal;
+  } else if (allNegative) {
+    xAxisMin = minVal;
+    xAxisMax = 0;
+  } else {
+    const absMax = Math.max(Math.abs(minVal), Math.abs(maxVal));
+    xAxisMin = -absMax;
+    xAxisMax = absMax;
+  }
 
   const chartOptions: EChartsOption = {
     tooltip: {
@@ -30,8 +51,7 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
         return `<b>${name}</b>: ${value}%`;
       },
       borderColor: 'transparent',
-      position: "bottom",
-      zlevel: 999999999999,
+      confine: true,
     },
     grid: {
       top: 20,
@@ -43,8 +63,8 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
       type: 'value',
       position: 'top',
       splitLine: { show: false },
-      min: -effectiveMax,
-      max: effectiveMax,
+      min: xAxisMin,
+      max: xAxisMax,
       axisLabel: { show: false },
       axisTick: { show: false },
     },
@@ -89,18 +109,18 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
               },
             ]
           : data.map((i) => ({
-              value: i.value,
+              value: i.valueIncrease,
               label: {
                 position: 'insideBottom',
-                align: i?.value > 0 ? 'left' : 'right',
+                align: i?.valueIncrease > 0 ? 'left' : 'right',
                 verticalAlign: 'bottom',
                 color: '#000',
                 padding: [0, 3, 0, 3],
               },
               itemStyle: {
-                color: i.value >= 0 ? '#2ABB7F' : '#DD360C',
+                color: i.valueIncrease >= 0 ? '#2ABB7F' : '#DD360C',
                 barBorderRadius:
-                  i.value >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10],
+                  i.valueIncrease >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10],
               },
             })),
       },
@@ -113,7 +133,7 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
     <div>
       <ReactECharts
         option={chartOptions}
-        className="segment-analysis-card-pie-chart"
+        className="segment-analysis-card-bar-chart"
       />
     </div>
   );

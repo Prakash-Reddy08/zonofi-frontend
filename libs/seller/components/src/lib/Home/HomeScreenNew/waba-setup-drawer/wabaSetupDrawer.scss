@@ -1,0 +1,268 @@
+.add-waba-account-drawer {
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(236, 240, 245, 1);
+  height: 100%;
+  border-left: 1px solid rgba(140, 140, 140, 1);
+}
+
+.add-waba-account-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  width: auto;
+  background-color: white;
+  padding: 12px 16px 12px 16px;
+  align-items: center;
+  border-bottom: 1px solid rgba(217, 217, 217, 1);
+
+  &-name {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+
+.add-waba-account-drawer-body {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 16px;
+  background-color: white;
+  margin-top: 12px;
+  margin-right: 16px;
+  margin-left: 16px;
+  border-radius: 16px;
+
+  &-heading {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  &-subHeading {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: rgba(89, 89, 89, 1);
+  }
+
+  &-input {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+  }
+
+  &-select-container {
+    width: 100%;
+  }
+
+  &-button-container {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    text-align: center;
+  }
+
+  &-button-text1 {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+  }
+
+  &-button-text2 {
+    color: #32a7e8;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  &-loading-container-main {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    width: 50%;
+  }
+
+  &-loading-container {
+    display: flex;
+    gap: 12px;
+    padding-top: 8px;
+    padding-right: 8px;
+    padding-bottom: 8px;
+    align-items: center;
+
+    &-text {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+  }
+}
+
+.waba-setup-loader-container-loader {
+  border: 6px solid #f3f3f3;
+  border-radius: 50%;
+  border-top: 6px solid #32a7e8;
+  width: 48px;
+  height: 48px;
+  -webkit-animation: spin 2s linear infinite;
+  /* Safari */
+  animation: spin 2s linear infinite;
+}
+
+.waba-setup-loader-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.add-waba-account-drawer {
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid #d9d9d9;
+
+    &-name {
+      margin: 0;
+    }
+
+    img {
+      cursor: pointer;
+    }
+  }
+}
+
+.waba-setup {
+  &-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 12px;
+    box-sizing: border-box;
+    border: 1px solid #d9d9d9;
+    border-radius: 12px;
+    height: 100%;
+    background: white;
+
+    &-wrapper {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  &-icons {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+
+  &-firm-details {
+    display: flex;
+    flex-direction: row;
+    box-sizing: border-box;
+    margin-bottom: 24px;
+    width: 400px;
+    justify-content: center;
+
+    &-column {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &-row {
+      display: flex;
+      align-items: center;
+    }
+
+    &-label {
+      width: 120px;
+    }
+  }
+
+  &-tick-icon {
+    margin-left: 2px;
+  }
+
+  &-loader-container {
+    margin-bottom: 32px;
+    margin-top: 24px;
+
+    &-loader {
+      // Add your loader styling here
+    }
+  }
+
+  &-success-icon {
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &-failed-icon {
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &-failed-buttons {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  &-status-text {
+    margin-bottom: 10px;
+  }
+
+  &-message {
+    margin-bottom: 36px;
+    margin-right: 48px;
+    margin-left: 48px;
+    text-align: center;
+    width: auto;
+  }
+
+  &-service-provider-label {
+    margin-right: 38px;
+    margin-left: 38px;
+    width: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+  }
+
+  &-service-provider-select {
+    margin-bottom: 32px;
+    width: 100%;
+    padding-right: 38px;
+    padding-left: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  &-button {
+    width: 200px;
+    margin-top: 48px;
+  }
+
+  &-primary-button {
+    width: 400px;
+    margin-top: 48px;
+  }
+}

@@ -1,5 +1,5 @@
 .campaign-detail {
-  padding: 8px;
+  margin: 8px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -349,7 +349,6 @@
       @media (min-width: 768px) {
         font-size: 14px;
       }
-    
     }
   }
   .campaign-mobile-preview-msg-template {
@@ -397,6 +396,25 @@
   min-height: 450px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.campaign-funnel-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 120px;
+    height: 120px;
+  }
+
+  &-text {
+    width: 560px;
+    color: #595959;
+  }
 }
 
 .campaign-list-skeleton-loader {

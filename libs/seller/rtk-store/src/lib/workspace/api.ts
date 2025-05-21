@@ -12,6 +12,10 @@ import {
   CreatePrincipalWorkspaceResponse,
   BillingAndPlanDetailsRequest,
   BillingAndPlanDetailsResponse,
+  DataFlushResponse,
+  DataFlushRequest,
+  FlushChannelDataRequest,
+  FlushChannelDataResponse,
 } from './model';
 import { addWorkspace } from './slice';
 import { updateUserProfile } from '../auth/slice';
@@ -187,6 +191,29 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    dataFlush: builder.query<DataFlushResponse, DataFlushRequest>({
+      query(args) {
+        return {
+          url: `/hub/orgs/api/data-flush`,
+          method: 'DELETE',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    flushChannelData: builder.mutation<
+      FlushChannelDataResponse,
+      FlushChannelDataRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api//threads/purge-channel-data`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -203,4 +230,6 @@ export const {
   useCreatePrincipalWorkspaceMutation,
   useLazyGetSignedUrlListQuery,
   useLazyGetBillingAndPlanDetailsQuery,
+  useLazyDataFlushQuery,
+  useFlushChannelDataMutation,
 } = workspaceApi;

@@ -450,7 +450,8 @@ export const getTagItem = (
   truncate: number,
   enableEdit: boolean,
   isEdit?: boolean | string,
-  onDelete?: () => void
+  onDelete?: () => void,
+  customCloseIcon?: string
 ) => {
   const backGrounds = colors.tagColors;
   const bgColor = backGrounds[hash(mainText, backGrounds.length)];
@@ -497,21 +498,34 @@ export const getTagItem = (
           </Text>
         </Popup>
       )}
-      {isEdit && (
-        <TouchableOpacity
-          style={[styles['circle'], { zIndex: 99997989987 }]}
-          onPress={() => {
-            onDelete && onDelete();
-          }}
-        >
-          <Icon
-            type="entypo"
-            name="cross"
-            size={12}
-            color={colors.white.color}
+      {isEdit &&
+        (customCloseIcon ? (
+          <img
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete?.();
+            }}
+            src={customCloseIcon}
+            alt=""
+            style={{
+              marginLeft: '2px',
+            }}
           />
-        </TouchableOpacity>
-      )}
+        ) : (
+          <TouchableOpacity
+            style={[styles['circle'], { zIndex: 99997989987 }]}
+            onPress={(e) => {
+              onDelete && onDelete();
+            }}
+          >
+            <Icon
+              type="entypo"
+              name="cross"
+              size={12}
+              color={colors.white.color}
+            />
+          </TouchableOpacity>
+        ))}
     </View>
   );
 };

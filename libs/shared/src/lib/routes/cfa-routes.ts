@@ -16,7 +16,9 @@ export const CFA_COMMERCE_APP_ROUTES = {
   LEDGERS_PAYMENT_DETAILS:
     '/admin/ledgers/customers/:id/paymentDetails/:paymentId',
   PRODUCTS_LIST: '/admin/catalog/products',
+
   SCHEMES_LIST: '/admin/catalog/schemes',
+  CREATE_SCHEME_VIEW: '/admin/catalog/schemes/create',
   ORDERS_LIST: '/admin/orders',
   RETURNS_LIST: '/admin/returns',
   REPORTS_LIST: '/admin/reports',
@@ -32,6 +34,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   UPLOAD_ORDER_SELECT_CUSTOMER: '/admin/orders/place-order/select-customer',
   UPLOAD_RETURN_SELECT_CUSTOMER: '/admin/returns/create-return/select-customer',
   CUSTOMERS_LIST: '/admin/customers',
+  SYNC_CUSTOMERS: '/admin/customers/sync',
   // DIVISIONS_LIST: '/admin/divisions',
   PRICE_LIST: '/admin/priceList',
   CAMPAIGN_LIST: '/admin/campaigns',
@@ -41,6 +44,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
+  
   PAYMENTS_LIST: '/admin/payments',
   // CFA_LIST:'/admin/cfa',
   PAYMENTS_VIEW_DETAILS: '/admin/payments/details/:id',
@@ -66,6 +70,8 @@ export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
 export const CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
+  CREATE_SCHEME_VIEW: (id: number) => `/admin/catalog/schemes/create?id=${id}`,
+  SCHEME_VIEW_DETAILS: (id: number) => `/admin/catalog/schemes/create?schemeId=${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/admin/orders/poFiles/${id}`,

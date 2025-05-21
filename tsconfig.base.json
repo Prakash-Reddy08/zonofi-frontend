@@ -89,6 +89,7 @@
       "@zonofi/communication-zoey-stack": [
         "libs/communication/zoey-stack/src/index.ts"
       ],
+      "@zonofi/i18n": ["libs/i18n/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
       "@zonofi/seller-design-system": [
@@ -119,7 +120,8 @@
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ]
+      ],
+      "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

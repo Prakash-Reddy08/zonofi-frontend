@@ -7,7 +7,7 @@ import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { SUPER_SVGS } from '../assets';
 import { useAddPrincipalUser } from './useAddPrincipalUser';
 import { Check } from 'lucide-react';
-import { setFips } from 'crypto';
+import { ToastComponent } from '@zonofi/seller-design-system';
 interface AddPrincipalUserModalProps {
   onClose: () => void;
   isOpen: boolean;
@@ -31,6 +31,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     submitForm,
     showOtherIndustryField,
     createPrincipalUserAPIResponse,
+    setFormData,
   } = useAddPrincipalUser({ onClose });
 
   const errorTextStyle = { color: '#e53935' };
@@ -40,15 +41,15 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
       open={isOpen}
       onClose={onClose}
       anchor="right"
-      PaperProps={{
-        sx: {
-          width: '35%',
-          height: '100vh',
-          overflowX: 'hidden',
-          zIndex: 999999,
-          backgroundColor: 'none',
-        },
-      }}
+      //   PaperProps={{
+      //     sx: {
+      //       width: '35%',
+      //       height: '100vh',
+      //       overflowX: 'hidden',
+      //       zIndex: 999999,
+      //       backgroundColor: 'none',
+      //     },
+      //   }}
       className="add-principal-modal"
     >
       <div className="add-principal-modal-header">
@@ -68,43 +69,54 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
           switchButtonCurrentState={gstToggle}
         >
           {gstToggle ? (
-            <div className="add-principal-user-modal-gstin">
-              <ZoInputText
-                title={'GSTIN'}
-                name={'gstin'}
-                required={true}
-                value={formData.gstin}
-                onBlur={() => {}}
-                focusInput={true}
-                customZoInputContainerStyle={{
-                  flex: 1,
-                }}
-                inputFieldProps={{
-                  name: 'gstin',
-                  value: formData.gstin,
-                  onChange: (e: { target: { value: string } }) => {
-                    handleInputChange('gstin', e.target.value);
-                  },
-                  maxLength: 15,
-                }}
-                showIcon
-                endAdornment={
-                  <span className="add-principal-user-modal-gstin-count primary-font-regular">
-                    {formData.gstin.length}/15
-                  </span>
-                }
-                error={!!errors.gstin}
-                helperText={errors.gstin}
-                helperTextProps={{ style: errorTextStyle }}
-              />
-              <ZoButton
-                label={formData.gstVerified ? 'Verified' : 'Verify'}
-                style={{ width: 'max-content' }}
-                onClick={verifyGst}
-                disabled={formData.gstin.length !== 15 || formData.gstVerified}
-                variant={'primary'}
-              />
-            </div>
+            <>
+              <div className="add-principal-user-modal-gstin">
+                <ZoInputText
+                  title={'GST Number'}
+                  name={'gstin'}
+                  required={true}
+                  value={formData.gstin}
+                  onBlur={() => {}}
+                  focusInput={true}
+                  customZoInputContainerStyle={{
+                    flex: 1,
+                  }}
+                  inputFieldProps={{
+                    name: 'gstin',
+                    value: formData.gstin,
+                    onChange: (e: { target: { value: string } }) => {
+                      setFormData({ ...formData, gstVerified: false });
+                      handleInputChange('gstin', e.target.value);
+                    },
+                    maxLength: 15,
+                  }}
+                  showIcon
+                  endAdornment={
+                    <span className="add-principal-user-modal-gstin-count primary-font-regular">
+                      {formData.gstin.length}/15
+                    </span>
+                  }
+                  startAdornment={<img src={SUPER_SVGS.GSTDoc} alt="" />}
+                  error={!!errors.gstin}
+                  helperText={errors.gstin}
+                  helperTextProps={{ style: errorTextStyle }}
+                />
+                <ZoButton
+                  label={formData.gstVerified ? 'Verified' : 'Verify'}
+                  style={{ width: 'max-content' }}
+                  onClick={verifyGst}
+                  disabled={
+                    formData.gstin.length !== 15 || formData.gstVerified
+                  }
+                  variant={'primary'}
+                />
+              </div>
+              {formData.gstVerified && formData.validTill && (
+                <div className="add-principal-user-modal-gstin-validtill primary-font-regular">
+                  Valid Till: {formData.validTill}
+                </div>
+              )}
+            </>
           ) : null}
         </AddPrincipalFormSection>
         <AddPrincipalFormSection
@@ -410,6 +422,28 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
               helperTextProps={{ style: errorTextStyle }}
             />
           )}
+          <div
+            className="principal-user-other-details-trial"
+            onClick={() => {
+              setFormData((prev) => ({
+                ...prev,
+                isTrialDataNeeded: !prev.isTrialDataNeeded,
+              }));
+            }}
+          >
+            <img
+              src={
+                formData.isTrialDataNeeded
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              alt="info"
+            />
+            <div className="primary-font-regular">
+              Add trail data &#40;Products, Customers, CFA, Division,
+              Category&#41; to this customer.
+            </div>
+          </div>
         </AddPrincipalFormSection>
       </div>
       <div className="add-principal-modal-footer">
@@ -436,6 +470,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
           onClick={submitForm}
         />
       </div>
+      <ToastComponent />
     </Drawer>
   );
 };

@@ -46,6 +46,7 @@ import {
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
+import { updateShowRoutes } from '../thread';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -650,6 +651,13 @@ export const communicationApi = Api.injectEndpoints({
           params: arg,
           cache: 'no-cache',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (request?.folderType === 'routes') {
+            dispatch(updateShowRoutes(response.data.length > 0));
+          }
+        });
       },
     }),
     listMessageBots: builder.query<

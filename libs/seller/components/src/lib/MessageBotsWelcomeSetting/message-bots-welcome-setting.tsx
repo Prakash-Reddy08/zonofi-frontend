@@ -128,6 +128,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     selectedLanguage,
     setSelectedLanguage,
     languageOptions,
+    isSaveDisabled,
   } = useMessageBotWelcomeSetting();
 
   const sensors = useSensors(
@@ -182,6 +183,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
             onClick={onSaveChanges}
             label={'Save'}
             disabled={
+              isSaveDisabled ||
               fetchBotDetailsAPIResponse?.isLoading ||
               fetchBotDetailsAPIResponse?.isFetching
             }

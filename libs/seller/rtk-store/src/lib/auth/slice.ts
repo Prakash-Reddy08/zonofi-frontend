@@ -142,11 +142,6 @@ export const userSlice = createSlice({
       state.pushNotificationToken = initialUserAuthState.pushNotificationToken;
       state.feedsScreenLastVisitedTime =
         initialUserAuthState.feedsScreenLastVisitedTime;
-      // dispatch(
-      //   userApi.endpoints.trackEvent.initiate({
-      //     eventType: TrackEventType.LOG_OUT,
-      //   })
-      // );
     },
     switchUserDataToSupperUserData(state) {
       state.userData = state.tempSupportUserData;
@@ -257,6 +252,9 @@ export const userSlice = createSlice({
     updateUserProfile(state, action: PayloadAction<string>) {
       state.userData = { ...state.userData, userProfile: action.payload };
     },
+    updateUserInviteId(state, action: PayloadAction<string>) {
+      state.userData.inviteId = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -328,6 +326,7 @@ export const {
   switchUserDataToSupperUserData,
   updatePushNotificationToken,
   updateUserProfile,
+  updateUserInviteId,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -421,4 +420,9 @@ export const getPushNotificationToken = createSelector(
 export const getfeedsScreenLastVisitedTime = createSelector(
   getUserAuthState,
   (state) => state.feedsScreenLastVisitedTime
+);
+
+export const getUserInviteId = createSelector(
+  getUserAuthState,
+  (state) => state.userData?.inviteId
 );

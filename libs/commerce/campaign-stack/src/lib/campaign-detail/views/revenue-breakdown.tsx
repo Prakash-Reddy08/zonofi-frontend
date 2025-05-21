@@ -8,7 +8,12 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import '../campaign-detail.scss';
-import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import {
+  ChartSkeleton,
+  EmptyViewNew,
+  SHARED_PNGS,
+  globalStyles,
+} from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { GetString } from '@zonofi/zo-components';
 
@@ -18,7 +23,7 @@ interface RevenueBreakdownProps {
     value: number;
   }[];
   isDataLoading: boolean;
-  totalOrderValue: number
+  totalOrderValue: number;
 }
 
 const COLORS = ['#4682B4', '#1E90FF', '#5F9EA0'];
@@ -26,10 +31,10 @@ const COLORS = ['#4682B4', '#1E90FF', '#5F9EA0'];
 export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
   data,
   isDataLoading,
-  totalOrderValue
+  totalOrderValue,
 }) => {
   const [activeIndex, setActiveIndex] = useState(-1);
-  const totalValue = totalOrderValue
+  const totalValue = totalOrderValue;
   const renderCustomLabel = ({ cx, cy }: any) => (
     <>
       <text
@@ -54,8 +59,6 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
       </text>
     </>
   );
-
-
 
   const renderLegend = (props: any) => {
     const { payload } = props;
@@ -184,19 +187,15 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
       <ChartSkeleton />
     </div>
   ) : isDataEmpty ? (
-    <div
-      style={{
-        height: '100%',
-        width: '100%',
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcCenter,
-      }}
-    >
-      <img
-        src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 88, ...globalStyles.mB10 }}
+    <div>
+      <EmptyViewNew
+        imageUrl={SHARED_PNGS.NoRevenueBreakdown}
+        heading="No Revenue Breakdown Available"
+        text="View how total revenue is split across Campaign Orders, Self-Service Orders, and Field Force Orders. Understand which channel drives the most business"
+        textContainerStyles={{
+          width: '400px',
+        }}
       />
-      <GetString text="No data to show" style={{...globalStyles.mL16}} />
     </div>
   ) : (
     <div style={{ width: '100%', height: 280, marginTop: 10 }}>
