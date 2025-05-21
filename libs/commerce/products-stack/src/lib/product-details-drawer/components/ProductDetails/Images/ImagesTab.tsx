@@ -744,7 +744,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           <button
             className="add-image-btn"
             onClick={() => {
-              handleUploadClick();
+              ![2, 3].includes(currentTourStepIndex) && handleUploadClick();
               // setIsDropdownOpen(!isDropdownOpen);
             }}
           >
