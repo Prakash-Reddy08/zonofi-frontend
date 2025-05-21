@@ -141,9 +141,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
           } else if (data.event === 'ERROR') {
             payload.data.error_message = data.data.error_message;
           } else if (data.event === 'FINISH' || data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'){
-
-            payload?.data?.phone_number_id = data?.data?.phone_number_id;
-            payload?.data?.waba_id = data?.data?.waba_id;
+            if (data.data) {
+              payload.data.phone_number_id = data.data.phone_number_id;
+              payload.data.waba_id = data.data.waba_id;
+            }
           }
           // your code goes here
           embeddedSignupCallback(payload);
