@@ -411,7 +411,7 @@ export const TourTooltipData = (
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            updateTourProgress(checklistItemId);
+            checklistItemId && updateTourProgress(checklistItemId);
           },
           goBack: false,
         },
