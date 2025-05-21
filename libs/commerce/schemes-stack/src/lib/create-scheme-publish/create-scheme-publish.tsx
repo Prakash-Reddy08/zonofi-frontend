@@ -500,7 +500,8 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                     </div>
                   </div>
                   {fetchCustomersResponse?.data?.customers &&
-                    fetchCustomersResponse?.data?.customers?.length > 0 && (
+                    fetchCustomersResponse?.data?.customers?.length > 0 &&
+                    !hideDropdown && (
                       <div
                         style={{
                           position: 'absolute',
@@ -628,7 +629,8 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                   </div>
 
                   {fetchCfasResponse?.data?.cfas &&
-                    fetchCfasResponse?.data?.cfas?.length > 0 && (
+                    fetchCfasResponse?.data?.cfas?.length > 0 &&
+                    !hideDropdown && (
                       <div
                         style={{
                           position: 'absolute',
