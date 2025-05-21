@@ -108,7 +108,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         </Button>
       </div>
       {popup && (
-        <div className="create-product-pop-up">
+        <div className="primary-font-regular create-product-pop-up">
           <div
             className="create-product-pop-up-item tour-product-dropdown-add-button"
             onClick={() => {
