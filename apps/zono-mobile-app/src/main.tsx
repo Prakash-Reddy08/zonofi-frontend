@@ -11,7 +11,7 @@ import Bugsnag from '@bugsnag/react-native';
 let appToken;
 
 if (Platform.OS === 'ios') {
-  appToken = '<YOUR_IOS_TOKEN>';
+  appToken = getConfigValue('NEW_RELIC_IOS_TOKEN');
 } else {
   appToken = getConfigValue('NEW_RELIC_ANDROID_TOKEN');
 }
