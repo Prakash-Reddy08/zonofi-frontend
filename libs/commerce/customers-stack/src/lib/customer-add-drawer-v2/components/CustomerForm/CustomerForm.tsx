@@ -26,7 +26,12 @@ import {
   CustomerAttribute,
 } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { CustomBeacon, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  CustomBeacon,
+  CustomSvg,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
@@ -284,12 +289,16 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             </div>
           ) : null}
 
-          <img
-            src={SHARED_SVGS.CloseIconNew}
-            alt="close-icon"
+          <CustomSvg
+            svg={SHARED_SVGS.CloseIconNewComp}
+            colors={{
+              fill: [4, 8, 9].includes(currentTourStepIndex)
+                ? '#8C8C8C'
+                : '#000',
+            }}
             className="close-button tour-customer-drawer-close-icon"
             onClick={() => {
-              [5, 8, 9].includes(currentTourStepIndex) &&
+              [4, 8, 9].includes(currentTourStepIndex) &&
                 isTourActive &&
                 onCancel();
             }}
