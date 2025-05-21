@@ -591,7 +591,7 @@ export const AssignCustomerToTeamMember: React.FC<
           left={
             <Text
               style={{
-                color: '#ffffff',
+                color: theme.text.primary,
                 fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >{`${selectedIds.length} Customers Selected`}</Text>
