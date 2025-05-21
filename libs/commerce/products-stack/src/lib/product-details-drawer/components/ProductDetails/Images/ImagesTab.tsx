@@ -405,12 +405,14 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               // setShowEmptyState(false);
               e.preventDefault();
               ![2, 3].includes(currentTourStepIndex) &&
-                setIsDropdownOpen(!isDropdownOpen);
-              handleUploadClick();
+                (() => {
+                  setIsDropdownOpen(!isDropdownOpen);
+                  handleUploadClick();
+                })();
             }}
           >
             <img src={SVGS.AddImage} alt="Add Image" />
-            Add Image
+            Add Images
           </button>
 
           {isDropdownOpen && (
@@ -750,7 +752,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               // setIsDropdownOpen(!isDropdownOpen);
             }}
           >
-            {![2, 3].includes(currentTourStepIndex) && <Upload size={18} />}
+            <Upload size={18} />
             Add Image
           </button>
 
