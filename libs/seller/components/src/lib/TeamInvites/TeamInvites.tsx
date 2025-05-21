@@ -38,6 +38,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [openAddActionModal, setOpenAddActionModal] = useState(false);
+
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
   const [isSearchEnter, setIsSearchEnter] = useState(false);
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
@@ -140,7 +142,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   );
 
   useEffect(() => {
-    if (searchKey !== '') {
+    if (searchKey !== '' && !openAddActionModal) {
       debounceSearch(searchKey);
     }
 
@@ -242,6 +244,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           fetchTeams={fetchTeams}
           setToastMsg={setToastMsg}
           toastMsg={toastMsg}
+          openAddActionModal={openAddActionModal}
+          setOpenAddActionModal={setOpenAddActionModal}
         />
       )}
     </LinearGradientCard>
