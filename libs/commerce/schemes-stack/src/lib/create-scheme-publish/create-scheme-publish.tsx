@@ -60,12 +60,12 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         <div
           style={{
             ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.flexRowAlCenter,
             width: '100%',
             gap: 8,
           }}
         >
-          <div style={{ width: '30%', ...globalStyles.mR10 }}>
+          <div style={{ width: '30%', ...globalStyles.mR20 }}>
             <ZoDatePicker
               label={''}
               disablePast
@@ -234,7 +234,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               </div>
             )}
           </Hoverable>
-          <Hoverable style={{ width: '27.5%' }}>
+          {/* <Hoverable style={{ width: '27.5%' }}>
             {(hovered) => (
               <div
                 style={{
@@ -284,7 +284,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                 />
               </div>
             )}
-          </Hoverable>
+          </Hoverable> */}
         </div>
 
         <GetString
