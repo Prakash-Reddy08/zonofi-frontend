@@ -150,6 +150,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             >
               Add Product
             </Text>
+            {activeTourTooltipIndex === 8 && isTourActive && (
+              <CustomBeacon style={{ top: '25%', left: '70%' }} />
+            )}
           </div>
           <div
             className="primary-font-regular create-product-pop-up-item"
