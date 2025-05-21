@@ -503,6 +503,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       if (customerDetails?.id !== '') {
         newCustomer = {
           ...newCustomer,
+          inviteId: formData?.invited || customerId.toString() || '',
           customerDetails: {
             ...newCustomer?.customerDetails,
             id: customerDetails?.id,

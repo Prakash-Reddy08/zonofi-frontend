@@ -1002,6 +1002,7 @@ export interface CreateCustomerRequest {
   phone: string;
   customerDetails: CreateCustomerDetails;
   senderWorkspaceId?: string;
+  inviteId?: string;
   phone2?: string;
   companyCode?: string;
   priceListCriteria?: string;
