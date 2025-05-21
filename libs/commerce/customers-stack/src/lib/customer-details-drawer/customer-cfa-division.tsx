@@ -79,6 +79,7 @@ const DivisionComponent = (props: {
     const body = {
       senderWorkspaceId: workspaceId,
       phone: customerDetails?.phoneNumber,
+      inviteId:customerDetails?.inviteId || '',
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.companyName,
@@ -91,7 +92,7 @@ const DivisionComponent = (props: {
     try {
       await updateCustomerAPI({
         workspaceId: workspaceId,
-        inviteId: workspaceId || '',
+        inviteId: customerDetails?.inviteId || '',
         body: body,
       });
       handleGetCustomerDetails();
