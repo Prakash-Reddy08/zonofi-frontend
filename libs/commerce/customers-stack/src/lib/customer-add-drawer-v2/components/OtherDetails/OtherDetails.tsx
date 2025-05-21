@@ -427,7 +427,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   };
 
   return (
-    <div className="other-details-container">
+    <div className="other-details-container tour-customer-edit-drawer tour-customer-add-drawer">
       <div className="customer-form-header fixed">
         <div className="header-left">
           <button className="back-button" onClick={onBack}>

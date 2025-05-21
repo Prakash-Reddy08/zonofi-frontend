@@ -10,6 +10,8 @@ import {
   getActiveTourModuleIndex,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
+  updateShowChecklistCompletionModal,
+  getShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
@@ -22,17 +24,10 @@ export const TourController: React.FC = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
-
-  const {
-    holdTourRun,
-    joyrideRef,
-    openModal,
-    setOpenModal,
-    openCompletionModal,
-    waitForDrawer,
-  } = useTourController();
-
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
+
+  const { holdTourRun, joyrideRef, waitForDrawer } = useTourController();
 
   const steps = useMemo(() => {
     console.log(
@@ -56,13 +51,13 @@ export const TourController: React.FC = () => {
 
   console.log('run: ', isTourRunning && !holdTourRun);
 
-  console.log('step: ', steps);
+  console.log('steps: ', steps);
 
   return (
     <>
       <Joyride
         ref={joyrideRef}
-        key={steps.length || activeTourModuleIndex || activeTourTooltipIndex}
+        key={steps?.length || activeTourModuleIndex || activeTourTooltipIndex}
         run={isTourRunning && !holdTourRun}
         stepIndex={activeTourTooltipIndex}
         tooltipComponent={TourToolip}
@@ -117,8 +112,8 @@ export const TourController: React.FC = () => {
         }}
       />
       <Modal
-        open={openModal}
-        onClickClose={() => setOpenModal(false)}
+        open={Boolean(openCompletionModal)}
+        onClickClose={() => dispatch(updateShowChecklistCompletionModal(false))}
         modalContent={<TourCompletionModal />}
         customModalCloseButtonStyle={{ display: 'none' }}
         customModalStyle={{

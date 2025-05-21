@@ -32,6 +32,7 @@ export interface Product {
   redirectUrl?: string;
   MRP?: string;
   promotions?: any;
+  collections?: any;
   categories?: CategoryFilterItem[];
 }
 interface DetailsTabProps {

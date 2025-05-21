@@ -1,6 +1,7 @@
 import {
   FirebaseTourProgress,
   dispatch,
+  getTourDataFromFirbase,
   getUserId,
   store,
   tourChecklistToModuleMap,
@@ -9,7 +10,13 @@ import {
   updateActiveTourModuleIndex,
   updateTourDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
-import { collection, getDocs, updateDoc, doc } from 'firebase/firestore';
+import {
+  collection,
+  getDocs,
+  updateDoc,
+  doc,
+  writeBatch,
+} from 'firebase/firestore';
 
 export const getTourProgress = async () => {
   console.log('Getting firebase tour data');
@@ -67,17 +74,48 @@ export const getTourProgress = async () => {
 
 export const updateTourProgress = async (itemId: string) => {
   const userId = getUserId(store.getState());
-  const itemRef = doc(
-    globalThis.sellerFirebasedb,
-    'users',
-    userId,
-    'checklist',
-    itemId
-  );
-  await updateDoc(itemRef, {
-    status: 'completed',
-    updatedAt: new Date().toISOString(),
+  const tourDataFromFirebase = getTourDataFromFirbase(store.getState());
+  if (
+    tourDataFromFirebase?.find((i) => i?.id === itemId)?.status !== 'completed'
+  ) {
+    const itemRef = doc(
+      globalThis.sellerFirebasedb,
+      'users',
+      userId,
+      'checklist',
+      itemId
+    );
+    await updateDoc(itemRef, {
+      status: 'completed',
+      updatedAt: new Date().toISOString(),
+    });
+
+    getTourProgress();
+  }
+  return;
+};
+
+export const resetTourProgress = async (itemIds: string[]) => {
+  const userId = getUserId(store.getState());
+  const batch = writeBatch(globalThis.sellerFirebasedb);
+
+  const now = new Date().toISOString();
+
+  itemIds.forEach((itemId) => {
+    const itemRef = doc(
+      globalThis.sellerFirebasedb,
+      'users',
+      userId,
+      'checklist',
+      itemId
+    );
+    batch.update(itemRef, {
+      status: 'pending',
+      updatedAt: now,
+    });
   });
+
+  await batch.commit();
 
   getTourProgress();
 };

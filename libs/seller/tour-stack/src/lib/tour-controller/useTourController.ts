@@ -14,16 +14,11 @@ export const useTourController = () => {
   const [holdTourRun, setHoldTourRun] = useState<boolean>(false);
   const joyrideRef = useRef(null);
 
-  const [openModal, setOpenModal] = useState(false);
-
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
-
-  const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
-
   const checkDrawerReady = (target: string) => {
     return Boolean(document.querySelector(target));
   };
@@ -46,16 +41,6 @@ export const useTourController = () => {
       }, 300);
     });
   };
-
-  useEffect(() => {
-    if (openCompletionModal) {
-      console.log('openCompletionModal: ', openCompletionModal);
-      setOpenModal(true);
-    } else {
-      setOpenModal(false);
-      console.log('openCompletionModal close: ', openCompletionModal);
-    }
-  }, [openCompletionModal]);
 
   useEffect(() => {
     if (isTourActive) {
@@ -103,15 +88,12 @@ export const useTourController = () => {
       return () => clearInterval(interval);
     }
     return () => {};
-  }, [activeTourTooltipIndex, activeTourModuleIndex]);
+  }, [activeTourTooltipIndex, activeTourModuleIndex, isTourActive]);
 
   return {
     holdTourRun,
     setHoldTourRun,
     joyrideRef,
-    openModal,
-    setOpenModal,
-    openCompletionModal,
     waitForDrawer,
     checkDrawerReady,
   };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronRight, Check } from 'lucide-react';
 
 import { ZoInputText, ZoButton } from '@zonofi/zo-components';
 import {
@@ -13,6 +13,9 @@ import {
   getWorkspaces,
   dispatch,
   updateActiveTourTooltipIndex,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -24,6 +27,7 @@ import {
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import { CustomBeacon, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -120,6 +124,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
   const workspaces = useAppSelector(getWorkspaces);
 
   const isHulkFlow =
@@ -218,32 +225,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   };
 
-  // const handleCategoryChange = (categories: string[]) => {
-  //   setFormData({
-  //     ...formData,
-  //     categories,
-  //   });
-  // };
-  // const handleCategoryChange = (selectedCategories: any) => {
-  //   setFormData({
-  //     ...formData,
-  //     categories: selectedCategories,
-  //   });
-  // };
-  const CustomDropdownIcon = () => (
-    <ChevronDown size={22} style={{ color: '#333', marginRight: '2px' }} />
-  );
   const showCFAError = formData.division && formData.cfas?.length === 0;
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
 
   return !isOtherDetailsOpen ? (
     <div
       className={`joyride-${
         isEdit ? 'edit' : 'add'
-      }-customer-drawer tour-customer-add-drawer`}
+      }-customer-drawer tour-customer-add-drawer tour-customer-edit-drawer`}
       style={{
         height: '100%',
         display: 'flex',
@@ -618,7 +606,17 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             shape="squared"
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
-            onClick={onCancel}
+            onClick={() => {
+              onCancel();
+              isTourActive &&
+                (() => {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                })();
+              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+            }}
           />
           <div style={{ position: 'relative', flex: 1 }}>
             <ZoButton

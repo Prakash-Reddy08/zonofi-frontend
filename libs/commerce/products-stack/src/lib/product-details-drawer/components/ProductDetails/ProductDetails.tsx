@@ -160,6 +160,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
       ? `₹${(productDetails.MRP / 100).toFixed(2)}`
       : '-',
     promotions: productDetails?.promotions,
+    collections: productDetails?.collections,
     boxQuantity: productDetails?.quantity?.toString() || '-',
     categories: productDetails?.categories || [],
     // isFreeProduct: productDetails.isFreeProduct || false

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Typography } from '@mui/material';
 import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
@@ -8,6 +8,7 @@ import {
   ConnectedUsersStatusEnum,
   GetConnectedUsersApiResponse,
 } from '@zonofi/seller-rtk-store';
+import { WabaSetupDrawer } from '@zonofi/seller-components';
 
 import {
   ALL_ROUTES,
@@ -22,6 +23,7 @@ import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
 import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { WABACreateDropdown } from './waba-create-dropdown';
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -65,6 +67,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   updateWahaQrCodeApi,
   setWarningModal,
 }) => {
+  const dropdownRef = useRef(null);
+  const [popup, setPopup] = React.useState(false);
+    const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+  const [wabaSetupDone, setWabaSetupDone] = useState(false);
+  const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
+
+  const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
+
   const navigate = useNavigate();
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -402,6 +412,17 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     );
   };
 
+  React.useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPopup(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
     <div className="whatsapp-manager">
       <Typography
@@ -459,20 +480,33 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="primary-font-semibold">WABA Accounts</span>
-          <div
+          <WABACreateDropdown setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen} setIsWabaOpen={setIsWabaOpen} dropdownRef={dropdownRef} setPopup={setPopup} popup={popup} />
+          {/* <div
             className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
           >
-            <img src={Z_SVGS.Add} alt="add" height={20} width={20} />
+            <img src={SHARED_SVGS.RefreshIconCampaign} alt="add" height={20} width={20} />
             <GetString
-              text={'Connect/Create WABA'}
+              text={'Add WABA'}
               fontSize="16px"
               fontColor="#32A7E8"
               fontStyle="semibold"
             />
-          </div>
+          </div> */}
+          <WabaSetupDrawer 
+                isOpen={isWabaSetupDrawerOpen}
+                onClose={() => {
+                  setIsWabaSetupDrawerOpen(false);
+                }}
+                setWabaSetupStarted={setWabaSetupStarted}
+                wabaSetupStarted={wabaSetupStarted}
+                wabaSetupDone={wabaSetupDone}
+                wabaSetupFailed={wabaSetupFailed}
+                setWabaSetupFailed={setWabaSetupFailed}
+                setWabaSetupDone={setWabaSetupDone}
+              />
         </div>
         <div
           className="whatsapp-manager__accounts-table"
@@ -589,6 +623,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   borderBottom: '1px solid #EEEFF2',
                 }}
               />
+              
+
 
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'WAHA')

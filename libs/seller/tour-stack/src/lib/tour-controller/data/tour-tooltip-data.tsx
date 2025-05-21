@@ -61,6 +61,10 @@ export const TourTooltipData = (
             dispatch(
               updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
             );
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            updateTourProgress(checklistItemId);
           },
           goBack: false,
         },
@@ -158,25 +162,6 @@ export const TourTooltipData = (
         data: {
           step: 2,
           totalSteps: 3,
-          editButton: true,
-          onEditClick: async (
-            e: any,
-            primaryProps: any,
-            backProps: any,
-            skipProps: any
-          ) => {
-            const editCustomerButton = document.querySelector(
-              '.edit-button-customer'
-            ) as HTMLElement;
-            editCustomerButton?.click();
-            try {
-              await waitForDrawer('.joyride-edit-customer-drawer');
-              console.log('drawer data loaded ');
-              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
-            } catch (error) {
-              console.error('Tour progression failed:', error);
-            }
-          },
           buttonName: 'Skip',
           onSkipClick: (
             e: any,
@@ -199,7 +184,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.joyride-edit-customer-drawer',
+        target: '.tour-customer-edit-drawer',
         spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -323,13 +308,17 @@ export const TourTooltipData = (
             skipProps: any
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 3));
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            checklistItemId && updateTourProgress(checklistItemId);
             dispatch(updateShowChecklistCompletionModal(1));
           },
         },
       },
       {
         target: '.tour-customer-add-drawer',
-        spotlightPadding: 5,
+        spotlightPadding: 0,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -346,7 +335,7 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'left-start',
         spotlightClicks: true,
         offset: 0,
         data: {

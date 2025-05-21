@@ -8,6 +8,10 @@ import {
   dispatch,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
+  useOrgsUpdateCustomersMutation,
+  getTourDataFromFirbase,
+  getActiveChecklistItemIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -27,7 +31,7 @@ import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
-
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 export interface CustomerDetailsDrawer {
   open: boolean;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
@@ -70,29 +74,21 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [customerDetails, setCustomerDetails] = useState<any>({});
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [openDrawer, setOpenDrawer] = useState(false);
-  const [teamMembers, setTeamMembers] = useState<any>([]);
+
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
 
   const [isHovered, setIsHovered] = useState(false);
-  const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
+  // const [updateCustomerAPI, updateCustomerAPIResponse] =
+  //   useAddCustomersMutation();
+  const [updateCustomerAPI, updateCustomerResponse] =
+    useOrgsUpdateCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
-
-  useEffect(() => {
-    (window as any).closeCustomerDetailsDrawer = () => {
-      setOpenDrawer(false);
-    };
-    (window as any).openCustomerDetailsDrawer = () => {
-      setOpenDrawer(true);
-    };
-    return () => {
-      delete (window as any).closeCustomerDetailsDrawer;
-    };
-  }, []);
 
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
@@ -160,6 +156,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     updatedCfaDivision: any,
     cfaCode: string
   ) => {
+    console.log(cfaCode, 'return the cfaCode');
     const formatDivisionCodes = (divisions) =>
       divisions?.map((div) => ({ code: div?.code })) || [];
 
@@ -212,7 +209,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     };
 
     try {
-      await createCustomersAPI(payload);
+      await updateCustomerAPI({
+        workspaceId: workspaceId,
+        inviteId: workspaceId || '',
+        body: payload?.customers[0],
+      });
     } catch (error) {
       console.error('Failed to create customer:', error);
     }
@@ -229,7 +230,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           customerDetails={customerDetails}
           setSegmentDrawerType={setSegmentDrawerType}
           setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
-          setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
           assignActionHandler={assignActionHandler}
@@ -339,7 +339,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     <Drawer
       open={open}
       onClose={() => {
-        setOpenDrawer(false);
         setCustomerDetails({});
         closeDrawer();
       }}
@@ -447,6 +446,13 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       updateActiveTourTooltipIndex(currentTourStepIndex + 1)
                     );
                     setIsCustomerDetailsDrawerOpen?.(false);
+                    isTourActive &&
+                      (() => {
+                        const checklistItemId = tourDataFromFirebase?.find(
+                          (tour) => tour.order === currentChecklistItemIndex
+                        )?.id;
+                        checklistItemId && updateTourProgress(checklistItemId);
+                      })();
                   }
                 }}
                 onMouseLeave={handlePressOut}

@@ -522,9 +522,11 @@ export type ThreadsStackParamList = {
   ConversationScreen: {
     // to identify issue thread
     id?: string;
+    fromNotification?: boolean;
   };
   IssueThreadScreen: {
     id: string;
+    fromNotification?: boolean;
   };
   ClosedThreadScreen: undefined;
   MediaScreen: undefined;

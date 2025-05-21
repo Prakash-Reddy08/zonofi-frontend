@@ -186,10 +186,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         ? post({
             authChannel: 'mobile',
             mobile: `091${inputRef?.current?.getTextValue().toString()}`,
+            isSelfOnboarding: false,
           })
         : post({
             authChannel: 'email',
             email: inputRef?.current?.getTextValue(),
+            isSelfOnboarding: false,
           });
     }
   };

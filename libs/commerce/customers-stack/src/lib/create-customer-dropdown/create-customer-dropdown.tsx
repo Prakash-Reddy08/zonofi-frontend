@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Text } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -6,7 +6,6 @@ import {
   CustomerActions,
   updateActiveTourTooltipIndex,
   useAppSelector,
-  updateIsTourActive,
   getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
@@ -14,7 +13,6 @@ import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 
 interface CreateCustomerDropdownProps {
-  dropdownRef: React.RefObject<HTMLDivElement>;
   popup: boolean;
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   setFormEdited: React.Dispatch<React.SetStateAction<boolean>>;
@@ -34,7 +32,6 @@ interface CreateCustomerDropdownProps {
 }
 
 export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
-  dropdownRef,
   popup,
   setPopup,
   setFormEdited,
@@ -50,50 +47,29 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   setBulkInvite,
   setRemoveSegments,
 }) => {
+  const dropdownRef = useRef(null);
+
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   useEffect(() => {
-    // if (popup) {
-    //   if (activeTourTooltipIndex === 6) {
-    //     let el;
-    //     console.log('making tour false in create customer dropdown');
-    //     dispatch(updateIsTourActive(false));
-    //     let waitForElement = setInterval(() => {
-    //       el = document.querySelector('.tour-customer-dropdown-add-button');
-    //       if (el) {
-    //         console.log('found element after add customer : ', el);
-    //         clearInterval(waitForElement);
-    //       }
-    //     }, 300);
-    //   }
-    //   if (activeTourTooltipIndex === 7) {
-    //     dispatch(updateIsTourActive(true));
-    //   }
-    // }
-    // if (activeTourTooltipIndex === 7 && isOpenDrawer.open) {
-    //   let el;
-    //   dispatch(updateIsTourActive(false));
-    //   let waitForElement = setInterval(() => {
-    //     el = document.querySelector('.tour-customer-add-drawer');
-    //     if (el) {
-    //       console.log('found element after add customer click : ', el);
-    //       clearInterval(waitForElement);
-    //     }
-    //   }, 300);
-    // }
-    // if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
-    //   dispatch(updateIsTourActive(true));
-    // }
-  }, [activeTourTooltipIndex, popup, isOpenDrawer]);
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPopup(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
-    <div ref={dropdownRef}>
+    <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-customer-button tour-add-customer-selector"
         onClick={() => {
-          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           setPopup(!popup);
           setFormEdited(false);
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >
         <Button
@@ -147,15 +123,18 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-dropdown-add-button"
             onClick={() => {
               setIsOpenDrawer({ open: true, type: 'new' });
-              setPopup(false);
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-              );
               setSelectedAction(
                 selectedAction === CustomerActions.AddCustomer
                   ? ''
                   : CustomerActions.AddCustomer
               );
+              setTimeout(() => {
+                console.log('is add customer drawer open : ', isOpenDrawer);
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }, 150);
+              setPopup(false);
             }}
           >
             <CustomSvg
