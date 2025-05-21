@@ -134,6 +134,7 @@ export const CustomerFirmDetailsView: React.FC<
   const nonEditableFields = [
     `${Strings.PHONE_NUMBER} *`,
     `${Strings.PHONE_NUMBER} 2`,
+    `${Strings.CUSTOMER_CODE} *`,
   ];
 
   const firmDetails = [

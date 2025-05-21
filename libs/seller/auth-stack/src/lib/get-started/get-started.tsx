@@ -40,7 +40,7 @@ export const GetStarted: React.FC<GetStartedProps> = ({ navigate }) => {
           source={{ uri: Z_SVGS.PharmarackVertical, height: 70, width: 140 }}
         /> */}
         <img
-          src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+          src={Z_SVGS.ZonoLogo}
           style={{
             ...styles.brandLogo,
             width: isPharmConnect ? 140 : 80,

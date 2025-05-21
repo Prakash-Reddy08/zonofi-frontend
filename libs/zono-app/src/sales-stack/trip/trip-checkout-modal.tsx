@@ -49,7 +49,10 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
     };
 
     React.useEffect(() => {
-      if (checkoutResponse.isSuccess) {
+      if (
+        checkoutResponse.isSuccess &&
+        checkoutResponse.data.customerId === customerId
+      ) {
         dispatch(
           updateOngoingTrip({ visitId: null, activeCustomer: undefined })
         );
@@ -62,6 +65,7 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
           })
         );
         setTimeout(onSuccess, 1000);
+        checkoutResponse.reset();
       }
       if (checkoutResponse.isError) {
         dispatch(
@@ -74,6 +78,7 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
             type: ErrorVariants.DANGER,
           })
         );
+        checkoutResponse.reset();
       }
       onClose();
     }, [checkoutResponse, selectedPrincipal?.inviteId]);

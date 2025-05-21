@@ -44,7 +44,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   return isLoading ? (
     <ListShimmerLoader
       height={ACTUAL_HEIGHT * 0.2}
-      width={ACTUAL_WIDTH * 0.9}
+      width={ACTUAL_WIDTH * 0.92}
     />
   ) : (
     <>
@@ -54,8 +54,8 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         estimatedItemSize={100}
         contentContainerStyle={{
           paddingHorizontal: 14,
-          paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
-          paddingBottom: globalStyles.pB20.paddingBottom,
+          paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 10,
+          paddingBottom: globalStyles.pB40.paddingBottom,
           backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}
@@ -79,7 +79,9 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.001}
         ListFooterComponent={
-          paginatedLoading ? <ActivityIndicator size={'large'} /> : null
+          paginatedLoading ? (
+            <ActivityIndicator size={'small'} style={[globalStyles.mT4]} />
+          ) : null
         }
         ListEmptyComponent={() => (
           <EmptyStateView

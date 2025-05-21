@@ -56,6 +56,8 @@ export const UploadOrderFlow = () => {
         {activeStep === 'Upload File' ? (
           <div className="upload-order-file">
             <UploadOrder
+              heading="Upload Customer Bulk file"
+              text=""
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
             />

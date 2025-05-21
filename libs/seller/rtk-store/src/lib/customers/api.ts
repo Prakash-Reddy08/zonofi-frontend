@@ -42,6 +42,14 @@ import {
   CreateCusomerBlukRequest,
   // NewCustomerRequest,
   NewCreateCustomerResponse,
+  CreateAttributeRequest,
+  CreateAttributeResponse,
+  FetchAllAttributesRequest,
+  FetchAllAttributesResponse,
+  FetchSingleAttributeRequest,
+  FetchSingleAttributeResponse,
+  DeleteAttributeRequest,
+  DeleteAttributeResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -421,7 +429,8 @@ export const customersApi = Api.injectEndpoints({
     searchCustomer: builder.query<
       CustomerSearchResponse,
       {
-        includeTeamMembers?: string;
+        includeAttributes?: boolean;
+        includeTeamMembers?: boolean;
         workspaceId: string;
         inviteId: string;
         includeInactive: boolean;
@@ -439,6 +448,7 @@ export const customersApi = Api.injectEndpoints({
             includeCFA: arg.includeCFA,
             customerCode: arg?.customerCode,
             includeTeamMembers: arg?.includeTeamMembers,
+            includeAttributes: arg.includeAttributes,
           },
           method: 'GET',
           ...(arg.isNoCache
@@ -534,6 +544,22 @@ export const customersApi = Api.injectEndpoints({
       query(args) {
         return {
           url: `customer/update/${args.inviteId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
+    orgsUpdateCustomers: builder.mutation<
+      any,
+      {
+        body: CreateCustomerRequest;
+        workspaceId: string;
+        inviteId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/customer/update/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
           body: args.body,
         };
@@ -648,6 +674,68 @@ export const customersApi = Api.injectEndpoints({
         body,
       }),
     }),
+    fetchAllAttributes: builder.query<
+      FetchAllAttributesResponse,
+      FetchAllAttributesRequest
+    >({
+      query: (args) => {
+        return {
+          url: '/hub/orgs/api/customer-attributes/',
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    fetchSingleAttribute: builder.query<
+      FetchSingleAttributeResponse,
+      FetchSingleAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.id}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    createAttribute: builder.mutation<
+      CreateAttributeResponse,
+      CreateAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    updateAttribute: builder.mutation<
+      CreateAttributeResponse,
+      CreateAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.body.id ?? ''}`,
+          method: 'PUT',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    deleteAttribute: builder.query<
+      DeleteAttributeResponse,
+      DeleteAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.id}`,
+          method: 'DELETE',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -684,6 +772,7 @@ export const {
   useAssignCustomerGroupsMutation,
   useCreateCustomerMutation,
   useUpdateCustomersMutation,
+  useOrgsUpdateCustomersMutation,
   useLazyGetAllAssignedCustomersQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
@@ -693,4 +782,9 @@ export const {
   useAddCustomersMutation,
   useLazyGetCustomerFilterQuery,
   useCreateNewCustomerMutation,
+  useCreateAttributeMutation,
+  useUpdateAttributeMutation,
+  useLazyDeleteAttributeQuery,
+  useLazyFetchAllAttributesQuery,
+  useLazyFetchSingleAttributeQuery,
 } = customersApi;

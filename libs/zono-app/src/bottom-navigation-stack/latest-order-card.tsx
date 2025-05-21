@@ -24,7 +24,6 @@ import {
   getOrderStyle,
 } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { OrderTagChip } from '../order-stack';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
@@ -64,43 +63,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   const extraTagsCount = orderItem?.tags.length - 3;
 
   const isSelected = selectedIds?.includes(String(orderItem?.id));
-  const leftIcon = isSelectable ? (
-    <Icon
-      type={'material-community'}
-      name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
-      color={
-        isSelected
-          ? colors['lightTheme'].black
-          : colors['lightTheme'].textSecondaryGRey
-      }
-      size={20}
-      style={[]}
-    />
-  ) : (
-    <View
-      style={[globalStyles.alignSelfFlexStart, !isLatest && globalStyles.mB4]}
-    >
-      <View>
-        <SVGS.LatestOrder />
-        <View
-          style={[
-            {
-              position: 'absolute',
-              bottom: 0,
-              right: 0,
-              backgroundColor: colors['lightTheme'].white,
-              width: 18,
-              height: 18,
-            },
-            globalStyles.flexRowAlCenterJcCenter,
-            globalStyles.borderRd4,
-          ]}
-        >
-          {getOrderSvg(importSource?.text)}
-        </View>
-      </View>
-    </View>
-  );
 
   return isLoading ? (
     <ListShimmerLoader
@@ -161,9 +123,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold14,
-                    {
-                      color: colors['lightTheme'].textFour,
-                    },
+                    { color: colors['lightTheme'].textFour },
                   ]}
                 >
                   {Strings.VIEW_ALL}
@@ -173,8 +133,44 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           )}
 
           <View style={[getStyles(isLatest).firstSection]}>
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
-              {leftIcon}
+            <View
+              style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.gap16]}
+            >
+              {isSelectable ? (
+                isSelected ? (
+                  <SVGS.SquareSelected />
+                ) : (
+                  <SVGS.SquareUnselected />
+                )
+              ) : (
+                <></>
+              )}
+              <View
+                style={[
+                  globalStyles.alignSelfFlexStart,
+                  !isLatest && globalStyles.mB4,
+                ]}
+              >
+                <View>
+                  <SVGS.LatestOrder />
+                  <View
+                    style={[
+                      globalStyles.posAbsolute,
+                      globalStyles.posBottom0,
+                      globalStyles.posRight0,
+                      {
+                        backgroundColor: colors['lightTheme'].white,
+                        width: 18,
+                        height: 18,
+                      },
+                      globalStyles.flexRowAlCenterJcCenter,
+                      globalStyles.borderRd4,
+                    ]}
+                  >
+                    {getOrderSvg(importSource?.text)}
+                  </View>
+                </View>
+              </View>
               <View style={globalStyles.gap4}>
                 <Text
                   numberOfLines={1}

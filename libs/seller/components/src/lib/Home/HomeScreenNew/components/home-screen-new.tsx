@@ -1,77 +1,177 @@
-import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useState } from 'react';
 import './home-screen-new.scss';
-import { SHARED_PNGS } from '@zonofi/shared';
-import { Socket } from 'socket.io-client';
-import usertour from 'usertour.js';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { LinearProgress } from '@mui/material';
+import {
+  getActiveTourModuleIndex,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
+  getToken,
+  getTourDataFromFirbase,
+  getWorkspaceId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import WabaSetupDrawer from '../waba-setup-drawer/wabaSetupDrawer';
+import { getConfigValue } from '@zonofi/common';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { ChecklistCards } from './checklist-cards';
+import {
+  resetTourProgress,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 export interface HomeScreenNewProps {
-  onClick: (item: any) => void;
-  userId: string;
-  emitChecklistEvents: ({
-    socket,
-    sessionId,
-    checklistItem,
-    userID,
-    path,
-  }: {
-    socket: Socket;
-    sessionId: string;
-    checklistItem: any;
-    userID: string;
-    path: string;
-  }) => void;
-  checklistItem: any;
-  sessionId: any;
   newSellerName: string;
-  cachedChecklistItems: any[];
-  setCachedChecklistItems: (items: any[]) => void;
-  stepStates: any[];
-  setStepStates: (items: any[]) => void;
+}
+
+export interface ERPEventResponse {
+  sellerWorkspaceId: string;
+  data: Data;
+  eventType: string;
+  entityName: string;
+}
+
+export interface Data {
+  fileName: string;
+  workspaceId: string;
+  erpSyncBatchId: string;
+  message: string;
+  requestId: string;
 }
 
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
-  onClick,
   newSellerName,
-  cachedChecklistItems,
-  stepStates,
-  setStepStates,
-  userId,
 }) => {
-  const [activeChecklistItem, setActiveChecklistItem] = useState<string | null>(
-    () => {
-      try {
-        return cachedChecklistItems[0]?.id;
-      } catch (e) {
-        console.error('cached checklist items not found : ', e);
-        return null;
-      }
-    }
-  );
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const accessToken = useAppSelector(getToken);
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
-  const getIsCompleted = (id: string) => {
-    const step = stepStates.find((s) => s.id === id);
-    return step?.isCompleted || false;
+  const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+  const [wabaSetupDone, setWabaSetupDone] = useState(false);
+  const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
+
+  const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
+
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
+  const onResetTour = () => {
+    resetTourProgress(tourDataFromFirebase?.map((i) => i?.id));
   };
 
-  const handleStepClick = async (item: any) => {
-    await onClick(item);
+  // Add this function to calculate completion percentage
+  const calculateCompletionPercentage = () => {
+    if (tourDataFromFirebase && tourDataFromFirebase?.length === 0) {
+      return 0;
+    }
+
+    const totalSteps = tourDataFromFirebase.length; // Total number of main checklist items
+    const completedSteps = tourDataFromFirebase.filter(
+      (value) => value.status === 'completed'
+    ).length;
+    let res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
   };
 
   useEffect(() => {
-    if (activeChecklistItem && cachedChecklistItems) {
-      console.log('testing checklist items : ', cachedChecklistItems);
-      const index = cachedChecklistItems.findIndex(
-        (item) => item.id === activeChecklistItem
-      );
-      if (getIsCompleted(activeChecklistItem)) {
-        if (index < cachedChecklistItems.length - 1) {
-          const newIndex = index + 1;
-          setActiveChecklistItem(cachedChecklistItems[newIndex]?.id);
-        }
+    console.log('useEffect running eventListener');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+
+            onopen: async (res) => {
+              console.log('connection established eventListener');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: eventListener ', event);
+              console.log('event.data: eventListener ', event?.data);
+              if (!event?.data?.length) {
+                return;
+              }
+              const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+              // const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+
+              console.log('eventResponse: ', eventResponse);
+              if (eventResponse?.eventType === 'START') {
+                setWabaSetupStarted(true);
+              }
+              if (eventResponse?.eventType === 'FINISH') {
+                setWabaSetupDone(true);
+              }
+              if (
+                eventResponse?.eventType === 'FAILED' ||
+                eventResponse?.eventType === 'ERROR' ||
+                eventResponse?.eventType === 'CANCEL'
+              ) {
+                setWabaSetupFailed(true);
+              }
+              // onRefreshList();
+            },
+            onclose() {
+              console.log('Connection closed by the server eventListener');
+              console.log('aborting connection eventListener');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered eventListener');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: eventListener ', error);
+        console.log('aborting connection eventListener');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
       }
+    };
+
+    fetchData();
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      activeTourTooltipIndex === 0 &&
+      activeTourModuleIndex === 2 &&
+      isTourActive
+    ) {
+      setIsWabaSetupDrawerOpen(true);
     }
-  }, [stepStates, cachedChecklistItems]); // Re-run when stepStates change
+  }, [activeTourModuleIndex, activeTourTooltipIndex, isTourActive]);
 
   return (
     <div className="home-screen-new primary-font-regular">
@@ -96,6 +196,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               <span role="img" aria-label="rocket">
                 🚀
               </span>
+              <button onClick={onResetTour}>Reset Tour</button>
             </span>
             <span className="home-screen-new-container-body-header-subheading">
               Follow the steps in sequence, clicking Create to complete each
@@ -103,71 +204,65 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
             </span>
           </div>
 
-          <div className="home-screen-new-container-body-steps">
-            {cachedChecklistItems?.map((item, idx) => {
-              console.log('testing checklist-items from map : ', item);
-              const isCompleted = getIsCompleted(item.id);
-
-              return (
-                <div
-                  key={item.id}
-                  className={`${
-                    activeChecklistItem === item?.id
-                      ? 'border-container-selected'
-                      : 'border-container'
-                  }`}
-                >
-                  <div
-                    className={`home-screen-new-container-body-steps-item`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveChecklistItem(item?.id);
-                    }}
-                  >
-                    <div className="home-screen-new-container-body-steps-item-body">
-                      <span className="home-screen-new-container-body-steps-item-body-label">
-                        Step {idx + 1}
-                      </span>
-
-                      <div className="home-screen-new-container-body-steps-item-body-container">
-                        <img
-                          src={SHARED_PNGS[item?.imageKey]}
-                          alt=""
-                          className="home-screen-new-container-body-steps-item-body-container-image"
-                        />
-                        <div className="home-screen-new-container-body-steps-item-body-container-text">
-                          <span className="home-screen-new-container-body-steps-item-body-container-text-heading primary-font-semibold">
-                            {item?.name}
-                          </span>
-                          <span className="home-screen-new-container-body-steps-item-body-container-text-subheading">
-                            {item?.description}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <ZoButton
-                      label={item?.buttonName}
-                      disabled={
-                        !(activeChecklistItem === item?.id) || isCompleted
-                      }
-                      onClick={async (e) => {
-                        e.stopPropagation();
-                        await handleStepClick(item);
-                      }}
-                      className={`home-screen-new-container-body-steps-item-button ${
-                        activeChecklistItem === item?.id
-                          ? 'button-selected'
-                          : ''
-                      } ${isCompleted ? 'button-completed' : ''}`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+          <div className="home-screen-new-container-body-progress-bar">
+            <LinearProgress
+              variant="determinate"
+              value={calculateCompletionPercentage()}
+              sx={{
+                width: '100%',
+                height: '10px',
+                zIndex: 5,
+                borderRadius: '50px',
+                backgroundColor: '#CCEFE0',
+                '& .MuiLinearProgress-bar': {
+                  backgroundColor: '#2ABB7F',
+                  borderRadius: '50px',
+                },
+              }}
+            />
+            <div
+              style={{
+                display: 'flex',
+                gap: '2px',
+                zIndex: 6,
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CheckComp}
+                width={16}
+                height={16}
+                colors={{ fill: '#2ABB7F' }}
+              />
+              <span
+                className="primary-font-semibold"
+                style={{
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  color: 'black',
+                }}
+              >
+                {calculateCompletionPercentage()}% complete
+              </span>
+            </div>
           </div>
+
+          <ChecklistCards />
         </div>
       </div>
+      <WabaSetupDrawer
+        isOpen={isWabaSetupDrawerOpen}
+        onClose={() => {
+          setIsWabaSetupDrawerOpen(false);
+        }}
+        setWabaSetupStarted={setWabaSetupStarted}
+        wabaSetupStarted={wabaSetupStarted}
+        wabaSetupDone={wabaSetupDone}
+        wabaSetupFailed={wabaSetupFailed}
+        setWabaSetupFailed={setWabaSetupFailed}
+        setWabaSetupDone={setWabaSetupDone}
+      />
     </div>
   );
 };

@@ -141,8 +141,8 @@ const DivisionComponent = (props: {
                   </span>
                 </span>
                 <span className='mobile_divisionNumber'>
-                  <span className="mobile">+91 7893541511</span>
-                  <span className="pointer">•</span>
+                  {/* <span className="mobile">+91 7893541511</span>
+                  <span className="pointer">•</span> */}
                   <span className="divisionnumber">
                     {props.data.divisions.length} Divisions
                   </span>

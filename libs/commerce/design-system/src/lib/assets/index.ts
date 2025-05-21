@@ -180,7 +180,9 @@ import Invoice from './svgs/invoice.svg';
 import RemoveIcon from './svgs/remove-icon.svg';
 import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
 import NoProductSVG from './svgs/NoproductSVG.svg';
-
+import MenuIcon from './svgs/menu-icon.svg';
+import AddImage from './svgs/add-image.svg';
+import DragMoveGrab from './svgs/drag-move-grab.svg';
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   EscIcon: EscIcon,
@@ -241,7 +243,7 @@ export const SVGS = {
   DefaultCheck: DefaultCheck,
   Checked: Checked,
   Map: Map,
-
+  MenuIcon,
   New: New,
   offer: offer,
   Special: Special,
@@ -355,6 +357,8 @@ export const SVGS = {
   RemoveIcon,
   UploadHistory,
   NoProductSVG,
+  AddImage,
+  DragMoveGrab,
 };
 
 export const PNGS = {

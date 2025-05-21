@@ -1,5 +1,10 @@
 import React from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
+import {
+  LayoutChangeEvent,
+  Platform,
+  View,
+  TouchableOpacity,
+} from 'react-native';
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
@@ -7,28 +12,31 @@ import {
 } from '@react-navigation/drawer';
 import { Text, Avatar } from '../common';
 import {
+  DevicePlatform,
   dispatch,
   getUserData,
+  getUserId,
   getWorkspace,
   logOut,
   store,
   useAppSelector,
   useGetLoggedInUserType,
   useLogoutMutation,
+  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
-import { Divider } from 'react-native-paper';
-import { TouchableOpacity } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
-import { InviteUserType } from '../types';
+import { AppName, InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
 import { Strings } from '../locales';
+import { upperCase } from 'lodash';
 
 interface SideDrawerProps extends DrawerContentComponentProps {
   onLanguageSelectionPress: () => void;
@@ -44,12 +52,15 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
     email,
     mobile,
   } = useAppSelector(getUserData);
-
   const workspace = getWorkspace(store.getState());
-  const [height, setHeight] = React.useState(50);
+  const userId = useAppSelector(getUserId);
   const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
-  const [logout] = useLogoutMutation();
+  const [logoutApi] = useLogoutMutation();
+  const [updateFCMToken] = useUpdateFCMTokenMutation();
+
+  const [height, setHeight] = React.useState(50);
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
@@ -77,9 +88,26 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
     return tag;
   }, [workspaceRoles, loggedInUserType]);
 
-  const onLogout = () => {
-    logout();
-    dispatch(logOut());
+  const handleLogout = async () => {
+    try {
+      await logoutApi().unwrap();
+      await updateFCMToken({
+        appName: AppName.SELLER,
+        devicePlatform: upperCase(Platform.OS) as DevicePlatform,
+        token: '',
+        userId: userId,
+        deviceId: '',
+        sellerWorkspaceId: workspace?.id,
+      }).unwrap();
+    } finally {
+      setTimeout(() => {
+        dispatch(logOut());
+        props.navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+          screen: ZONOAPPROUTES.LOGIN_SCREEN,
+        });
+        setIsLoggingOut(false);
+      }, 100);
+    }
   };
 
   const topItem = [
@@ -124,7 +152,10 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
-      onPress: onLogout,
+      onPress: () => {
+        setIsLoggingOut(true);
+        handleLogout();
+      },
       color: colors['lightTheme'].danger,
     },
   ];
@@ -266,7 +297,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
           {topItem.map((item, index) => (
             <DrawerItem
               key={index}
-              label={({ focused }) => (
+              label={() => (
                 <Text
                   style={[
                     globalStyles.ttHovesMedium18,
@@ -285,23 +316,43 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
           {bottomItem.map((item, index) => (
             <DrawerItem
               key={index}
-              label={({ focused }) => (
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium18,
-                    { color: item?.color || colors['lightTheme'].darkGrey },
-                  ]}
-                >
-                  {item.name}
-                </Text>
+              label={() => (
+                <View>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium18,
+                      {
+                        color: item?.color || '#626F86',
+                        opacity: isLoggingOut ? 0.5 : 1,
+                      },
+                    ]}
+                  >
+                    {item.name}
+                  </Text>
+                  {isLoggingOut && (
+                    <ActivityIndicator
+                      size="small"
+                      color={item?.color || '#626F86'}
+                      style={[
+                        globalStyles.posAbsolute,
+                        globalStyles.alignSelfCenter,
+                        globalStyles.justifyContentCenter,
+                        globalStyles.posTop0,
+                        globalStyles.posBottom0,
+                      ]}
+                    />
+                  )}
+                </View>
               )}
-              icon={({ focused }) => item.icon}
+              icon={() => item.icon}
               onPress={item.onPress}
+              pressColor={colors['lightTheme'].white}
             />
           ))}
+
           <DrawerItem
             pressColor={colors['lightTheme'].white}
-            label={({ focused }) => (
+            label={() => (
               <Text
                 style={[
                   globalStyles.ttHovesRegular16,
@@ -346,11 +397,7 @@ const BackButton = () => {
         type={'entypo'}
         color={colors['lightTheme'].white}
         size={18}
-        style={[
-          {
-            right: 30,
-          },
-        ]}
+        style={{ right: 30 }}
       />
     </View>
   );

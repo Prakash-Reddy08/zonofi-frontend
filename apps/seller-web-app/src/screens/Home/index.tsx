@@ -17,6 +17,7 @@ import {
   QueryBizUserResponse,
   useLazyGetWorkspaceQuery,
   getWorkspaces,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -24,8 +25,10 @@ import {
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
-import usertour from 'usertour.js';
+// import usertour from 'usertour.js';
+// import usertour from 'usertour.js';
 import { useHome } from './useHome';
+import { initializeUserChecklist } from '@zonofi/shared';
 
 declare global {
   interface Window {
@@ -35,17 +38,7 @@ declare global {
 }
 
 export const HomeLayout = () => {
-  const {
-    handleUpdate,
-    checklistItem,
-    sessionId,
-    emitChecklistEvents,
-    cachedChecklistItems,
-    setCachedChecklistItems,
-    stepStates,
-    setStepStates,
-    userID,
-  } = useHome();
+  const { userID } = useHome();
 
   const userType = useGetLoggedInUserType();
   const USER_ID = useAppSelector(getUserId);
@@ -65,6 +58,7 @@ export const HomeLayout = () => {
   const [newHomeScreen, setNewHomeScreen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
+  const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
@@ -112,7 +106,8 @@ export const HomeLayout = () => {
 
   useEffect(() => {
     if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
-      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
       console.log('triggered');
       console.log(
         'USER_ID, NX_ENV, token : ',
@@ -120,17 +115,9 @@ export const HomeLayout = () => {
         process.env.NX_APP_ENV,
         process.env.NX_USERTOUR_ENV_TOKEN_QA
       );
-      if (isAuthenticated) {
-        usertour.identify(USER_ID).then((res) => {
-          console.log('usertour identify response : ', res);
-          console.log(
-            'usertour is user identified : ',
-            usertour.isIdentified()
-          );
-        });
-      }
     } else {
-      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
       console.log('triggered prod');
       console.log(
         'USER_ID, NX_ENV, token : ',
@@ -138,46 +125,34 @@ export const HomeLayout = () => {
         process.env.NX_APP_ENV,
         process.env.NX_USERTOUR_ENV_TOKEN_PROD
       );
-      if (isAuthenticated) {
-        usertour.identify(USER_ID).then((res) => {
-          console.log('usertour indentify response : ', res);
-        });
-      }
-      console.log('usertour is user identified : ', usertour.isIdentified());
     }
   }, [USER_ID]);
 
   useEffect(() => {
-    if (workspaces) {
-      console.log('workspaces response : ', workspaces);
-      setNewSellerName(workspaces?.[0]?.businessDetails?.companyName);
+    if (workspace && workspaces && USER_ID) {
+      console.log('workspaces response : ', workspace);
+      setNewSellerName(workspace?.spaceName);
       const shouldNewHomePageBeRendered =
         workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
       if (shouldNewHomePageBeRendered) {
         setNewHomeScreen(true);
+        if (isAuthenticated) {
+          (async () => {
+            await initializeUserChecklist(USER_ID);
+          })();
+        }
       } else {
         setNewHomeScreen(false);
       }
     }
-  }, [workspaces]);
+  }, [workspaces, workspace, USER_ID]);
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
       ) : newHomeScreen ? (
-        <HomeScreenNew
-          onClick={handleUpdate}
-          checklistItem={checklistItem}
-          sessionId={sessionId}
-          emitChecklistEvents={emitChecklistEvents}
-          newSellerName={newSellerName}
-          cachedChecklistItems={cachedChecklistItems}
-          setCachedChecklistItems={setCachedChecklistItems}
-          stepStates={stepStates}
-          setStepStates={setStepStates}
-          userId={userID}
-        />
+        <HomeScreenNew newSellerName={newSellerName} />
       ) : (
         <CompanyHome />
       )}

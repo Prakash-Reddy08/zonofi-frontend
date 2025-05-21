@@ -26,6 +26,7 @@
 
 // import { WabaUserDrawer } from './components/WabaUserDrawer';
 // import { GetString } from '@zonofi/zo-components';
+import React from 'react';
 
 export const WabaUserScreen: React.FC = () => {
   //   const tabs = ['WABA List', 'Master Templates'];

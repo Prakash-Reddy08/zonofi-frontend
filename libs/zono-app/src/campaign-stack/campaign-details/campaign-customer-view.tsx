@@ -179,7 +179,7 @@ const CampaignCustomerViewComponent: React.FC<
             ListFooterComponent={
               isPaging ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].black}
                 />
               ) : null

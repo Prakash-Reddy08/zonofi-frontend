@@ -203,6 +203,7 @@ export interface CustomersByOrderValueRequest {
     district?: [];
     pinCode?: [];
     salesTeamMemberId?: [];
+    customerId?: [];
   };
   orderBy?: {
     column: string;
@@ -439,6 +440,7 @@ export interface CustomerCfaReportRequest {
   pageSize?: number;
   cfaIds?: string[];
   slot?: string[];
+  inviteIds?: string[];
   filters?: {
     cfaIds?: string[];
     customerIds?: string[];
@@ -803,6 +805,7 @@ export interface SalesLeaderboardReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
+  noPagination?: boolean;
   orderBy?: {
     column?: string;
     order?: string;
@@ -890,6 +893,7 @@ export interface CustomerReportDownloadRequest {
     pinCode?: [];
     salesTeamMemberId?: [];
   };
+  optionalFields: string[];
 }
 
 export interface PaymentsReportDownloadRequest {
@@ -1080,9 +1084,11 @@ export interface SalesTeamCheckinReportDownloadRequest {
   pageNo?: number;
   pageSize?: number;
   format: string;
+  noPagination?: boolean;
   filters: {
     customerIds: string[];
     teamMemberIds: string[];
+    range: number;
   };
 }
 
@@ -1314,6 +1320,7 @@ export interface SegmentAnalysisResponse {
   id: string;
   currPercent: string;
   percentInc: string;
+  companyName?: string;
 }
 
 export interface AppliedFilterItem {

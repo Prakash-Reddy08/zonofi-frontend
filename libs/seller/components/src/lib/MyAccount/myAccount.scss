@@ -1,7 +1,7 @@
-.myAccountSection {
+.account-page {
   padding: 0;
   width: 98.6%;
-  margin: 10px 0 0 10px;
+  margin: 10px 0 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -12,6 +12,17 @@
       transparent 70%
     ),
     radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
+
+  .my-account-section {
+    display: flex;
+    overflow: scroll;
+  }
+
+  .credits-section {
+    display: flex;
+    overflow-y: hidden;
+    flex: 1;
+  }
 
   .cards-container {
     display: flex;

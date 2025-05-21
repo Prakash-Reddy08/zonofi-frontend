@@ -200,6 +200,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             fontSize="14px"
             fontColor="#32A7E8"
             style={globalStyles.mL2}
+            className="tour-campaign-edit-button"
           />
         </div>
       )}

@@ -92,9 +92,13 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
       </View>
       <View>
         {insights.map((insightItems, insightKey) => (
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+          <View
+            style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}
+            key={insightKey}
+          >
             {insightItems.map((item, key) => (
               <HeaderWithSub
+                key={key}
                 header={item.text}
                 containerStyle={[
                   globalStyles.flex1,

@@ -307,7 +307,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                 key={timerKey}
                 until={error?.locked?.timeLeft ? 0 : 120}
                 digitStyle={styles.digitStyle}
-                digitTxtStyle={[
+                digitTextStyle={[
                   globalStyles.ttHovesMedium14,
                   { color: colors['lightTheme'].textSecondary },
                 ]}
@@ -320,13 +320,11 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                   }
                   setOtp('');
                 }}
-                separatorStyle={[
-                  globalStyles.ttHovesRegular10,
-                  {
-                    color: colors['lightTheme'].grey,
-                    marginTop: 2,
-                  },
-                ]}
+                separatorStyle={{
+                  ...globalStyles.ttHovesRegular10,
+                  color: colors['lightTheme'].grey,
+                  marginTop: 2,
+                }}
                 timeToShow={['M', 'S']}
                 showSeparator
                 timeLabels={{ m: '', s: '' }}

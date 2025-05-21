@@ -1,6 +1,10 @@
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ChatSVGS, useUpdateLastVisitedTime } from '@zonofi/chats-common';
+import {
+  ChatSVGS,
+  useGetChannelDetails,
+  useUpdateLastVisitedTime,
+} from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
@@ -24,6 +28,7 @@ import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
+import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
 import { Strings } from '../../locales';
 import { isUndefined } from 'lodash';
@@ -37,12 +42,14 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   data,
   onActiveCheckIn,
 }) => {
+  const pubnub = usePubNub();
   const navigation = useNavigation();
   const loggedInUser = useGetLoggedInUserType();
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
+  const { getChannelDetails } = useGetChannelDetails({});
   const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const {
@@ -87,6 +94,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const onPress = () => {
     // Update the current channel ID
+    getChannelDetails(channelId);
     dispatch(updateCurrentChannel(channelId));
 
     if (isCustomerThread) {

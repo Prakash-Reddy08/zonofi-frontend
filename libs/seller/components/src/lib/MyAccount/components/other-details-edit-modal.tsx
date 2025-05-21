@@ -1,11 +1,16 @@
 import React from 'react';
 import { Modal } from './modal';
 import { ZoSelect } from '@zonofi/zo-components';
-import { currencyOptionsNew, timeZoneOptions } from '../constants';
+import {
+  currencyOptionsNew,
+  languageOptionsNew,
+  timeZoneOptions,
+} from '../constants';
 import './other-details-edit-modal.scss';
 interface otherDetails {
   timeZone: string;
   currency: string;
+  language: string;
 }
 
 interface OtherDetailsEditModalProps {
@@ -64,6 +69,18 @@ export const OtherDetailsEditModal: React.FC<OtherDetailsEditModalProps> = ({
             setDetails({ ...details, timeZone: selectedValue });
           }}
           placeholder="Select Time Zone"
+        />
+        <ZoSelect
+          title="Language"
+          options={languageOptionsNew.map((option) => ({
+            value: option.value,
+            label: option?.label,
+          }))}
+          value={details.language}
+          onSelectValue={(selectedValue) => {
+            setDetails({ ...details, language: selectedValue });
+          }}
+          placeholder="Select Language"
         />
       </div>
     </Modal>

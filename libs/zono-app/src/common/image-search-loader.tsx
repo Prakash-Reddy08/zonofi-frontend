@@ -58,7 +58,7 @@ export const ImageSearchLoader: React.FC<ImageSearchLoaderProps> = ({
           <>
             <ActivityIndicator
               color={colors['lightTheme'].lynxBlue}
-              size={'large'}
+              size={'small'}
             />
             <Text
               style={[

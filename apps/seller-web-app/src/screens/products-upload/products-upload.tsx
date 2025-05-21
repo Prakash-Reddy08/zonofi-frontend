@@ -1,6 +1,10 @@
 import React from 'react';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import { ColumnMapping, ErpOrderCustomersList } from '@zonofi/seller-erp-stack';
+import {
+  ColumnMapping,
+  ColumnMappingWarningModal,
+  ERPProductsPreview,
+} from '@zonofi/seller-erp-stack';
 import { UploadOrder } from '@zonofi/seller-design-system';
 import { useProductUpload } from './use-product-upload';
 import './products-upload.scss';
@@ -8,37 +12,25 @@ import './products-upload.scss';
 export const ProductsUpload: React.FC = () => {
   const {
     activeStep,
-    setActiveStep,
-    setSteps,
     steps,
     onFileUpload,
     onClickBack,
     uploadFileResponse,
     columns,
     listData,
-    setListData,
     onSelectValue,
     isScreenLoading,
     options,
-    setOptions,
     headerColumnData,
     columnData,
     rowData,
-    onSubmit,
     updateColumnMappingAPIResponse,
     mappedValue,
     totalValue,
     percentage,
-    pageNo,
-    pageSize,
-    setPageNo,
-    setPageSize,
-    fetchRecordsAPIResponse,
-    productsColumn,
-    getProductListData,
-    createBulkProduct,
-    updateRecordAPIResponse,
-    erpBatchDetailsAPIResponse,
+    onUpdateColumnMapping,
+    showWarning,
+    setShowWarning,
   } = useProductUpload();
 
   return (
@@ -58,49 +50,41 @@ export const ProductsUpload: React.FC = () => {
         {activeStep === 'Upload File' ? (
           <div className="upload-products-file">
             <UploadOrder
+              heading="Upload Product Bulk file"
+              text="No customers have been added yet. You’ll need to select a customer to start adding products to the cart."
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
             />
           </div>
         ) : activeStep === 'Column Mapping' ? (
-          isScreenLoading ? (
-            <TableSkeleton columnCount={5} />
-          ) : (
-            <ColumnMapping
-              onSubmit={onSubmit}
-              columns={columns}
-              listData={listData}
-              onSelectValue={onSelectValue}
-              activeMaster={'Products'}
-              options={options}
-              headerColumnData={headerColumnData}
-              columnData={columnData}
-              rowData={rowData}
-              updatingMap={updateColumnMappingAPIResponse?.isLoading}
-              mappedValue={mappedValue}
-              totalValue={totalValue}
-              percentage={percentage}
-            />
-          )
-        ) : activeStep === 'Products Mapping' ? (
-          fetchRecordsAPIResponse?.isLoading ||
-          erpBatchDetailsAPIResponse?.isLoading ? (
-            <TableSkeleton columnCount={5} />
-          ) : (
-            <ErpOrderCustomersList
-              pageNo={pageNo}
-              setPageNo={setPageNo}
-              pageSize={pageSize}
-              onSelectPage={setPageSize}
-              columns={productsColumn}
-              fetchRecordsAPIResponse={fetchRecordsAPIResponse}
-              getCustomersListData={getProductListData}
-              onClick={createBulkProduct}
-              updateRecordAPIResponse={updateRecordAPIResponse}
-            />
-          )
+          <ColumnMapping
+            onSubmit={() => setShowWarning(true)}
+            columns={columns}
+            listData={listData}
+            onSelectValue={onSelectValue}
+            activeMaster={'Products'}
+            options={options}
+            headerColumnData={headerColumnData}
+            columnData={columnData}
+            rowData={rowData}
+            updatingMap={updateColumnMappingAPIResponse?.isLoading}
+            mappedValue={mappedValue}
+            totalValue={totalValue}
+            percentage={percentage}
+          />
+        ) : activeStep === 'Products' ? (
+          <ERPProductsPreview erpBatchId={uploadFileResponse?.data?.id} />
+        ) : isScreenLoading ? (
+          <TableSkeleton columnCount={5} />
         ) : null}
       </div>
+      {showWarning && (
+        <ColumnMappingWarningModal
+          open={showWarning}
+          onClose={() => setShowWarning(false)}
+          onSubmit={(isChecked) => onUpdateColumnMapping(isChecked)}
+        />
+      )}
     </div>
   );
 };

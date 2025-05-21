@@ -17,6 +17,9 @@ const MIMEMAP: Record<string, string> = {
   csv: 'text/csv',
   pdf: 'application/pdf',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
 };
 
 const REQUEST_PERMISSION_NOTIFICATION = {

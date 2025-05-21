@@ -18,6 +18,8 @@ import {
   Products,
   usePostProductDetailsMutation,
   getPrincipalWorkspaceDetails,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import {
@@ -56,6 +58,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
@@ -156,7 +161,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
             : imageFile?.file.type,
-        subType: 'featured',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
@@ -303,7 +307,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       const updateBody = {
         parentSku: productVariant.sku,
         name: productVariant.name,
-        id: productId,
+        id: existingProduct?.id,
         productVariants: [updatedVariant],
         productAttributes: [
           {
@@ -378,7 +382,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         />
         <h2 className="empty-state-title">No Product Images Yet</h2>
         <p className="empty-state-description">
-          Showcase your product with images to give customers a clearer view.
+          Add images to showcase your product and help customers get a better
+          look.
         </p>
 
         <div className="dropdown-wrapper">
@@ -398,11 +403,12 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             className="add-image-btn"
             onClick={() => {
               // setShowEmptyState(false);
-              setIsDropdownOpen(!isDropdownOpen);
+              ![2, 3].includes(currentTourStepIndex) &&
+                setIsDropdownOpen(!isDropdownOpen);
               handleUploadClick();
             }}
           >
-            <Upload size={18} />
+            <img src={SVGS.AddImage} alt="Add Image" />
             Add Image
           </button>
 
@@ -533,7 +539,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               return (
                 <div key={item.filename} className="media-item">
                   <div className="media-item-drag">
-                    <GripVertical size={16} />
+                    {/* <GripVertical size={16} /> */}
+                    <img src={SVGS.DragMoveGrab} alt="Grip" />
                   </div>
 
                   <div className="media-item-preview">
@@ -587,14 +594,23 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                             : 'transparent',
                         cursor: 'pointer',
                       }}
-                      onClick={handleKebabClick}
+                      onClick={(e) => {
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          handleKebabClick(e);
+                      }}
                       onMouseEnter={() => {
-                        setKebabMenuHovered(`images${idx}`);
-                        setHoveredItemIndex(idx);
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          (() => {
+                            setKebabMenuHovered(`images${idx}`);
+                            setHoveredItemIndex(idx);
+                          })();
                       }}
                       onMouseLeave={() => {
-                        setKebabMenuHovered(null);
-                        setHoveredItemIndex(null);
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          (() => {
+                            setKebabMenuHovered(null);
+                            setHoveredItemIndex(null);
+                          })();
                       }}
                     >
                       <CustomSvg

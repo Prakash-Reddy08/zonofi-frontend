@@ -301,6 +301,13 @@ export const useMessageBotWelcomeSetting = () => {
     }
   }, [updateBotDetailsAPIResponse]);
 
+  const isSaveDisabled = useMemo(() => {
+    return (
+      !botDetails?.message?.en?.trim() ||
+      !botDetails?.message?.hi?.trim() ||
+      selectedOptions?.length === 0
+    );
+  }, [botDetails, selectedOptions]);
   console.log(botDetails);
 
   return {
@@ -320,5 +327,6 @@ export const useMessageBotWelcomeSetting = () => {
     selectedLanguage,
     setSelectedLanguage,
     languageOptions,
+    isSaveDisabled,
   };
 };

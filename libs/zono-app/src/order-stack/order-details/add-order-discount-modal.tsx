@@ -1,7 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { amountValidate, getCalculatedAmount } from '@zonofi/common';
-import { camelCase, isEmpty, startCase } from 'lodash';
-import React, { Ref, useCallback, useMemo } from 'react';
+import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
+import React, { Ref, useCallback, useEffect, useMemo } from 'react';
 import {
   Keyboard,
   KeyboardEventListener,
@@ -15,7 +15,11 @@ import { Strings } from '../../locales';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';
-import { ComOrderData, ComOrderDataLine } from '@zonofi/seller-rtk-store';
+import {
+  ComOrderData,
+  ComOrderDataLine,
+  OrderDiscount,
+} from '@zonofi/seller-rtk-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface AddOrderDiscountModalProps {
@@ -29,6 +33,7 @@ interface AddOrderDiscountModalProps {
     discount: number,
     orderDiscountType: OrderDiscountLevel
   ) => void;
+  orderLevelDiscount?: OrderDiscount;
 }
 
 export interface AddOrderDiscountModalHandle {
@@ -46,6 +51,7 @@ export const AddOrderDiscountModal = React.forwardRef(
       data,
       orderSummary,
       orderDiscountType,
+      orderLevelDiscount,
     }: AddOrderDiscountModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
@@ -58,9 +64,26 @@ export const AddOrderDiscountModal = React.forwardRef(
     const insets = useSafeAreaInsets();
     const handleClosePress = useCallback(() => {
       ref?.current?.close();
-      setDiscountValue('');
       setDiscountType(DiscountType.PERCENT);
-    }, []);
+
+      if (
+        !isUndefined(orderLevelDiscount) &&
+        !isEmpty(orderLevelDiscount?.discount)
+      ) {
+        setDiscountValue(String(orderLevelDiscount?.discount));
+      } else {
+        setDiscountValue('');
+      }
+    }, [orderLevelDiscount]);
+
+    useEffect(() => {
+      if (
+        !isUndefined(orderLevelDiscount) &&
+        !isEmpty(orderLevelDiscount?.discount)
+      ) {
+        setDiscountValue(String(orderLevelDiscount?.discount));
+      }
+    }, [orderLevelDiscount]);
 
     const maxDiscountValue = React.useMemo(() => {
       return orderDiscountType === OrderDiscountLevel.ITEM
@@ -336,11 +359,11 @@ export const AddOrderDiscountModal = React.forwardRef(
             ) : (
               <OrderLedgerDetails
                 legderData={{
-                  totalOrderValue:
-                    Number(orderSummary?.total) +
-                    Number(orderSummary?.discount),
+                  totalOrderValue: Number(orderSummary?.total),
                   schemeSavings: Number(orderSummary?.discount),
-                  grossOrderValue: Number(orderSummary?.total),
+                  grossOrderValue:
+                    Number(orderSummary?.total) -
+                    Number(orderSummary?.discount),
                   netOrderValue: Number(orderSummary?.totalWithTax),
                   tax: Number(orderSummary?.tax),
                 }}

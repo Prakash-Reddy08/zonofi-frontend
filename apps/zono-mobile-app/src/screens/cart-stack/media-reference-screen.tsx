@@ -15,7 +15,6 @@ import {
   Toast,
 } from '@zonofi/zono-app';
 import {
-  ChannelDetails,
   ErrorVariants,
   OrderSourceFiles,
   dispatch,

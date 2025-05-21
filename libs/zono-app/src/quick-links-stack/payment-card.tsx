@@ -1,4 +1,8 @@
-import { PaymentList } from '@zonofi/seller-rtk-store';
+import {
+  PaymentList,
+  getAllSelectedItems,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { getPaymentStatus, getPaymentStatusSvg } from '../helpers';
 import {
   HeaderWithSub,
@@ -11,11 +15,14 @@ import { Divider, Text } from '../common';
 import { ACTUAL_WIDTH } from '../constants';
 import moment from 'moment';
 import { Strings } from '../locales';
+import { SVGS } from '../assets';
+
 interface Props {
   item: PaymentList;
-  onPress: (id: string) => void;
+  onPress: (id: PaymentList) => void;
   isDetail?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
+  requireSelection?: boolean;
 }
 
 export const PaymentCard: React.FC<Props> = ({
@@ -23,16 +30,32 @@ export const PaymentCard: React.FC<Props> = ({
   onPress,
   isDetail = false,
   containerStyle,
+  requireSelection = false,
 }) => {
   const paymentStatusObj = getPaymentStatus(item?.status);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const isSelected = allSelectedItems?.some(
+    (selectedItem) => selectedItem.id === item.id
+  );
 
   return (
     <ThreeVerticalSectionsCard
       containerStyles={[globalStyles.gap20, containerStyle]}
-      onPress={() => onPress(item?.id)}
+      onPress={() => onPress(item)}
       firstSection={
         <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
-          <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+          <View
+            style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.gap12]}
+          >
+            {requireSelection ? (
+              isSelected ? (
+                <SVGS.SquareSelected />
+              ) : (
+                <SVGS.SquareUnselected />
+              )
+            ) : (
+              <></>
+            )}
             {getPaymentStatusSvg((item?.status || 'P') as PaymentStatusCode)}
             <View style={[globalStyles.gap4]}>
               <Text
@@ -106,7 +129,7 @@ export const PaymentCard: React.FC<Props> = ({
             />
             <HeaderWithSub
               header={Strings.TYPE_OF_X.replace('X', 'Payment')}
-              sub={item?.paymentType || 'N/A'}
+              sub={item?.paymentMode || 'N/A'}
             />
             <HeaderWithSub
               header={

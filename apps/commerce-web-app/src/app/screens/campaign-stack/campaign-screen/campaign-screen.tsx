@@ -15,13 +15,18 @@ import {
   globalStyles,
   SuccessModal,
   CustomSvg,
+  EmptyViewNew,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
-import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
-import { EmptyView } from '@zonofi/commerce-design-system';
+import {
+  GetStatus,
+  GetString,
+  KebabMenu,
+  ZoButton,
+} from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   DayWiseReport,
@@ -33,13 +38,18 @@ import {
   updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
+  useAppSelector,
+  getActiveChecklistItemIndex,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
-
   const location = useLocation();
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const {
     columns,
     campaignListResponse,
@@ -63,8 +73,10 @@ export const CampaignScreen: React.FC<{}> = () => {
     setActionType,
     revenueBreakdownData,
     campaignDayWiseReport,
-    publishNow, 
-    setPublishNow
+    publishNow,
+    setPublishNow,
+    searchKey,
+    setCampaignId,
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
@@ -74,11 +86,12 @@ export const CampaignScreen: React.FC<{}> = () => {
       name: (
         <div
           className="campaign-screen-img-desc"
-          onClick={() =>
+          onClick={() => {
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-            )
-          }
+            );
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          }}
         >
           <img
             alt="img"
@@ -243,12 +256,12 @@ export const CampaignScreen: React.FC<{}> = () => {
       </div>
     );
   };
-  console.log('successModal', successModal)
+  console.log('successModal', successModal);
 
   return (
     <>
       <div
-        className="campaign-screen"
+        className="campaign-screen tour-campaign-screen"
         style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
       >
         {!openCreateCampaign ? (
@@ -356,30 +369,53 @@ export const CampaignScreen: React.FC<{}> = () => {
                 epochScreenType={EpochScreenType.CAMPAIGN_LIST}
               />
               <div className="campaign-screen-view-table-wrapper">
-                {campaignListResponse.isLoading ? (
+                {campaignListResponse?.isUninitialized ||
+                campaignListResponse.isLoading ? (
                   <div style={{ flex: 1, display: 'flex' }}>
                     <TableSkeleton columnCount={5} />
                   </div>
                 ) : campaignListResponse?.data?.data?.length === 0 ? (
-                  <EmptyView
-                    header={'No campaign yet!'}
-                    subHeader={'No problem — let’s start one!'}
-                    headerStyle={{ marginTop: -4 }}
-                    justifyContent={'flex-start'}
-                    action={{
-                      text: 'Create Campaign',
-                      function: () => {
-                        setOpenCreateCampaign(true);
-                      },
-                    }}
-                    icon={
-                      <img
-                        src={SHARED_PNGS.CampaignIcon}
-                        alt=""
-                        style={{ height: 173, width: 174, marginLeft: 20 }}
-                      />
-                    }
-                  />
+                  searchKey ? (
+                    <EmptyViewNew
+                      imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                      heading={'No Search Results Found'}
+                      text={
+                        'We couldn’t find any campaigns matching your search. Try a different keyword.'
+                      }
+                      textContainerStyles={{
+                        width: '320px',
+                      }}
+                    />
+                  ) : (
+                    <EmptyViewNew
+                      imageUrl={SHARED_PNGS.NoCampaignsImage}
+                      heading="No Campaigns Available"
+                      text="This section lists all campaigns with details like name, audience, and performance. Insights will populate once campaigns are active"
+                      textContainerStyles={{
+                        width: '730px',
+                      }}
+                      button={
+                        <ZoButton
+                          onClick={() => {
+                            setOpenCreateCampaign(true);
+                          }}
+                          label={'Create'}
+                          startIcon={
+                            <img
+                              src={SHARED_SVGS.IconPlus}
+                              width={20}
+                              height={20}
+                            />
+                          }
+                          style={{
+                            width: '100px',
+                            color: '#ffffff',
+                            fontSize: '14px',
+                          }}
+                        />
+                      }
+                    />
+                  )
                 ) : (
                   <AllInclusiveTable
                     columns={columns}
@@ -390,7 +426,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                       borderTop: '1px solid #EEEFF2',
                       borderBottom: '1px solid #EEEFF2',
                     }}
-                    wrapperClassName={'fixActionColumn product-data-table'}
+                    wrapperClassName={
+                      'fixActionColumn product-data-table tour-campaign-data-table'
+                    }
                   />
                 )}
               </div>
@@ -402,6 +440,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
+            setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
             setSuccessModal={setSuccessModal}
@@ -455,16 +494,12 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       /> */}
-        <SuccessModal
+      <SuccessModal
         open={successModal}
         onClose={() => {
           setSuccessModal(false);
         }}
-        heading={
-          publishNow
-            ? 'Campaign Published'
-            : 'Campaign Saved as Draft'
-        }
+        heading={publishNow ? 'Campaign Published' : 'Campaign Saved as Draft'}
         content={
           <div
             style={{
@@ -488,6 +523,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
+            console.log('triggered27', campaignId);
             if (campaignId) {
               navigate(
                 `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`

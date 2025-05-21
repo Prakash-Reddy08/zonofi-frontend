@@ -1,18 +1,24 @@
 import React, { useCallback, useEffect } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  ALL_ROUTES,
   AllInclusiveTable,
   AssignAction,
   Avatar,
+  EmptyViewNew,
   LinearGradientCard,
+  SHARED_PNGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import {
+  CustomerSearchResponse,
   TeamMember,
+  customerDetailTeamMemberResponse,
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberButton,
@@ -26,6 +32,8 @@ import { StyleSheet } from 'react-native';
 import { isEmpty } from 'lodash';
 import { titleTruncate } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
+import { ZoButton } from '@zonofi/zo-components';
+import { useNavigate } from 'react-router-dom';
 
 interface Props {
   actionType?: 'Remove' | 'Assign';
@@ -33,6 +41,8 @@ interface Props {
   memberList: any[];
   toggleAssignedTeamMemberToCustomerAction: () => void;
   handlePostAction: () => void;
+  customerDetailsData: CustomerSearchResponse;
+  isOpen: boolean;
 }
 const teamMemberColumnConfig = {
   member: {
@@ -49,20 +59,27 @@ const teamMemberColumnConfig = {
 
 export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   actionType = 'Remove',
-  customerId,
-  memberList,
+  // customerId,
+  // memberList,
   toggleAssignedTeamMemberToCustomerAction,
   handlePostAction,
+  customerDetailsData,
+  isOpen,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const navigate = useNavigate();
+  const customerId = customerDetailsData?.inviteId;
+  const memberList = customerDetailsData?.teamMembers;
   console.log(customerId, 'return the customerId');
   // @ts-ignore
   const addActionTableConfig = useReactTableCell(teamMemberColumnConfig);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
-
+  const [getCustomerDetails, customerDetailsResponse] =
+    useLazySearchCustomerQuery();
   const getTeamMembers = () => {
+    console.log('getting team members');
     fetchTeamMembers({
       workspaceId,
       includeInactive: false,
@@ -86,10 +103,25 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
     }
   }, [actionType, customerId]);
 
+  useEffect(() => {
+    // if (isOpen) {
+    console.log(isOpen, 'isOpengetting team members');
+    getTeamMembers();
+    // }
+  }, [isOpen]);
+  const assignedTeamMembers = customerDetailsData?.teamMembers?.map(
+    (item) => item.id
+  );
+  const teamMembersAssignedData = teamMembersResponse?.data?.filter((item) =>
+    assignedTeamMembers?.includes(item.id)
+  );
+
   const data = React.useMemo(
     () =>
-      (actionType === 'Remove' ? memberList : teamMembersResponse?.data) ?? [],
-    [actionType, memberList, teamMembersResponse]
+      (actionType === 'Remove'
+        ? teamMembersAssignedData
+        : teamMembersResponse?.data) ?? [],
+    [actionType, memberList, teamMembersResponse.currentData, isOpen]
   );
 
   const getRowCellDataMap = useCallback(
@@ -268,10 +300,32 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
         </View>
       )}
 
-      <AllInclusiveTable
-        data={getRowCellDataMap(data) ?? []}
-        columns={addActionTableConfig}
-      />
+      {data.length < 2 ? (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.AssignTeamMemberEmpty}
+          heading="No team members available"
+          text="You haven’t added any team members yet. Assigning members helps track ownership for orders, payments, and customer communication"
+          textContainerStyles={{
+            width: '420px',
+          }}
+          button={
+            <ZoButton
+              onClick={() => {
+                navigate(ALL_ROUTES.TEAM_INVITES_LIST.path);
+              }}
+              label="Go To My Team"
+              style={{
+                width: '130px',
+              }}
+            />
+          }
+        />
+      ) : (
+        <AllInclusiveTable
+          data={getRowCellDataMap(data) ?? []}
+          columns={addActionTableConfig}
+        />
+      )}
       {actionType === 'Remove' && isEmpty(data) && (
         <EmptyView
           subHeader={''}

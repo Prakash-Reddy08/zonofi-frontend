@@ -185,6 +185,7 @@ export const RootNavigator = () => {
     };
 
     getUrl();
+    onMessagingInitialNotification();
   }, []);
 
   return (

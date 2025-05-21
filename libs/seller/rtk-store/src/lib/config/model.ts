@@ -173,6 +173,8 @@ export interface WabaTemplateResponse {
   info: any;
   wabaTemplates: EachWabaTemplatesRes[];
   pagination: TemplateDetailsPagination;
+  refreshedMessageLimit: any;
+  refreshedQualityRating: any;
 }
 
 export interface EachWabaTemplatesRes {
@@ -426,4 +428,40 @@ export interface ConSumptionMetricData {
   utility_conversation_charge: string;
   service_conversation_count: number;
   service_conversation_charge: string;
+}
+
+export interface RefreshTemplateRequest {
+  sellerWorkspaceId: string;
+  payload: {
+    waConfigId: string;
+  };
+}
+
+export interface RefreshTemplateResponse {
+  message: string;
+  data: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    workspaceId: string;
+    wabaId: string;
+    whatsappPhoneNoId: string;
+    whatsappPhoneNo: string;
+    namespaceId: string;
+    metaBusinessToken: string;
+    provider: string;
+    sid: string;
+    qualityRating: string;
+    messageLimit: number;
+    isDefault: boolean;
+    isShared: boolean;
+    status: string;
+    displayName: string;
+    profilePic: string;
+    projectId: string;
+    branch: string;
+    tag: string;
+    esLinkID: string;
+    info: string;
+  }
 }

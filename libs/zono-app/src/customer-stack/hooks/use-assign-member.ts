@@ -103,6 +103,7 @@ export const useAssignMember = (inviteId: string) => {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
         screen: ZONOAPPROUTES.THREAD_SCREEN,
+        params: { refetch: true },
       });
     } else if (
       assignTeamMemberResponse?.data?.errors ||

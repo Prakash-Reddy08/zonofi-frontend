@@ -15,12 +15,17 @@ import {
   CreateProductRequest,
   useGetProductsDetailsMutation,
   useGetProductsListMutation,
+  updateShowChecklistCompletionModal,
+  getTourDataFromFirbase,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
 import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface TostMsg {
   toast: boolean;
@@ -66,6 +71,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -300,6 +309,15 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
   React.useEffect(() => {
     if (createProductResponse?.isSuccess) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        console.log('checklistItemId', checklistItemId);
+        checklistItemId && updateTourProgress(checklistItemId);
+        isOpenDrawer.type !== 'edit' &&
+          dispatch(updateShowChecklistCompletionModal(2));
+      }
       createProductResponse?.data &&
         assignCategoriesToProduct({
           workspaceId,
@@ -311,7 +329,15 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         });
 
       if (isOpenDrawer?.type === 'edit') {
-        setIsOpenDeatilsDrawer(true);
+        if (isTourActive) {
+          const checklistItemId = tourDataFromFirebase?.find(
+            (tour) => tour.order === activeChecklistItemIndex
+          )?.id;
+          console.log('checklistItemId', checklistItemId);
+          checklistItemId && updateTourProgress(checklistItemId);
+        } else {
+          setIsOpenDeatilsDrawer(true);
+        }
         getProducts();
       }
     } else if (createProductResponse?.isError) {
@@ -358,86 +384,92 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     }
   }, [selectedId, workspaceId, customerId, getProducts]);
 
-  const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
-  console.log('productDetails', productDetails);
   // Add useEffect to set form data when productDetails is available
   React.useEffect(() => {
-    if (productDetails && isOpenDrawer?.type === 'edit') {
-      setFormData({
-        // Basic details
-        title: productDetails.name || '',
-        description: productDetails.shortDescription || '',
-        price: productDetails.price
-          ? (productDetails.price / 100).toString()
-          : '',
-        sku: productDetails.sku || '',
-        ptr: productDetails.PTR ? (productDetails.PTR / 100).toString() : '',
+    if (data && isOpenDrawer?.type === 'edit') {
+      const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
+      console.log('productDetails', productDetails);
+      if (productDetails) {
+        setFormData({
+          // Basic details
+          title: productDetails.name || '',
+          description: productDetails.shortDescription || '',
+          price: productDetails.price
+            ? (productDetails.price / 100).toString()
+            : '',
+          sku: productDetails.sku || '',
+          ptr: productDetails.PTR ? (productDetails.PTR / 100).toString() : '',
 
-        categories:
-          productDetails.categories?.map((cat) => cat.categoryId.toString()) ||
-          [],
-        cfas:
-          data?.cfaSummary?.map((cfa) => ({
-            cfaCode: cfa.cfaCode,
-            id: cfa.cfaId,
-            supplierName: cfa.supplierName,
-            minOrderQty: cfa.minOrderQty,
-          })) || [],
-        // Organize product
-        hsn: productDetails.hsnCode || '',
-        upc: productDetails.upcCode || '',
-        headDivision: productDetails.division?.[0]?.headDivision
-          ? {
-              value: productDetails.division[0].headDivision?.code || '',
-              label: productDetails.division[0].headDivision?.name || '',
-            }
-          : { value: '', label: '' },
-        division: productDetails.division?.[0]?.divisionCode
-          ? productDetails?.division[0]?.divisionCode
-          : '',
+          categories:
+            productDetails.categories?.map((cat) =>
+              cat.categoryId.toString()
+            ) || [],
+          cfas:
+            data?.cfaSummary?.map((cfa) => ({
+              cfaCode: cfa.cfaCode,
+              id: cfa.cfaId,
+              supplierName: cfa.supplierName,
+              minOrderQty: cfa.minOrderQty,
+            })) || [],
+          // Organize product
+          hsn: productDetails.hsnCode || '',
+          upc: productDetails.upcCode || '',
+          headDivision: productDetails.division?.[0]?.headDivision
+            ? {
+                value: productDetails.division[0].headDivision?.code || '',
+                label: productDetails.division[0].headDivision?.name || '',
+              }
+            : { value: '', label: '' },
+          division: productDetails.division?.[0]?.divisionCode
+            ? productDetails?.division[0]?.divisionCode
+            : '',
 
-        // Pricing and tax
-        mrp: productDetails.MRP ? (productDetails.MRP / 100).toString() : '',
-        tax: productDetails.taxCategory
-          ? {
-              value: productDetails.taxCategory.id?.toString() || '',
-              label: productDetails.taxCategory.name || '',
-            }
-          : { value: '', label: '' },
-        taxCategory: productDetails.taxCategory?.name || '',
+          // Pricing and tax
+          mrp: productDetails.MRP ? (productDetails.MRP / 100).toString() : '',
+          tax: productDetails.taxCategory
+            ? {
+                value: productDetails.taxCategory.id?.toString() || '',
+                label: productDetails.taxCategory.name || '',
+              }
+            : { value: '', label: '' },
+          taxCategory: productDetails.taxCategory?.name || '',
 
-        // Base unit and pack size
-        baseUom: productDetails.baseUom || '',
-        packSize: productDetails.packSize?.toString() || '',
-        boxQty: productDetails.quantity?.toString() || '',
-        uom: productDetails.erpUOM
-          ? { value: productDetails.erpUOM, label: productDetails.erpUOM }
-          : { value: '', label: '' },
+          // Base unit and pack size
+          baseUom: productDetails.baseUom || '',
+          packSize: productDetails.packSize?.toString() || '',
+          boxQty: productDetails.quantity?.toString() || '',
+          uom: productDetails.erpUOM
+            ? { value: productDetails.erpUOM, label: productDetails.erpUOM }
+            : { value: '', label: '' },
 
-        // Product attributes
-        sortOrder: productDetails.sortOrder?.toString() || '',
-        shelfLife: productDetails.minRemShelfLife?.toString() || '',
-        maxOrderQty: productDetails.maxOrderQty?.toString() || '',
-        qtyMultiplier: productDetails.qtyMultiplier?.toString() || '',
-        expiryDate: productDetails.expiryDate || '',
-        expiryBeforeAfter: productDetails.bestBeforeOrAfter
-          ? {
-              value: productDetails.bestBeforeOrAfter,
-              label: productDetails.bestBeforeOrAfter,
-            }
-          : { value: '', label: '' },
-        period: productDetails.bestAfter
-          ? { value: productDetails.bestAfter, label: productDetails.bestAfter }
-          : { value: '', label: '' },
-        conditions: productDetails.condition || '',
+          // Product attributes
+          sortOrder: productDetails.sortOrder?.toString() || '',
+          shelfLife: productDetails.minRemShelfLife?.toString() || '',
+          maxOrderQty: productDetails.maxOrderQty?.toString() || '',
+          qtyMultiplier: productDetails.qtyMultiplier?.toString() || '',
+          expiryDate: productDetails.expiryDate || '',
+          expiryBeforeAfter: productDetails.bestBeforeOrAfter
+            ? {
+                value: productDetails.bestBeforeOrAfter,
+                label: productDetails.bestBeforeOrAfter,
+              }
+            : { value: '', label: '' },
+          period: productDetails.bestAfter
+            ? {
+                value: productDetails.bestAfter,
+                label: productDetails.bestAfter,
+              }
+            : { value: '', label: '' },
+          conditions: productDetails.condition || '',
 
-        // Shipping and size
-        grossWeight: productDetails.grossWeight?.toString() || '',
-        netWeight: productDetails.netWeight?.toString() || '',
-        volume: productDetails.volume?.toString() || '',
-      });
+          // Shipping and size
+          grossWeight: productDetails.grossWeight?.toString() || '',
+          netWeight: productDetails.netWeight?.toString() || '',
+          volume: productDetails.volume?.toString() || '',
+        });
+      }
     }
-  }, [productDetails]);
+  }, [data]);
 
   React.useEffect(() => {
     console.log(formData, 'formData');

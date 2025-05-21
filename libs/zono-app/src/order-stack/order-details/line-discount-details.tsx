@@ -23,7 +23,11 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
   const isPercentDiscount = discount?.discountType === 'percent';
   return (
     <View
-      style={[globalStyles.flexRow, globalStyles.flexWrap, globalStyles.gap6]}
+      style={[
+        globalStyles.flexRowAlCenter,
+        globalStyles.flexWrap,
+        globalStyles.gap6,
+      ]}
     >
       <Text
         style={[
@@ -55,20 +59,18 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
           style={[
             globalStyles.borderRd2,
             globalStyles.mH2,
-            globalStyles.pH2,
+            globalStyles.pH4,
+            globalStyles.pV2,
             globalStyles.mT6,
             globalStyles.borderWidth1,
-            {
-              borderColor: colors['lightTheme'].textSecondaryGRey,
-            },
+            { borderColor: colors['lightTheme'].textSecondaryGRey },
           ]}
+          hitSlop={globalStyles.hitSlopStyle}
         >
           <Text
             style={[
-              globalStyles.ttHovesMedium12,
-              {
-                color: colors['lightTheme'].danger,
-              },
+              globalStyles.ttHovesDemiBold13,
+              { color: colors['lightTheme'].danger },
             ]}
           >
             {Strings.REMOVE}

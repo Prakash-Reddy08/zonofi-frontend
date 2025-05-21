@@ -28,3 +28,4 @@ export * from './offer-schemes-view';
 export * from './cumulative-scheme-card';
 export * from './feeds-list-item';
 export * from './principal-selection-card';
+export * from './dispatch-view'

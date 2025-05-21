@@ -408,7 +408,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             <ActivityIndicator
               color={colors['lightTheme'].brandiesBlue}
               animating
-              size={'large'}
+              size={'small'}
               style={[globalStyles.flex1, globalStyles.alCentJcCenter]}
             />
           </View>

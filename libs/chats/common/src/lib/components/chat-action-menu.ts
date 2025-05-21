@@ -160,19 +160,10 @@ export const useGetChatActions = (
       disabled: isMember,
     },
     sendDispatch: {
-      title: Strings.SEND_DISPATCH_NOTE,
+      title: 'Send Dispatch Note',
       icon: 'DispatchNote',
       onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
-      color: colors.lavender,
-      disabled: isMember,
-      hideInMobile: true,
-      hideInWeb: false,
-    },
-    invoice: {
-      title: Strings.SEND_INVOICES,
-      icon: 'Invoice',
-      onPress: () => actionPress(ChatActionType.SEND_INVOICES),
-      color: colors.pinkLace,
+      color: colors.buttermilk,
       disabled: isMember,
     },
     sendOrderReceipt: {
@@ -181,8 +172,20 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: false,
-      hideInWeb: false,
+    },
+    sendPaymentReceipt: {
+      title: 'Send Payment Receipt',
+      icon: 'PaymentReceipt',
+      onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
+      color: colors.softCyan,
+      disabled: isMember,
+    },
+    invoice: {
+      title: 'Send Invoices',
+      icon: 'Invoice',
+      onPress: () => actionPress(ChatActionType.SEND_INVOICES),
+      color: colors.pinkLace,
+      disabled: isMember,
     },
     template: {
       title: Strings.SEND_TEMPLATE,
@@ -213,15 +216,6 @@ export const useGetChatActions = (
       color: colors.lemonChiffon,
       disabled: isMember,
       eventType: TrackEventType.SEND_PAYMENT_REQUEST,
-    },
-    sendPaymentReceipt: {
-      title: Strings.SEND_PAYMENT_RECEIPT,
-      icon: 'PaymentReceipt',
-      onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
-      color: colors.lavender,
-      disabled: isMember,
-      hideInMobile: true,
-      hideInWeb: false,
     },
     campaign: {
       title: Strings.SEND_CAMPAIGN,
@@ -287,12 +281,8 @@ export const useGetChatActions = (
         ].includes(k)
       )
       .map(([k, v]) => ({ ...v, id: k as ChatActions }));
-    return isWeb()
-      ? [...reqIssueAction, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...reqIssueAction];
+    return [...reqIssueAction, ...MEDIA_ACTIONS];
   } else {
-    return isWeb()
-      ? [...OTHER_ACTIONS, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...OTHER_ACTIONS];
+    return [...OTHER_ACTIONS, ...MEDIA_ACTIONS];
   }
 };

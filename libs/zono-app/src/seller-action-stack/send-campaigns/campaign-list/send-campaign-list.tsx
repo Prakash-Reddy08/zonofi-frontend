@@ -224,7 +224,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
       ListFooterComponent={
         config.paginatedLoading ? (
           <ActivityIndicator
-            size={'large'}
+            size={'small'}
             color={colors['lightTheme'].black}
           />
         ) : null

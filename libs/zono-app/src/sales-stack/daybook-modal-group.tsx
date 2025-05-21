@@ -29,6 +29,7 @@ const ScreenFiltersMap: Partial<Record<MobileSiftScreen, ListFilterKeys[]>> = {
   [MobileSiftScreen.ORDERS]: [ListFilterKeys.ImportSource],
   [MobileSiftScreen.INVOICES]: [],
   [MobileSiftScreen.PAYMENTS]: [ListFilterKeys.PaymentStatus],
+  [MobileSiftScreen.DISPATCH]: [ListFilterKeys.DispatchStatus],
 };
 
 export const DaybookModalGroup = forwardRef(
@@ -59,6 +60,7 @@ export const DaybookModalGroup = forwardRef(
         ListFilterKeys.OrderStatus,
         ListFilterKeys.InvoiceStatus,
         ListFilterKeys.PaymentStatus,
+        ListFilterKeys.DispatchStatus,
       ]
     );
 
@@ -77,6 +79,7 @@ export const DaybookModalGroup = forwardRef(
                     ListFilterKeys.OrderStatus,
                     ListFilterKeys.InvoiceStatus,
                     ListFilterKeys.PaymentStatus,
+                    ListFilterKeys.DispatchStatus,
                   ]
             }
           />
