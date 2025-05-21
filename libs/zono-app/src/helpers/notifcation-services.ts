@@ -110,7 +110,7 @@ export const useNotificationServices = () => {
             fromNotification: true,
           },
         });
-      }, 100);
+      }, 1000);
     }
   };
 
