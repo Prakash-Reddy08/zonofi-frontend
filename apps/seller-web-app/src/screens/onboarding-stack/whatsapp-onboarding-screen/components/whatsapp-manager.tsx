@@ -494,8 +494,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                     (tour) => tour.order === activeChecklistItemIndex
                   )?.id;
                   checklistItemId && updateTourProgress(checklistItemId);
+                  dispatch(updateShowChecklistCompletionModal(3));
                 }
-                dispatch(updateShowChecklistCompletionModal(3));
               }
               if (
                 eventResponse?.eventType === 'FAILED' ||
