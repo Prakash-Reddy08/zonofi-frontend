@@ -336,7 +336,7 @@ export const useSyncWhatsapp = () => {
   }, [wahaGroupsResponse]);
 
   useEffect(() => {
-    if (selectedGroup) {
+    if (selectedGroup && selectedWahaId) {
       getWahaGroupMembers({
         sellerWorkspaceId: workspaceId,
         body: {
@@ -346,7 +346,7 @@ export const useSyncWhatsapp = () => {
       });
       setSelectedIds([]);
     }
-  }, [selectedGroup]);
+  }, [selectedGroup, selectedWahaId]);
 
   const onCreateBulkCustomers = () => {
     const selectedData =
