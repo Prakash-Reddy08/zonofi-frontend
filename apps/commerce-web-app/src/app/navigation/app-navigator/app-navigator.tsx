@@ -394,6 +394,7 @@ export const AppNavigator = () => {
         [
           CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW,
           CUSTOMER_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW.path,
+          CUSTOMER_COMMERCE_APP_ROUTES.SCHEME_VIEW_DETAILS.path,
         ].map((path) => ({
           path,
           element: permissionWrapper(
