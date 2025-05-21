@@ -121,6 +121,8 @@ export const EmbeddedSignupScreen: React.FC = () => {
         return;
       try {
         const data = JSON.parse(event.data);
+        console.log('message event: ', data); // remove after testing
+
         if (data.event === 'FINISH') {
           setIsSuccess(true);
         }
