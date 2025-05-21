@@ -65,7 +65,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             gap: 8,
           }}
         >
-          <div style={{ width: '30%', ...globalStyles.mR20 }}>
+          <div style={{ width: '30%', marginRight: 20 }}>
             <ZoDatePicker
               label={''}
               disablePast
