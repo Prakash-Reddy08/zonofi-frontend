@@ -173,6 +173,8 @@ export interface WabaTemplateResponse {
   info: any;
   wabaTemplates: EachWabaTemplatesRes[];
   pagination: TemplateDetailsPagination;
+  refreshedMessageLimit: any;
+  refreshedQualityRating: any;
 }
 
 export interface EachWabaTemplatesRes {

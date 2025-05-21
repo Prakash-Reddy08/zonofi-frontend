@@ -31,10 +31,11 @@ export const CustomFieldTypeNumber: React.FC<CustomFieldTypeNumberProps> = ({
       onBlur={() => {}}
       title={displayName}
       value={value}
+      inputType="number"
       inputFieldProps={{
         onChange: (e) => {
-          const value = e.target.value;
-          updateCustomFieldValue(id, value);
+          const val = e.target.value;
+          updateCustomFieldValue(id, val);
         },
       }}
       showIcon={description !== '' || description !== undefined}

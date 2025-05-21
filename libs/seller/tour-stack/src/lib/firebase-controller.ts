@@ -1,6 +1,7 @@
 import {
   FirebaseTourProgress,
   dispatch,
+  getActiveTourModuleIndex,
   getTourDataFromFirbase,
   getUserId,
   store,
@@ -61,11 +62,18 @@ export const getTourProgress = async () => {
     dispatch(updateTourDataFromFirebase(dataFromFirebase));
 
     const getActiveContainerIndex = (checklistItemIndex: number) => {
-      return tourChecklistToModuleMap.findIndex((i) =>
-        i?.includes(checklistItemIndex)
-      );
+      return checklistItemIndex === 0
+        ? 0
+        : tourChecklistToModuleMap.findIndex((i) =>
+            i?.includes(checklistItemIndex)
+          );
     };
-
+    console.log(
+      'setting active tour module index to :',
+      getActiveContainerIndex(activeStep),
+      ' from : ',
+      getActiveTourModuleIndex(store.getState())
+    );
     dispatch(updateActiveTourModuleIndex(getActiveContainerIndex(activeStep)));
   }
 

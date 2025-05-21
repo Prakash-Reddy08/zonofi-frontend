@@ -32,9 +32,8 @@ export const CustomFieldTypeTime: React.FC<CustomFieldTypeTimeProps> = ({
   });
   const convertedTime = () => {
     const { hr, min, meridian } = timeObject;
-    if (!hr || !min || !meridian) {
-      return '';
-    }
+
+    if (!hr || !min || !meridian) return '';
 
     const hour = parseInt(hr, 10);
     const minute = parseInt(min, 10);
@@ -50,19 +49,13 @@ export const CustomFieldTypeTime: React.FC<CustomFieldTypeTimeProps> = ({
       return '';
     }
 
-    const timeString = `${hour}:${
+    const inputTime = `${hour}:${
       minute < 10 ? '0' + minute : minute
     } ${meridian}`;
 
-    if (!timeFormat) {
-      return '';
-    }
+    const parsedTime = moment(inputTime, 'hh:mm A');
 
-    const parsedTime = moment(timeString, timeFormat);
-
-    if (!parsedTime.isValid()) {
-      return '';
-    }
+    if (!parsedTime.isValid()) return '';
 
     return parsedTime.format(timeFormat);
   };

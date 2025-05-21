@@ -79,6 +79,7 @@ const DivisionComponent = (props: {
     const body = {
       senderWorkspaceId: workspaceId,
       phone: customerDetails?.phoneNumber,
+      inviteId:customerDetails?.inviteId || '',
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.companyName,
@@ -91,7 +92,7 @@ const DivisionComponent = (props: {
     try {
       await updateCustomerAPI({
         workspaceId: workspaceId,
-        inviteId: workspaceId || '',
+        inviteId: customerDetails?.inviteId || '',
         body: body,
       });
       handleGetCustomerDetails();
@@ -236,8 +237,8 @@ const DivisionComponent = (props: {
                   </span> */}
                 </span>
                 <span className="mobile_divisionNumber">
-                  <span className="mobile">+91 7893541511</span>
-                  <span className="pointer">•</span>
+                  {/* <span className="mobile">+91 7893541511</span>
+                  <span className="pointer">•</span> */}
                   <span className="divisionnumber">
                     {props.data.divisions.length} Divisions
                   </span>
