@@ -50,4 +50,14 @@ export const CHECKLIST_NAV_MAP: Record<
     params: '',
     openDrawer: null,
   },
+  'View and Edit Campaign': {
+    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    params: 'edit',
+    openDrawer: null,
+  },
+  'Launch Campaign': {
+    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    params: 'publish',
+    openDrawer: null,
+  },
 };
