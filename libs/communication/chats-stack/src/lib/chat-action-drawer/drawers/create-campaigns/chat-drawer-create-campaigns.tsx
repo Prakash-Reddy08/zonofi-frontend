@@ -1705,6 +1705,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         setSelectedLanguage={setSelectedLanguage}
         handleKeyEnter={handleKeyEnter}
         isNoRecords={isNoRecords}
+        fromThreads={true}
       />
     </main>
   );
