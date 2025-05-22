@@ -1,24 +1,56 @@
-import { CustomHeader, HeaderFeatures } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  HeaderFeatures,
+} from '@zonofi/seller-design-system';
 import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable } from '@zonofi/shared';
+import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import * as React from 'react';
 import { useState } from 'react';
-  import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
+import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 interface ICreditsTableProps {
   billingSummary: GetBillingSummaryResponse;
+  pageNo: number;
+  setPageNo: (val: number) => void;
+  pageSize: number;
+  setPageSize: (val: number) => void;
+  startRecord: number;
+  setStartRecord: (val: number) => void;
+  endRecord: number;
+  setEndRecord: (val: number) => void;
+  totalCount: number;
+  setTotalCount: (val: number) => void;
+  dateSelectionRange: {
+    startDate: Date;
+    endDate: Date;
+  };
+  setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  openCalendar: boolean;
+  setOpenCalendar: (val: boolean) => void;
+  isLoading: boolean;
 }
 
-export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
-  props
-) => {
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [startRecord, setStartRecord] = useState(0);
-  const [endRecord, setEndRecord] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
+export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
+  billingSummary,
+  pageNo,
+  setPageNo,
+  pageSize,
+  setPageSize,
+  startRecord,
+  setStartRecord,
+  endRecord,
+  setEndRecord,
+  totalCount,
+  setTotalCount,
+  dateSelectionRange,
+  setDateSelectionRange,
+  openCalendar,
+  setOpenCalendar,
+  isLoading,
+}) => {
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
 
   const columnConfig = useAppSelector(getConfigByTableKey('credits'));
@@ -30,11 +62,27 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
     '',
     () => {}
   );
+
+  const typeObject = {
+    SELLER_CONVERSION_BONUS: 'Seller Conversion Bonus',
+    SELLER_SIGNUP_BONUS: 'Seller Signup Bonus',
+    SPEND_ON_CAMPAIGN: 'Spend On Campaign',
+    APPROVE_PURCHASE_REQUEST: 'Approve Purchase Request',
+    PRODUCT_CATLOGUE: 'Product Catalogue',
+    CUSTOMER: 'Customer',
+    PAID_FOR_WHATSAPP: 'Paid For Whatsapp',
+    PAID_FOR_ORDERS: 'Paid For Orders',
+    SPENT_ON_ORDER: 'Spent on Order',
+    SPENT_ON_WHATSAPP: 'Spent On Whatsapp',
+    PAID_FOR_SERVICE: 'Paid For Service',
+  };
+
   const renderTableHeader = () => {
     const customHeaderRightOptions: HeaderFeatures[] = [
-      'search',
-      'filter',
-      'newDownload',
+      // 'search',
+      // 'filter',
+      'calendar',
+      // 'newDownload',
       'break',
       // 'other',
       // 'break',
@@ -47,7 +95,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
     };
 
     return (
-      <div style={{ padding: '16px 16px 0px 16px' }}>
+      <div style={{ padding: '6px 16px' }}>
         <CustomHeader
           left={['heading']}
           right={customHeaderRightOptions}
@@ -59,6 +107,12 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
             text: 'Summary of your wallet',
             textColor: '#8C8C8C',
             fontSize: 12,
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalendar,
+            setOpen: setOpenCalendar,
           }}
           pagination={{
             startRecord: startRecord,
@@ -102,7 +156,9 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
           // }}
           // SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
           extraJSXElements={[]}
+          customHeight={50}
         />
+        <AppliedSmartFilterView />
       </div>
     );
   };
@@ -110,12 +166,37 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
   const getRowCellDataMap = (billingSummary: GetBillingSummaryResponse) => {
     return billingSummary?.transactionList?.map((item) => {
       return {
-        type: item?.direction === 'CR' ? 'Credit' : 'Debit',
+        type: typeObject[item?.transactionType],
         count:
           item?.additionalTransactionDetails?.total_conversation_count ?? '-',
-        credit: <div style={{textAlign: 'right', color: '#2ABB7F'}} className='font-14-regular-primary'>{ item?.direction === 'CR' ? getFormattedAmount(item?.absoluteAmount) : '-' }</div>,
-        debit: <div style={{textAlign: 'right', color: '#DD360C' }} className='font-14-regular-primary'>{ item?.direction !== 'CR' ? getFormattedAmount(item?.absoluteAmount) : '-' }</div>,
-        balance: <div style={{textAlign: 'right'}} className='font-14-regular-primary'>{getFormattedAmount(item?.closingBalance)}</div>,
+        credit: (
+          <div
+            style={{ textAlign: 'right', color: '#2ABB7F' }}
+            className="font-14-regular-primary"
+          >
+            {item?.direction === 'CR'
+              ? getFormattedAmount(item?.absoluteAmount)
+              : '-'}
+          </div>
+        ),
+        debit: (
+          <div
+            style={{ textAlign: 'right', color: '#DD360C' }}
+            className="font-14-regular-primary"
+          >
+            {item?.direction !== 'CR'
+              ? getFormattedAmount(item?.absoluteAmount)
+              : '-'}
+          </div>
+        ),
+        balance: (
+          <div
+            style={{ textAlign: 'right' }}
+            className="font-14-regular-primary"
+          >
+            {getFormattedAmount(item?.closingBalance)}
+          </div>
+        ),
         date: moment(item?.transactionDate).format('DD-MM-YYYY'),
       };
     });
@@ -123,15 +204,40 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
 
   const renderTable = () => {
     return (
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(props.billingSummary) ?? []}
-        overrideCellWidth={true}
-      />
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          flex: '1',
+          overflowY: 'scroll',
+        }}
+      >
+        {isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(billingSummary) ?? []}
+            overrideCellWidth={true}
+          />
+        )}
+      </div>
     );
   };
 
-  
+  React.useEffect(() => {
+    if (billingSummary) {
+      const size = billingSummary.size || 0;
+      const page = billingSummary.page || 0;
+      const totalCount = billingSummary.totalCount || 0;
+      const end = size * page;
+      const endRecord = end > totalCount ? totalCount : end;
+      setStartRecord(size * (page - 1) + 1);
+      setEndRecord(endRecord);
+      setTotalCount(totalCount);
+      setPageSize(size);
+    }
+  }, [billingSummary]);
 
   return (
     <div
@@ -144,6 +250,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = (
         display: 'flex',
         flexDirection: 'column',
         flex: 1,
+        overflowY: 'hidden',
       }}
     >
       {renderTableHeader()}

@@ -188,7 +188,7 @@ export const ProductsScreen: React.FC = () => {
       if (![2, 3, 5]?.includes(activeTourTooltipIndex)) {
         setIsOpenDeatilsDrawer(false);
       }
-      if (![4, 9].includes(activeTourTooltipIndex)) {
+      if (![4, 9, 10].includes(activeTourTooltipIndex)) {
         setIsOpenDrawer({ open: false, type: 'new' });
       }
     }
@@ -320,9 +320,6 @@ export const ProductsScreen: React.FC = () => {
                 searchKeyboardHandler: true,
               }}
               iconViewColor={theme.table.linearGradient.primary}
-              download={{
-                onClick: () => setIsOpenDownloads(true),
-              }}
               subHeading={{ text: '' }}
               customHeight={50}
               extraJSXElements={
@@ -574,20 +571,22 @@ export const ProductsScreen: React.FC = () => {
         }}
         productId={selectedProductId}
       />
-      <ProductAddDrawerV2
-        setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
-        getProducts={getProducts}
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        productDetailsResponse={productDetailsAPIResponse?.data?.products}
-        productDetailsDivisionSummary={
-          productDetailsAPIResponse?.data?.divisionSummary[0]
-        }
-        selectedId={selectedId}
-        productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
-        editOpenedFromList={editOpenedFromList}
-        productId={selectedProductId}
-      />
+      {isOpenDrawer.open && (
+        <ProductAddDrawerV2
+          setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
+          getProducts={getProducts}
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          productDetailsResponse={productDetailsAPIResponse?.data?.products}
+          productDetailsDivisionSummary={
+            productDetailsAPIResponse?.data?.divisionSummary[0]
+          }
+          selectedId={selectedId}
+          productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
+          editOpenedFromList={editOpenedFromList}
+          productId={selectedProductId}
+        />
+      )}
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}

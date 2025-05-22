@@ -135,6 +135,8 @@ export const useWhatsappTemplate = () => {
       limit: 0,
       totalPages: 0,
     },
+    refreshedMessageLimit: null,
+    refreshedQualityRating: null,
   };
 
   const [wabaTemplateList, setWabaTemplateList] =
@@ -412,7 +414,7 @@ export const useWhatsappTemplate = () => {
       const data = getTemplateListDataResponse?.data;
       if (data) {
         setTableData(getRowData());
-        setWabaTemplateList(data);
+        setWabaTemplateList({...wabaTemplateList, ...data});
       }
       console.log(
         'lastUpdated : ',
@@ -433,7 +435,14 @@ export const useWhatsappTemplate = () => {
 
   useEffect(() => {
     if (getTemplateListDataRefreshResponse && getTemplateListDataRefreshResponse?.isSuccess) {
-      // setWabaTemplateList(getTemplateListDataRefreshResponse?.data);
+      setWabaTemplateList({ ...wabaTemplateList,
+        // wabaId: getTemplateListDataRefreshResponse?.data?.data?.id,
+        // whatsappPhoneNo: getTemplateListDataRefreshResponse?.data?.data?.whatsappPhoneNo,
+        refreshedMessageLimit: getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
+        refreshedQualityRating: getTemplateListDataRefreshResponse?.data?.data?.qualityRating,
+        // provider: getTemplateListDataRefreshResponse?.data?.data?.provider,
+        // status: getTemplateListDataRefreshResponse?.data?.data?.status,
+      });
     }
   }, [getTemplateListDataRefreshResponse]);
 
@@ -441,7 +450,7 @@ export const useWhatsappTemplate = () => {
     await getTemplateListDataRefresh({
       sellerWorkspaceId: workspaceId,
       payload: {
-        waConfigId: id || '',
+        waConfigId: getTemplateListDataResponse?.data?.id,
       },
     });
   };

@@ -1002,6 +1002,7 @@ export interface CreateCustomerRequest {
   phone: string;
   customerDetails: CreateCustomerDetails;
   senderWorkspaceId?: string;
+  inviteId?: string;
   phone2?: string;
   companyCode?: string;
   priceListCriteria?: string;
@@ -1018,8 +1019,8 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  name: string;
-  companyName: string;
+  name?: string;
+  companyName?: string;
   telephone?: string;
   email?: string;
   inviteId?: string;
@@ -1045,16 +1046,16 @@ export interface CreateCustomerDetails {
 }
 
 export interface CreateCustomerShippingAddress {
-  shippingAddress1: string;
-  shippingAddress2: string;
-  city: string;
-  state: string;
-  pincode: string;
+  shippingAddress1?: string;
+  shippingAddress2?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
   countryCode: string;
 }
 
 export interface CreateCustomerPhysicalAddress {
-  address1: string;
+  address1?: string;
   address2?: string;
 }
 
@@ -1359,4 +1360,25 @@ export enum DataTypeEnum {
 export enum TimeFormatEnum {
   TWELVE_HOUR = 'hh:mm A',
   TWENTY_FOUR_HOUR = 'HH:mm',
+}
+
+export interface CustomerCfaDivisions {
+  id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
+}
+
+export interface InputCfa {
+  id: string;
+  salesOrg: string;
+  cfaCode: string;
+  name: string;
+  divisions: CustomerCfaDivisions[];
+}
+
+export interface OutputCfa {
+  salesOrg: string;
+  cfaCode: string;
+  divisionCodes: { code: string }[];
 }

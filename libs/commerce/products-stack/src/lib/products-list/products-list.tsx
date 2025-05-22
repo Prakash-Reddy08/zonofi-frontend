@@ -34,7 +34,7 @@ import {
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { capitalize, upperCase } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   OfferTooltip,
@@ -327,7 +327,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         (item: any) =>
                           item &&
                           getTagItem(
-                            item[key],
+                            _.startCase(_.toLower(item[key])),
                             truncate,
                             theme?.enableEdit,
                             false,
@@ -484,7 +484,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       {
         icon: SHARED_SVGS.EditPencilBlack,
         size: 24,
-        text: 'Edit',
+        text: 'Edit Details',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
         },
@@ -504,16 +504,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         fontColor: 'black',
       },
       {
-        icon: product?.enabled
-          ? SHARED_SVGS.DisableIcon
-          : SHARED_SVGS.EnableIcon,
+        text: '',
+        isDivider: true,
+        onClick: () => {},
+      },
+      {
+        icon: product?.enabled ? SHARED_SVGS.ToggleOff : SHARED_SVGS.EnableIcon,
         text: product?.enabled ? 'Disable' : 'Enable',
         size: 24,
         onClick: () => {
           onClickDisableEnable &&
             onClickDisableEnable(product?.id, product?.productId);
         },
-        fontColor: 'black',
+        fontColor: product?.enabled ? '#DD360C' : 'black',
       },
     ];
   };
@@ -667,7 +670,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             image: (
               <TouchableOpacity
                 onPress={() => {
-                  
                   if (selectedIds?.includes(product?.productVariantId)) {
                     setSelectedIds(
                       selectedIds.filter((x) => x !== product?.productVariantId)
@@ -719,9 +721,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <div
             onClick={() => {
               console.log('product678', product);
-              onOpenDrawer(Number(product?.id), Number(product?.productId));
-
-
               dispatch(
                 updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
               );
@@ -1152,6 +1151,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   kebabMenuCustomStyles={{
                     justifyContent: 'center !important',
                     alignItems: 'center !important',
+                  }}
+                  anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'right',
+                  }}
+                  transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right',
                   }}
                 />
               )}

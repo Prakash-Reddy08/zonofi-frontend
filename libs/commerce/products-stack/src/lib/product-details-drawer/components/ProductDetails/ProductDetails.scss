@@ -23,6 +23,10 @@
       gap: 4px;
       align-items: center;
 
+      .tour-product-drawer-edit-icon {
+        position: relative;
+      }
+
       .icon-button {
         width: 20px;
         height: 20px;
@@ -31,6 +35,18 @@
 
         &:hover {
           background-color: var(--primary-cyan-prim-c1);
+        }
+      }
+      &-close-icon {
+        cursor: pointer;
+        background-color: #d9d9d9;
+        padding: 6px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        &:hover {
+          background-color: #ebf6fd;
         }
       }
     }

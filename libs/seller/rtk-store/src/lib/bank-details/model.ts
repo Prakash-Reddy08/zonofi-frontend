@@ -126,8 +126,10 @@ export interface GetBillingSummaryRequest {
     filters: {
       startDate: string;
       endDate: string;
-    }
-  }
+      pageNo: number;
+      pageSize: number;
+    };
+  };
 }
 
 export interface GetBillingSummaryResponse {
@@ -137,6 +139,9 @@ export interface GetBillingSummaryResponse {
   orderConsumptionReport: OrderConsumptionReport;
   perOrderPrice: string;
   expiresOn: string;
+  page: number;
+  size?: number;
+  totalCount: number;
 }
 
 export interface BalanceItem {
@@ -194,5 +199,3 @@ export interface OrderConsumptionReport {
   sellerWorkspaceId: string;
   totalOrderCount: string;
 }
-
-

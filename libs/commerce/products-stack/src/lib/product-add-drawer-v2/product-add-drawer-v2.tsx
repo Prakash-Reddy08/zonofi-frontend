@@ -16,12 +16,17 @@ import {
   useGetProductsDetailsMutation,
   useGetProductsListMutation,
   updateShowChecklistCompletionModal,
+  getTourDataFromFirbase,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
 import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { Spinner } from '@zonofi/commerce-common';
 
 interface TostMsg {
   toast: boolean;
@@ -67,6 +72,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -259,7 +268,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         await createProduct({
           workspaceId: selectedPrincipal?.sellerId,
           //@ts-ignore
-          body: { ...createBody, id: productId },
+          body: {
+            ...createBody,
+            id: productId || productDetailsResponse?.[0]?.id,
+          },
         })
           .unwrap()
           .then((res) => {
@@ -274,7 +286,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           .unwrap()
           .then((res) => {
             console.log(res, 'res');
-            dispatch(updateShowChecklistCompletionModal(1));
           });
       }
 
@@ -302,6 +313,15 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
   React.useEffect(() => {
     if (createProductResponse?.isSuccess) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        console.log('checklistItemId', checklistItemId);
+        checklistItemId && updateTourProgress(checklistItemId);
+        isOpenDrawer.type !== 'edit' &&
+          dispatch(updateShowChecklistCompletionModal(2));
+      }
       createProductResponse?.data &&
         assignCategoriesToProduct({
           workspaceId,
@@ -313,7 +333,15 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         });
 
       if (isOpenDrawer?.type === 'edit') {
-        setIsOpenDeatilsDrawer(true);
+        if (isTourActive) {
+          const checklistItemId = tourDataFromFirebase?.find(
+            (tour) => tour.order === activeChecklistItemIndex
+          )?.id;
+          console.log('checklistItemId', checklistItemId);
+          checklistItemId && updateTourProgress(checklistItemId);
+        } else {
+          setIsOpenDeatilsDrawer(true);
+        }
         getProducts();
       }
     } else if (createProductResponse?.isError) {
@@ -469,22 +497,37 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         },
       }}
     >
-      <ProductForm
-        formData={formData}
-        setFormData={setFormData}
-        onSubmit={handleCreateProduct}
-        isLoading={createProductResponse.isLoading}
-        onCancel={() => {
-          setOpenAddDrawer(false);
-          onCloseAddProductDrawer(false);
-          isOpenDrawer?.type === 'edit' &&
-            !editOpenedFromList &&
-            setIsOpenDeatilsDrawer(true);
-        }}
-        existingProduct={productDetailsResponse?.[0]}
-        isLoadingProduct={productDetailsResponseIsLoading}
-        isEdit={isOpenDrawer?.type === 'edit'}
-      />
+      {productDetailsResponseIsLoading ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%',
+            width: '100%',
+          }}
+        >
+          <Spinner color="var(--secondary-green-p-g6)" size="medium" />
+        </div>
+      ) : (
+        <ProductForm
+          formData={formData}
+          setFormData={setFormData}
+          onSubmit={handleCreateProduct}
+          isLoading={createProductResponse.isLoading}
+          onCancel={() => {
+            setOpenAddDrawer(false);
+            onCloseAddProductDrawer(false);
+            isOpenDrawer?.type === 'edit' &&
+              !editOpenedFromList &&
+              setIsOpenDeatilsDrawer(true);
+          }}
+          existingProduct={productDetailsResponse?.[0]}
+          isLoadingProduct={productDetailsResponseIsLoading}
+          isEdit={isOpenDrawer?.type === 'edit'}
+        />
+      )}
       <Toast
         open={toastMsg ? toastMsg.toast : false}
         setToast={() =>

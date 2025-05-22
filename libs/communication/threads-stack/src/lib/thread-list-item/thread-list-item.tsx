@@ -980,11 +980,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               } Members`}
         </div>
       </div>
-      {userType === 'teamMember' && (
+      {/* {userType === 'teamMember' && (
         <div className="thread-list-item-container">
           {getListItem(SHARED_SVGS.Message, 'Message', () => {})}
         </div>
-      )}
+      )} */}
       <div className="thread-list-item-container">
         {topListItems?.map((item, index) => (
           <>

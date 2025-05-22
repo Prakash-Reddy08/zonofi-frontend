@@ -16,6 +16,7 @@ export const CampaignProductList: React.FC<CampaignProductListProps> = ({
         columns={columns}
         data={columnData || []}
         overrideCellWidth={true}
+        wrapperClassName={'tour-campaign-product-list'}
       />
     </div>
   );

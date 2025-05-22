@@ -1,23 +1,16 @@
 import {
-  CustomPopUp,
+  CustomBeacon,
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
-  colors,
 } from '@zonofi/shared';
-import React, {
-  useContext,
-  useEffect,
-  useState,
-  CSSProperties,
-  useRef,
-} from 'react';
-import { Hoverable } from '@zonofi/shared';
+import React, { useContext, useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   dispatch,
   getActiveTourTooltipIndex,
+  getIsTourActive,
   isOpenDrawerProps,
   updateActiveTourTooltipIndex,
   updateIsTourActive,
@@ -27,9 +20,7 @@ import './create-product-dropdown.scss';
 
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Text } from 'react-native-paper';
-import { StyleSheet } from 'react-native';
 
 interface CreateProductDropdownProps {
   popup: boolean;
@@ -64,6 +55,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   const { theme } = currentTheme;
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const dropdownRef = useRef(null);
 
@@ -78,40 +70,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (popup) {
-      if (activeTourTooltipIndex === 7) {
-        let el;
-        dispatch(updateIsTourActive(false));
-        let waitForElement = setInterval(() => {
-          el = document.querySelector('.tour-product-dropdown-add-button');
-          if (el) {
-            console.log('found element after add product : ', el);
-            dispatch(updateIsTourActive(true));
-            clearInterval(waitForElement);
-          }
-        }, 300);
-      }
-    }
-    if (activeTourTooltipIndex === 8 && isOpenDrawer.open) {
-      let el;
-      dispatch(updateIsTourActive(false));
-      let waitForElement = setInterval(() => {
-        el = document.querySelector('.create-product-auto-fill-data');
-        if (el) {
-          console.log('found element after add product click : ', el);
-          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          clearInterval(waitForElement);
-        }
-      }, 300);
-    }
-    if (activeTourTooltipIndex === 9 && isOpenDrawer.open) {
-      dispatch(updateIsTourActive(true));
-    }
-  }, [activeTourTooltipIndex, popup, isOpenDrawer]);
-
   return (
-    <div ref={dropdownRef}>
+    <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-product-button tour-add-product-selector"
         onClick={() => {
@@ -129,16 +89,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               alt=""
             />
           }
-          //   endIcon={
-          //     <img
-          //       src={SHARED_SVGS.ArrowDownBlue}
-          //       alt=""
-          //       style={{
-          //         transition: 'transform 0.3s ease',
-          //         transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-          //       }}
-          //     />
-          //   }
+          endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
           sx={{
             // borderColor: '#78c4ef',
             color: '#33A7E8',
@@ -161,16 +112,24 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         >
           <span className="primary-font-semibold">Add Product</span>
         </Button>
+        {activeTourTooltipIndex === 7 && isTourActive && (
+          <CustomBeacon style={{ top: '5%', left: '50%' }} />
+        )}
       </div>
       {popup && (
-        <div className="create-product-pop-up">
+        <div className="primary-font-regular create-product-pop-up">
           <div
-            className="create-product-pop-up-item tour-product-dropdown-add-button"
+            className="primary-font-regular create-product-pop-up-item tour-product-dropdown-add-button"
             onClick={() => {
               setIsOpenDrawer({
                 open: true,
                 type: 'new',
               });
+              setTimeout(() => {
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }, 300);
               setPopup(false);
             }}
           >
@@ -184,7 +143,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -192,9 +151,12 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             >
               Add Product
             </Text>
+            {activeTourTooltipIndex === 8 && isTourActive && (
+              <CustomBeacon style={{ top: '25%', left: '70%' }} />
+            )}
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={goToUploadProduct}
           >
             <CustomSvg
@@ -207,7 +169,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                  fontSize: 16,
+                  fontFamily: 'inherit',
+                },
                 {
                   paddingLeft: 8,
                 },
@@ -225,7 +191,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             }}
           />
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={goToUploadProductHistory}
           >
             <CustomSvg
@@ -234,12 +200,14 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Bulk Upload History
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={downloadProductList}
           >
             <CustomSvg
@@ -252,7 +220,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -262,7 +230,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setIsOpenDownloads(true);
               setPopup(false);
@@ -274,7 +242,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Download History
             </Text>
           </div>
@@ -287,7 +257,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             }}
           />
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setCategoryEdit(true);
               setCategoryActionType('assign');
@@ -305,12 +275,14 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               />
             </div>
 
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Assign Category
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setEnableProducts(true);
               setDisableProducts(false);
@@ -328,7 +300,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
 
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#000',
                   paddingLeft: 8,
@@ -347,7 +319,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             }}
           />
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setDisableProducts(true);
               setEnableProducts(false);
@@ -364,7 +336,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
 
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#DD360C',
 
@@ -376,7 +348,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setCategoryEdit(true);
               setCategoryActionType('remove');
@@ -394,7 +366,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#DD360C',
 
@@ -410,35 +382,3 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
     </div>
   );
 };
-
-const styles = StyleSheet.create({
-  listItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    cursor: 'pointer',
-    alignItems: 'center',
-    gap: 4,
-    flexDirection: 'row',
-    display: 'flex',
-  },
-  listText: {
-    paddingLeft: 8,
-    fontSize: 16,
-  },
-  addActionSubHeaderContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-  },
-  buttonStyle: {
-    flexDirection: 'row',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 38,
-    width: 135,
-    borderWidth: 1.2,
-    borderRadius: 4,
-    borderStyle: 'solid',
-  },
-});

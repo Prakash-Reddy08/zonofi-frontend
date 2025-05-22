@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import { MasterEnum } from './integration-detail';
+import { capitalize } from 'lodash';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -125,7 +126,6 @@ export const useIntegrationDetail = ({
         syncType: 'Manual',
         erpSystemCode: id === AppListCodes.TALLY ? 'TALLY' : 'CUSTOM',
         companyCode: workspaceCode,
-        isBulkUpload: id === AppListCodes.TALLY ? false : true,
       },
       body: formData,
     });
@@ -363,7 +363,18 @@ export const useIntegrationDetail = ({
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       if (selectedMaster) {
-        setOpenConfigSettings(true);
+        const isColumnMappingNotDone =
+          erpFileUploadAPIResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping.includes(
+            selectedMaster
+          );
+        if (isColumnMappingNotDone) {
+          const master = capitalize(selectedMaster?.split('_')?.[0] || '');
+          navigate(
+            `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}/?masters=${master}&erpSyncBatchId=${erpFileUploadAPIResponse?.data?.id}`
+          );
+        } else {
+          navigateToDataSyncTab?.();
+        }
       } else {
         navigateToDataSyncTab?.();
       }

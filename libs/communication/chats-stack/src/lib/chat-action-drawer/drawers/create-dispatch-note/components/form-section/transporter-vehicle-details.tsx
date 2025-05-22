@@ -80,10 +80,10 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     // setTranspostVehicle({ status: success, msg: error || '' });
 
     // if (success) {
-    //   onChange(
-    //     'vehicleNumber',
-    //     vechileNumber || dispatchNoteData.vehicleNumber
-    //   );
+      onChange(
+        'vehicleNumber',
+        vechileNumber || dispatchNoteData.vehicleNumber
+      );
     // } else if (dispatchNoteData.vehicleNumber) {
       // onChange('vehicleNumber', '');
     // }
@@ -157,7 +157,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
             placeholder="Vehicle number"
             value={dispatchNoteData.vehicleNumber}
             startAdornment={getImageIcon(SHARED_SVGS.Steering)}
-            error={vechileNumber !== '' && !transportVehicle.status}
+            // error={vechileNumber !== '' && !transportVehicle.status}
             helperText={
               vechileNumber !== '' && !transportVehicle.status
                 ? transportVehicle.msg

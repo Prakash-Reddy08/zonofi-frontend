@@ -24,6 +24,7 @@ import {
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
   useOrgsUpdateCustomersMutation,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -38,6 +39,7 @@ import { number } from 'prop-types';
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -112,7 +114,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     routes: '',
 
     teamMember: '',
-    invited:'',
+    invited: '',
     address1: '',
     address2: '',
     pin: '',
@@ -146,6 +148,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -455,21 +458,23 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           }),
           ...(isSwitchOn && {
             shippingAddress: {
-              shippingAddress1: formData.address1 || formData?.shippingCity || '',
+              shippingAddress1:
+                formData.address1 || formData?.shippingCity || '',
               shippingAddress2: formData.address2 || '',
-              city: formData?.shippingCity ||  '',
-              state: formData?.stateCode || formData?.state ||  '',
+              city: formData?.shippingCity || '',
+              state: formData?.stateCode || formData?.state || '',
               countryCode: 'IN',
               pincode: formData?.pin,
             },
           }),
 
           ...((formData?.shippingAddress1 || formData?.shippingPin) && {
-            shippingAddress: { 
-              shippingAddress1: formData?.shippingAddress1 ||formData?.shippingCity || '',
+            shippingAddress: {
+              shippingAddress1:
+                formData?.shippingAddress1 || formData?.shippingCity || '',
               shippingAddress2: formData?.shippingAddress2 || '',
               city: formData?.shippingCity || '',
-              state: formData?.shippingStateCode || formData?.state ||'',
+              state: formData?.shippingStateCode || formData?.state || '',
               countryCode: formData?.shippingCountry || '',
               pincode: formData?.shippingPin || '',
             },
@@ -498,6 +503,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       if (customerDetails?.id !== '') {
         newCustomer = {
           ...newCustomer,
+          inviteId: formData?.invited || customerId.toString() || '',
           customerDetails: {
             ...newCustomer?.customerDetails,
             id: customerDetails?.id,
@@ -526,7 +532,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         })
           .unwrap()
           .then((res) => {
-            console.log('res edit customer :', res);
+            console.log('res edit customer :');
             dispatch(
               showToast({
                 message: 'Customer details updated!',
@@ -534,6 +540,21 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 canDisplay: true,
                 responseStatus: 'Success',
               })
+            );
+            isTourActive &&
+              (() => {
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              })();
+          })
+          .catch((err) => {
+            console.error(
+              'Error updating customer : ',
+              err,
+              ' with inviteId : ',
+              formData?.invited || customerId.toString() || ''
             );
           });
       } else {
@@ -549,7 +570,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
-            dispatch(updateShowChecklistCompletionModal(1));
           });
       }
     } catch (e) {
@@ -691,8 +711,16 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         'customer updated successfully'
       ) {
         setFormEdited(true);
+        isTourActive &&
+          (() => {
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === activeChecklistItemIndex
+            )?.id;
+            checklistItemId && updateTourProgress(checklistItemId);
+          })();
         setIsCustomerDetailsDrawerOpen?.(false);
         dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+        onCloseAddCustomerDrawer(true);
         dispatch(
           showToast({
             message: 'Customer edited successfully!',
@@ -707,7 +735,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           message: updateCustomerResponse?.data?.message.message,
         });
       }
-      onCloseAddCustomerDrawer(true);
     }
     if (updateCustomerResponse?.isError) {
       setErrorModal({
@@ -719,6 +746,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        console.log('checklistItemId', checklistItemId);
+        checklistItemId && updateTourProgress(checklistItemId);
+      }
       onCloseAddCustomerDrawer(true);
       dispatch(
         showToast({
@@ -729,8 +763,10 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         })
       );
       setFormEdited(false);
-      dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
-      dispatch(updateShowChecklistCompletionModal(1));
+      if (isTourActive) {
+        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+        dispatch(updateShowChecklistCompletionModal(1));
+      }
     }
     if (
       createNewCustomerAPIResponse?.isError &&
@@ -772,6 +808,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         inviteId: customerId?.toString(),
         includeInactive: true,
         includeCFA: true,
+        includeAttributes: true,
         customerCode: eachCustomerCode,
       });
     }
@@ -844,6 +881,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           ? customerDetails?.division[0]?.divisionCode
           : '',
         language: '',
+        customAttributes: customerDetails?.attributeValues || {},
       });
     }
   }, [customerDetailsRes]);
@@ -913,7 +951,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         segments: details?.segments || [],
         routes: details?.routes || [],
         teamMember: details?.teamMember || null,
-        invited:details?.inviteId
+        invited: details?.inviteId,
+        customAttributes: details?.attributeValues,
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
@@ -969,15 +1008,46 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [fetchCustomerAttributesRes]);
 
-  React.useEffect(() => {}, [formData]);
+  useEffect(() => {
+    const attributeValues = formData.customAttributes || {};
+    const fields = customFields.map((item) => {
+      const attribute = attributeValues[item?.displayName || ''];
+      let value;
+      switch (item?.fieldType) {
+        case FieldTypeEnum.TEXT:
+        case FieldTypeEnum.NUMBER:
+        case FieldTypeEnum.DATE:
+        case FieldTypeEnum.PICKLIST:
+          value =
+            typeof attribute === 'string' || typeof attribute === 'number'
+              ? attribute
+              : '';
+          break;
+        case FieldTypeEnum.MULTI_PICKLIST:
+          value =
+            item?.attributeOptions?.map((option) => ({
+              optionId: option?.optionId || '',
+              textOptionValue: option?.textOptionValue || '',
+              isSelected: Array.isArray(attribute)
+                ? attribute.includes(option?.textOptionValue)
+                : false,
+            })) || [];
+          break;
+        default:
+          value = '';
+          break;
+      }
+      return {
+        ...item,
+        value: value,
+      };
+    });
+    setCustomFields(fields);
+  }, [formData.customAttributes]);
 
-  //   useEffect(()=>{
-  //     if(getCustomerDetailsResponse?.isSuccess){
-  //         setFormData({
-  //             boxQty: getCustomerDetailsResponse?.data?.name
-  //         })
-  //     }
-  //   },[getCustomerDetailsResponse])
+  useEffect(() => {
+    console.log('customfields: ', customFields);
+  }, [customFields]);
 
   return (
     <Drawer
@@ -1013,9 +1083,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 onSubmit={(formData) => {
                   handleCreateCustomer(formData);
                 }}
-                isLoading={updateCustomerResponse.isLoading || createCustomersAPIResponse.isLoading ||
-                  createNewCustomerAPIResponse.isLoading}
-
+                isLoading={
+                  updateCustomerResponse.isLoading ||
+                  createCustomersAPIResponse.isLoading ||
+                  createNewCustomerAPIResponse.isLoading
+                }
                 onCancel={() => {
                   onCloseAddCustomerDrawer(false);
                   dispatch(

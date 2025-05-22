@@ -7,6 +7,8 @@ import {
   updateActiveChecklistItemIndex,
   getActiveTourModuleIndex,
   useAppSelector,
+  getActiveChecklistItemIndexDB,
+  tourChecklistToModuleMap,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 import {
@@ -23,12 +25,22 @@ export const ChecklistCards: React.FC = () => {
 
   const navigate = useNavigate();
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  const activeChecklistItemIndexDB = useAppSelector(
+    getActiveChecklistItemIndexDB
+  );
+  const allowedChecklistModule =
+    activeChecklistItemIndexDB === 0
+      ? 0
+      : tourChecklistToModuleMap?.findIndex((i) =>
+          i?.includes(activeChecklistItemIndexDB)
+        );
+
+  console.log('active tour module index', activeTourModuleIndex);
 
   return (
     <div className="home-screen-new-container-body-steps">
       {mainChecklistItems?.map((item, idx) => {
         console.log('testing checklist-items from map : ', item);
-
         return (
           <div
             key={idx}
@@ -70,6 +82,7 @@ export const ChecklistCards: React.FC = () => {
                 label={
                   completionStatus[item?.name] ? 'Completed' : item?.buttonName
                 }
+                disabled={idx > allowedChecklistModule}
                 onClick={async (e) => {
                   e.stopPropagation();
                   dispatch(updateIsTourActive(true));
