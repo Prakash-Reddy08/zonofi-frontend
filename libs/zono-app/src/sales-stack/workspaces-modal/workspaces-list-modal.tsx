@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CurrentWorkspaceCard } from './current-workspace-card';
 import { WorkspaceItem } from './workspace-item-card';
 import { forceAppReload } from '../../helpers';
+import { isIos } from '@zonofi/common';
 
 interface WorkspacesListModalProps {
   onBackdropPress: () => void;
@@ -33,7 +34,7 @@ export const WorkspacesListModal = forwardRef(
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
-    const snapPoints = useMemo(() => ['60%'], []);
+    const snapPoints = useMemo(() => [isIos() ? '65%' : '60%'], []);
 
     const workspacesList = useAppSelector(getWorkspaces);
     const currentWorkspace = useAppSelector(getWorkspace);
@@ -121,7 +122,9 @@ export const WorkspacesListModal = forwardRef(
               keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={[globalStyles.pB30]}
+              contentContainerStyle={[
+                isIos() ? globalStyles.pB50 : globalStyles.pB30,
+              ]}
             />
           </View>
         </BottomSheetView>
