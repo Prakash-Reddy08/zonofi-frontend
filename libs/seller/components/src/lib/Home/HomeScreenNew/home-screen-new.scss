@@ -42,7 +42,7 @@
     @include flexGap(column, 0px);
     border-radius: 8px;
     flex: 1;
-  overflow: hidden;
+    overflow: hidden;
 
     &-bar {
       width: 100%;
@@ -63,6 +63,14 @@
       background-color: #ffffff;
       overflow: auto;
       @include flexGap(column, 32px);
+
+      &-loader {
+        display: flex;
+        flex: 1;
+        justify-content: center;
+        min-height: 300px;
+        gap: 40px;
+      }
 
       &-header {
         @include flexGap(column, 4px);
