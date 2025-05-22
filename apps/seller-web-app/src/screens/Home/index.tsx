@@ -61,24 +61,6 @@ export const HomeLayout: React.FC = () => {
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
-  const showHomeScreenTour = useMemo(() => {
-    if (workspace && workspaces && USER_ID) {
-      console.log('workspaces response : ', workspace);
-      setNewSellerName(workspace?.spaceName);
-      const shouldNewHomePageBeRendered =
-        workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
-      if (shouldNewHomePageBeRendered) {
-        if (isAuthenticated) {
-          (async () => {
-            await initializeUserChecklist(USER_ID);
-          })();
-        }
-        return true;
-      }
-    }
-    return false;
-  }, [workspaces, workspace, USER_ID]);
-
   const allStepsCompleted = useMemo(() => {
     console.log('dataFromFirebase: ', dataFromFirebase);
     const temp = [...dataFromFirebase];
@@ -90,8 +72,24 @@ export const HomeLayout: React.FC = () => {
         dataFromFirebase.length
       );
     }
-    return true;
+    return false;
   }, [dataFromFirebase]);
+
+  const showHomeScreenTour = useMemo(() => {
+    if (workspace && workspaces && USER_ID) {
+      console.log('workspaces response : ', workspace);
+      setNewSellerName(workspace?.spaceName);
+      if (
+        workspaces?.[0]?.isSelfService &&
+        workspaces?.[0]?.isSellerTeamOwner &&
+        !allStepsCompleted &&
+        isAuthenticated
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [workspaces, workspace, USER_ID]);
 
   const updateToken = async () => {
     const clientToken = await getClientToken(
@@ -168,7 +166,7 @@ export const HomeLayout: React.FC = () => {
     <Suspense fallback={<div>Loading...</div>}>
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
-      ) : showHomeScreenTour && !allStepsCompleted ? (
+      ) : showHomeScreenTour ? (
         <HomeScreenNew newSellerName={newSellerName} />
       ) : (
         <CompanyHome />
