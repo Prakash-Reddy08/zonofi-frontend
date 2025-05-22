@@ -1,16 +1,19 @@
 import React from 'react';
 import './home-screen-new.scss';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { ChartSkeleton, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import { ChecklistCards } from './components/checklist-cards';
 import { useHomeScreenNew } from './hooks/use-home-screen-new';
+import { TailSpin } from 'react-loader-spinner';
 
 export interface HomeScreenNewProps {
   newSellerName: string;
+  isLoading: boolean;
 }
 
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   newSellerName,
+  isLoading,
 }) => {
   const { onResetTour, calculateCompletionPercentage } = useHomeScreenNew();
   return (
@@ -43,52 +46,62 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               action, and track your progress with the indicator.
             </span>
           </div>
-
-          <div className="home-screen-new-container-body-progress-bar">
-            <LinearProgress
-              variant="determinate"
-              value={calculateCompletionPercentage()}
-              sx={{
-                width: '100%',
-                height: '10px',
-                zIndex: 5,
-                borderRadius: '50px',
-                backgroundColor: '#CCEFE0',
-                '& .MuiLinearProgress-bar': {
-                  backgroundColor: '#2ABB7F',
-                  borderRadius: '50px',
-                },
-              }}
-            />
-            <div
-              style={{
-                display: 'flex',
-                gap: '2px',
-                zIndex: 6,
-                justifyContent: 'flex-start',
-                alignItems: 'center',
-              }}
-            >
-              <CustomSvg
-                svg={SHARED_SVGS.CheckComp}
-                width={16}
-                height={16}
-                colors={{ fill: '#2ABB7F' }}
-              />
-              <span
-                className="primary-font-semibold"
-                style={{
-                  fontSize: '14px',
-                  lineHeight: '20px',
-                  color: 'black',
-                }}
-              >
-                {calculateCompletionPercentage()}% complete
-              </span>
+          {isLoading ? (
+            <div className="home-screen-new-container-body-loader">
+              <ChartSkeleton />
+              <ChartSkeleton />
+              <ChartSkeleton />
+              <ChartSkeleton />
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="home-screen-new-container-body-progress-bar">
+                <LinearProgress
+                  variant="determinate"
+                  value={calculateCompletionPercentage()}
+                  sx={{
+                    width: '100%',
+                    height: '10px',
+                    zIndex: 5,
+                    borderRadius: '50px',
+                    backgroundColor: '#CCEFE0',
+                    '& .MuiLinearProgress-bar': {
+                      backgroundColor: '#2ABB7F',
+                      borderRadius: '50px',
+                    },
+                  }}
+                />
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '2px',
+                    zIndex: 6,
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
+                  }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.CheckComp}
+                    width={16}
+                    height={16}
+                    colors={{ fill: '#2ABB7F' }}
+                  />
+                  <span
+                    className="primary-font-semibold"
+                    style={{
+                      fontSize: '14px',
+                      lineHeight: '20px',
+                      color: 'black',
+                    }}
+                  >
+                    {calculateCompletionPercentage()}% complete
+                  </span>
+                </div>
+              </div>
 
-          <ChecklistCards />
+              <ChecklistCards />
+            </>
+          )}
         </div>
       </div>
     </div>
