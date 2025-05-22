@@ -16,15 +16,12 @@ import {
 import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
 import {
-  ErrorVariants,
   SellerDetails,
   SignUpStepEnum,
   authenticate,
   dispatch,
   getRefreshToken,
   getToken,
-  logOut,
-  showToast,
   useAppSelector,
   useCreateSellerMutation,
   useLazyGetBusinessPlanDetailsQuery,
@@ -36,7 +33,6 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
-import { initializeUserChecklist } from '@zonofi/seller-tour-stack';
 
 export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   initialStep = SignUpStepEnum.OTP,
@@ -417,15 +413,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     ) {
       if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
         dispatch(authenticate());
-        initializeUserChecklist(fetchWorkspacesAPIResponse?.data?.[0]?.userId)
-          ?.then((res) => {
-            navigate(ALL_ROUTES.HOME_PAGE.path);
-            localStorage.removeItem('selectedPlan');
-          })
-          ?.catch((err) => {
-            navigate(ALL_ROUTES.HOME_PAGE.path);
-            localStorage.removeItem('selectedPlan');
-          });
+        navigate(ALL_ROUTES.HOME_PAGE.path);
+        localStorage.removeItem('selectedPlan');
       } else if (step !== SignUpStepEnum.LAUNCH) {
         goToStep(SignUpStepEnum.GST_DETAILS);
       }
