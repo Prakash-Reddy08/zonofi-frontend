@@ -264,10 +264,10 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                       </div>
                                       <span className="scheme-drawer-search-card-name primary-font-regular">
                                         {`Buying Price: ${getFormattedAmount(
-                                          Number(option?.PTR || '0') / 100
-                                        )} | Selling Price: ${getFormattedAmount(
                                           Number(option?.price || '0') / 100
-                                        )} |  Pack Size: ${
+                                        )} | Selling Price: ${getFormattedAmount(
+                                          Number(option?.PTR || '0') / 100
+                                        ) } |  Pack Size: ${
                                           option?.packSize ?? '1'
                                         }`}
                                       </span>

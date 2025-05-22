@@ -38,7 +38,7 @@ export const useTourCompletionModal = () => {
   ) => {
     const containerWidth = 480;
     const cardWidth = 280;
-    const maxOffset = 40;
+    const maxOffset = 60;
 
     // Calculate offset based on number of visible cards
     const offset = Math.min(
@@ -65,7 +65,9 @@ export const useTourCompletionModal = () => {
     });
 
     // Position each card with consistent offsets from the left
-    return startX + positionInStack * offset - 90;
+    return (
+      startX + positionInStack * offset - (positionInStack === 0 ? 90 : 20)
+    );
   };
 
   let currentStage;
