@@ -1,12 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo, useContext } from 'react';
-import { X, ChevronDown } from 'lucide-react';
-import {
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-  getTagItem,
-  globalStyles,
-} from '@zonofi/shared';
+import { ChevronDown } from 'lucide-react';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface CategoryOption {
   id: number;
@@ -230,7 +225,9 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
                 //   SHARED_SVGS.CloseIconSmall
                 // )
                 <TagItem
-                  mainText={getCategoryName(categoryId)}
+                  mainText={_.startCase(
+                    _.toLower(getCategoryName(categoryId) || '')
+                  )}
                   onDelete={() => handleRemoveCategory(categoryId)}
                 />
               ))}
