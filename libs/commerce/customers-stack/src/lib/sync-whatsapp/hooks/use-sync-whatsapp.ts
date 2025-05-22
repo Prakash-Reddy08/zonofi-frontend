@@ -111,20 +111,7 @@ export const useSyncWhatsapp = () => {
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.id;
 
-    // switch (status) {
-    //   case ConnectedUsersStatusEnum.FAILED:
-    //     return 'Failed';
-    //   case ConnectedUsersStatusEnum.SCAN_QR_CODE:
-    //     return 'Scan';
-    //   case ConnectedUsersStatusEnum.STARTING:
-    //     return 'Starting';
-    //   case ConnectedUsersStatusEnum.STOPPED:
-    //     return 'Failed';
-    //   case ConnectedUsersStatusEnum.active:
-    //   case ConnectedUsersStatusEnum.WORKING:
-    //     return 'Active Now';
-    //   default:
-    //     return status;
+
     if (status === ConnectedUsersStatusEnum.WORKING) {
       getExistedUsersById({
         id: exisitUserId,
@@ -189,6 +176,7 @@ export const useSyncWhatsapp = () => {
   useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
       fetchConnectedUsersData();
+      setSelectedWahaId(createLinkUserApiResponse?.data?.waConfigSaved?.id || '');
     }
   }, [createLinkUserApiResponse]);
 
@@ -349,7 +337,7 @@ export const useSyncWhatsapp = () => {
   }, [wahaGroupsResponse]);
 
   useEffect(() => {
-    if (selectedGroup) {
+    if (selectedGroup && selectedWahaId) {
       getWahaGroupMembers({
         sellerWorkspaceId: workspaceId,
         body: {
@@ -359,7 +347,7 @@ export const useSyncWhatsapp = () => {
       });
       setSelectedIds([]);
     }
-  }, [selectedGroup]);
+  }, [selectedGroup, selectedWahaId]);
 
   const onCreateBulkCustomers = () => {
     const selectedData =
@@ -405,24 +393,25 @@ export const useSyncWhatsapp = () => {
   };
 
   const getDescription = (updatedCount: number, createdCount: number) => {
-    let msg = '';
-    if (updatedCount > 0) {
-      const updatedMsg =
-        updatedCount === 1
-          ? `${updatedCount} customer updated`
-          : `${updatedCount} customers updated`;
-      msg = msg + updatedMsg;
-    }
+
     if (createdCount > 0 && updatedCount > 0) {
-      msg = msg + ' and ';
-    }
-    if (createdCount > 0) {
-      const createdMsg =
-        createdCount === 1
+      return  `${updatedCount === 1
+        ? `${updatedCount} customer updated`
+        : `${updatedCount} customers updated`} and ${ createdCount === 1
           ? `${createdCount} customer created`
-          : `${createdCount} customers created`;
-      msg = msg + createdMsg;
+          : `${createdCount} customers created`}`;
+    } else if (updatedCount > 0) {
+      return updatedCount === 1
+      ? `${updatedCount} customer updated`
+      : `${updatedCount} customers updated`
+    } else if (createdCount > 0) {
+      return createdCount === 1
+      ? `${createdCount} customer created`
+      : `${createdCount} customers created`
+    } else {
+      return 'customers created'
     }
+
   };
 
   useEffect(() => {

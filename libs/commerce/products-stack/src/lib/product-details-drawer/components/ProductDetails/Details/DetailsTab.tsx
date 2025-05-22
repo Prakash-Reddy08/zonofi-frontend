@@ -6,6 +6,7 @@ import './DetailsTab.scss';
 import { CategoryFilterItem } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { ProductInfoTooltip } from '../product-info-tooltip/product-info-tooltip';
+import moment from 'moment';
 
 export interface Product {
   sku: string;
@@ -32,6 +33,7 @@ export interface Product {
   redirectUrl?: string;
   MRP?: string;
   promotions?: any;
+  collections?: any;
   categories?: CategoryFilterItem[];
 }
 interface DetailsTabProps {
@@ -109,32 +111,57 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                         <span className="details-tab-item-scheme-container-header-body-right-heading">
                           {promotion?.name}
                         </span>
-                        <span className="details-tab-item-scheme-container-header-body-right-subheading">
-                          {`${1} Slab(s) • Code: ${
-                            promotion?.promotionCode
-                          } • `}
-                          {type && (
-                            <span
-                              className={`scheme-type-${
-                                type === 'free' ? 'free' : 'discount'
-                              }`}
-                            >
-                              {type === 'free'
-                                ? 'Free Product'
-                                : 'Offer Discount'}
-                              <Player
-                                src={
-                                  type === 'free'
-                                    ? SHARED_LOTTIES.FreeBadgeLottie
-                                    : SHARED_LOTTIES.OfferDiscountLottie
-                                }
-                                loop
-                                autoplay
-                                className="scheme-icon"
-                              />
-                            </span>
-                          )}
-                        </span>
+                        <div className="details-tab-item-scheme-container-header-body-right-details">
+                          <span className="details-tab-item-scheme-container-header-body-right-subheading">
+                            {`${1} Slab(s) • Code: ${
+                              promotion?.promotionCode
+                            } • `}
+                            {type && (
+                              <span
+                                className={`scheme-type-${
+                                  type === 'free' ? 'free' : 'discount'
+                                }`}
+                              >
+                                {type === 'free'
+                                  ? 'Free Product'
+                                  : 'Offer Discount'}
+                                <Player
+                                  src={
+                                    type === 'free'
+                                      ? SHARED_LOTTIES.FreeBadgeLottie
+                                      : SHARED_LOTTIES.OfferDiscountLottie
+                                  }
+                                  loop
+                                  autoplay
+                                  className="scheme-icon"
+                                />
+                              </span>
+                            )}
+                          </span>
+                          <div className="details-tab-item-scheme-container-header-body-right-dates">
+                            <div className="details-tab-item-scheme-container-header-body-right-dates-start">
+                              <img src={SHARED_SVGS.Calender} alt="start" />
+                              <span className="primary-font-regular">
+                                {promotion?.startsAt
+                                  ? moment(promotion?.startsAt).format(
+                                      'DD MMM YYYY'
+                                    )
+                                  : '-'}
+                              </span>
+                            </div>
+                            •
+                            <div className="details-tab-item-scheme-container-header-body-right-dates-end">
+                              <img src={SHARED_SVGS.Calender} alt="start" />
+                              <span className="primary-font-regular">
+                                {promotion?.endsAt
+                                  ? moment(promotion?.endsAt).format(
+                                      'DD MMM YYYY'
+                                    )
+                                  : '-'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -214,32 +241,63 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                               <span className="details-tab-item-scheme-container-header-body-right-heading">
                                 {item?.name}
                               </span>
-                              <span className="details-tab-item-scheme-container-header-body-right-subheading">
-                                {`${1} Slab(s) • Code: ${
-                                  item?.promotionCode
-                                } • `}
-                                {type && (
-                                  <span
-                                    className={`scheme-type-${
-                                      type === 'free' ? 'free' : 'discount'
-                                    }`}
-                                  >
-                                    {type === 'free'
-                                      ? 'Free Product'
-                                      : 'Offer Discount'}
-                                    <Player
-                                      src={
-                                        type === 'free'
-                                          ? SHARED_LOTTIES.FreeBadgeLottie
-                                          : SHARED_LOTTIES.OfferDiscountLottie
-                                      }
-                                      loop
-                                      autoplay
-                                      className="scheme-icon"
+                              <div className="details-tab-item-scheme-container-header-body-right-details">
+                                <span className="details-tab-item-scheme-container-header-body-right-subheading">
+                                  {`${1} Slab(s) • Code: ${
+                                    item?.promotionCode
+                                  } • `}
+                                  {type && (
+                                    <span
+                                      className={`scheme-type-${
+                                        type === 'free' ? 'free' : 'discount'
+                                      }`}
+                                    >
+                                      {type === 'free'
+                                        ? 'Free Product'
+                                        : 'Offer Discount'}
+                                      <Player
+                                        src={
+                                          type === 'free'
+                                            ? SHARED_LOTTIES.FreeBadgeLottie
+                                            : SHARED_LOTTIES.OfferDiscountLottie
+                                        }
+                                        loop
+                                        autoplay
+                                        className="scheme-icon"
+                                      />
+                                    </span>
+                                  )}
+                                </span>
+                                <div className="details-tab-item-scheme-container-header-body-right-dates">
+                                  <div className="details-tab-item-scheme-container-header-body-right-dates-start">
+                                    <img
+                                      src={SHARED_SVGS.Calender}
+                                      alt="start"
                                     />
-                                  </span>
-                                )}
-                              </span>
+                                    <span className="primary-font-regular">
+                                      {item?.startsAt
+                                        ? moment(item?.startsAt).format(
+                                            'DD MMM YYYY'
+                                          )
+                                        : '-'}
+                                    </span>
+                                  </div>
+                                  •
+                                  <div className="details-tab-item-scheme-container-header-body-right-dates-end">
+                                    <img
+                                      src={SHARED_SVGS.Calender}
+                                      alt="start"
+                                    />
+                                    <span className="primary-font-regular">
+                                      {item?.endsAt
+                                        ? moment(item?.endsAt).format(
+                                            'DD MMM YYYY'
+                                          )
+                                        : '-'}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
                           <div className="details-tab-item-scheme-container-header-icon">
@@ -318,7 +376,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               <ProductInfoTooltip tooltipKey="qtyMultiplier" />
             </div>
             <span className="details-tab-item-product-container-item-value">
-              {product?.qtyMultiplier ? product?.qtyMultiplier : '-'}
+              {product?.qtyMultiplier ? product?.qtyMultiplier : '1'}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">

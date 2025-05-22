@@ -8,6 +8,11 @@ import {
   dispatch,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
+  getTourDataFromFirbase,
+  getActiveChecklistItemIndex,
+  getIsTourActive,
+  InputCfa,
+  OutputCfa,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -16,6 +21,7 @@ import {
   TabNavigator,
   SHARED_SVGS,
   CustomBeacon,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Drawer } from '@mui/material';
@@ -26,7 +32,7 @@ import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
-
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 export interface CustomerDetailsDrawer {
   open: boolean;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
@@ -69,29 +75,27 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [customerDetails, setCustomerDetails] = useState<any>({});
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [openDrawer, setOpenDrawer] = useState(false);
-  const [teamMembers, setTeamMembers] = useState<any>([]);
+
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
 
   const [isHovered, setIsHovered] = useState(false);
-  const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
+  // const [updateCustomerAPI, updateCustomerAPIResponse] =
+  //   useAddCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
-  useEffect(() => {
-    (window as any).closeCustomerDetailsDrawer = () => {
-      setOpenDrawer(false);
-    };
-    (window as any).openCustomerDetailsDrawer = () => {
-      setOpenDrawer(true);
-    };
-    return () => {
-      delete (window as any).closeCustomerDetailsDrawer;
-    };
-  }, []);
+  const transform = (input: InputCfa[]): OutputCfa[] => {
+    return input.map(({ salesOrg, cfaCode, divisions }) => ({
+      salesOrg,
+      cfaCode,
+      divisionCodes: divisions.map((d) => ({ code: d.code })),
+    }));
+  };
 
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
@@ -132,6 +136,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         isActive: data?.invite?.isActive,
         status: data?.invite?.status,
         cfaDetails: data?.cfa,
+        customerCfaDivisionCodes: transform(data?.cfa),
         creditLimitPeriod: data?.creditLimitPeriod,
         creditLimit: data?.grossCreditLimit,
         language: data?.languageCode
@@ -155,69 +160,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
-  const updateSelectedCfaDivisionDetails = async (
-    updatedCfaDivision: any,
-    cfaCode: string
-  ) => {
-    const formatDivisionCodes = (divisions) =>
-      divisions?.map((div) => ({ code: div?.code })) || [];
-
-    let remainingCfaCode = customerDetails?.cfaDetails;
-
-    if (!remainingCfaCode) {
-      remainingCfaCode = [];
-    } else if (cfaCode) {
-      remainingCfaCode = remainingCfaCode
-        .filter((cfa) => cfa?.cfaCode !== cfaCode)
-        .map((cfa) => ({
-          divisionCodes: formatDivisionCodes(cfa?.divisions),
-          cfaCode: cfa?.cfaCode,
-          salesOrg: '',
-        }));
-    } else {
-      const updatedCfa = updatedCfaDivision?.[0];
-
-      remainingCfaCode = remainingCfaCode.map((cfa) =>
-        cfa?.cfaCode === updatedCfa?.cfaCode
-          ? {
-              divisionCodes: updatedCfa?.divisionCodes,
-              cfaCode: updatedCfa?.cfaCode,
-              salesOrg: '',
-            }
-          : {
-              divisionCodes: formatDivisionCodes(cfa?.divisions),
-              cfaCode: cfa?.cfaCode,
-              salesOrg: '',
-            }
-      );
-    }
-
-    const payload = {
-      sellerWorkspaceId: workspaceId,
-      customers: [
-        {
-          senderWorkspaceId: workspaceId,
-          phone: customerDetails?.phoneNumber,
-          customerDetails: {
-            name: customerDetails?.name,
-            companyName: customerDetails?.companyName,
-            telephone: customerDetails?.phoneNumber,
-            customerCode: customerDetails?.customerCode,
-            importSource: 'manual',
-          },
-          cfa: remainingCfaCode,
-        },
-      ],
-    };
-
-    try {
-      await createCustomersAPI(payload);
-    } catch (error) {
-      console.error('Failed to create customer:', error);
-    }
-    handleGetCustomerDetails();
-  };
-
   const tabs = [
     {
       tabOption: (focus: boolean) => (
@@ -228,7 +170,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           customerDetails={customerDetails}
           setSegmentDrawerType={setSegmentDrawerType}
           setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
-          setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
           assignActionHandler={assignActionHandler}
@@ -248,7 +189,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           data={customerDetails?.cfaDetails}
           isLoading={false}
           type={'Customer'}
-          updateSelectedCfaDivisionDetails={updateSelectedCfaDivisionDetails}
+          customerDetails={customerDetails}
+          handleGetCustomerDetails={handleGetCustomerDetails}
         />
       ),
     },
@@ -338,7 +280,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     <Drawer
       open={open}
       onClose={() => {
-        setOpenDrawer(false);
         setCustomerDetails({});
         closeDrawer();
       }}
@@ -357,7 +298,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           <TailSpin height={26} width={26} color={'#0000FF'} />
         </div>
       ) : (
-        <div className="customer-details-drawer-container">
+        <div className="customer-details-drawer-container tour-customer-details-drawer">
           <div
             style={{
               display: 'flex',
@@ -412,9 +353,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             >
               {onClickEdit ? (
                 <div className="customer-details-drawer-edit-icon">
-                  <img
-                    src={SHARED_SVGS.EditPencilBlack}
-                    alt="edit-icon"
+                  <CustomSvg
+                    svg={SHARED_SVGS.EditPencilBlackComp}
+                    colors={{
+                      fill: currentTourStepIndex === 2 ? '#8c8c8c' : 'black',
+                    }}
                     className="edit-button-customer"
                     style={{
                       height: 20,
@@ -422,31 +365,48 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       padding: 8,
                     }}
                     onClick={() => {
-                      dispatch(
-                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                      );
-                      setIsCustomerDetailsDrawerOpen?.(false);
-                      onClickEdit &&
-                        onClickEdit(selectedId, customerCode ?? '');
+                      if (currentTourStepIndex !== 2) {
+                        dispatch(
+                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                        );
+                        setIsCustomerDetailsDrawerOpen?.(false);
+                        onClickEdit &&
+                          onClickEdit(selectedId, customerCode ?? '');
+                      }
                     }}
                   />
-                  {currentTourStepIndex === 3 && <CustomBeacon />}
+                  {currentTourStepIndex === 3 && isTourActive && (
+                    <CustomBeacon />
+                  )}
                 </div>
               ) : null}
 
               <div
                 className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                  );
-                  setIsCustomerDetailsDrawerOpen?.(false);
+                  if (![2, 3].includes(currentTourStepIndex)) {
+                    isTourActive &&
+                      (() => {
+                        const checklistItemId = tourDataFromFirebase?.find(
+                          (tour) => tour.order === currentChecklistItemIndex
+                        )?.id;
+                        checklistItemId && updateTourProgress(checklistItemId);
+                      })();
+                    dispatch(
+                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                    );
+                    setIsCustomerDetailsDrawerOpen?.(false);
+                  }
                 }}
+                onMouseLeave={handlePressOut}
               >
-                <img
-                  src={SHARED_SVGS.CloseIconNew}
-                  alt="close-icon"
-                  onMouseLeave={handlePressOut}
+                <CustomSvg
+                  svg={SHARED_SVGS.CloseIconNewComp}
+                  colors={{
+                    fill: [2, 3].includes(currentTourStepIndex)
+                      ? '#8c8c8c'
+                      : '#000',
+                  }}
                   className="close-button-customer"
                 />
               </div>

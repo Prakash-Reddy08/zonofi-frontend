@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Typography } from '@mui/material';
 import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
@@ -6,12 +6,24 @@ import { Spinner } from '@zonofi/commerce-common';
 import { useNavigate } from 'react-router-dom';
 import {
   ConnectedUsersStatusEnum,
+  dispatch,
+  getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
+  getActiveTourTooltipIndex,
   GetConnectedUsersApiResponse,
+  getIsTourActive,
+  getToken,
+  getTourDataFromFirbase,
+  getWorkspaceId,
+  updateShowChecklistCompletionModal,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { WabaSetupDrawer } from '@zonofi/seller-components';
 
 import {
   ALL_ROUTES,
   AllInclusiveTable,
+  CustomBeacon,
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
@@ -22,6 +34,25 @@ import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
 import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { WABACreateDropdown } from './waba-create-dropdown';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { getConfigValue } from '@zonofi/common';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
+
+interface ERPEventResponse {
+  sellerWorkspaceId: string;
+  data: Data;
+  eventType: string;
+  entityName: string;
+}
+
+interface Data {
+  fileName: string;
+  workspaceId: string;
+  erpSyncBatchId: string;
+  message: string;
+  requestId: string;
+}
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -65,6 +96,19 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   updateWahaQrCodeApi,
   setWarningModal,
 }) => {
+  const dropdownRef = useRef(null);
+  const [popup, setPopup] = React.useState(false);
+  const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+  const [wabaSetupDone, setWabaSetupDone] = useState(false);
+  const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
+
+  const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
+
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+
   const navigate = useNavigate();
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -221,7 +265,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
   const wahakebabMenuOptions = (
     status: ConnectedUsersStatusEnum,
-    id: string
+    id: string,
+    phoneNumber: string
   ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
@@ -244,7 +289,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             });
           } else {
             setIsLinkWhatsappOpen(true);
-            updateWahaQrCodeApi(id, payload);
+            updateWahaQrCodeApi(id, phoneNumber);
           }
         },
       },
@@ -252,7 +297,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: 'Remove',
         icon: SHARED_SVGS.DeleteIconRed,
         fontColor: '#DD360C',
-        onClick: (id) => {
+        onClick: () => {
           setWarningModal({
             open: true,
             heading: `Remove WhatsApp Account`,
@@ -392,7 +437,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wahakebabMenuOptions(item?.status, item?.id)}
+              options={wahakebabMenuOptions(
+                item?.status,
+                item?.id,
+                item?.whatsappPhoneNo
+              )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
             />
@@ -401,6 +450,112 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       })) ?? []
     );
   };
+
+  React.useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPopup(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const accessToken = useAppSelector(getToken);
+
+  useEffect(() => {
+    console.log('useEffect running eventListener');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+
+            onopen: async (res) => {
+              console.log('connection established eventListener');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: eventListener ', event);
+              console.log('event.data: eventListener ', event?.data);
+              if (!event?.data?.length) {
+                return;
+              }
+              const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+              // const eventResponse: ERPEventResponse = JSON.parse(event?.data);
+
+              console.log('eventResponse: ', eventResponse);
+              if (eventResponse?.eventType === 'START') {
+                setWabaSetupStarted(true);
+              }
+              if (eventResponse?.eventType === 'FINISH') {
+                setWabaSetupDone(true);
+                if (isTourActive) {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                  dispatch(updateShowChecklistCompletionModal(3));
+                }
+              }
+              if (
+                eventResponse?.eventType === 'FAILED' ||
+                eventResponse?.eventType === 'ERROR' ||
+                eventResponse?.eventType === 'CANCEL'
+              ) {
+                setWabaSetupFailed(true);
+              }
+              // onRefreshList();
+            },
+            onclose() {
+              console.log('Connection closed by the server eventListener');
+              console.log('aborting connection eventListener');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered eventListener');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: eventListener ', error);
+        console.log('aborting connection eventListener');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, []);
 
   return (
     <div className="whatsapp-manager">
@@ -459,20 +614,44 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="primary-font-semibold">WABA Accounts</span>
-          <div
+          <div style={{ position: 'relative' }}>
+            <WABACreateDropdown
+              setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen}
+              setIsWabaOpen={setIsWabaOpen}
+              dropdownRef={dropdownRef}
+              setPopup={setPopup}
+              popup={popup}
+            />
+            {activeTourTooltipIndex === 0 && isTourActive && (
+              <CustomBeacon style={{ top: '25%', left: '70%' }} />
+            )}
+          </div>
+          {/* <div
             className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
           >
-            <img src={Z_SVGS.Add} alt="add" height={20} width={20} />
+            <img src={SHARED_SVGS.RefreshIconCampaign} alt="add" height={20} width={20} />
             <GetString
-              text={'Connect/Create WABA'}
+              text={'Add WABA'}
               fontSize="16px"
               fontColor="#32A7E8"
               fontStyle="semibold"
             />
-          </div>
+          </div> */}
+          <WabaSetupDrawer
+            isOpen={isWabaSetupDrawerOpen}
+            onClose={() => {
+              setIsWabaSetupDrawerOpen(false);
+            }}
+            setWabaSetupStarted={setWabaSetupStarted}
+            wabaSetupStarted={wabaSetupStarted}
+            wabaSetupDone={wabaSetupDone}
+            wabaSetupFailed={wabaSetupFailed}
+            setWabaSetupFailed={setWabaSetupFailed}
+            setWabaSetupDone={setWabaSetupDone}
+          />
         </div>
         <div
           className="whatsapp-manager__accounts-table"

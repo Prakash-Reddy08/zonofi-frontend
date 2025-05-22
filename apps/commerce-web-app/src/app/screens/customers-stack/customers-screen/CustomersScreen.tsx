@@ -703,19 +703,6 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSyncCustomers();
   };
 
-  const dropdownRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setPopup(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
@@ -727,6 +714,7 @@ const Customers: React.FC = () => {
       customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,
+      includeAttributes: true,
     });
     setSelectedId(selectedCustomerId?.toString());
   };
@@ -990,14 +978,6 @@ const Customers: React.FC = () => {
   }, [downloadCustomerListAPIResponse]);
 
   useEffect(() => {
-    console.log('selectedId: ', selectedId);
-    console.log(
-      'selectedId isCustomerDetailsDrawerOpen: ',
-      isCustomerDetailsDrawerOpen
-    );
-  }, [selectedId, isCustomerDetailsDrawerOpen]);
-
-  useEffect(() => {
     if (isTourActive) {
       if (![2, 3, 5]?.includes(currentTourStepIndex)) {
         setIsCustomerDetailsDrawerOpen(false);
@@ -1146,7 +1126,6 @@ const Customers: React.FC = () => {
               isUserPermittedToCreateCustomers
                 ? [
                     <CreateCustomerDropdown
-                      dropdownRef={dropdownRef}
                       popup={popup}
                       setPopup={setPopup}
                       setFormEdited={setFormEdited}

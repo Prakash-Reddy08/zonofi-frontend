@@ -191,10 +191,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     regenerateTokenAPI({ token, refreshToken });
   };
 
-  const checkingExistingUser = () => {
-    fetchWorkspacesAPI();
-  };
-
   const closeErrorToast = () => {
     setErrorObj({
       isError: false,
@@ -222,8 +218,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
           <SignUpNow
             isWorkspaceApiLoading={fetchWorkspacesAPIResponse?.isLoading}
             onUpdateValue={onUpdateValue}
-            checkingExistingUser={checkingExistingUser}
             sellerDetails={sellerDetails}
+            onOtpVerified={() => goToStep(SignUpStepEnum.GST_DETAILS)}
           />
         );
       case SignUpStepEnum.GST_DETAILS:
@@ -422,7 +418,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         dispatch(authenticate());
         navigate(ALL_ROUTES.HOME_PAGE.path);
         localStorage.removeItem('selectedPlan');
-      } else {
+      } else if (step !== SignUpStepEnum.LAUNCH) {
         goToStep(SignUpStepEnum.GST_DETAILS);
       }
     }

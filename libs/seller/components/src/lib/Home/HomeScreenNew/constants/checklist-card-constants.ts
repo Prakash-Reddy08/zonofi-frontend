@@ -8,7 +8,7 @@ export const mainChecklistItems = [
     buttonName: 'Build Customers',
     imageKey: 'BuildCustomer',
     panel: 'panel1',
-    initialChecklistItemToBeActive: 0,
+    initialChecklistItemToBeActive: 1,
   },
   {
     name: 'Create Your Digital Catalog',
@@ -32,7 +32,7 @@ export const mainChecklistItems = [
     name: 'Launch Your Campaign',
     description:
       'Select a product, customer list, and campaign template, then hit send. Publish across WhatsApp, Facebook, and Instagram from one platform.',
-    buttonName: 'Publish',
+    buttonName: 'Launch',
     imageKey: 'PublishCampaign',
     panel: 'panel4',
     initialChecklistItemToBeActive: 9,

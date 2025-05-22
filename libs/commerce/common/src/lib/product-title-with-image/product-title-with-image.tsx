@@ -40,7 +40,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         <div className="product-title-with-image-title">
           <span className="product-title-with-image-sku  primary-font-regular">
             <TexWithTruncate
-              title={`SKU: ${product?.sku}`}
+              title={`SKU: ${product?.sku ?? '-'}`}
               truncateValue={28}
               color="#595959"
               fontSize={11}
@@ -80,7 +80,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             noAction ? 'product-title-text' : 'product-title-with-image-name'
           }`}
         >
-          {product?.name}
+          {product?.name ?? '-'}
         </span>
         <span className="product-title-with-image-categories  primary-font-regular">
           {product?.categories?.map(

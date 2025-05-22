@@ -1,4 +1,10 @@
-import { CampaignDetails } from '@zonofi/seller-rtk-store';
+import {
+  CampaignDetails,
+  dispatch,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   SHARED_SVGS,
@@ -25,6 +31,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   onCampaignEdit,
   isRefreshing,
 }) => {
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
@@ -185,8 +192,11 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       {!isRefreshing && isUserPermittedToEditCampaign && (
         <div
-          className="campaign-detail-info-edit"
-          onClick={() => onCampaignEdit()}
+          className="campaign-detail-info-edit tour-campaign-edit-button"
+          onClick={() => {
+            onCampaignEdit();
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          }}
         >
           <CustomSvg
             svg={SHARED_SVGS.EditIconComponent}

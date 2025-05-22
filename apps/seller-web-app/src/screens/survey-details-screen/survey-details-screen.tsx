@@ -73,7 +73,11 @@ export const SurveyDetailsScreen: React.FC = () => {
               image={SHARED_SVGS.InfoIcon}
             />
           ) : (
-            <AllInclusiveTable columns={columns} data={getData() || []} />
+            <AllInclusiveTable
+              columns={columns}
+              data={getData() || []}
+              wrapperClassName="fixActionColumn survey-details-data-table"
+            />
           )}
         </div>
       </div>

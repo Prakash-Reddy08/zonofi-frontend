@@ -13,6 +13,7 @@ import {
   customerDetailTeamMemberResponse,
   CustomerRoute,
   CustomerSegment,
+  getActiveTourTooltipIndex,
   getWorkspaceId,
   useAppSelector,
   useDeleteTeamMemberOrCustomerMutation,
@@ -55,7 +56,6 @@ export interface CustomerDetailsProps {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
-  setOpenDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
   handleGetCustomerDetails: () => void;
 }
@@ -66,13 +66,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   setTab,
   setIsCustomerDetailsDrawerOpen,
   assignActionHandler,
-  setOpenDrawer,
   handleGetCustomerDetails,
 }) => {
   const [visibleTeams, setVisibleTeams] = useState(3);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const handleToggleTeams = () => {
     setVisibleTeams(
@@ -170,14 +171,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const handleAddSegment = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
-    setOpenDrawer?.(false);
     setTab?.(1);
   };
 
   const handleAddRoutes = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
-    setOpenDrawer?.(false);
     setTab?.(0);
   };
 
@@ -638,7 +637,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     src={SHARED_SVGS.AddCircle}
                     alt=""
                     className="head_sec_icon"
-                    onClick={handleAddSegment}
+                    onClick={() => {
+                      ![2, 3].includes(activeTourStepIndex) &&
+                        handleAddSegment();
+                    }}
                   />
                 </Tooltip>
               </div>
@@ -730,7 +732,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     src={SHARED_SVGS.AddCircle}
                     alt=""
                     className="head_sec_icon"
-                    onClick={handleAddRoutes}
+                    onClick={() => {
+                      ![2, 3].includes(activeTourStepIndex) &&
+                        handleAddRoutes();
+                    }}
                   />
                 </Tooltip>
               </div>
@@ -818,6 +823,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <span
             className="add_teamMember"
             onClick={() =>
+              ![2, 3].includes(activeTourStepIndex) &&
               assignActionHandler &&
               assignActionHandler({
                 customerId: customerDetails?.inviteId || '',

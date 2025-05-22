@@ -40,13 +40,16 @@ import {
   EpochScreenType,
   useAppSelector,
   getActiveChecklistItemIndex,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
-
   const location = useLocation();
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const {
     columns,
     campaignListResponse,
@@ -73,20 +76,21 @@ export const CampaignScreen: React.FC<{}> = () => {
     publishNow,
     setPublishNow,
     searchKey,
+    setCampaignId,
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
-  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
       name: (
         <div
-          className="campaign-screen-img-desc"
+          className="campaign-screen-container-img-desc"
           onClick={() => {
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           }}
         >
           <img
@@ -101,10 +105,10 @@ export const CampaignScreen: React.FC<{}> = () => {
             }
             width={'52px'}
             height={'52px'}
-            className="campaign-screen-img-desc-imgTag"
+            className="campaign-screen-container-img-desc-imgTag"
           />
 
-          <div className="campaign-screen-product-desc">
+          <div className="campaign-screen-container-product-desc">
             <TexWithTruncate
               title={item.name}
               truncateValue={28}
@@ -116,7 +120,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             />
             <CampaignDescription templateDetails={item?.template} />
 
-            <div className="campaign-screen-date-desc">
+            <div className="campaign-screen-container-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}
                 height={16}
@@ -143,7 +147,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 fontColor="#8C8C8C"
                 style={{ whiteSpace: 'nowrap' }}
               />
-              <div className="campaign-screen-vr-line" />
+              <div className="campaign-screen-container-vr-line" />
               <CustomSvg
                 svg={SHARED_SVGS.CustomersIcon}
                 height={16}
@@ -158,7 +162,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 fontColor="#8C8C8C"
                 style={{ whiteSpace: 'nowrap' }}
               />
-              <div className="campaign-screen-vr-line" />
+              <div className="campaign-screen-container-vr-line" />
               <CustomSvg
                 svg={SHARED_SVGS.ProductIcon}
                 height={16}
@@ -203,7 +207,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         />
       ),
       actions: (
-        <div className="campaign-screen-resend-btn">
+        <div className="campaign-screen-container-resend-btn">
           <KebabMenu
             options={
               item?.status === PublishStatus.PUBLISHED
@@ -233,7 +237,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     }
     return (
       <div
-        className="campaign-screen-create"
+        className="campaign-screen-container-create"
         onClick={() => setOpenCreateCampaign(true)}
       >
         <img
@@ -261,10 +265,10 @@ export const CampaignScreen: React.FC<{}> = () => {
         style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
       >
         {!openCreateCampaign ? (
-          <>
-            <div style={globalStyles.displayFlex}>
-              <div className="campaign-screen-graph">
-                <div className="campaign-screen-graph-header">
+          <div className="campaign-screen-container tour-campaign-screen">
+            <div className="campaign-screen-container-graph-container">
+              <div className="campaign-screen-container-graph">
+                <div className="campaign-screen-container-graph-header">
                   <GetString
                     text={'Revenue Trends'}
                     fontStyle="semibold"
@@ -281,8 +285,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                   isDataEmpty={campaignDayWiseReport?.isDataEmpty}
                 />
               </div>
-              <div className="campaign-screen-graph" style={globalStyles.mR0}>
-                <div className="campaign-screen-graph-header">
+              <div
+                className="campaign-screen-container-graph"
+                style={globalStyles.mR0}
+              >
+                <div className="campaign-screen-container-graph-header">
                   <GetString
                     text={'Overall Revenue'}
                     fontStyle="semibold"
@@ -301,7 +308,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               </div>
             </div>
 
-            <div className="campaign-screen-view">
+            <div className="campaign-screen-container-view">
               <CustomHeader
                 left={['heading']}
                 right={[
@@ -364,7 +371,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               <AppliedSiftFilterView
                 epochScreenType={EpochScreenType.CAMPAIGN_LIST}
               />
-              <div className="campaign-screen-view-table-wrapper">
+              <div className="campaign-screen-container-view-table-wrapper">
                 {campaignListResponse?.isUninitialized ||
                 campaignListResponse.isLoading ? (
                   <div style={{ flex: 1, display: 'flex' }}>
@@ -422,18 +429,21 @@ export const CampaignScreen: React.FC<{}> = () => {
                       borderTop: '1px solid #EEEFF2',
                       borderBottom: '1px solid #EEEFF2',
                     }}
-                    wrapperClassName={'fixActionColumn product-data-table'}
+                    wrapperClassName={
+                      'fixActionColumn product-data-table tour-campaign-data-table'
+                    }
                   />
                 )}
               </div>
             </div>
-          </>
+          </div>
         ) : (
           <CreateCampaign
             onClose={() => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
+            setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
             setSuccessModal={setSuccessModal}
@@ -516,6 +526,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
+            console.log('triggered27', campaignId);
             if (campaignId) {
               navigate(
                 `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`

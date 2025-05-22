@@ -111,8 +111,8 @@ export const useCampaingScreen = () => {
 
   const getBaseUrl = () => {
     return getConfigValue('APP_ENV') === 'PROD'
-      ? 'https://app.zono.money'
-      : 'https://stage.app.zono.money';
+      ? 'https://mobile.zotok.ai'
+      : 'https://mobile-qa.zotok.ai';
   };
 
   const shareUrll = (campaignId: string, name: string) => {
@@ -469,5 +469,6 @@ export const useCampaingScreen = () => {
     publishNow,
     setPublishNow,
     searchKey,
+    setCampaignId
   };
 };

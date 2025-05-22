@@ -741,7 +741,7 @@ export const PrincipalOrderScreen: React.FC = () => {
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoFilteredResults}
               heading={'No Filter Results Found'}
-              text={'Adjust the filters to view relevant schemes.'}
+              text={'Adjust the filters to view relevant orders.'}
               button={
                 <ZoButton
                   onClick={() => {

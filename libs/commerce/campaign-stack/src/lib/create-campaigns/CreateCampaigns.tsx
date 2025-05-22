@@ -42,6 +42,7 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
+  setCampaignId?: React.Dispatch<React.SetStateAction<string>>
 }
 
 export enum RepeatTypeEnum {
@@ -65,6 +66,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   setSuccessModal,
   successModal,
   setPublishNow,
+  setCampaignId
 }) => {
   const {
     currentStep,
@@ -128,6 +130,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setActionType,
     setSuccessModal,
     successModal,
+    setCampaignId
   });
 
   return (

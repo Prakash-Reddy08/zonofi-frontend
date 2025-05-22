@@ -12,6 +12,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
   colors,
   CustomPopUp,
   CustomSvg,
@@ -66,6 +68,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
 import { ZoButton } from '@zonofi/zo-components';
+import { useNavigate } from 'react-router-dom';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -96,6 +99,7 @@ export const SchemesScreen: React.FC = () => {
     type: 'new',
   });
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const navigate = useNavigate();
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -127,14 +131,9 @@ export const SchemesScreen: React.FC = () => {
   );
 
   const onClickEdit = (selectedSchemeId: number) => {
-    setIsOpenDrawer({
-      open: true,
-      type: 'edit',
-    });
-    schemeDetailsAPI({
-      principalWorkspaceId: sellerWorkspaceId,
-      id: selectedSchemeId,
-    });
+    navigate(
+      `${CFA_COMMERCE_ROUTES_VARIABLES.SCHEME_VIEW_DETAILS(selectedSchemeId)}`
+    );
   };
 
   React.useEffect(() => {
@@ -532,7 +531,9 @@ export const SchemesScreen: React.FC = () => {
               >
                 <Pressable
                   onPress={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
+                    navigate(
+                      CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW
+                    );
                     setPopup(false);
                   }}
                   style={[
@@ -745,7 +746,9 @@ export const SchemesScreen: React.FC = () => {
               button={
                 <ZoButton
                   onClick={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
+                    navigate(
+                      CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW
+                    );
                   }}
                   label={'Add Scheme'}
                   startIcon={

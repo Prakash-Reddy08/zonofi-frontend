@@ -14,7 +14,11 @@
   }
 }
 
-.create-customer-button {
+.tour-add-customer-selector {
+  position: relative;
+}
+
+.tour-add-customer-button {
   position: relative;
 }
 
@@ -22,8 +26,10 @@
   display: flex;
   flex-direction: column;
   position: absolute;
+  width: 220px;
   top: 100%;
-  left: 20%;
+  left: 0;
+  top: 100%;
 
   background-color: rgb(255, 255, 255);
   border-width: 1px;
@@ -40,6 +46,11 @@
     gap: 4px;
     padding: 10px 16px;
     flex-direction: row;
+    position: relative;
+  }
+
+  .tour-customer-dropdown-add-button {
+    position: relative;
   }
 
   &-item:hover {

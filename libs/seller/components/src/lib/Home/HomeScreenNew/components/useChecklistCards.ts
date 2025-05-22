@@ -1,28 +1,18 @@
 import {
-  dispatch,
-  getActiveTourModuleIndex,
-  getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
-  getIsTourActive,
   getUserId,
-  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { useEffect, useState } from 'react';
 
 export const useChecklistCards = () => {
   const userId = useAppSelector(getUserId);
-  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const isTourActive = useAppSelector(getIsTourActive);
 
   const [completionStatus, setCompletionStatus] = useState<any>({});
 
   const updatedChecklistItems = useAppSelector(
     getChecklistSidebarCompletionStatus
   )[userId];
-
-  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const toKebabCase = (str) => {
     return str
@@ -64,30 +54,6 @@ export const useChecklistCards = () => {
       return newStatus;
     });
   }, [updatedChecklistItems]);
-
-  useEffect(() => {
-    getTourProgress();
-    dispatch(updateIsTourActive(false));
-  }, []);
-
-  // useEffect(() => {
-  //   if (
-  //     activeTourTooltipIndex === 0 &&
-  //     activeTourModuleIndex === 2 &&
-  //     isTourActive
-  //   ) {
-  //     let el;
-  //     dispatch(updateIsTourActive(false));
-  //     let waitForElement = setInterval(() => {
-  //       el = document.querySelector('.tour-waba-setup-content-wrapper');
-  //       if (el) {
-  //         console.log('found element after setup WABA click : ', el);
-  //         dispatch(updateIsTourActive(true));
-  //         clearInterval(waitForElement);
-  //       }
-  //     }, 300);
-  //   }
-  // }, [activeTourModuleIndex, activeTourTooltipIndex, isTourActive]);
 
   return {
     completionStatus,
