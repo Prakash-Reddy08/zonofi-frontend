@@ -852,6 +852,15 @@ export const TourTooltipData = (
           goBack: false,
         },
       },
+      {
+        target: '.tour-waba-drawer',
+        spotlightPadding: 0,
+        disableBeacon: true,
+        content: null,
+        placement: 'bottom-end',
+        spotlightClicks: false,
+        data: {},
+      },
     ],
     [
       {
