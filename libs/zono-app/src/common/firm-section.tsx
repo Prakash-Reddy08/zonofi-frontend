@@ -246,8 +246,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                   shimmerStyle={[
                     globalStyles.borderRd16,
                     globalStyles.mL16,
-                    globalStyles.mV5,
-                    globalStyles.mT10,
+                    globalStyles.mV10,
                   ]}
                 />
               );
@@ -275,7 +274,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
             }
           }
         })}
-        {isUserAllowedToEditCustomer && !!buttonTitle && (
+        {isUserAllowedToEditCustomer && !!buttonTitle && !loading && (
           <CustomEditButton
             text={
               editMode && !loading

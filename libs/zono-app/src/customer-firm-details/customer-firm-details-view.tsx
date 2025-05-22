@@ -7,7 +7,6 @@ import {
   updateShowLoaderState,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { FirmSection } from '../common';
 import { Strings } from '../constants';
