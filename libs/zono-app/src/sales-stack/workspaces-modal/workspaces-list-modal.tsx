@@ -1,18 +1,27 @@
-import { Ref, forwardRef, useMemo } from 'react';
+import { Ref, forwardRef, useEffect, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { BottomSheetModalWrapper, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import {
   Workspace,
+  clearDataOnWorkspaceSwitch,
+  dispatch,
+  getRefreshToken,
+  getToken,
   getWorkspace,
   getWorkspaces,
+  selectWorkspace,
+  updateUserInviteId,
   useAppSelector,
+  useLazyGetUserPermissionsQuery,
+  useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CurrentWorkspaceCard } from './current-workspace-card';
 import { WorkspaceItem } from './workspace-item-card';
+import { forceAppReload } from '../../helpers';
 
 interface WorkspacesListModalProps {
   onBackdropPress: () => void;
@@ -29,13 +38,35 @@ export const WorkspacesListModal = forwardRef(
     const workspacesList = useAppSelector(getWorkspaces);
     const currentWorkspace = useAppSelector(getWorkspace);
 
+    const token = useAppSelector(getToken) || '';
+    const refreshToken = useAppSelector(getRefreshToken) || '';
+    const [regenerateToken, regenerateTokenResponse] =
+      useRegenerateTokenMutation();
+    const [getUserPermissions] = useLazyGetUserPermissionsQuery();
+
     const filteredWorkspaces = useMemo(() => {
       return workspacesList?.filter(
         (workspace) => workspace.id !== currentWorkspace?.id
       );
     }, [currentWorkspace]);
 
-    const handleWorkspaceSelectItem = (workspace: Workspace) => {};
+    const handleWorkspaceSelectItem = (workspace: Workspace) => {
+      dispatch(selectWorkspace(workspace));
+      regenerateToken({
+        token,
+        refreshToken,
+        workspaceId: workspace.id,
+      });
+      dispatch(updateUserInviteId(workspace.teamOwnerInviteId || ''));
+    };
+
+    useEffect(() => {
+      if (regenerateTokenResponse?.isSuccess) {
+        getUserPermissions();
+        clearDataOnWorkspaceSwitch();
+        forceAppReload();
+      }
+    }, [regenerateTokenResponse.isSuccess]);
 
     return (
       <BottomSheetModalWrapper
