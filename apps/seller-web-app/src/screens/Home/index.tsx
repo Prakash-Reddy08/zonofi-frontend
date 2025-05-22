@@ -27,10 +27,7 @@ import {
 // import usertour from 'usertour.js';
 // import usertour from 'usertour.js';
 import { useHome } from './useHome';
-import {
-  getTourProgress,
-  initializeUserChecklist,
-} from '@zonofi/seller-tour-stack';
+import { getTourProgress } from '@zonofi/seller-tour-stack';
 
 declare global {
   interface Window {
