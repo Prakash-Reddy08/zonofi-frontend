@@ -261,24 +261,30 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 className="create-customers-auto-fill-data semi-bold-14"
                 style={{
                   cursor: 'pointer',
-                  color: '#32A7E8',
+                  color:
+                    isTourActive && currentTourStepIndex !== 9
+                      ? '#32A7E8'
+                      : '#8C8C8C',
                   marginRight: '16px',
                 }}
                 onClick={() => {
                   // handleInputChange('firmName', 'Zotok');
                   // handleInputChange('code', 'Zo100');
                   // handleInputChange('mobile', '9881217192');
-
-                  setFormData({
-                    ...formData,
-                    firmName: 'Zotok',
-                    code: 'Zo100',
-                    mobile: '9881217192',
-                    name: 'Zotok',
-                  });
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                  );
+                  if (isTourActive && currentTourStepIndex !== 9) {
+                    setFormData({
+                      ...formData,
+                      firmName: 'Zotok',
+                      code: 'Zo100',
+                      mobile: '9881217192',
+                      name: 'Zotok',
+                    });
+                    if (isTourActive && currentTourStepIndex === 8) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                    }
+                  }
                 }}
               >
                 Auto Fill Data

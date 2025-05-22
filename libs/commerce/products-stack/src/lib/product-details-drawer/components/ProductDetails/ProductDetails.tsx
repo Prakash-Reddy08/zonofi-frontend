@@ -198,8 +198,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                     dispatch(
                       updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                     );
+                    onOpenEditDrawer?.();
                   }
-                  onOpenEditDrawer?.();
+                  !(isTourActive && activeTourTooltipIndex === 2) &&
+                    onOpenEditDrawer?.();
                 }}
               />
               {activeTourTooltipIndex === 3 && isTourActive && (
