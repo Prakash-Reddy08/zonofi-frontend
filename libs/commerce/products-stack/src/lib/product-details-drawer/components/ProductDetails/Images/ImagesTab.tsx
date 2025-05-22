@@ -32,6 +32,7 @@ import {
 } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface ProductImagesProps {
   images: any[];
@@ -406,7 +407,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               e.preventDefault();
               ![2, 3].includes(currentTourStepIndex) &&
                 (() => {
-                  setIsDropdownOpen(!isDropdownOpen);
+                  //   setIsDropdownOpen(!isDropdownOpen);
                   handleUploadClick();
                 })();
             }}
@@ -415,18 +416,18 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             Add Images
           </button>
 
-          {isDropdownOpen && (
+          {/* {isDropdownOpen && (
             <div className="dropdown-menu">
               <button className="menu-item" onClick={handleUploadClick}>
                 <img src={SVGS.AddImage} alt="Add" />
                 Upload Image
               </button>
-              {/* <button className="menu-item">
+              <button className="menu-item">
                 <Link2 size={18} />
                 Add Video Link
-              </button> */}
+              </button>
             </div>
-          )}
+          )} */}
           {isFileError && (
             <p
               className="primary-font-regular"
@@ -718,9 +719,29 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                 </div>
               );
             })}
+            <div className="custom-hr">
+              <span className="diamond"></span>
+              <hr />
+              <span className="diamond"></span>
+            </div>
+            <div className="media-items-footer">
+              <div className="media-items-footer-left-text primary-font-regular">
+                {images.length}/{images.length} image(s) uploaded
+              </div>
+              <div className="media-items-footer-right">
+                <ZoButton
+                  label="Add Image"
+                  variant="secondary"
+                  size="small"
+                  className="media-items-footer-right-button"
+                  onClick={handleUploadClick}
+                  startIcon={<img src={SVGS.AddImageBlue} alt="" />}
+                />
+              </div>
+            </div>
           </div>
         </div>
-        <div
+        {/* <div
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
@@ -784,7 +805,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               <b>Invalid file format </b>Please upload JPEG/PNG format images
             </p>
           )}
-        </div>
+        </div> */}
       </div>
     );
   };
