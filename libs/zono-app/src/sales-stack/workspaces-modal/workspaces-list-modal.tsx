@@ -37,9 +37,9 @@ export const WorkspacesListModal = forwardRef(
 
     const workspacesList = useAppSelector(getWorkspaces);
     const currentWorkspace = useAppSelector(getWorkspace);
-
     const token = useAppSelector(getToken) || '';
     const refreshToken = useAppSelector(getRefreshToken) || '';
+
     const [regenerateToken, regenerateTokenResponse] =
       useRegenerateTokenMutation();
     const [getUserPermissions] = useLazyGetUserPermissionsQuery();
