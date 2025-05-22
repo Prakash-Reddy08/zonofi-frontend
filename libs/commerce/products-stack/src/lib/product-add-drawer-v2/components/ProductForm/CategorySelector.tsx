@@ -141,7 +141,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
       >
         <button
           type="button"
-          className={`category-option ${
+          className={`category-option primary-font-regular ${
             selectedCategories.includes(node.id.toString()) ? 'selected' : ''
           }`}
           style={{
