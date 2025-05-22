@@ -415,7 +415,7 @@ export const useProductScreen = ({ extraComponents }) => {
           .map((x) => x.id),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
-        schemeType: selectedSchemes
+        promotionType: selectedSchemes
           ?.filter((x) => x.selected)
           .map((x) => {
             if (x.value === 'Free Product') {
@@ -527,7 +527,7 @@ export const useProductScreen = ({ extraComponents }) => {
         inventoryFilter: '',
         stockFilter: '',
         divisionIds: [],
-        schemeType: getSelectedIds(ListInputItemOptions.schemeType),
+        promotionType: getSelectedIds(ListInputItemOptions.schemeType),
         cfaIds: [],
         categoryCodes: [],
         statusFilter: '',
@@ -552,7 +552,7 @@ export const useProductScreen = ({ extraComponents }) => {
         sortBy: '',
         inventoryFilter: '',
         stockFilter: '',
-        schemeType: getSelectedIds(ListInputItemOptions.schemeType),
+        promotionType: getSelectedIds(ListInputItemOptions.schemeType),
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
