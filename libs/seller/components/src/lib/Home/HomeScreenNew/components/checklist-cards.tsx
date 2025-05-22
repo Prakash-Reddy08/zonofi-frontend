@@ -25,7 +25,6 @@ export const ChecklistCards: React.FC = () => {
 
   const navigate = useNavigate();
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const activeChecklistItemIndex = useAppSelector(getActiveTourModuleIndex);
   const activeChecklistItemIndexDB = useAppSelector(
     getActiveChecklistItemIndexDB
   );

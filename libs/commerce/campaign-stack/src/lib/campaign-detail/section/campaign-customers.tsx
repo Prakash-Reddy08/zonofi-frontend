@@ -86,7 +86,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   isDownloadLoading,
   downloadCampaignCustomer,
   openCampaignDrawer,
-  selectedIds
+  selectedIds,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -253,13 +253,12 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
         </div>
       ) : (
         <div
-        style={{
-          ...(customerIds && customerIds?.length > 0
-            ? { ...globalStyles.mB40 }
-            : {})
-        }}  
+          style={{
+            ...(customerIds && customerIds?.length > 0
+              ? { ...globalStyles.mB40 }
+              : {}),
+          }}
         >
-
           <AllInclusiveTable
             columns={columns}
             data={columnData || []}
@@ -273,6 +272,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
               borderBottom: '1px solid #F0F0F0',
               backgroundColor: '#FCFCFC',
             }}
+            wrapperClassName={'tour-campaign-customer-list'}
           />
         </div>
       )}

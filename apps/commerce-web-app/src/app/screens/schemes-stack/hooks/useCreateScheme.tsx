@@ -57,11 +57,9 @@ export const useCreateScheme = () => {
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
   const [selectedProductId, setSelectedProductId] = useState<number>();
 
-
   const fromSchemes = _.isEmpty(productId);
 
-  const fromSchemeEdit = !_.isEmpty(schemeId)
-
+  const fromSchemeEdit = !_.isEmpty(schemeId);
 
   const getProductDetails = () => {
     productDetailsAPI({
@@ -102,7 +100,9 @@ export const useCreateScheme = () => {
       cfas: [],
       stateCodes: [],
     };
-    setCreateSchemeData(schemeInitialState_);
+    if (!fromSchemeEdit) {
+      setCreateSchemeData(schemeInitialState_);
+    }
   }, []);
   useEffect(() => {
     if (!_.isEmpty(productId) || selectedProductId) {
@@ -136,8 +136,6 @@ export const useCreateScheme = () => {
     } else {
       navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
     }
-
-
   };
 
   const onSubmit = () => {
@@ -299,7 +297,7 @@ export const useCreateScheme = () => {
       const productIds: string[] = schemeDetailsAPIResponse?.data
         ?.productVariantIds
         ? JSON.parse(schemeDetailsAPIResponse?.data?.productVariantIds)
-        : [];
+        : JSON.parse(schemeDetailsAPIResponse?.data?.variantIdsX);
       setSelectedProductId(Number(productIds[0]));
 
       const state = {
@@ -315,18 +313,16 @@ export const useCreateScheme = () => {
           freeProduct,
           discountPercentage,
         },
-        startDate: dayjs(
-          schemeDetailsAPIResponse?.data?.startsAt,
-          'DD-MM-YYYY HH:mm:ss'
-        ),
+        startDate: schemeDetailsAPIResponse?.data?.startsAt
+          ? dayjs(schemeDetailsAPIResponse?.data?.startsAt)
+          : '',
         startTime: '',
-        endDate: dayjs(
-          schemeDetailsAPIResponse?.data?.endsAt,
-          'DD-MM-YYYY HH:mm:ss'
-        ),
+        endDate: schemeDetailsAPIResponse?.data?.endsAt
+          ? dayjs(schemeDetailsAPIResponse?.data?.endsAt)?.subtract(1, 'day')
+          : '',
         endTime: '',
         applySchemeFor: 'customers',
-        isSpecific: true,
+        isSpecific: false,
         customers: [],
         cfas: [],
         stateCodes: [],
