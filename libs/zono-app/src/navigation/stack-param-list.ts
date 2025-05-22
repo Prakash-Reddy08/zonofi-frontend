@@ -140,6 +140,7 @@ export type BottomNavigationStackParamList = {
   };
   ThreadsScreen: {
     bottomInsets: number;
+    refetch?: boolean;
   };
   MoreOptionsScreen: {
     bottomInsets: number;
@@ -575,6 +576,7 @@ export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
 export type CustomerStackParamList = {
   SellerCustomerDetailScreen: undefined;
   CustomerFirmDetailsScreen: {
+    initialPage?: number;
     inviteId?: string;
   };
   CustomerSelectionScreen: {

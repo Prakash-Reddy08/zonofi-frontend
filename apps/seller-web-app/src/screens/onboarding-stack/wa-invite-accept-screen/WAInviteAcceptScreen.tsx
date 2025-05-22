@@ -10,7 +10,6 @@ import {
 import { getConfigValue } from '@zonofi/common';
 
 export const WAInviteAcceptScreen: React.FC<any> = () => {
-  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
   const [searchParams] = useSearchParams();
   const waMobileNumber = searchParams.getAll('wa')[0];
   const token = searchParams.getAll('token')[0];

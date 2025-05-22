@@ -1352,5 +1352,6 @@
   "CITY_NAME": "City Name",
   "TERMS_OF_DELIVERY": "Terms of Delivery",
   "REFERENCE": "Reference",
-  "ENABLE_PERMISSION_FROM_SETTINGS": "Please enable permission from settings"
+  "ENABLE_PERMISSION_FROM_SETTINGS": "Please enable permission from settings",
+  "SWITCH_WORKSPACE": "Switch Workspace"
 }

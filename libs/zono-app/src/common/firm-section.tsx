@@ -1,11 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
 import Icon from 'react-native-easy-icon';
-import { isEmpty } from 'lodash';
 import { Text } from './text';
 import { AnimatedTextInput } from './animated-text-input';
 import { RowInputFields } from './row-input-fields';
@@ -40,7 +39,7 @@ interface FirmSectionProps {
   loading?: boolean;
   statesList?: State[];
   requireDropdown?: boolean;
-  errors?: Record<string, any>;
+  errors?: Record<string, boolean>;
   onValidateError?: (isValid: boolean, key: string) => void;
 }
 
@@ -74,6 +73,9 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
   const fieldErrors = useAppSelector(getFieldError);
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
+  const [validationStatus, setValidationStatus] = useState<
+    Record<string, boolean>
+  >({});
 
   useEffect(() => {
     if (inputRef.current) {
@@ -181,6 +183,10 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                         }
                       }}
                       onValidate={(isValid) => {
+                        setValidationStatus((prev) => ({
+                          ...prev,
+                          [option.field]: isValid,
+                        }));
                         if (isValid === errors?.[option.field]) {
                           onValidateError?.(isValid, option.field);
                         }
@@ -240,8 +246,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                   shimmerStyle={[
                     globalStyles.borderRd16,
                     globalStyles.mL16,
-                    globalStyles.mV5,
-                    globalStyles.mT10,
+                    globalStyles.mV10,
                   ]}
                 />
               );
@@ -269,7 +274,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
             }
           }
         })}
-        {isUserAllowedToEditCustomer && !!buttonTitle && (
+        {isUserAllowedToEditCustomer && !!buttonTitle && !loading && (
           <CustomEditButton
             text={
               editMode && !loading
@@ -282,6 +287,9 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
             edit={editMode}
             onSavePress={handleSave}
             loader={loading}
+            isDisabled={Object.values(validationStatus)?.some(
+              (value) => value === false
+            )}
           />
         )}
       </View>
