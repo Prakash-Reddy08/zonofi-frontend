@@ -27,6 +27,7 @@ import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import {
   CustomBeacon,
+  CustomSvg,
   SHARED_SVGS,
   Tooltip,
   globalStyles,
@@ -250,15 +251,22 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               className="product-details-header-right-close-icon tour-product-drawer-close-icon"
               onClick={() => {
                 onCancel();
-                dispatch(
-                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                );
+                if (isTourActive) {
+                  [4, 6].includes(currentTourStepIndex) &&
+                    dispatch(
+                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                    );
+                }
               }}
             >
-              <img
-                src={SHARED_SVGS.CloseIconNew}
-                alt="close-icon"
+              <CustomSvg
+                svg={SHARED_SVGS.CloseIconNewComp}
                 className="product-details-header-close-icon icon-button"
+                colors={{
+                  fill: [4, 6].includes(currentTourStepIndex)
+                    ? '#8C8C8C'
+                    : 'black',
+                }}
               />
             </div>
           </Tooltip>
