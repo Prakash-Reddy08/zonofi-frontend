@@ -6,6 +6,7 @@ main.send-payment {
     margin: 0 16px 16px 16px;
     flex: 1;
 
+
     .pending-invoice-list {
       width: 100%;
       height: 100%;
@@ -32,7 +33,7 @@ main.send-payment {
         padding: 14px 20px;
         padding-right: 0px;
         cursor: pointer;
-          
+
         .title {
           display: flex;
           flex-direction: column;
@@ -120,9 +121,9 @@ main.send-payment {
         }
       }
       .payment-list {
-       flex: 1;
-       display: flex;
-       max-height: 43vh;
+        flex: 1;
+        display: flex;
+        // max-height: 43vh;
         .container {
           display: flex;
           justify-content: space-between;
@@ -131,27 +132,29 @@ main.send-payment {
           padding-bottom: 0px;
           flex: 1;
         }
-        
+
         .section {
-          width: 100%
+          width: 100%;
+          margin-bottom: 60px;
         }
 
         .note-strip {
           height: 24px;
           width: 98%;
-          background-color: #E6F0FF;
+          background-color: #e6f0ff;
           display: flex;
           align-items: center;
           padding-left: 12px;
-          margin-bottom: 12px
+          margin-bottom: 12px;
         }
-        
+
         .title {
           font-size: 18px;
           margin-bottom: 10px;
         }
-        
-        .upiItem, .bankItem {
+
+        .upiItem,
+        .bankItem {
           display: flex;
           align-items: center;
           padding: 10px;
@@ -162,8 +165,9 @@ main.send-payment {
           transition: background 0.3s ease;
           box-sizing: border-box;
         }
-        
-        .upiItem:hover, .bankItem:hover {
+
+        .upiItem:hover,
+        .bankItem:hover {
           background: #f9f9f9;
         }
         .pointer {
@@ -173,14 +177,16 @@ main.send-payment {
           border-color: #4682b4;
           background: #e9f5ff;
         }
-        
-        .upiDetails, .bankDetails {
+
+        .upiDetails,
+        .bankDetails {
           display: flex;
           flex-direction: column;
           cursor: pointer;
         }
-        
-        .upiHeader, .bankHeader {
+
+        .upiHeader,
+        .bankHeader {
           display: flex;
           align-items: center;
           gap: 10px;
@@ -190,7 +196,7 @@ main.send-payment {
           cursor: pointer;
           height: 50px;
           width: 50px;
-          background-color: #F7F5F5;
+          background-color: #f7f5f5;
           border-radius: 4px;
           display: flex;
           justify-content: center;
@@ -198,34 +204,34 @@ main.send-payment {
           margin-right: 8px;
           margin-bottom: 8px;
         }
-        
+
         .defaultBadge {
-          background: #CCEFE0;
+          background: #ccefe0;
           color: white;
           padding: 2px 6px;
           border-radius: 4px;
           font-size: 12px;
         }
-        
+
         .verifiedBadge {
-          background: #E6F0FF;
+          background: #e6f0ff;
           color: white;
           padding: 2px 6px;
           border-radius: 4px;
           font-size: 12px;
         }
-        
-        .upiName, .bankName {
+
+        .upiName,
+        .bankName {
           font-weight: bold;
         }
-        
-        .upiId, .accountInfo {
+
+        .upiId,
+        .accountInfo {
           color: gray;
           font-size: 14px;
         }
-        
       }
-
     }
   }
 
@@ -247,6 +253,7 @@ main.send-payment {
       align-items: flex-start;
       padding: 20px;
       width: 100%;
+      box-sizing: border-box;
       border-bottom: 1px solid #bfc0c2;
 
       .payment-form {
@@ -257,15 +264,13 @@ main.send-payment {
       .payment-strip {
         height: 24px;
         width: 95%;
-        background-color: #E6F0FF;
+        background-color: #e6f0ff;
         display: flex;
         align-items: center;
         padding-left: 12px;
-        margin-top: 12px
+        margin-top: 12px;
       }
     }
-
-
   }
 
   footer {
@@ -321,16 +326,18 @@ main.send-payment {
 }
 
 .send-payment-request-footer-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 60px;
-    background-color: #132C45;
-    padding: 4px 16px;
-    z-index: 9999999999999
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 60px;
+  background-color: #132c45;
+  padding: 4px 16px;
+  z-index: 9999999999999;
+  position: fixed;
+  right: 0px;
+  bottom: 0px;
+  width: calc(68% - 32px);
 }
-
-
 
 .create-bank-account-header-button {
   display: flex;

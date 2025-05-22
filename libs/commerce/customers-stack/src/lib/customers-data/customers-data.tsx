@@ -17,6 +17,7 @@ import {
   CustomSvg,
   Button,
   Environment,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -34,7 +35,8 @@ import {
   updateSearchKey,
   updateSearchActive,
   AssignedTeamMember as MemberList,
-  updateChecklistItemCompleted,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -131,6 +133,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   selectedRows,
   setSelectedRows,
 }) => {
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
     useInviteViaEmailMutation();
@@ -157,17 +162,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     return selectedRows?.map((item) => item?.id) || [];
   }, [selectedRows]);
 
-  useEffect(() => {
-    if (locationStates) {
-      if (locationStates?.openDrawer) {
-        if (
-          locationStates?.openDrawer &&
-          locationStates?.openDrawer === 'add'
-        ) {
-        }
-      }
-    }
-  }, []);
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -418,8 +412,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
-
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (
@@ -428,7 +420,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     pageSize: number
   ) => {
     return customersList.map((item: CustomerData, index: number) => {
-      console.log(item, 'each customerStastu');
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
       // const segmentsChips: ChipsListItem[] =
@@ -476,14 +467,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 text: 'N.A',
               },
             ];
-      locationStates?.openDrawer &&
-        locationStates?.openDrawer === 'edit' &&
-        index === 0 &&
-        (() => {
-          setSelectedId && setSelectedId(item?.id);
-          setIsCustomerDetailsDrawerOpen &&
-            setIsCustomerDetailsDrawerOpen(true);
-        })();
 
       return {
         checkBox: bulkInvite ? (
@@ -595,8 +578,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
-                setIsCustomerDetailsDrawerOpen &&
-                  setIsCustomerDetailsDrawerOpen(true);
+                setIsCustomerDetailsDrawerOpen?.(true);
+                dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
               }}
             />
 
@@ -673,8 +656,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           status: item.status,
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
-            setIsCustomerDetailsDrawerOpen &&
-              setIsCustomerDetailsDrawerOpen(true);
+            setIsCustomerDetailsDrawerOpen?.(true);
+            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
           },
           textOverflowLimit: 40,
         },

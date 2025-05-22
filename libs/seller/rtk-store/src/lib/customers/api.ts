@@ -549,6 +549,22 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    orgsUpdateCustomers: builder.mutation<
+      any,
+      {
+        body: CreateCustomerRequest;
+        workspaceId: string;
+        inviteId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/customer/update/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
     addCustomers: builder.mutation<any, any>({
       query(payload: CreateCusomerBlukRequest) {
         const { customers, sellerWorkspaceId } = payload;
@@ -756,6 +772,7 @@ export const {
   useAssignCustomerGroupsMutation,
   useCreateCustomerMutation,
   useUpdateCustomersMutation,
+  useOrgsUpdateCustomersMutation,
   useLazyGetAllAssignedCustomersQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,

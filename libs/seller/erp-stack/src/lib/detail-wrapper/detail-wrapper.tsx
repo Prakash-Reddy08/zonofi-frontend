@@ -20,6 +20,8 @@ interface DetailWrapperProps {
   showGenerateButton?: boolean;
   onGenerateButtonClick?: () => void;
   isGenerateLoading?: boolean;
+  primaryButtonIcon?: string;
+  generateButtonIcon?: string;
 }
 
 export const DetailWrapper: React.FC<DetailWrapperProps> = ({
@@ -39,6 +41,8 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
   onGenerateButtonClick,
   showGenerateButton,
   isGenerateLoading,
+  primaryButtonIcon,
+  generateButtonIcon,
 }) => {
   return (
     <div className="integration-detail-wrapper">
@@ -72,7 +76,11 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                   variant="primary"
                   onClick={onInstall}
                   label={primaryButtonText || 'Install'}
-                  startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} alt="" />}
+                  startIcon={
+                    primaryButtonIcon ? (
+                      <img src={primaryButtonIcon} alt="" />
+                    ) : undefined
+                  }
                 />
               )}
               {showSecondaryButton && (
@@ -88,7 +96,12 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                 <ZoButton
                   className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
                   onClick={() => onGenerateButtonClick?.()}
-                  label={'Generate'}
+                  label={'Generate Key'}
+                  startIcon={
+                    generateButtonIcon ? (
+                      <img src={generateButtonIcon} alt="" />
+                    ) : undefined
+                  }
                   isLoading={isGenerateLoading}
                 />
               )}

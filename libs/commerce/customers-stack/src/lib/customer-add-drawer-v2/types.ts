@@ -1,3 +1,5 @@
+import { TimeFormatEnum } from '@zonofi/seller-rtk-store';
+
 interface CFA {
   id: string;
   supplierName: string;
@@ -13,7 +15,7 @@ export interface CompleteCustomerFormData {
   mobile2: string;
   email: string;
   code: string;
-
+  invited?: string;
   // Segments/Routes
   segments: any;
   routes: any;
@@ -120,6 +122,7 @@ export interface CustomerAttribute {
   attributeOptions?: AttributeOption[];
   isRequired?: boolean;
   value: string | number | AttributeOptionValue[];
+  timeFormat?: TimeFormatEnum;
 }
 
 export interface AttributeOptionValue extends AttributeOption {

@@ -30,11 +30,17 @@ export const useSegmentAnalysis = ({
     useGetSegmentAnalysisMutation();
   const [fetchProductLines, productLinesResponse] =
     useGetSegmentAnalysisMutation();
+  const [fetchDistrictLines, fetchDistrictLinesResponse] =
+    useGetSegmentAnalysisMutation();
+  const [fetchCustomerLines, fetchCustomerLinesResponse] =
+    useGetSegmentAnalysisMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [metric, setMetric] = useState<Metric>(Metric.VALUE);
   const [comboView, setComboView] = useState<boolean>(true);
   const dateRange = useMemo(() => selectedDate.range(), [selectedDate]);
   const [defaultDrillDown, setDefaultDrillDown] = useState(false);
+  const [districtLineDrillDown, setDistrictLineDrillDown] = useState(false);
+  const [customerLineDrillDown, setCustomerLineDrillDown] = useState(false);
   const fetchSegmentAnalysis = (
     segmentDimention: SegmentDimension,
     type: SegmentAnalysisEnum,
@@ -82,7 +88,7 @@ export const useSegmentAnalysis = ({
         break;
     }
   };
-  const fetchProducts = () => {
+  const fetchProducts = (id?: string) => {
     let filteredData = {};
     appliedFiltersData
       ?.filter((x) => x?.options?.length > 0)
@@ -108,10 +114,72 @@ export const useSegmentAnalysis = ({
       },
       drilldownBy: {
         type: 'category',
-        id: '',
+        id: id || '',
       },
     });
     setDefaultDrillDown(true);
+  };
+  const fetchDistrict = (id: string) => {
+    let filteredData = {};
+    appliedFiltersData
+      ?.filter((x) => x?.options?.length > 0)
+      ?.forEach((y) => {
+        filteredData = {
+          ...filteredData,
+          [y?.name]: y?.options?.map((x) => x?.id),
+        };
+      });
+    fetchDistrictLines({
+      sellerWorkspaceId: workspaceId,
+      startDate: moment(selectedDate?.range().startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(selectedDate?.range().endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      compare,
+      metric,
+      type: SegmentAnalysisEnum.DISTRICT,
+      filters: {
+        ...filteredData,
+      },
+      drilldownBy: {
+        type: 'state',
+        id: id || '',
+      },
+    });
+    setDistrictLineDrillDown(true);
+  };
+  const fetchCustomer = (id: string) => {
+    let filteredData = {};
+    appliedFiltersData
+      ?.filter((x) => x?.options?.length > 0)
+      ?.forEach((y) => {
+        filteredData = {
+          ...filteredData,
+          [y?.name]: y?.options?.map((x) => x?.id),
+        };
+      });
+    fetchCustomerLines({
+      sellerWorkspaceId: workspaceId,
+      startDate: moment(selectedDate?.range().startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(selectedDate?.range().endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      compare,
+      metric,
+      type: SegmentAnalysisEnum.CUSTOMER,
+      filters: {
+        ...filteredData,
+      },
+      drilldownBy: {
+        type: 'customer',
+        id: id || '',
+      },
+    });
+    setCustomerLineDrillDown(true);
   };
   const fetchSegmentAnalysisData = (
     appliedFiltersData?: DashboardAppliedFilter[]
@@ -177,29 +245,68 @@ export const useSegmentAnalysis = ({
         productLinesResponse?.isLoading,
       isError: productCategoryLinesResponse?.isError,
       defaultDrillDown,
+      setDefaultDrillDown,
     },
     {
       segmentDimention: SegmentDimension.STATE,
-      data: stateDistrictResponse?.data,
-      isLoading: stateDistrictResponse?.isLoading,
+      data:
+        !stateDistrictResponse?.data?.length ||
+        stateDistrictResponse?.data?.length > 1
+          ? stateDistrictResponse?.data
+          : fetchDistrictLinesResponse?.data,
+      isLoading:
+        stateDistrictResponse?.isLoading ||
+        fetchDistrictLinesResponse?.isLoading,
       isError: stateDistrictResponse?.isError,
+      defaultDrillDown: districtLineDrillDown,
+      setDefaultDrillDown: setDistrictLineDrillDown,
+      initialData: stateDistrictResponse?.data,
     },
     {
       segmentDimention: SegmentDimension.CUSTOMER,
-      data: customerCategoryResponse?.data,
-      isLoading: customerCategoryResponse?.isLoading,
+      data:
+        !customerCategoryResponse?.data?.length ||
+        customerCategoryResponse?.data?.length > 1
+          ? customerCategoryResponse?.data
+          : fetchCustomerLinesResponse?.data,
+      isLoading:
+        customerCategoryResponse?.isLoading ||
+        fetchCustomerLinesResponse?.isLoading,
       isError: customerCategoryResponse?.isError,
+      defaultDrillDown: customerLineDrillDown,
+      setDefaultDrillDown: setCustomerLineDrillDown,
+      initialData: customerCategoryResponse?.data,
     },
   ];
   useEffect(() => {
     if (
       !productCategoryLinesResponse?.isLoading &&
-      productCategoryLinesResponse?.isSuccess &&
-      productCategoryLinesResponse?.data?.length === 0
+      productCategoryLinesResponse?.isSuccess
     ) {
-      fetchProducts();
+      if (productCategoryLinesResponse?.data?.length === 0) {
+        fetchProducts();
+      } else if (productCategoryLinesResponse?.data?.length === 1) {
+        fetchProducts(productCategoryLinesResponse?.data[0]?.id);
+      }
     }
   }, [productCategoryLinesResponse]);
+  useEffect(() => {
+    if (!stateDistrictResponse?.isLoading && stateDistrictResponse?.isSuccess) {
+      if (stateDistrictResponse?.data?.length === 1) {
+        fetchDistrict(stateDistrictResponse?.data[0]?.id);
+      }
+    }
+  }, [stateDistrictResponse]);
+  useEffect(() => {
+    if (
+      !customerCategoryResponse?.isLoading &&
+      customerCategoryResponse?.isSuccess
+    ) {
+      if (customerCategoryResponse?.data?.length === 1) {
+        fetchCustomer(customerCategoryResponse?.data[0]?.id);
+      }
+    }
+  }, [customerCategoryResponse]);
   return {
     fetchSegmentAnalysis,
     segmentAnalysisData,

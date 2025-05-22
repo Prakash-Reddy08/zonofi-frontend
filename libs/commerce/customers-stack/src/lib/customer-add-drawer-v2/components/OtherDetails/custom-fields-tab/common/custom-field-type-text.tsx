@@ -5,7 +5,6 @@ import { AttributeOptionValue } from '../../../../types';
 
 interface CustomFieldTypeTextProps {
   id: string;
-  isRequired: boolean;
   value: string;
   displayName: string;
   description: string;
@@ -20,7 +19,6 @@ interface CustomFieldTypeTextProps {
 
 export const CustomFieldTypeText: React.FC<CustomFieldTypeTextProps> = ({
   id,
-  isRequired,
   value,
   description,
   displayName,
@@ -35,16 +33,12 @@ export const CustomFieldTypeText: React.FC<CustomFieldTypeTextProps> = ({
       onBlur={() => {}}
       title={displayName}
       value={value}
-      customZoInputContinaerTitle={{
-        fontSize: '12px',
-      }}
       inputFieldProps={{
         onChange: (e) => {
           const value = e.target.value;
           updateCustomFieldValue(id, value);
         },
       }}
-      required={isRequired}
       showIcon={description !== '' || description !== undefined}
       helperText={description && description}
       placeholder="Enter"

@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { View, Text, Modal } from 'react-native';
-import Drawer from 'react-modern-drawer';
-import { X, Edit, Leaf } from 'lucide-react';
+import React, { useContext } from 'react';
 import './index.css';
 import ProductDetails from './components/ProductDetails/ProductDetails';
+import { Drawer } from '@mui/material';
+import { ThemeContext } from '@zonofi/shared';
 
 interface ProductDetailsDrawerProps {
   open: boolean;
@@ -16,10 +15,9 @@ interface ProductDetailsDrawerProps {
   onOpenEditDrawer?: () => void;
   getForSpecificCustomer?: boolean;
   productId?: number;
-  setShouldOpenProductDetailsDrawer?: (val: boolean) => void;
 }
 
-export const ProductDetailsDrawer = ({
+export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
   selectedId,
@@ -30,54 +28,36 @@ export const ProductDetailsDrawer = ({
   onOpenEditDrawer,
   getForSpecificCustomer,
   productId,
-  setShouldOpenProductDetailsDrawer,
-}: ProductDetailsDrawerProps) => {
-  const [activeTab, setActiveTab] = React.useState('details');
-  const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const tabs = [
-    { id: 'details', label: 'Details' },
-    { id: 'images', label: 'Images' },
-    { id: 'cfas', label: 'CFAs' },
-  ];
-
-  React.useEffect(() => {
-    if (open) {
-      setDrawerOpen(open);
-    }
-  }, [open]);
+}) => {
+  const { theme } = useContext(ThemeContext);
 
   return (
-    <Modal visible={drawerOpen} transparent animationType="fade">
-      <Drawer
-        open={drawerOpen}
+    <Drawer
+      open={open}
+      onClose={() => {
+        closeDrawer();
+      }}
+      anchor="right"
+      PaperProps={{
+        sx: {
+          backgroundColor: theme.drawer.background,
+          width: '35%',
+          overflowX: 'hidden',
+          zIndex: 999999,
+        },
+      }}
+    >
+      <ProductDetails
+        onOpenEditDrawer={onOpenEditDrawer}
+        selectedId={selectedId?.toString()}
         onClose={() => {
-          setDrawerOpen(false);
-          setShouldOpenProductDetailsDrawer?.(false);
           closeDrawer();
         }}
-        direction="right"
-        style={{
-          width: '500px',
-          zIndex: 999999,
-          display: 'flex',
-        }}
-      >
-        <ProductDetails
-          onOpenEditDrawer={onOpenEditDrawer}
-          setDrawerOpen={setDrawerOpen}
-          selectedId={selectedId?.toString()}
-          onClose={() => {
-            setDrawerOpen(false);
-            setShouldOpenProductDetailsDrawer?.(false);
-            closeDrawer();
-          }}
-          open={open}
-          getForSpecificCustomer={getForSpecificCustomer}
-          productId={productId}
-        />
-      </Drawer>
-    </Modal>
+        open={open}
+        getForSpecificCustomer={getForSpecificCustomer}
+        productId={productId}
+      />
+    </Drawer>
   );
 };
 

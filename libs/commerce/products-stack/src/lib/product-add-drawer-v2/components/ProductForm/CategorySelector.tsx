@@ -1,6 +1,12 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useContext } from 'react';
 import { X, ChevronDown } from 'lucide-react';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  getTagItem,
+  globalStyles,
+} from '@zonofi/shared';
 
 interface CategoryOption {
   id: number;
@@ -39,6 +45,48 @@ const buildCategoryTree = (categories: CategoryOption[]): CategoryNode[] => {
   });
   return tree;
 };
+const TagItem: React.FC<{ mainText: string; onDelete: () => void }> = ({
+  mainText,
+  onDelete,
+}) => {
+  const backGrounds = colors.productTagColors;
+  const bgColor = backGrounds[mainText.length % backGrounds.length];
+  const { theme } = useContext(ThemeContext);
+
+  return (
+    <div
+      className="tag-item"
+      style={{
+        backgroundColor: bgColor.background,
+        padding: '2px 4px',
+        borderRadius: 4,
+        display: 'flex',
+        alignItems: 'center',
+      }}
+    >
+      <span
+        style={{
+          color: bgColor?.color ?? colors.white.color,
+          fontSize: 12,
+          ...theme.fontConfig.regular,
+        }}
+      >
+        {mainText}
+      </span>
+      <img
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
+        src={SHARED_SVGS.CloseIconSmall}
+        alt=""
+        style={{
+          marginLeft: '2px',
+        }}
+      />
+    </div>
+  );
+};
 
 export const CategorySelector: React.FC<CategorySelectorProps> = ({
   selectedCategories,
@@ -71,8 +119,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
     }
   };
 
-  const handleRemoveCategory = (categoryId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleRemoveCategory = (categoryId: string) => {
     onChange(selectedCategories.filter((c) => c !== categoryId));
   };
 
@@ -164,16 +211,28 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
           {selectedCategories.length > 0 ? (
             <div className="category-tags">
               {selectedCategories.map((categoryId) => (
-                <span key={categoryId} className="category-tag">
-                  {getCategoryName(categoryId)}
-                  <button
-                    type="button"
-                    onClick={(e) => handleRemoveCategory(categoryId, e)}
-                    className="remove-category"
-                  >
-                    <X size={14} />
-                  </button>
-                </span>
+                // <span key={categoryId} className="category-tag">
+                //   {getCategoryName(categoryId)}
+                //   <button
+                //     type="button"
+                //     onClick={(e) => handleRemoveCategory(categoryId, e)}
+                //     className="remove-category"
+                //   >
+                //     <X size={14} />
+                //   </button>
+                // </span>
+                // getTagItem(
+                //   getCategoryName(categoryId),
+                //   17,
+                //   false,
+                //   true,
+                //   () => handleRemoveCategory(categoryId),
+                //   SHARED_SVGS.CloseIconSmall
+                // )
+                <TagItem
+                  mainText={getCategoryName(categoryId)}
+                  onDelete={() => handleRemoveCategory(categoryId)}
+                />
               ))}
             </div>
           ) : (

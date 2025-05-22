@@ -1,7 +1,7 @@
 .customerDetails_Drawer {
   height: 85vh;
-  background-color: #ECF0F4;
-  border-top: 1px solid #D9D9D9;
+  background-color: #ecf0f4;
+  border-top: 1px solid #d9d9d9;
   padding: 16px;
   overflow-y: auto;
 
@@ -14,9 +14,15 @@
     width: 50%;
   }
 
+  .no-data-text {
+    font-size: 14px;
+    line-height: 16px;
+    color: #8c8c8c;
+  }
+
   .segments-routes {
     background-color: #fff;
-    border: 1px solid #D9D9D9;
+    border: 1px solid #d9d9d9;
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 8px;
@@ -24,7 +30,7 @@
     h3 {
       font-size: 14px;
       margin: 0 0 16px;
-      font-family: "Segoe-UI-VF";
+      font-family: 'Segoe-UI-VF';
       font-weight: 600;
     }
 
@@ -43,7 +49,7 @@
         border-radius: 2px;
 
         &:hover {
-          background-color: #EBF6FD;
+          background-color: #ebf6fd;
         }
       }
     }
@@ -53,7 +59,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      font-family: "Segoe-UI-VF", sans-serif;
+      font-family: 'Segoe-UI-VF', sans-serif;
 
       .segmentlist_data_sec {
         display: flex;
@@ -65,7 +71,7 @@
         // }
 
         .add_segment {
-          color: #32A7E8;
+          color: #32a7e8;
           cursor: pointer;
           margin-left: 0px;
           font-size: 12px;
@@ -74,7 +80,7 @@
           border-radius: 4px;
 
           .icon {
-            background-color: #32A7E8;
+            background-color: #32a7e8;
             color: #fff;
             font-size: 16px;
             width: 18px;
@@ -127,7 +133,6 @@
         //     border: 1px solid #DD360C;
         //     background-color: #FCEBE7;
         // }
-
       }
 
       .more_segment_wrapper {
@@ -138,13 +143,13 @@
         .more_segment {
           color: #000;
           cursor: pointer;
-          background-color: #F0F0F0;
+          background-color: #f0f0f0;
           font-size: 12px;
           padding: 4px 8px;
           border-radius: 4px;
           position: relative;
           top: -2px;
-          border: 1px solid #F0F0F0;
+          border: 1px solid #f0f0f0;
         }
 
         .hover_segments {
@@ -180,8 +185,6 @@
       .more_segment_wrapper:hover .hover_segments {
         display: block;
       }
-
-
     }
 
     .popup_dialog {
@@ -225,10 +228,10 @@
         gap: 16px;
 
         .cancel_button {
-          border: 1px solid #32A7E8;
+          border: 1px solid #32a7e8;
           border-radius: 4px;
           padding: 6px 12px;
-          color: #32A7E8;
+          color: #32a7e8;
           font-weight: 600;
           font-size: 14px;
           text-transform: capitalize;
@@ -236,8 +239,8 @@
         }
 
         .delete_button {
-          border: 1px solid #DD360C;
-          background-color: #DD360C;
+          border: 1px solid #dd360c;
+          background-color: #dd360c;
           border-radius: 4px;
           padding: 6px 12px;
           color: #fff;
@@ -257,7 +260,7 @@
 
     h3 {
       font-size: 12px;
-      color: #8C8C8C;
+      color: #8c8c8c;
       padding: 0 0 0px;
       margin: 0;
     }
@@ -300,7 +303,7 @@
       display: flex;
       gap: 8px;
       align-items: center;
-      background-color: #EBF6FD;
+      background-color: #ebf6fd;
       padding: 4px 8px;
       border-radius: 4px;
 
@@ -311,15 +314,9 @@
   }
 }
 
-
-
-
-
-
-
 .team-member {
   background-color: #fff;
-  border: 1px solid #D9D9D9;
+  border: 1px solid #d9d9d9;
   border-radius: 12px;
   padding: 16px 0;
   margin: 8px 0;
@@ -327,7 +324,7 @@
   h3 {
     font-size: 14px;
     margin: 0;
-    font-family: "Segoe-UI-VF";
+    font-family: 'Segoe-UI-VF';
     font-weight: 600;
   }
 
@@ -345,7 +342,7 @@
 }
 
 .add_teamMember {
-  color: #32A7E8;
+  color: #32a7e8;
   cursor: pointer;
   font-size: 12px;
   background-color: #ebf6fd;
@@ -356,7 +353,7 @@
   align-items: center;
 
   .icon {
-    background-color: #32A7E8;
+    background-color: #32a7e8;
     color: #fff;
     font-size: 16px;
     width: 18px;
@@ -369,144 +366,157 @@
   }
 
   .text {
-    font-family: "Segoe-UI-VF";
+    font-family: 'Segoe-UI-VF';
   }
 }
 
-.teamMember_list ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  max-height: 280px;
-  overflow-y: scroll;
+.teamMember_list {
+  padding: 0px 16px;
 
-  .teamMember_item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 4px;
-    justify-content: space-between;
-    padding: 8px 16px;
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 280px;
+    overflow-y: scroll;
 
-    .teamLeft {
+    .teamMember_item {
       display: flex;
-      gap: 8px;
-    }
-
-    .removeIcon {
-      cursor: pointer;
-      height: 36px;
-      width: 36px;
-      display: flex;
-      justify-content: center;
       align-items: center;
-      border-radius: 2px;
-    }
+      gap: 10px;
+      margin-bottom: 4px;
+      justify-content: space-between;
+      padding: 8px 0px;
 
-    .removeIcon:hover {
-      background-color: #FCEBE7;
-    }
-
-    .deletePopup {
-      position: absolute;
-      width: 100%;
-      right: 0;
-      background-color: white;
-      border: 1px solid #d9d9d9;
-      box-shadow: 0px 2px 12px #ccc;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 0px;
-      z-index: 99;
-      text-align: center;
-      border-radius: 8px;
-      max-width: 397px;
-      margin-top: 4px;
-
-      h4 {
-        padding: 0 0 8px;
-        margin: 0;
-        font-size: 14px;
-        color: #000;
-        font-weight: 600;
+      .teamLeft {
+        display: flex;
+        gap: 8px;
       }
 
-      p {
-        font-size: 14px;
-        color: #595959;
-        line-height: 20px;
-        padding: 0 0 16px;
-        margin: 0;
-      }
-
-      .popupButtons {
-        padding: 0;
-        margin: 0;
+      .removeIcon {
+        cursor: pointer;
+        height: 36px;
+        width: 36px;
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 16px;
+        border-radius: 2px;
+      }
 
-        .cancel {
-          border: 1px solid #32A7E8;
-          border-radius: 4px;
-          padding: 6px 12px;
-          color: #32A7E8;
-          font-weight: 600;
+      .removeIcon:hover {
+        background-color: #fcebe7;
+      }
+
+      .deletePopup {
+        position: absolute;
+        width: 100%;
+        right: 0;
+        background-color: white;
+        border: 1px solid #d9d9d9;
+        box-shadow: 0px 2px 12px #ccc;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 0px;
+        z-index: 99;
+        text-align: center;
+        border-radius: 8px;
+        max-width: 397px;
+        margin-top: 4px;
+
+        h4 {
+          padding: 0 0 8px;
+          margin: 0;
           font-size: 14px;
-          text-transform: capitalize;
-          min-width: 104px;
+          color: #000;
+          font-weight: 600;
         }
 
-        .delete {
-          border: 1px solid #DD360C;
-          background-color: #DD360C;
-          border-radius: 4px;
-          padding: 6px 12px;
-          color: #fff;
-          font-weight: 600;
+        p {
           font-size: 14px;
-          text-transform: capitalize;
-          min-width: 104px;
+          color: #595959;
+          line-height: 20px;
+          padding: 0 0 16px;
+          margin: 0;
+        }
+
+        .popupButtons {
+          padding: 0;
+          margin: 0;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 16px;
+
+          .cancel {
+            border: 1px solid #32a7e8;
+            border-radius: 4px;
+            padding: 6px 12px;
+            color: #32a7e8;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: capitalize;
+            min-width: 104px;
+          }
+
+          .delete {
+            border: 1px solid #dd360c;
+            background-color: #dd360c;
+            border-radius: 4px;
+            padding: 6px 12px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: capitalize;
+            min-width: 104px;
+          }
         }
       }
 
-    }
-
-    .avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 400;
-      font-size: 12px;
-      color: #000;
-      text-transform: uppercase;
-    }
-
-    .team_info {
-      display: flex;
-      flex-direction: column;
-
-      .title {
-        display: block;
-        font-size: 14px;
-        color: #000;
-      }
-
-      span {
-        color: #8C8C8C;
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 400;
         font-size: 12px;
+        color: #000;
+        text-transform: uppercase;
       }
+
+      .team_info {
+        display: flex;
+        flex-direction: column;
+
+        span {
+          color: #8c8c8c;
+          font-size: 12px;
+        }
+      }
+    }
+
+    .teamMember_item:hover {
+      background-color: #ebf6fd;
     }
   }
 
   .teamMember_item:hover {
     background-color: #ebf6fd;
   }
+}
 
+.title_with_tooltip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
 
+  .title {
+    display: block;
+    font-size: 14px;
+    color: #000;
+    font-family: 'Segoe-UI-VF', sans-serif;
+  }
 }

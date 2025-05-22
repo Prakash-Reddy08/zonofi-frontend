@@ -22,7 +22,7 @@ import {
   ValidationRules,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import moment from 'moment';
+import dayjs from 'dayjs';
 
 const customFieldsFormInitialState = {
   displayName: '',
@@ -325,6 +325,18 @@ export const useAddNewCustomFields = ({
       }
     }
 
+    if (
+      customFieldsFormData.fieldProps?.inputType === InputTypeEnum.TEXTBOX &&
+      !customFieldsFormData.fieldProps?.pattern?.trim()
+    ) {
+      fieldPropsErrors['pattern'] = {
+        isError: true,
+        errorMsg: 'Pattern is required',
+      };
+    } else {
+      delete fieldPropsErrors['pattern'];
+    }
+
     if (Object.keys(fieldPropsErrors).length > 0) {
       errors.fieldProps = fieldPropsErrors;
     }
@@ -366,29 +378,39 @@ export const useAddNewCustomFields = ({
       } else if (customFieldsFormData.fieldType.value === 'date') {
         validationRules = {
           ...(customFieldsFormData.fieldProps.startDate && {
-            minDate: moment(customFieldsFormData.fieldProps.startDate).format(
+            minDate: dayjs(customFieldsFormData.fieldProps.startDate).format(
               'YYYY-MM-DD'
             ),
           }),
           ...(customFieldsFormData.fieldProps.endDate && {
-            maxDate: moment(customFieldsFormData.fieldProps.endDate).format(
+            maxDate: dayjs(customFieldsFormData.fieldProps.endDate).format(
               'YYYY-MM-DD'
             ),
           }),
         };
       } else if (customFieldsFormData.fieldType.value === 'checkbox') {
-        attributeOptions =
-          customFieldsFormData.fieldProps?.checkboxOptions?.map((item) => {
-            return {
+        attributeOptions = customFieldsFormData.fieldProps?.checkboxOptions
+          ?.filter((item) => item.content && item.content.trim() !== '')
+          .map((item) => {
+            const option: { textOptionValue: string; id?: string } = {
               textOptionValue: item.content,
             };
+            if (item?.attributeId) {
+              option.id = item.attributeId;
+            }
+            return option;
           });
       } else if (customFieldsFormData.fieldType.value === 'dropdown') {
-        attributeOptions =
-          customFieldsFormData.fieldProps?.dropdownOptions?.map((item) => {
-            return {
+        attributeOptions = customFieldsFormData.fieldProps?.dropdownOptions
+          ?.filter((item) => item.content && item.content.trim() !== '')
+          .map((item) => {
+            const option: { textOptionValue: string; id?: string } = {
               textOptionValue: item.content,
             };
+            if (item?.attributeId) {
+              option.id = item.attributeId;
+            }
+            return option;
           });
       } else if (customFieldsFormData.fieldType.value === 'time') {
         validationRules = {
@@ -396,8 +418,8 @@ export const useAddNewCustomFields = ({
             timeFormat: customFieldsFormData.fieldProps.timeFormat,
           }),
         };
-        console.log('data: ', validationRules);
       }
+      console.log('validationRules: ', validationRules);
       if (editDetails?.type === 'create') {
         createAttributeReq({
           params: {
@@ -410,7 +432,7 @@ export const useAddNewCustomFields = ({
             description: customFieldsFormData.description,
             isRequired: customFieldsFormData.fieldProps.isRequired ?? false,
             workspaceId: workspaceId,
-            attributeKey: customFieldsFormData.displayName.replace(' ', '_'),
+            attributeKey: customFieldsFormData.displayName.replace(/ /g, '_'),
             dataType:
               fieldTypeToDataTypeMap[customFieldsFormData.fieldType.value],
             validationRules: validationRules,
@@ -430,6 +452,7 @@ export const useAddNewCustomFields = ({
             description: customFieldsFormData.description,
             isRequired: customFieldsFormData.fieldProps.isRequired ?? false,
             workspaceId: workspaceId,
+            attributeKey: customFieldsFormData.displayName.replace(' ', '_'),
             dataType:
               fieldTypeToDataTypeMap[customFieldsFormData.fieldType.value],
             validationRules: validationRules,
@@ -451,6 +474,10 @@ export const useAddNewCustomFields = ({
         handleAddCheckboxOption();
       }
     }
+    setCustomFieldsFormErrors((prev) => ({
+      ...prev,
+      fieldProps: {},
+    }));
   }, [customFieldsFormData.fieldType]);
 
   useEffect(() => {
@@ -467,7 +494,7 @@ export const useAddNewCustomFields = ({
     } else if (createAttributeRes?.isError) {
       setErrorToast({
         toastTitle: 'Error',
-        toastMsg: (createAttributeRes?.error as any)?.data.message,
+        toastMsg: (createAttributeRes?.error as any)?.data?.message?.message,
         toastOpen: true,
         toastType: ToastType.ERROR,
       });
@@ -484,7 +511,7 @@ export const useAddNewCustomFields = ({
     } else if (updateAttributeRes?.isError) {
       setErrorToast({
         toastTitle: 'Error',
-        toastMsg: (updateAttributeRes?.error as any)?.data.message,
+        toastMsg: (updateAttributeRes?.error as any)?.data?.message?.message,
         toastOpen: true,
         toastType: ToastType.ERROR,
       });
@@ -507,9 +534,18 @@ export const useAddNewCustomFields = ({
       const data = fetchSingleAttributeRes?.data;
       let fieldProps = {};
       if (data.dataType === FieldTypeEnum.TEXT) {
+        const isValidEnumPattern =
+          data?.validationRules?.pattern === InputTypeEnum.ALPHABETIC ||
+          data?.validationRules?.pattern === InputTypeEnum.ALPHANUMERIC;
+
         fieldProps = {
           isRequired: data?.isRequired,
-          inputType: data?.validationRules?.pattern,
+          inputType: isValidEnumPattern
+            ? data?.validationRules?.pattern
+            : InputTypeEnum.TEXTBOX,
+          pattern: !isValidEnumPattern
+            ? data?.validationRules?.pattern
+            : undefined,
           isCharacterLimit:
             data?.validationRules?.maxLength ||
             data?.validationRules?.minLength,
@@ -529,26 +565,32 @@ export const useAddNewCustomFields = ({
             return {
               id: item?.id,
               content: item?.textOptionValue,
+              attributeId: item?.id,
             };
           }),
         };
       } else if (data.dataType === FieldTypeEnum.MULTI_PICKLIST) {
         fieldProps = {
           isRequired: data?.isRequired,
-          dropdownOptions: data?.attributeOptions?.map((item) => {
+          checkboxOptions: data?.attributeOptions?.map((item) => {
             return {
               id: item?.id,
               content: item?.textOptionValue,
+              attributeId: item?.id,
             };
           }),
         };
       } else if (data.dataType === FieldTypeEnum.DATE) {
         fieldProps = {
           isRequired: data?.isRequired,
-          startDate:
-            moment(data?.validationRules?.minDate).format('DD-MM-YYYY') || '',
-          endDate:
-            moment(data?.validationRules?.maxDate).format('DD-MM-YYYY') || '',
+          ...(data?.validationRules?.minDate && {
+            startDate: dayjs(data?.validationRules?.minDate).format(
+              'DD-MM-YYYY'
+            ),
+          }),
+          ...(data?.validationRules?.maxDate && {
+            endDate: dayjs(data?.validationRules?.maxDate).format('DD-MM-YYYY'),
+          }),
         };
       } else if (data.dataType === FieldTypeEnum.TIME) {
         const timeFormat = data?.validationRules?.timeFormat || '';

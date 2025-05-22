@@ -11,6 +11,13 @@
   flex: 1;
   background-color: #fff;
 
+  &-loading {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+  }
+
   &-header {
     display: flex;
     justify-content: space-between;

@@ -368,6 +368,7 @@ export enum CustomerActions {
   DownloadCustomers = 'Download Customers',
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
+  SyncFromWhatApp = 'Sync from WhatsApp',
 }
 
 export interface CustomerData {
@@ -858,6 +859,8 @@ export interface CustomerSearchResponse {
   routes: CustomerSegment[];
   segments: CustomerSegment[];
   teamMembers: customerDetailTeamMemberResponse[];
+  attributeValues?: Record<string, string | string[]>;
+  importSource?: string;
 }
 
 export interface CustomerPriceList {
@@ -962,7 +965,7 @@ export interface InActiveCustomerRequest {
 export interface CustomerDetailsData {
   inviteId: string;
   id?: string;
-  shippingPincode: string | number | Element | undefined;
+  shippingPincode?: string;
   customerCode: string;
   phoneNumber: string;
   phoneNumber2: string;
@@ -991,12 +994,15 @@ export interface CustomerDetailsData {
   segments?: CustomerSegment[];
   routes?: CustomerRoute[];
   teamMembers?: customerDetailTeamMemberResponse[];
+  importSource?: string;
+  creditLimit?: number;
 }
 
 export interface CreateCustomerRequest {
   phone: string;
   customerDetails: CreateCustomerDetails;
   senderWorkspaceId?: string;
+  inviteId?: string;
   phone2?: string;
   companyCode?: string;
   priceListCriteria?: string;
@@ -1354,4 +1360,25 @@ export enum DataTypeEnum {
 export enum TimeFormatEnum {
   TWELVE_HOUR = 'hh:mm A',
   TWENTY_FOUR_HOUR = 'HH:mm',
+}
+
+export interface CustomerCfaDivisions {
+  id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
+}
+
+export interface InputCfa {
+  id: string;
+  salesOrg: string;
+  cfaCode: string;
+  name: string;
+  divisions: CustomerCfaDivisions[];
+}
+
+export interface OutputCfa {
+  salesOrg: string;
+  cfaCode: string;
+  divisionCodes: { code: string }[];
 }

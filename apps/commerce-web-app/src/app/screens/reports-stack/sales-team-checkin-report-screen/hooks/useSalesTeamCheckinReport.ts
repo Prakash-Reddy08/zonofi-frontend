@@ -212,6 +212,7 @@ export const useSalesTeamCheckinReport = () => {
     isSearchLoading: salesTeamCheckinReportSearchResponse?.isLoading,
     isEnterLoading: salesTeamCheckinReportEnterResponse?.isLoading,
     isDataLoading: salesTeamCheckinReportResponse?.isLoading,
+    isApiUnintialised: salesTeamCheckinReportResponse?.isUninitialized,
   };
 
   const footerData = {
@@ -313,6 +314,7 @@ export const useSalesTeamCheckinReport = () => {
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

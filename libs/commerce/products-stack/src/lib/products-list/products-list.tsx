@@ -16,6 +16,7 @@ import {
   globalStyles,
   Tooltip,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -29,10 +30,11 @@ import {
   EditLineData,
   useGetLoggedInUserType,
   CategoryFilterItem,
-  updateChecklistItemCompleted,
   dispatch,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { capitalize, upperCase } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   OfferTooltip,
@@ -42,14 +44,12 @@ import {
   useGetIsUserPermitted,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
-import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import { ProductTitleWithImage } from '../product-title-with-image/product-title-with-image';
 import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
-import { fontSize } from '@mui/system';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface ProductsListProps {
@@ -81,7 +81,7 @@ export interface ProductsListProps {
   onSelect?: (selectedProduct: ProductVariants) => any;
   enableProducts?: boolean;
   disableProducts?: boolean;
-  shouldOpenProductDetailsDrawer?: boolean;
+  setIsOpenDetailsDrawer?: (value: boolean) => void;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -106,7 +106,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   onSelect,
   enableProducts,
   disableProducts,
-  shouldOpenProductDetailsDrawer,
+  setIsOpenDetailsDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -117,6 +117,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const location = useLocation();
   const locationStates = location?.state;
   const navigate = useNavigate();
+
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -238,6 +240,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       };
     });
   }, []);
+
   const renderLock = (id: number) => (
     <CustomPopUp
       icon={
@@ -324,7 +327,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         (item: any) =>
                           item &&
                           getTagItem(
-                            item[key],
+                            _.startCase(_.toLower(item[key])),
                             truncate,
                             theme?.enableEdit,
                             false,
@@ -416,7 +419,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     isActiveForOrder: boolean,
     id: number
   ) => (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <div
+      style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}
+    >
       <p
         className="primary-font-semibold"
         style={{
@@ -439,7 +444,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         {name}
       </p>
       {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
-    </View>
+    </div>
   );
 
   // const getPriceWithMargin = (data: )
@@ -486,7 +491,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         fontColor: 'black',
       },
       {
-        icon: SHARED_SVGS.offerIconStr,
+        icon: SHARED_SVGS.discount,
         text: 'Create Scheme',
         size: 24,
         onClick: () => {
@@ -499,6 +504,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         fontColor: 'black',
       },
       {
+        text: '',
+        isDivider: true,
+        onClick: () => {},
+      },
+      {
         icon: product?.enabled
           ? SHARED_SVGS.DisableIcon
           : SHARED_SVGS.EnableIcon,
@@ -508,7 +518,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           onClickDisableEnable &&
             onClickDisableEnable(product?.id, product?.productId);
         },
-        fontColor: 'black',
+        fontColor: product?.enabled ? '#DD360C' : 'black',
       },
     ];
   };
@@ -552,8 +562,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         discountedPrice = orgPrice - discAmt;
       }
 
-      shouldOpenProductDetailsDrawer &&
-        onOpenDrawer(Number(product?.id), Number(product?.productId));
+      locationStates &&
+        locationStates?.openDrawer === 'edit' &&
+        index === 0 &&
+        (() => {
+          onOpenDrawer(Number(product?.id), Number(product?.productId));
+          navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST, {
+            state: {
+              ...locationStates,
+              openDrawer: null,
+            },
+            replace: true,
+          });
+        })();
 
       return {
         id: product.id,
@@ -626,77 +647,90 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               </TouchableOpacity>
               <ProductTitleWithImage
                 product={product}
-                onClick={() =>
-                  onOpenDrawer(Number(product?.id), Number(product?.productId))
-                }
+                onClick={() => {
+                  onOpenDrawer(Number(product?.id), Number(product?.productId));
+                  console.log('product678', product);
+                }}
               />
             </View>
           ) : (
             <ProductTitleWithImage
               product={product}
-              onClick={() =>
-                onOpenDrawer(Number(product?.id), Number(product?.productId))
-              }
+              onClick={() => {
+                console.log('product678', product);
+
+                onOpenDrawer(Number(product?.id), Number(product?.productId));
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }}
             />
           ),
-        skuCode: categoryEdit
-          ? {
-              title: product.sku,
-              image: (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (selectedIds?.includes(product?.productVariantId)) {
-                      setSelectedIds(
-                        selectedIds.filter(
-                          (x) => x !== product?.productVariantId
-                        )
-                      );
-                    } else {
-                      setSelectedIds([
-                        ...selectedIds,
-                        product?.productVariantId,
-                      ]);
-                    }
-                  }}
-                  disabled={
-                    categoryActionType &&
-                    categoryActionType === 'remove' &&
-                    product?.categories?.length === 0
-                      ? true
-                      : false
+        skuCode: categoryEdit ? (
+          {
+            title: product.sku,
+            image: (
+              <TouchableOpacity
+                onPress={() => {
+                  if (selectedIds?.includes(product?.productVariantId)) {
+                    setSelectedIds(
+                      selectedIds.filter((x) => x !== product?.productVariantId)
+                    );
+                  } else {
+                    setSelectedIds([...selectedIds, product?.productVariantId]);
                   }
-                  style={{
-                    paddingRight: 20,
-                    paddingLeft: 5,
+                }}
+                disabled={
+                  categoryActionType &&
+                  categoryActionType === 'remove' &&
+                  product?.categories?.length === 0
+                    ? true
+                    : false
+                }
+                style={{
+                  paddingRight: 20,
+                  paddingLeft: 5,
+                }}
+              >
+                <Image
+                  source={{
+                    uri:
+                      categoryActionType &&
+                      categoryActionType === 'remove' &&
+                      product?.categories?.length === 0
+                        ? SVGS.CheckBoxGrey
+                        : selectedIds?.includes(product?.productVariantId)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck,
                   }}
-                >
-                  <Image
-                    source={{
-                      uri:
-                        categoryActionType &&
-                        categoryActionType === 'remove' &&
-                        product?.categories?.length === 0
-                          ? SVGS.CheckBoxGrey
-                          : selectedIds?.includes(product?.productVariantId)
-                          ? SVGS.Checked
-                          : SVGS.DefaultCheck,
-                    }}
-                    style={[
-                      {
-                        height: 15,
-                        width: 15,
-                      },
-                    ]}
-                  />
-                </TouchableOpacity>
-              ),
-              isHyperLink: true,
-              navigate: () => {
-                onOpenDrawer(Number(product?.id), Number(product?.productId));
-              },
-              textOverflowLimit: 50,
-            }
-          : product?.sku,
+                  style={[
+                    {
+                      height: 15,
+                      width: 15,
+                    },
+                  ]}
+                />
+              </TouchableOpacity>
+            ),
+            isHyperLink: true,
+            navigate: () => {
+              console.log('product678', product);
+              onOpenDrawer(Number(product?.id), Number(product?.productId));
+            },
+            textOverflowLimit: 50,
+          }
+        ) : (
+          <div
+            onClick={() => {
+              console.log('product678', product);
+              dispatch(
+                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+              );
+            }}
+          >
+            {product?.sku}
+          </div>
+        ),
         skuCodeSelection: {
           title: product?.sku,
           image: (
@@ -1119,6 +1153,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   kebabMenuCustomStyles={{
                     justifyContent: 'center !important',
                     alignItems: 'center !important',
+                  }}
+                  anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'right',
+                  }}
+                  transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right',
                   }}
                 />
               )}

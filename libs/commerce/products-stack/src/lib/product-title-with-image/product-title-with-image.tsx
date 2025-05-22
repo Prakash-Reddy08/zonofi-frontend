@@ -109,7 +109,12 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
               getTagItem(item['categoryName'], 20, false, false, () => null)
           )} */}
           {visibleTags.map((item, index) =>
-            item ? <TagItem key={index} mainText={item.categoryName} /> : null
+            item ? (
+              <TagItem
+                key={index}
+                mainText={_.startCase(_.toLower(item.categoryName))}
+              />
+            ) : null
           )}
           {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
         </span>

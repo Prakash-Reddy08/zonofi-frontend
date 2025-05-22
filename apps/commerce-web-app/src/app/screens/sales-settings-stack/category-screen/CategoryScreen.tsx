@@ -103,6 +103,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const [popup, setPopup] = useState(false);
+  const [popupEmpty, setPopupEmpty] = useState<boolean>(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -440,7 +441,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const isButtonEnabled =
     categoryName?.value?.length > 2 && categoryCode?.value?.length > 2;
 
-  const createCategoryPopup = () => (
+  const createCategoryPopup = ({ popup, setPopup }) => (
     <Hoverable>
       {({ hovered }) => (
         <CustomPopUp
@@ -700,7 +701,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           textJsxElement={renderTotalCount()}
           extraJSXElements={
             isZonoDigital &&
-            loggedInUserType === 'principal' && [createCategoryPopup()]
+            loggedInUserType === 'principal' && [
+              createCategoryPopup({ popup, setPopup }),
+            ]
           }
         />
         <AppliedSmartFilterView />
@@ -712,16 +715,33 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           flex: 1,
         }}
       >
-        {categoriesResponse?.isLoading ? (
+        {categoriesResponse?.isLoading ||
+        categoriesResponse?.isUninitialized ? (
           <View style={{ height: '83%' }}>
             <TableSkeleton columnCount={5} />
           </View>
         ) : isListEmpty() ? (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoCategoryImage}
-            text={'No categories added yet, would you like to add now?'}
-            button={createCategoryPopup()}
-          />
+          searchTerm ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any categories matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoCategoryImage}
+              text={'No categories added yet, would you like to add now?'}
+              button={createCategoryPopup({
+                popup: popupEmpty,
+                setPopup: setPopupEmpty,
+              })}
+            />
+          )
         ) : (
           <CategoryList
             data={

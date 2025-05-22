@@ -1,20 +1,23 @@
-import { Button, LinearProgress, Tooltip } from '@mui/material';
+import { Button, LinearProgress } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
-import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
-import { SVGS } from '../../../Assets';
 import './CreditsMetrics.scss';
 import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 interface ICreditsMetricsProps {
   billingSummary: GetBillingSummaryResponse;
+  setIsTopUpModalOpen: (val: boolean) => void;
 }
 
 export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
   props
 ) => {
-  const { billingSummary } = props;
-
+  const { billingSummary, setIsTopUpModalOpen } = props;
+  const orderCredit = Number(billingSummary?.Balance?.find(item => item.balanceType === 'transactions')?.totalCredit) ;
+  const orderAmount = Number(billingSummary?.Balance?.find(item => item.balanceType === 'transactions')?.amount);
+  const orderUsed = orderCredit - orderAmount;
+  const messageCredit = Number(billingSummary?.Balance?.find(item => item.balanceType === 'consumptions')?.totalCredit);
   const renderHeader = () => {
     return (
       <div
@@ -29,7 +32,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
         <div className="font-16-bold-black">
           Credits
           <div className="font-12-regular-primary">
-            Plan credits will expire on 31 Mar 2025
+            Plan credits will expire on {moment(billingSummary?.expiresOn).format('DD MMM YYYY')}
           </div>
         </div>
         <div>
@@ -41,7 +44,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
                 'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
               width: '125px',
             }}
-            onClick={() => {}}
+            onClick={() => {setIsTopUpModalOpen(true)}}
           >
             <div className="font-14-bold-white">Top Up</div>
           </Button>
@@ -108,7 +111,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
         </div>
         <LinearProgress
           variant="determinate"
-          value={70}
+          value={billingSummary?.consumptionReport?.total_utility_conversation_count/messageCredit}
           sx={{
             height: '8px',
             borderRadius: '30px',
@@ -119,19 +122,19 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
             },
             [`& .MuiLinearProgress-bar1Determinate`]: {
               borderRadius: 5,
-              backgroundColor: '#D99100',
+              backgroundColor: '#8C3CFF',
             },
           }}
         />
         <span className="msgDetails">
           <span className="utility font-12-regular-quaternary">
-            <span className="dots font-12-regular-quaternary">•</span>Utility: {getFormattedAmount(1000)} •
-            ${0.12}/message
+            <span className="dots font-12-regular-quaternary">•</span>Utility: {getFormattedAmount(Number(billingSummary?.consumptionReport?.total_utility_conversation_charge))} •
+            ₹ {0.12}/message
           </span>{' '}
           {/* • */}
           <span className="marketing font-12-regular-quaternary">
             <span className="dots font-12-regular-quaternary">•</span>Marketing:{' '}
-            {getFormattedAmount(1354)} •  ${0.88}/message
+            {getFormattedAmount(Number(billingSummary?.consumptionReport?.total_marketing_conversation_charge))} •  ₹{0.88}/message
           </span>
         </span>
       </div>
@@ -184,12 +187,12 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
     <div
       className="font-14-regular-tertiary"
       style={{ marginBottom: '8px' }}
-    >
-      Used 2,354.3/ 5,000
+      >
+        Used {getFormattedAmount(orderUsed)} / {getFormattedAmount(orderCredit)}
     </div>
     <LinearProgress
       variant="determinate"
-      value={70}
+      value={orderUsed/orderCredit}
       sx={{
         height: '8px',
         borderRadius: '30px',
@@ -206,7 +209,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
     />
     <span className="msgDetails">
       <span className="utility font-12-regular-quaternary">
-       Price per order: {getFormattedAmount(1000)} 
+       Price per order: {getFormattedAmount(Number(billingSummary?.perOrderPrice))} 
       </span>{' '}
       {/* • */}
     

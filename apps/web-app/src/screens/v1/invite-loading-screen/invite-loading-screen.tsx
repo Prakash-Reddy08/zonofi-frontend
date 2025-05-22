@@ -7,6 +7,7 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useContext, useEffect, useState } from 'react';
@@ -46,7 +47,7 @@ export const InviteLoadingScreen: React.FC = () => {
     code: null,
     details: null,
   });
-
+  const [recordEngagement] = useRecordEngagementMutation();
   useEffect(() => {
     console.log('1st console log');
     if (token) {
@@ -123,6 +124,12 @@ export const InviteLoadingScreen: React.FC = () => {
           else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
           } else if (campaignId) {
+            recordEngagement({
+              campaignId: campaignId,
+              customerId: inviteId,
+              sellerWorkspaceId: sellerWorkspaceId,
+              workspaceId: sellerWorkspaceId,
+            });
             navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
           } else if (pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);

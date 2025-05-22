@@ -1,5 +1,5 @@
 import React, { useContext, useMemo } from 'react';
-import { ThemeContext, DetailsItem } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { Text, View } from 'react-native';
 import {
   DiscountType,
@@ -11,6 +11,7 @@ import moment from 'moment';
 import _, { isFinite } from 'lodash';
 import { DetailsSummaryWrapper, OrderTypeTag } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
+import { OrderDetailsItem } from '../orders-details-item';
 
 export interface PoOrderDetailsSummaryProps {
   summary: PoDetailsSummaryData;
@@ -195,7 +196,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     return _.isString(item.value) ? (
       <View>
         {item.id === 'orderVia' ? (
-          <DetailsItem
+          <OrderDetailsItem
             heading={item.header}
             list={
               item.value === '-' ? (
@@ -215,7 +216,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
             headingFont={theme.fontConfig.bold}
           />
         ) : (
-          <DetailsItem
+          <OrderDetailsItem
             heading={item.header}
             value={item.value}
             padding={true}

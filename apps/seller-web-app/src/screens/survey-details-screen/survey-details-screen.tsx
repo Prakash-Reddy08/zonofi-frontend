@@ -73,22 +73,28 @@ export const SurveyDetailsScreen: React.FC = () => {
               image={SHARED_SVGS.InfoIcon}
             />
           ) : (
-            <AllInclusiveTable columns={columns} data={getData() || []} />
+            <AllInclusiveTable
+              columns={columns}
+              data={getData() || []}
+              wrapperClassName="fixActionColumn survey-details-data-table"
+            />
           )}
         </div>
       </div>
-      <SurveyDetailsDrawer
-        isOpen={drawerInfo?.isOpen}
-        onClose={() => {
-          setDrawerInfo({
-            isOpen: false,
-            formAnswers: undefined,
-            formJson: undefined,
-          });
-        }}
-        selectedFormJson={drawerInfo?.formJson}
-        selectedFormAnswers={drawerInfo?.formAnswers}
-      />
+      {drawerInfo?.isOpen && (
+        <SurveyDetailsDrawer
+          isOpen={drawerInfo?.isOpen}
+          onClose={() => {
+            setDrawerInfo({
+              isOpen: false,
+              formAnswers: undefined,
+              formJson: undefined,
+            });
+          }}
+          selectedFormJson={drawerInfo?.formJson}
+          selectedFormAnswers={drawerInfo?.formAnswers}
+        />
+      )}
     </div>
   );
 };

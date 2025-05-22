@@ -11,22 +11,27 @@ import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import {
   CampaignActionType,
   dispatch,
+  getChecklistSidebarCompletionStatus,
   getShowChecklistSidebar,
+  getUserId,
   PublishStatus,
-  updateChecklistItemCompleted,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  CampaignDataProps,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
 import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -75,8 +80,15 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setShowTemplateSelectWarning,
   setPublishNow,
 }) => {
+  const userId = useAppSelector(getUserId);
   const navigate = useNavigate();
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistItemsStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -305,25 +317,28 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
-                        _.isEmpty(campaignData.startDate) ? true : false
+                        campaignData.scheduleEnable ? false : true
                       );
                       setPublishNow &&
                         setPublishNow(
                           _.isEmpty(campaignData.startDate) ? true : false
                         );
-                      isChecklistSidebarRendering &&
-                        dispatch(
-                          updateChecklistItemCompleted('Create Campaign')
-                        );
-                      isChecklistSidebarRendering &&
-                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     } else if (currentStep === 'Template') {
                       setShowTemplateSelectWarning &&
                         setShowTemplateSelectWarning(true);
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted;
                       onButtonClick();
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted &&
+                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     }
                   },
                   styles: {
@@ -353,6 +368,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     setPublishNow && setPublishNow(false);
                     onClickPublish(false);
                     onCloseDrawer && onCloseDrawer();
+                    isTourActive &&
+                      (() => {
+                        const checklistItemId = tourDataFromFirebase?.find(
+                          (tour) => tour.order === activeChecklistItemIndex
+                        )?.id;
+                        checklistItemId && updateTourProgress(checklistItemId);
+                      })();
                   },
                   showTick: true,
                   disabled: isSaveDisabled,
@@ -361,6 +383,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   font: 'semibold',
                   width: '169px',
                 }}
+                customClassName="tour-campaign-save-button"
               />
             )
           )}

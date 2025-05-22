@@ -23,12 +23,18 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { CreateSchemePreview } from '../create-scheme-preview/create-scheme-preview';
 import { CreateSchemePublish } from '../create-scheme-publish/create-scheme-publish';
 import { Player } from '@lottiefiles/react-lottie-player';
+import { useCreateSchemeDetails } from './hooks/use-create-scheme-deatais';
+import '../create-scheme-publish/create-scheme-publish.scss';
 
 interface CreateSchemeDetailsProps {
   createSchemeData: CreateSchemeInitialState;
   selectedProduct: ProductVariants;
   onChange: (key: string, val: any) => void;
   currentStep: string;
+  fromSchemes: boolean;
+  setSelectedProductId: React.Dispatch<React.SetStateAction<number>>;
+  selectedProductId: number;
+  fromSchemeEdit: boolean
 }
 
 export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
@@ -36,6 +42,10 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
   selectedProduct,
   onChange,
   currentStep,
+  fromSchemes,
+  setSelectedProductId,
+  selectedProductId,
+  fromSchemeEdit
 }) => {
   const columns = useReactTableCell(
     productList,
@@ -45,6 +55,17 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
     '',
     () => {}
   );
+
+  const {
+    onSearchProducts,
+    onOpenProductsDropdown,
+    searchVal,
+    setSearchVal,
+    isInputFocused,
+    hideDropdown,
+    setIsInputFocused,
+    productListApiResponse,
+  } = useCreateSchemeDetails();
 
   const getProductData = () => {
     return [selectedProduct]?.map((item) => ({
@@ -147,6 +168,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             onChange('schemeCode', e.target.value),
                           type: 'text',
                         }}
+                        disabled={fromSchemeEdit}
                         placeholder="Enter"
                         required={true}
                         onFocus={() => {}}
@@ -164,34 +186,151 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                 </div>
 
                 <div className="create-scheme-form-card">
-                  <div>
-                    <GetString
-                      text="Select Product"
-                      fontSize="14px"
-                      fontStyle="semibold"
-                    />
-                    <GetString
-                      text="Search and pick the product you want to create a scheme for."
-                      fontSize="14px"
-                      fontColor="#8C8C8C"
-                    />
-                  </div>
+                  {fromSchemes && (
+                    <div>
+                      <GetString
+                        text="Select Product"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                      />
+                      <GetString
+                        text="Search and pick the product you want to create a scheme for."
+                        fontSize="14px"
+                        fontColor="#8C8C8C"
+                        style={{ ...globalStyles.mB16 }}
+                      />
 
-                  <AllInclusiveTable
-                    columns={columns}
-                    data={getProductData() || []}
-                    overrideCellWidth={true}
-                    customStyles={{
-                      borderBottom: '1px solid #EEEFF2',
-                      backgroundColor: '#fff',
-                    }}
-                    tableContainerStyles={{
-                      border: '1px solid #D9D9D9',
-                      borderTopWidth: '0px',
-                      borderRadius: 8,
-                    }}
-                    wrapperClassName={'fixActionColumn custom-table'}
-                  />
+                      <div className="scheme-drawer-search">
+                        <img src={SVGS.Search} />
+                        <input
+                          type="text"
+                          value={searchVal}
+                          placeholder="Search with product name or sku"
+                          onChange={(e) => {
+                            onSearchProducts(e?.target?.value);
+                          }}
+                          onFocus={onOpenProductsDropdown}
+                          className="primary-font-regular"
+                        />
+                        {!hideDropdown && (
+                          <img
+                            src={SHARED_SVGS.CrossIcon}
+                            onClick={() => {
+                              setSearchVal('');
+                              setIsInputFocused(false);
+                            }}
+                          />
+                        )}
+                        <div
+                          className={`scheme-drawer-search-dropdown primary-font-regular ${
+                            hideDropdown && ' hide-dropdown'
+                          }`}
+                        >
+                          {productListApiResponse?.isLoading ? (
+                            <div className="scheme-drawer-search-dropdown-loading primary-font-regular">
+                              <span>Loading...</span>
+                            </div>
+                          ) : productListApiResponse?.data?.products?.length ===
+                            0 ? (
+                            <div className="scheme-drawer-search-dropdown-empty primary-font-regular">
+                              <span>No result found</span>
+                            </div>
+                          ) : (
+                            productListApiResponse?.data?.products?.map(
+                              (item) => {
+                                const option = item?.productVariants?.[0];
+                                const isSelected =
+                                  selectedProductId ===
+                                  option?.productVariantId;
+
+                                return (
+                                  <div
+                                    className="scheme-drawer-search-card"
+                                    style={{ ...globalStyles.mB12 }}
+                                    onClick={() => {
+                                      option?.productVariantId &&
+                                        setSelectedProductId(
+                                          option?.productVariantId
+                                        );
+                                      setSearchVal('');
+                                      setIsInputFocused(false);
+                                    }}
+                                  >
+                                    <div>
+                                      <div className="scheme-drawer-search-card-heading">
+                                        <span className="scheme-drawer-search-card-sku primary-font-regular">
+                                          {option?.name || '-'}
+                                        </span>
+                                      </div>
+                                      <span className="scheme-drawer-search-card-name primary-font-regular">
+                                        {`Buying Price: ${getFormattedAmount(
+                                          Number(option?.price || '0') / 100
+                                        )} | Selling Price: ${getFormattedAmount(
+                                          Number(option?.PTR || '0') / 100
+                                        ) } |  Pack Size: ${
+                                          option?.packSize ?? '1'
+                                        }`}
+                                      </span>
+                                    </div>
+                                    <div className="scheme-drawer-search-card-select">
+                                      <Radio
+                                        checked={isSelected}
+                                        size="small"
+                                        value={'freeProduct'}
+                                        sx={{
+                                          height: 20,
+                                          width: 20,
+                                        }}
+                                        style={{
+                                          padding: '0px',
+                                          color: `${
+                                            !isSelected ? '#758195' : '#32A7E8'
+                                          }`,
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              }
+                            )
+                          )}
+                        </div>
+                      </div>
+                      {productListApiResponse?.data?.products &&
+                        productListApiResponse?.data?.products?.length > 0 && !hideDropdown && (
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              height: '100vh',
+                              width: '100vw',
+                            }}
+                            onClick={() => {
+                              setSearchVal('');
+                              setIsInputFocused(false);
+                            }}
+                          />
+                        )}
+                    </div>
+                  )}
+                  {selectedProduct && (
+                    <AllInclusiveTable
+                      columns={columns}
+                      data={getProductData() || []}
+                      overrideCellWidth={true}
+                      customStyles={{
+                        borderBottom: '1px solid #EEEFF2',
+                        backgroundColor: '#fff',
+                      }}
+                      tableContainerStyles={{
+                        border: '1px solid #D9D9D9',
+                        borderTopWidth: '0px',
+                        borderRadius: 8,
+                      }}
+                      wrapperClassName={'fixActionColumn custom-table'}
+                    />
+                  )}
                 </div>
 
                 <div className="create-scheme-form-card">
@@ -387,6 +526,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                               name={index === 0 ? 'Min Order Quantity' : ''}
                               title={index === 0 ? 'Min Order Quantity' : ''}
                               value={value ?? ''}
+                              min={1}
                               inputFieldProps={{
                                 name: index === 0 ? 'Min Order Quantity' : '',
                                 value: value ?? '',
@@ -435,6 +575,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                               name={index === 0 ? 'Max Order Quantity' : ''}
                               title={index === 0 ? 'Max Order Quantity' : ''}
                               value={value}
+                              min={1}
                               inputFieldProps={{
                                 name: index === 0 ? 'Max Order Quantity' : '',
                                 value: value ?? '',
@@ -488,6 +629,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                     : 'Discount(%)'
                                   : ''
                               }
+                              min={1}
                               title={
                                 index === 0
                                   ? createSchemeData?.schemeType ==

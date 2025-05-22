@@ -99,6 +99,11 @@ export const useCustomFieldsDrawer = ({
         displayToast: true,
         toastMessage: 'Field Deleted Successfully',
       });
+      fetchAllAttributesReq({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
     } else if (deleteAttributeRes?.isError) {
       setErrorToast({
         toastTitle: 'Error',

@@ -9,6 +9,7 @@ import {
   SubmitSurveyFormRequest,
   SurveyDetailsRequest,
   SurveyDetailsResponse,
+  UpdateSurveyFormByIdRequest,
 } from './model';
 
 export const SurveyFormsApi = Api.injectEndpoints({
@@ -108,7 +109,17 @@ export const SurveyFormsApi = Api.injectEndpoints({
           url: '/hub/bot/api/v1/forms',
           method: 'POST',
           body: arg.body,
-          params: arg.params
+          params: arg.params,
+        };
+      },
+    }),
+    updateSurveyFormById: builder.query<any, UpdateSurveyFormByIdRequest>({
+      query(arg) {
+        return {
+          url: `/hub/bot/api/v1/forms/${arg?.formId}`,
+          params: arg?.params,
+          body: arg?.body,
+          method: 'PUT',
         };
       },
     }),
@@ -121,4 +132,5 @@ export const {
   useLazyListSurveyFormsQuery,
   useLazySurveyDetailsQuery,
   useCreateSurveyFormMutation,
+  useLazyUpdateSurveyFormByIdQuery,
 } = SurveyFormsApi;
