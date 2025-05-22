@@ -1019,8 +1019,8 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  name: string;
-  companyName: string;
+  name?: string;
+  companyName?: string;
   telephone?: string;
   email?: string;
   inviteId?: string;

@@ -28,7 +28,6 @@ export const CustomerFirmDetailsScreen: React.FC<
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
-  //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
   const inviteId = route?.params?.inviteId || '';
 

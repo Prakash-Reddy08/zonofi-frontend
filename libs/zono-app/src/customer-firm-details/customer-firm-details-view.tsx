@@ -101,10 +101,6 @@ export const CustomerFirmDetailsView: React.FC<
     const firmOtherDetails = {
       gstin: getSellerCustomer?.gstin || 'N.A.',
       cstnumber: getSellerCustomer?.CSTNumber || 'N.A.',
-      dlNumber: getSellerCustomer?.dlNumber || 'N.A.',
-      dlExpiry: getSellerCustomer?.dlExpiry
-        ? moment(getSellerCustomer.dlExpiry).format('DD/MM/YYYY')
-        : 'N.A.',
     };
     setFirmLicense(firmOtherDetails);
   }, [getSellerCustomer]);
