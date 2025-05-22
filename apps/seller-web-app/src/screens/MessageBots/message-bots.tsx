@@ -4,9 +4,17 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { MessageBotsList } from '@zonofi/seller-components';
 import { useMessageBots } from './use-message-bots';
 import { Button } from '@mui/material';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { getConfigValue } from '@zonofi/common';
+import { ZoButton } from '@zonofi/zo-components';
+import { isEmpty } from 'lodash';
 
 export const MessageBots: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -77,13 +85,46 @@ export const MessageBots: React.FC = () => {
           extraJSXElements={[createNewBotButton()]}
         />
       </div>
-      <MessageBotsList
-        isLoading={
-          listBotsAPIResponse?.isLoading || listBotsAPIResponse?.isFetching
-        }
-        data={listBotsAPIResponse?.data}
-        deleteMessageBot={deleteMessageBot}
-      />
+      {listBotsAPIResponse?.isUninitialized ||
+      listBotsAPIResponse?.isFetching ||
+      listBotsAPIResponse?.isLoading ? (
+        <TableSkeleton columnCount={5} />
+      ) : !isEmpty(listBotsAPIResponse?.data) ? (
+        <MessageBotsList
+          isLoading={
+            listBotsAPIResponse?.isLoading || listBotsAPIResponse?.isFetching
+          }
+          data={listBotsAPIResponse?.data}
+          deleteMessageBot={deleteMessageBot}
+        />
+      ) : (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoBotsImage}
+          heading={'No Bots Availble'}
+          text={
+            'You haven’t added any bots yet. Bots automate communication flows like order updates, payment reminders, and issue handling'
+          }
+          textContainerStyles={{
+            width: '570px',
+          }}
+          button={
+            <ZoButton
+              onClick={() => {
+                onCreateNewBot();
+              }}
+              label={'Create New Bot'}
+              startIcon={
+                <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+              }
+              style={{
+                width: '160px',
+                color: '#ffffff',
+                fontSize: '14px',
+              }}
+            />
+          }
+        />
+      )}
     </div>
   );
 };

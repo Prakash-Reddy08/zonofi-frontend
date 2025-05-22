@@ -139,7 +139,6 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             appliedFiltersData={appliedFiltersData}
             metric={metric}
             compare={compare}
-            setDefaultDrillDown={setDefaultDrillDown}
           />
         ))}
       </div>

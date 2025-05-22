@@ -1,4 +1,5 @@
 import {
+  AddPrincipalUserRequest,
   dispatch,
   ErrorVariants,
   SellerDetailsBusinessCategory,
@@ -8,6 +9,7 @@ import {
   useLazyGetAllStatesQuery,
   useLazyValidateGSTDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 
 interface FormState {
@@ -257,14 +259,15 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     const isValid = validateForm();
 
     if (isValid) {
-      createPrincipalUserAPI({
+      const payload: AddPrincipalUserRequest = {
         businessCategory:
           categories.find((c) => c.title === formData.businessCategory)?.id ||
           formData.businessCategory,
-        companyName: formData.companyName,
+        spaceName: formData.companyName,
+        ...(formData.tradeName ? { companyName: formData.tradeName } : {}),
         firstName: formData.contactName,
         email: formData.email,
-        gstin: formData.gstin,
+        companyEmail: formData.email,
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
@@ -275,9 +278,21 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
           state: formData.state,
           pincode: formData.pinCode,
         },
-        gstValidationEndDate: formData.validTill,
         isTrialDataNeeded: formData.isTrialDataNeeded,
-      });
+      };
+
+      // Only add GST-related fields if GST toggle is on and GST number exists
+      if (gstToggle && formData.gstin) {
+        payload.gstIn = formData.gstin;
+        if (formData.validTill) {
+          payload.gstValidityEndDate = moment(
+            formData.validTill,
+            'DD/MM/YYYY'
+          ).format('YYYY-MM-DD');
+        }
+      }
+
+      createPrincipalUserAPI(payload);
     }
   };
 

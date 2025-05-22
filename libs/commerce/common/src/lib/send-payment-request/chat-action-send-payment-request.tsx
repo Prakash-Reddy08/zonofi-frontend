@@ -94,7 +94,10 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   const mainComponent = (
     <>
-      <main className="send-payment chat-drawer-main">
+      <main
+        className="send-payment chat-drawer-main"
+        style={{ height: 'auto' }}
+      >
         {multiSelection ? (
           <CustomHeader
             onCloseActionDrawer={() => {

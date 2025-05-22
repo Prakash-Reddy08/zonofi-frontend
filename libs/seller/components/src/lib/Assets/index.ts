@@ -52,7 +52,6 @@ import FileUploadSVG from './svgs/fileUpload.svg';
 import GooglePay from './svgs/google_pay.svg';
 import HelpIcon from './svgs/helpIcon.svg';
 import HelpInformation from './svgs/helpInformation.svg';
-import HomeIcon from './svgs/Home.svg';
 import InvoiceDoc from './svgs/invoice_doc.svg';
 import LargeGreyInvoicesDoc from './svgs/large_grey_invoices_doc_icon.svg';
 import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
@@ -66,7 +65,6 @@ import MoreVertIcon from './svgs/moreVertIcon.svg';
 import OverDue from './svgs/overdue.svg';
 import PartiallyPaid from './svgs/partially_paid.svg';
 import PaytmIcon from './svgs/paytm.svg';
-import { ReactComponent as PaymentsIcon } from './svgs/payments.svg';
 import Phone from './svgs/phone.svg';
 import PhonePeIcon from './svgs/phone_pe.svg';
 import QRCode from './svgs/qrcode.svg';
@@ -79,7 +77,6 @@ import SortByIcon from './svgs/sortbyIcon.svg';
 import Subtraction from './svgs/Subtraction.svg';
 import SuccessTick from './svgs/success_tick.svg';
 import SwitchIcon from './svgs/switchIcon.svg';
-import ThreadsIcon from './svgs/Threads_Icon.svg';
 import Unpaid from './svgs/unpaid.svg';
 import Upi from './svgs/UPI.svg';
 import UploadInvoice from './svgs/uploadInvoice.svg';
@@ -92,7 +89,6 @@ import { ReactComponent as UserAddIconComponent } from './svgs/userAddIcon.svg';
 import UserAdd from './svgs/userAddBlack.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
 import Whatsapp from './svgs/whatsapp.svg';
-import Zono_Money_Icon from './svgs/Zono_Money_Icon.svg';
 import StatusSuccess from './svgs/statusSuccess.svg';
 import StatusFailed from './svgs/statusFailed.svg';
 import StatusCancelled from './svgs/statusCancelled.svg';
@@ -119,28 +115,13 @@ import DarkTheme from './svgs/DarkTheme.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import FreeItemIcon from './svgs/freeItemIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
-import ChannelsIcon from './svgs/channels.svg';
-import { ReactComponent as SalesTabIcon } from './svgs/bar_chart.svg';
-import { ReactComponent as PrincipalTabIcon } from './svgs/bookmark.svg';
-import { ReactComponent as CustomersTabIcon } from './svgs/customersTabIcon.svg';
-import { ReactComponent as ReportsIcon } from './svgs/reportsIcon.svg';
-import { ReactComponent as ProductsTabIcon } from './svgs/productsIcon.svg';
-import { ReactComponent as SchemesTabIcon } from './svgs/schemesTabIcon.svg';
-import { ReactComponent as InvoiceTabIcon } from './svgs/invoiceTabIcon.svg';
-import { ReactComponent as LedgerTabIcon } from './svgs/ledgerTabIcon.svg';
-import { ReactComponent as OrdersTabIcon } from './svgs/ordersTabIcon.svg';
-import { ReactComponent as DivisionsTabIcon } from './svgs/divisionsTabIcon.svg';
-import { ReactComponent as PaymentsNavIcon } from './svgs/payments_nav.svg';
-import PharmConnectIcon from './svgs/pharma.svg';
 import OTPIcon from './svgs/otp.svg';
 import { ReactComponent as Notification } from './svgs/Notification.svg';
 import { ReactComponent as NotificationUnread } from './svgs/NotificationUnread.svg';
-import SettingsIcon from './svgs/settingsIcon.svg';
 import DivisionsIcon from './svgs/divisionsIcon.svg';
 import ConfigureIcon from './svgs/ConfigureIcon.svg';
 import HierarchyIcon from './svgs/HierarchyIcon.svg';
 import CheckboxskyBlue from './svgs/checkboxskyblue.svg';
-import { ReactComponent as SchemesIcon } from './svgs/SchemesIcon.svg';
 import CustomersSideBarIcon from './svgs/CustomersSideBarIcon.svg';
 import ReportsSideBarIcon from './svgs/ReportsSideBarIcon.svg';
 import Help from './svgs/Help.svg';
@@ -149,7 +130,6 @@ import NotificationActiveIcon from './svgs/NotificationActive.svg';
 import OtipIcon from './svgs/otip.svg';
 import StocksIcon from './svgs/stocks.svg';
 import { ReactComponent as Dashboard } from './svgs/dashboard.svg';
-import { ReactComponent as Cfa } from './svgs/Cfa.svg';
 import OrderPlaced from './svgs/orderplaced.svg';
 import { ReactComponent as OrderPlacedComponent } from './svgs/orderplaced.svg';
 import CreditNote from './svgs/creditnote.svg';
@@ -174,12 +154,6 @@ import OKeyIcon from './pngs/O.png';
 import RKeyIcon from './pngs/R.png';
 import IKeyIcon from './pngs/I.png';
 import LKeyIcon from './pngs/L.png';
-import { ReactComponent as PriceListIcon } from './svgs/price_list_icon.svg';
-import { ReactComponent as CheckinTabIcon } from './svgs/Checkins.svg';
-import { ReactComponent as SupplyTrackerTabIcon } from './svgs/SupplyTracker.svg';
-import { ReactComponent as SalesTeamActivityTabIcon } from './svgs/SalesTeamActivity.svg';
-import { ReactComponent as OrderItem } from './svgs/order_item.svg';
-
 import ReportIcon1 from './pngs/report-icon-1.png';
 import ReportIcon2 from './pngs/report-icon-2.png';
 import ReportIcon3 from './pngs/report-icon-3.png';
@@ -223,6 +197,7 @@ import GSTDoc from './svgs/gst-doc.svg';
 import CustomersBlack from './svgs/customers-black.svg';
 import ProductsBlack from './svgs/products-black.svg';
 import Transactions from './svgs/transactions.svg';
+import ThreadsIcon from './svgs/threads-icon.svg';
 import UserBlack from './svgs/user-black.svg';
 import ArrowDown from './svgs/arrow-down.svg';
 import ArrowUp from './svgs/arrow-up.svg';
@@ -232,6 +207,7 @@ import SelectedRadio from './svgs/selected-radio.svg';
 import TrashCan from './pngs/trash-can.png';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
 import { ReactComponent as ManageAccount } from './svgs/manage-account.svg';
+import { ReactComponent as WalletIconComponent } from './svgs/WalletIcon.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -281,7 +257,6 @@ export const PNGS = {
 
 export const SVGS = {
   Location: Location,
-  PriceListIcon: PriceListIcon,
   ArrowNavigate: ArrowNavigate,
   BackArrowLT: BackArrowLT,
   BackArrowDT: BackArrowDT,
@@ -317,7 +292,6 @@ export const SVGS = {
   GooglePay: GooglePay,
   HelpIcon: HelpIcon,
   HelpInformation: HelpInformation,
-  HomeIcon: HomeIcon,
   InvoiceDoc: InvoiceDoc,
   LargeGreyInvoicesDoc: LargeGreyInvoicesDoc,
   LeftArrowCircleIcon: LeftArrowCircleIcon,
@@ -331,7 +305,6 @@ export const SVGS = {
   OverDue: OverDue,
   PartiallyPaid: PartiallyPaid,
   PaytmIcon: PaytmIcon,
-  PaymentsIcon: PaymentsIcon,
   Phone: Phone,
   PhonePeIcon: PhonePeIcon,
   QRCode: QRCode,
@@ -345,7 +318,6 @@ export const SVGS = {
   SuccessTick: SuccessTick,
   Switch: Switch,
   SwitchIcon: SwitchIcon,
-  ThreadsIcon: ThreadsIcon,
   Unpaid: Unpaid,
   Upi: Upi,
   UploadInvoice: UploadInvoice,
@@ -358,7 +330,6 @@ export const SVGS = {
   UserAdd: UserAdd,
   WarningSymbol: WarningSymbol,
   Whatsapp: Whatsapp,
-  ZonoMoneyIcon: Zono_Money_Icon,
   StatusSuccess: StatusSuccess,
   StatusCancelled: StatusCancelled,
   StatusFailed: StatusFailed,
@@ -383,25 +354,10 @@ export const SVGS = {
   DarkTheme: DarkTheme,
   LightTheme: LightTheme,
   NoSearchResults: NoSearchResults,
-  ChannelsIcon: ChannelsIcon,
-  SalesTabIcon: SalesTabIcon,
-  PrincipalTabIcon: PrincipalTabIcon,
-  CustomersTabIcon: CustomersTabIcon,
-  ReportsIcon: ReportsIcon,
-  ProductsTabIcon: ProductsTabIcon,
-  SchemesTabIcon: SchemesTabIcon,
-  InvoiceTabIcon: InvoiceTabIcon,
-  LedgerTabIcon: LedgerTabIcon,
-  OrdersTabIcon: OrdersTabIcon,
-  DivisionsTabIcon: DivisionsTabIcon,
-  PaymentsNavIcon: PaymentsNavIcon,
-  PharmConnectIcon: PharmConnectIcon,
   OTPIcon: OTPIcon,
   Notification: Notification,
   NotificationUnread: NotificationUnread,
-  SettingsIcon: SettingsIcon,
   DivisionsIcon: DivisionsIcon,
-  SchemesIcon: SchemesIcon,
   ConfigureIcon: ConfigureIcon,
   HierarchyIcon: HierarchyIcon,
   CustomersSideBarIcon: CustomersSideBarIcon,
@@ -412,7 +368,6 @@ export const SVGS = {
   OtipIcon: OtipIcon,
   StocksIcon: StocksIcon,
   Dashboard: Dashboard,
-  Cfa: Cfa,
   OrderPlaced: OrderPlaced,
   CreditNote: CreditNote,
   Discount: Discount,
@@ -431,10 +386,6 @@ export const SVGS = {
   ZoAiReportIcon2,
   ZoAiReportIcon3,
   ZoAiReportIcon4,
-  CheckinTabIcon,
-  SupplyTrackerTabIcon,
-  SalesTeamActivityTabIcon,
-  OrderItem,
   InputInfo,
   InputPlaceHolder,
   GeneralIconComponent,
@@ -442,7 +393,8 @@ export const SVGS = {
   RightArrowIcon,
   CheckIcon,
   VisaIcon,
-  WalletIcon,
+  WalletIcon: WalletIcon,
+  WalletIconComponent: WalletIconComponent,
   CompanyLogo,
   Approval,
   LeftUpIcon,
@@ -458,6 +410,7 @@ export const SVGS = {
   CustomersBlack,
   ProductsBlack,
   Transactions,
+  ThreadsIcon,
   UserBlack,
   ArrowDown,
   ArrowUp,

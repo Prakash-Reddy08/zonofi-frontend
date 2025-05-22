@@ -121,7 +121,7 @@ export const useCompanies = () => {
 
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
-        const previousCompanyGuid = pref?.settings?.companyGuid || '';
+        const previousCompanyGuid = pref?.settings?.companyGuidPrev || '';
         setPreviousGuid(previousCompanyGuid);
         const activeCompanyGUID =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
@@ -130,8 +130,25 @@ export const useCompanies = () => {
         const activeCompanyName =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > NAME')
             ?.textContent || '';
-
-        if (previousCompanyGuid !== activeCompanyGUID) {
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            isTallyConnected: true,
+            companyName: activeCompanyName,
+            companyGuid: activeCompanyGUID,
+          },
+        });
+        dispatch(
+          updatePreferences({
+            ...pref?.settings,
+            isTallyConnected: true,
+            companyName: activeCompanyName,
+            companyGuid: activeCompanyGUID,
+          })
+        );
+        if (previousCompanyGuid && previousCompanyGuid !== activeCompanyGUID) {
           console.log('Different company');
           setCompanyInfo(true);
         } else {
@@ -147,23 +164,6 @@ export const useCompanies = () => {
           }
           return company;
         });
-
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            isTallyConnected: true,
-            companyName: activeCompanyName,
-          },
-        });
-        dispatch(
-          updatePreferences({
-            ...pref?.settings,
-            isTallyConnected: true,
-            companyName: activeCompanyName,
-          })
-        );
 
         setCompaniesList(updatedCompanies);
         setRefreshing(false);

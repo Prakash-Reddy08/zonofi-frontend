@@ -2,24 +2,31 @@ import {
   DataFlushEnum,
   getWorkspace,
   getWorkspaceId,
-  updateSelectedTeamMemberForReceivePayments,
   useAppSelector,
+  useFlushChannelDataMutation,
   useLazyDataFlushQuery,
 } from '@zonofi/seller-rtk-store';
-import { string } from 'prop-types';
+import dayjs from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
 
 export const useManageAccount = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceData = useAppSelector(getWorkspace);
   const [dateRange, setDateRange] = useState<{
-    startDate: Date | null;
-    endDate: Date | null;
+    startDate: string | null;
+    endDate: string | null;
   }>({
     startDate: null,
     endDate: null,
   });
-  const [selectedSection, setSeletedSection] = useState<DataFlushEnum>(null);
+  const [threadsDateRange, setThreadsDateRange] = useState<{
+    startDate: string | null;
+    endDate: string | null;
+  }>({
+    startDate: null,
+    endDate: null,
+  });
+  const [selectedSection, setSelectedSection] = useState<DataFlushEnum>(null);
   const [selectedSubType, setSelectedSubType] = useState<DataFlushEnum>(null);
   const [openDeleteModal, setDeleteModal] = useState<boolean>(false);
   const [toastObj, setToastObj] = useState<{
@@ -27,6 +34,8 @@ export const useManageAccount = () => {
     toastMessage: string;
   }>({ displayToast: false, toastMessage: '' });
   const [dataFlushApiReq, dataFlushApiRes] = useLazyDataFlushQuery();
+  const [flushChannelDataReq, flushChannelDataRes] =
+    useFlushChannelDataMutation();
 
   const companyDetails = useMemo(() => {
     return {
@@ -37,9 +46,9 @@ export const useManageAccount = () => {
 
   const onSectionClick = (type: DataFlushEnum) => {
     if (type === selectedSection) {
-      setSeletedSection(null);
+      setSelectedSection(null);
     } else {
-      setSeletedSection(type);
+      setSelectedSection(type);
     }
   };
 
@@ -60,24 +69,41 @@ export const useManageAccount = () => {
   };
 
   const onDeleteClick = () => {
-    const paramsPayload = {
-      type: selectedSubType ? selectedSubType : selectedSection,
-      sellerWorkspaceId: workspaceId,
-      ...(dateRange.startDate && dateRange.endDate
-        ? {
-            startDate: dateRange.startDate.toISOString().split('T')[0],
-            endDate: dateRange.endDate.toISOString().split('T')[0],
-          }
-        : {}),
-    };
-    console.log('paramsPayload: ', paramsPayload);
-    dataFlushApiReq({
-      body:
-        selectedSection === DataFlushEnum.ALLDATA
-          ? { workspaceId: workspaceId, type: selectedSection }
-          : undefined,
-      params: paramsPayload,
-    });
+    if (selectedSection !== DataFlushEnum.CHANNELDATA) {
+      const paramsPayload = {
+        type: selectedSubType ? selectedSubType : selectedSection,
+        sellerWorkspaceId: workspaceId,
+        ...(dateRange.startDate && dateRange.endDate
+          ? {
+              startDate: dayjs(dateRange.startDate).format('YYYY-MM-DD'),
+              endDate: dayjs(dateRange.endDate).format('YYYY-MM-DD'),
+            }
+          : {}),
+      };
+      dataFlushApiReq({
+        body:
+          selectedSection === DataFlushEnum.ALLDATA
+            ? { workspaceId: workspaceId, type: selectedSection }
+            : undefined,
+        params: paramsPayload,
+      });
+    } else {
+      flushChannelDataReq({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          sellerWorkspaceId: workspaceId,
+          workspaceId: workspaceId,
+          startTime: dayjs(threadsDateRange.startDate).format(
+            'YYYY-MM-DDTHH:mm:ss[Z]'
+          ),
+          endTime: dayjs(threadsDateRange.endDate)
+            .endOf('day')
+            .format('YYYY-MM-DDTHH:mm:ss[Z]'),
+        },
+      });
+    }
   };
 
   useEffect(() => {
@@ -87,30 +113,49 @@ export const useManageAccount = () => {
   useEffect(() => {
     if (dataFlushApiRes?.isSuccess) {
       closeDeleteModal();
+      setDateRange({
+        startDate: null,
+        endDate: null,
+      });
+      const currentSelection = selectedSection;
+      const currentSubType = selectedSubType;
+      setSelectedSection(null);
+      setSelectedSubType(null);
       let toastMsg = '';
-      if (selectedSection === DataFlushEnum.TRANSACTIONS) {
+      if (currentSelection === DataFlushEnum.TRANSACTIONS) {
         toastMsg = 'Transactions has been Deleted';
-      } else if (selectedSection === DataFlushEnum.CUSTOMERS) {
-        if (selectedSubType === DataFlushEnum.ALLCUSTOMERS) {
+      } else if (currentSelection === DataFlushEnum.CUSTOMERS) {
+        if (currentSubType === DataFlushEnum.ALLCUSTOMERS) {
           toastMsg = 'All Customers has been Deleted';
-        } else if (selectedSubType === DataFlushEnum.TRAILCUSTOMERS) {
+        } else if (currentSubType === DataFlushEnum.TRAILCUSTOMERS) {
           toastMsg = 'Trail Customers has been Deleted';
         }
-      } else if (selectedSection === DataFlushEnum.PRODUCTS) {
-        if (selectedSubType === DataFlushEnum.ALLPRODUCTS) {
+      } else if (currentSelection === DataFlushEnum.PRODUCTS) {
+        if (currentSubType === DataFlushEnum.ALLPRODUCTS) {
           toastMsg = 'All Products has been Deleted';
-        } else if (selectedSubType === DataFlushEnum.TRAILPRODUCTS) {
+        } else if (currentSubType === DataFlushEnum.TRAILPRODUCTS) {
           toastMsg = 'Trail Products has been Deleted';
         }
-      } else if (selectedSection === DataFlushEnum.ALLDATA) {
+      } else if (currentSelection === DataFlushEnum.ALLDATA) {
         toastMsg = 'All Data has been Deleted';
       }
       setToastObj({
         toastMessage: toastMsg,
         displayToast: true,
       });
+    } else if (flushChannelDataRes?.isSuccess) {
+      closeDeleteModal();
+      setThreadsDateRange({
+        startDate: null,
+        endDate: null,
+      });
+      setSelectedSection(null);
+      setToastObj({
+        toastMessage: 'Channel Data has been Deleted',
+        displayToast: true,
+      });
     }
-  }, [dataFlushApiRes]);
+  }, [dataFlushApiRes, flushChannelDataRes]);
 
   return {
     selectedSection,
@@ -125,6 +170,9 @@ export const useManageAccount = () => {
     onSubTypeClick,
     dateRange,
     setDateRange,
+    threadsDateRange,
+    setThreadsDateRange,
     toastObj,
+    isDataBeingFlushed: dataFlushApiRes?.isLoading,
   };
 };

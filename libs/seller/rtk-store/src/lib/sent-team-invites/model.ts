@@ -531,8 +531,9 @@ export interface ActivityData {
 }
 
 export type AddPrincipalUserRequest = {
-  gstin?: string;
-  companyName: string;
+  gstIn?: string;
+  companyName?: string;
+  spaceName: string;
   mobile: string;
   address?: {
     address1: string;
@@ -546,7 +547,7 @@ export type AddPrincipalUserRequest = {
   email: string;
   businessCategory: string;
   industry: string;
-  gstValidationEndDate?: string;
+  gstValidityEndDate?: string;
   isTrialDataNeeded?: boolean;
 };
 

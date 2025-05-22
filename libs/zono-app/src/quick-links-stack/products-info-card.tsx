@@ -193,22 +193,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               <View
                 style={[
                   globalStyles.flexRowAlCenter,
-                  globalStyles.flexWrap,
                   globalStyles.gap4,
+                  globalStyles.mB4,
                 ]}
               >
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
-                    globalStyles.mB4,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                      maxWidth: ACTUAL_WIDTH * 0.6,
-                    },
+                    globalStyles.flexWrap,
+                    globalStyles.flexShrink1,
+                    { color: colors['lightTheme'].primaryTextBlack },
                   ]}
-                  numberOfLines={1}
                 >
-                  {startCase(camelCase(item?.name))}
+                  {`${startCase(camelCase(item?.name))}`}
                 </Text>
 
                 {lineData?.productVariantId && (
@@ -233,9 +230,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,
-                  {
-                    color: colors['lightTheme'].danger,
-                  },
+                  { color: colors['lightTheme'].danger },
                 ]}
               >
                 {Strings.UNMAPPED}
@@ -278,9 +273,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   <Text
                     style={[
                       globalStyles.ttHovesMedium12,
-                      {
-                        color: colors['lightTheme'].primaryTextBlack,
-                      },
+                      { color: colors['lightTheme'].primaryTextBlack },
                     ]}
                   >
                     {Strings.DOT_SEPERATOR_M}
@@ -295,9 +288,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   <Text
                     style={[
                       globalStyles.ttHovesMedium12,
-                      {
-                        color: colors['lightTheme'].brandiesBlue,
-                      },
+                      { color: colors['lightTheme'].brandiesBlue },
                     ]}
                   >
                     {Strings.PLUS_DISCOUNT}
@@ -470,9 +461,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             ]}
             source={
               sortedAssets?.[0]?.redirectUrl
-                ? {
-                    uri: `${sortedAssets[0].redirectUrl}`,
-                  }
+                ? { uri: `${sortedAssets[0].redirectUrl}` }
                 : (PNGS.DefaultProductImg as ImageSourcePropType)
             }
             resizeMode="cover"

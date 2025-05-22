@@ -1226,6 +1226,7 @@
   "NO_INVOICES_FOUND": "No Invoices Found",
   "NO_TRANSACTIONS_FOUND": "No Transactions Found",
   "SORRY_NO_PAYMENT_FOUND": "Sorry! We couldn't find any payment",
+  "SORRY_NO_DISPATCH_FOUND": "Sorry! We couldn't find any dispatch note",
   "MISSING_CLOCK_IN": "Missing Clock In",
   "CANNOT_CHECK_IN_WITHOUT_CLOCKING_IN": "You cannot check in without clocking in. Please go to Home to clock in.",
   "MISSING_TRIP_STOCK": "Missing Trip Stock",
@@ -1336,5 +1337,19 @@
   "FILE_DOWNLOAD_FAIL": "File download failed. Please try again.",
   "SEND_ORDER_RECEIPT": "Send Order Receipt",
   "SEND_PAYMENT_RECEIPT": "Send Payment Receipt",
-  "SELECT_CUSTOMER_TO_CREATE": "Select a customer to create"
+  "SELECT_CUSTOMER_TO_CREATE": "Select a customer to create",
+  "BOXES": "Boxes",
+  "KG": "KG",
+  "SEND_DISPATCH_NOTE": "Send Dispatch Note",
+  "SUCCESS_DOWNLOAD": "Successfully downloaded",
+  "DOCKET_NUMBER": "AWR/LR/Docket Number",
+  "TOTAL_WEIGHT": "Total Weight",
+  "DISPATCH_DATE": "Dispatch Date",
+  "TRANSPORTER_NAME": "Transporter Name",
+  "VEHICLE_NUMBER": "Vehicle Number",
+  "DRIVER_NAME": "Driver Name",
+  "DESTINATION": "Destination",
+  "CITY_NAME": "City Name",
+  "TERMS_OF_DELIVERY": "Terms of Delivery",
+  "REFERENCE": "Reference"
 }

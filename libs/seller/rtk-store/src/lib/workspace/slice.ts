@@ -8,11 +8,7 @@ const WORKSPACE_FEATURE_KEY = 'workspace';
 export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
-  userInviteId: string;
   selectedPrincipal: Principal | undefined;
-  showChecklistSidebar: boolean;
-  isSidebarStateChanged: boolean;
-  checklistItemCompleted: any;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -39,7 +35,6 @@ export const initialWorkspaceState: workspaceState = {
     isSeller: false,
     code: '',
   },
-  userInviteId: '',
   workspaces: [],
   selectedPrincipal: {
     id: '',
@@ -54,9 +49,6 @@ export const initialWorkspaceState: workspaceState = {
     dlNumber: '',
     dlExpiry: '',
   },
-  showChecklistSidebar: false,
-  isSidebarStateChanged: false,
-  checklistItemCompleted: {},
 };
 
 export const workspaceSlice = createSlice({
@@ -101,22 +93,10 @@ export const workspaceSlice = createSlice({
     updateIsPaymentInvoicesAvailable(state, action: PayloadAction<boolean>) {
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
-    updateUserInviteId(state, action: PayloadAction<string>) {
-      state.userInviteId = action.payload;
-    },
     clearWorkspaceData(state) {
       state.workspace = initialWorkspaceState.workspace;
       state.workspaces = initialWorkspaceState.workspaces;
       state.selectedPrincipal = initialWorkspaceState.selectedPrincipal;
-    },
-    updateShowChecklistSidebar(state, action: PayloadAction<boolean>) {
-      state.showChecklistSidebar = action.payload;
-    },
-    updateIsSidebarStateChanged(state, action: PayloadAction<boolean>) {
-      state.isSidebarStateChanged = action.payload;
-    },
-    updateChecklistItemCompleted(state, action: PayloadAction<any>) {
-      state.checklistItemCompleted = action.payload;
     },
   },
 });
@@ -130,10 +110,6 @@ export const {
   clearWorkspaceData,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
-  updateUserInviteId,
-  updateShowChecklistSidebar,
-  updateIsSidebarStateChanged,
-  updateChecklistItemCompleted,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -170,26 +146,8 @@ export const getWorkspaceTimezone = createSelector(
   (state) => state.workspace?.timeZone
 );
 
-export const getUserInviteId = createSelector(
-  getWorkspaceState,
-  (state) => state.userInviteId
-);
-
 export const getBuyerOrSeller = createSelector(getWorkspaceState, (state) => {
   if (state.workspace.isBuyer && state.workspace.isSeller) return 'both';
   if (state.workspace.isSeller) return 'seller';
   return 'buyer';
 });
-
-export const getShowChecklistSidebar = createSelector(
-  getWorkspaceState,
-  (state) => state.showChecklistSidebar
-);
-export const isSidebarStateChanged = createSelector(
-  getWorkspaceState,
-  (state) => state.isSidebarStateChanged
-);
-export const getChecklistItemCompleted = createSelector(
-  getWorkspaceState,
-  (state) => state.checklistItemCompleted
-);

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect } from 'react';
 import { Conversation } from '@zonofi/chats-native';
 import {
   useCreateIssueThread,
+  useGetChannelDetails,
   useGetCurrentChannelData,
   useUpdateLastVisitedTime,
 } from '@zonofi/chats-common';
@@ -46,6 +47,10 @@ export const ConversationScreen: React.FC<
   const ref = React.useRef<ConversationModalRef>(null);
   const prevChannelIdRef = React.useRef<string | null>(null);
   const { updateLastVisit } = useUpdateLastVisitedTime();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => {},
+    onError: () => {},
+  });
 
   // Hooks
   const {
@@ -327,7 +332,13 @@ export const ConversationScreen: React.FC<
       case ChatActionType.SEND_PAYMENT_RECEIPT:
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+          screen: ZONOAPPROUTES.SEND_PAYMENT_RECEIPT_SCREEN,
+        });
+        break;
+      case ChatActionType.SEND_DISPATCH_NOTES:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_DISPATCH_NOTE_SCREEN,
         });
         break;
       default:
@@ -409,6 +420,12 @@ export const ConversationScreen: React.FC<
       });
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
+
+  useEffect(() => {
+    if (route.params?.fromNotification) {
+      getChannelDetails(String(route.params?.id));
+    }
+  }, [route.params]);
 
   useFocusEffect(
     useCallback(() => {

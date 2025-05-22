@@ -10,6 +10,9 @@ import {
   useInvoiceReportFilterMutation,
   SiftScreenEnum,
   getAppliedFiltersByScreen,
+  getAppliedFilters,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, renderFooterContentItem, colors } from '@zonofi/shared';
@@ -31,10 +34,10 @@ export const useInvoiceReport = () => {
     getConfigByTableKey('invoiceReport')
   );
 
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.INVOICE_REPORTS)
   );
-
   const [invoicePerformanceReportAPI, invoicePerformanceReportAPIResponse] =
     useInvoiceReportMutation();
   const [
@@ -56,6 +59,31 @@ export const useInvoiceReport = () => {
     const orderNumber = appliedSiftFilters?.refOrderNumber;
     const dueDate = appliedSiftFilters?.dueDate;
     const dispatchDate = appliedSiftFilters?.dispatchDate;
+    // const invoiceStatus = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.invoiceStatus
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const customerId = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const orderNumber = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.orderNumber
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const dueDate = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.dueDate
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const dispatchDate = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.dispatchDate
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const fetchApi =
       type === 'search'
         ? invoicePerformanceReportSearchAPI
@@ -242,6 +270,7 @@ export const useInvoiceReport = () => {
     isSearchLoading: invoicePerformanceReportSearchAPIResponse?.isLoading,
     isEnterLoading: invoicePerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: invoicePerformanceReportAPIResponse?.isLoading,
+    isApiUninitialised: invoicePerformanceReportAPIResponse?.isUninitialized,
   };
 
   const footerData = {
@@ -315,6 +344,7 @@ export const useInvoiceReport = () => {
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

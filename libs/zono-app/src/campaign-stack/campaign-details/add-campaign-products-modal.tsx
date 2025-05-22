@@ -77,7 +77,7 @@ export const AddCampaignProductsModal = forwardRef(
               ListFooterComponent={
                 isPaginatedLoading ? (
                   <ActivityIndicator
-                    size={'large'}
+                    size={'small'}
                     color={colors['lightTheme'].secondaryBlack}
                   />
                 ) : null

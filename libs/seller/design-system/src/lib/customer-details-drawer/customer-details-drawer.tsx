@@ -1,4 +1,3 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -14,11 +13,10 @@ import {
   TabNavigator,
   Environment,
   SHARED_SVGS,
-  globalStyles,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { View, Text, Modal } from 'react-native';
+import { View, Modal } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
@@ -265,7 +263,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
-  const truncateText = (text: string, maxLength: number, ellipsisEnabled: boolean) => {
+  const truncateText = (
+    text: string,
+    maxLength: number,
+    ellipsisEnabled: boolean
+  ) => {
     if (ellipsisEnabled && text.length > maxLength) {
       return text.substring(0, maxLength) + '...';
     }
@@ -287,7 +289,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           width: '35%',
           zIndex: 999999,
         }}
-        className="customer-details-drawer-container"
         overlayOpacity={0.2}
       >
         {isLoading ? (
@@ -344,9 +345,18 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       fontSize: 16,
                       textTransform: 'capitalize',
                     }}
-                    title={ellipsisEnabled && customerDetails.customerName.length > 15 ? customerDetails.customerName : undefined}
+                    title={
+                      ellipsisEnabled &&
+                      customerDetails.customerName.length > 15
+                        ? customerDetails.customerName
+                        : undefined
+                    }
                   >
-                    {truncateText(customerDetails.customerName || '', 15, ellipsisEnabled)}
+                    {truncateText(
+                      customerDetails.customerName || '',
+                      15,
+                      ellipsisEnabled
+                    )}
                   </div>
                   {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>

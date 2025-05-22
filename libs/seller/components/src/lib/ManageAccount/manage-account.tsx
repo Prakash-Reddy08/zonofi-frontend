@@ -1,7 +1,7 @@
 import React from 'react';
 import { SVGS } from '../Assets';
 import './manage-account.scss';
-import { ZoButton, ZoToast } from '@zonofi/zo-components';
+import { ZoButton, ZoDatePicker, ZoToast } from '@zonofi/zo-components';
 import { useManageAccount } from './hooks/use-manage-account';
 import { DataFlushEnum } from '@zonofi/seller-rtk-store';
 import { DeleteModal } from './common';
@@ -24,7 +24,10 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
     companyDetails,
     dateRange,
     setDateRange,
+    threadsDateRange,
+    setThreadsDateRange,
     toastObj,
+    isDataBeingFlushed,
   } = useManageAccount();
 
   return (
@@ -75,30 +78,42 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                 </div> */}
               </div>
               <div className="manage-account-section-body-content">
-                <DatePicker
-                  selected={dateRange.startDate}
-                  onChange={(date: Date | null) =>
+                <ZoDatePicker
+                  label={''}
+                  onChange={(val) => {
                     setDateRange((prev) => ({
                       ...prev,
-                      startDate: date,
-                    }))
+                      startDate: val,
+                    }));
+                  }}
+                  placeholder="Start Date"
+                  title="Start Date"
+                  value={dateRange.startDate}
+                  startAdornment={
+                    <img
+                      src={SHARED_SVGS.CalendarIcon}
+                      className="field-date-calendar"
+                    />
                   }
-                  dateFormat={'dd-MM-yyyy'}
-                  placeholderText="Select start date"
-                  className="custom-date-picker primary-font-regular"
                 />
                 <img src={SVGS.RightArrowBlack} alt="" />
-                <DatePicker
-                  selected={dateRange.endDate}
-                  onChange={(date: Date | null) =>
+                <ZoDatePicker
+                  label={''}
+                  onChange={(val) => {
                     setDateRange((prev) => ({
                       ...prev,
-                      endDate: date,
-                    }))
+                      endDate: val,
+                    }));
+                  }}
+                  placeholder="End Date"
+                  title="End Date"
+                  value={dateRange.endDate}
+                  startAdornment={
+                    <img
+                      src={SHARED_SVGS.CalendarIcon}
+                      className="field-date-calendar"
+                    />
                   }
-                  dateFormat={'dd-MM-yyyy'}
-                  placeholderText="Select End date"
-                  className="custom-date-picker primary-font-regular"
                 />
               </div>
               <div className="manage-account-section-body-warning">
@@ -142,7 +157,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                   Customers
                 </span>
                 <span className="manage-account-section-header-left-text-subheading primary-font-regular">
-                  Delete Trail/All customers
+                  Delete Trial/All customers
                 </span>
               </div>
             </div>
@@ -186,7 +201,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                     className="manage-account-section-body-content-option-radio"
                   />
                   <div className="manage-account-section-body-content-option-text">
-                    <span className="heading">{`Trail Customers`}</span>
+                    <span className="heading">{`Trial Customers`}</span>
                     <span className="sub-heading">
                       Customers created for demo purposes
                     </span>
@@ -256,7 +271,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                   Products
                 </span>
                 <span className="manage-account-section-header-left-text-subheading primary-font-regular">
-                  Delete Trail/All products
+                  Delete Trial/All products
                 </span>
               </div>
             </div>
@@ -300,7 +315,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
                     className="manage-account-section-body-content-option-radio"
                   />
                   <div className="manage-account-section-body-content-option-text">
-                    <span className="heading">{`Trail Products`}</span>
+                    <span className="heading">{`Trial Products`}</span>
                     <span className="sub-heading">
                       Products created for demo purposes
                     </span>
@@ -355,6 +370,110 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
           )}
         </div>
         <div className="manage-account-section">
+          <div
+            className="manage-account-section-header"
+            onClick={() => onSectionClick(DataFlushEnum.CHANNELDATA)}
+          >
+            <div className="manage-account-section-header-left">
+              <img
+                src={SVGS.ThreadsIcon}
+                alt=""
+                className="manage-account-section-header-left-icon"
+              />
+              <div className="manage-account-section-header-left-text">
+                <span className="manage-account-section-header-left-text-heading primary-font-semibold">
+                  Threads
+                </span>
+                <span className="manage-account-section-header-left-text-subheading primary-font-regular">
+                  Delete all thread conversations.
+                </span>
+              </div>
+            </div>
+            <div className="manage-account-section-header-right">
+              <img
+                src={
+                  selectedSection === DataFlushEnum.CHANNELDATA
+                    ? SVGS.ArrowUp
+                    : SVGS.ArrowDown
+                }
+                alt=""
+                className="manage-section-header-right-icon"
+              />
+            </div>
+          </div>
+          {selectedSection === DataFlushEnum.CHANNELDATA && (
+            <div className="manage-account-section-body">
+              <div className="manage-account-section-body-header">
+                <span className="manage-account-section-body-header-left primary-font-semibold">
+                  Select date range to delete
+                </span>
+              </div>
+              <div className="manage-account-section-body-content">
+                <ZoDatePicker
+                  label={''}
+                  onChange={(val) => {
+                    setThreadsDateRange((prev) => ({
+                      ...prev,
+                      startDate: val,
+                    }));
+                  }}
+                  placeholder="Start Date"
+                  title="Start Date"
+                  value={threadsDateRange.startDate}
+                  startAdornment={
+                    <img
+                      src={SHARED_SVGS.CalendarIcon}
+                      className="field-date-calendar"
+                    />
+                  }
+                />
+                <img src={SVGS.RightArrowBlack} alt="" />
+                <ZoDatePicker
+                  label={''}
+                  onChange={(val) => {
+                    setThreadsDateRange((prev) => ({
+                      ...prev,
+                      endDate: val,
+                    }));
+                  }}
+                  placeholder="End Date"
+                  title="End Date"
+                  value={threadsDateRange.endDate}
+                  startAdornment={
+                    <img
+                      src={SHARED_SVGS.CalendarIcon}
+                      className="field-date-calendar"
+                    />
+                  }
+                />
+              </div>
+              <div className="manage-account-section-body-warning">
+                <div className="manage-account-section-body-warning-content">
+                  <img
+                    src={SVGS.InfoBlack}
+                    alt=""
+                    className="manage-account-section-body-warning-content-icon"
+                  />
+                  <span className="manage-account-section-body-warning-content-text seller-font-size-regular">
+                    This will permanently delete all thread conversation data
+                    for all customers within the selected period. WhatsApp
+                    conversation data will remain unaffected. This action cannot
+                    be undone.
+                  </span>
+                </div>
+                <ZoButton
+                  onClick={() => {
+                    if (threadsDateRange.startDate && threadsDateRange.endDate)
+                      onOpenDeleteModal();
+                  }}
+                  label={'Delete'}
+                  className="manage-account-section-body-warning-button"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+        {/* <div className="manage-account-section">
           <div
             className="manage-account-section-header"
             onClick={() => onSectionClick(DataFlushEnum.ALLDATA)}
@@ -426,7 +545,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
               </div>
             </div>
           )}
-        </div>
+        </div> */}
       </div>
       <ZoToast
         displayToast={toastObj.displayToast}
@@ -438,6 +557,7 @@ export const ManageAccount: React.FC<ManageAccountProps> = ({}) => {
           type={selectedSubType ?? selectedSection}
           onDeleteClick={onDeleteClick}
           onClose={closeDeleteModal}
+          isLoading={isDataBeingFlushed}
         />
       )}
     </div>

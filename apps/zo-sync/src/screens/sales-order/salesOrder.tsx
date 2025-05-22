@@ -186,6 +186,7 @@ export const SalesOrder: React.FC = () => {
               id="fileSelector"
               value={selectedTimestamp}
               onChange={handleDropdownChange}
+              className="file-selector"
             >
               {timestamps.length > 0 ? (
                 timestamps.map((timestamp) => (
@@ -212,7 +213,6 @@ export const SalesOrder: React.FC = () => {
                   <th>S.No</th>
                   <th>Order Number</th>
                   <th>Order Status</th>
-                  {/* <th>Total Quantity</th> */}
                   <th>Discount (₹)</th>
                   <th>SKU Count</th>
                   <th>Status</th>
@@ -224,25 +224,33 @@ export const SalesOrder: React.FC = () => {
                     <td>{index + 1}</td>
                     <td>{order.refOrderNumber}</td>
                     <td>{order.state}</td>
-                    {/* <td>{order.totalQuantity}</td> */}
                     <td>₹{order.discount?.toFixed(2) || '0.00'}</td>
                     <td>{order.skuCount}</td>
-                    <td
-                      style={{
-                        color:
-                          order.status === 'Successful'
-                            ? '#4F9E52'
-                            : order.status === 'Failed'
-                            ? '#c93631'
-                            : 'inherit',
-                        padding: '4px 7px',
-                        borderRadius: 4,
-                        fontSize: 10,
-                        textAlign: 'center',
-                        fontWeight: 'bold',
-                      }}
-                    >
-                      {order.status}
+                    <td>
+                      <span
+                        style={{
+                          color:
+                            order.status === 'Successful'
+                              ? '#4F9E52'
+                              : order.status === 'Failed'
+                              ? '#c93631'
+                              : 'inherit',
+                          backgroundColor:
+                            order.status === 'Successful'
+                              ? '#e6f4ea'
+                              : order.status === 'Failed'
+                              ? '#fdecea'
+                              : 'transparent',
+                          padding: '2px 10px',
+                          borderRadius: 8,
+                          fontSize: 10,
+                          fontWeight: 'bold',
+                          display: 'inline-block',
+                          textAlign: 'center',
+                        }}
+                      >
+                        {order.status}
+                      </span>
                     </td>
                   </tr>
                 ))}

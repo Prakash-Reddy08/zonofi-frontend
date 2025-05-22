@@ -30,4 +30,32 @@
       #8c3cff 113.11%
     ) !important;
   }
+
+  .seperator {
+    width: 100%;
+    height: 1px;
+    background-color: #d9d9d9;
+  }
+}
+
+.launch-screen-plan-details {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 4px;
+  border-radius: 6px;
+  background-color: #eaf8f2;
+  &-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  &-status {
+    background-color: #ccefe0;
+    font-size: 12px;
+    color: #135439;
+    border-radius: 4px;
+    padding: 4px 8px;
+  }
 }

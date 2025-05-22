@@ -44,6 +44,9 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
     } else if (!/^\S+@\S+\.\S+$/.test(sellerDetails?.emailId)) {
       setEmailIdError('Enter a valid email ID');
       isValid = false;
+    } else if (sellerDetails?.phoneNumber.length < 10) {
+      setEmailIdError('Enter a valid mobile number');
+      isValid = false;
     } else {
       setEmailIdError('');
     }
@@ -119,10 +122,20 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                   inputFieldProps={{
                     value: sellerDetails?.contactName,
                     onChange: (e: { target: { value: string } }) => {
-                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
-                      onUpdateValue('contactName', value);
+                      const input = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                      const formatted = input
+                        .split(' ')
+                        .map(
+                          (word) =>
+                            word.charAt(0).toUpperCase() +
+                            word.slice(1).toLowerCase()
+                        )
+                        .join(' ');
+
+                      onUpdateValue('contactName', formatted);
                     },
                   }}
+                  error={!!contactNameError}
                 />
                 {contactNameError && (
                   <div className="contactErrorMsg">
@@ -227,6 +240,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                         onChange: (e: { target: { value: string } }) =>
                           onUpdateValue('emailId', e.target.value),
                       }}
+                      error={!!emailIdError}
                     />
                     {emailIdError && (
                       <div className="contactErrorMsg">

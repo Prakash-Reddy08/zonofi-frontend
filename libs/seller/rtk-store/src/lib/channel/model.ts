@@ -1,5 +1,5 @@
 import { MessagePayload } from '@zonofi/common';
-import { CustomerData } from '../customers';
+import { CustomerSearchResponse } from '../customers';
 import { OrderImportSourceEnum } from '../helpers';
 import { IssueRole } from '../thread';
 
@@ -207,7 +207,7 @@ export interface ChannelDetails {
   action?: string;
   unreadCount: number;
   isLockedCustomer?: boolean;
-  customerInfo?: CustomerData;
+  customerInfo?: CustomerSearchResponse;
   customerIsLoading?: boolean;
   totalMessageCount?: number;
   issueStatus?: string;
@@ -438,6 +438,11 @@ export enum ChannelTypeEnum {
   GROUPTHREAD = 'THG',
   ZOAI = 'zo.ai',
 }
+
+export type ThreadTypeEnum =
+  | ChannelTypeEnum.CUSTOMERTHREAD
+  | ChannelTypeEnum.ISSUETHREAD
+  | ChannelTypeEnum.GROUPTHREAD;
 
 export enum RemoveThreadAction {
   MAKEADMIN = 'MakeAdmin',

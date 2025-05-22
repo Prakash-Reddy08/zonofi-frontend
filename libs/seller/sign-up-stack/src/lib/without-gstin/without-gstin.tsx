@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import {
+  ZoButton,
+  ZoInputText,
+  ZoSelect,
+  ZoTooltip,
+} from '@zonofi/zo-components';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
@@ -8,7 +13,7 @@ import {
   SellerDetails,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared';
+import { CustomSvg, Tooltip } from '@zonofi/shared';
 
 interface WithoutGstinProps {
   goBack: () => void;
@@ -79,7 +84,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
     }
   }, [getStatesRes]);
   return (
-    <SignUpContainer customClass="custom">
+    <SignUpContainer customClass="company-details-screen-wrapper custom">
       <div className="without_gstin">
         <div className="without_gstin_header">
           <h2 className="primary-font-semibold seller-font-size-heading">
@@ -89,40 +94,53 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
             Provide your registered company information.
           </span>
         </div>
-        <div className="detailsSection">
-          <div className="detailstop_sec">
-            <h3 className="primary-font-semibold">Details</h3>
-          </div>
-          <div className="detailsTrade_sec">
-            <ZoInputText
-              title="Company Name"
-              placeholder="Enter Company Name"
-              required={true}
-              value={sellerDetails?.companyName}
-              onBlur={() => {}}
-              inputFieldProps={{
-                value: sellerDetails?.companyName,
-                onChange: (e: { target: { value: string } }) =>
-                  onUpdateValue('companyName', e.target.value),
-              }}
-              name={'companyName'}
-              error={(errors?.companyName?.length || 0) > 0}
-            />
-            {(errors?.companyName?.length || 0) > 0 && (
-              <div className="gst-err-msg primary-font-regular">
-                <img
-                  src={SVGS.ErrorIcon}
-                  width={16}
-                  height={16}
-                  className="ErrorIcon"
+        <div className="without-gst-form-wrapper">
+          <div className="detailsCompanyDetails">
+            <div className="detailstop_sec">
+              <h3 className="primary-font-semibold">Details</h3>
+              <div className="detailsTrade_sec_wrapper">
+                <CustomSvg
+                  svg={SVGS.CompanyNameIconComponent}
+                  height={20}
+                  width={20}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                  className="GstinIcon"
                 />
-                {errors?.companyName}{' '}
+                <div className="detailsTrade_sec">
+                  <ZoInputText
+                    title="Company Name"
+                    placeholder="Enter Company Name"
+                    required={true}
+                    value={sellerDetails?.companyName}
+                    onBlur={() => {}}
+                    inputFieldProps={{
+                      value: sellerDetails?.companyName,
+                      onChange: (e: { target: { value: string } }) =>
+                        onUpdateValue('companyName', e.target.value),
+                    }}
+                    name={'companyName'}
+                    error={(errors?.companyName?.length || 0) > 0}
+                  />
+                  {(errors?.companyName?.length || 0) > 0 && (
+                    <div className="gst-err-msg primary-font-regular">
+                      <img
+                        src={SVGS.ErrorIcon}
+                        width={16}
+                        height={16}
+                        className="ErrorIcon"
+                      />
+                      {errors?.companyName}{' '}
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
+            </div>
           </div>
           <div className="detailsTrade_sec_wrapper">
             <CustomSvg
-              svg={SVGS.CompanyNameIconComponent}
+              svg={SVGS.TradeIconComponent}
               height={20}
               width={20}
               colors={{
@@ -133,38 +151,26 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
             <div className="detailsTrade_sec">
               <ZoInputText
                 title="Trade Name"
-                placeholder="Enter Trade name"
+                placeholder="Enter Trade Name"
                 value={sellerDetails?.tradeName}
                 onBlur={() => {}}
-                startAdornment={
-                  <span>
-                    <img
-                      src={SVGS.TradeIcon}
-                      width={20}
-                      height={20}
-                      className="TradeIcon"
-                    />
-                  </span>
-                }
                 inputFieldProps={{
                   value: sellerDetails?.tradeName,
                   onChange: (e: { target: { value: string } }) =>
                     onUpdateValue('tradeName', e.target.value),
                 }}
                 name={'tradeName'}
+                extraTitle={
+                  <ZoTooltip
+                    title={
+                      'Example: Registered name is “abc” but the brand name can be “xyz”.'
+                    }
+                    arrowDirection="right"
+                  >
+                    <img src={SVGS.InfoGreyFillIcon} />
+                  </ZoTooltip>
+                }
               />
-              <span className="tradeContent">
-                <span>
-                  <img
-                    src={SVGS.Info}
-                    width={20}
-                    height={20}
-                    className="Info"
-                  />
-                </span>
-                Example: Registered name is “abc” but the brand name can be
-                “xyz”.
-              </span>
             </div>
           </div>
           <div className="detailAddress_sec">
@@ -184,7 +190,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               <div className="editableAddressSection">
                 <div className="editaddres_top">
                   <ZoInputText
-                    placeholder="5th floor, Cross Street 1, Whitefields, Hitech City"
+                    placeholder="Enter Address"
                     value={sellerDetails?.address}
                     title="Address"
                     onBlur={() => {}}
@@ -224,7 +230,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                   <div className="pincode_sec">
                     <ZoInputText
                       title="Pin Code"
-                      placeholder="500081"
+                      placeholder="000000"
                       value={sellerDetails?.pinCode}
                       onBlur={() => {}}
                       inputFieldProps={{
@@ -237,8 +243,15 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                         },
                       }}
                       endAdornment={
-                        <span className="text-gray-500">
-                          {sellerDetails?.pinCode?.length}/6{' '}
+                        <span
+                          className="text-gray-500"
+                          style={{
+                            fontSize: '12px',
+                            lineHeight: '16px',
+                            color: '#8c8c8c',
+                          }}
+                        >
+                          {sellerDetails?.pinCode?.length}/6
                         </span>
                       }
                       name="pincode"

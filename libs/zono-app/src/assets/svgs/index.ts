@@ -257,9 +257,38 @@ import UpiIcon from './upi-icon.svg';
 import Document from './document.svg';
 import CreateOrder from './create_order.svg';
 import SmallCross from './small-close.svg';
-import DispatchNote from './dispatch-note.svg'
+import DispatchNote from './dispatch-note.svg';
+
+import DispatchAddress from './dispatch-note/dispatch-address.svg';
+import DispatchBox from './dispatch-note/dispatch-box.svg';
+import DispatchCalendar from './dispatch-note/dispatch-calendar.svg';
+import DispatchDriver from './dispatch-note/dispatch-driver.svg';
+import DispatchInvoice from './dispatch-note/dispatch-invoice.svg';
+import DispatchMap from './dispatch-note/dispatch-map.svg';
+import DispatchNumber from './dispatch-note/dispatch-number.svg';
+import DispatchOrder from './dispatch-note/dispatch-order.svg';
+import DispatchPhone from './dispatch-note/dispatch-phone.svg';
+import DispatchPincode from './dispatch-note/dispatch-pincode.svg';
+import DispatchTransit from './dispatch-note/dispatch-transit.svg';
+import DispatchUser from './dispatch-note/dispatch-user.svg';
+import DispatchWeight from './dispatch-note/dispatch-weight.svg';
+import DispatchWheel from './dispatch-note/dispatch-wheel.svg';
 
 export const SVGS = {
+  DispatchAddress,
+  DispatchBox,
+  DispatchCalendar,
+  DispatchDriver,
+  DispatchInvoice,
+  DispatchMap,
+  DispatchNumber,
+  DispatchOrder,
+  DispatchPhone,
+  DispatchPincode,
+  DispatchTransit,
+  DispatchUser,
+  DispatchWeight,
+  DispatchWheel,
   DispatchNote,
   SmallCross,
   CreateOrder,

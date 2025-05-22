@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Divider, EmptyStateView, SectionList, Text } from '../../common';
@@ -19,10 +20,11 @@ import { ThreadsListLoader } from './threads-list-loader';
 import { RefreshControl, View } from 'react-native';
 import { ThreadsScreenTabs } from '../../types';
 import { RouteItem } from './route-item';
-import { useFocusEffect } from '@react-navigation/native';
+import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import { useGetThreadsList } from '../../hooks';
 import { ActivityIndicator } from 'react-native-paper';
 import { isNull } from 'lodash';
+import { BottomNavigationStackParamList } from '../../navigation';
 
 export interface ThreadsSection {
   title: string;
@@ -100,6 +102,9 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   isArchive = false,
 }) => {
   const {
+    params: { refetch = false },
+  } = useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
+  const {
     fetchThreadsList,
     isLoadingThreads,
     getRoutes,
@@ -117,6 +122,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
     return threads.length;
   }, [routes.length, threads.length, type]);
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
+  const loggedInUserType = useGetLoggedInUserType();
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -124,7 +130,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   }, []);
 
   const fetchData = ({ refresh }: { refresh: boolean }) => {
-    if (type === ThreadsScreenTabs.Routes) {
+    if (loggedInUserType === 'sales' && type === ThreadsScreenTabs.Routes) {
       getRoutes();
     } else {
       fetchThreadsList({
@@ -143,6 +149,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
 
   useFocusEffect(
     useCallback(() => {
+      console.log({ refetch });
       if (type === currentTab && dataLength === 0) {
         fetchData({ refresh: false });
       }
@@ -150,10 +157,10 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   );
 
   useEffect(() => {
-    if (refreshing) {
+    if (refreshing || refetch) {
       fetchData({ refresh: true });
     }
-  }, [refreshing]);
+  }, [refreshing, refetch]);
 
   useEffect(() => {
     if (type === currentTab) fetchData({ refresh: false });

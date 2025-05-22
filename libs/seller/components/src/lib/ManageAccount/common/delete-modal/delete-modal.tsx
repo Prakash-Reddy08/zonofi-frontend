@@ -7,23 +7,30 @@ interface DeleteModalProps {
   type: string;
   onDeleteClick: () => void;
   onClose: () => void;
+  isLoading: boolean;
 }
 
 export const DeleteModal: React.FC<DeleteModalProps> = ({
   type,
   onClose,
   onDeleteClick,
+  isLoading,
 }) => {
   const [inputVal, setInputVal] = useState<string>();
+  const [inputError, setInputError] = useState<{
+    isError: boolean;
+    errorMsg: string;
+  }>({ isError: false, errorMsg: '' });
   const deleteTexts = {
     TRANSACTIONS: 'Transactions',
     CUSTOMERS: 'Customers',
     PRODUCTS: 'Products',
-    TRAILCUSTOMERS: 'Trail Customers',
+    TRAILCUSTOMERS: 'Trial Customers',
     ALLCUSTOMERS: 'All Customers',
     ALLPRODUCTS: 'All Products',
-    TRAILPRODUCTS: 'Trail Products',
+    TRAILPRODUCTS: 'Trial Products',
     ALLDATA: 'All Data',
+    CHANNELDATA: 'Threads Conversations',
   };
   return (
     <div className="delete-modal-wrapper primary-font-regular">
@@ -55,7 +62,12 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
                 const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
                 setInputVal(value);
               },
+              style: {
+                textAlign: 'center',
+              },
             }}
+            error={inputError.isError}
+            helperText={inputError.errorMsg}
             placeholder={`Delete ${deleteTexts[type]}`}
           />
         </div>
@@ -65,11 +77,24 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
             onClick={onClose}
             label={'Cancel'}
             className="delete-modal-buttons-cancel"
+            disabled={isLoading}
           />
           <ZoButton
             onClick={() => {
-              if (inputVal === `Delete ${deleteTexts[type]}`) onDeleteClick();
+              if (inputVal === `Delete ${deleteTexts[type]}`) {
+                onDeleteClick();
+                setInputError({
+                  isError: false,
+                  errorMsg: '',
+                });
+              } else {
+                setInputError({
+                  isError: true,
+                  errorMsg: 'Characters are not matching',
+                });
+              }
             }}
+            isLoading={isLoading}
             label={'Confirm & Delete'}
             className="delete-modal-buttons-delete"
           />

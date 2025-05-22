@@ -55,44 +55,51 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
   return isSearchActive ? (
     <SearchComponent screen={screen} />
   ) : (
-    <View
-      style={[
-        globalStyles.pH16,
-        globalStyles.pV12,
-        globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.gap9,
-      ]}
-    >
-      {isShowSearch && (
-        <TouchableEvent
-          onPress={onSearchClick}
-          eventType={TrackEventType.SEARCH}
-        >
-          <SVGS.SearchCircle />
-        </TouchableEvent>
+    <>
+      <View
+        style={[
+          globalStyles.pH16,
+          globalStyles.pV12,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.gap9,
+        ]}
+      >
+        {isShowSearch && (
+          <TouchableEvent
+            onPress={onSearchClick}
+            eventType={TrackEventType.SEARCH}
+          >
+            <SVGS.SearchCircle />
+          </TouchableEvent>
+        )}
+        <ChipWithAppliedFilters
+          screen={screen}
+          openFilters={openFilters}
+          filterKey={chipfilterKey}
+        />
+        {onFilterPress && (
+          <TouchableEvent
+            onPress={onFilterPress}
+            style={{ position: 'relative' }}
+          >
+            <SVGS.FilterCircle />
+          </TouchableEvent>
+        )}
+      </View>
+      {hasAppliedFilter && (
+        <Icon
+          name="dot-single"
+          type="entypo"
+          color={colors['lightTheme'].red70Opacity}
+          size={43}
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posRight0,
+            globalStyles.posTop0,
+            { zIndex: 999 },
+          ]}
+        />
       )}
-      <ChipWithAppliedFilters
-        screen={screen}
-        openFilters={openFilters}
-        filterKey={chipfilterKey}
-      />
-      {onFilterPress && (
-        <TouchableEvent onPress={onFilterPress}>
-          {hasAppliedFilter && (
-            <Icon
-              name="dot-single"
-              type="entypo"
-              color={colors['lightTheme'].red70Opacity}
-              size={40}
-              style={[
-                globalStyles.posAbsolute,
-                { bottom: 12, right: -8, zIndex: 999 },
-              ]}
-            />
-          )}
-          <SVGS.FilterCircle />
-        </TouchableEvent>
-      )}
-    </View>
+    </>
   );
 };
