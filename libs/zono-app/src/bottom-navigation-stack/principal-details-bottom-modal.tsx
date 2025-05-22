@@ -11,7 +11,7 @@ import React, { Ref, forwardRef } from 'react';
 import { Linking, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Avatar, BlurBackground, Text } from '../common';
-import { colors, fonts, globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
 import { Strings, ZONOAPPROUTES } from '../constants';
 
@@ -111,12 +111,9 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
             <View>
               <Text
                 style={[
-                  fonts.ttHovesDemiBold,
+                  globalStyles.ttHovesDemiBold20,
                   globalStyles.mB3,
-                  {
-                    color: colors['lightTheme'].primaryTextBlack,
-                    fontSize: 20,
-                  },
+                  { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
                 {getFormattedName(teamMember?.name || '')}
@@ -127,8 +124,8 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
             >
               <Text
                 style={[
-                  fonts.ttHovesRegular,
-                  { color: '#626F86', fontSize: 14 },
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].darkGrey },
                 ]}
               >
                 {companyName
@@ -140,10 +137,11 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
             </View>
             <View
               style={[
-                { width: '80%', flex: 1 },
                 companyName
                   ? globalStyles.flexRowAlCenterJcCenter
                   : globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.flex1,
+                globalStyles.width80,
               ]}
             >
               <TouchableOpacity
