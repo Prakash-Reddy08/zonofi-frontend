@@ -185,7 +185,7 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
           <div className="tags">
             {product.categories?.map((category) => (
               <TagItem
-                mainText={category.categoryName}
+                mainText={_.startCase(_.toLower(category?.categoryName || ''))}
                 key={category.categoryCode}
               />
             ))}
