@@ -881,7 +881,6 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        disableBeacon: true,
         spotlightClicks: false,
         data: {
           moduleStartTooltip: 9,
