@@ -1400,7 +1400,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '40%', marginRight: 24 }}
-          label={isEdit ? 'Save' : 'Add Product'}
+          label={isEdit ? 'Update Product' : 'Add Product'}
           variant="primary"
           size="medium"
           shape="squared"
