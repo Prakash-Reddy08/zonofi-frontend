@@ -32,12 +32,12 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Spinner } from '@zonofi/seller-design-system';
 import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 import { validate } from 'uuid';
 import { getFormattedAmount } from '@zonofi/common';
+import { Spinner } from '@zonofi/commerce-common';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -205,7 +205,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   console.log('formData', formData);
 
-  if (isLoading) {
+  if (isLoading || isLoadingProduct) {
     return (
       <div
         style={{
