@@ -16,15 +16,12 @@ import {
 import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
 import {
-  ErrorVariants,
   SellerDetails,
   SignUpStepEnum,
   authenticate,
   dispatch,
   getRefreshToken,
   getToken,
-  logOut,
-  showToast,
   useAppSelector,
   useCreateSellerMutation,
   useLazyGetBusinessPlanDetailsQuery,

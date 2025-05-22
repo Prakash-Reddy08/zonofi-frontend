@@ -55,29 +55,12 @@ export const HomeLayout: React.FC = () => {
   const { getClientToken, addMessageListener } = usePushNotificationService();
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
   const [newSellerName, setNewSellerName] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(true);
 
   const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
-
-  const showHomeScreenTour = useMemo(() => {
-    if (workspace && workspaces && USER_ID) {
-      console.log('workspaces response : ', workspace);
-      setNewSellerName(workspace?.spaceName);
-      const shouldNewHomePageBeRendered =
-        workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
-      if (shouldNewHomePageBeRendered) {
-        if (isAuthenticated) {
-          (async () => {
-            await initializeUserChecklist(USER_ID);
-          })();
-        }
-        return true;
-      }
-    }
-    return false;
-  }, [workspaces, workspace, USER_ID]);
 
   const allStepsCompleted = useMemo(() => {
     console.log('dataFromFirebase: ', dataFromFirebase);
@@ -90,8 +73,24 @@ export const HomeLayout: React.FC = () => {
         dataFromFirebase.length
       );
     }
-    return true;
+    return false;
   }, [dataFromFirebase]);
+
+  const showHomeScreenTour = useMemo(() => {
+    if (workspace && workspaces && USER_ID) {
+      console.log('workspaces response : ', workspace);
+      setNewSellerName(workspace?.spaceName);
+      if (
+        workspaces?.[0]?.isSelfService &&
+        workspaces?.[0]?.isSellerTeamOwner &&
+        !allStepsCompleted &&
+        isAuthenticated
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [workspaces, workspace, USER_ID]);
 
   const updateToken = async () => {
     const clientToken = await getClientToken(
@@ -159,17 +158,31 @@ export const HomeLayout: React.FC = () => {
   }, [USER_ID]);
 
   useEffect(() => {
-    getTourProgress();
-    console.log('making tour false in useChecklistCard for home-screen');
-    dispatch(updateIsTourActive(false));
+    if (userType === 'principal') {
+      const fetchData = async () => {
+        try {
+          await initializeUserChecklist(userId);
+          setIsLoading(false);
+          getTourProgress();
+        } catch (error) {
+          console.error('Error fetching data:', error);
+          setIsLoading(false);
+          getTourProgress();
+        }
+      };
+
+      fetchData();
+      console.log('making tour false in useChecklistCard for home-screen');
+      dispatch(updateIsTourActive(false));
+    }
   }, []);
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
-      ) : showHomeScreenTour && !allStepsCompleted ? (
-        <HomeScreenNew newSellerName={newSellerName} />
+      ) : showHomeScreenTour ? (
+        <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
       ) : (
         <CompanyHome />
       )}

@@ -353,7 +353,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
-      <div className="add-waba-account-drawer">
+      <div className="add-waba-account-drawer tour-waba-drawer">
         <div className="add-waba-account-drawer-header">
           <span className="add-waba-account-drawer-header-name font-16-bold-tertiary">
             Setup WABA Account
