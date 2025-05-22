@@ -21,6 +21,7 @@ import Filter from './svgs/filterGrey.svg';
 import Sort from './svgs/sortbyIcons.svg';
 import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
 import { ReactComponent as LeftArrowComp } from './svgs/arrow_left.svg';
+import LeftArrowIcon from './svgs/arrow_left.svg';
 import rightArrowCircleIconActive from './svgs/rightArrowCircleIconActive.svg';
 import sortbyIcon from './svgs/sortbyIcon.svg';
 import emptyStateIcon from './svgs/emptyStateIcon.svg';
@@ -182,6 +183,7 @@ import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
 import NoProductSVG from './svgs/NoproductSVG.svg';
 import MenuIcon from './svgs/menu-icon.svg';
 import AddImage from './svgs/add-image.svg';
+import AddImageBlue from './svgs/add-image-blue.svg';
 import DragMoveGrab from './svgs/drag-move-grab.svg';
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -359,6 +361,8 @@ export const SVGS = {
   NoProductSVG,
   AddImage,
   DragMoveGrab,
+  AddImageBlue,
+  LeftArrowIcon,
 };
 
 export const PNGS = {

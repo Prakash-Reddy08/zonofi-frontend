@@ -175,7 +175,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
                 {user?.firstName || workspace?.spaceName}
               </div>
               <div className="primary-font-regular sub-text">
-                {`+${workspace?.user?.mobile?.slice(1,3)} ${workspace?.user?.mobile?.slice(3)}`}
+                {`+${user?.mobile?.slice(1, 3)} ${user?.mobile?.slice(3)}`}
               </div>
               <div className="role-tag">
                 <div className="primary-font-bold tag-text">
