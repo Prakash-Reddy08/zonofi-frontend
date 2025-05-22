@@ -447,6 +447,7 @@ export interface CampaignDetails {
     weekDays: null;
     triggerOnDay: null;
     isActive: number;
+    scheduleId: string;
   };
   imagePreview: string;
   productVariants: Product[];
@@ -958,6 +959,7 @@ export interface CampaignDataProps {
   draftProductIds?: number[];
   uri?: string;
   imageUri?: string;
+  scheduleId?: string;
   fileError?: boolean;
   uploadFile?: File | undefined;
   publishNow: boolean;

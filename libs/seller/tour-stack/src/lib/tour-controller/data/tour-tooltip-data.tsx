@@ -68,8 +68,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target:
-          '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div',
+        target: '.customer-details_sec',
         spotlightPadding: 5,
         disableBeacon: true,
         content: (
@@ -852,6 +851,15 @@ export const TourTooltipData = (
           tooltip: true,
           goBack: false,
         },
+      },
+      {
+        target: '.tour-waba-drawer',
+        spotlightPadding: 0,
+        disableBeacon: true,
+        content: null,
+        placement: 'bottom-end',
+        spotlightClicks: false,
+        data: {},
       },
     ],
     [

@@ -17,7 +17,7 @@ import {
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import EmbeddedLinkCard from '../components/embedded-signup-link';
+import EmbeddedLinkCard from './components/embedded-signup-link';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface WabaSetupDrawerProps {
@@ -353,7 +353,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
-      <div className="add-waba-account-drawer">
+      <div className="add-waba-account-drawer tour-waba-drawer">
         <div className="add-waba-account-drawer-header">
           <span className="add-waba-account-drawer-header-name font-16-bold-tertiary">
             Setup WABA Account
@@ -384,5 +384,3 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     </DrawerWrapperNew>
   );
 };
-
-export default WabaSetupDrawer;
