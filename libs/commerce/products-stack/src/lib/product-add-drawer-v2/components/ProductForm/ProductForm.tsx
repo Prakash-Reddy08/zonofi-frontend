@@ -39,6 +39,7 @@ import { updateTourProgress } from '@zonofi/seller-tour-stack';
 import { validate } from 'uuid';
 import { getFormattedAmount } from '@zonofi/common';
 import { Spinner } from '@zonofi/commerce-common';
+import _ from 'lodash';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -55,6 +56,7 @@ const initialErrors = {
   productTitle: '',
   price: '',
   skuCode: '',
+  priceWithMargin: '',
 };
 export const ProductForm: React.FC<ProductFormProps> = ({
   formData,
@@ -177,9 +179,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       errors.skuCode = 'Sku code is required';
       isFormValid = false;
     }
-    if (parseFloat(formData.price || '0') < parseFloat(formData.ptr || '0')) {
-      errors.price =
-        'Price should be greater than or equal to Price with Margin';
+    if (parseFloat(formData.ptr || '0') <= parseFloat(formData.price || '0')) {
+      errors.priceWithMargin =
+        'Price with Margin should be greater than or equal to Price';
       isFormValid = false;
     }
 
@@ -368,8 +370,18 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 inputFieldProps={{
                   name: 'title',
                   value: formData.title,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('title', e.target.value),
+                  onChange: (e: { target: { value: string } }) => {
+                    const input = e.target.value;
+                    const formatted = input
+                      .split(' ')
+                      .map(
+                        (word) =>
+                          word.charAt(0).toUpperCase() +
+                          word.slice(1).toLowerCase()
+                      )
+                      .join(' ');
+                    handleInputChange('title', formatted);
+                  },
                 }}
                 name={''}
               />
@@ -409,9 +421,18 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
                 //   throw new Error('Function not implemented.');
                 // }}
-                onChange={(e) =>
-                  handleInputChange('description', e.target.value)
-                }
+                onChange={(e) => {
+                  const input = e.target.value;
+                  const formatted = input
+                    .split(' ')
+                    .map(
+                      (word) =>
+                        word.charAt(0).toUpperCase() +
+                        word.slice(1).toLowerCase()
+                    )
+                    .join(' ');
+                  handleInputChange('description', formatted);
+                }}
                 inputFieldProps={{
                   name: 'description',
                   value: formData.description,
@@ -470,6 +491,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     }
                   },
                 }}
+                error={!!errors.priceWithMargin}
+                showIcon
+                helperText={errors?.priceWithMargin}
                 onBlur={() => {
                   const formatted = formatCurrency(displayPTR);
                   setDisplayPTR(formatted);

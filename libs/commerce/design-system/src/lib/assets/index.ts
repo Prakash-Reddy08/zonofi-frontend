@@ -21,6 +21,7 @@ import Filter from './svgs/filterGrey.svg';
 import Sort from './svgs/sortbyIcons.svg';
 import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
 import { ReactComponent as LeftArrowComp } from './svgs/arrow_left.svg';
+import LeftArrowIcon from './svgs/arrow_left.svg';
 import rightArrowCircleIconActive from './svgs/rightArrowCircleIconActive.svg';
 import sortbyIcon from './svgs/sortbyIcon.svg';
 import emptyStateIcon from './svgs/emptyStateIcon.svg';
@@ -361,6 +362,7 @@ export const SVGS = {
   AddImage,
   DragMoveGrab,
   AddImageBlue,
+  LeftArrowIcon,
 };
 
 export const PNGS = {

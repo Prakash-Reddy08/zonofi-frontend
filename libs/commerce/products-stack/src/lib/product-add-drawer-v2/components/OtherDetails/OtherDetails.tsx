@@ -274,16 +274,17 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     <div className="other-details-container tour-product-add-drawer tour-product-edit-drawer">
       <div className="product-form-header fixed">
         <div className="header-left">
-          <button className="back-button" onClick={onBack}>
+          <div className="back-button" onClick={onBack}>
             <SVGS.LeftArrowComp width={20} height={20} />
-          </button>
+          </div>
           <div className="header-content">
             <h2>Other details</h2>
-            <div className="breadcrumb">
-              <button className="back-button-addNewProduct" onClick={onBack}>
+            <div className="breadcrumb primary-font-regular">
+              {/* <button className="back-button-addNewProduct" onClick={onBack}>
                 {isEdit ? 'Edit product' : 'Add new product'}
               </button>{' '}
-              / Product list
+              / Product list */}
+              {formData.title}
             </div>
           </div>
         </div>
@@ -315,7 +316,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               className="primary-font-regular"
               style={{ fontSize: '12px', lineHeight: '16px', color: '#8C8C8C' }}
             >
-              Below are CFAs assigned to this product.
+              Below are details to classify a product by HSN, UPC, category,
+              division, and CFA assignment.
             </span>
           </div>
           {/* <p className="section-description">

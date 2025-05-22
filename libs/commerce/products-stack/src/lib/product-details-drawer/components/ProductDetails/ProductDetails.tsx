@@ -239,7 +239,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                     : '#000',
                 }}
                 className="close-button-product"
-              />{' '}
+              />
             </div>
           </Tooltip>
         </div>
