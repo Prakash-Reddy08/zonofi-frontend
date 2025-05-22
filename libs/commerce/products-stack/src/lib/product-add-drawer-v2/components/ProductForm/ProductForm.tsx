@@ -305,8 +305,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             <div
               className="product-details-header-right-close-icon tour-product-drawer-close-icon"
               onClick={() => {
-                !(isTourActive && [4, 9, 10].includes(currentTourStepIndex)) &&
-                  onCancel();
+                !(
+                  isTourActive && [4, 6, 9, 10].includes(currentTourStepIndex)
+                ) && onCancel();
                 if (isTourActive) {
                   [4, 6, 9, 10].includes(currentTourStepIndex) &&
                     dispatch(
@@ -320,7 +321,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 className="product-details-header-close-icon icon-button"
                 colors={{
                   fill:
-                    isTourActive && [4, 6].includes(currentTourStepIndex)
+                    isTourActive && [4, 6, 9, 10].includes(currentTourStepIndex)
                       ? '#8C8C8C'
                       : 'black',
                 }}
