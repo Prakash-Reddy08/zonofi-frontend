@@ -17,6 +17,7 @@ import {
   getWorkspaces,
   Product,
   updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -305,11 +306,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             <div
               className="product-details-header-right-close-icon tour-product-drawer-close-icon"
               onClick={() => {
-                !(
-                  isTourActive && [4, 6, 9, 10].includes(currentTourStepIndex)
-                ) && onCancel();
+                ![4, 6, 9, 10].includes(currentTourStepIndex) && onCancel();
                 if (isTourActive) {
-                  [4, 6, 9, 10].includes(currentTourStepIndex) &&
+                  [4, 6].includes(currentTourStepIndex) &&
                     dispatch(
                       updateActiveTourTooltipIndex(currentTourStepIndex + 1)
                     );
@@ -639,10 +638,14 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={() => {
-              onCancel();
+              ![9, 10].includes(currentTourStepIndex) && onCancel();
               if (isTourActive) {
                 if (currentTourStepIndex === 4) {
                   dispatch(updateActiveTourTooltipIndex(7));
+                }
+                if ([9, 10].includes(currentTourStepIndex)) {
+                  dispatch(updateActiveTourTooltipIndex(11));
+                  dispatch(updateShowChecklistCompletionModal(2));
                 }
                 const checklistItemId = tourDataFromFirebase?.find(
                   (tour) => tour?.order === activeChecklistItemIndex
