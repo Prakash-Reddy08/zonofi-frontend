@@ -22,24 +22,13 @@ export const useTourController = () => {
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const steps = useMemo(() => {
-    console.log(
-      'steps data : ',
-      activeTourTooltipIndex,
-      activeTourModuleIndex,
-      TourTooltipData(
-        activeTourTooltipIndex,
-        activeChecklistItemIndex,
-        tourDataFromFirebase,
-        navigate
-      )[activeTourModuleIndex]
-    );
     return TourTooltipData(
       activeTourTooltipIndex,
       activeChecklistItemIndex,
       tourDataFromFirebase,
       navigate
     )[activeTourModuleIndex];
-  }, [activeTourTooltipIndex, activeTourModuleIndex]);
+  }, [activeTourTooltipIndex, activeTourModuleIndex, tourDataFromFirebase]);
 
   const checkDrawerReady = (target: string) => {
     return Boolean(document.querySelector(target));
@@ -91,7 +80,12 @@ export const useTourController = () => {
       return () => clearInterval(interval);
     }
     return () => {};
-  }, [activeTourTooltipIndex, activeTourModuleIndex, isTourActive]);
+  }, [
+    activeTourTooltipIndex,
+    activeTourModuleIndex,
+    isTourActive,
+    tourDataFromFirebase,
+  ]);
 
   return {
     holdTourRun,
