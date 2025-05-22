@@ -181,10 +181,8 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         body: newCustomer,
         inviteId: String(getCustomer?.inviteId) || String(customerId),
       });
-
-      // dispatch(updateShowLoaderState({ resetAll: true }));
     },
-    [updateCustomerAPI, getCustomer]
+    [getCustomer]
   );
 
   return {
