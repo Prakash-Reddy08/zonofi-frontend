@@ -300,7 +300,6 @@ export const useCreateScheme = () => {
         : JSON.parse(schemeDetailsAPIResponse?.data?.variantIdsX);
       setSelectedProductId(Number(productIds[0]));
 
-
       const state = {
         schemeName: schemeDetailsAPIResponse?.data?.name ?? '',
         schemeCode: schemeDetailsAPIResponse?.data?.promotionCode ?? '',
@@ -319,7 +318,7 @@ export const useCreateScheme = () => {
           : '',
         startTime: '',
         endDate: schemeDetailsAPIResponse?.data?.endsAt
-          ? dayjs(schemeDetailsAPIResponse?.data?.endsAt)
+          ? dayjs(schemeDetailsAPIResponse?.data?.endsAt)?.subtract(1, 'day')
           : '',
         endTime: '',
         applySchemeFor: 'customers',

@@ -149,7 +149,7 @@ export const CampaignDetail = () => {
 
   return (
     <div
-      className="campaign-detail"
+      className="campaign-detail tour-campaign-detail"
       style={{
         ...(actionType === CampaignActionType.CAMPAIGN_EDIT ||
         actionType === CampaignActionType.CUSTOMER_EDIT ||

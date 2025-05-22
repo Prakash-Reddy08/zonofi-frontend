@@ -4,8 +4,11 @@ import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './wabaSetupDrawer.scss';
 import {
   dispatch,
+  getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
+  getIsTourActive,
   getShowChecklistSidebar,
+  getTourDataFromFirbase,
   getUserData,
   getWorkspace,
   getWorkspaceId,
@@ -15,6 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import EmbeddedLinkCard from '../components/embedded-signup-link';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface WabaSetupDrawerProps {
   isOpen: boolean;
@@ -44,7 +48,9 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
 
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
 
@@ -257,13 +263,19 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
           <ZoButton
             variant="primary"
             label="Generate Link"
-            className="waba-setup-primary-button"
+            className="waba-setup-primary-button tour-waba-embedded-signup-card"
             style={{ marginTop: '0px', width: '340px' }}
             isLoading={generateEmbeddedSignupLinkResponse.isLoading}
             onClick={() => {
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
+              if (isTourActive) {
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              }
             }}
             type="button"
           />

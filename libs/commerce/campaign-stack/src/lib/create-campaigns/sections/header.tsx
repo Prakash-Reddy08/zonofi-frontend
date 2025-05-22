@@ -19,6 +19,9 @@ import {
   updateSearchKey,
   useAppSelector,
   CampaignDataProps,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
@@ -28,6 +31,7 @@ import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
 import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -82,6 +86,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const updatedChecklistItemsStatus = useAppSelector(
     getChecklistSidebarCompletionStatus
   );
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -361,6 +368,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     setPublishNow && setPublishNow(false);
                     onClickPublish(false);
                     onCloseDrawer && onCloseDrawer();
+                    isTourActive &&
+                      (() => {
+                        const checklistItemId = tourDataFromFirebase?.find(
+                          (tour) => tour.order === activeChecklistItemIndex
+                        )?.id;
+                        checklistItemId && updateTourProgress(checklistItemId);
+                      })();
                   },
                   showTick: true,
                   disabled: isSaveDisabled,
@@ -369,6 +383,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   font: 'semibold',
                   width: '169px',
                 }}
+                customClassName="tour-campaign-save-button"
               />
             )
           )}

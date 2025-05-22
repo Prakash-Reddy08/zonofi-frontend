@@ -376,7 +376,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               <ProductInfoTooltip tooltipKey="qtyMultiplier" />
             </div>
             <span className="details-tab-item-product-container-item-value">
-              {product?.qtyMultiplier ? product?.qtyMultiplier : '-'}
+              {product?.qtyMultiplier ? product?.qtyMultiplier : '1'}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">
