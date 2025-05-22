@@ -53,7 +53,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
       };
     } else {
       return {
-        sent_otp_on: Strings.WE_SENT_FOUR_DIGIT_VIA.replace('X', `${'SMS'}`),
+        sent_otp_on: Strings.WE_SENT_FOUR_DIGIT_VIA.replace('X', Strings.SMS),
         inputValue:
           channel === 'mobile' ? maskText(inputValue, channel) : inputValue,
       };
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   digitStyle: {
-    backgroundColor: 'transparent',
+    backgroundColor: colors['lightTheme'].transparent,
     width: 'auto',
     height: 'auto',
   },
