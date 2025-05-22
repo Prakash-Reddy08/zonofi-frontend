@@ -182,6 +182,7 @@ import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
 import NoProductSVG from './svgs/NoproductSVG.svg';
 import MenuIcon from './svgs/menu-icon.svg';
 import AddImage from './svgs/add-image.svg';
+import AddImageBlue from './svgs/add-image-blue.svg';
 import DragMoveGrab from './svgs/drag-move-grab.svg';
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -359,6 +360,7 @@ export const SVGS = {
   NoProductSVG,
   AddImage,
   DragMoveGrab,
+  AddImageBlue,
 };
 
 export const PNGS = {
