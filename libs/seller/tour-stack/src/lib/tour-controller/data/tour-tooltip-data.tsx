@@ -881,9 +881,10 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
+        disableBeacon: true,
         spotlightClicks: false,
         data: {
-          moduleStartTooltip: 8,
+          moduleStartTooltip: 9,
           buttonName: 'Start',
           onClick: (
             e: any,
@@ -903,6 +904,7 @@ export const TourTooltipData = (
       {
         target:
           '.fixActionColumn.tour-campaign-data-table .generic-table.table tbody tr td:nth-child(1) div',
+        disableBeacon: true,
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -919,7 +921,7 @@ export const TourTooltipData = (
         placement: 'right',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 2,
+          moduleStartTooltip: 10,
           tooltip: true,
           goBack: false,
         },
@@ -955,6 +957,7 @@ export const TourTooltipData = (
           </div>
         ),
         spotlightClicks: false,
+        disableBeacon: true,
         data: {
           buttonName: 'Next',
           onClick: (
@@ -979,6 +982,7 @@ export const TourTooltipData = (
       },
       {
         target: ' .tour-campaign-customer-tab',
+        disableBeacon: true,
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -996,7 +1000,6 @@ export const TourTooltipData = (
         ),
         placement: 'bottom',
         spotlightClicks: true,
-        disableBeacon: false,
         data: {
           moduleStartTooltip: 2,
           tooltip: true,
@@ -1005,6 +1008,7 @@ export const TourTooltipData = (
       },
       {
         target: '.tour-campaign-customer-list',
+        disableBeacon: true,
         placement: 'top-start',
         content: (
           <div className="tour-guide-popup-container-content">
@@ -1045,6 +1049,7 @@ export const TourTooltipData = (
       },
       {
         target: ' .tour-campaign-product-tab ',
+        disableBeacon: true,
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -1062,7 +1067,6 @@ export const TourTooltipData = (
         ),
         placement: 'bottom',
         spotlightClicks: true,
-        disableBeacon: false,
         data: {
           moduleStartTooltip: 2,
           tooltip: true,
@@ -1071,6 +1075,7 @@ export const TourTooltipData = (
       },
       {
         target: '.tour-campaign-product-list',
+        disableBeacon: true,
         placement: 'top-start',
         content: (
           <div className="tour-guide-popup-container-content">
@@ -1111,6 +1116,7 @@ export const TourTooltipData = (
       },
       {
         target: '.tour-campaign-edit-button',
+        disableBeacon: true,
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -1126,7 +1132,7 @@ export const TourTooltipData = (
         placement: 'left-end',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 2,
+          moduleStartTooltip: 11,
           tooltip: true,
           goBack: false,
         },
