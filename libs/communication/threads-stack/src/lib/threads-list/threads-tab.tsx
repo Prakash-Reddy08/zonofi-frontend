@@ -143,7 +143,7 @@ const TabContents: React.FC<{
             }}
             className="comms-font-size-regular thread-title text-ellipsis"
           >
-            {channelName || description}
+            {channelName || description || '-'}
             {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
           </div>
           {type === ChannelTypeEnum.ISSUETHREAD && (
@@ -234,7 +234,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
           <Avatar
-            title={channelName || description || threadId}
+            title={channelName || description || threadId || '#'}
             id={threadId}
             size={'small'}
           />
