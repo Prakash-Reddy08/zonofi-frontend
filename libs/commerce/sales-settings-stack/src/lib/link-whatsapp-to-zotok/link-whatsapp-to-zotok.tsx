@@ -158,7 +158,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                                     color: '#8c8c8c',
                                   }}
                                 >
-                                  {mobileNumber.length}/10
+                                  {mobileNumber?.length}/10
                                 </span>
                               }
                               // error={error.state}
@@ -182,7 +182,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                               <ZoButton
                                 size="medium"
                                 onClick={onFetchQR}
-                                disabled={mobileNumber.length !== 10}
+                                disabled={mobileNumber?.length !== 10}
                                 isLoading={isLoading}
                                 label={'Fetch QR'}
                                 className="whatsapp-connect__input-mobile-button primary-font-semibold"

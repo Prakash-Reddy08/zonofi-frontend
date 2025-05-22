@@ -1,4 +1,12 @@
-import { collection, addDoc, getDocs, query, limit } from 'firebase/firestore';
+import {
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  limit,
+  writeBatch,
+  doc,
+} from 'firebase/firestore';
 
 export const initializeUserChecklist = async (userId: string) => {
   try {
@@ -48,5 +56,57 @@ export const initializeUserChecklist = async (userId: string) => {
   } catch (error) {
     console.error(`Error initializing checklist for user: `, error);
     return [];
+  }
+};
+
+globalThis.updateChecklistItems = async () => {
+  try {
+    const userRef = collection(globalThis.sellerFirebasedb, 'users');
+    const usersSnapshot = await getDocs(userRef);
+
+    console.log('usersSnapshot : ', usersSnapshot.docs);
+
+    // for (const userDoc of usersSnapshot.docs) {
+    //   const userId = userDoc.id;
+    //   const checklistRef = collection(
+    //     globalThis.sellerFirebasedb,
+    //     'users',
+    //     userId,
+    //     'checklist'
+    //   );
+    //   const checklistSnapshot = await getDocs(checklistRef);
+    //   console.log(
+    //     `checklistSnapshot : userId : ${userId} : `,
+    //     checklistSnapshot.docs
+    //   );
+
+    //   const batch = writeBatch(globalThis.sellerFirebasedb);
+    //   const now = new Date().toISOString();
+
+    //   checklistSnapshot.forEach((itemDoc) => {
+    //     const itemData = itemDoc.data();
+    //     console.log('itemData : ', itemData);
+    //     if (itemData['order'] === 11) {
+    //       const itemRef = doc(
+    //         globalThis.sellerFirebasedb,
+    //         'users',
+    //         userId,
+    //         'checklist',
+    //         itemDoc.id
+    //       );
+    //       // batch.update(itemRef, {
+    //       //   title: 'Launch Campaign',
+    //       //   updatedAt: now,
+    //       // });
+    //     }
+    //   });
+
+    // if (hasUpdates) {
+    //   await batch.commit();
+    //   console.log(`Updated checklist items for user: ${userId}`);
+    // }
+  } catch (error) {
+    // console.log('✅ All updates completed');
+    console.error('❌ Error updating checklist items:', error);
   }
 };

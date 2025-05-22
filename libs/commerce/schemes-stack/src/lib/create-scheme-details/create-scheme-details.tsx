@@ -34,6 +34,7 @@ interface CreateSchemeDetailsProps {
   fromSchemes: boolean;
   setSelectedProductId: React.Dispatch<React.SetStateAction<number>>;
   selectedProductId: number;
+  fromSchemeEdit: boolean
 }
 
 export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
@@ -44,6 +45,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
   fromSchemes,
   setSelectedProductId,
   selectedProductId,
+  fromSchemeEdit
 }) => {
   const columns = useReactTableCell(
     productList,
@@ -166,6 +168,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             onChange('schemeCode', e.target.value),
                           type: 'text',
                         }}
+                        disabled={fromSchemeEdit}
                         placeholder="Enter"
                         required={true}
                         onFocus={() => {}}
@@ -261,10 +264,10 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                       </div>
                                       <span className="scheme-drawer-search-card-name primary-font-regular">
                                         {`Buying Price: ${getFormattedAmount(
-                                          Number(option?.PTR || '0') / 100
-                                        )} | Selling Price: ${getFormattedAmount(
                                           Number(option?.price || '0') / 100
-                                        )} |  Pack Size: ${
+                                        )} | Selling Price: ${getFormattedAmount(
+                                          Number(option?.PTR || '0') / 100
+                                        ) } |  Pack Size: ${
                                           option?.packSize ?? '1'
                                         }`}
                                       </span>
