@@ -786,7 +786,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.tour-waba-add-button',
+        target: '.tour-waba-dropdown-add-button',
         spotlightPadding: 5,
         disableBeacon: true,
         content: (
@@ -825,7 +825,7 @@ export const TourTooltipData = (
         placement: 'left',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 7,
+          moduleStartTooltip: 8,
           tooltip: true,
           goBack: false,
         },
@@ -854,12 +854,9 @@ export const TourTooltipData = (
       },
       {
         target: '.tour-waba-drawer',
-        spotlightPadding: 0,
         disableBeacon: true,
         content: null,
-        placement: 'bottom-end',
-        spotlightClicks: false,
-        data: {},
+        disableOverlay: true,
       },
     ],
     [
