@@ -296,11 +296,11 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 ? '#8C8C8C'
                 : '#000',
             }}
-            className="close-button tour-customer-drawer-close-icon"
+            className="customer-add-drawer-close-button tour-customer-drawer-close-icon"
             onClick={() => {
-              [4, 8, 9].includes(currentTourStepIndex) &&
-                isTourActive &&
-                onCancel();
+              isTourActive
+                ? [4, 8, 9].includes(currentTourStepIndex) && onCancel()
+                : onCancel();
             }}
           />
         </div>

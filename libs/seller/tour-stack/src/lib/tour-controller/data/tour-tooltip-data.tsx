@@ -68,8 +68,7 @@ export const TourTooltipData = (
         },
       },
       {
-        target:
-          '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div',
+        target: '.customer-details_sec',
         spotlightPadding: 5,
         disableBeacon: true,
         content: (
