@@ -763,8 +763,10 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         })
       );
       setFormEdited(false);
-      dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
-      dispatch(updateShowChecklistCompletionModal(1));
+      if (isTourActive) {
+        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+        dispatch(updateShowChecklistCompletionModal(1));
+      }
     }
     if (
       createNewCustomerAPIResponse?.isError &&
