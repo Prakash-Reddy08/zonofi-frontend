@@ -209,7 +209,7 @@ export const HomeScreen: React.FC<
             />
           )
         }
-        isHeaderDisable={false}
+        isHeaderDisable={workspaces.length > 1 ? false : true}
         onHeaderTextPress={onHeaderTextPress}
       />
 
