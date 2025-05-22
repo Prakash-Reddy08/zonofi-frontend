@@ -17,7 +17,7 @@ import {
 import { getFormattedName } from '../../helpers';
 import { DatePickerModal } from '../../common';
 import { useCheckLocation } from '../../hooks';
-import { ActiveCheckInModal, WorkspaceListModal } from '../../sales-stack';
+import { ActiveCheckInModal, WorkspacesListModal } from '../../sales-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { Strings } from '../../constants';
 import { isNull } from 'lodash';
@@ -128,7 +128,7 @@ export const HomeModalGroup = forwardRef(
           saveLabel="apply"
           label="Select Range"
         />
-        <WorkspaceListModal
+        <WorkspacesListModal
           ref={showWorkspaceListRef}
           onBackdropPress={() => onWorkspaceModalClose?.()}
         />
