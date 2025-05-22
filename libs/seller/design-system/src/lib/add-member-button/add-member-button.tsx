@@ -45,7 +45,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const onAddMember = () => {
     assignTeamMemberOrCustomer({
       workspaceId,
-      customerIds: [customerId],
+      customerIds: customerId ? [customerId] : [],
       teamMemberIds: [teamMemberId],
     });
     fetchAllList();

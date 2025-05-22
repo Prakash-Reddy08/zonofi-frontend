@@ -120,6 +120,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
       )
         return;
       try {
+        console.log('event.data: ', event); // remove after testing
         const data = JSON.parse(event.data);
         console.log('message event: ', data); // remove after testing
 
@@ -132,6 +133,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
             sellerWorkspaceId: sellerWorkspaceId,
             event: data.event,
             esLinkID: esLinkId,
+            data: {},
           };
           if (data.event === 'START') {
           } else if (data.event === 'CANCEL') {
@@ -139,9 +141,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
           } else if (data.event === 'ERROR') {
             payload.data.error_message = data.data.error_message;
           } else if (data.event === 'FINISH' || data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'){
-
-            payload.data.phone_number_id = data.data.phone_number_id;
-            payload.data.waba_id = data.data.waba_id;
+            if (data.data) {
+              payload.data.phone_number_id = data.data.phone_number_id;
+              payload.data.waba_id = data.data.waba_id;
+            }
           }
           // your code goes here
           embeddedSignupCallback(payload);

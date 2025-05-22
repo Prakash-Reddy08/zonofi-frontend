@@ -194,7 +194,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   padding: 8,
                 }}
                 onClick={() => {
-                  if (activeTourTooltipIndex !== 2) {
+                  if (activeTourTooltipIndex === 3 && isTourActive) {
                     dispatch(
                       updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                     );
@@ -202,7 +202,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   onOpenEditDrawer?.();
                 }}
               />
-              {activeTourTooltipIndex === 3 && (
+              {activeTourTooltipIndex === 3 && isTourActive && (
                 <CustomBeacon style={{ top: '10%', left: '-10%' }} />
               )}
             </div>

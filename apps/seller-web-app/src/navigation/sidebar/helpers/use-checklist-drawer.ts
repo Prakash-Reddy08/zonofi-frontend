@@ -96,13 +96,12 @@ export const useChecklistDrawer = () => {
 
   const handleChecklistItemClick = (item: ChecklistItemSidebar) => {
     console.log('checklist item clicked: ', item);
-    const tourData = TourTooltipData(-1, -1, dataFromFirebase);
+    const tourData = TourTooltipData(-1, -1, dataFromFirebase, navigate);
     const tooltipIndex = tourData?.[
       tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order))
     ]?.findIndex((i) => i?.data?.moduleStartTooltip === item?.order);
-    dispatch(
-      updateActiveTourTooltipIndex(tooltipIndex !== -1 ? tooltipIndex : 0)
-    );
+    console.log('tourindex to update : ', tooltipIndex);
+    dispatch(updateActiveTourTooltipIndex(tooltipIndex || 0));
     dispatch(updateActiveChecklistItemIndex(item?.order));
     dispatch(
       updateActiveTourModuleIndex(

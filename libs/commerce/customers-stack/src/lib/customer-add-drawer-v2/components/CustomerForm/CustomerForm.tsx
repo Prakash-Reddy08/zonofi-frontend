@@ -16,6 +16,7 @@ import {
   getIsTourActive,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
+  updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -25,7 +26,12 @@ import {
   CustomerAttribute,
 } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { CustomBeacon, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  CustomBeacon,
+  CustomSvg,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
@@ -277,17 +283,25 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               >
                 Auto Fill Data
               </div>
-              {currentTourStepIndex === 8 && (
+              {currentTourStepIndex === 8 && isTourActive && (
                 <CustomBeacon style={{ top: '50%', left: '-10%' }} />
               )}
             </div>
           ) : null}
 
-          <img
-            src={SHARED_SVGS.CloseIconNew}
-            alt="close-icon"
+          <CustomSvg
+            svg={SHARED_SVGS.CloseIconNewComp}
+            colors={{
+              fill: [4, 8, 9].includes(currentTourStepIndex)
+                ? '#8C8C8C'
+                : '#000',
+            }}
             className="close-button tour-customer-drawer-close-icon"
-            onClick={onCancel}
+            onClick={() => {
+              [4, 8, 9].includes(currentTourStepIndex) &&
+                isTourActive &&
+                onCancel();
+            }}
           />
         </div>
       </div>
@@ -616,7 +630,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   )?.id;
                   checklistItemId && updateTourProgress(checklistItemId);
                 })();
-              dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
+              if (isTourActive) {
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 2)
+                );
+                dispatch(updateShowChecklistCompletionModal(1));
+              }
             }}
           />
           <div style={{ position: 'relative', flex: 1 }}>
@@ -639,7 +658,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 submitForm(formData);
               }}
             />
-            {[4, 9].includes(currentTourStepIndex) && (
+            {[4, 9].includes(currentTourStepIndex) && isTourActive && (
               <CustomBeacon style={{ top: '10%', left: '50%' }} />
             )}
           </div>

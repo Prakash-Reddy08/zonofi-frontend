@@ -991,17 +991,17 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div>
             </div>
 
-            <div className="form-field">
-              {/* <label>Remaining Shelf Life</label> */}
+            {/* <div className="form-field">
+              <label>Remaining Shelf Life</label>
               <div className="input-wrapper zoinputIcon">
-                {/* <input
+                <input
                   type="number"
                   placeholder="Enter remaining shelf life"
                   value={formData.shelfLife || ''}
                   onChange={(e) =>
                     handleInputChange('shelfLife', e.target.value)
                   }
-                /> */}
+                />
                 <span className="primary-font-regular">
                   Remaining Shelf Life
                 </span>
@@ -1020,14 +1020,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name={''}
                 />
 
-                {/* <button type="button" className="info-button">
+                 <button type="button" className="info-button">
                   i
-                </button> */}
+                </button> 
               </div>
-            </div>
-          </div>
-
-          <div className="form-row">
+            </div> */}
             <div className="form-field">
               {/* <label>Max Order Qty</label> */}
               <div className="input-wrapper zoinputIcon">
@@ -1071,7 +1068,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 />
               </div>
             </div>
+          </div>
 
+          <div className="form-row">
             <div className="form-field">
               {/* <label>Qty Multiplier</label> */}
               <div className="input-wrapper zoinputIcon">
@@ -1104,61 +1103,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 </button> */}
               </div>
             </div>
-          </div>
-
-          <div className="form-row">
-            <div className="form-field">
-              {/* <label>Product Expiry</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
-                  type="date"
-                  value={formData.expiryDate || ''}
-                  onChange={(e) =>
-                    handleInputChange('expiryDate', e.target.value)
-                  }
-                  min={new Date().toISOString().split('T')[0]}
-                /> */}
-                {/* <ZoInputText
-                  title="Product Expiry"
-                  placeholder="Select a date"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'expiryDate',
-                    value: formData.expiryDate || '',
-                    onChange: (e) => handleInputChange('expiryDate', e.target.value),
-                    type: 'date',
-                    min: new Date().toISOString().split('T')[0],
-                    style: { textTransform: 'uppercase' },
-                  }}
-                  required={false}
-                  name={''}
-                  textFeildStyleProps={{ paddingRight: 28, }} />
-
-                <Tooltip title="Select the product expiry date" arrow>
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
-                <span className="primary-font-regular">Product Expiry</span>
-                <ZoDatePicker
-                  label=""
-                  placeholder="DD-MM-YYYY"
-                  value={
-                    formData.expiryDate ? dayjs(formData.expiryDate) : null
-                  }
-                  onChange={(e) => {
-                    const formattedDate = e ? e.format('YYYY-MM-DD') : '';
-                    handleInputChange('expiryDate', formattedDate);
-                  }}
-                  disablePast
-                  dateFeildStyleProps={{ paddingRight: 28 }}
-                  endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px')}
-                  inputFieldProps={{ padding: '6px 8px' }}
-                />
-              </div>
-            </div>
-
             <div className="form-field">
               {/* <label>Conditions</label> */}
 
@@ -1202,6 +1146,60 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               {/* <button type="button" className="info-button">
                   i
                 </button> */}
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-field">
+              {/* <label>Product Expiry</label> */}
+              <div className="input-wrapper zoinputIcon">
+                {/* <input
+                  type="date"
+                  value={formData.expiryDate || ''}
+                  onChange={(e) =>
+                    handleInputChange('expiryDate', e.target.value)
+                  }
+                  min={new Date().toISOString().split('T')[0]}
+                /> */}
+                {/* <ZoInputText
+                  title="Product Expiry"
+                  placeholder="Select a date"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'expiryDate',
+                    value: formData.expiryDate || '',
+                    onChange: (e) => handleInputChange('expiryDate', e.target.value),
+                    type: 'date',
+                    min: new Date().toISOString().split('T')[0],
+                    style: { textTransform: 'uppercase' },
+                  }}
+                  required={false}
+                  name={''}
+                  textFeildStyleProps={{ paddingRight: 28, }} />
+
+                <Tooltip title="Select the product expiry date" arrow>
+                  <button type="button" className="info-button">
+                    i
+                  </button>
+                </Tooltip> */}
+                {/* <span className="primary-font-regular">Product Expiry</span>
+                <ZoDatePicker
+                  label=""
+                  placeholder="DD-MM-YYYY"
+                  value={
+                    formData.expiryDate ? dayjs(formData.expiryDate) : null
+                  }
+                  onChange={(e) => {
+                    const formattedDate = e ? e.format('YYYY-MM-DD') : '';
+                    handleInputChange('expiryDate', formattedDate);
+                  }}
+                  disablePast
+                  dateFeildStyleProps={{ paddingRight: 28 }}
+                  endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px')}
+                  inputFieldProps={{ padding: '6px 8px' }}
+                /> */}
+              </div>
             </div>
           </div>
         </section>
@@ -1402,7 +1400,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '40%', marginRight: 24 }}
-          label={isEdit ? 'Edit Product' : 'Add Product'}
+          label={isEdit ? 'Update Product' : 'Add Product'}
           variant="primary"
           size="medium"
           shape="squared"

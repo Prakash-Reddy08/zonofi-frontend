@@ -320,9 +320,6 @@ export const ProductsScreen: React.FC = () => {
                 searchKeyboardHandler: true,
               }}
               iconViewColor={theme.table.linearGradient.primary}
-              download={{
-                onClick: () => setIsOpenDownloads(true),
-              }}
               subHeading={{ text: '' }}
               customHeight={50}
               extraJSXElements={

@@ -644,7 +644,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
       formData.append(
         'repeatType',
-        campaignData?.campaignFrequency?.repeatType ?? ''
+        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? ''
       );
 
       if (

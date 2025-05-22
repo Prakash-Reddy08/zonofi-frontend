@@ -2,7 +2,13 @@ import React, { useContext, useLayoutEffect } from 'react';
 import './ProductHeader.scss';
 import { Chip } from '@mui/material';
 import { Product } from './DetailsTab';
-import { SHARED_SVGS, Tag, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  Tag,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import { Image } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -14,6 +20,34 @@ interface ProductHeaderProps {
   imgSize?: string;
 }
 
+const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
+  const backGrounds = colors.productTagColors;
+  const bgColor = backGrounds[mainText.length % backGrounds.length];
+  const { theme } = useContext(ThemeContext);
+
+  return (
+    <div
+      className="tag-item"
+      style={{
+        backgroundColor: bgColor.background,
+        padding: '2px 4px',
+        borderRadius: 4,
+        display: 'flex',
+        alignItems: 'center',
+      }}
+    >
+      <span
+        style={{
+          color: bgColor?.color ?? colors.white.color,
+          fontSize: 12,
+          ...theme.fontConfig.regular,
+        }}
+      >
+        {mainText}
+      </span>
+    </div>
+  );
+};
 const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
   const [imageSrc, setImageSrc] = React.useState(SHARED_SVGS.DefaultProduct);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -150,9 +184,10 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
           <div className="price">{product.price}</div>
           <div className="tags">
             {product.categories?.map((category) => (
-              <span className="tag" key={category.categoryName}>
-                {category.categoryName}
-              </span>
+              <TagItem
+                mainText={_.startCase(_.toLower(category?.categoryName || ''))}
+                key={category.categoryCode}
+              />
             ))}
           </div>
         </div>
