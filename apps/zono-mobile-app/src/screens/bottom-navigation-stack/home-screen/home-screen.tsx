@@ -15,6 +15,7 @@ import {
   updateHasDefaultCfas,
   updateHasDefaultdivision,
   updateShowRoutes,
+  getWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -37,6 +38,7 @@ import moment from 'moment';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
+import Icon from 'react-native-easy-icon';
 
 const SellerHome = React.lazy(() => import('./seller-home'));
 const SalesHome = React.lazy(() => import('./sales-home'));
@@ -57,6 +59,7 @@ export const HomeScreen: React.FC<
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
 
+  const workspaces = useAppSelector(getWorkspaces);
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -98,14 +101,16 @@ export const HomeScreen: React.FC<
     }
   }, [fetchCFAsLoactionResponse, divisionsAPIResponse]);
 
+  useBackPressExitApp();
+
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;
   const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
+  const [showAllWorkspaces, setShowAllWorkspaces] = React.useState(false);
   const [dateRange, setDateRange] =
     React.useState<DateRangeInDate>(INITIAL_DATERANGE);
-  useBackPressExitApp();
   const onOpenMenuDrawer = () => {
     navigation?.dispatch(DrawerActions?.toggleDrawer());
   };
@@ -165,6 +170,11 @@ export const HomeScreen: React.FC<
     dispatch(updateShowRoutes(loggedInUserType === 'sales'));
   }, []);
 
+  const onHeaderTextPress = () => {
+    setShowAllWorkspaces((prev) => !prev);
+    ref.current?.showWorkspaceModal();
+  };
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
@@ -178,17 +188,30 @@ export const HomeScreen: React.FC<
         // extraAction={
         //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
         // }
+        extraHeaderTextStyle={[globalStyles.flexRowAlCenter]}
+        extraHeaderTextAction={
+          workspaces.length > 0 && (
+            <Icon
+              type={'feather'}
+              name={showAllWorkspaces ? 'chevron-up' : 'chevron-down'}
+              size={20}
+              style={[globalStyles.mL4]}
+            />
+          )
+        }
+        isHeaderDisable={false}
+        onHeaderTextPress={onHeaderTextPress}
       />
-      {loggedInUserType === 'sales' && !!activeVisitId && <CheckoutToast />}
+      {loggedInUserType === InviteUserType.SALES_LOWER && !!activeVisitId && (
+        <CheckoutToast />
+      )}
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
           globalStyles.pV16,
           globalStyles.gap16,
-          {
-            backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
-          },
+          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
         contentInsetAdjustmentBehavior="always"
@@ -212,6 +235,10 @@ export const HomeScreen: React.FC<
           ref={ref}
           dateRange={dateRange}
           setDateRange={setDateRange}
+          onWorkspaceModalClose={() => {
+            setShowAllWorkspaces((prev) => !prev);
+            ref.current?.closeWorkspaceModal();
+          }}
         />
       </ScrollView>
     </ScreenWrapper>
