@@ -26,10 +26,6 @@ export const TourTooltipData = (
         disableBeacon: true,
         floaterProps: {
           hideArrow: true,
-          style: {
-            top: '50%',
-            left: '50%',
-          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -107,9 +103,8 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
-          style: {
-            left: '9px',
-          },
+          offset: 0,
+          styles: {},
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -367,6 +362,7 @@ export const TourTooltipData = (
             <span className="primary-font-regular tour-guide-popup-container-content-description">
               You add customer details like name, contact number, route, or
               segment.
+              <br />
               <br />
               <span className="primary-font-regular">
                 If you're just exploring, use the Auto-Fill Data option to
