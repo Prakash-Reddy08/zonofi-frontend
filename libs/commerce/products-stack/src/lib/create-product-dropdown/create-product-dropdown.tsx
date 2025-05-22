@@ -89,6 +89,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               alt=""
             />
           }
+          endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
           sx={{
             // borderColor: '#78c4ef',
             color: '#33A7E8',
@@ -142,7 +143,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -168,7 +169,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                {
+                  paddingLeft: 8,
+                  fontSize: 16,
+                  fontFamily: 'inherit',
+                },
                 {
                   paddingLeft: 8,
                 },
@@ -195,7 +200,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Bulk Upload History
             </Text>
           </div>
@@ -213,7 +220,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -235,7 +242,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Download History
             </Text>
           </div>
@@ -266,7 +275,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               />
             </div>
 
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Assign Category
             </Text>
           </div>
@@ -289,7 +300,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
 
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#000',
                   paddingLeft: 8,
@@ -325,7 +336,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
 
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#DD360C',
 
@@ -355,7 +366,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#DD360C',
 

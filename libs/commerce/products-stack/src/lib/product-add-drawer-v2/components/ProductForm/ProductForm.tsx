@@ -38,6 +38,7 @@ import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 import { validate } from 'uuid';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -98,6 +99,41 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [errors, setErrors] = useState(initialErrors);
   const isHulkFlow =
     workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
+
+  const formatCurrency = (value: string | number): string => {
+    if (!value) return '';
+    const number = parseFloat(value.toString().replace(/,/g, ''));
+    if (isNaN(number)) return '';
+    return new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(number);
+  };
+
+  const isValidDecimal = (value: string): boolean => {
+    // This regex allows for:
+    // - Optional digits before decimal point
+    // - Optional decimal point followed by up to 2 digits
+    // - Accounts for commas being removed before testing
+    const cleanValue = value.replace(/,/g, '');
+    return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
+  };
+
+  const [displayPrice, setDisplayPrice] = useState(
+    formatCurrency(formData.price || '')
+  );
+  const [displayPTR, setDisplayPTR] = useState(
+    formatCurrency(formData.ptr || '')
+  );
+
+  useEffect(() => {
+    if (!displayPTR) {
+      setDisplayPTR(formatCurrency(formData.ptr || ''));
+    }
+    if (!displayPrice) {
+      setDisplayPrice(formatCurrency(formData.price || ''));
+    }
+  }, [formData.price, formData.ptr]);
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
       listHeadDivisionAPI(selectedPrincipal.sellerId);
@@ -141,6 +177,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       errors.skuCode = 'Sku code is required';
       isFormValid = false;
     }
+    if (parseFloat(formData.price || '0') < parseFloat(formData.ptr || '0')) {
+      errors.price =
+        'Price should be greater than or equal to Price with Margin';
+      isFormValid = false;
+    }
+
     setErrors(errors);
     return isFormValid;
   };
@@ -391,10 +433,18 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 placeholder="Enter Price"
                 inputFieldProps={{
                   name: 'price',
-                  value: formData.price,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('price', e.target.value),
-                  type: 'number',
+                  value: displayPrice,
+                  onChange: (e: { target: { value: string } }) => {
+                    const raw = e.target.value;
+                    if (isValidDecimal(raw)) {
+                      setDisplayPrice(raw); // No formatting while typing
+                      handleInputChange('price', raw); // Keep raw numeric string in formData
+                    }
+                  },
+                }}
+                onBlur={() => {
+                  const formatted = formatCurrency(displayPrice);
+                  setDisplayPrice(formatted);
                 }}
                 error={!!errors.price}
                 helperText={errors.price}
@@ -402,23 +452,32 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 required={true}
                 startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                // onBlur={() => setIsFocused(false)}
                 name="price"
               />
+
               <ZoInputText
                 title="Price with Margin"
                 placeholder="Enter Price with Margin"
                 inputFieldProps={{
                   name: 'ptr',
-                  value: formData.ptr,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('ptr', e.target.value),
-                  type: 'number',
+                  value: displayPTR,
+                  onChange: (e: { target: { value: string } }) => {
+                    const raw = e.target.value;
+                    if (isValidDecimal(raw)) {
+                      setDisplayPTR(raw);
+                      handleInputChange('ptr', raw);
+                    }
+                  },
+                }}
+                onBlur={() => {
+                  const formatted = formatCurrency(displayPTR);
+                  setDisplayPTR(formatted);
                 }}
                 required={false}
                 startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                // onBlur={() => setIsFocused(false)}
                 name="ptr"
               />
 
