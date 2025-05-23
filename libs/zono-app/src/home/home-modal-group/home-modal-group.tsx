@@ -121,7 +121,7 @@ export const HomeModalGroup = forwardRef(
           endDate={dateRange.endDate}
           onConfirm={onConfirm}
           saveLabel="apply"
-          label="Select Range"
+          label={Strings.SELECT_RANGE}
         />
       </React.Fragment>
     );
