@@ -159,7 +159,6 @@ import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import { ReactComponent as offerIcon } from './svgs/offer.svg';
 import offerIconStr from './svgs/offer.svg';
-import discount from './svgs/discount.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
@@ -756,7 +755,6 @@ export const SHARED_SVGS = {
   TimelineLocation: TimelineLocation,
   ClockIn: ClockIn,
   offerIconStr,
-  discount,
   ClockOut: ClockOut,
   DownloadBlue: DownloadBlue,
   DownloadWhite: DownloadWhite,
