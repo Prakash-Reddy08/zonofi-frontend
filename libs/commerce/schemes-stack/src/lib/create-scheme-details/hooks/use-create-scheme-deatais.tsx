@@ -4,19 +4,16 @@ import {
   useGetProductsListMutation,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-
-interface CreateSchemeDetailsProps {
-}
+interface CreateSchemeDetailsProps {}
 
 export const useCreateSchemeDetails = () => {
   const [searchVal, setSearchVal] = useState('');
   const [isInputFocused, setIsInputFocused] = useState(false);
-    const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-    const [productListApi, productListApiResponse] =
-    useGetProductsListMutation();   
+  const [productListApi, productListApiResponse] = useGetProductsListMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const onOpenProductsDropdown = () => {
@@ -24,11 +21,10 @@ export const useCreateSchemeDetails = () => {
     onSearchProducts('');
   };
 
-
   const onSearchProducts = (val: string) => {
     setSearchVal(val);
     productListApi({
-      workspaceId : selectedPrincipal.sellerId || workspaceId,
+      workspaceId: selectedPrincipal.sellerId || workspaceId,
       body: {
         includeFacets: true,
         includeDivisions: true,
@@ -44,19 +40,15 @@ export const useCreateSchemeDetails = () => {
     });
   };
 
-
   const hideDropdown = useMemo(() => {
     if (isInputFocused) return false;
     return searchVal?.length === 0;
   }, [searchVal, isInputFocused]);
 
-
-
-
-
   useEffect(() => {
     onSearchProducts('');
   }, [isInputFocused]);
+  
 
   return {
     onSearchProducts,
@@ -66,6 +58,6 @@ export const useCreateSchemeDetails = () => {
     isInputFocused,
     hideDropdown,
     setIsInputFocused,
-    productListApiResponse
+    productListApiResponse,
   };
 };
