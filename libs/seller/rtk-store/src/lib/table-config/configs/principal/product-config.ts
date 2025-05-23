@@ -23,7 +23,7 @@ export const principalProductConfig: Record<
   scheme: { name: 'Scheme', alignment: 'center' },
   taxCategory: { name: 'Tax Category', alignment: 'center' },
   // pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },
-  ptr: { name: 'Price', alignment: 'flex-end' },
+  ptr: { name: 'PTR', alignment: 'flex-end' },
   marginPrice: { name: 'Price with Margin', alignment: 'flex-end' },
   packSize: { name: 'Pack Size', alignment: 'center' },
   status: { name: 'Status', alignment: 'center' },

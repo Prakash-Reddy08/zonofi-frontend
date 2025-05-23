@@ -11,6 +11,7 @@ import React from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useCreateSchemePublish } from './hooks/useCreateSchemePublish';
 import './create-scheme-publish.scss';
+import dayjs from 'dayjs';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;
@@ -97,6 +98,11 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               onChange={(val) => {
                 onChange('endDate', val);
               }}
+              minDate={
+                createSchemeData?.startDate
+                ? dayjs(createSchemeData.startDate)
+                : undefined
+              }
               height={38}
               isRequired={true}
               value={createSchemeData?.endDate ?? ''}

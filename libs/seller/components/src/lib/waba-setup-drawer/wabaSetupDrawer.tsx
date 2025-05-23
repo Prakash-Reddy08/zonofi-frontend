@@ -7,7 +7,6 @@ import {
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  getShowChecklistSidebar,
   getTourDataFromFirbase,
   getUserData,
   getWorkspace,
@@ -54,8 +53,11 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
 
-  const isInitialState =
-    !wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed;
+  useEffect(() => {
+    if (isTourActive && generateEmbeddedSignupLinkResponse?.isSuccess) {
+      dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+    }
+  }, [generateEmbeddedSignupLinkResponse]);
 
   const renderIcons = () => {
     return (
@@ -85,15 +87,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
     return numStr;
   };
-
-  useEffect(() => {
-    if (
-      generateEmbeddedSignupLinkResponse &&
-      generateEmbeddedSignupLinkResponse?.isSuccess
-    ) {
-      dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-    }
-  }, [generateEmbeddedSignupLinkResponse]);
 
   const renderFirmDetails = () => {
     return (
@@ -240,6 +233,11 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
         {embeddedSignupLink && (
           <EmbeddedLinkCard
             onClick={() => {
+              if (isTourActive && activeTourTooltipIndex === 2) {
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }
               setWabaSetupStarted(true);
             }}
             link={embeddedSignupLink}
@@ -353,7 +351,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
-      <div className="add-waba-account-drawer">
+      <div className="add-waba-account-drawer tour-waba-drawer">
         <div className="add-waba-account-drawer-header">
           <span className="add-waba-account-drawer-header-name font-16-bold-tertiary">
             Setup WABA Account

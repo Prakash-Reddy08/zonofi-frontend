@@ -484,7 +484,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       {
         icon: SHARED_SVGS.EditPencilBlack,
         size: 24,
-        text: 'Edit Details',
+        text: 'Edit',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
         },

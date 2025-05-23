@@ -17,6 +17,7 @@ import {
   getWorkspaces,
   Product,
   updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -242,43 +243,56 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         >
           {!isEdit && isHulkFlow ? (
             <Tooltip title="Auto Fill Data" arrow>
-              <div
-                className="create-product-auto-fill-data primary-font-semibold"
-                style={{
-                  cursor: 'pointer',
-                  color: '#32A7E8',
-                  ...globalStyles.mR10,
-                  background: 'var(--primary-cyan-prim-c1);',
-                }}
-                onClick={() => {
-                  setFormData({
-                    ...formData,
-                    title: 'Zot Test',
-                    sku: 'ZOT-P001',
-                    price: '499.99',
-                    categories: categories
-                      ?.find(
-                        (category) =>
-                          category.name === 'Trial' || category.name === 'Trail'
-                      )
-                      ?.id?.toString()
-                      ? [
-                          categories
-                            ?.find(
-                              (category) =>
-                                category.name === 'Trial' ||
-                                category.name === 'Trail'
-                            )
-                            ?.id?.toString() ?? '',
-                        ]
-                      : [],
-                  });
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                  );
-                }}
-              >
-                Auto Fill Data
+              <div style={{ position: 'relative' }}>
+                <div
+                  className="create-product-auto-fill-data primary-font-semibold"
+                  style={{
+                    cursor: 'pointer',
+                    color:
+                      isTourActive && currentTourStepIndex !== 10
+                        ? '#32A7E8'
+                        : '#8C8C8C',
+                    ...globalStyles.mR10,
+                    background: 'var(--primary-cyan-prim-c1);',
+                  }}
+                  onClick={() => {
+                    if (isTourActive && currentTourStepIndex !== 10) {
+                      setFormData({
+                        ...formData,
+                        title: 'Zot Test',
+                        sku: 'ZOT-P001',
+                        price: '499.99',
+                        categories: categories
+                          ?.find(
+                            (category) =>
+                              category.name === 'Trial' ||
+                              category.name === 'Trail'
+                          )
+                          ?.id?.toString()
+                          ? [
+                              categories
+                                ?.find(
+                                  (category) =>
+                                    category.name === 'Trial' ||
+                                    category.name === 'Trail'
+                                )
+                                ?.id?.toString() ?? '',
+                            ]
+                          : [],
+                      });
+                      if (isTourActive && currentTourStepIndex === 9) {
+                        dispatch(
+                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                        );
+                      }
+                    }
+                  }}
+                >
+                  Auto Fill Data
+                </div>
+                {currentTourStepIndex === 9 && isTourActive && (
+                  <CustomBeacon style={{ top: '10%', left: '-10%' }} />
+                )}
               </div>
             </Tooltip>
           ) : null}
@@ -292,7 +306,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             <div
               className="product-details-header-right-close-icon tour-product-drawer-close-icon"
               onClick={() => {
-                onCancel();
+                ![4, 6, 9, 10].includes(currentTourStepIndex) && onCancel();
                 if (isTourActive) {
                   [4, 6].includes(currentTourStepIndex) &&
                     dispatch(
@@ -305,9 +319,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 svg={SHARED_SVGS.CloseIconNewComp}
                 className="product-details-header-close-icon icon-button"
                 colors={{
-                  fill: [4, 6].includes(currentTourStepIndex)
-                    ? '#8C8C8C'
-                    : 'black',
+                  fill:
+                    isTourActive && [4, 6, 9, 10].includes(currentTourStepIndex)
+                      ? '#8C8C8C'
+                      : 'black',
                 }}
               />
             </div>
@@ -623,14 +638,20 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={() => {
-              isTourActive &&
-                (() => {
-                  const checklistItemId = tourDataFromFirebase?.find(
-                    (tour) => tour?.order === activeChecklistItemIndex
-                  )?.id;
-                  checklistItemId && updateTourProgress(checklistItemId);
-                })();
-              onCancel();
+              ![9, 10].includes(currentTourStepIndex) && onCancel();
+              if (isTourActive) {
+                if (currentTourStepIndex === 4) {
+                  dispatch(updateActiveTourTooltipIndex(7));
+                }
+                if ([9, 10].includes(currentTourStepIndex)) {
+                  dispatch(updateActiveTourTooltipIndex(11));
+                  dispatch(updateShowChecklistCompletionModal(2));
+                }
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour?.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              }
             }}
           />
 
@@ -685,7 +706,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       listDivisionAPIResponse={listDivisionAPIResponse}
       onBack={() => setIsOtherDetailsOpen(false)}
       onContinue={() => {
-        setIsOtherDetailsOpen(false);
+        if (validateForm()) {
+          onSubmit(formData);
+        } else {
+          setIsOtherDetailsOpen(false);
+        }
       }}
     />
   );
