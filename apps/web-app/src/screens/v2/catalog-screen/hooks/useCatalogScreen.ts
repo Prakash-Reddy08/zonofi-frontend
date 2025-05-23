@@ -498,7 +498,8 @@ export const useCatalogScreen = () => {
       }
 
       if (searchKey?.length !== 0) {
-        productsToAdd?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
+        if (productsToAdd?.length === 0) return setIsEmpty(true);
+        setIsEmpty(false);
         if (listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1) {
           setProductsList((prevState) => {
             return [...prevState, ...productsToAdd];
