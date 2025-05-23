@@ -563,6 +563,8 @@ import ZoaiAnalysis from './pngs/zoai-analysis.png';
 import GenerateKey from './svgs/key-icon.svg';
 import ConnectIcon from './svgs/Connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
+import ToggleOff from './svgs/toggle-off.svg';
+import ViewEye from './svgs/view-eye.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1136,6 +1138,8 @@ export const SHARED_SVGS = {
   GenerateKey,
   ConnectIcon,
   CloseIconSmall,
+  ToggleOff,
+  ViewEye,
 };
 
 export * from './svgs/sidebar-icons';
