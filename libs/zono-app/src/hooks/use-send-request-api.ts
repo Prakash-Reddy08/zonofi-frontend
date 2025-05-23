@@ -15,6 +15,7 @@ import {
 import { NavigationProp } from '@react-navigation/native';
 import { MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
+import { Strings } from '../constants';
 
 interface UseSendActionParams {
   allSelectedItems: any[];
@@ -76,7 +77,7 @@ export const useSendAction = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Something went wrong',
+          message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
         })
