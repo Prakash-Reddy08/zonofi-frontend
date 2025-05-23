@@ -43,6 +43,7 @@ interface CreateCampaignProps {
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
+  setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export interface fileData {
@@ -69,6 +70,7 @@ const campaignInitialState: CampaignDataProps = {
   productView: 'LIST',
   uri: '',
   imageUri: '',
+  scheduleId: '',
   uploadFile: undefined,
   fileError: false,
   publishNow: false,
@@ -119,6 +121,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setActionType,
     setSuccessModal,
     successModal,
+    setCampaignId,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
@@ -394,6 +397,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         customersIds: [],
         imageUri: data_?.source,
         status: data_?.status,
+        scheduleId: data_?.schedule?.scheduleId,
         fileError: false,
         publishNow: false,
         headerDetails,
@@ -403,7 +407,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
-        campaignFrequencyEnable: data_.isRecurring,
+        campaignFrequencyEnable: Object.keys(data_.schedule)?.includes(
+          'repeatFrequency'
+        )
+          ? true
+          : false,
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -421,8 +429,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           triggerOnDay: data_.triggerOnDay,
           triggerOnWeekDay: data_.triggerOnDay,
         },
-        scheduleEnable:
-          !_.isEmpty(data_.startDate) && !_.isEmpty(data_.endDate),
+        scheduleEnable: Object.keys(data_.schedule)?.includes('repeatFrequency')
+          ? false
+          : !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -516,7 +525,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-  const base64ToFile = (dataURI: string, fileName: string) => {
+  const base64ToFile = (dataURI: string, fileName: string, format: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
     const len = binaryString.length;
@@ -524,9 +533,23 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     for (let i = 0; i < len; i++) {
       byteArray[i] = binaryString.charCodeAt(i);
     }
-    const blob = new Blob([byteArray], { type: 'image/png' });
-    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
-    return new File([blob], filename, { type: 'image/png' });
+    // Map format to MIME type and file extension
+    const formatMap: Record<string, { mime: string; extension: string }> = {
+      IMAGE: { mime: 'image/png', extension: 'png' },
+      VIDEO: { mime: 'video/mp4', extension: 'mp4' },
+      DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
+    };
+    // Fallback if unknown
+    const { mime, extension } = formatMap[format] || {
+      mime: 'application/octet-stream',
+      extension: 'bin',
+    };
+    // Sanitize filename and apply correct extension
+    const sanitizedFileName =
+      fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
+
+    const blob = new Blob([byteArray], { type: mime });
+    return new File([blob], sanitizedFileName, { type: mime });
   };
 
   const onClickPublish = async (publishedNow: boolean) => {
@@ -570,9 +593,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append('postId', campaignData?.postId || '');
       }
       if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+        type CampaignFormat = 'IMAGE' | 'VIDEO' | 'DOCUMENT';
+        const formatMap = {
+          IMAGE: 'image.png',
+          VIDEO: 'video.mp4',
+          DOCUMENT: 'application.pdf',
+        };
+        const format = campaignData?.headerDetails?.campaignHeaderFormat ?? '';
         const file = base64ToFile(
           fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+          uploadedFileDetails?.name?.slice(0, 25) ??
+            formatMap?.[format as CampaignFormat],
+          format
         );
         formData.append('files', file);
       }
@@ -639,7 +671,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         'repeatType',
         campaignData?.campaignFrequency?.repeatType ?? ''
       );
- 
+
+      if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {
+        formData.append('scheduleId', campaignData?.scheduleId);
+      }
+
       if (
         campaignData?.campaignFrequency?.repeatType === RepeatTypeEnum.MONTH
       ) {
@@ -737,6 +773,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
       if (createCampaignResponse?.data?.id) {
         onChange('selectedCampaignId', createCampaignResponse?.data?.id);
+        setCampaignId && setCampaignId(createCampaignResponse?.data?.id);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
@@ -816,21 +853,25 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const getCampaignFrequencyText = () => {
-    const datePart = campaignData?.campaignFrequency?.startDate;
-    const timePart = campaignData?.campaignFrequency?.startTime;
-    const dateTimeString = `${datePart} ${timePart || '00:00:00'}`;
-    const date = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')
-
-    const startDate = dayjs(date, 'DD/MM/YYYY HH:mm:ss')?.format(
+    const datePart = dayjs(
+      campaignData?.campaignFrequency?.startDate,
       'DD/MM/YYYY HH:mm:ss'
+    )?.format('DD/MM/YYYY');
+    const timePart = dayjs(
+      campaignData?.campaignFrequency?.startTime,
+      'HH:mm:ss'
+    )?.format('HH:mm:ss');
+    const dateTimeString = `${datePart} ${
+      timePart === 'Invalid Date' ? '00:00:00' : timePart
+    }`;
+
+    const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')?.format(
+      'DD/MM/YYYY hh:mm A'
     );
     switch (campaignData?.campaignFrequency?.repeatType) {
       case RepeatTypeEnum.DAY:
         return campaignData?.campaignFrequency?.repeatFrequency === '1'
-          ? `Occurs every day starting ${dayjs(
-              campaignData?.campaignFrequency?.startDate,
-              'DD/MMYYYY HH:mm:ss'
-            )?.valueOf()}`
+          ? `Occurs every day starting ${startDate}`
           : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} days starting ${startDate}
         `;
       case RepeatTypeEnum.WEEK:

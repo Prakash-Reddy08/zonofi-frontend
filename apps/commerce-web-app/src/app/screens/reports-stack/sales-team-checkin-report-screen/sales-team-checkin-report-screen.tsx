@@ -178,7 +178,8 @@ export const SalesTeamCheckinReportScreen: React.FC<
         />
         <div className="sales-team-checkin-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUnintialised ? (
             <div className="sales-team-checkin-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
@@ -193,30 +194,6 @@ export const SalesTeamCheckinReportScreen: React.FC<
                 textContainerStyles={{
                   width: '320px',
                 }}
-              />
-            ) : appliedSiftFilters &&
-              !isEmpty(
-                Object.entries(appliedSiftFilters).filter(
-                  ([key]) => key !== 'sortField'
-                )
-              ) ? (
-              <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoFilteredResults}
-                heading={'No Filter Results Found'}
-                text={'Adjust the filters to view relevant reports.'}
-                button={
-                  <ZoButton
-                    onClick={() => {
-                      dispatch(
-                        clearAppliedFiltersByScreen({
-                          screen: SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT,
-                        })
-                      );
-                    }}
-                    label={'Clear Filter'}
-                    className="clear-filter-btn primary-font-semibold"
-                  />
-                }
               />
             ) : (
               <EmptyViewNew

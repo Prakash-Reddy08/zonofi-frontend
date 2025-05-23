@@ -715,7 +715,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           flex: 1,
         }}
       >
-        {categoriesResponse?.isLoading ? (
+        {categoriesResponse?.isLoading ||
+        categoriesResponse?.isUninitialized ? (
           <View style={{ height: '83%' }}>
             <TableSkeleton columnCount={5} />
           </View>

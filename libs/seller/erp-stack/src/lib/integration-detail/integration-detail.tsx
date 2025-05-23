@@ -89,6 +89,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     openConfigSettings,
     setOpenConfigSettings,
     onDownloadZosync,
+    selectedMaster,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -137,6 +138,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             ? undefined
             : SHARED_SVGS.DownloadWhiteIcon
         }
+        generateButtonIcon={SHARED_SVGS.GenerateKey}
       >
         {!installed && (
           <div className="integration-detail__content">
@@ -260,6 +262,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
         <ErpSyncConfigDrawer
           open={openConfigSettings}
           onCloseDrawer={() => setOpenConfigSettings(false)}
+          selectedMaster={selectedMaster}
         />
       )}
     </>

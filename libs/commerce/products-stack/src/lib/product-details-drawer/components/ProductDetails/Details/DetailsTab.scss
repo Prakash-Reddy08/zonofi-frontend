@@ -89,13 +89,19 @@
           width: 134px;
           gap: 8px;
 
+          &-tooltip {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 4px;
+          }
+
           &-heading {
             color: #8c8c8c;
             font-size: 12px;
             line-height: 16px;
           }
           &-value {
-            font-size: 14px;
             line-height: 20px;
             color: black;
           }
@@ -150,10 +156,31 @@
             &-heading {
               color: #000000;
             }
-
+            &-dates {
+              display: flex;
+              gap: 4px;
+              align-items: center;
+              color: #8c8c8c;
+              &-start,
+              &-end {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                span {
+                  color: #8c8c8c;
+                }
+              }
+            }
+            &-details {
+              display: flex;
+              flex-direction: column;
+              gap: 4px;
+            }
             &-subheading {
               color: #8c8c8c;
-
+              display: flex;
+              align-items: center;
+              gap: 4px;
               .scheme-type-free {
                 color: #249f6c;
                 display: flex;

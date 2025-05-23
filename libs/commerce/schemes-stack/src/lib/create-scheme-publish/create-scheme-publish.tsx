@@ -11,6 +11,7 @@ import React from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useCreateSchemePublish } from './hooks/useCreateSchemePublish';
 import './create-scheme-publish.scss';
+import dayjs from 'dayjs';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;
@@ -60,12 +61,12 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         <div
           style={{
             ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.flexRowAlCenter,
             width: '100%',
             gap: 8,
           }}
         >
-          <div style={{ width: '30%' }}>
+          <div style={{ width: '30%', marginRight: 20 }}>
             <ZoDatePicker
               label={''}
               disablePast
@@ -87,19 +88,6 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               dateFeildStyleProps={{ padding: '8px 10px' }}
             />
           </div>
-          <div style={{ width: '20%', ...globalStyles.mT20 }}>
-            <ZoTimePicker
-              label=""
-              placeholder="HH:MM"
-              value={createSchemeData?.startTime ?? ''}
-              onChange={(newValue) => {
-                onChange('startTime', newValue);
-              }}
-              endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-              error={false}
-              inputFieldProps={{ padding: '8px 10px' }}
-            />
-          </div>
 
           <div style={{ width: '30%' }}>
             <ZoDatePicker
@@ -110,6 +98,11 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               onChange={(val) => {
                 onChange('endDate', val);
               }}
+              minDate={
+                createSchemeData?.startDate
+                ? dayjs(createSchemeData.startDate)
+                : undefined
+              }
               height={38}
               isRequired={true}
               value={createSchemeData?.endDate ?? ''}
@@ -123,23 +116,9 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               dateFeildStyleProps={{ padding: '8px 10px' }}
             />
           </div>
-
-          <div style={{ width: '20%', ...globalStyles.mT20 }}>
-            <ZoTimePicker
-              label=""
-              placeholder="HH:MM"
-              value={createSchemeData?.endTime ?? ''}
-              onChange={(newValue) => {
-                onChange('endTime', newValue);
-              }}
-              endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-              error={false}
-              inputFieldProps={{ padding: '8px 10px' }}
-            />
-          </div>
         </div>
       </div>
-      Apply scheme to all Customer or only to specific Customers?
+
       <div
         className="create-scheme-form-card"
         style={{ height: '55vh', minHeight: '700px' }}
@@ -153,11 +132,11 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         <div
           style={{
             ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.flexRowAlCenter,
             width: '95%',
           }}
         >
-          <Hoverable style={{ width: '27.5%' }}>
+          <Hoverable style={{width: '44.5%', marginRight: '12%' }}>
             {(hovered) => (
               <div
                 style={{
@@ -210,7 +189,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             )}
           </Hoverable>
 
-          <Hoverable style={{ width: '27.5%' }}>
+          <Hoverable style={{ width: '44.5%' }}>
             {(hovered) => (
               <div
                 style={{
@@ -261,7 +240,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               </div>
             )}
           </Hoverable>
-          <Hoverable style={{ width: '27.5%' }}>
+          {/* <Hoverable style={{ width: '27.5%' }}>
             {(hovered) => (
               <div
                 style={{
@@ -311,7 +290,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                 />
               </div>
             )}
-          </Hoverable>
+          </Hoverable> */}
         </div>
 
         <GetString
@@ -450,13 +429,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       value={searchVal}
                       placeholder="Search with Customer name or code"
                       onChange={(e) => {
-                        onSearchCustomers(e?.target?.value)
-                      } }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          setSearchVal('');
-                          setIsInputFocused(false);
-                        }
+                        onSearchCustomers(e?.target?.value);
                       }}
                       onFocus={onOpenCustomerDropdown}
                       className="primary-font-regular"
@@ -532,6 +505,23 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       )}
                     </div>
                   </div>
+                  {fetchCustomersResponse?.data?.customers &&
+                    fetchCustomersResponse?.data?.customers?.length > 0 &&
+                    !hideDropdown && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          height: '100vh',
+                          width: '100vw',
+                        }}
+                        onClick={() => {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }}
+                      />
+                    )}
                 </>
               )}
               {createSchemeData.applySchemeFor === 'customers' &&
@@ -572,12 +562,6 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       placeholder="Search with CFA name or mobile number"
                       onChange={(e) => onSearchCfas(e?.target?.value)}
                       onFocus={onOpenCfasDropdown}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          setSearchVal('');
-                          setIsInputFocused(false);
-                        }
-                      }}
                       className="primary-font-regular"
                     />
                     {!hideDropdown && (
@@ -593,7 +577,8 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       className={`scheme-drawer-search-dropdown primary-font-regular ${
                         hideDropdown && ' hide-dropdown'
                       }`}
-                    >,
+                    >
+                      ,
                       {fetchCfasResponse?.isLoading ? (
                         <div className="scheme-drawer-search-dropdown-loading primary-font-regular">
                           <span>Loading...</span>
@@ -648,6 +633,24 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                       )}
                     </div>
                   </div>
+
+                  {fetchCfasResponse?.data?.cfas &&
+                    fetchCfasResponse?.data?.cfas?.length > 0 &&
+                    !hideDropdown && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          height: '100vh',
+                          width: '100vw',
+                        }}
+                        onClick={() => {
+                          setSearchVal('');
+                          setIsInputFocused(false);
+                        }}
+                      />
+                    )}
                 </>
               )}
 

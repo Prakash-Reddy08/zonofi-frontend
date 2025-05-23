@@ -8,6 +8,7 @@ import {
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
@@ -84,7 +85,11 @@ export const MessageBots: React.FC = () => {
           extraJSXElements={[createNewBotButton()]}
         />
       </div>
-      {!isEmpty(listBotsAPIResponse?.data) ? (
+      {listBotsAPIResponse?.isUninitialized ||
+      listBotsAPIResponse?.isFetching ||
+      listBotsAPIResponse?.isLoading ? (
+        <TableSkeleton columnCount={5} />
+      ) : !isEmpty(listBotsAPIResponse?.data) ? (
         <MessageBotsList
           isLoading={
             listBotsAPIResponse?.isLoading || listBotsAPIResponse?.isFetching

@@ -358,11 +358,11 @@ export const Login: React.FC = () => {
   }, [inputValue]);
 
   useEffect(() => {
-    const otp =
-      response?.isSuccess &&
-      (response?.data?.mobile?.otp || response?.data?.email?.otp);
-    if (otp) {
-      setOtp(otp.toString());
+    if (response?.isSuccess) {
+      const otp = response?.data?.mobile?.otp || response?.data?.email?.otp;
+      if (otp) {
+        setOtp(otp.toString());
+      }
       setOtpStep(true);
     }
   }, [response]);

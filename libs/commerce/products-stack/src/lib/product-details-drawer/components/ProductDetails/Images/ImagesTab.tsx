@@ -18,6 +18,8 @@ import {
   Products,
   usePostProductDetailsMutation,
   getPrincipalWorkspaceDetails,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import {
@@ -30,6 +32,7 @@ import {
 } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { KebabMenu, ZoButton } from '@zonofi/zo-components';
 
 interface ProductImagesProps {
   images: any[];
@@ -56,6 +59,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
@@ -302,7 +308,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       const updateBody = {
         parentSku: productVariant.sku,
         name: productVariant.name,
-        id: productId,
+        id: existingProduct?.id,
         productVariants: [updatedVariant],
         productAttributes: [
           {
@@ -377,7 +383,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         />
         <h2 className="empty-state-title">No Product Images Yet</h2>
         <p className="empty-state-description">
-          Showcase your product with images to give customers a clearer view.
+          Add images to showcase your product and help customers get a better
+          look.
         </p>
 
         <div className="dropdown-wrapper">
@@ -395,20 +402,24 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           )}
           <button
             className="add-image-btn"
-            onClick={() => {
+            onClick={(e) => {
               // setShowEmptyState(false);
-              setIsDropdownOpen(!isDropdownOpen);
-              handleUploadClick();
+              e.preventDefault();
+              ![2, 3].includes(currentTourStepIndex) &&
+                (() => {
+                  setIsDropdownOpen(!isDropdownOpen);
+                  handleUploadClick();
+                })();
             }}
           >
-            <Upload size={18} />
-            Add Image
+            <img src={SVGS.AddImage} alt="Add" />
+            Add Images
           </button>
 
           {isDropdownOpen && (
             <div className="dropdown-menu">
               <button className="menu-item" onClick={handleUploadClick}>
-                <Upload size={18} />
+                <img src={SVGS.AddImage} alt="Add" />
                 Upload Image
               </button>
               {/* <button className="menu-item">
@@ -532,7 +543,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               return (
                 <div key={item.filename} className="media-item">
                   <div className="media-item-drag">
-                    <GripVertical size={16} />
+                    {/* <GripVertical size={16} /> */}
+                    <img src={SVGS.DragMoveGrab} alt="Grip" />
                   </div>
 
                   <div className="media-item-preview">
@@ -547,7 +559,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
                   <div className="media-item-info">
                     <div className="media-item-name">
-                      {item?.filename}
+                      <div className="media-item-name-file-name">
+                        {item?.filename}
+                      </div>
                       {item?.subType === 'featured' && (
                         <span className="main-image-badge">Main Image</span>
                       )}
@@ -565,136 +579,41 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                   )} */}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      position: 'relative',
+                  <KebabMenu
+                    options={[
+                      {
+                        icon: SHARED_SVGS.ViewEye,
+                        text: 'View Image',
+                        onClick: () => handlePreviewImage(item.redirectUrl),
+                        fontColor: 'black',
+                      },
+                      {
+                        isDivider: true,
+                        onClick: () => {},
+                        text: '',
+                      },
+                      {
+                        icon: SHARED_SVGS.DeleteIconRed,
+                        text: 'Delete',
+                        onClick: () => {
+                          onUploadFile({
+                            presignedUrl: item?.redirectUrl,
+                            uploadType: 'delete_upload',
+                            sequenceNo: item?.sequenceNo,
+                          });
+                        },
+                        fontColor: '#DD360C',
+                      },
+                    ]}
+                    anchorOrigin={{
+                      vertical: 'bottom',
+                      horizontal: 'right',
                     }}
-                  >
-                    <div
-                      ref={menuRef}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '4px',
-                        borderRadius: '2px',
-                        backgroundColor:
-                          kebabMenuHovered === `images${idx}`
-                            ? '#ceeaf9'
-                            : 'transparent',
-                        cursor: 'pointer',
-                      }}
-                      onClick={handleKebabClick}
-                      onMouseEnter={() => {
-                        setKebabMenuHovered(`images${idx}`);
-                        setHoveredItemIndex(idx);
-                      }}
-                      onMouseLeave={() => {
-                        setKebabMenuHovered(null);
-                        setHoveredItemIndex(null);
-                      }}
-                    >
-                      <CustomSvg
-                        svg={SHARED_SVGS.KebabMenuComp}
-                        colors={{
-                          fill:
-                            kebabMenuHovered === `images${idx}`
-                              ? '#32A7E8'
-                              : '#000000',
-                        }}
-                        width={20}
-                        height={20}
-                      />
-                    </div>
-                    {menuPos && kebabMenuOpen && (
-                      <div
-                        ref={menuListRef}
-                        className="kebab-menu-list-ref"
-                        style={{
-                          display: 'flex',
-                          position: 'fixed',
-                          top: menuPos.y + 18,
-                          right:
-                            window.innerWidth -
-                            (menuRef?.current?.getBoundingClientRect()?.right ||
-                              0),
-                          flexDirection: 'column',
-                          alignItems: 'flex-start',
-                          background: '#FFFFFF',
-                          borderRadius: '6px',
-                          paddingBlock: '8px',
-                          zIndex: '9999999',
-                          gap: '4px',
-                          boxShadow: '0px 0px 12px 0px rgba(0, 0, 0, 0.25)',
-                        }}
-                      >
-                        {getImagesTabListActions(item)?.map((action, index) => (
-                          <React.Fragment key={index}>
-                            {index > 0 &&
-                              index < getImagesTabListActions(item)?.length && (
-                                <div
-                                  style={{
-                                    display: 'flex',
-                                    width: '100%',
-                                    height: '1px',
-                                    background: '#F0F0F0',
-                                  }}
-                                />
-                              )}
-                            <div
-                              onMouseEnter={() => setHoveredItemIndex(index)}
-                              onMouseLeave={() => setHoveredItemIndex(null)}
-                              style={{
-                                display: 'flex',
-                                flexDirection: 'row',
-                                padding: '8px 16px',
-                                boxSizing: 'border-box',
-                                gap: '12px',
-                                width: '100%',
-                                cursor: 'pointer',
-                                background:
-                                  hoveredItemIndex === index
-                                    ? '#EBF6FD'
-                                    : 'transparent',
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                action.onClick();
-                                setKebabMenuOpen(false);
-                              }}
-                            >
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                }}
-                              >
-                                <img
-                                  src={action.icon}
-                                  width={20}
-                                  height={20}
-                                  alt="edit-icon"
-                                />
-                              </div>
-                              <span
-                                className="primary-font-regular"
-                                style={{
-                                  fontSize: '14px',
-                                  lineHeight: '20px',
-                                  color: action.fontColor,
-                                }}
-                              >
-                                {action.text}
-                              </span>
-                            </div>
-                          </React.Fragment>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                    transformOrigin={{
+                      vertical: 'top',
+                      horizontal: 'right',
+                    }}
+                  />
                 </div>
               );
             })}
@@ -726,8 +645,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           )}
           <button
             className="add-image-btn"
-            onClick={() => {
-              handleUploadClick();
+            onClick={(e) => {
+              e.preventDefault();
+              ![2, 3].includes(currentTourStepIndex) && handleUploadClick();
               // setIsDropdownOpen(!isDropdownOpen);
             }}
           >

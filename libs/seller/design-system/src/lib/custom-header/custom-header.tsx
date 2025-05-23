@@ -678,7 +678,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   borderRadius: 4,
                 }}
               >
-                <img src={SHARED_SVGS.Download} style={{ width: 24, height: 24 }} alt="download" />
+                <img
+                  src={SHARED_SVGS.Download}
+                  style={{ width: 24, height: 24 }}
+                  alt="download"
+                />
                 {/* <CustomSvg
                   svg={SHARED_SVGS.DownloadIcon}
                   colors={{ fill: hovered ? '#32A7E8' : '#262626' }}

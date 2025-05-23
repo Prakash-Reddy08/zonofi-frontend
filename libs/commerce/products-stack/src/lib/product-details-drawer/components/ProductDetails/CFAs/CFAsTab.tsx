@@ -1,14 +1,18 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useContext,
+  useRef,
+  useMemo,
+  useCallback,
+} from 'react';
 import './CFAsTab.scss';
-import { Products } from '@zonofi/seller-rtk-store';
 import {
-  Select,
-  MenuItem,
-  FormControl,
-  TextField,
-  Checkbox,
-  Autocomplete,
-} from '@mui/material';
+  ColumnConfig,
+  ProductCFATabTabelKey,
+  Products,
+} from '@zonofi/seller-rtk-store';
+import { TextField, Autocomplete } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import {
   useLazyGetAllLocationsQuery,
@@ -16,13 +20,25 @@ import {
   getPrincipalWorkspaceDetails,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, AvatarNameStatus } from '@zonofi/shared';
+import {
+  ThemeContext,
+  AvatarNameStatus,
+  AllInclusiveTable,
+  SHARED_SVGS,
+  CustomSvg,
+  useOuterClick,
+  colors,
+} from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
-import Icon from 'react-native-easy-icon';
+import { hash } from '@zonofi/common';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { KebabMenu, ZoInputText } from '@zonofi/zo-components';
 
 interface CFA {
   cfaCode: string;
   name: string;
+  cfaId: string;
+  cfaDivisions: any;
   contact: string;
   phone: string;
   moq: number;
@@ -68,10 +84,18 @@ const CFAsTab: React.FC<{
     data?.cfaSummary || []
   );
   const [isEditing, setIsEditing] = useState(false);
-  console.log(isEditing,"return the isEditin")
   const [updateProduct] = usePostProductDetailsMutation();
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const [selectedCfaId, setSelectedCfaId] = useState<string | null>(null);
+  const productCFATableConfig: any = {
+    cfaWithImage: {
+      name: 'CFA',
+      field: 'component',
+      alignment: 'flex-start',
+    },
+    moq: { name: 'MOQ', alignment: 'flex-start' },
+    stock: { name: 'Stock', alignment: 'flex-start' },
+    action: { name: '', alignment: 'flex-start' },
+  };
 
   const handleCfaSearch = (searchValue: string) => {
     setCfaSearchTerm(searchValue);
@@ -90,120 +114,122 @@ const CFAsTab: React.FC<{
     }
   }, [selectedPrincipal?.sellerId]);
 
-  const cfas = data?.cfaSummary?.map((cfa) => ({
-    cfaCode: cfa.cfaCode,
-    name: cfa.supplierName,
-    contact: '-',
-    phone: '-',
-    moq: cfa.minOrderQty || 1,
-    stock: 0,
-    color: getRandomColor(),
-  }));
+  const cfas = useMemo(
+    () =>
+      selectedCFAs?.map((cfa) => ({
+        cfaCode: cfa.cfaCode,
+        name: cfa.supplierName,
+        cfaId: cfa?.cfaId,
+        cfaDivisions: [],
+        contact: '-',
+        phone: '-',
+        moq: cfa.minOrderQty || 1,
+        stock: 0,
+        color: getRandomColor(),
+      })),
+    [selectedCFAs]
+  );
 
-  const handleButtonClick = async () => {
-    if (isEditing) {
-      try {
-        // Get existing product details
-        const existingProduct = data?.products?.[0];
-        const productVariant = existingProduct?.productVariants?.[0];
+  const handleButtonClick = async (selectedCFAs: any[]) => {
+    try {
+      // Get existing product details
+      const existingProduct = data?.products?.[0];
+      const productVariant = existingProduct?.productVariants?.[0];
 
-        if (!productVariant) {
-          throw new Error('Product variant not found');
-        }
-
-        // Create updated variant maintaining existing fields
-        const updatedVariant = {
-          name: productVariant.name,
-          sku: productVariant.sku,
-          sortOrder: productVariant.sortOrder || 0,
-          shortName: productVariant.name,
-          shortDescription: productVariant.shortDescription || undefined,
-          taxCategoryCode: productVariant.taxCategory?.code,
-          hsnCode: productVariant.hsnCode || undefined,
-          baseUom: productVariant.baseUom,
-          packSize: productVariant.packSize,
-          minOrderQty: productVariant.minOrderQty || 1,
-          maxOrderQty: productVariant.maxOrderQty,
-          qtyMultiplier: productVariant.qtyMultiplier,
-          grossWeight: productVariant.grossWeight,
-          netWeight: productVariant.netWeight,
-          volume: productVariant.volume,
-          warrentyInformation: productVariant.warrentyInformation || '',
-          condition: productVariant.condition,
-          facets: productVariant.facets || [],
-          MRP: productVariant.MRP,
-          PTR: productVariant.PTR || 0,
-          price: productVariant.price,
-          upcCode: productVariant.upcCode,
-          stock: productVariant.stock || 0,
-          ZINS: productVariant.ZINS || false,
-          listPrice: productVariant.listPrice || 0,
-          sales: productVariant.sales || 0,
-          minRemShelfLife: productVariant.minRemShelfLife,
-          expiryDate: productVariant.expiryDate || '',
-          manufacturingDate: productVariant.manufacturingDate || '',
-          bestBeforeOrAfter: productVariant.bestBeforeOrAfter,
-          bestAfter: productVariant.bestAfter,
-          quantity: Number(productVariant.quantity),
-          id: productVariant.id,
-          // Add the new image to existing images
-          //  assets: [
-          //    {
-          //      fileName: file.file.name,
-          //      mimeType: file.file.type,
-          //      sequence: productVariant.assets.length + 1,
-          //      type: 'IMAGE',
-          //      subType:
-          //        productVariant.assets.length === 0 ? 'featured' : 'gallery',
-          //      isArchived: 0,
-          //      isNewAsset: 1,
-          //    },
-          //  ],
-        };
-        // Create minimal update payload
-        const updateBody = {
-          parentSku: productVariant.sku,
-          name: productVariant.name,
-          id: productId,
-          productVariants: [updatedVariant],
-          productAttributes: [
-            {
-              baseUom: productVariant.baseUom,
-              packSize: productVariant.packSize,
-            },
-          ],
-          divisionCFACodes: selectedCFAs.map((cfa) => {
-            return {
-              divisionCode: data.divisionSummary[0].divisionCode,
-              cfaCode: cfa.cfaCode,
-              isActive: true,
-              minOrderQty: cfa.minOrderQty || 1,
-            };
-          }),
-          customFields: {},
-        };
-
-        // Update product
-        await updateProduct({
-          workspaceId: selectedPrincipal?.sellerId,
-          body: updateBody,
-        })
-          .unwrap()
-          .then(() => {
-            fetchProductDetails();
-            setIsEditing(false);
-          })
-          .catch((error) => {
-            console.error('Failed to update CFAs:', error);
-            setIsEditing(false);
-          });
-      } catch (error) {
-        console.error('Failed to update CFAs:', error);
-        setIsEditing(false);
-        // alert('Failed to update CFAs');
+      if (!productVariant) {
+        throw new Error('Product variant not found');
       }
-    } else {
-      setIsEditing(true);
+
+      // Create updated variant maintaining existing fields
+      const updatedVariant = {
+        name: productVariant.name,
+        sku: productVariant.sku,
+        sortOrder: productVariant.sortOrder || 0,
+        shortName: productVariant.name,
+        shortDescription: productVariant.shortDescription || undefined,
+        taxCategoryCode: productVariant.taxCategory?.code,
+        hsnCode: productVariant.hsnCode || undefined,
+        baseUom: productVariant.baseUom,
+        packSize: productVariant.packSize,
+        minOrderQty: productVariant.minOrderQty || 1,
+        maxOrderQty: productVariant.maxOrderQty,
+        qtyMultiplier: productVariant.qtyMultiplier,
+        grossWeight: productVariant.grossWeight,
+        netWeight: productVariant.netWeight,
+        volume: productVariant.volume,
+        warrentyInformation: productVariant.warrentyInformation || '',
+        condition: productVariant.condition,
+        facets: productVariant.facets || [],
+        MRP: productVariant.MRP,
+        PTR: productVariant.PTR || 0,
+        price: productVariant.price,
+        upcCode: productVariant.upcCode,
+        stock: productVariant.stock || 0,
+        ZINS: productVariant.ZINS || false,
+        listPrice: productVariant.listPrice || 0,
+        sales: productVariant.sales || 0,
+        minRemShelfLife: productVariant.minRemShelfLife,
+        expiryDate: productVariant.expiryDate || '',
+        manufacturingDate: productVariant.manufacturingDate || '',
+        bestBeforeOrAfter: productVariant.bestBeforeOrAfter,
+        bestAfter: productVariant.bestAfter,
+        quantity: Number(productVariant.quantity),
+        id: productVariant.id,
+        // Add the new image to existing images
+        //  assets: [
+        //    {
+        //      fileName: file.file.name,
+        //      mimeType: file.file.type,
+        //      sequence: productVariant.assets.length + 1,
+        //      type: 'IMAGE',
+        //      subType:
+        //        productVariant.assets.length === 0 ? 'featured' : 'gallery',
+        //      isArchived: 0,
+        //      isNewAsset: 1,
+        //    },
+        //  ],
+      };
+      // Create minimal update payload
+      const updateBody = {
+        parentSku: productVariant.sku,
+        name: productVariant.name,
+        id: productId,
+        productVariants: [updatedVariant],
+        productAttributes: [
+          {
+            baseUom: productVariant.baseUom,
+            packSize: productVariant.packSize,
+          },
+        ],
+        divisionCFACodes: selectedCFAs.map((cfa) => {
+          return {
+            divisionCode: data.divisionSummary[0].divisionCode,
+            cfaCode: cfa.cfaCode,
+            isActive: true,
+            minOrderQty: cfa.minOrderQty || 1,
+          };
+        }),
+        customFields: {},
+      };
+
+      // Update product
+      await updateProduct({
+        workspaceId: selectedPrincipal?.sellerId,
+        body: updateBody,
+      })
+        .unwrap()
+        .then(() => {
+          fetchProductDetails();
+          setIsEditing(false);
+        })
+        .catch((error) => {
+          console.error('Failed to update CFAs:', error);
+          setIsEditing(false);
+        });
+    } catch (error) {
+      console.error('Failed to update CFAs:', error);
+      setIsEditing(false);
+      // alert('Failed to update CFAs');
     }
   };
 
@@ -227,24 +253,181 @@ const CFAsTab: React.FC<{
 
   const handleMoqUpdate = (moqValue: number, cfaCode: string) => {
     if (moqValue > 0) {
-      setSelectedCFAs(
-        selectedCFAs.map((cfa) =>
-          cfa.cfaCode === cfaCode ? { ...cfa, minOrderQty: moqValue } : cfa
-        )
+      const newData = selectedCFAs.map((cfa) =>
+        cfa.cfaCode === cfaCode ? { ...cfa, minOrderQty: moqValue } : cfa
       );
+      setSelectedCFAs(newData);
+      handleButtonClick(newData);
     }
   };
 
   const handleDeleteCfa = (cfaCode: string) => {
-    setSelectedCFAs(selectedCFAs.filter((cfa) => cfa.cfaCode !== cfaCode));
+    const newData = selectedCFAs.filter((cfa) => cfa.cfaCode !== cfaCode);
+    setSelectedCFAs(newData);
+    handleButtonClick(newData);
   };
+
+  const columns = useReactTableCell(productCFATableConfig);
+
+  const backGrounds = [
+    colors.metallicSunburst.color,
+    colors.hollyHock.color,
+    colors.darkOliveGreen.color,
+    colors.maroon.color,
+    colors.queenBlue.color,
+    colors.palmLeaf.color,
+    colors.navyBlue.color,
+    colors.mediumTeal.color,
+    colors.gunmetalGray.color,
+    colors.milkChocolate.color,
+  ];
+
+  useEffect(() => {
+    if (!selectedCFAs.length && data?.cfaSummary) {
+      setSelectedCFAs(data?.cfaSummary);
+    }
+  }, [data?.cfaSummary]);
+  const getRowCellDataMap = useCallback(() => {
+    console.log('data recevied : ', cfas);
+    return cfas.map((cfa, index) => {
+      const cfa_hash = hash(cfa?.cfaCode, backGrounds.length);
+      return {
+        cfaWithImage: (
+          <div className="primary-font-regular product-cfa-tab-container">
+            <div className="product-cfa-tab-container-info">
+              <div
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  position: 'relative',
+                  borderRadius: '50%',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#F0F0F0',
+                }}
+                title={cfa?.name}
+              >
+                <div
+                  style={{
+                    width: '12.8px',
+                    height: '12.8px',
+                    borderRadius: '50%',
+                    backgroundColor: backGrounds[cfa_hash],
+                    position: 'absolute',
+                    bottom: '14.4px',
+                  }}
+                />
+                <div
+                  style={{
+                    width: '22.34px',
+                    height: '22.34px',
+                    borderRadius: '50%',
+                    backgroundColor: backGrounds[cfa_hash],
+                    position: 'absolute',
+                    bottom: '-11.2px',
+                  }}
+                />
+              </div>
+              <div className="product-cfa-tab-container-info-details">
+                <span className="primary-font-semibold">{cfa.name}</span>
+                <span
+                  className="primary-font-regular"
+                  style={{
+                    fontSize: '12px',
+                    lineHeight: '16px',
+                    color: '#8C8C8C',
+                  }}
+                >
+                  {cfa.phone}
+                </span>
+              </div>
+            </div>
+            {/* <div className="product-cfa-tab-container-divisions">
+              <span className="product-cfa-tab-container-divisions-label">
+                Division:{' '}
+              </span>
+              {cfa?.cfaDivisions &&
+                cfa?.cfaDivisions?.map((cfaDivision) => (
+                  <div className="product-cfa-tab-container-divisions-list">
+                    {cfaDivision?.name}
+                  </div>
+                ))}
+            </div> */}
+          </div>
+        ),
+        moq:
+          selectedCfaId === cfa?.cfaCode ? (
+            <ZoInputText
+              value={cfa?.moq}
+              onBlur={(val) => {
+                const value = Number(val);
+                handleMoqUpdate(value < 0 ? 0 : value, cfa?.cfaCode);
+                setSelectedCfaId(null);
+              }}
+              name="moq"
+              customZoInputContainerStyle={{
+                width: '50px',
+              }}
+              focusInput={true}
+              inputFieldProps={{
+                type: 'number',
+                defaultValue: cfa?.moq,
+                // onChange: (e) => {
+                //   const value = Number(e.target.value);
+                // },
+              }}
+            />
+          ) : (
+            <div className="primary-font-regular">{cfa?.moq}</div>
+          ),
+        stock: cfa?.stock || '-',
+        action: (
+          <KebabMenu
+            options={[
+              {
+                icon: SHARED_SVGS.EditPencilBlack,
+                text: 'Edit',
+                onClick: () => {
+                  setSelectedCfaId(cfa?.cfaCode);
+                },
+                fontColor: 'black',
+              },
+              {
+                text: '',
+                isDivider: true,
+                onClick: () => {},
+              },
+              {
+                icon: SVGS.RemoveIcon,
+                text: 'Remove',
+                onClick: () => {
+                  handleDeleteCfa(cfa?.cfaCode);
+                },
+                fontColor: '#D32F2F',
+              },
+            ]}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+          />
+        ),
+      };
+    });
+  }, [cfas, selectedCfaId]);
 
   return (
     <div className="cfas-tab">
       <div className="cfas-header">
         {selectedCFAs.length > 0 && (
           <>
-            <p>Below are CFAs assigned to this productsdfdsfdsf.</p>
+            <p>Below are CFAs assigned to this product.</p>
           </>
         )}
       </div>
@@ -329,9 +512,24 @@ const CFAsTab: React.FC<{
             )}
           />
         )}
-
-        <div className="cfa-list">
-          {selectedCFAs.length > 0 ? (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap()}
+          wrapperClassName="product-cfa-tab-data-table"
+          tableContainerStyles={{
+            background: '#FFFFFF',
+            boxSizing: 'border-box',
+          }}
+          TableStyles={{
+            '.product-cfa-tab-data-table .generic-table.table tr': {
+              '&:hover': {
+                background: '#ebf6fd !important',
+              },
+            },
+          }}
+        />
+        {/* <div className="cfa-list"> */}
+        {/* {selectedCFAs.length > 0 ? (
             selectedCFAs.map((cfa) => (
               <div key={cfa.cfaCode} className="cfa-item">
                 <AvatarNameStatus
@@ -364,15 +562,15 @@ const CFAsTab: React.FC<{
                       }
                       type="number"
                       sx={{ marginRight: '8px', maxWidth: 120 }}
-                    />
-                    {/* <Icon
+                    /> */}
+        {/* <Icon
                     name="delete"
                     type="antdesign"
                     size={14}
                     color="#FF4D4F"
                     onPress={() => handleDeleteCfa(cfa.cfaCode)}
                   /> */}
-                  </div>
+        {/* </div>
                 ) : (
                   <div className="moq">
                     <div className="value">{cfa.minOrderQty}</div>
@@ -395,11 +593,16 @@ const CFAsTab: React.FC<{
                 <div>Please select divisions before adding CFAs</div>
               )}
             </div>
-          )}
-        </div>
+          )} */}
+        {/* </div> */}
 
         {data?.divisionSummary?.length > 0 && (
-          <button className="edit-button" onClick={handleButtonClick}>
+          <button
+            className="edit-button"
+            onClick={() =>
+              !isEditing ? setIsEditing(true) : handleButtonClick(selectedCFAs)
+            }
+          >
             <span className="edit-icon">✎</span>
             {isEditing ? 'Save' : 'Add/ Update CFAs'}
           </button>

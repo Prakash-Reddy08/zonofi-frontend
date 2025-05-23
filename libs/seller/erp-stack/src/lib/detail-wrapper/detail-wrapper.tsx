@@ -21,6 +21,7 @@ interface DetailWrapperProps {
   onGenerateButtonClick?: () => void;
   isGenerateLoading?: boolean;
   primaryButtonIcon?: string;
+  generateButtonIcon?: string;
 }
 
 export const DetailWrapper: React.FC<DetailWrapperProps> = ({
@@ -41,6 +42,7 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
   showGenerateButton,
   isGenerateLoading,
   primaryButtonIcon,
+  generateButtonIcon,
 }) => {
   return (
     <div className="integration-detail-wrapper">
@@ -95,6 +97,11 @@ export const DetailWrapper: React.FC<DetailWrapperProps> = ({
                   className={`integration-detail-wrapper__install-button generate-button primary-font-semibold`}
                   onClick={() => onGenerateButtonClick?.()}
                   label={'Generate Key'}
+                  startIcon={
+                    generateButtonIcon ? (
+                      <img src={generateButtonIcon} alt="" />
+                    ) : undefined
+                  }
                   isLoading={isGenerateLoading}
                 />
               )}

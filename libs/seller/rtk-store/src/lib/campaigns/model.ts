@@ -439,6 +439,16 @@ export interface CampaignDetails {
   productView: string;
   template: string;
   source: string;
+  schedule: {
+    startDate: string;
+    endDate: string;
+    repeatFrequency: number;
+    repeatType: string;
+    weekDays: null;
+    triggerOnDay: null;
+    isActive: number;
+    scheduleId: string;
+  };
   imagePreview: string;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
@@ -967,6 +977,7 @@ export interface CampaignDataProps {
   totalCustomers?: number;
   totalProducts?: number;
   buttons?: string[];
+  scheduleId?: string;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;

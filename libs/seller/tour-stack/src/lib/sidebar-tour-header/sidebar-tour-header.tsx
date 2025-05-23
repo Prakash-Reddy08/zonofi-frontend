@@ -3,7 +3,12 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './sidebar-tour-header.scss';
 
-export const SidebarTourHeader: React.FC<any> = ({
+interface SidebarTourHeaderProps {
+  handleClose: () => void;
+  completed: number;
+}
+
+export const SidebarTourHeader: React.FC<SidebarTourHeaderProps> = ({
   handleClose,
   completed,
 }) => {
@@ -14,7 +19,7 @@ export const SidebarTourHeader: React.FC<any> = ({
       </div>
       <div className="objective-container">
         <span className="objective-label">Objective</span>
-        <span className="objective-title">
+        <span className="primary-font-semibold objective-title">
           Grow revenue by WhatsApp Campaigns!{' '}
           <span role="img" aria-label="rocket-emoji">
             🚀
@@ -39,7 +44,9 @@ export const SidebarTourHeader: React.FC<any> = ({
         />
         <div className="progress-label">
           <SHARED_SVGS.CheckComp width={16} height={16} />
-          <span className="progress-text">{completed}% complete</span>
+          <span className="primary-font-semibold progress-text">
+            {completed}% complete
+          </span>
         </div>
       </div>
       <SHARED_SVGS.ChecklistDrawerBackground className="background-svg" />

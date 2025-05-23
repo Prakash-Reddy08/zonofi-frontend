@@ -17,7 +17,9 @@ interface CampaignHeaderProps {
   setCurrentStep: React.Dispatch<React.SetStateAction<string>>;
   getPrimaryButtonStatus: () => boolean;
   onSubmit: () => void;
-  isLoading: boolean
+  isLoading: boolean;
+  fromSchemeEdit: boolean;
+  handleNextClick: () => void
 }
 export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -26,7 +28,9 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
   setCurrentStep,
   getPrimaryButtonStatus,
   onSubmit,
-  isLoading
+  isLoading,
+  fromSchemeEdit,
+  handleNextClick
 }) => {
   const renderColseIcon = () => (
     <Hoverable>
@@ -55,49 +59,56 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
           width: '75%',
         }}
       >
-          <>
-            <div className="create-scheme-header-back-icon">
-              {currentStep !== 'Details' ? (
-                <img
-                  alt="back-btn"
-                  src={SHARED_SVGS.LeftArrowIcon}
-                  height={'20px'}
-                  width={'20px'}
-                  onClick={() => {
-                    setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
-                  }}
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
-              ) : (
-                renderColseIcon()
-              )}
-
-              <GetString
-                text="Create Scheme"
-                fontSize="16px"
-                fontStyle="semibold"
+        <>
+          <div className="create-scheme-header-back-icon">
+            {currentStep !== 'Details' ? (
+              <img
+                alt="back-btn"
+                src={SHARED_SVGS.LeftArrowIcon}
+                height={'20px'}
+                width={'20px'}
+                onClick={() => {
+                  setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
+                }}
+                style={{
+                  cursor: 'pointer',
+                }}
               />
-            </div>
-            <ScreenStepper
-              steps={steps ?? []}
-              activeStep={currentStep ?? ''}
-              setCurrentStep={(val: string) => {
-                setCurrentStep && setCurrentStep(val);
-              }}
+            ) : (
+              renderColseIcon()
+            )}
+
+            <GetString
+              text={fromSchemeEdit ? 'Edit Scheme' : 'Create Scheme'}
+              fontSize="16px"
+              fontStyle="semibold"
             />
-          </>
+          </div>
+          <ScreenStepper
+            steps={steps ?? []}
+            activeStep={currentStep ?? ''}
+            setCurrentStep={(val: string) => {
+              setCurrentStep && setCurrentStep(val);
+            }}
+          />
+        </>
       </div>
 
       <DualButton
         primary={{
-          text: currentStep === 'Details' ? 'Next' : 'Publish Scheme',
+          text:
+            currentStep === 'Details'
+              ? 'Next'
+              : fromSchemeEdit
+              ? 'Save'
+              : 'Publish Scheme',
           onClick: () => {
             if (currentStep === 'Details') {
               setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+              handleNextClick()
             } else {
-              onSubmit && onSubmit()
+              onSubmit && onSubmit();
+              handleNextClick()
             }
           },
           styles: { padding: '0px 16px' },

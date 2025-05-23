@@ -95,6 +95,7 @@ export const useOrderByCfaReport = () => {
           : {}),
         cfaIds: cfaIds,
         slot: tags,
+        inviteIds: customer,
         // filters: {
         //   cfaIds: cfaIds,
         //   slot: '',
@@ -198,6 +199,7 @@ export const useOrderByCfaReport = () => {
     isSearchLoading: reportSearchResponse?.isLoading,
     isEnterLoading: reportEnterResponse?.isLoading,
     isDataLoading: reportResponse?.isLoading,
+    isApiUninitialised: reportResponse?.isUninitialized,
   };
 
   const filters = [ListInputItemOptions.tags, ListInputItemOptions.cfaReports];

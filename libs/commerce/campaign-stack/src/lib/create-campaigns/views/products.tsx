@@ -74,6 +74,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     searchAddProducts,
     parsedColumns,
     removeProduct,
+    isCampaignProductLoading,
+    isSearchAndAddProductLoading,
+    handleKeyEnter,
+    onSearchSelectEnter,
+    handleCancelSearch,
+    handleSearchSelectCancelSearch,
   } = useProductsList({
     campaignData,
     onChange,
@@ -185,6 +191,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         search={{
           placeholderText: 'Search by Product Name',
           searchActiveScreen: 'addCampaignProducts',
+          onCancelSearch: handleCancelSearch,
+          handleKeyEnter: handleKeyEnter,
+
         }}
         filter={{
           stringInputItemOptions: [
@@ -212,9 +221,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ]}
       />
       {/* <AppliedSmartFilterView /> */}
-      {campaignProductsResponse.isLoading ||
-      (actionType === CampaignActionType.CREATE_CAMPAIGN &&
-        _.isUndefined(campaignData?.selectedCampaignId)) ? (
+      { isCampaignProductLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
           <TableSkeleton columnCount={2} />
         </div>
@@ -343,6 +350,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         setPageSize={setSearchAddPageSize}
         searchAddProducts={searchAddProducts}
         isMappingLoading={isMappingLoading}
+        isSearchAndAddProductLoading={isSearchAndAddProductLoading}
+        onSearchSelectEnter={onSearchSelectEnter}
+        handleSearchSelectCancelSearch={handleSearchSelectCancelSearch}
       />
     </div>
   );

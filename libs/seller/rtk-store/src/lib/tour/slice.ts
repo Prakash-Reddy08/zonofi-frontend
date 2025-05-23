@@ -13,14 +13,7 @@ interface initialTourState {
   tourDataFromFirebase: FirebaseTourProgress[];
 
   checklistSidebarCompletionStatus: any;
-  showChecklistCompletionModal: {
-    completedChecklist:
-      | 'Build Customer List'
-      | 'Create Your Digital Catalog'
-      | 'Set Up WABA'
-      | 'Launch Your Campaign'
-      | null;
-  };
+  showChecklistCompletionModal: 1 | 2 | 3 | 4 | null;
 }
 
 export const initialTourState: initialTourState = {
@@ -32,7 +25,7 @@ export const initialTourState: initialTourState = {
   tourDataFromFirebase: [],
 
   checklistSidebarCompletionStatus: {},
-  showChecklistCompletionModal: { completedChecklist: null },
+  showChecklistCompletionModal: null,
 };
 
 export const tourChecklistToModuleMap = [

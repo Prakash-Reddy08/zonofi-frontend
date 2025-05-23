@@ -8,23 +8,22 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
-  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
+import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
   getSearchActive,
   getShowChecklistSidebar,
-  getUserId,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
   useAppSelector,
   getIsTourActive,
   getActiveTourTooltipIndex,
-  updateActiveChecklistTaskItem,
   clearAppliedFilter,
   getAppliedFilters,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -189,11 +188,16 @@ export const ProductsScreen: React.FC = () => {
       if (![2, 3, 5]?.includes(activeTourTooltipIndex)) {
         setIsOpenDeatilsDrawer(false);
       }
-      if (![4, 7, 8, 9].includes(activeTourTooltipIndex)) {
+      if (![4, 6, 9, 10].includes(activeTourTooltipIndex)) {
         setIsOpenDrawer({ open: false, type: 'new' });
       }
     }
-  }, [activeTourTooltipIndex, isTourActive]);
+  }, [
+    activeTourTooltipIndex,
+    isTourActive,
+    setIsOpenDeatilsDrawer,
+    setIsOpenDrawer,
+  ]);
 
   return (
     <>
@@ -300,7 +304,7 @@ export const ProductsScreen: React.FC = () => {
                   // ListInputItemOptions.cfaInventory,
                   // ListInputItemOptions.stockLevel,
                   ListInputItemOptions.cfa,
-                  ListInputItemOptions.schemeType,
+                  // ListInputItemOptions.schemeType,
                 ],
                 sales: salesView || cfaView,
               }}
@@ -321,9 +325,6 @@ export const ProductsScreen: React.FC = () => {
                 searchKeyboardHandler: true,
               }}
               iconViewColor={theme.table.linearGradient.primary}
-              download={{
-                onClick: () => setIsOpenDownloads(true),
-              }}
               subHeading={{ text: '' }}
               customHeight={50}
               extraJSXElements={
@@ -343,6 +344,7 @@ export const ProductsScreen: React.FC = () => {
                         setEnableProducts={setEnableProducts}
                         setDisableProducts={setDisableProducts}
                         goToUploadProductHistory={goToUploadProductHistory}
+                        setIsOpenDownloads={setIsOpenDownloads}
                       />,
                     ]
                   : []
@@ -463,6 +465,7 @@ export const ProductsScreen: React.FC = () => {
                       setEnableProducts={setEnableProducts}
                       setDisableProducts={setDisableProducts}
                       goToUploadProductHistory={goToUploadProductHistory}
+                      setIsOpenDownloads={setIsOpenDownloads}
                     />
                   }
                 />
@@ -567,26 +570,28 @@ export const ProductsScreen: React.FC = () => {
         showAddToCart={selectedTab !== 1}
         fetchProducts={getProducts}
         onOpenEditDrawer={() => {
-          setEditOpenedFromList(false);
-          setIsOpenDeatilsDrawer(false);
-          setIsOpenDrawer({ open: true, type: 'edit' });
+          //   setEditOpenedFromList(false);
+          //   setIsOpenDrawer({ open: true, type: 'edit' });
+          onClickEdit(selectedId, selectedProductId);
         }}
         productId={selectedProductId}
       />
-      <ProductAddDrawerV2
-        setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
-        getProducts={getProducts}
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        productDetailsResponse={productDetailsAPIResponse?.data?.products}
-        productDetailsDivisionSummary={
-          productDetailsAPIResponse?.data?.divisionSummary[0]
-        }
-        selectedId={selectedId}
-        productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
-        editOpenedFromList={editOpenedFromList}
-        productId={selectedProductId}
-      />
+      {isOpenDrawer.open && (
+        <ProductAddDrawerV2
+          setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
+          getProducts={getProducts}
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          productDetailsResponse={productDetailsAPIResponse?.data?.products}
+          productDetailsDivisionSummary={
+            productDetailsAPIResponse?.data?.divisionSummary[0]
+          }
+          selectedId={selectedId}
+          productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
+          editOpenedFromList={editOpenedFromList}
+          productId={selectedProductId}
+        />
+      )}
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}

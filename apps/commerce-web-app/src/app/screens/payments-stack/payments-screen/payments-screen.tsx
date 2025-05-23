@@ -597,7 +597,9 @@ export const PaymentsScreen: React.FC = () => {
             height: '79%',
           }}
         >
-          {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
+          {enterPaymentsResponse?.isLoading ||
+          paymentsResponse?.isUninitialized ||
+          paymentsResponse?.isLoading ? (
             <View
               // @ts-ignore
               style={{ height: '72vh' }}
