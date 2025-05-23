@@ -23,31 +23,13 @@ interface Props {
   dateRange: DateRangeInString;
 }
 
-const tableChips = [
-  { backGroundColor: '#08150F', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#1D3D2B', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#32664A', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#489067', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#5DB884', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#71D29D', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#8BDBB2', textColor: colors['lightTheme'].black },
-  { backGroundColor: '#A9E6C8', textColor: colors['lightTheme'].black },
-  { backGroundColor: '#CBF0DE', textColor: colors['lightTheme'].black },
-  { backGroundColor: '#ECFAF4', textColor: colors['lightTheme'].black },
-];
+function getColor(index: number) {
+  const isHighIndex = index > 3;
+  return isHighIndex ? colors.lightTheme.white : colors.lightTheme.black;
+}
 
-const tableBottomChips = [
-  { backGroundColor: '#180601', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#491104', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#791D06', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#AA2908', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#DB340B', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#F77555', textColor: colors['lightTheme'].white },
-  { backGroundColor: '#F99D86', textColor: colors['lightTheme'].black },
-  { backGroundColor: '#FBC4B6', textColor: colors['lightTheme'].black },
-  { backGroundColor: '#FEEBE7', textColor: colors['lightTheme'].black },
-  { backGroundColor: '#FFFFFF', textColor: colors['lightTheme'].black },
-];
+const tableTopChips = colors['lightTheme'].topChart;
+const tableBottomChips = colors['lightTheme'].bottomChart;
 
 export const CustomersByOrderValueCard: React.FC<Props> = ({
   chartType,
@@ -147,7 +129,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                       backgroundColor:
                         data?.purchasedValue === '-1'
                           ? colors['lightTheme'].grey25Opacity
-                          : tableChips[treeIndex + index].backGroundColor,
+                          : tableTopChips[treeIndex + index],
                       maxHeight: parentHeight / (treeIndex + 1),
                     },
                   ]}
@@ -156,10 +138,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                     style={[
                       globalStyles.ttHovesMedium12,
                       {
-                        color:
-                          chartType === 'top'
-                            ? tableChips[index].textColor
-                            : tableBottomChips[index].textColor,
+                        color: getColor(index),
                       },
                     ]}
                   >
@@ -304,8 +283,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                         {
                           backgroundColor:
                             chartType === 'top'
-                              ? tableChips[index].backGroundColor
-                              : tableBottomChips[index].backGroundColor,
+                              ? tableTopChips[index]
+                              : tableBottomChips[index],
                         },
                       ]}
                     >
@@ -313,10 +292,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                         style={[
                           globalStyles.ttHovesMedium12,
                           {
-                            color:
-                              chartType === 'top'
-                                ? tableChips[index].textColor
-                                : tableBottomChips[index].textColor,
+                            color: getColor(index),
                           },
                         ]}
                       >
