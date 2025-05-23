@@ -735,6 +735,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                           '& .MuiOutlinedInput-root': {
                             backgroundColor: '#f9fafb',
                           },
+                          '& .MuiOutlinedInput-input': {
+                            fontFamily: 'Segoe-UI-VF',
+                            fontSize: '14px',
+                          },
                         }}
                         style={{ fontSize: '14px', fontFamily: 'Segoe-UI-VF' }}
                       />
