@@ -100,6 +100,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       ({ item, index }: { item: ProductVariants; index: number }) =>
         (
           <ProductCard
+            key={item?.productVariantId}
             item={item}
             onProductCardPress={(id) => onProductCardPress(id)}
             isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}

@@ -1,7 +1,7 @@
+import { View } from 'react-native';
 import { LineDiscount } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
-import { TouchableOpacity, View } from 'react-native';
-import { Text } from '../../common';
+import { Text, TouchableEvent } from '../../common';
 import { getCalculatedAmount } from '@zonofi/common';
 import { Strings } from '../../constants';
 
@@ -52,16 +52,16 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
         )}
       </Text>
       {isEdit && (
-        <TouchableOpacity
+        <TouchableEvent
           onPress={() => {
             onRemoveDiscount?.();
           }}
           style={[
-            globalStyles.borderRd2,
+            globalStyles.borderRd4,
             globalStyles.mH2,
-            globalStyles.pH4,
+            globalStyles.pH6,
             globalStyles.pV2,
-            globalStyles.mT6,
+            globalStyles.mT8,
             globalStyles.borderWidth1,
             { borderColor: colors['lightTheme'].textSecondaryGRey },
           ]}
@@ -75,7 +75,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
           >
             {Strings.REMOVE}
           </Text>
-        </TouchableOpacity>
+        </TouchableEvent>
       )}
     </View>
   );

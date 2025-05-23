@@ -33,10 +33,11 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
     999999,
     promotionName
   );
-
   const icon = (
     <View style={styles.icon}>
-      {productType !== ProductCardType.CATALOGUE ? (
+      {productType === ProductCardType.ORDER ? (
+        <SVGS.DiscountOfferGreen />
+      ) : productType !== ProductCardType.CATALOGUE ? (
         <SVGS.PromotionPurple />
       ) : promotionType === SchemeTypes.BUYXGETY ? (
         <SVGS.FreeOffer />

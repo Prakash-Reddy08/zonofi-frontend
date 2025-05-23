@@ -28,7 +28,6 @@ import {
   ListShimmerLoader,
   mapPOLineToProductVariant,
   ProductCardType,
-  ProductsInfoCard,
   RemapProductType,
   ScreenWrapper,
   Strings,
@@ -37,6 +36,7 @@ import {
   useGetCartData,
   ViewCart,
   ZONOAPPROUTES,
+  ProductCard,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -227,9 +227,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           data={productList}
           renderItem={({ item, index }) => {
             return (
-              <ProductsInfoCard
+              <ProductCard
+                key={item.product.productVariantId}
                 item={item.product}
-                key={index}
                 lineData={item.lineDetail}
                 type={ProductCardType.CART}
                 onAddDiscount={onOpenDiscountModal}

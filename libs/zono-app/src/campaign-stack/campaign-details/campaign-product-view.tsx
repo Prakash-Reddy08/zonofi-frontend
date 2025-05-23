@@ -12,7 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { ProductsInfoCard } from '../../quick-links-stack';
+import { ProductCard } from '../../quick-links-stack';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 import { ChipFilter } from '../../smart-filter';
@@ -101,17 +101,18 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             data={productVariantsData}
             renderItem={({ item, index }) => {
               return (
-                <ProductsInfoCard
+                // <ProductsInfoCard
+                //   onProductItemPress={onProductItemPress}
+                //   checkMode={checkMode}
+                //   localSelectedIds={selectedProductIds}
+                // />
+                <ProductCard
+                  key={item.productVariantId}
                   item={item}
-                  key={index}
+                  onProductCardPress={() => {}}
                   isHideAddToCartOrOrder
                   showRemove={isEdit}
                   onRemovePress={onRemovePress}
-                  removeLoader={removeLoader}
-                  screen={screen}
-                  onProductItemPress={onProductItemPress}
-                  checkMode={checkMode}
-                  localSelectedIds={selectedProductIds}
                 />
               );
             }}

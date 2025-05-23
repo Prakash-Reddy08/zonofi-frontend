@@ -13,7 +13,7 @@ import {
   ProductCardType,
 } from '../../types';
 import { SearchView } from '../../common';
-import { ProductsInfoCard } from '../../quick-links-stack';
+import { ProductCard, ProductsInfoCard } from '../../quick-links-stack';
 import React, { useMemo } from 'react';
 import { useGetProductsList } from '../../hooks';
 
@@ -86,18 +86,17 @@ export const AddProductToOrderSearchView: React.FC<
     );
 
     return (
-      <ProductsInfoCard
-        type={ProductCardType.ORDER}
-        isRemap={searchType === AddProductToOrderModalType.REMAP_PRODUCT}
-        onProductCardPress={() => {}}
+      <ProductCard
+        key={item?.productVariantId}
         item={item}
+        onProductCardPress={() => {}}
+        type={ProductCardType.ORDER}
         orderLine={foundOrderLine || defaultOrderLine}
+        isRemap={searchType === AddProductToOrderModalType.REMAP_PRODUCT}
         onSave={onSave}
         onDelete={onDelete}
-        onAddNewProduct={onAddNewProduct}
         onRemapProduct={onRemapProduct}
-        cfaId={cfaId}
-        isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
+        onAddNewProduct={onAddNewProduct}
       />
     );
   };

@@ -9,7 +9,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../styles';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { ProductsInfoCard } from '../../quick-links-stack';
+import { ProductCard } from '../../quick-links-stack';
 import { SVGS } from '../../assets';
 import { useAllPaginatedProductList } from '../campiagn-hooks';
 
@@ -62,15 +62,16 @@ export const AddCampaignProductsModal = forwardRef(
               data={productsList}
               keyExtractor={(item) => item?.id?.toString()}
               renderItem={({ item, index }) => (
-                <ProductsInfoCard
+                // <ProductsInfoCard
+                //   onProductItemPress={onProductPress}
+                //   isDisabled
+                //   localSelectedIds={selectedProductIds}
+                // />
+                <ProductCard
+                  key={item.productVariantId}
                   item={item}
-                  key={index}
+                  onProductCardPress={() => {}}
                   isHideAddToCartOrOrder
-                  showPriceText
-                  screen={'product'}
-                  onProductItemPress={onProductPress}
-                  isDisabled
-                  localSelectedIds={selectedProductIds}
                 />
               )}
               showsVerticalScrollIndicator={false}

@@ -27,7 +27,6 @@ import {
   EmptyStateView,
   HeaderWithSteps,
   NextActionButton,
-  ProductsInfoCard,
   useGetHeaderText,
   CampaignStackNavProps,
   useAllPaginatedProductList,
@@ -38,6 +37,7 @@ import {
   GradientButton,
   ScreenWrapper,
   ChipFilter,
+  ProductCard,
 } from '@zonofi/zono-app';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -280,17 +280,15 @@ export const CampaignProductScreen: React.FC<
                 data={productsList}
                 keyExtractor={(item) => item?.id?.toString()}
                 renderItem={({ item, index }) => (
-                  <ProductsInfoCard
+                  <ProductCard
+                    key={item.productVariantId}
                     item={item}
-                    key={index}
-                    isHideAddToCartOrOrder
-                    showPriceText
-                    screen={'product'}
-                    onProductItemPress={() => {
-                      dispatch(
-                        updateSelectedIds(Number(item?.productVariantId))
-                      );
+                    onProductCardPress={() => {
+                      // dispatch(
+                      //   updateSelectedIds(Number(item?.productVariantId))
+                      // );
                     }}
+                    isHideAddToCartOrOrder
                   />
                 )}
                 showsVerticalScrollIndicator={false}
