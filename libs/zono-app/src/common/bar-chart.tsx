@@ -40,10 +40,10 @@ export const BarChart: React.FC<BarChartProps> = ({
       >
         <VictoryAxis
           style={{
-            grid: { stroke: 'transparent' },
-            axis: { stroke: 'transparent' },
-            ticks: { stroke: 'transparent' },
-            tickLabels: { fill: 'transparent' },
+            grid: { stroke: colors['lightTheme'].transparent },
+            axis: { stroke: colors['lightTheme'].transparent },
+            ticks: { stroke: colors['lightTheme'].transparent },
+            tickLabels: { fill: colors['lightTheme'].transparent },
           }}
         />
         <VictoryAxis
@@ -54,8 +54,8 @@ export const BarChart: React.FC<BarChartProps> = ({
               strokeWidth: 0.5,
               strokeDasharray: '',
             },
-            axis: { stroke: 'transparent' },
-            ticks: { stroke: 'transparent' },
+            axis: { stroke: colors['lightTheme'].transparent },
+            ticks: { stroke: colors['lightTheme'].transparent },
           }}
           tickValues={tickValues}
           tickFormat={(x) => (x === 0 ? x : `${x}L`)}

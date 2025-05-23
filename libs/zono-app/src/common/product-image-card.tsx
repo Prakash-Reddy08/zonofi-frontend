@@ -14,7 +14,7 @@ export const ProductImageCard: React.FC<ProductImageCardProps> = ({
   isSelected = false,
   iconRequire = false,
   source = null,
-  backgroundColor = '#F5F5F5',
+  backgroundColor = colors['lightTheme'].whiteSmoke,
 }) => {
   return (
     <View
