@@ -42,7 +42,7 @@ export const CategoryCheckboxItem: React.FC<Props> = ({
               globalStyles.borderWidth2,
               globalStyles.borderRd100,
               {
-                backgroundColor: 'transparent',
+                backgroundColor: colors['lightTheme'].transparent,
                 width: 20,
                 height: 20,
                 borderColor: colors['lightTheme'].midGrey,
