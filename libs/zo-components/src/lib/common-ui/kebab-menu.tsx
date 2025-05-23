@@ -138,6 +138,9 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                 '&:hover': {
                   backgroundColor: '#EBF6FD',
                 },
+                '&:focus': {
+                  backgroundColor: '#EBF6FD',
+                },
               }}
               key={option.text}
               onClick={
@@ -153,7 +156,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               }
             >
               <GetString
-                className="kebab-menu-option"
+                className="kebab-menu-option seller-font-regular"
                 text={option.text}
                 fontColor={option.fontColor}
                 icon={option.icon}

@@ -223,6 +223,18 @@ $white: #ffffff;
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.125rem;
+
+  &-file-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    flex-shrink: 1;
+  }
+
+  .main-image-badge {
+    flex-shrink: 0; // Prevents shrinking the badge
+  }
 }
 
 .main-image-badge {
