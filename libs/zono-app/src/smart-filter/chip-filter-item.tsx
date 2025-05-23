@@ -24,7 +24,7 @@ export const ChipFilterItem: React.FC<ChipFilterItemProps> = (props) => {
           borderColor: colors['lightTheme'].textPrimaryGrey,
           backgroundColor: selected
             ? colors['lightTheme'].black
-            : 'transparent',
+            : colors['lightTheme'].transparent,
           opacity: isParent && selected ? 0.8 : 1,
         },
         globalStyles.borderWidth1,
