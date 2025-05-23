@@ -71,7 +71,6 @@ const campaignInitialState: CampaignDataProps = {
   productView: 'LIST',
   uri: '',
   imageUri: '',
-  scheduleId: '',
   uploadFile: undefined,
   fileError: false,
   publishNow: false,
