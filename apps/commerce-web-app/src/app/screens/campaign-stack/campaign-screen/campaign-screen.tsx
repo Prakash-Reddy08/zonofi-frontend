@@ -16,6 +16,7 @@ import {
   SuccessModal,
   CustomSvg,
   EmptyViewNew,
+  CustomBeacon,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
@@ -42,6 +43,7 @@ import {
   getActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -49,6 +51,7 @@ export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const {
     columns,
@@ -82,7 +85,7 @@ export const CampaignScreen: React.FC<{}> = () => {
   const action = location.state && location.state.action;
 
   const getColumnData = () => {
-    return campaignListResponse?.data?.data?.map((item) => ({
+    return campaignListResponse?.data?.data?.map((item, index) => ({
       name: (
         <div
           className="campaign-screen-container-img-desc"
@@ -179,6 +182,9 @@ export const CampaignScreen: React.FC<{}> = () => {
               />
             </div>
           </div>
+          {isTourActive && activeTourTooltipIndex === 1 && index === 0 && (
+            <CustomBeacon style={{ top: '50%', left: '50%' }} />
+          )}
         </div>
       ),
       type: item?.type
