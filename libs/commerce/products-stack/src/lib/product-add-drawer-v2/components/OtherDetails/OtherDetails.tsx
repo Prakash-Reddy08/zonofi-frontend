@@ -333,11 +333,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </button>
           <div className="header-content">
             <h2>Other details</h2>
-            <div className="breadcrumb">
+            {/* <div className="breadcrumb">
               <button className="back-button-addNewProduct" onClick={onBack}>
                 {isEdit ? 'Edit product' : 'Add new product'}
               </button>{' '}
               / Product list
+            </div> */}
+            <div className="primary-font-regular seller-font-medium">
+              {formData?.title}
             </div>
           </div>
         </div>

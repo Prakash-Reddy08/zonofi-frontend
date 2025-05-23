@@ -196,6 +196,10 @@ $font-family: 'Segoe-UI-VF', sans-serif;
     flex-direction: column;
     gap: 12px;
     &-header {
+      h3 {
+        margin: 0;
+        margin-bottom: 4px;
+      }
       display: flex;
       flex-direction: column;
       align-items: flex-start;
