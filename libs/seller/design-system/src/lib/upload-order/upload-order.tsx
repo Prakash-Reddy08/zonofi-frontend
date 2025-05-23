@@ -6,7 +6,6 @@ import { getDocumentAsync, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 
 interface CloudUploadProps {
   heading: string;
-  text: string;
   onUpload: (file: File) => void;
   isUploading: boolean;
 }
@@ -18,7 +17,6 @@ const allowedExtensions = [
 ];
 export const UploadOrder: React.FC<CloudUploadProps> = ({
   heading,
-  text,
   onUpload,
   isUploading,
 }) => {
@@ -91,7 +89,6 @@ export const UploadOrder: React.FC<CloudUploadProps> = ({
           <span className="body-header-heading primary-font-semibold">
             {heading}
           </span>
-          <span className="body-header-text primary-font-regular">{text}</span>
         </div>
         <div
           className={`drop-area ${isDragOver ? 'drag-over' : ''}`}
