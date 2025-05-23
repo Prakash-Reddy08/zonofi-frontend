@@ -87,7 +87,7 @@ export const CustomerFirmAddressView: React.FC<
       postcode: getSellerCustomer?.postalCode || 'N.A.',
       city: getSellerCustomer?.cityName || 'N.A.',
       state: getSellerCustomer?.stateDetails?.name || 'N.A.',
-      country: 'India',
+      country: Strings.INDIA,
       stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
     setPhysicalAddressState(physicalAddress as PhysicalAddress);
@@ -106,7 +106,7 @@ export const CustomerFirmAddressView: React.FC<
       shippingCity: getSellerCustomer?.shippingAddress?.city || 'N.A.',
       shippingState: getSellerCustomer?.shippingAddress?.state || 'N.A.',
       state: getSellerCustomer?.shippingAddress?.state || 'N.A.',
-      country: 'India',
+      country: Strings.INDIA,
       stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
     setShippingAddressState(shippingAddress as ShippingAddress);
@@ -273,7 +273,7 @@ export const CustomerFirmAddressView: React.FC<
         postcode: updatedData.postcode,
         city: updatedData.city,
         state: updatedData.state,
-        country: 'India',
+        country: Strings.INDIA,
         physicalAddress: {
           address1: updatedData.address1,
           address2: updatedData.address2,
@@ -304,7 +304,7 @@ export const CustomerFirmAddressView: React.FC<
         postcode: getSellerCustomer?.postalCode || '',
         city: getSellerCustomer?.cityName || '',
         state: getSellerCustomer?.stateDetails?.name || '',
-        country: 'India',
+        country: Strings.INDIA,
         shippingAddress: updatedData.shippingAddress,
         shippingPostcode: updatedData.shippingPostcode,
         shippingCity: updatedData.shippingCity,
