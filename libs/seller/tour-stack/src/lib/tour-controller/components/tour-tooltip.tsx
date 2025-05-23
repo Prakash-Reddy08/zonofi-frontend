@@ -1,11 +1,12 @@
+import React from 'react';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
 import {
   useAppSelector,
   getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
+import { arrowDirectionMap } from '../constants';
 
 export const TourToolip: React.FC<TooltipRenderProps> = ({
   step,
@@ -19,7 +20,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
   return (
     step?.content && (
       <div className="tour-guide-popup-container" {...tooltipProps}>
-        {!step?.data?.tooltip && (
+        {!(step?.data?.tooltip || step?.data?.showBorder) && (
           <>
             <div className="tour-guide-popup-container-border" />
             <div className="tour-guide-popup-container-header">
@@ -117,11 +118,10 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
                   label={'Skip'}
                   style={{
                     padding: '12px 16px',
-                    borderRadius: '4px',
                     fontSize: '14px',
+                    background: 'transparent',
                     lineHeight: '20px',
-                    background: '#32A7E8',
-                    color: '#FFFFFF',
+                    color: '#32A7E8',
                   }}
                 />
               )}
@@ -183,6 +183,12 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
           >
             {step?.data?.tooltipButton}
           </span>
+        )}
+        {step?.data?.arrowDirection && (
+          <div
+            className="arrow-container"
+            style={{ ...arrowDirectionMap[step?.data?.arrowDirection] }}
+          />
         )}
       </div>
     )

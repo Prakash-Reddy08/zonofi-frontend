@@ -134,6 +134,15 @@
       cursor: pointer;
     }
   }
+
+  .arrow-container {
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 2px;
+    position: absolute;
+    transform: rotate(45deg);
+  }
 }
 
 .modal-container-joyride {

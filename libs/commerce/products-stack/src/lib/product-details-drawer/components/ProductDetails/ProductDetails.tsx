@@ -219,16 +219,19 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <div
               className="product-details-header-right-close-icon product-details-drawer-close-icon tour-product-drawer-close-icon"
               onClick={() => {
-                if (![2, 3].includes(activeTourTooltipIndex)) {
-                  if (isTourActive) {
+                if (isTourActive) {
+                  if (![2, 3].includes(activeTourTooltipIndex)) {
+                    onClose?.();
+                  } else {
                     const checklistItemId = tourDataFromFirebase?.find(
                       (tour) => tour.order === activeTourTooltipIndex
                     )?.id;
                     checklistItemId && updateTourProgress(checklistItemId);
+                    dispatch(
+                      updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
+                    );
                   }
-                  dispatch(
-                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
-                  );
+                } else {
                   onClose?.();
                 }
               }}
@@ -242,6 +245,9 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                 }}
                 className="close-button-product"
               />{' '}
+              {activeTourTooltipIndex === 4 && isTourActive && (
+                <CustomBeacon style={{ top: '85%', left: '50%' }} />
+              )}
             </div>
           </Tooltip>
         </div>
