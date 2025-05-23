@@ -299,7 +299,7 @@ export const ProductsScreen: React.FC = () => {
                   // ListInputItemOptions.cfaInventory,
                   // ListInputItemOptions.stockLevel,
                   ListInputItemOptions.cfa,
-                  ListInputItemOptions.schemeType,
+                  // ListInputItemOptions.schemeType,
                 ],
                 sales: salesView || cfaView,
               }}
