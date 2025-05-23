@@ -58,7 +58,6 @@ interface ChatDrawerForViewCampaignProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
   fileData: fileData;
   selectedCampaignId?: string;
-
 }
 
 export const ChatDrawerForViewCampaign: React.FC<
@@ -70,7 +69,7 @@ export const ChatDrawerForViewCampaign: React.FC<
   clearData,
   setSelectedIds,
   fileData,
-  selectedCampaignId
+  selectedCampaignId,
 }) => {
   const { theme } = useContext(ThemeContext);
   const pagination = useAppSelector(getPaginationKey);
@@ -164,9 +163,7 @@ export const ChatDrawerForViewCampaign: React.FC<
       },
       body: {
         ...(status ? { status } : {}),
-        ...(imagePreview
-          ? { imagePreview }
-          : { }),
+        ...(imagePreview ? { imagePreview } : {}),
         ...(type ? { type } : {}),
       },
     });
@@ -270,63 +267,79 @@ export const ChatDrawerForViewCampaign: React.FC<
         >
           {titleTruncate(item?.name ?? '<Not-Available>', 60)}
         </div>
-        <div className="campaign-screen-date-desc">
-          <CustomSvg
-            svg={SHARED_SVGS.SchedulerIcon}
-            height={16}
-            width={16}
-            colors={{
-              fill: '#8C8C8C',
+        <div
+          style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
+        >
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
             }}
-          />
-          <GetString
-            text={`${
-              item?.startDate && !_.isEmpty(item?.startDate)
-                ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-                    'DD MMM, hh:mm A'
-                  )
-                : '-'
-            } to ${
-              item?.endDate && !_.isEmpty(item?.endDate)
-                ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
-                    'DD MMM YYYY hh:mm A'
-                  )
-                : '-'
-            } `}
-            fontSize="12px"
-            fontColor="#8C8C8C"
-            style={{ whiteSpace: 'nowrap' }}
-          />
-          <div className="campaign-screen-vr-line" />
-          <CustomSvg
-            svg={SHARED_SVGS.CustomersIcon}
-            height={16}
-            width={16}
-            colors={{
-              fill: '#8C8C8C',
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.SchedulerIcon}
+              height={16}
+              width={16}
+              colors={{
+                fill: '#8C8C8C',
+              }}
+            />
+            <GetString
+              text={`${
+                item?.startDate && !_.isEmpty(item?.startDate)
+                  ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+                      'DD MMM, hh:mm A'
+                    )
+                  : '-'
+              } to ${
+                item?.endDate && !_.isEmpty(item?.endDate)
+                  ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
+                      'DD MMM YYYY hh:mm A'
+                    )
+                  : '-'
+              } `}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+              style={{ whiteSpace: 'nowrap' }}
+            />
+          </div>
+
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
             }}
-          />
-          <GetString
-            text={`${item?.customersCount}  `}
-            fontSize="12px"
-            fontColor="#8C8C8C"
-            style={{ whiteSpace: 'nowrap' }}
-          />
-          <div className="campaign-screen-vr-line" />
-          <CustomSvg
-            svg={SHARED_SVGS.ProductIcon}
-            height={16}
-            width={16}
-            colors={{
-              fill: '#8C8C8C',
-            }}
-          />
-          <GetString
-            text={` ${item?.productVariantsCount}`}
-            fontSize="12px"
-            fontColor="#8C8C8C"
-            style={{ whiteSpace: 'nowrap' }}
-          />
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.CustomersIcon}
+              height={16}
+              width={16}
+              colors={{
+                fill: '#8C8C8C',
+              }}
+            />
+            <GetString
+              text={`${item?.customersCount}  `}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+              style={{ whiteSpace: 'nowrap' }}
+            />
+            <div className="campaign-screen-vr-line" />
+            <CustomSvg
+              svg={SHARED_SVGS.ProductIcon}
+              height={16}
+              width={16}
+              colors={{
+                fill: '#8C8C8C',
+              }}
+            />
+            <GetString
+              text={` ${item?.productVariantsCount}`}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+              style={{ whiteSpace: 'nowrap' }}
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -336,7 +349,12 @@ export const ChatDrawerForViewCampaign: React.FC<
     return campaigns.map((item: CampaignItem) => ({
       campaignName: renderCampaignTitle(item),
       type: item?.type === 'ORDER' ? 'order' : 'Enquiry',
-      view: item?.imagePreview === 'LIST' ? 'One Frame' : item?.imagePreview === 'CUSTOM' ? 'Custom' :  'Carousel',
+      view:
+        item?.imagePreview === 'LIST'
+          ? 'One Frame'
+          : item?.imagePreview === 'CUSTOM'
+          ? 'Custom'
+          : 'Carousel',
       createdDate: (
         <span className="comms-font-size-regular">
           {' '}
@@ -437,22 +455,19 @@ export const ChatDrawerForViewCampaign: React.FC<
         <AppliedSiftFilterView
           epochScreenType={EpochScreenType.SEND_CAMPAIGN}
         />
-        
+
         {fetchCampaignsAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
-        ) : (
-          data?.length > 0 ? (
-            <AllInclusiveTable
+        ) : data?.length > 0 ? (
+          <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(data ?? [])}
             headerPaddingLeft={45}
             rowPaddingLeft={45}
             wrapperClassName={'fixActionColumn'}
           />
-          ) : (
-            renderEmptyView()
-          )
-
+        ) : (
+          renderEmptyView()
         )}
       </div>
     </main>

@@ -66,6 +66,7 @@ const campaignInitialState: CampaignDataProps = {
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
+  scheduleId: '',
   campaignType: 'ORDER',
   productView: 'LIST',
   uri: '',
@@ -514,6 +515,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         footerText: selectedTemplate?.footerText,
         postId: '',
         AddId: '',
+        scheduleId: '',
         whatsAddEnabled: false,
         scheduleEnable: false,
         startDate: '',
@@ -669,7 +671,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
       formData.append(
         'repeatType',
-        campaignData?.campaignFrequency?.repeatType ?? ''
+        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? ''
       );
 
       if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {

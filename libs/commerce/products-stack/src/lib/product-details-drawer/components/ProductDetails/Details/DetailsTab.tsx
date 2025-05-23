@@ -86,7 +86,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               <div className="details-tab-item">
                 <div className="details-tab-item-header">
                   <span className="details-tab-item-header-heading primary-font-semibold">
-                    {`Active Scheme(s)`}
+                    {`Active Schemes`}
                   </span>
                 </div>
                 <div className="details-tab-item-scheme-container scheme-open">
@@ -196,7 +196,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               <div className="details-tab-item">
                 <div className="details-tab-item-header">
                   <span className="details-tab-item-header primary-font-semibold">
-                    {`Scheme(s)`}
+                    {`Schemes`}
                   </span>
                 </div>
 
@@ -329,12 +329,25 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                                 </span>
                                 <span>{item?.maxQtyASC || '-'}</span>
                               </div>
-                              <div className="details-tab-item-scheme-container-body-slab-item">
-                                <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
-                                  Free Qty
-                                </span>
-                                <span>{item?.freeQtyASC || '-'}</span>
-                              </div>
+                              {
+                                item?.promotionType === 'product_discount' ? (
+                                  <div className="details-tab-item-scheme-container-body-slab-item">
+                                  <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
+                                    Discount(%)
+                                  </span>
+                                  <span>{item?.promotion || '-'}</span>
+                                </div>
+                                ) : (
+                                  <div className="details-tab-item-scheme-container-body-slab-item">
+                                  <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
+                                    Free Qty
+                                  </span>
+                                  <span>{item?.freeQtyASC || '-'}</span>
+                                </div>
+                                )
+                                
+                              }
+                         
                             </div>
                           </div>
                         )}
