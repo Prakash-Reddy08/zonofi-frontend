@@ -1,8 +1,7 @@
 import { hash } from '@zonofi/common';
 import { CategoryFilterItem } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { TouchableOpacity } from 'react-native';
-import { Tag } from '../common';
+import { Tag, TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
 
 type CategoryProps = {
@@ -18,12 +17,13 @@ export const CategoryTagList: React.FC<CategoryProps> = ({
   const remaining = items.length - 2;
   const onPress = () => setIsExpanded((prev) => !prev);
   return (
-    <TouchableOpacity
+    <TouchableEvent
+      activeOpacity={0.7}
       disabled={remaining <= 0}
       onPress={onPress}
       style={[
         globalStyles.flexRowAlCenter,
-        globalStyles.gap2,
+        globalStyles.gap4,
         globalStyles.flexWrap,
       ]}
     >
@@ -31,13 +31,18 @@ export const CategoryTagList: React.FC<CategoryProps> = ({
         const backGrounds = colors['lightTheme'].categoryTagBg;
         const bgColor =
           backGrounds[hash(category.categoryName, backGrounds.length)];
+
+        const tagTextColors = colors['lightTheme'].categoryTagText;
+        const textColor =
+          tagTextColors[hash(category.categoryName, tagTextColors.length)];
+
         return (
           <Tag
             key={index}
             text={category.categoryName}
             backgroundColor={bgColor}
-            textColor={colors['lightTheme'].black}
-            font={globalStyles.ttHovesRegular10}
+            textColor={textColor}
+            font={globalStyles.ttHovesMedium10}
           />
         );
       })}
@@ -47,9 +52,9 @@ export const CategoryTagList: React.FC<CategoryProps> = ({
           text={`+${remaining}`}
           backgroundColor={colors['lightTheme'].snowColor}
           textColor={colors['lightTheme'].black}
-          font={globalStyles.ttHovesRegular10}
+          font={globalStyles.ttHovesMedium10}
         />
       )}
-    </TouchableOpacity>
+    </TouchableEvent>
   );
 };

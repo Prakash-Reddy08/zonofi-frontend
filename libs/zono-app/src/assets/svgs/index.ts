@@ -9,6 +9,7 @@ import Calendar from './calendar.svg';
 import Bell from './bell.svg';
 import FreeOffer from './free-offer.svg';
 import DiscountOffer from './discount-offer.svg';
+import DiscountOfferGreen from './discount_offer_green.svg';
 import NoProduct from './no-product.svg';
 import Verified from './verified.svg';
 import Warning from './warning.svg';
@@ -367,6 +368,7 @@ export const SVGS = {
   Bell,
   FreeOffer,
   DiscountOffer,
+  DiscountOfferGreen,
   NoProduct,
   HorizontalLogo: ZoTokLogo,
   Verified,

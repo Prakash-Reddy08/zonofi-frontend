@@ -41,7 +41,7 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
       ) : promotionType === SchemeTypes.BUYXGETY ? (
         <SVGS.FreeOffer />
       ) : (
-        <SVGS.DiscountOffer />
+        <SVGS.DiscountOfferGreen />
       )}
     </View>
   );
@@ -55,7 +55,7 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
       iconLeft={icon}
       variant="small"
       iconStyle={styles.tagIcon}
-      font={[globalStyles.ttHovesRegular12, globalStyles.lineHeight16]}
+      font={[globalStyles.ttHovesMedium12, globalStyles.lineHeight16]}
     />
   );
 };
