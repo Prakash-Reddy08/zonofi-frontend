@@ -5,7 +5,7 @@ $text-color: black;
   padding: 0;
   margin: 0;
 
-  .close-button {
+  .close-button-customer {
     background: none;
     border: none;
     color: #6b7280;
@@ -18,7 +18,7 @@ $text-color: black;
 
     &:hover {
       color: $text-color;
-      background-color: #EBF6FD;
+      background-color: #ebf6fd;
       color: $primary-color;
     }
   }
@@ -28,7 +28,9 @@ $text-color: black;
   padding: 0;
   margin: 0;
 
-  .edit-button {
+  position: relative;
+
+  .edit-button-customer {
     background: none;
     border: none;
     color: #6b7280;
@@ -41,8 +43,15 @@ $text-color: black;
 
     &:hover {
       color: $text-color;
-      background-color: #EBF6FD;
+      background-color: #ebf6fd;
       color: $primary-color;
     }
   }
+}
+
+.customer-details-drawer-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: hidden;
 }

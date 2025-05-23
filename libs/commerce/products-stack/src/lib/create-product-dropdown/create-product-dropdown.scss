@@ -1,11 +1,56 @@
-  @media screen and (max-width: 1440px) {
-      .product-button {
-          font-size: 14px!important;
-      }
+@media screen and (max-width: 1440px) {
+  .product-button {
+    font-size: 14px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .product-button {
+    font-size: 16px !important;
+  }
+}
+
+.clear-filter-btn {
+  width: 110px;
+  background-color: transparent;
+  border: 1px solid #32a7e8;
+  color: #32a7e8;
+
+  &:hover {
+    background-color: #ebf6fd;
+  }
+}
+
+.create-customer-button {
+  position: relative;
+}
+
+.create-product-pop-up {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  width: 220px;
+  top: 100%;
+  left: 0;
+
+  background-color: rgb(255, 255, 255);
+  border-width: 1px;
+  border-color: rgb(223, 224, 224);
+  border-radius: 6px;
+  border-style: solid;
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  &-item {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 16px;
+    flex-direction: row;
   }
 
-  @media screen and (min-width: 1441px) {
-      .product-button {
-          font-size: 16px!important;
-      }
+  &-item:hover {
+    background-color: #e8f4fb;
   }
+}

@@ -40,9 +40,11 @@ export const useUpdateLastVisitedTime = () => {
     channelId,
     isCustomerThread,
   }: LastVisitRequest) => {
-    post({ channels: [channelId], sellerWorkspaceId: workspaceId });
-    if (!isCustomerThread) {
-      updateLastVisitOnPubnub(channelId);
+    if (!isEmpty(channelId)) {
+      post({ channels: [channelId], sellerWorkspaceId: workspaceId });
+      if (!isCustomerThread) {
+        updateLastVisitOnPubnub(channelId);
+      }
     }
   };
 

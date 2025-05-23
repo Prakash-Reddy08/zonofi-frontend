@@ -548,7 +548,6 @@ export const AssignCustomerToTeamMember: React.FC<
           }}
           search={{
             handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
             searchData: customerSearchListRes?.data?.customers ?? [],
             showSearchCard: showSearchCard,
             isLoading: customerSearchListRes?.isLoading,

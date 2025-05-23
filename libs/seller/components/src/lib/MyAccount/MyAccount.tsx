@@ -10,6 +10,8 @@ import {
   ErrorVariants,
   useLazyGetPaymentStatusQuery,
   BillingAndPlanDetailsResponse,
+  useLazyGetWorkspaceQuery,
+  useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Dimensions } from 'react-native';
@@ -31,6 +33,7 @@ import { TopUpStatusModal } from './components/top-up-status-modal';
 import { TopUpModalDetails } from './components/topUpModalDetails';
 import { getFormattedAmount } from '@zonofi/common';
 import { ManageAccount } from '../ManageAccount/manage-account';
+import { Credits } from './Credits/Credits';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -86,6 +89,8 @@ export const MyAccount: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
+  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
+  const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [selectedMessageAmount, setSelectedMessageAmount] = useState<
     string | null
   >(null);
@@ -97,6 +102,7 @@ export const MyAccount: React.FC = () => {
   const [details, setDetails] = useState({
     timeZone: '',
     currency: '',
+    language: '',
   });
   const [firmDetails, setFirmDetails] = useState({
     gstin: '',
@@ -167,6 +173,7 @@ export const MyAccount: React.FC = () => {
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
       currency: workspaceData?.defaultCurrencyCode ?? undefined,
+      language: workspaceData?.isoLanguageCode === 'hi' ? 'Hindi' : 'English',
     });
   };
 
@@ -216,6 +223,39 @@ export const MyAccount: React.FC = () => {
       setPaymentStatusModal(true);
     }
   }, [paymentStatusRes]);
+
+  useEffect(() => {
+    const firmDetaisLanguageConfig =
+      firmDetails.language === 'English' ? 'en' : 'hi';
+    if (
+      firmDetails.gstin !== workspaceData?.businessDetails?.gstin ||
+      firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
+      firmDetails.firmName !== workspaceData?.spaceName ||
+      firmDetails.companyRefCode !==
+        workspaceData?.businessDetails?.companyRefCode ||
+      firmDetails.spaceName !== workspaceData?.businessDetails?.legalName ||
+      firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
+      firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
+      firmDetails.physicalAddress.city !== physicalAddress?.city ||
+      firmDetails.physicalAddress.state !== physicalAddress?.state ||
+      details.timeZone !== workspaceData?.timeZone ||
+      details.currency !== workspaceData?.defaultCurrencyCode ||
+      firmDetaisLanguageConfig !== workspaceData?.isoLanguageCode ||
+      _.isNull(physicalAddress)
+    ) {
+      // setIsworkspaceUpdated(true);
+    } else {
+      // setIsworkspaceUpdated(false);
+    }
+  }, [firmDetails, details]);
+
+  useEffect(() => {
+    if (userData.firstName !== userDetails.username) {
+      // setIsUserUpdated(true);
+    } else {
+      // setIsUserUpdated(false);
+    }
+  }, [userDetails]);
 
   useEffect(() => {
     setFirmDetailsValues();
@@ -282,12 +322,15 @@ export const MyAccount: React.FC = () => {
         companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
+        // communicationHierarchy: hierarchy.communicationHierarchy,
         spaceName: firmDetails.firmName,
         companyEmail: firmDetails.firmEmail,
-        gstin: firmDetails.gstin,
-        ...(firmDetails?.language
-          ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
-          : {}),
+        // routeHierarchy: hierarchy.routeHierarchy,
+        ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
+        isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
+        // ...(firmDetails?.language
+        //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
+        //   : {}),
       });
     }
   };
@@ -307,6 +350,7 @@ export const MyAccount: React.FC = () => {
       workspaceId,
       defaultCurrencyCode: details.currency,
       timeZone: details.timeZone,
+      isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
     });
   };
   const { accountBalance } = useMemo(() => {
@@ -316,14 +360,6 @@ export const MyAccount: React.FC = () => {
       ...data,
     };
   }, [getCreditAndBillilngAPIResponse.data]);
-
-  const address = useMemo(() => {
-    const addressObj = workspaceData?.businessDetails?.physicalAddress;
-    const address = `${addressObj?.address1}, ${addressObj?.address2 ?? ''}, ${
-      addressObj?.city
-    }, ${addressObj?.state} - ${addressObj?.pincode}`;
-    return address;
-  }, [workspaceData?.businessDetails?.physicalAddress]);
 
   useEffect(() => {
     if (
@@ -340,6 +376,8 @@ export const MyAccount: React.FC = () => {
         })
       );
       onCloseModal();
+      // setIsworkspaceUpdated(false);
+      fetchWorkspace();
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
         showToast({
@@ -380,11 +418,28 @@ export const MyAccount: React.FC = () => {
     console.log('paymentSuccess: ', paymentSuccess);
   }, [paymentProcessing, paymentSuccess]);
 
-  const MyAccountSection = () => {
+  const myAccountSection = () => {
     return (
-      <div className="my-account-section">
+      <div className="myAccountSection">
         <div className="cards-container">
           <div className="cardstyle_sec">
+            {/* <ScrollView
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="always"
+          contentContainerStyle={[styles.container]}
+          scrollEnabled={
+            (effects.showCurrency && !_.isEmpty(details.currency)) ||
+              (effects.showHierarchy &&
+                !_.isEmpty(hierarchy.communicationHierarchy)) ||
+              (effects.showRoutesHierarchy &&
+                !_.isEmpty(hierarchy.routeHierarchy)) ||
+              (showState && !_.isEmpty(firmDetails.physicalAddress.state)) ||
+              (effects.showTimeZone && !_.isEmpty(details.timeZone)) ||
+              modal
+              ? false
+              : true
+          }
+        > */}
             <div className="companyDetails_sec">
               <div className="company-profile">
                 <Profile
@@ -392,42 +447,93 @@ export const MyAccount: React.FC = () => {
                   setDetails={setUserDetails}
                   details={userDetails}
                   setIsSaveActive={setIsSaveActive}
+                  // setModal={setModal}
                 />
               </div>
-
+              {/* <FirmDetails
+              firmDetails={firmDetails}
+              setFirmDetails={setFirmDetails}
+              setIsSaveActive={setIsSaveActive}
+              addressErrorMsg={addressErrorMsg}
+              setAddressErrorMsg={setAddressErrorMsg}
+              screenWidth={screenWidth}
+              isGstinDisabled={isGstinDisabled}
+            />
+            <FirmAddress
+              workspaceData={workspaceData}
+              firmDetails={firmDetails}
+              setFirmDetails={setFirmDetails}
+              setEffects={setEffects}
+              setIsSaveActive={setIsSaveActive}
+              setShowState={setShowState}
+              showState={showState}
+              addressErrorMsg={addressErrorMsg}
+              setAddressErrorMsg={setAddressErrorMsg}
+              screenWidth={screenWidth}
+            />
+            <FirmLicense
+              workspaceData={workspaceData}
+              screenWidth={screenWidth}
+            /> */}
               <CompanyDetails
                 companyName={workspaceData?.spaceName}
                 tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={address}
+                address={
+                  workspaceData?.businessDetails?.physicalAddress?.formatted
+                }
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
               />
             </div>
             <div className="contactDetails_sec">
+              {/* <UserProfile
+              setIsSaveActive={setIsSaveActive}
+              userDetails={userDetails}
+              setUserDetails={setUserDetails}
+              setModal={setModal}
+              addressErrorMsg={addressErrorMsg}
+              setAddressErrorMsg={setAddressErrorMsg}
+              screenWidth={screenWidth}
+            /> */}
               <ContactDetails
-                name={user?.firstName || '-'}
-                phoneNumber={`+${user?.mobile?.slice(
+                name={userData?.firstName}
+                phoneNumber={`+${userData?.mobile?.slice(
                   1,
-                  user?.mobile?.length - 10
-                )} ${user?.mobile?.slice(3)}`}
-                email={user?.email}
+                  userData?.mobile?.length - 10
+                )} ${userData?.mobile?.slice(3)}`}
+                email={userData?.email}
                 isVerified={true}
                 onEdit={openContactEdit}
               />
             </div>
             <div className="otherDetails_sec">
+              {/* <TimeZoneAndHierarchyDetails
+              workspaceData={workspaceData}
+              setEffects={setEffects}
+              setDetails={setDetails}
+              details={details}
+              setHierarchy_={setHierarchy}
+              setShowState={setShowState}
+              setIsSaveActive={setIsSaveActive}
+              screenWidth={screenWidth}
+            /> */}
               <OtherDetails
                 onEdit={openOtherDetailsEdit}
                 timeZone={workspaceData?.timeZone}
                 currency={workspaceData?.defaultCurrencyCode}
+                language={workspaceData?.isoLanguageCode}
               />
             </div>
+
+            {/* </ScrollView> */}
+            {/* {renderButton()} */}
           </div>
           <div className="myPlanCredit_sec">
             <MyPlanCreditsData
+              setSelectedTab={setSelectedTab}
               getCreditAndBillilngAPIResponse={getCreditAndBillilngAPIResponse}
               setIsTopUpModalOpen={setIsTopUpModalOpen}
             />
@@ -453,6 +559,7 @@ export const MyAccount: React.FC = () => {
               setIsSaveActive={setIsSaveActive}
               userDetails={userDetails}
               setUserDetails={setUserDetails}
+              // setModal={setModal}
               addressErrorMsg={addressErrorMsg}
               setAddressErrorMsg={setAddressErrorMsg}
               isOpen={true}
@@ -470,7 +577,6 @@ export const MyAccount: React.FC = () => {
               isSaving={updateWorkspaceDetailsResponse?.isLoading}
             />
           ) : null)}
-
         <TopUpModalDetails
           isOpen={isTopUpModalOpen}
           onClose={() => setIsTopUpModalOpen(false)}
@@ -494,6 +600,7 @@ export const MyAccount: React.FC = () => {
           selectedMessageAmount={selectedMessageAmount}
           setSelectedMessageAmount={setSelectedMessageAmount}
         />
+        spaceName
         {paymentProcessing && <TopUpPaymentLoader />}
         {paymentStatusModal && (
           <TopUpStatusModal
@@ -516,17 +623,6 @@ export const MyAccount: React.FC = () => {
     );
   };
 
-  const renderTab = () => {
-    switch (selectedTab) {
-      case 0:
-        return <MyAccountSection />;
-      case 1:
-        return <ManageAccount />;
-      default:
-        return null;
-    }
-  };
-
   return (
     <div className="account-page">
       <div className="tabs-wrapper">
@@ -540,7 +636,174 @@ export const MyAccount: React.FC = () => {
         />
         <div className="horizontal-line"></div>
       </div>
-      {renderTab()}
+      {selectedTab === 0 ? (
+        <div className="my-account-section">
+          <div className="cards-container">
+            <div className="cardstyle_sec">
+              <div className="companyDetails_sec">
+                <div className="company-profile">
+                  <Profile
+                    userData={userData}
+                    setDetails={setUserDetails}
+                    details={userDetails}
+                    setIsSaveActive={setIsSaveActive}
+                  />
+                </div>
+
+                <CompanyDetails
+                  companyName={workspaceData?.spaceName}
+                  tradeName={workspaceData?.businessDetails?.legalName}
+                  gstin={workspaceData?.businessDetails?.gstin}
+                  validTill={workspaceData?.gstValidityEndDate ?? '-'}
+                  address={
+                    workspaceData?.businessDetails?.physicalAddress?.address1
+                  }
+                  email={workspaceData?.businessDetails.companyEmail || '-'}
+                  referenceCode={workspaceData?.code || '-'}
+                  onEdit={openCompanyEdit}
+                />
+              </div>
+              <div className="contactDetails_sec">
+                <ContactDetails
+                  name={user?.firstName || '-'}
+                  phoneNumber={`+${user?.mobile?.slice(
+                    1,
+                    user?.mobile?.length - 10
+                  )} ${user?.mobile?.slice(3)}`}
+                  email={user?.email}
+                  isVerified={true}
+                  onEdit={openContactEdit}
+                />
+              </div>
+              <div className="otherDetails_sec">
+                <OtherDetails
+                  onEdit={openOtherDetailsEdit}
+                  timeZone={workspaceData?.timeZone}
+                  currency={workspaceData?.defaultCurrencyCode}
+                  language={workspaceData?.isoLanguageCode}
+                />
+              </div>
+            </div>
+            <div className="myPlanCredit_sec">
+              <MyPlanCreditsData
+                getCreditAndBillilngAPIResponse={
+                  getCreditAndBillilngAPIResponse
+                }
+                setIsTopUpModalOpen={setIsTopUpModalOpen}
+                setSelectedTab={setSelectedTab}
+              />
+            </div>
+          </div>
+          {modalState.isOpen &&
+            (modalState.modalType === 'CompanyEdit' ? (
+              <CompanyEditModal
+                firmDetails={firmDetails}
+                setFirmDetails={setFirmDetails}
+                setIsSaveActive={setIsSaveActive}
+                addressErrorMsg={addressErrorMsg}
+                setAddressErrorMsg={setAddressErrorMsg}
+                screenWidth={screenWidth}
+                isGstinDisabled={isGstinDisabled}
+                isOpen={true}
+                onClose={onCloseModal}
+                onSave={saveFirmDetails}
+                isSaving={updateWorkspaceDetailsResponse?.isLoading}
+              />
+            ) : modalState.modalType === 'ContactEdit' ? (
+              <ContactEditModal
+                setIsSaveActive={setIsSaveActive}
+                userDetails={userDetails}
+                setUserDetails={setUserDetails}
+                addressErrorMsg={addressErrorMsg}
+                setAddressErrorMsg={setAddressErrorMsg}
+                isOpen={true}
+                onClose={onCloseModal}
+                onSave={saveUserProfile}
+                isSaving={updateUserResponse?.isLoading}
+              />
+            ) : modalState.modalType === 'OtherEdit' ? (
+              <OtherDetailsEditModal
+                isOpen={true}
+                onClose={onCloseModal}
+                setDetails={setDetails}
+                details={details}
+                onSave={saveOtherDetails}
+                isSaving={updateWorkspaceDetailsResponse?.isLoading}
+              />
+            ) : null)}
+
+          <TopUpModalDetails
+            isOpen={isTopUpModalOpen}
+            onClose={() => setIsTopUpModalOpen(false)}
+            onConfirm={(amount) => {
+              console.log('Top up with:', amount);
+              setIsTopUpModalOpen(false);
+              // handle actual top-up logic
+            }}
+            amount={topUpAmount}
+            setAmount={setTopUpAmount}
+            availableMessageCredits={getFormattedAmount(
+              accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                ?.amount
+            )}
+            availableOrderCredits={getFormattedAmount(
+              accountBalance?.find((x) => x?.balanceType === 'transactions')
+                ?.amount
+            )}
+            selectedOrderAmount={selectedOrderAmount}
+            setSelectedOrderAmount={setSelectedOrderAmount}
+            selectedMessageAmount={selectedMessageAmount}
+            setSelectedMessageAmount={setSelectedMessageAmount}
+          />
+          {paymentProcessing && <TopUpPaymentLoader />}
+          {paymentStatusModal && (
+            <TopUpStatusModal
+              paymentSuccess={paymentSuccess}
+              closeModal={() => {
+                setPaymentStatusModal(false);
+                navigate('/admin/myAccount/firmDetails', { replace: true });
+              }}
+              onClickSuccess={() => {
+                setPaymentStatusModal(false);
+                navigate('/admin/myAccount/firmDetails', { replace: true });
+                getCreditAndBillilngAPICall();
+              }}
+              retryPayment={retryPayment}
+              selectedMessageAmount={selectedMessageAmount}
+              selectedOrderAmount={selectedOrderAmount}
+            />
+          )}
+        </div>
+      ) : selectedTab === 1 ? (
+        <div className="credits-section">
+          <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
+          <TopUpModalDetails
+            isOpen={isTopUpModalOpen}
+            onClose={() => setIsTopUpModalOpen(false)}
+            onConfirm={(amount) => {
+              console.log('Top up with:', amount);
+              setIsTopUpModalOpen(false);
+              // handle actual top-up logic
+            }}
+            amount={topUpAmount}
+            setAmount={setTopUpAmount}
+            availableMessageCredits={getFormattedAmount(
+              accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                ?.amount
+            )}
+            availableOrderCredits={getFormattedAmount(
+              accountBalance?.find((x) => x?.balanceType === 'transactions')
+                ?.amount
+            )}
+            selectedOrderAmount={selectedOrderAmount}
+            setSelectedOrderAmount={setSelectedOrderAmount}
+            selectedMessageAmount={selectedMessageAmount}
+            setSelectedMessageAmount={setSelectedMessageAmount}
+          />
+        </div>
+      ) : (
+        <ManageAccount />
+      )}
     </div>
   );
 };

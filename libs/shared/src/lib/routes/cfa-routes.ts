@@ -34,6 +34,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   UPLOAD_ORDER_SELECT_CUSTOMER: '/admin/orders/place-order/select-customer',
   UPLOAD_RETURN_SELECT_CUSTOMER: '/admin/returns/create-return/select-customer',
   CUSTOMERS_LIST: '/admin/customers',
+  SYNC_CUSTOMERS: '/admin/customers/sync',
   // DIVISIONS_LIST: '/admin/divisions',
   PRICE_LIST: '/admin/priceList',
   CAMPAIGN_LIST: '/admin/campaigns',
@@ -70,6 +71,7 @@ export const CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
   CREATE_SCHEME_VIEW: (id: number) => `/admin/catalog/schemes/create?id=${id}`,
+  SCHEME_VIEW_DETAILS: (id: number) => `/admin/catalog/schemes/create?schemeId=${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/admin/orders/poFiles/${id}`,

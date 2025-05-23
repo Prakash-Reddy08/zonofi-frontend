@@ -16,6 +16,7 @@ import {
   SendDispatchNoteScreen,
   SendLedgerScreen,
   SendOrderReceiptScreen,
+  SendPaymentReceiptScreen,
   UploadDispatchScreen,
   UploadInvoiceScreen,
 } from '../screens';
@@ -101,6 +102,10 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.SEND_DISPATCH_NOTE_SCREEN}
           component={SendDispatchNoteScreen}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.SEND_PAYMENT_RECEIPT_SCREEN}
+          component={SendPaymentReceiptScreen}
         />
       </Stack.Navigator>
     </ErrorBoundary>

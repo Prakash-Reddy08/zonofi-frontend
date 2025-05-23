@@ -1,4 +1,4 @@
-import  React, { useContext } from 'react';
+import React, { useContext } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -8,8 +8,10 @@ import {
   ListInputItemOptions,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { 
+import {
   AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -26,6 +28,7 @@ export const DispatchNoteTableScreen = () => {
   const {
     pageNo,
     pageSize,
+    searchKey,
     selectedId,
     isOpenDeatilsDrawer,
     columns,
@@ -185,11 +188,31 @@ export const DispatchNoteTableScreen = () => {
         />
         <AppliedSmartFilterView />
       </div>
-      <div style={{ flex: 1, overflow: 'hidden' }}>
-        {dispatchNoteListRes.isFetching ? (
+      <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+        {dispatchNoteListRes.isFetching ||
+        dispatchNoteListRes?.isUninitialized ? (
           <div style={{ height: '100vh', display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
+        ) : dispatchNoteData?.length === 0 ? (
+          searchKey ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any dispatch note matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoDispatchImage}
+              heading={'No Dispatch Notes Available'}
+              text="You don’t have any dispatch notes yet."
+            />
+          )
         ) : (
           <AllInclusiveTable
             customStyles={{

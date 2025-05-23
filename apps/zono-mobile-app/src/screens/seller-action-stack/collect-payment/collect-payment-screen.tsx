@@ -32,6 +32,7 @@ import {
   ChannelDetails,
   getCurrentChannel,
   updateAllSelectedItem,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 

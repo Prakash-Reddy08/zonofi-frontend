@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, Platform } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   InvoicesList,
   CustomerDetails_,
@@ -12,7 +11,7 @@ import {
 } from '@zonofi/commerce-invoices-stack';
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
@@ -31,7 +30,6 @@ import {
   getAppliedFilters,
   getSearchKey,
   Invoice,
-  PaymentInvoicesPayloadProps,
   updateSearchKey,
   useAppSelector,
   useLazyGetDaybookSummaryQuery,
@@ -40,41 +38,36 @@ import {
   getPrincipalWorkspaceDetails,
   useGetLoggedInUserType,
   InvoiceRequest,
-  TrackEventType,
   useTrackEventMutation,
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
   ColumnConfig,
   updateChatActionDrawer,
-  actionToastContent,
   MultiToastType,
   updateActionToastData,
   updateActionToastDataVisibility,
   getActionToastData,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
-  SendPaymentRequest,
   MultiToast,
 } from '@zonofi/seller-design-system';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './invoice.scss';
 import DispatchNoteScreen from '../dispatch-note/dispatch-note-screen';
-import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
-import uuid from 'react-native-uuid';
+import { ChatActionType, MessageType } from '@zonofi/common';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { custom } from 'zod';
 import {
   ChatActionViewInvoiceDrawer,
   ChatActionSendPaymentRequest,
   PaymentReminderDrawer,
   SendInvoiceDrawer,
 } from '@zonofi/commerce-common';
-import { ZoToast, ZoTooltip } from '@zonofi/zo-components';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { Tooltip } from '@mui/material';
 import { principalInvoiceScreenConfig } from '../principalInvoiceConfig';
 interface searchInvoice {
@@ -218,7 +211,7 @@ export const InvoicesScreen: React.FC = () => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
-  const invoiceConfig =principalInvoiceScreenConfig
+  const invoiceConfig = principalInvoiceScreenConfig;
   const columnKey =
     loggedInUserType === 'distributor'
       ? 'customerInvoice'
@@ -636,7 +629,9 @@ export const InvoicesScreen: React.FC = () => {
               flexDirection: 'column',
             }}
           >
-            {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
+            {invoicesResponse?.isUninitialized ||
+            invoicesResponse?.isFetching ||
+            searchEnterResponse?.isFetching ? (
               <TableSkeleton columnCount={5} />
             ) : listData?.length > 0 ? (
               <InvoicesList
@@ -659,10 +654,47 @@ export const InvoicesScreen: React.FC = () => {
                 setOpenSendInvoiceDrawer={setOpenSendInvoiceDrawer}
                 setSelectedInvoiceId={setSelectedInvoiceId}
               />
+            ) : appliedFilters &&
+              !isEmpty(
+                Object.entries(appliedFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant invoice.'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      dispatch(clearAppliedFilter());
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
+              />
+            ) : isSearchShow ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any Invoices matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
             ) : (
               <EmptyViewNew
                 imageUrl={SHARED_PNGS.NoInvoicesImage}
-                text={'No Invoices to show'}
+                heading={'No Invoices Available'}
+                text={
+                  'No invoices available yet. This section will display uploaded invoices and their status for tracking collections and dues'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
               />
             )}
             {actionDrawer?.type === ChatActionType.SEND_INVOICES && (

@@ -147,7 +147,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     selectedLanguage,
     setSelectedLanguage,
     handleKeyEnter,
-    isNoRecords
+    isNoRecords,
   } = useTemplates();
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
@@ -1679,8 +1679,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
       </div>
     );
   };
-
-
 
   const renderTemplateView = () => (
     <main className="chat-drawer-main create-campaign-container">

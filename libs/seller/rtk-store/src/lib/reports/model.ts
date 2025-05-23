@@ -440,6 +440,7 @@ export interface CustomerCfaReportRequest {
   pageSize?: number;
   cfaIds?: string[];
   slot?: string[];
+  inviteIds?: string[];
   filters?: {
     cfaIds?: string[];
     customerIds?: string[];
@@ -1087,6 +1088,7 @@ export interface SalesTeamCheckinReportDownloadRequest {
   filters: {
     customerIds: string[];
     teamMemberIds: string[];
+    range: number;
   };
 }
 
@@ -1318,6 +1320,7 @@ export interface SegmentAnalysisResponse {
   id: string;
   currPercent: string;
   percentInc: string;
+  companyName?: string;
 }
 
 export interface AppliedFilterItem {

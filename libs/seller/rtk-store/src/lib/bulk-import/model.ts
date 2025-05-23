@@ -429,6 +429,7 @@ export enum ListErpUploadsStatus {
   EXTRACTED = 'EXTRACTED',
   TRANSFORMED = 'TRANSFORMED',
   ANALYSED = 'ANALYSED',
+  NO_DATA_FOUND = 'NO_DATA_FOUND',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -940,4 +941,118 @@ export interface GetErpSyncSettingResponse {
   priceLevel: string;
   erpSystemCode: string;
   includeProductCategories: boolean;
+}
+
+export enum AppListCodes {
+  ZOHO = 'ZOHO',
+  CUSTOM = 'CUSTOM',
+  ZOSYNC = 'ZOSYNC',
+  TALLY = 'TALLY',
+  SHOPIFY = 'SHOPIFY',
+  ODOO = 'ODOO',
+  RAZORPAY = 'RAZORPAY',
+  GOOGLESHEETS = 'GOOGLESHEETS',
+  ZOTOKAPIS = 'ZOTOKAPIS',
+}
+export interface GetAppsListResponse {
+  id: string;
+  subscriptionId: string;
+  name: string;
+  code: string;
+  subtitle?: string;
+  logo: string;
+  description?: string;
+  landingPage: any;
+  attributes: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy: string;
+  isSubscribed: boolean;
+}
+
+export interface UninstallAppResponse {
+  id: string;
+  subscriptionId: string;
+  name: string;
+  code: string;
+  subtitle: string;
+  logo: string;
+  description: string;
+  landingPage: any;
+  attributes: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy: string;
+  isSubscribed: boolean;
+}
+
+export interface InstallAppResponse {
+  id: string;
+  subscriptionId: string;
+  name: string;
+  code: string;
+  subtitle: string;
+  logo: string;
+  description: string;
+  landingPage: any;
+  attributes: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy: string;
+  isSubscribed: boolean;
+}
+
+export interface GetCredentialsResponse {
+  records: {
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    clientId: string;
+    userId: string;
+    teamMember?: {
+      employeeName: string;
+      employeeCode: string;
+    };
+    attributes?: {
+      download?: {
+        link: string;
+        version: string;
+      }[];
+    };
+    isActive: boolean;
+  }[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface GenerateCredentialResponse {
+  clientId: string;
+  clientSecret: string;
+  workspaceId: string;
+}
+
+export interface ChangeApiKeyStatusResponse {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  message: {
+    message: string;
+    error: string;
+    statusCode: number;
+  };
+}
+
+export interface DeleteApiKeyResponse {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  message: {
+    message: string;
+    error: string;
+    statusCode: number;
+  };
 }

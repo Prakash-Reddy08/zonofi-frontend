@@ -5,24 +5,19 @@ export const cfaColumnConfig: Record<any, ColumnConfig> = {
       name: 'CFA Name & Code',
       field: 'multiLine',
     },
-    status: {
-      name: 'Status',
-      field: 'customerListStatusTag',
-    },
     mobile: {
       name: 'Mobile Number',
     },
     city: {
-      name: 'City',
-    },
-    state: {
-      name: 'State',
+      name: 'City & State',
+      field: 'multiLine',
     },
     pincode: {
       name: 'Pincode',
     },
     action: {
       name: '',
+      alignment: 'flex-end',
       isComponent: true,
     },
 };

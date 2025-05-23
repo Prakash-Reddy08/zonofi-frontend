@@ -117,6 +117,7 @@ export interface CreateSellerRequest {
   gstIn?: string;
   spaceName: string;
   companyName?: string;
+  mobile?: string;
   address: {
     address1: string;
     address2: string;

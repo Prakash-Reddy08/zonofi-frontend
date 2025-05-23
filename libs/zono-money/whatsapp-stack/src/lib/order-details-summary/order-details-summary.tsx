@@ -29,16 +29,16 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
     {
       name: 'Order Amount',
-      value: getFormattedAmount(orderDetails?.total + orderDetails?.discount),
+      value: getFormattedAmount(orderDetails?.total),
     },
     {
       name: 'Scheme Savings',
-      value: getFormattedAmount(orderDetails?.discount),
+      value: getFormattedAmount(-(orderDetails?.discount || 0)),
       color: '#2ABB7F',
     },
     {
       name: 'Gross Amount',
-      value: getFormattedAmount(orderDetails?.total),
+      value: getFormattedAmount(orderDetails?.total - orderDetails?.discount),
     },
     {
       name: 'GST Tax',

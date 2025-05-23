@@ -89,12 +89,15 @@ const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
 
 const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
   [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
-    'https://app.zono.money/{{catalogue_url}}',
-  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'https://app.zono.money/{{product_url}}',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://app.zono.money/{{order_url}}',
+    'https://mobile.zotok.ai/{{catalogue_url}}',
+  [ButtonURLSubTypeEnum.VIEW_PRODUCT]:
+    'https://mobile.zotok.ai/{{product_url}}',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]:
+    'https://mobile.zotok.ai/{{order_url}}',
   [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
-    'https://app.zono.money/{{campaign_url}}',
-  [ButtonURLSubTypeEnum.REORDER]: 'https://app.zono.money/{{reorder_url}}',
+    'https://mobile.zotok.ai/{{campaign_url}}',
+  [ButtonURLSubTypeEnum.REORDER]:
+    'https://mobile.zotok.ai/{{reorder_url}}',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
 };
 
