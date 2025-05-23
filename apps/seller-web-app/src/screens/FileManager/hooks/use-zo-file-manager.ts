@@ -15,7 +15,6 @@ import {
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
-import './zo-file-manager.scss';
 import { toast } from 'react-toastify';
 
 export const useZoFileManager = () => {
