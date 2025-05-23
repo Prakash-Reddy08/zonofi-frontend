@@ -6,19 +6,19 @@ import {
   getAllSelectedItems,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
-} from '../bottom-navigation-stack';
-import { SVGS } from '../assets';
-import { Tag, Text } from '../common';
+} from '../../bottom-navigation-stack';
+import { SVGS } from '../../assets';
+import { Tag, Text } from '../../common';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { useDownloadFile } from '../hooks';
+import { useDownloadFile } from '../../hooks';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
 interface InvoiceInfoCardProps {

@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react';
 import {
   getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
@@ -8,14 +9,13 @@ import {
   useGetLoggedInUserType,
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { InviteUserType } from '../types';
-import { useEffect, useMemo } from 'react';
+import { InviteUserType } from '../../types';
 import moment from 'moment';
-import { colors, globalStyles } from '../styles';
+import { colors, globalStyles } from '../../styles';
 import { ScrollView, View } from 'react-native';
-import { IconInfoBox } from '../bottom-navigation-stack';
-import { SVGS } from '../assets';
-import { DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
+import { IconInfoBox } from '../../bottom-navigation-stack';
+import { SVGS } from '../../assets';
+import { DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 
 interface InvoiceSummaryProps {}

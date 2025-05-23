@@ -4,11 +4,11 @@ import moment from 'moment';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import { HeaderWithSub } from '../bottom-navigation-stack';
-import { Strings } from '../constants';
+import { HeaderWithSub } from '../../bottom-navigation-stack';
+import { Strings } from '../../constants';
 import { getFormattedAmount } from '@zonofi/common';
-import { colors, globalStyles } from '../styles';
-import { Text } from '../common';
+import { colors, globalStyles } from '../../styles';
+import { Text } from '../../common';
 
 interface LedgerInformationDetailsCardProps {
   summary?: LedgerDetailsResponse;

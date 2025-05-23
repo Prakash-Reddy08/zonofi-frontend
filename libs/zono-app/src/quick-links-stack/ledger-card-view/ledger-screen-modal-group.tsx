@@ -6,12 +6,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { hasAppliedFilters, SmartFilter } from '../smart-filter';
+import { hasAppliedFilters, SmartFilter } from '../../smart-filter';
 import {
   FilterSelectionItemOptions,
   ScreenHeaderModalGroupRefObject,
   SmartFilterRef,
-} from '../types';
+} from '../../types';
 import { DownloadLedgerModal } from './download-ledger-modal';
 import { LedgerSearchModal } from './ledger-search-modal';
 

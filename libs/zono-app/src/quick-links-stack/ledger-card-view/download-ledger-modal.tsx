@@ -1,12 +1,12 @@
 import React, { Ref, forwardRef, useMemo } from 'react';
-import { BottomSheetModalWrapper, DownloadView } from '../common';
+import { BottomSheetModalWrapper, DownloadView } from '../../common';
 import {
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
-import { DownloadFileUrlData } from '../hooks';
+import { DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
+import { DownloadFileUrlData } from '../../hooks';
 import moment from 'moment';
 import {
   getMobileAppliedFilterByScreen,
@@ -16,7 +16,7 @@ import {
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '../styles';
+import { globalStyles } from '../../styles';
 
 interface DownloadLedgerModalProps {}
 export const DownloadLedgerModal = forwardRef(

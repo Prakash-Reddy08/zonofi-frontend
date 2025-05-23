@@ -1,20 +1,20 @@
+import { StyleProp, View, ViewStyle } from 'react-native';
 import {
   PaymentList,
   getAllSelectedItems,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { getPaymentStatus, getPaymentStatusSvg } from '../helpers';
+import { getPaymentStatus, getPaymentStatusSvg } from '../../helpers';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
-} from '../bottom-navigation-stack';
-import { StyleProp, View, ViewStyle } from 'react-native';
-import { colors, globalStyles } from '../styles';
+} from '../../bottom-navigation-stack';
+import { colors, globalStyles } from '../../styles';
 import { PaymentStatusCode, getCalculatedAmount } from '@zonofi/common';
-import { Divider, Text } from '../common';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Divider, Text } from '../../common';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import moment from 'moment';
-import { SVGS } from '../assets';
+import { SVGS } from '../../assets';
 
 interface Props {
   item: PaymentList;

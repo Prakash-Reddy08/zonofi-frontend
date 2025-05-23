@@ -16,9 +16,9 @@ import {
   BottomSheetModalWrapper,
   LedgerPaymentDetails,
   SearchView,
-} from '../common';
+} from '../../common';
 import moment from 'moment';
-import { DEFAULT_DATE_RANGE_MAP } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 
 interface LedgerSearchViewProps {}
 

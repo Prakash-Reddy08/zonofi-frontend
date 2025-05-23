@@ -16,18 +16,18 @@ import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshControl } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { SVGS } from '../assets';
+import { SVGS } from '../../assets';
 import {
   BottomSheetModalWrapper,
   EmptyStateView,
   LedgerPaymentDetails,
   ListShimmerLoader,
-} from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { usePagination } from '../helpers';
-import { getSelectedFilterIds } from '../smart-filter';
+} from '../../common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { usePagination } from '../../helpers';
+import { getSelectedFilterIds } from '../../smart-filter';
 import { LedgerInfoCard } from './ledger-info-card';
-import { DateRangeInString } from '../types';
+import { DateRangeInString } from '../../types';
 
 interface LedgerViewProps {
   paddingTop?: number;

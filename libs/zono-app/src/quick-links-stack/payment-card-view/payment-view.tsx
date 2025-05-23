@@ -10,12 +10,12 @@ import {
   updateAllSelectedItem,
   updateMobileFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../assets';
-import { EmptyStateView, ListShimmerLoader } from '../common';
-import { useGetPayment } from '../hooks';
+import { SVGS } from '../../assets';
+import { EmptyStateView, ListShimmerLoader } from '../../common';
+import { useGetPayment } from '../../hooks';
 import { PaymentCard } from './payment-card';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 
 interface PaymentViewProps {
   requireSelection?: boolean;
