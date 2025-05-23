@@ -35,13 +35,13 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
           { color: colors['lightTheme'].limeGreen },
         ]}
       >
-        <Text>{`${!isPercentDiscount ? '₹' : ''} ${
+        <Text>{`${!isPercentDiscount ? Strings.RUPEE_SIGN : ''} ${
           Number(discount?.discount) / (!isPercentDiscount ? 100 : 1)
-        }${isPercentDiscount ? '%' : ''} Offer applied!`}</Text>
+        }${isPercentDiscount ? '%' : ''} ${Strings.OFFER_APPLIED}`}</Text>
         {isPercentDiscount && (
           <Text>
             <Text style={{ color: colors['lightTheme'].textSecondary }}>
-              {' worth '}
+              {Strings.WORTH}
             </Text>
             <Text>
               {getCalculatedAmount(
