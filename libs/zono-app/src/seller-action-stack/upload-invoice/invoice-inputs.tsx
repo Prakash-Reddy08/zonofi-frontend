@@ -11,7 +11,7 @@ import { AnimatedTextInput, Text } from '../../common';
 import { DatePickerInput } from 'react-native-paper-dates';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
-import { valueRequired } from '@zonofi/common';
+import { ValidationRule, valueRequired } from '@zonofi/common';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -23,6 +23,19 @@ interface InvoiceInputsProps {
   orderList: OrderNumbers[];
 }
 const numbersArray = Array.from({ length: 5 }, (_, index) => index + 1);
+
+interface InputFields {
+  type: string;
+  key: string;
+  label: string;
+  validationRules?: ValidationRule[];
+  prefix?: string;
+  keyboardType?: InputKeyboardType;
+  textInputheight?: number;
+  multiline?: boolean;
+}
+
+const getMandatoryString = (value: string) => `${value}*`;
 
 export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   invoiceDetails,
@@ -41,17 +54,17 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   };
 
   const inputs = React.useMemo(() => {
-    const items: any[] = [
+    const items: InputFields[] = [
       {
         type: 'text',
         key: 'invoiceNumber',
-        label: 'Invoice Number*',
+        label: getMandatoryString(Strings.INVOICE_NUMBER),
         validationRules: [valueRequired],
       },
       {
         type: 'text',
         key: 'invoiceAmount',
-        label: 'Invoice Amount*',
+        label: getMandatoryString(Strings.INVOICE_AMOUNT),
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
@@ -59,23 +72,24 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
       {
         type: 'date',
         key: 'invoiceDate',
-        label: 'Invoice Date*',
+        label: getMandatoryString(Strings.INVOICE_DATE),
       },
       {
         type: 'date',
         key: 'dueDate',
-        label: 'Due Date',
+        label: Strings.DUE_DATE,
       },
       {
         type: 'text',
         key: 'note',
-        label: 'Note(if any)',
+        label: Strings.NOTE,
         textInputheight: 100,
         multiline: true,
       },
       {
         type: 'select',
         key: 'orderNumbers',
+        label: '',
       },
     ];
     return items;
@@ -106,7 +120,11 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                 return (
                   <AnimatedTextInput
                     {...inputProps}
-                    value={invoiceDetails?.[inputProps.key]}
+                    value={
+                      invoiceDetails?.[
+                        inputProps.key as keyof UploadInvoiceInputs
+                      ] as string
+                    }
                     onChangeText={(text) => {
                       const changedText =
                         inputProps?.key === 'invoiceAmount'
@@ -126,7 +144,11 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                   <DatePickerInput
                     locale="en"
                     label={inputProps.label}
-                    value={invoiceDetails?.[inputProps.key]}
+                    value={
+                      invoiceDetails?.[
+                        inputProps.key as keyof UploadInvoiceInputs
+                      ] as Date
+                    }
                     onChange={(date) => {
                       onUpdateInvoiceDetails(inputProps.key, date);
                     }}
@@ -139,7 +161,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                       },
                     ]}
                     calendarIcon="calendar-month-outline"
-                    underlineColor={'transparent'}
+                    underlineColor={colors['lightTheme'].transparent}
                     activeUnderlineColor={colors['lightTheme'].textSecondary}
                     underlineColorAndroid="transparent"
                     // withDateFormatInLabel={false}
@@ -196,7 +218,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                             color: colors['lightTheme'].primaryTextBlack,
                           },
                         ]}
-                        placeholder="Order Number"
+                        placeholder={Strings.ORDER_NUMBER}
                       >
                         {orderList.map((item) => (
                           <Picker.Item

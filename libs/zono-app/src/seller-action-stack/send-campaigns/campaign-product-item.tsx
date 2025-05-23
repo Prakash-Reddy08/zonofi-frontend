@@ -83,7 +83,7 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
         />
 
         <View style={[globalStyles.mL15]}>
-          <View style={{ alignItems: 'flex-start' }}>
+          <View style={[globalStyles.alignItemsFlexStart]}>
             {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
               <NewTag />
             )}
