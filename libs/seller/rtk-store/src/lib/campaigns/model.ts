@@ -959,6 +959,7 @@ export interface CampaignDataProps {
   draftProductIds?: number[];
   uri?: string;
   imageUri?: string;
+  scheduleId?: string;
   fileError?: boolean;
   uploadFile?: File | undefined;
   publishNow: boolean;

@@ -484,7 +484,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       {
         icon: SHARED_SVGS.EditPencilBlack,
         size: 24,
-        text: 'Edit',
+        text: 'Edit Details',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
         },
@@ -559,20 +559,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const discAmt = (orgPrice / 100) * disc;
         discountedPrice = orgPrice - discAmt;
       }
-
-      locationStates &&
-        locationStates?.openDrawer === 'edit' &&
-        index === 0 &&
-        (() => {
-          onOpenDrawer(Number(product?.id), Number(product?.productId));
-          navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST, {
-            state: {
-              ...locationStates,
-              openDrawer: null,
-            },
-            replace: true,
-          });
-        })();
 
       return {
         id: product.id,
@@ -720,7 +706,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ) : (
           <div
             onClick={() => {
-              console.log('product678', product);
+              console.log('product678 this case is clicked', product);
               dispatch(
                 updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
               );

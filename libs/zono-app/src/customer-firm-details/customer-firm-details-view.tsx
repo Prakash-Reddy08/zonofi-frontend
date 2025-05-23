@@ -7,7 +7,6 @@ import {
   updateShowLoaderState,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { FirmSection } from '../common';
 import { Strings } from '../constants';
@@ -16,7 +15,6 @@ import {
   mobileNumberValidate,
   valueRequired,
   emailValidate,
-  dateValidation,
   nameLenValidation,
 } from '@zonofi/common';
 import { FirmDetailsErrorKeys, InputKeyboardType } from '../types';
@@ -32,8 +30,6 @@ interface FirmDetails {
 
 interface FirmLicense {
   gstin: string | null;
-  dlNumber: string;
-  dlExpiry: string;
   cstnumber?: string;
 }
 
@@ -66,7 +62,6 @@ export const CustomerFirmDetailsView: React.FC<
     companyPhone1: true,
     companyPhone2: true,
     gstin: true,
-    dlExpiry: true,
   });
   const [isScrolling, setIsScrolling] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
@@ -105,10 +100,6 @@ export const CustomerFirmDetailsView: React.FC<
     const firmOtherDetails = {
       gstin: getSellerCustomer?.gstin || 'N.A.',
       cstnumber: getSellerCustomer?.CSTNumber || 'N.A.',
-      dlNumber: getSellerCustomer?.dlNumber || 'N.A.',
-      dlExpiry: getSellerCustomer?.dlExpiry
-        ? moment(getSellerCustomer.dlExpiry).format('DD/MM/YYYY')
-        : 'N.A.',
     };
     setFirmLicense(firmOtherDetails);
   }, [getSellerCustomer]);
@@ -208,18 +199,6 @@ export const CustomerFirmDetailsView: React.FC<
       value: firmLicenseState?.cstnumber,
       field: FirmDetailsErrorKeys.CSTNUMBER,
     },
-    {
-      icon: <SVGS.FirmDL />,
-      label: Strings.LICENSE_NUMBER,
-      value: firmLicenseState?.dlNumber,
-      field: FirmDetailsErrorKeys.DLNUMBER,
-    },
-    {
-      label: Strings.LICENSE_DATE,
-      value: firmLicenseState?.dlExpiry,
-      field: FirmDetailsErrorKeys.DLEXPIRY,
-      validationRules: [dateValidation],
-    },
   ];
 
   const firmSections = [
@@ -275,8 +254,6 @@ export const CustomerFirmDetailsView: React.FC<
         ...prevState,
         gstin: updatedData.gstin,
         cstnumber: updatedData.cstnumber,
-        dlNumber: updatedData.dlNumber,
-        dlExpiry: updatedData.dlExpiry,
       }));
     }
     onFirmSaveDetails?.({ ...firmDetailsState, ...firmLicenseState });
