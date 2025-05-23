@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView, Animated as RNAnimated } from 'react-native';
+import { Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
   CustomerCFAsDivisionSelectionModal,
@@ -12,7 +12,6 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   useCustomerFirmDetails,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
@@ -29,7 +28,6 @@ export const CustomerFirmDetailsScreen: React.FC<
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
-  //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
   const inviteId = route?.params?.inviteId || '';
 
@@ -40,7 +38,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <CustomerFirmDetailsView
         onFirmSaveDetails={(firmDetails) => {
-          handleSavePress('details', firmDetails);
+          handleSavePress(firmDetails);
         }}
       />
     );
@@ -50,7 +48,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <CustomerFirmAddressView
         onAddressSaveDetails={(addressDetails) => {
-          handleSavePress('address', addressDetails);
+          handleSavePress(addressDetails);
         }}
       />
     );
@@ -61,10 +59,10 @@ export const CustomerFirmDetailsScreen: React.FC<
       <>
         <CustomerFirmCFAsDivisionView
           onCfasDivisionSave={(cfasDivisionSave) => {
-            handleSavePress('savecfa', cfasDivisionSave);
+            handleSavePress(cfasDivisionSave, 'savecfa');
           }}
           onCfasDivisionRemove={(onCfasDivisionRemove) => {
-            handleSavePress('removecfa', onCfasDivisionRemove);
+            handleSavePress(onCfasDivisionRemove, 'removecfa');
           }}
         />
         <CustomerCFAsDivisionSelectionModal
