@@ -22,6 +22,7 @@ import {
   showToast,
   updateSellerCustomerDetails,
   useAppSelector,
+  useCreateCustomerMutation,
   useLazySearchCustomerQuery,
   Location,
   DivisionDaum,
@@ -31,9 +32,9 @@ import {
   removeCfaItem,
   updateShowDivisionIdsData,
   ErrorVariants,
-  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
+import moment from 'moment';
 import { CustomerStackNavProps } from '@zonofi/zono-app';
 
 export const CustomerCFAsPreviewScreen: React.FC<
@@ -44,13 +45,14 @@ export const CustomerCFAsPreviewScreen: React.FC<
   const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<Location[]>(
     []
   );
-  const getCustomer = useAppSelector(getSellerCustomerDetail);
+  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
-  const [updateCustomerAPI, updateCustomerResponse] =
-    useOrgsUpdateCustomersMutation();
+  const [createCustomerAPI, createCustomerAPIResponse] =
+    useCreateCustomerMutation();
+
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -58,10 +60,10 @@ export const CustomerCFAsPreviewScreen: React.FC<
   }, [data]);
 
   useEffect(() => {
-    if (updateCustomerResponse.isSuccess && updateCustomerResponse.data) {
+    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
       getCustomerDetails({
         workspaceId: workspaceId,
-        inviteId: String(getCustomer?.inviteId),
+        inviteId: String(getSellerCustomer?.inviteId),
         includeInactive: true,
         includeCFA: true,
       })
@@ -72,22 +74,13 @@ export const CustomerCFAsPreviewScreen: React.FC<
           navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
             initialPage: 2,
           });
+          setIsLoading(false);
         })
         .finally(() => {
           setIsLoading(false);
         });
-    } else if (updateCustomerResponse.isError) {
-      setIsLoading(false);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
-          responseStatus: 'ERROR',
-          type: ErrorVariants.DANGER,
-        })
-      );
     }
-  }, [updateCustomerResponse]);
+  }, [createCustomerAPIResponse]);
 
   const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
     dispatch(
@@ -123,31 +116,65 @@ export const CustomerCFAsPreviewScreen: React.FC<
         })),
     }));
 
-    const existingCfaCodes = getCustomer?.cfa?.map((cfa) => cfa?.cfaCode);
-    const hasNewCfa = newCfaData?.some(
-      (cfa) => !existingCfaCodes?.includes(cfa?.cfaCode)
-    );
-
-    if (hasNewCfa) {
+    if (newCfaData.length > 0) {
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
-        phone: getCustomer?.invite?.phone as string,
-        inviteId: String(getCustomer?.inviteId),
-        ...(!isEmpty(getCustomer?.invite?.phone2)
-          ? { phone2: getCustomer?.invite?.phone2 }
+        phone: getSellerCustomer?.invite?.phone as string,
+        ...(!isEmpty(getSellerCustomer?.invite?.phone2)
+          ? { phone2: getSellerCustomer?.invite?.phone2 }
           : {}),
         customerDetails: {
+          name: getSellerCustomer?.name as string,
+          companyName: getSellerCustomer?.companyName as string,
+          telephone: isNull(getSellerCustomer?.telephone)
+            ? getSellerCustomer?.invite?.phone
+            : getSellerCustomer?.telephone,
+          email: (getSellerCustomer?.email as string) ?? '',
+          CSTNumber: getSellerCustomer?.CSTNumber ?? '',
+          gstin: getSellerCustomer?.gstin ?? '',
+          ...(!isEmpty(getSellerCustomer?.dlNumber)
+            ? { dlNumber: getSellerCustomer?.dlNumber }
+            : {}),
+          ...(!isEmpty(getSellerCustomer?.dlExpiry) &&
+          !isNull(getSellerCustomer?.dlExpiry) &&
+          !isUndefined(getSellerCustomer?.dlExpiry)
+            ? {
+                dlExpiry: moment(getSellerCustomer?.dlExpiry).format(
+                  'YYYY-MM-DD'
+                ),
+              }
+            : {}),
+          id: getSellerCustomer?.id,
+          inviteId: getSellerCustomer?.inviteId,
+          distributorCode: getSellerCustomer?.distributorCode ?? '',
+          physicalAddress: {
+            address1: getSellerCustomer?.physicalAddress?.address1 ?? '',
+            address2: getSellerCustomer?.physicalAddress?.address2 ?? '',
+          },
           shippingAddress: {
+            shippingAddress1:
+              getSellerCustomer?.shippingAddress?.shippingAddress1 ?? '',
+            shippingAddress2:
+              getSellerCustomer?.shippingAddress?.shippingAddress2 ?? '',
+            city: getSellerCustomer?.cityName ?? '',
+            state: (getSellerCustomer?.stateDetails?.name as string) ?? '',
             countryCode: 'IN',
-          }, 
+            pincode: getSellerCustomer?.postalCode ?? '',
+          },
+          postalCode: getSellerCustomer?.postalCode ?? '',
+          stateCode:
+            (getSellerCustomer?.stateDetails?.stateCode as string) ?? '',
+          countryCode: 'IN',
+          cityName: getSellerCustomer?.cityName ?? '',
+          grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
+          creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
         },
         cfa: newCfaData,
       };
 
-      updateCustomerAPI({
+      createCustomerAPI({
         workspaceId: workspaceId,
         body: newCustomer,
-        inviteId: String(getCustomer?.inviteId),
       });
     } else {
       setIsLoading(false);

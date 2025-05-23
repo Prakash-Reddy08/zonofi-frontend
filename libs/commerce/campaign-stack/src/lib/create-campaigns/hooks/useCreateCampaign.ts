@@ -66,7 +66,6 @@ const campaignInitialState: CampaignDataProps = {
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
-  scheduleId: '',
   campaignType: 'ORDER',
   productView: 'LIST',
   uri: '',
@@ -397,7 +396,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         customersIds: [],
         imageUri: data_?.source,
         status: data_?.status,
-        scheduleId: data_?.schedule?.scheduleId,
         fileError: false,
         publishNow: false,
         headerDetails,
@@ -514,7 +512,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         footerText: selectedTemplate?.footerText,
         postId: '',
         AddId: '',
-        scheduleId: '',
         whatsAddEnabled: false,
         scheduleEnable: false,
         startDate: '',
@@ -647,16 +644,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
       formData.append(
         'repeatType',
-        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? ''
+        campaignData?.campaignFrequency?.repeatType ?? ''
       );
 
-      if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {
-        formData.append(
-          'scheduleId',
-          campaignData?.scheduleId
-        );
-      }
-      
       if (
         campaignData?.campaignFrequency?.repeatType === RepeatTypeEnum.MONTH
       ) {

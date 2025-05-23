@@ -20,16 +20,11 @@
 
     &-right {
       display: flex;
-      gap: 8px;
+      gap: 4px;
       align-items: center;
 
       .tour-product-drawer-edit-icon {
         position: relative;
-        display: flex;
-        border-radius: 4px;
-        &:hover {
-          background-color: #ebf6fd;
-        }
       }
 
       .icon-button {

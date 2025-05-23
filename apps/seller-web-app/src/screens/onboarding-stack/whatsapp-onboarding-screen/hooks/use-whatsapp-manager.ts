@@ -122,7 +122,6 @@ export const useWhatsappManager = () => {
           workspaceId: workspaceId,
           phoneNumber: phoneNumber,
           provider: 'WAHA',
-          disableMessageEventWebhooks: false,
         },
         params: {
           sellerWorkspaceId: workspaceId,

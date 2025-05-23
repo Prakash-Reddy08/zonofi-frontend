@@ -39,7 +39,6 @@ interface TemplatesProps {
   showTemplateSelectWarning?: boolean;
   handleKeyEnter: (val: string) => void;
   isNoRecords?: boolean;
-  fromThreads?: boolean;
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
@@ -58,7 +57,6 @@ export const Templates: React.FC<TemplatesProps> = ({
   setShowTemplateSelectWarning,
   handleKeyEnter,
   isNoRecords,
-  fromThreads = false
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -414,7 +412,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         noSearchResultsView()
       ) : (
         <div className="campaign-template-list-container">
-          <div className={ fromThreads ? "campaign-template-drawer-list" : "campaign-template-list"} >
+          <div className="campaign-template-list">
             {templateData?.map((template: any) => renderTemplate(template))}
           </div>
         </div>

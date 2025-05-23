@@ -271,7 +271,7 @@ export const useWabaTemplateDetails = ({
         wabaId: wabaId,
         templateContent,
       },
-      sellerWorkspaceId: workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
     })
       .unwrap()
       .then((data) => {
