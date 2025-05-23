@@ -447,6 +447,7 @@ export interface CampaignDetails {
     weekDays: null;
     triggerOnDay: null;
     isActive: number;
+    scheduleId: string;
   };
   imagePreview: string;
   productVariants: Product[];
@@ -976,6 +977,7 @@ export interface CampaignDataProps {
   totalCustomers?: number;
   totalProducts?: number;
   buttons?: string[];
+  scheduleId: string;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
