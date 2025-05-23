@@ -347,3 +347,24 @@
   color: #c93532;
   font-size: 10px;
 }
+
+.erp-data-sync-list-filename {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+
+  &-title-active {
+    color: #34a7e8;
+  }
+
+  &-title-active:hover {
+    color: #34a7e8;
+    text-decoration: underline;
+  }
+
+  &-subheading {
+    display: flex;
+    gap: 5px;
+    color: #8c8c8c;
+  }
+}
