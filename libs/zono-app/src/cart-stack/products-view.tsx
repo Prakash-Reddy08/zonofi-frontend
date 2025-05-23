@@ -2,23 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshControl } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import { ProductsInfoCard } from '../quick-links-stack';
+import { ProductCard } from '../quick-links-stack';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
-import {
-  CatalogueView,
-  ProductVariants,
-  dispatch,
-  getCatalogConfig,
-  updateAllSelectedItem,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { ProductVariants } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
 import { colors, globalStyles } from '../styles';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { StatusBar } from 'react-native';
 import { useGetProductsList } from '../hooks';
 import { QuickLinksStackParamList } from '../navigation';
 
@@ -28,7 +20,6 @@ interface ProductsViewProps {
   paddingTop?: number;
   shimmerWidth?: number;
   shimmerHeight?: number;
-  screen?: string;
   onTotalProductUpdate?: (totalProduct: number) => void;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -40,7 +31,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   paddingTop = 0,
   shimmerWidth = ACTUAL_WIDTH * 0.92,
   shimmerHeight,
-  screen = '',
   onTotalProductUpdate = () => {},
   refreshing = false,
   onRefresh,
@@ -50,15 +40,12 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     useRoute<RouteProp<QuickLinksStackParamList, 'ProductsScreen'>>();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const catalogueConfg = useAppSelector(getCatalogConfig);
-
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const { productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
-    screen: screen,
   });
 
   useEffect(() => {
@@ -112,19 +99,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     () =>
       ({ item, index }: { item: ProductVariants; index: number }) =>
         (
-          <ProductsInfoCard
+          <ProductCard
+            item={item}
             onProductCardPress={(id) => onProductCardPress(id)}
             isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
-            item={item}
-            index={index}
-            screen={screen}
-            isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
-            onProductItemPress={(item: number) =>
-              dispatch(updateAllSelectedItem(item))
-            }
           />
         ),
-    [route?.params?.isHideAddToCartOrOrder, screen, catalogueConfg]
+    [route?.params?.isHideAddToCartOrOrder]
   );
 
   return pageNo === 1 && config.loading ? (
@@ -134,40 +115,37 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       width={shimmerWidth}
     />
   ) : (
-    <>
-      <StatusBar translucent backgroundColor={'transparent'} />
-      <FlashList
-        extraData={productsList}
-        data={productsList}
-        estimatedItemSize={180}
-        contentContainerStyle={{
-          paddingHorizontal: 14,
-          paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 10,
-          paddingBottom:
-            paddingbottom !== undefined
-              ? paddingbottom
-              : globalStyles.pB40.paddingBottom,
-          backgroundColor: colors['lightTheme'].background,
-        }}
-        showsVerticalScrollIndicator={false}
-        renderItem={renderItem}
-        onEndReached={handleEndReached}
-        onEndReachedThreshold={0.001}
-        ListFooterComponent={
-          config.paginatedLoading ? (
-            <ActivityIndicator size={'small'} style={[globalStyles.mT4]} />
-          ) : null
-        }
-        ListEmptyComponent={() => (
-          <EmptyStateView
-            icon={<SVGS.NoProduct />}
-            headerText={Strings.NO_PRODUCT_FOUND}
-          />
-        )}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      />
-    </>
+    <FlashList
+      extraData={productsList}
+      data={productsList}
+      estimatedItemSize={180}
+      contentContainerStyle={{
+        paddingHorizontal: 14,
+        paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 10,
+        paddingBottom:
+          paddingbottom !== undefined
+            ? paddingbottom
+            : globalStyles.pB50.paddingBottom,
+        backgroundColor: colors['lightTheme'].background,
+      }}
+      showsVerticalScrollIndicator={false}
+      renderItem={renderItem}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.001}
+      ListFooterComponent={
+        config.paginatedLoading ? (
+          <ActivityIndicator size={'small'} style={[globalStyles.mT4]} />
+        ) : null
+      }
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText={Strings.NO_PRODUCT_FOUND}
+        />
+      )}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    />
   );
 };

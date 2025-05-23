@@ -231,10 +231,6 @@ export const ConversationScreen: React.FC<
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
           screen: ZONOAPPROUTES.LIST_SCREEN,
-          params: {
-            screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
-            type: Strings.INVOICE,
-          },
         });
         break;
       case ChatActionType.SEND_PAYMENT_REQUEST:

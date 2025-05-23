@@ -18,10 +18,12 @@ import { ProductImage } from './product-image';
 interface ProductCardProps {
   item: ProductVariants;
   type?: ProductCardType;
+  onProductCardPress?: (id: number) => void;
+  isHideAddToCartOrOrder?: boolean;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = (props) => {
-  const { item, type } = props;
+  const { item, type, onProductCardPress, isHideAddToCartOrOrder } = props;
   const catalogueConfg = useAppSelector(getCatalogConfig);
   const showImage = catalogueConfg === CatalogueView.ListWithImagesView;
 
@@ -34,6 +36,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         { backgroundColor: colors['lightTheme'].white },
         globalStyles.flexRow,
       ]}
+      onPress={() => onProductCardPress?.(item?.id)}
     >
       {showImage && <ProductImage imageUrl={item?.assets[0]?.redirectUrl} />}
 
