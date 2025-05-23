@@ -1,17 +1,16 @@
-
 export interface ListZoFilePrefixRequest {
   workspaceId: string;
   prefix: string;
 }
 
 export interface ListZoFilePrefixResponse {
-    data: ListZoFileResponse[];
+  data: ListZoFileResponse[];
 }
 
 export interface ListZoFileResponse {
-    id: string,
-    name: string,
-    isDir: boolean,
+  id: string;
+  name: string;
+  isDir: boolean;
 }
 
 export interface createZoFilePrefixRequest {
@@ -26,13 +25,13 @@ export interface createObj {
 }
 
 export interface createZoFilePrefixResponse {
-    data: createZoFileResponse[];
+  data: createZoFileResponse[];
 }
 
 export interface createZoFileResponse {
-    presignedUrl: string,
-    fileName: string,
-    fileType: string,
+  presignedUrl: string;
+  fileName: string;
+  fileType: string;
 }
 
 export interface updateZoFileRequest {
@@ -48,14 +47,14 @@ export interface updateObj {
 }
 
 export interface updateZoFileResponse {
-    data: updateZoFileResponseObj[];
+  data: updateZoFileResponseObj[];
 }
 
 export interface updateZoFileResponseObj {
-    path: string,
-    action: string,
-    message: string,
-    successCount: number,
-    failureCount: number,
-    failedFiles: string[],
+  path: string;
+  action: string;
+  message: string;
+  successCount: number;
+  failureCount: number;
+  failedFiles: string[];
 }

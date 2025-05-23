@@ -232,6 +232,11 @@ export const ALL_ROUTES: any = {
     permissions: [],
     isSellerPath: true,
   },
+  FILE_MANAGER: {
+    path: '/admin/fileManager',
+    permissions: [],
+    isSellerPath: true,
+  },
 
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',

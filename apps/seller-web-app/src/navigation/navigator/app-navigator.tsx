@@ -15,7 +15,6 @@ import {
   CommsWebApp,
   SalesMemberDetailsFromReportScreen,
   SellerSurveyCreator,
-  ZoFileManager,
   SellerSurveyRenderer,
 } from '../../screens';
 import {
@@ -273,10 +272,6 @@ const AppNavigator: React.FC = () => {
           <Route
             path="/admin/survey"
             element={<Layout>{permissions([], SellerSurveyCreator)}</Layout>}
-          />
-          <Route
-            path="/admin/file-manager"
-            element={<Layout>{permissions([], ZoFileManager)}</Layout>}
           />
           <Route
             path="/admin/surveyform"
