@@ -201,6 +201,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       tabView: (
         <CustomFieldsView
           attributeValues={customerDetails?.attributeValues || {}}
+          editCustomer={() => {
+            onClickEdit && onClickEdit(selectedId, customerCode ?? '');
+          }}
         />
       ),
     },

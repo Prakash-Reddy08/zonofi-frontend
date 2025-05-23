@@ -32,12 +32,59 @@ export const CreateSchemePreview: React.FC<CreateSchemePreviewProps> = ({
       />
       <GetString text={'List view'} fontSize="12px" />
       <div className="create-scheme-preview-title">
-        <ProductTitleWithImage
-          product={selectedProduct}
-          onClick={() => {}}
-          filter={'grayscale(100%)'}
-          customStyles={{ padding: '0px' }}
-        />
+        {_.isUndefined(selectedProduct?.sku) ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+            }}
+          >
+            <img
+              src={SHARED_SVGS.DefaultProduct}
+              alt="Product"
+              style={{
+                filter: 'grayscale(100%)',
+                height: 60,
+                width: 60,
+              }}
+            />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+              }}
+            >
+              <div
+                style={{
+                  background:
+                    'linear-gradient(90deg, #2ABB7F 0%, #FFAB00 100%)',
+                  width: 100,
+                  height: 16,
+                  ...globalStyles.mT6,
+                  ...globalStyles.mB6,
+                  ...globalStyles.mL12,
+                }}
+              />
+              <div
+                style={{
+                  background:
+                    'linear-gradient(90deg, #2ABB7F 0%, #FFAB00 100%)',
+                  width: 60,
+                  height: 6,
+                  ...globalStyles.mT6,
+                  ...globalStyles.mB6,
+                  ...globalStyles.mL12,
+                }}
+              />
+            </div>
+          </div>
+        ) : (
+          <ProductTitleWithImage
+            product={selectedProduct}
+            onClick={() => {}}
+            filter={'grayscale(100%)'}
+            customStyles={{ padding: '0px' }}
+          />
+        )}
       </div>
       <div style={{ width: '100%', height: 1, backgroundColor: '#D9D9D9' }} />
       <GetString text={'Card view'} fontSize="12px" />

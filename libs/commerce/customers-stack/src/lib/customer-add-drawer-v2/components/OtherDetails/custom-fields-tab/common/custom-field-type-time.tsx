@@ -85,7 +85,7 @@ export const CustomFieldTypeTime: React.FC<CustomFieldTypeTimeProps> = ({
           placeholder={'HH'}
         />
         <ZoSelect
-          options={Array.from({ length: 59 }, (_, i) => {
+          options={Array.from({ length: 60 }, (_, i) => {
             const value = i;
             return { label: value.toString(), value: value.toString() };
           })}

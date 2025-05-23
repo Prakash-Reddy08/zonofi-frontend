@@ -66,10 +66,12 @@ const campaignInitialState: CampaignDataProps = {
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
+  scheduleId: '',
   campaignType: 'ORDER',
   productView: 'LIST',
   uri: '',
   imageUri: '',
+  scheduleId: '',
   uploadFile: undefined,
   fileError: false,
   publishNow: false,
@@ -396,6 +398,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         customersIds: [],
         imageUri: data_?.source,
         status: data_?.status,
+        scheduleId: data_?.schedule?.scheduleId,
         fileError: false,
         publishNow: false,
         headerDetails,
@@ -512,6 +515,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         footerText: selectedTemplate?.footerText,
         postId: '',
         AddId: '',
+        scheduleId: '',
         whatsAddEnabled: false,
         scheduleEnable: false,
         startDate: '',
@@ -523,7 +527,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-  const base64ToFile = (dataURI: string, fileName: string) => {
+  const base64ToFile = (dataURI: string, fileName: string, format: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
     const len = binaryString.length;
@@ -531,9 +535,23 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     for (let i = 0; i < len; i++) {
       byteArray[i] = binaryString.charCodeAt(i);
     }
-    const blob = new Blob([byteArray], { type: 'image/png' });
-    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
-    return new File([blob], filename, { type: 'image/png' });
+    // Map format to MIME type and file extension
+    const formatMap: Record<string, { mime: string; extension: string }> = {
+      IMAGE: { mime: 'image/png', extension: 'png' },
+      VIDEO: { mime: 'video/mp4', extension: 'mp4' },
+      DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
+    };
+    // Fallback if unknown
+    const { mime, extension } = formatMap[format] || {
+      mime: 'application/octet-stream',
+      extension: 'bin',
+    };
+    // Sanitize filename and apply correct extension
+    const sanitizedFileName =
+      fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
+
+    const blob = new Blob([byteArray], { type: mime });
+    return new File([blob], sanitizedFileName, { type: mime });
   };
 
   const onClickPublish = async (publishedNow: boolean) => {
@@ -577,9 +595,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append('postId', campaignData?.postId || '');
       }
       if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+        type CampaignFormat = 'IMAGE' | 'VIDEO' | 'DOCUMENT';
+        const formatMap = {
+          IMAGE: 'image.png',
+          VIDEO: 'video.mp4',
+          DOCUMENT: 'application.pdf',
+        };
+        const format = campaignData?.headerDetails?.campaignHeaderFormat ?? '';
         const file = base64ToFile(
           fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+          uploadedFileDetails?.name?.slice(0, 25) ??
+            formatMap?.[format as CampaignFormat],
+          format
         );
         formData.append('files', file);
       }
@@ -644,8 +671,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
       formData.append(
         'repeatType',
-        campaignData?.campaignFrequency?.repeatType ?? ''
+        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? ''
       );
+
+      if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {
+        formData.append('scheduleId', campaignData?.scheduleId);
+      }
 
       if (
         campaignData?.campaignFrequency?.repeatType === RepeatTypeEnum.MONTH

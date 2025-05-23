@@ -812,7 +812,7 @@ export const useGetTemplateFromData = (
       entityId: msgData?.invoiceId || msgData?.id,
     },
     view_campaign: {
-      customerId: msgCustomerId,
+      customerId: msgCustomerId || msgData?.campaignId,
       entityId: msgData?.id,
     },
     create_order: {

@@ -23,7 +23,9 @@ export const CreateSchemeScreen: React.FC = () => {
     fromSchemes,
     setSelectedProductId,
     selectedProductId,
-    fromSchemeEdit
+    fromSchemeEdit,
+    schemeFormRef,
+    handleNextClick
   } = useCreateScheme();
 
   return (
@@ -37,6 +39,7 @@ export const CreateSchemeScreen: React.FC = () => {
         onSubmit={onSubmit}
         isLoading={isLoading}
         fromSchemeEdit={fromSchemeEdit}
+        handleNextClick={handleNextClick}
       />
       <CreateSchemeDetails
         createSchemeData={createSchemeData}
@@ -47,6 +50,7 @@ export const CreateSchemeScreen: React.FC = () => {
         setSelectedProductId={setSelectedProductId}
         selectedProductId={selectedProductId}
         fromSchemeEdit={fromSchemeEdit}
+        schemeFormRef={schemeFormRef}
       />
     </div>
   );
