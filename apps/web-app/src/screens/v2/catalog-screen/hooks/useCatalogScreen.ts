@@ -499,9 +499,15 @@ export const useCatalogScreen = () => {
 
       if (searchKey?.length !== 0) {
         productsToAdd?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
-        setProductsList((prevState) => {
-          return [...productsToAdd];
-        });
+        if (listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...productsToAdd];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...productsToAdd];
+          });
+        }
         return;
       } else {
         if (productsToAdd?.length === 0 && productsList?.length === 0) {
