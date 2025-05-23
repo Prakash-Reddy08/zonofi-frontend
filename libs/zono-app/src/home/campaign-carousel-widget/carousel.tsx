@@ -100,6 +100,6 @@ const defaultStyles = StyleSheet.create({
   },
   activeDot: {
     width: 9,
-    backgroundColor: 'white',
+    backgroundColor: colors['lightTheme'].white,
   },
 });
