@@ -379,7 +379,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     }}
                   />
                   {currentTourStepIndex === 3 && isTourActive && (
-                    <CustomBeacon />
+                    <CustomBeacon style={{ top: '25%', left: '-25%' }} />
                   )}
                 </div>
               ) : null}
@@ -413,6 +413,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   }}
                   className="close-button-customer"
                 />
+                {isTourActive && currentTourStepIndex === 5 && (
+                  <CustomBeacon style={{ top: '70%', left: '25%' }} />
+                )}
               </div>
             </div>
           </div>

@@ -293,7 +293,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   Auto Fill Data
                 </div>
                 {currentTourStepIndex === 9 && isTourActive && (
-                  <CustomBeacon style={{ top: '10%', left: '-10%' }} />
+                  <CustomBeacon style={{ top: 0, left: '-25%' }} />
                 )}
               </div>
             </Tooltip>
@@ -662,19 +662,23 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={() => {
-              ![9, 10].includes(currentTourStepIndex) && onCancel();
               if (isTourActive) {
                 if (currentTourStepIndex === 4) {
-                  dispatch(updateActiveTourTooltipIndex(7));
+                  dispatch(updateActiveTourTooltipIndex(8));
                 }
                 if ([9, 10].includes(currentTourStepIndex)) {
-                  dispatch(updateActiveTourTooltipIndex(11));
+                  onCancel();
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 2)
+                  );
                   dispatch(updateShowChecklistCompletionModal(2));
                 }
                 const checklistItemId = tourDataFromFirebase?.find(
-                  (tour) => tour?.order === activeChecklistItemIndex
+                  (tour) => tour.order === activeChecklistItemIndex
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
+              } else {
+                onCancel();
               }
             }}
           />

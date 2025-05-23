@@ -19,8 +19,13 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
 
   return (
     step?.content && (
-      <div className="tour-guide-popup-container" {...tooltipProps}>
-        {!(step?.data?.tooltip || step?.data?.showBorder) && (
+      <div
+        className={`tour-guide-popup-container ${
+          !step?.data?.showBorder && step?.data?.tooltip && 'tooltip'
+        }`}
+        {...tooltipProps}
+      >
+        {!(step?.data?.tooltip && !step?.data?.showBorder) && (
           <>
             <div className="tour-guide-popup-container-border" />
             <div className="tour-guide-popup-container-header">
@@ -176,7 +181,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
         )}
         {step?.data?.tooltipButton && (
           <span
-            className="primary-font-semibold tour-guide-popup-container-buttons-secondary"
+            className="primary-font-semibold tour-guide-popup-container-buttons-tooltip"
             onClick={(e) =>
               step?.data?.onTooltipClick(e, primaryProps, backProps, skipProps)
             }

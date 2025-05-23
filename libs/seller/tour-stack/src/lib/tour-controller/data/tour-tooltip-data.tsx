@@ -28,8 +28,8 @@ export const TourTooltipData = (
           hideArrow: true,
           styles: {
             floaterOpening: {
-              left: '-30%',
-              top: '30%',
+              left: '-35%',
+              top: '33%',
             },
           },
         },
@@ -329,8 +329,9 @@ export const TourTooltipData = (
         spotlightClicks: true,
         data: {
           moduleStartTooltip: 3,
-          arrowDirection: 'top-end',
           tooltip: true,
+          step: 2,
+          totalSteps: 3,
           goBack: false,
           showBorder: true,
         },
@@ -401,6 +402,7 @@ export const TourTooltipData = (
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
               Auto Fill Data
             </span>
+            <br />
             <span className="primary-font-regular tour-guide-popup-container-content-description">
               You add customer details like name, contact number, route, or
               segment.
@@ -456,6 +458,12 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '-30%',
+              top: '30%',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
