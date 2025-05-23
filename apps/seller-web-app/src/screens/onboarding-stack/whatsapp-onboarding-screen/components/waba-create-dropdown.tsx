@@ -85,7 +85,7 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
       </div>
       {popup && (
         <div
-          className="create-waba-pop-up tour-waba-add-button"
+          className="create-waba-pop-up"
           style={{
             display: 'block',
             position: 'absolute',
@@ -115,7 +115,7 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
           </div>
           <div style={{ position: 'relative' }}>
             <div
-              className="create-waba-pop-up-item waba-list-add-waba-button-text tour-customer-dropdown-add-button"
+              className="create-waba-pop-up-item waba-list-add-waba-button-text tour-waba-dropdown-add-button"
               onClick={() => {
                 setIsWabaSetupDrawerOpen(true);
                 setPopup(false);

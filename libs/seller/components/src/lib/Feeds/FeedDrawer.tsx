@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import Drawer from 'react-modern-drawer';
 import { useContext, useState } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { EmptyViewNew, SHARED_PNGS, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { View } from 'react-native';
 import { FeedItem } from './FeedItem';
@@ -162,25 +162,14 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
             />
           )}
           {isEmpty(data) && !response.isLoading && (
-            <View style={styles.feedAndTextView}>
-              <Image
-                source={{
-                  uri: theme.enableEdit
-                    ? SVGS.EmptyFeedDarkTheme
-                    : SVGS.EmptyFeedLightTheme,
-                }}
-                style={styles.noFeedIcon}
-              />
-              <Text
-                style={[{ color: theme.text.primary }, styles.noFeedHeader]}
-              >
-                No notification
-              </Text>
-
-              <Text style={styles.noFeedText}>
-                you don’t have any notification at this time
-              </Text>
-            </View>
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFeedsImage}
+              heading="No Notifications Available"
+              text="All clear! You’ve seen all recent updates and notifications related to customer activity, campaigns, and platform usage"
+              textContainerStyles={{
+                width: '335px',
+              }}
+            />
           )}
         </View>
       </Drawer>
