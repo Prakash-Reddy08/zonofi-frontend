@@ -5,48 +5,20 @@ import { ACTUAL_WIDTH } from '../constants';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
-  flex1: {
-    flex: 1,
-  },
-  flex20Percent: {
-    flex: 0.2,
-  },
-  flex30Percent: {
-    flex: 0.3,
-  },
-  flex40Percent: {
-    flex: 0.4,
-  },
-  flex45Percent: {
-    flex: 0.45,
-  },
-  flex50Percent: {
-    flex: 0.5,
-  },
-  flex60Percent: {
-    flex: 0.6,
-  },
-  flex70Percent: {
-    flex: 0.7,
-  },
-  flex80Percent: {
-    flex: 0.8,
-  },
-  flex85Percent: {
-    flex: 0.85,
-  },
-  flex90Percent: {
-    flex: 0.9,
-  },
-  flex95Percent: {
-    flex: 0.95,
-  },
-  flexRow: {
-    flexDirection: 'row',
-  },
-  flexColumn: {
-    flexDirection: 'column',
-  },
+  flex1: { flex: 1 },
+  flex20Percent: { flex: 0.2 },
+  flex30Percent: { flex: 0.3 },
+  flex40Percent: { flex: 0.4 },
+  flex45Percent: { flex: 0.45 },
+  flex50Percent: { flex: 0.5 },
+  flex60Percent: { flex: 0.6 },
+  flex70Percent: { flex: 0.7 },
+  flex80Percent: { flex: 0.8 },
+  flex85Percent: { flex: 0.85 },
+  flex90Percent: { flex: 0.9 },
+  flex95Percent: { flex: 0.95 },
+  flexRow: { flexDirection: 'row' },
+  flexColumn: { flexDirection: 'column' },
   flexColumnJcSpaceArnd: {
     flexDirection: 'column',
     justifyContent: 'space-around',
@@ -204,36 +176,18 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  flexWrap: {
-    flexWrap: 'wrap',
-  },
-  flexShrink1: {
-    flexShrink: 1,
-  },
-  alignSelfCenter: {
-    alignSelf: 'center',
-  },
-  alignSelfFlexStart: {
-    alignSelf: 'flex-start',
-  },
-  alignSelfFlexEnd: {
-    alignSelf: 'flex-end',
-  },
-  alignSelfStretch: {
-    alignSelf: 'stretch',
-  },
-  alignItemsCenter: {
-    alignItems: 'center',
-  },
-  justifyContentCenter: {
-    justifyContent: 'center',
-  },
-  justifyContentFlexEnd: {
-    justifyContent: 'flex-end',
-  },
-  justifyContentSpcbtwn: {
-    justifyContent: 'space-between',
-  },
+  flexWrap: { flexWrap: 'wrap' },
+  flexShrink1: { flexShrink: 1 },
+  flexGrow1: { flexGrow: 1 },
+  alignSelfCenter: { alignSelf: 'center' },
+  alignSelfFlexStart: { alignSelf: 'flex-start' },
+  alignSelfFlexEnd: { alignSelf: 'flex-end' },
+  alignSelfStretch: { alignSelf: 'stretch' },
+  alignItemsCenter: { alignItems: 'center' },
+  alignItemsFlexStart: { alignItems: 'flex-start' },
+  justifyContentCenter: { justifyContent: 'center' },
+  justifyContentFlexEnd: { justifyContent: 'flex-end' },
+  justifyContentSpcbtwn: { justifyContent: 'space-between' },
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
@@ -582,6 +536,9 @@ export const globalStyles = StyleSheet.create({
   },
   pR8: {
     paddingRight: 8,
+  },
+  pR10: {
+    paddingRight: 10,
   },
   pR12: {
     paddingRight: 12,
@@ -1434,6 +1391,9 @@ export const globalStyles = StyleSheet.create({
   width86: {
     width: '86%',
   },
+  width80: {
+    width: '80%',
+  },
   width90: {
     width: '90%',
   },
@@ -1647,10 +1607,14 @@ export const globalStyles = StyleSheet.create({
     borderRadius: 12,
     width: ACTUAL_WIDTH * 0.6,
   },
+  /* --- Text Decoration --- */
   textUnderline: { textDecorationLine: 'underline' },
+  textNone: { textDecorationLine: 'none' },
   /* --- Letter Spacing --- */
   letterSpaceOne: { letterSpacing: 1 },
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
+  letterSpaceMinusZeroPointOneFour: { letterSpacing: -0.14 },
+  letterSpaceMinusZeroPointOneTwo: { letterSpacing: -0.12 },
   /* --- Line Height --- */
   lineHeight12: { lineHeight: 12 },
   lineHeight14: { lineHeight: 14 },
@@ -1659,6 +1623,15 @@ export const globalStyles = StyleSheet.create({
   lineHeight20: { lineHeight: 20 },
   lineHeight22: { lineHeight: 22 },
   lineHeight24: { lineHeight: 24 },
+  /* --- Overflow --- */
+  overflowHidden: { overflow: 'hidden' },
+  overflowVisible: { overflow: 'visible' },
+  /* --- z-index --- */
+  zIndex9999: { zIndex: 9999 },
+  /* --- pointer event --- */
+  pointerEventNone: { pointerEvents: 'none' },
+  /* --- transform --- */
+  rotate45deg: { transform: [{ rotate: '45deg' }] },
   chatBox: {
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -1740,7 +1713,7 @@ export const globalStyles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     borderWidth: 2,
-    borderColor: 'white',
+    borderColor: colors['lightTheme'].white,
     zIndex: 1000,
   },
   centerHeaderText: {

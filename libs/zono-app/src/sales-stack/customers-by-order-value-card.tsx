@@ -24,8 +24,8 @@ interface Props {
 }
 
 function getColor(index: number) {
-  const isHighIndex = index > 3;
-  return isHighIndex ? colors.lightTheme.white : colors.lightTheme.black;
+  const isHighIndex = index > 5;
+  return isHighIndex ? colors.lightTheme.black : colors.lightTheme.white;
 }
 
 const tableTopChips = colors['lightTheme'].topChart;

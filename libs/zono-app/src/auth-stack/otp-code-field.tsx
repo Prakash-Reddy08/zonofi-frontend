@@ -300,35 +300,32 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             >
               {Strings.RESENT_OTP_IN}
             </Text>
-            {
-              //@ts-ignore
-              <CountDown
-                key={timerKey}
-                until={error?.locked?.timeLeft ? 0 : 120}
-                digitStyle={styles.digitStyle}
-                digitTextStyle={[
-                  globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-                onFinish={() => {
-                  if (!error?.disabled && !error?.locked?.timeLeft) {
-                    setError({
-                      ...error,
-                      resendCode: true,
-                    });
-                  }
-                  setOtp('');
-                }}
-                separatorStyle={{
-                  ...globalStyles.ttHovesRegular10,
-                  color: colors['lightTheme'].grey,
-                  marginTop: 2,
-                }}
-                timeToShow={['M', 'S']}
-                showSeparator
-                timeLabels={{ m: '', s: '' }}
-              />
-            }
+            <CountDown
+              key={timerKey}
+              until={error?.locked?.timeLeft ? 0 : 120}
+              digitStyle={styles.digitStyle}
+              digitTxtStyle={{
+                ...globalStyles.ttHovesMedium14,
+                color: colors['lightTheme'].textSecondary,
+              }}
+              onFinish={() => {
+                if (!error?.disabled && !error?.locked?.timeLeft) {
+                  setError({
+                    ...error,
+                    resendCode: true,
+                  });
+                }
+                setOtp('');
+              }}
+              separatorStyle={{
+                ...globalStyles.ttHovesRegular10,
+                color: colors['lightTheme'].grey,
+                marginTop: 2,
+              }}
+              timeToShow={['M', 'S']}
+              showSeparator
+              timeLabels={{ m: '', s: '' }}
+            />
           </View>
           <TouchableOpacity
             style={[globalStyles.flexRowAlCenter, globalStyles.mL40]}
