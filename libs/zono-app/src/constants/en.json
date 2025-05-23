@@ -1351,6 +1351,5 @@
   "DESTINATION": "Destination",
   "CITY_NAME": "City Name",
   "TERMS_OF_DELIVERY": "Terms of Delivery",
-  "REFERENCE": "Reference",
-  "SWITCH_WORKSPACE": "Switch Workspace"
+  "REFERENCE": "Reference"
 }
