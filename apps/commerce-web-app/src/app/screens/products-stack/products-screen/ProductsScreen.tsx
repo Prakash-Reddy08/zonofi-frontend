@@ -138,9 +138,15 @@ export const ProductsScreen: React.FC = () => {
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
     ),
   });
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationStates = location?.state;
+
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchActive = useAppSelector(getSearchActive);
 
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
 

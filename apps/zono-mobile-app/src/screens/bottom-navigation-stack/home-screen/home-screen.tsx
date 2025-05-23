@@ -1,10 +1,4 @@
-import React, {
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-} from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
@@ -21,7 +15,6 @@ import {
   updateHasDefaultCfas,
   updateHasDefaultdivision,
   updateShowRoutes,
-  getWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -44,7 +37,6 @@ import moment from 'moment';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
-import Icon from 'react-native-easy-icon';
 
 const SellerHome = React.lazy(() => import('./seller-home'));
 const SalesHome = React.lazy(() => import('./sales-home'));
@@ -58,47 +50,38 @@ export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation, route }) => {
   registerTranslation('en', en);
-
   const { bottomInsets = 0 } = route?.params || {};
-  const ref = useRef<HomeModalGroupRef>(null);
-
+  const ref = React.useRef<HomeModalGroupRef>(null);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
-  const workspaces = useAppSelector(getWorkspaces);
-  const activeVisitId = useAppSelector(getActiveVisitId);
-  const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
-  const [fetchCFAsLocation, fetchCFAsLocationResponse] =
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
-  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
 
-  const { headerText, subHeaderText } = useGetHeaderText();
-  const [refreshing, setRefreshing] = useState(false);
-  const [showAllWorkspaces, setShowAllWorkspaces] = useState(false);
-  const [dateRange, setDateRange] =
-    useState<DateRangeInDate>(INITIAL_DATERANGE);
-
-  // Initial CFA & Division Fetch
   useEffect(() => {
     if (workspaceId) {
-      fetchCFAsLocation({ workspaceId, isNoCache: true });
-      divisionsAPI({ workspaceId, isNoCache: true });
+      fetchCFAsLoaction({
+        workspaceId: workspaceId as string,
+        isNoCache: true,
+      });
+      divisionsAPI({ workspaceId: workspaceId as string, isNoCache: true });
     }
   }, []);
 
-  // Handle CFA and Division Defaults
+  // Handle CFA and Division Data
   useEffect(() => {
     if (
-      fetchCFAsLocationResponse.isSuccess &&
-      !fetchCFAsLocationResponse.isFetching &&
-      fetchCFAsLocationResponse.data?.cfas
+      fetchCFAsLoactionResponse.isSuccess &&
+      !fetchCFAsLoactionResponse.isFetching &&
+      fetchCFAsLoactionResponse.data?.cfas
     ) {
-      const hasDefaultCfas = fetchCFAsLocationResponse.data.cfas.some(
-        (item) => item.isDefault
-      );
+      const hasDefaultCfas =
+        fetchCFAsLoactionResponse.data?.cfas.some(
+          (item) => item.isDefault === true
+        ) ?? false;
       dispatch(updateHasDefaultCfas(hasDefaultCfas));
     }
 
@@ -107,47 +90,48 @@ export const HomeScreen: React.FC<
       !divisionsAPIResponse.isFetching &&
       divisionsAPIResponse.data?.divisions
     ) {
-      const hasDefaultDivision = divisionsAPIResponse.data.divisions.some(
-        (item) => item.isDefault
-      );
+      const hasDefaultDivision =
+        divisionsAPIResponse.data?.divisions.some(
+          (item) => item.isDefault === true
+        ) ?? false;
       dispatch(updateHasDefaultdivision(hasDefaultDivision));
     }
-  }, [fetchCFAsLocationResponse, divisionsAPIResponse]);
+  }, [fetchCFAsLoactionResponse, divisionsAPIResponse]);
 
+  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
+  const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;
+  const activeVisitId = useAppSelector(getActiveVisitId);
+  const { headerText, subHeaderText } = useGetHeaderText();
+  const [refreshing, setRefreshing] = React.useState(false);
+  const [dateRange, setDateRange] =
+    React.useState<DateRangeInDate>(INITIAL_DATERANGE);
   useBackPressExitApp();
-
   const onOpenMenuDrawer = () => {
-    navigation.dispatch(DrawerActions.toggleDrawer());
+    navigation?.dispatch(DrawerActions?.toggleDrawer());
   };
 
   const onNavigateToFeeds = () => {
-    //@ts-ignore
+    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.FEEDS_SCREEN,
     });
   };
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
   }, []);
 
-  const onOpenDatePicker = useCallback(() => {
+  const onOpenDatePicker = React.useCallback(() => {
     ref.current?.showDatePickerModal(true);
   }, []);
 
-  const openClockInModal = (txt?: string) => {
-    ref.current?.showClockinModal(txt);
-  };
+  const openClockInModal = (txt?: string) => ref.current?.showClockinModal(txt);
+  const showActiveCheckinModal = () => ref.current?.showActiveCheckinModal();
 
-  const showActiveCheckinModal = () => {
-    ref.current?.showActiveCheckinModal();
-  };
-
-  // Navigate to Daybook on notification
-  useEffect(() => {
+  React.useEffect(() => {
     if (orderStatus) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
@@ -156,8 +140,7 @@ export const HomeScreen: React.FC<
     }
   }, [orderStatus]);
 
-  // Fetch Config Details
-  useEffect(() => {
+  React.useEffect(() => {
     fetchConfigDetails({
       workspaceId,
       module: ConfigModule.CATALOGUE,
@@ -172,21 +155,15 @@ export const HomeScreen: React.FC<
     });
   };
 
-  // Show invite modal to new user
-  useEffect(() => {
+  React.useEffect(() => {
     if (userData?.newUser) {
       ref.current?.showTeamInviteModal();
     }
   }, [userData?.newUser, loggedInUserType]);
 
-  useEffect(() => {
-    dispatch(updateShowRoutes(loggedInUserType === InviteUserType.SALES_LOWER));
+  React.useEffect(() => {
+    dispatch(updateShowRoutes(loggedInUserType === 'sales'));
   }, []);
-
-  const onHeaderTextPress = () => {
-    setShowAllWorkspaces((prev) => !prev);
-    ref.current?.showWorkspaceModal();
-  };
 
   return (
     <ScreenWrapper
@@ -198,32 +175,20 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        extraHeaderTextStyle={globalStyles.flexRowAlCenter}
-        extraHeaderTextAction={
-          workspaces.length > 1 && (
-            <Icon
-              type="feather"
-              name={showAllWorkspaces ? 'chevron-up' : 'chevron-down'}
-              size={20}
-              style={globalStyles.mL4}
-            />
-          )
-        }
-        isHeaderDisable={workspaces.length > 1 ? false : true}
-        onHeaderTextPress={onHeaderTextPress}
+        // extraAction={
+        //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
+        // }
       />
-
-      {loggedInUserType === InviteUserType.SALES_LOWER && !!activeVisitId && (
-        <CheckoutToast />
-      )}
-
+      {loggedInUserType === 'sales' && !!activeVisitId && <CheckoutToast />}
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
           globalStyles.pV16,
           globalStyles.gap16,
-          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+          {
+            backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
+          },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
         contentInsetAdjustmentBehavior="always"
@@ -240,19 +205,13 @@ export const HomeScreen: React.FC<
           openClockInModal={openClockInModal}
           showActiveCheckinModal={showActiveCheckinModal}
         />
-
         <View
           style={{ marginBottom: bottomInsets === 0 ? 80 : bottomInsets }}
         />
-
         <HomeModalGroup
           ref={ref}
           dateRange={dateRange}
           setDateRange={setDateRange}
-          onWorkspaceModalClose={() => {
-            setShowAllWorkspaces((prev) => !prev);
-            ref.current?.closeWorkspaceModal();
-          }}
         />
       </ScrollView>
     </ScreenWrapper>
