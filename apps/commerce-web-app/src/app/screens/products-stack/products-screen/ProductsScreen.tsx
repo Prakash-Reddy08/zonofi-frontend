@@ -8,6 +8,7 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
+  finService,
 } from '@zonofi/shared';
 import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
@@ -149,6 +150,10 @@ export const ProductsScreen: React.FC = () => {
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+
+  useEffect(() => {
+    finService.trackEvent('product-list-view');
+  }, []);
 
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);

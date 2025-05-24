@@ -9,7 +9,7 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
 } from '@zonofi/seller-rtk-store';
-import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { CustomBeacon, CustomSvg, SHARED_SVGS, finService } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 
@@ -71,6 +71,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           setFormEdited(false);
+          finService.trackEvent('customer-add');
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >

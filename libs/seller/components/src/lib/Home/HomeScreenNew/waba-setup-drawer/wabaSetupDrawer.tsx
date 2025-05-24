@@ -12,9 +12,12 @@ import {
   updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
-import EmbeddedLinkCard from './components/embedded-signup-link';
+import EmbeddedLinkCard from '../components/embedded-signup-link';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface WabaSetupDrawerProps {
@@ -48,6 +51,11 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
 
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
 
   const isInitialState =
     !wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed;
