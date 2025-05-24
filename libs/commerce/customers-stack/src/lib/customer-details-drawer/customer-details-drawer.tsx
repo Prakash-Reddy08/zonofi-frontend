@@ -387,17 +387,19 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               <div
                 className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
-                  if (![2, 3].includes(currentTourStepIndex)) {
-                    isTourActive &&
-                      (() => {
-                        const checklistItemId = tourDataFromFirebase?.find(
-                          (tour) => tour.order === currentChecklistItemIndex
-                        )?.id;
-                        checklistItemId && updateTourProgress(checklistItemId);
-                      })();
-                    dispatch(
-                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                    );
+                  if (isTourActive) {
+                    if (![2, 3, 5].includes(currentTourStepIndex)) {
+                      setIsCustomerDetailsDrawerOpen?.(false);
+                    } else {
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (tour) => tour.order === currentChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                    }
+                  } else {
                     setIsCustomerDetailsDrawerOpen?.(false);
                   }
                 }}

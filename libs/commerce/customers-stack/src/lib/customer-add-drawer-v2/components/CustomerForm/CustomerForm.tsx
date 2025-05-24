@@ -628,7 +628,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             onClick={() => {
               if (isTourActive) {
                 if (currentTourStepIndex === 4) {
-                  dispatch(updateActiveTourTooltipIndex(7));
+                  dispatch(updateActiveTourTooltipIndex(6));
                 }
                 if ([8, 9].includes(currentTourStepIndex)) {
                   onCancel();

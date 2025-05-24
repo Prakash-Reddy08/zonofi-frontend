@@ -21,6 +21,7 @@ import {
   query,
   limit,
 } from 'firebase/firestore';
+import { getActiveItemIndex } from './utilities';
 
 // initialize checklist items in firebase
 export const initializeUserChecklist = async (userId: string) => {
@@ -156,8 +157,14 @@ export const updateTourProgress = async (itemId: string) => {
     });
 
     getTourProgress();
+  } else {
+    dispatch(
+      updateActiveChecklistItemIndex(
+        getActiveItemIndex(itemId, tourDataFromFirebase)
+      )
+    );
+    return;
   }
-  return;
 };
 
 export const resetTourProgress = async (itemIds: string[]) => {

@@ -6,6 +6,7 @@ import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
 import {
   getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -17,21 +18,20 @@ export const SidebarCustomerChecklist: React.FC<SidebarChecklistProps> = ({
   handleChecklistItemClick,
 }) => {
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   return expanded !== 'panel1' ? (
     <div
       className="sidebar-customer-checklist-container"
       style={{
-        padding: isChecklistCompleted('Build Customer List') ? '2px' : 0,
-        background: isChecklistCompleted('Build Customer List')
+        padding: isChecklistCompleted(1) ? '2px' : 0,
+        background: isChecklistCompleted(1)
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          isChecklistCompleted('Build Customer List')
-            ? 'card-spotlight-completed'
-            : ''
+          isChecklistCompleted(1) ? 'card-spotlight-completed' : ''
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
@@ -49,9 +49,9 @@ export const SidebarCustomerChecklist: React.FC<SidebarChecklistProps> = ({
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
             >
               <div className="sidebar-customer-checklist-summary-content">
-                {isChecklistCompleted('Build Customer List') && (
+                {isChecklistCompleted(1) && (
                   <span className="primary-font-semibold sidebar-customer-checklist-step-tag">
-                    STEP 1 - Completed
+                    STEP 1 - COMPLETED
                   </span>
                 )}
                 <div className="sidebar-customer-checklist-title-row">
@@ -82,7 +82,13 @@ export const SidebarCustomerChecklist: React.FC<SidebarChecklistProps> = ({
               {expanded === 'panel1' && (
                 <span className="primary-font-semibold sidebar-customer-checklist-step-tag">
                   STEP 1{' '}
-                  {isChecklistCompleted('Build Customer List') && '- Completed'}
+                  {`${
+                    isChecklistCompleted(1)
+                      ? ' - COMPLETED'
+                      : activeTourModuleIndex === 0
+                      ? ' - IN PROGRESS'
+                      : ''
+                  }`}
                 </span>
               )}
               <div className="sidebar-customer-checklist-title-row">

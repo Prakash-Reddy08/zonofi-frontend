@@ -15,13 +15,17 @@ export const TourTooltipData = (
   tourDataFromFirebase: FirebaseTourProgress[],
   navigate?: any
 ): Step[][] => {
-  console.log('tooltip data called');
+  console.log(
+    'tooltip data called, currentActiveItemIndex',
+    currentChecklistItemIndex
+  );
 
   return [
     [
       {
         target: '.customer-screen-list-view',
         spotlightPadding: 5,
+        disableOverlay: true,
         offset: 0,
         disableBeacon: true,
         floaterProps: {
@@ -67,11 +71,23 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            primaryProps.onClick(e);
+            console.log(
+              'currentChecklistItemIndex from tourdata for customers: ',
+              currentChecklistItemIndex
+            );
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            updateTourProgress(checklistItemId || '');
+
+            console.log('checklistItemId: ', checklistItemId);
+            currentChecklistItemIndex === 1 &&
+              checklistItemId &&
+              updateTourProgress(checklistItemId || '');
+            console.log(
+              'currentChecklistItemIndex from tourdata for customers after: ',
+              currentChecklistItemIndex
+            );
+            primaryProps.onClick(e);
           },
           goBack: false,
         },
@@ -460,8 +476,8 @@ export const TourTooltipData = (
           hideArrow: true,
           styles: {
             floaterOpening: {
-              left: '-30%',
-              top: '30%',
+              left: '-35%',
+              top: '33%',
             },
           },
         },
@@ -498,11 +514,17 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            primaryProps.onClick(e);
+            console.log(
+              'currentChecklistItemIndex from tourdata for products: ',
+              currentChecklistItemIndex
+            );
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            checklistItemId && updateTourProgress(checklistItemId || '');
+            currentChecklistItemIndex === 4 &&
+              checklistItemId &&
+              updateTourProgress(checklistItemId || '');
+            primaryProps.onClick(e);
           },
           goBack: false,
         },
@@ -515,6 +537,11 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '-5px',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -545,6 +572,11 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -595,6 +627,12 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -644,6 +682,12 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -680,7 +724,7 @@ export const TourTooltipData = (
             backProps: { onClick: (arg0: any) => void },
             skipProps: any
           ) => {
-            backProps.onClick(e);
+            dispatch(updateActiveTourTooltipIndex(1));
           },
         },
       },
@@ -688,6 +732,9 @@ export const TourTooltipData = (
         target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -701,14 +748,17 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'bottom-end',
         spotlightClicks: true,
-        data: { tooltip: true, goBack: false, arrowDirection: 'right-start' },
+        data: { tooltip: true, goBack: false, arrowDirection: 'top-end' },
       },
       {
         target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -725,9 +775,9 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'bottom-end',
         spotlightClicks: true,
-        data: { tooltip: true, goBack: false, arrowDirection: 'right-start' },
+        data: { tooltip: true, goBack: false, arrowDirection: 'top-end' },
       },
       {
         target: '.tour-add-product-selector',

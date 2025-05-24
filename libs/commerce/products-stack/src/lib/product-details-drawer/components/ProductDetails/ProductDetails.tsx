@@ -5,6 +5,7 @@ import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
   dispatch,
+  getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
   getSelectedCustomerDetails,
@@ -51,6 +52,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
 
@@ -220,13 +222,16 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-right-close-icon product-details-drawer-close-icon tour-product-drawer-close-icon"
               onClick={() => {
                 if (isTourActive) {
-                  if (![2, 3].includes(activeTourTooltipIndex)) {
+                  if (![2, 3, 5].includes(activeTourTooltipIndex)) {
                     onClose?.();
                   } else {
                     const checklistItemId = tourDataFromFirebase?.find(
-                      (tour) => tour.order === activeTourTooltipIndex
+                      (tour) => tour.order === currentChecklistItemIndex
                     )?.id;
-                    checklistItemId && updateTourProgress(checklistItemId);
+                    checklistItemId &&
+                      activeTourTooltipIndex === 5 &&
+                      currentChecklistItemIndex === 5 &&
+                      updateTourProgress(checklistItemId);
                     dispatch(
                       updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
                     );

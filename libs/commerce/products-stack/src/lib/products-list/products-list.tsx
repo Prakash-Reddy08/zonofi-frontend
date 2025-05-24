@@ -707,8 +707,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <div
             onClick={() => {
               console.log('product678 this case is clicked', product);
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+              setTimeout(
+                () =>
+                  activeTourTooltipIndex === 1 &&
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  ),
+                100
               );
             }}
           >

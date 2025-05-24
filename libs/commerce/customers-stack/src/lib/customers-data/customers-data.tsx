@@ -579,7 +579,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen?.(true);
-                dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
               }}
             />
 
@@ -657,7 +659,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
             setIsCustomerDetailsDrawerOpen?.(true);
-            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+            setTimeout(
+              () =>
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                ),
+              100
+            );
           },
           textOverflowLimit: 40,
         },
