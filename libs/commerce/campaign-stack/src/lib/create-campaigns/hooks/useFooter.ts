@@ -88,7 +88,7 @@ export const useFooter = (props: FooterProps) => {
             _.isEmpty(campaignData?.campaignFrequency?.startTime) ||
             _.isEmpty(campaignData?.campaignFrequency?.repeatFrequency) ||
             _.isEmpty(campaignData?.campaignFrequency?.repeatType) ||
-            _.isEmpty(campaignData?.endDate))) ||
+            _.isEmpty(campaignData?.campaignFrequency?.endDate))) ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
         (campaignData?.whatsAddEnabled
           ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)
