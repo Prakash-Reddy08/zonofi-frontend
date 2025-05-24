@@ -1,5 +1,5 @@
 // src/services/FinService.js
-
+import { FIN_EVENTS } from './finEnums';
 class FinService {
     constructor() {
       this.isInitialized = false;
@@ -91,6 +91,11 @@ class FinService {
       // });
       this.isInitialized = true;
       console.log('FinService initialized');
+    }
+
+    trackEvent(event: FIN_EVENTS = '') {
+      if (!this.isInitialized || !event) return;
+      window.Intercom('trackEvent', event);
     }
   
     // Track page navigation (call this from router)
