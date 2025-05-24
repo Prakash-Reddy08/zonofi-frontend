@@ -86,7 +86,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               <div className="details-tab-item">
                 <div className="details-tab-item-header">
                   <span className="details-tab-item-header-heading primary-font-semibold">
-                    {`Active Scheme(s)`}
+                    {`Active Schemes`}
                   </span>
                 </div>
                 <div className="details-tab-item-scheme-container scheme-open">
@@ -196,7 +196,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               <div className="details-tab-item">
                 <div className="details-tab-item-header">
                   <span className="details-tab-item-header primary-font-semibold">
-                    {`Scheme(s)`}
+                    {`Schemes`}
                   </span>
                 </div>
 
@@ -329,12 +329,25 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                                 </span>
                                 <span>{item?.maxQtyASC || '-'}</span>
                               </div>
-                              <div className="details-tab-item-scheme-container-body-slab-item">
-                                <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
-                                  Free Qty
-                                </span>
-                                <span>{item?.freeQtyASC || '-'}</span>
-                              </div>
+                              {
+                                item?.promotionType === 'product_discount' ? (
+                                  <div className="details-tab-item-scheme-container-body-slab-item">
+                                  <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
+                                    Discount(%)
+                                  </span>
+                                  <span>{item?.promotion || '-'}</span>
+                                </div>
+                                ) : (
+                                  <div className="details-tab-item-scheme-container-body-slab-item">
+                                  <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
+                                    Free Qty
+                                  </span>
+                                  <span>{item?.freeQtyASC || '-'}</span>
+                                </div>
+                                )
+                                
+                              }
+                         
                             </div>
                           </div>
                         )}
@@ -364,7 +377,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               </span>
               <ProductInfoTooltip tooltipKey="maxOrderQty" />
             </div>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.maxOrderQty ? product?.maxOrderQty : '-'}
             </span>
           </div>
@@ -375,15 +388,15 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               </span>
               <ProductInfoTooltip tooltipKey="qtyMultiplier" />
             </div>
-            <span className="details-tab-item-product-container-item-value">
-              {product?.qtyMultiplier ? product?.qtyMultiplier : '-'}
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
+              {product?.qtyMultiplier ? product?.qtyMultiplier : '1'}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">
             <span className="details-tab-item-product-container-item-heading">
               Sort Order
             </span>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.sortOrder ? product?.sortOrder : '-'}
             </span>
           </div>
@@ -400,7 +413,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             <span className="details-tab-item-product-container-item-heading">
               Selling Price
             </span>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.price ? product?.price : `-`}
             </span>
           </div>
@@ -408,7 +421,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             <span className="details-tab-item-product-container-item-heading">
               MRP
             </span>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.MRP ? product?.MRP : '-'}
             </span>
           </div>
@@ -416,7 +429,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             <span className="details-tab-item-product-container-item-heading">
               Tax Category
             </span>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.taxCategory ? product?.taxCategory : '-'}
             </span>
           </div>
@@ -436,7 +449,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               </span>
               <ProductInfoTooltip tooltipKey="baseUom" />
             </div>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.baseUom ? product?.baseUom : `-`}
             </span>
           </div>
@@ -447,7 +460,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               </span>
               <ProductInfoTooltip tooltipKey="packSize" />
             </div>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.packSize ? product?.packSize : '-'}
             </span>
           </div>
@@ -458,7 +471,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               </span>
               <ProductInfoTooltip tooltipKey="boxQuantity" />
             </div>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.boxQuantity ? product?.boxQuantity : '-'}
             </span>
           </div>
@@ -478,7 +491,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               </span>
               <ProductInfoTooltip tooltipKey="grossWeight" />
             </div>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.grossWeight ? product?.grossWeight : `-`}
             </span>
           </div>
@@ -489,7 +502,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               </span>
               <ProductInfoTooltip tooltipKey="netWeight" />
             </div>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.netWeight ? product?.netWeight : '-'}
             </span>
           </div>
@@ -500,7 +513,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               </span>
               <ProductInfoTooltip tooltipKey="volume" />
             </div>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.volume ? product?.volume : '-'}
             </span>
           </div>

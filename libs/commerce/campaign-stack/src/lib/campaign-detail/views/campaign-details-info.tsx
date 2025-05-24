@@ -2,6 +2,7 @@ import {
   CampaignDetails,
   dispatch,
   getActiveTourTooltipIndex,
+  getIsTourActive,
   updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -10,7 +11,8 @@ import {
   SHARED_SVGS,
   globalStyles,
   TexWithTruncate,
-  finService
+  finService,
+  CustomBeacon,
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
@@ -33,6 +35,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   isRefreshing,
 }) => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
@@ -213,6 +216,9 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             fontColor="#32A7E8"
             style={globalStyles.mL2}
           />
+          {isTourActive && activeTourTooltipIndex === 7 && (
+            <CustomBeacon style={{ top: '50%', left: '-10%' }} />
+          )}
         </div>
       )}
     </div>
