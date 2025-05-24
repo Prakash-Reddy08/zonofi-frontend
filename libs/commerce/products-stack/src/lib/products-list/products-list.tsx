@@ -491,7 +491,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         fontColor: 'black',
       },
       {
-        icon: SHARED_SVGS.discount,
+        icon: SHARED_SVGS.DiscountIcon,
         text: 'Create Scheme',
         size: 24,
         onClick: () => {
