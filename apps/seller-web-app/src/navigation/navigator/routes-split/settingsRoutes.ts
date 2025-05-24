@@ -9,6 +9,7 @@ import {
   WhatsappTemplateManagerScreen,
   MessageBots,
   MessageBotsSetting,
+  FileManager,
   ZoFileManager,
 } from '../../../screens';
 import { SalesTeamScreen } from '@zonofi/seller-components';
@@ -81,7 +82,7 @@ const settingsRoutes = [
   },
   {
     value: ALL_ROUTES.FILE_MANAGER.path,
-    element: ZoFileManager,
+    element: FileManager,
     permissions: ALL_ROUTES.FILE_MANAGER.permissions,
   },
   {

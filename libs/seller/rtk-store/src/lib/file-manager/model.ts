@@ -44,6 +44,12 @@ export interface updateObj {
   type: string;
   path: string;
   tags?: string[];
+  target?: string;
+}
+
+enum actions {
+  delete = 'delete',
+  download = 'download'
 }
 
 export interface updateZoFileResponse {

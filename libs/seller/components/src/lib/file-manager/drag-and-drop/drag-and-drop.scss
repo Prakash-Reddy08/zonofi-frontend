@@ -1,0 +1,26 @@
+.drag-and-drop {
+  position: absolute;
+  background: #ebf6fd50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+
+    &-animation {
+      width: 180px;
+      height: 180px;
+    }
+  }
+}

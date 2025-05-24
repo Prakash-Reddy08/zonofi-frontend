@@ -1,0 +1,65 @@
+$navyBlue: #132c45;
+$primaryWhite: #ffffff;
+$primaryBlue: #32a7e8;
+$overLayBackground: #21212150;
+$textFontSize: 14px;
+
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.create-folder-popup {
+  @include flexGap(column, 0px);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  background-color: $overLayBackground;
+  align-items: center;
+  justify-content: center;
+  z-index: 99;
+
+  &-content {
+    @include flexGap(column, 16px);
+    border-radius: 8px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    z-index: 999;
+    background-color: $primaryWhite;
+
+    .popup-header {
+      width: 400px;
+      padding: 12px 16px;
+      border-radius: 8px 8px 0px 0px;
+      background-color: $navyBlue;
+
+      &-text {
+        color: $primaryWhite;
+        font-size: $textFontSize;
+      }
+    }
+
+    .popup-body {
+      @include flexGap(column, 16px);
+      padding: 16px;
+
+      .popup-body-buttons {
+        @include flexGap(row, 12px);
+        align-items: center;
+        justify-content: flex-end;
+
+        &-cancel {
+          background-color: transparent;
+          color: $primaryBlue;
+          border: 1px solid $primaryBlue;
+        }
+
+        &-create {
+          background-color: $primaryBlue;
+        }
+      }
+    }
+  }
+}

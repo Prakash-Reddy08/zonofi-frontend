@@ -1,0 +1,111 @@
+$primaryGrey: #595959;
+$grey1: #8c8c8c;
+$grey2: #d9d9d9;
+$grey3: #f0f0f0;
+$black1: #000000;
+$black2: #262626;
+$smallFontSize: 12px;
+$regularFontSize: 14px;
+$primaryBlue: #32a7e8;
+$hoverBackground: #ebf6fd;
+$btnHover: #dff1fc;
+
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.file-list-view {
+  @include flexGap(column, 0px);
+  overflow-y: hidden;
+  user-select: none;
+
+  .file-large-item {
+    width: 45%;
+  }
+
+  .file-normal-item {
+    width: 15%;
+  }
+
+  .file-small-item {
+    display: flex;
+    justify-content: flex-end;
+    width: 5%;
+  }
+
+  &-header {
+    @include flexGap(row, 0px);
+    padding: 0px 16px;
+    border-bottom: 1px solid $grey2;
+
+    &-item {
+      padding: 16px;
+
+      &-text {
+        font-size: $smallFontSize;
+        color: $grey1;
+      }
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 0px);
+    flex: 1;
+    overflow-y: scroll;
+
+    &-item {
+      @include flexGap(row, 0px);
+      padding: 0px 16px;
+      border-bottom: 1px solid $grey3;
+      cursor: pointer;
+
+      &:hover {
+        background-color: $hoverBackground;
+      }
+
+      &-column {
+        padding: 12px 16px;
+        @include flexGap(row, 4px);
+        align-items: center;
+      }
+
+      .folder-name,
+      .file-name {
+        @include flexGap(row, 8px);
+        align-items: center;
+
+        &-icon {
+          width: 20px;
+          height: 20px;
+        }
+
+        &-text {
+          font-size: $regularFontSize;
+          color: $black2;
+        }
+      }
+
+      .add-btn {
+        background-color: $hoverBackground;
+        color: $primaryBlue;
+        width: 60px;
+        height: 25px;
+
+        &:hover {
+          background-color: $btnHover;
+        }
+      }
+
+      .file-type {
+        color: $primaryGrey;
+        font-size: $regularFontSize;
+      }
+    }
+
+    .selected-file {
+      background-color: $hoverBackground;
+    }
+  }
+}

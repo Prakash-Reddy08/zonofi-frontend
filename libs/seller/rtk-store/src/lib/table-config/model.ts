@@ -35,6 +35,7 @@ export type ColumnKey =
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
   | CfaReportsColumnKey
+  | FileManagerColumnKey
   | SendInvoicedProductsColumnKey;
 
 export type PriceListColumnKey =
@@ -1325,6 +1326,7 @@ export type TableKey =
   | 'productCFATableKey'
   | 'credits'
   | 'customFieldsDrawerTableConfig'
+  | 'fileManagerConfig'
   | 'productCFATableKey';
 
 export type BankAccountColumnKey =
@@ -1335,13 +1337,13 @@ export type BankAccountColumnKey =
   | 'alias'
   | 'settings';
 
-export type CreditsColumnKey = 
-| 'date'
-| 'type'
-| 'count'
-| 'credit'
-| 'debit'
-| 'balance'
+export type CreditsColumnKey =
+  | 'date'
+  | 'type'
+  | 'count'
+  | 'credit'
+  | 'debit'
+  | 'balance';
 
 export type UPIIdColumnKey =
   | 'UPIId'
@@ -1419,9 +1421,16 @@ export type PaymentRequestKey =
   | 'orderNumber'
   | 'status'
   | 'customerName'
-  | 'dueDate'
+  | 'dueDate' 
   | 'invoiceAmount'
   | 'action';
+
+export type FileManagerColumnKey =
+  | 'name'
+  | 'tags'
+  | 'fileType'
+  | 'modifiedOn'
+  | 'actions';
 
 export interface ColumnConfig {
   name: string;
@@ -1453,7 +1462,7 @@ export interface ColumnConfig {
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
     onClick?: any;
     disabled?: boolean;
-    iconTextArray?:any[]
+    iconTextArray?: any[];
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;

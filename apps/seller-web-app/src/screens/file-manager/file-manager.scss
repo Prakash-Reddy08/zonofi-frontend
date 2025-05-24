@@ -1,0 +1,171 @@
+$backgroundColor: #ffffff;
+$headingFontSize: 16px;
+$textFontSize: 14px;
+$primaryBlack: #000000;
+$secondaryBlack: #262626;
+$primaryGrey: #595959;
+$hoverBackground: #ebf6fd;
+$btnHover: #dff1fc;
+$primaryBlue: #32a7e8;
+
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.file-manager {
+  @include flexGap(column, 0px);
+  margin-left: 12px;
+  padding-right: 8px;
+  margin-bottom: 12px;
+  flex: 1;
+  overflow: hidden;
+
+  &-header {
+    @include flexGap(row, 8px);
+    padding: 16px 12px;
+    padding-left: 0px;
+    border-bottom: 1px solid #d9d9d9;
+
+    &-heading {
+      font-size: $headingFontSize;
+      line-height: 22px;
+    }
+  }
+
+  &-body {
+    @include flexGap(row, 8px);
+    flex: 1;
+    overflow: hidden;
+
+    &-left-section {
+      @include flexGap(column, 4px);
+      background-color: #ffffff;
+      padding: 8px;
+      border-radius: 6px;
+      width: 200px;
+      height: 100%;
+      overflow-y: scroll;
+
+      &-item {
+        @include flexGap(row, 8px);
+        padding: 10px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        border-left: 2px solid transparent;
+        align-items: center;
+
+        &-icon {
+          width: 20px;
+          height: 20px;
+        }
+
+        &-text {
+          font-size: $textFontSize;
+        }
+
+        &:hover {
+          background-color: $hoverBackground;
+          border-left: 2px solid transparent;
+        }
+      }
+
+      .selected-item {
+        background-color: $hoverBackground;
+        border-left: 2px solid $primaryBlue;
+      }
+    }
+
+    &-right-section {
+      @include flexGap(column, 0px);
+      border-radius: 6px;
+      background-color: $backgroundColor;
+      flex: 1;
+      position: relative;
+
+      &-header {
+        padding: 0px 16px;
+        border-bottom: 1px solid #d9d9d9;
+
+        .breadcrumb {
+          @include flexGap(row, 4px);
+          align-items: center;
+
+          &-segment {
+            @include flexGap(row, 4px);
+            align-items: center;
+
+            &-text {
+              @include flexGap(row, 0px);
+              align-items: center;
+              color: $primaryGrey;
+              font-size: $textFontSize;
+              text-decoration: underline;
+              cursor: pointer;
+
+              &:hover {
+                color: $primaryBlue;
+              }
+            }
+
+            &-icon {
+              width: 16px;
+              height: 16px;
+            }
+
+            &-last {
+              color: $primaryBlack;
+              font-size: $textFontSize;
+            }
+          }
+        }
+
+        .header-btn {
+          border: 1px solid $primaryBlue;
+          color: $primaryBlue;
+          background-color: $hoverBackground;
+          margin-right: 12px;
+        }
+      }
+
+      &-content {
+        @include flexGap(column, 0px);
+        flex: 1;
+        overflow-y: scroll;
+
+        .folder-name,
+        .file-name {
+          @include flexGap(row, 8px);
+          align-items: center;
+
+          &-icon {
+            width: 20px;
+            height: 20px;
+          }
+
+          &-text {
+            font-size: $textFontSize;
+            color: $secondaryBlack;
+          }
+        }
+
+        .add-btn {
+          background-color: $hoverBackground;
+          color: $primaryBlue;
+          width: 60px;
+          height: 25px;
+
+          &:hover {
+            background-color: $btnHover;
+          }
+        }
+
+        .file-type {
+          color: $primaryGrey;
+          font-size: $textFontSize;
+        }
+      }
+    }
+  }
+}

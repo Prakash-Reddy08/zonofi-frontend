@@ -516,6 +516,7 @@ import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
 import NoDownloadsImage from './pngs/no-downloads-image.png';
 import NoUnreadMessages from './pngs/no-unread-messages.png';
 import NoFeedsImage from './pngs/no-feeds-image.png';
+import NoFilesFolders from './pngs/no-files-folders.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -566,11 +567,20 @@ import ConnectIcon from './svgs/Connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 import ToggleOff from './svgs/toggle-off.svg';
 import ViewEye from './svgs/view-eye.svg';
+import { ReactComponent as FileIconComponent } from './svgs/file-icon.svg';
+import { ReactComponent as FolderBlackComponent } from './svgs/folder-icon.svg';
+import { ReactComponent as ImageIconColor } from './svgs/image-icon-color.svg';
+import { ReactComponent as RightArrowBlack } from './svgs/arrow_right.svg';
+import UploadFileLottie from './lotties/upload_file_lottie.json';
+import FileUploadingLottie from './lotties/file_uploading_lottie.json';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
   TopUpSuccessLottie,
   TopUpFailureLottie,
+  UploadFileLottie,
+  FileUploadingLottie,
 };
 
 export const SHARED_GIFS = {
@@ -654,6 +664,7 @@ export const SHARED_PNGS = {
   NoProductDimensions,
   NoUnreadMessages,
   NoFeedsImage,
+  NoFilesFolders,
 };
 
 export const SHARED_SVGS = {
@@ -1142,6 +1153,10 @@ export const SHARED_SVGS = {
   CloseIconSmall,
   ToggleOff,
   ViewEye,
+  FileIconComponent,
+  FolderBlackComponent,
+  ImageIconColor,
+  RightArrowBlack,
 };
 
 export * from './svgs/sidebar-icons';

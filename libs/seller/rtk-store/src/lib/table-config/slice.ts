@@ -119,12 +119,13 @@ import {
   PriceProductListConfig2,
   sendInvoicedProductsConfig,
   productCFATabConfig,
-  creditsConfig
+  creditsConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
 import { bulkOrderListUploadConfig } from './configs/bulk-order-list-upload-config';
 import { CustomFieldsDrawerTableConfig } from './configs/custom-fields-drawer-table-config';
+import { FileManagerConfig } from './configs/file-manager-config';
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -266,6 +267,7 @@ export const initialTableConfigState: TableConfig = {
     productCFATableKey: productCFATabConfig,
     credits: creditsConfig,
     customFieldsDrawerTableConfig: CustomFieldsDrawerTableConfig,
+    fileManagerConfig: FileManagerConfig,
   },
 };
 
