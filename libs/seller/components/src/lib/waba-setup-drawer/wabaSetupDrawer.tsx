@@ -4,8 +4,10 @@ import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './wabaSetupDrawer.scss';
 import {
   dispatch,
+  getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
-  getShowChecklistSidebar,
+  getIsTourActive,
+  getTourDataFromFirbase,
   getUserData,
   getWorkspace,
   getWorkspaceId,
@@ -17,7 +19,7 @@ import {
   getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
-import EmbeddedLinkCard from '../components/embedded-signup-link';
+import EmbeddedLinkCard from './components/embedded-signup-link';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface WabaSetupDrawerProps {
@@ -48,7 +50,9 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
 
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
 
@@ -59,6 +63,11 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   const isInitialState =
     !wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed;
+  useEffect(() => {
+    if (isTourActive && generateEmbeddedSignupLinkResponse?.isSuccess) {
+      dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+    }
+  }, [generateEmbeddedSignupLinkResponse]);
 
   const renderIcons = () => {
     return (
@@ -88,15 +97,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
     return numStr;
   };
-
-  useEffect(() => {
-    if (
-      generateEmbeddedSignupLinkResponse &&
-      generateEmbeddedSignupLinkResponse?.isSuccess
-    ) {
-      dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-    }
-  }, [generateEmbeddedSignupLinkResponse]);
 
   const renderFirmDetails = () => {
     return (
@@ -243,6 +243,11 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
         {embeddedSignupLink && (
           <EmbeddedLinkCard
             onClick={() => {
+              if (isTourActive && activeTourTooltipIndex === 2) {
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }
               setWabaSetupStarted(true);
             }}
             link={embeddedSignupLink}
@@ -266,7 +271,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
           <ZoButton
             variant="primary"
             label="Generate Link"
-            className="waba-setup-primary-button"
+            className="waba-setup-primary-button tour-waba-embedded-signup-card"
             style={{ marginTop: '0px', width: '340px' }}
             isLoading={generateEmbeddedSignupLinkResponse.isLoading}
             onClick={() => {
@@ -358,7 +363,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
-      <div className="add-waba-account-drawer">
+      <div className="add-waba-account-drawer tour-waba-drawer">
         <div className="add-waba-account-drawer-header">
           <span className="add-waba-account-drawer-header-name font-16-bold-tertiary">
             Setup WABA Account
@@ -389,5 +394,3 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     </DrawerWrapperNew>
   );
 };
-
-export default WabaSetupDrawer;

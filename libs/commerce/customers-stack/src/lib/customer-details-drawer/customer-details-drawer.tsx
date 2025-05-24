@@ -201,6 +201,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       tabView: (
         <CustomFieldsView
           attributeValues={customerDetails?.attributeValues || {}}
+          editCustomer={() => {
+            onClickEdit && onClickEdit(selectedId, customerCode ?? '');
+          }}
         />
       ),
     },
@@ -403,9 +406,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 <CustomSvg
                   svg={SHARED_SVGS.CloseIconNewComp}
                   colors={{
-                    fill: [2, 3].includes(currentTourStepIndex)
-                      ? '#8c8c8c'
-                      : '#000',
+                    fill:
+                      isTourActive && [2, 3].includes(currentTourStepIndex)
+                        ? '#8c8c8c'
+                        : '#000',
                   }}
                   className="close-button-customer"
                 />
