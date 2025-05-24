@@ -615,6 +615,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
       if (campaignData?.scheduleEnable) {
+        formData.append('isRecurring', true);
         if (!_.isEmpty(campaignData?.startDate)) {
           formData.append(
             'startDate',
