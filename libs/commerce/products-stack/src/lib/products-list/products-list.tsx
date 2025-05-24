@@ -487,6 +487,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         text: 'Edit',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
+          finService.trackEvent('product-view-edit');
         },
         fontColor: 'black',
       },
@@ -634,6 +635,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               <ProductTitleWithImage
                 product={product}
                 onClick={() => {
+                  finService.trackEvent('product-view-edit');
                   onOpenDrawer(Number(product?.id), Number(product?.productId));
                   console.log('product678', product);
                 }}
@@ -643,6 +645,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <ProductTitleWithImage
               product={product}
               onClick={() => {
+                finService.trackEvent('product-view-edit');
                 console.log('product678', product);
 
                 onOpenDrawer(Number(product?.id), Number(product?.productId));
@@ -701,6 +704,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             isHyperLink: true,
             navigate: () => {
               console.log('product678', product);
+              finService.trackEvent('product-view-edit');
               onOpenDrawer(Number(product?.id), Number(product?.productId));
             },
             textOverflowLimit: 50,
@@ -780,6 +784,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           isHyperLink: true,
           navigate: () => {
             onOpenDrawer(Number(product?.id), Number(product?.productId));
+            finService.trackEvent('product-view-edit');
           },
           textOverflowLimit: 50,
         },
