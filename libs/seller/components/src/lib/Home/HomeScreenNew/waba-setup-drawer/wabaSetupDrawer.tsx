@@ -13,8 +13,9 @@ import {
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import EmbeddedLinkCard from '../components/embedded-signup-link';
+import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
+import EmbeddedLinkCard from './components/embedded-signup-link';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface WabaSetupDrawerProps {
   isOpen: boolean;
@@ -264,6 +265,14 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
+              finService.trackEvent('waba-generate-link');
+              if (isTourActive) {
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              }
+              
             }}
             type="button"
           />
