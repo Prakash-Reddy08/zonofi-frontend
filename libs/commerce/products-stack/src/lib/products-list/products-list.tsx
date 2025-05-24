@@ -17,6 +17,7 @@ import {
   Tooltip,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
+  finService,
 } from '@zonofi/shared';
 import {
   ColumnKey,
