@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import {  ThemeContext, colors , Strings} from '@zonofi/shared';
+
 import {
   dispatch,
   updateHomePageLastRefreshedDateTime,
@@ -24,7 +25,7 @@ export const TopHeader: React.FC<Props> = ({
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const companyName = workspaceDetails?.spaceName;
-  const welcomeText = Strings.WELCOME_MESSAGE_ZONO_DIGITAL;
+  const welcomeText = Strings?.translations?.en?.WELCOME_MESSAGE_ZONO_DIGITAL;
   const [isOpen, setIsOpen] = useState(false);
   const onOpenFeed = () => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));

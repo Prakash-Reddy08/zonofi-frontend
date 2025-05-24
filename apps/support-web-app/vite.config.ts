@@ -9,11 +9,11 @@ export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/support-web-app',
   server: {
-    port: 4201,
+    port: 4203,
     host: 'localhost',
   },
   preview: {
-    port: 4300,
+    port: 4303,
     host: 'localhost',
   },
   plugins: [

@@ -10,6 +10,62 @@ export function codegenNativeComponent(componentName) {
   return componentName;
 }
 
+// React Navigation Context exports
+export const NavigationContext = { Provider: emptyComponent, Consumer: emptyComponent };
+export const NavigationRouteContext = { Provider: emptyComponent, Consumer: emptyComponent };
+export const NavigationStateContext = { Provider: emptyComponent, Consumer: emptyComponent };
+export const SafeAreaFrameContext = { Provider: emptyComponent, Consumer: emptyComponent };
+export const SafeAreaInsetsContext = { Provider: emptyComponent, Consumer: emptyComponent };
+export const SafeAreaContext = { Provider: emptyComponent, Consumer: emptyComponent };
+export const SafeAreaProvider = emptyComponent;
+export const initialWindowMetrics = { 
+  frame: { x: 0, y: 0, width: 0, height: 0 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 }
+};
+export const useNavigationState = emptyFunction;
+export const useFocusEffect = emptyFunction;
+export const useIsFocused = () => false;
+export const useScrollToTop = emptyFunction;
+export const useSafeAreaInsets = () => ({ top: 0, right: 0, bottom: 0, left: 0 });
+export const useSafeAreaFrame = () => ({ x: 0, y: 0, width: 0, height: 0 });
+export const useTheme = () => ({ colors: {}, dark: false });
+export const useLinkTo = () => emptyFunction;
+export const useLinkProps = () => ({ href: '#', onPress: emptyFunction });
+export const useLinkBuilder = () => (path) => `#${path}`;
+export const CommonActions = {
+  navigate: () => ({ type: 'NAVIGATE', payload: {} }),
+  reset: () => ({ type: 'RESET', payload: {} }),
+  goBack: () => ({ type: 'GO_BACK' }),
+  setParams: () => ({ type: 'SET_PARAMS', payload: {} })
+};
+export const DrawerActions = {
+  openDrawer: () => ({ type: 'OPEN_DRAWER' }),
+  closeDrawer: () => ({ type: 'CLOSE_DRAWER' }),
+  toggleDrawer: () => ({ type: 'TOGGLE_DRAWER' })
+};
+
+// React Navigation Drawer exports
+export const DrawerContentScrollView = emptyComponent;
+export const DrawerItem = emptyComponent;
+export const DrawerItemList = emptyComponent;
+export const createDrawerNavigator = () => ({
+  Navigator: emptyComponent,
+  Screen: emptyComponent,
+});
+
+// React Native Gesture Handler exports
+export const PinchGestureHandler = emptyComponent;
+export const TapGestureHandler = emptyComponent;
+export const PanGestureHandler = emptyComponent;
+export const GestureHandlerRootView = emptyComponent;
+export const State = { ACTIVE: 'ACTIVE', END: 'END' };
+export const GestureDetector = emptyComponent;
+export const Gesture = {
+  Pan: () => ({ onUpdate: () => ({}) }),
+  Pinch: () => ({ onUpdate: () => ({}) }),
+  Tap: () => ({ onEnd: () => ({}) }),
+};
+
 // Mock common React Native components and APIs
 export const View = emptyComponent;
 export const Text = emptyComponent;
@@ -62,10 +118,10 @@ export const RNSVGCircleManager = {};
 export const RNSVGRectManager = {};
 
 // For React Navigation
-export const createDrawerNavigator = () => ({
-  Navigator: emptyComponent,
-  Screen: emptyComponent,
-});
+// export const createDrawerNavigator = () => ({
+//   Navigator: emptyComponent,
+//   Screen: emptyComponent,
+// });
 
 export const useNavigation = () => ({
   navigate: emptyFunction,

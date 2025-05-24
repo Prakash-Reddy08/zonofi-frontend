@@ -11,7 +11,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { FloatingTextInput } from '../FloatingTextInput';
-import SelectDropDown from '../Settings/selectDropDown';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import { ThemeContext, fontConfig } from '@zonofi/shared';
 import { isWeb } from '@zonofi/common';
@@ -254,25 +253,7 @@ const TeamDetails = (props: TeamListProps) => {
             titleInActiveSize={18}
           />
           <View style={{ width: 320, marginTop: 20 }}>
-            <SelectDropDown
-              data={userTypeOptions}
-              title="Role"
-              containerStyles={[
-                styles.selectContainerStyle,
-                // {paddingRight: 10 },
-              ]}
-              disabled={false}
-              dropDownContainerStyles={[styles.dropDownContainerStyles]}
-              showDropdown={dropDownShown}
-              setShowDropdown={setDropDownShown}
-              selectedValue={userType}
-              changeSelected={(v) => {
-                setUserType(v);
-                inviteUserType(v, 0);
-                setDropDownShown(false);
-              }}
-              onOpen={() => {}}
-            />
+           
           </View>
         </View>
 

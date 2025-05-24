@@ -4,6 +4,7 @@ import { join, resolve } from 'path';
 import federation from '@originjs/vite-plugin-federation';
 import svgr from 'vite-plugin-svgr';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 
 export default defineConfig({
   root: __dirname,
@@ -27,6 +28,7 @@ export default defineConfig({
 
   plugins: [
     nxViteTsPaths(),
+    viteCommonjs(),
     // Custom plugin to handle problematic imports
     {
       name: 'vite-plugin-handle-problematic-imports',
@@ -57,22 +59,23 @@ export default defineConfig({
           // Extract the component name from the file path
           const pathParts = id.split('/');
           const fileName = pathParts[pathParts.length - 1];
-          
+
           // Skip index.js files - they typically just re-export components
           if (fileName === 'index.js') {
             return null;
           }
 
-          if (fileName.includes('.styles.js') || 
-          code.includes('export {') || 
-          code.includes('export const') ||
+          if (
+            fileName.includes('.styles.js') ||
+            code.includes('export {') ||
+            code.includes('export const') ||
             code.includes('export default')
           ) {
             return null;
           }
 
           const componentName = fileName.replace('.js', '');
-          
+
           // Check if the code already has a named export
           if (!code.includes(`export { ${componentName} }`)) {
             // Add named export to match the import in component files
@@ -91,12 +94,56 @@ export default defineConfig({
           return `
             import React from 'react';
             const SvgComponent = (props) => {
-              // Import the SVG as a URL
-              const svgUrl = new URL('${id}?url&raw', import.meta.url).href;
-              return <img src={svgUrl} {...props} alt={props.alt || ""} />;
+              // Import the SVG as a URL using proper URL encoding
+              const svgUrl = new URL('${id}', import.meta.url).href + '?url';
+              return React.createElement('img', { src: svgUrl, ...props, alt: props.alt || "" });
             };
             export default SvgComponent;
             export const ReactComponent = SvgComponent;
+          `;
+        }
+        return null;
+      },
+    },
+    {
+      name: 'vite-plugin-handle-icon-imports',
+      enforce: 'pre',
+      resolveId(id) {
+        // Check if the import is for an icon from the seller components library
+        if (id.includes('libs/seller/components/src/lib/Icons')) {
+          return id;
+        }
+        return null;
+      },
+      load(id) {
+        if (id.includes('libs/seller/components/src/lib/Icons')) {
+          // Create a module that exports the icon components
+          return `
+            import React from 'react';
+            
+            const IconComponent = (props) => {
+              return React.createElement('div', {
+                ...props,
+                style: { 
+                  width: props.width || '16px', 
+                  height: props.height || '16px',
+                  display: 'inline-block'
+                }
+              });
+            };
+            
+            export const CheckCircleIcon = IconComponent;
+            export const CircleIcon = IconComponent;
+            export const CustomersEmptyIcon = IconComponent;
+            export const PaymentFailed = IconComponent;
+            // Add other icons as needed
+            
+            export default {
+              CheckCircleIcon,
+              CircleIcon,
+              CustomersEmptyIcon,
+              PaymentFailed
+            };
           `;
         }
         return null;
@@ -124,12 +171,53 @@ export default defineConfig({
     federation({
       name: 'seller-web-app',
       remotes: {
-        'support-web-app': 'http://localhost:4201/assets/remoteEntry.js',
-        'commerce-web-app': 'http://localhost:4202/assets/remoteEntry.js',
-        'super-admin-web-app': 'http://localhost:4203/assets/remoteEntry.js',
-        'comms-web-app': 'http://localhost:4204/assets/remoteEntry.js',
+        'support-web-app': {
+          external: 'http://localhost:4203/assets/remoteEntry.js',
+          externalType: 'url',
+          from: 'vite',
+          fallback: {},
+        },
+        'commerce-web-app': {
+          external: 'http://localhost:4201/assets/remoteEntry.js',
+          externalType: 'url',
+          from: 'vite',
+          fallback: {},
+        },
+        'super-admin-web-app': {
+          external: 'http://localhost:4204/assets/remoteEntry.js',
+          externalType: 'url',
+          from: 'vite',
+          fallback: {},
+        },
+        'comms-web-app': {
+          external: 'http://localhost:4202/assets/remoteEntry.js',
+          externalType: 'url',
+          from: 'vite',
+          fallback: {},
+        },
       },
-      shared: ['react', 'react-dom', 'react-router-dom'],
+      shared: {
+        react: {
+          singleton: true,
+          requiredVersion: '^18.2.0',
+        },
+        'react-dom': {
+          singleton: true,
+          requiredVersion: '^18.2.0',
+        },
+        'react-router-dom': {
+          singleton: true,
+        },
+        '@zonofi/shared': {
+          singleton: true,
+        },
+        // 'react-icons': {
+        //   singleton: true,
+        // },
+        // 'lucide-react': {
+        //   singleton: true,
+        // },
+      },
     }),
   ],
 
@@ -143,49 +231,127 @@ export default defineConfig({
         main: join(__dirname, 'index.html'),
       },
     },
+    commonjsOptions: {
+      transformMixedEsModules: true,
+    },
   },
 
   resolve: {
     alias: [
       // Map all @zonofi/* imports to their actual paths
+      // Shared library
       {
-        find: /^@zonofi\/shared(.*)$/,
-        replacement: resolve(__dirname, '../../libs/shared/src$1'),
+        find: /^@zonofi\/shared$/,
+        replacement: resolve(__dirname, '../../libs/shared/src/index.ts'),
       },
       {
-        find: /^@zonofi\/seller-rtk-store(.*)$/,
-        replacement: resolve(__dirname, '../../libs/seller/rtk-store/src$1'),
+        find: /^@zonofi\/shared\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/shared/src/$1'),
       },
       {
-        find: /^@zonofi\/seller-design-system(.*)$/,
+        find: /^@zonofi\/shared\/constants$/,
+        replacement: resolve(__dirname, '../../libs/shared/src/constants.ts'),
+      },
+
+      // Seller RTK Store
+      {
+        find: /^@zonofi\/seller-rtk-store$/,
         replacement: resolve(
           __dirname,
-          '../../libs/seller/design-system/src$1'
+          '../../libs/seller/rtk-store/src/index.ts'
         ),
       },
       {
-        find: /^@zonofi\/seller-components(.*)$/,
-        replacement: resolve(__dirname, '../../libs/seller/components/src$1'),
+        find: /^@zonofi\/seller-rtk-store\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/seller/rtk-store/src/$1'),
+      },
+
+      // Seller Design System
+      {
+        find: /^@zonofi\/seller-design-system$/,
+        replacement: resolve(
+          __dirname,
+          '../../libs/seller/design-system/src/index.ts'
+        ),
       },
       {
-        find: /^@zonofi\/zo-components(.*)$/,
-        replacement: resolve(__dirname, '../../libs/zo-components/src$1'),
+        find: /^@zonofi\/seller-design-system\/(.*)$/,
+        replacement: resolve(
+          __dirname,
+          '../../libs/seller/design-system/src/$1'
+        ),
+      },
+
+      // Seller Components
+      {
+        find: /^@zonofi\/seller-components$/,
+        replacement: resolve(
+          __dirname,
+          '../../libs/seller/components/src/index.ts'
+        ),
       },
       {
-        find: /^@zonofi\/common(.*)$/,
-        replacement: resolve(__dirname, '../../libs/common/src$1'),
+        find: /^@zonofi\/seller-components\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/seller/components/src/$1'),
+      },
+
+      // Zo Components
+      {
+        find: /^@zonofi\/zo-components$/,
+        replacement: resolve(
+          __dirname,
+          '../../libs/zo-components/src/index.ts'
+        ),
       },
       {
-        find: /^@zonofi\/zono-app(.*)$/,
-        replacement: resolve(__dirname, '../../libs/zono-app/src$1'),
+        find: /^@zonofi\/zo-components\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/zo-components/src/$1'),
+      },
+
+      // Common
+      {
+        find: /^@zonofi\/common$/,
+        replacement: resolve(__dirname, '../../libs/common/src/index.ts'),
       },
       {
-        find: /^@zonofi\/zono-money-store(.*)$/,
-        replacement: resolve(__dirname, '../../libs/zono-money-store/src$1'),
+        find: /^@zonofi\/common\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/common/src/$1'),
+      },
+
+      // Zono App
+      {
+        find: /^@zonofi\/zono-app$/,
+        replacement: resolve(__dirname, '../../libs/zono-app/src/index.ts'),
       },
       {
-        find: /^@zonofi\/zono-money-helpers(.*)$/,
-        replacement: resolve(__dirname, '../../libs/zono-money-helpers/src$1'),
+        find: /^@zonofi\/zono-app\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/zono-app/src/$1'),
+      },
+
+      // Zono Money Store
+      {
+        find: /^@zonofi\/zono-money-store$/,
+        replacement: resolve(
+          __dirname,
+          '../../libs/zono-money-store/src/index.ts'
+        ),
+      },
+      {
+        find: /^@zonofi\/zono-money-store\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/zono-money-store/src/$1'),
+      },
+
+      // Zono Money Helpers
+      {
+        find: /^@zonofi\/zono-money-helpers$/,
+        replacement: resolve(
+          __dirname,
+          '../../libs/zono-money-helpers/src/index.ts'
+        ),
+      },
+      {
+        find: /^@zonofi\/zono-money-helpers\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/zono-money-helpers/src/$1'),
       },
 
       // SVG specific aliases
@@ -265,6 +431,46 @@ export default defineConfig({
         find: /^react-native\/Libraries\/(.*)$/,
         replacement: join(__dirname, 'src/empty-module.js'),
       },
+      {
+        find: /^@zonofi\/seller\/components\/lib\/Icons$/,
+        replacement: join(__dirname, 'src/icon-mocks.js'),
+      },
+      // Add React Native web aliases
+      { find: 'react-native', replacement: 'react-native-web' },
+      {
+        find: 'react-native-maps',
+        replacement: resolve(__dirname, './src/react-native-maps.js'),
+      },
+      // Mock React Native utilities that don't exist in web
+      {
+        find: 'react-native/Libraries/Utilities/codegenNativeCommands',
+        replacement: resolve(__dirname, './src/empty-module.js'),
+      },
+      // Add mock for seller components
+      {
+        find: 'react-native-maps',
+        replacement: resolve(__dirname, './src/mocks/react-native-maps.js'),
+      },
+      // Add other React Native module mocks as needed
+      {
+        find: 'react-native-localization',
+        replacement: resolve(
+          __dirname,
+          './src/mocks/react-native-localization.js'
+        ),
+      },
+      {
+        find: '@react-navigation/elements',
+        replacement: resolve(__dirname, './src/mocks/react-navigation.js'),
+      },
+      {
+        find: '@react-navigation/stack',
+        replacement: resolve(__dirname, './src/mocks/react-navigation.js'),
+      },
+      {
+        find: '@react-navigation/bottom-tabs',
+        replacement: resolve(__dirname, './src/mocks/react-navigation.js'),
+      },
     ],
     extensions: [
       '.web.js',
@@ -278,6 +484,7 @@ export default defineConfig({
       '.json',
     ],
     mainFields: ['browser', 'module', 'main'],
+    preserveSymlinks: true,
   },
 
   optimizeDeps: {
@@ -286,6 +493,7 @@ export default defineConfig({
       'react-dom',
       'react-router-dom',
       'react-native-shimmer-placeholder',
+      '@zonofi/shared',
     ],
     exclude: [
       'react-native',
@@ -311,6 +519,7 @@ export default defineConfig({
         '.ts': 'ts',
         '.svg': 'dataurl',
       },
+      resolveExtensions: ['.web.js', '.js', '.ts', '.jsx', '.tsx'],
     },
   },
 

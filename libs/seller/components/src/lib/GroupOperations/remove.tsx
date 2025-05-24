@@ -32,7 +32,7 @@ export default function CollapsibleHeader(props: any) {
   return (
     <ScrollView
       style={{ marginTop: 25 }}
-      contentContainerStyle={[styles.container]}
+      contentContainerStyle={{ paddingTop: 5 }}
     >
       {arr?.map((x) => {
         return (
@@ -156,7 +156,14 @@ const Item = (props: any) => {
           marginTop: validation && '3%',
         }}
       >
-        <Text key={'x'} style={[styles.subItem, { color: theme.text.primary }]}>
+        <Text key={'x'} style={{ 
+          padding: 5,
+          alignSelf: 'center',
+          marginLeft: '2.4%',
+          fontSize: 12,
+          font: 'normal normal normal 12px/16px Fira Sans',
+          color: theme.text.primary 
+        }}>
           {childItem?.name}
         </Text>
         <TouchableOpacity
@@ -228,20 +235,17 @@ const Item = (props: any) => {
   const getHirerarcyHeader = (name, updateData, toggle) => {
     return (
       <View
-        style={[
-          styles.row,
-          {
-            width: '100%',
-            borderTopLeftRadius: 4,
-            borderTopRightRadius: 4,
-            marginBottom: '3%',
-            height: 41,
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexDirection: 'row',
-            backgroundColor: theme?.teamList?.backGround?.primary,
-          },
-        ]}
+        style={{
+          width: '100%',
+          borderTopLeftRadius: 4,
+          borderTopRightRadius: 4,
+          marginBottom: '3%',
+          height: 41,
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexDirection: 'row',
+          backgroundColor: theme?.teamList?.backGround?.primary,
+        }}
       >
         <Text
           style={{
@@ -255,11 +259,6 @@ const Item = (props: any) => {
         </Text>
 
         <Pressable
-          // style={{
-          //   fontSize: 18,
-          //   color: 'white',
-          //   alignSelf: 'center',
-          // }}
           onPress={() => updateData(hierachyId)}
         >
           {toggle ? (
@@ -313,25 +312,21 @@ const Item = (props: any) => {
                 alignItems: 'center',
                 backgroundColor: 'transperent',
                 marginBottom: '2%',
+                paddingTop: 5,
               }}
-              //@ts-ignore
-              contentContainerStyle={styles.container}
             >
               {x.breadcrum?.length > 0 ? (
                 <>
                   <View
-                    style={
-                      (styles.row2,
-                      {
-                        width: '94%',
-                        borderTopRightRadius: 4,
-                        borderTopLeftRadius: 4,
-                        height: 31,
-                        display: 'flex',
-                        flexDirection: 'row',
-                        marginLeft: -22,
-                      })
-                    }
+                    style={{
+                      width: '94%',
+                      borderTopRightRadius: 4,
+                      borderTopLeftRadius: 4,
+                      height: 31,
+                      display: 'flex',
+                      flexDirection: 'row',
+                      marginLeft: -22,
+                    }}
                   >
                     {x.breadcrum?.map((x, index) =>
                       getBreadCrumb(x, index, limit)
@@ -357,42 +352,3 @@ const Item = (props: any) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    paddingTop: 5,
-  },
-  item: {
-    paddingHorizontal: 20,
-    overflow: 'hidden',
-    paddingVertical: 10,
-    marginBottom: 5,
-    color: 'white',
-    width: '100%',
-  },
-  subItem: {
-    padding: 5,
-    // color: 'white',
-    alignSelf: 'center',
-    marginLeft: '2.4%',
-    fontSize: 12,
-    font: 'normal normal normal 12px/16px Fira Sans',
-  },
-  row: {
-    flexDirection: 'row',
-    // backgroundColor: 'yellow',
-    justifyContent: 'space-between',
-    // backgroundColor: '#373A46',
-    color: 'white',
-    width: '99%',
-    height: 41,
-  },
-  row2: {
-    flexDirection: 'row',
-    // backgroundColor: 'yellow',
-    // backgroundColor: '#373A46',
-    color: 'white',
-
-    height: 41,
-  },
-});

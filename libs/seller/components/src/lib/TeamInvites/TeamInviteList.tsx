@@ -35,7 +35,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
-import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
 import { titleTruncate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
@@ -791,28 +790,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         description={toastMessage?.message}
         toastType={toastMessage?.title}
       />
-      <WarningModal
-        open={openWarningModal}
-        warningText={actionType === ActionType.SUSPEND_ACCESS ? '' : undefined}
-        warningMessage={renderWarningMessage}
-        buttonText={
-          actionType === ActionType.DELETE_USER
-            ? 'Delete'
-            : selectedTeamMember?.isActive
-            ? 'Suspend'
-            : 'Re Active'
-        }
-        onClose={() => setOpenWarningModal(false)}
-        deleteHandler={() => {
-          actionType === ActionType.SUSPEND_ACCESS
-            ? updateTeamMember(
-                ActionType.SUSPEND_ACCESS,
-                selectedTeamMember,
-                selectedTeamMember?.isActive
-              )
-            : updateTeamMember(ActionType.DELETE_USER, selectedTeamMember);
-        }}
-      />
+    
       <AddActionModal
         isOpen={openAddActionModal}
         onClose={() => setOpenAddActionModal(false)}

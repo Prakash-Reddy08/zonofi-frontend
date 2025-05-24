@@ -27,7 +27,7 @@ interface RefreshTokenResponse {
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('API_ENDPOINT'),
+  baseUrl: 'https://api-qa.zono.digital/',
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
     if (!headers.has('authorization') && accessToken) {

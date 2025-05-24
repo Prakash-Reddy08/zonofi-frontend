@@ -23,6 +23,7 @@ import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
 import Intercom from '@intercom/messenger-js-sdk';
 import { isEmpty } from 'lodash';
+import React from 'react'
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);

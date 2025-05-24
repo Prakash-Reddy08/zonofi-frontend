@@ -2,6 +2,7 @@ import  { createContext, ReactNode, useState, useEffect } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '@zonofi/common';
+import React from 'react';
 
 const appTheme: AppTheme = {
   dark: {

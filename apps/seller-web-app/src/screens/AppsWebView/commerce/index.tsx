@@ -1,16 +1,40 @@
-import React, { Suspense, useContext } from 'react';
-import { View } from 'react-native';
+import React, { Suspense, useContext, useState, useEffect } from 'react';
+import { View, Text } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import RemoteApp from 'commerce-web-app/Module';
 
 const CommerceWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [RemoteApp, setRemoteApp] = useState<React.ComponentType | null>(null);
+  const [error, setError] = useState<boolean>(false);
 
-  // const CommerceWebApp = React.lazy(
-  //   async () => await import('commerce-web-app/Module')
-  // );
+  useEffect(() => {
+    const loadRemoteModule = async () => {
+      try {
+        // Try to import the remote module
+        const module = await import('commerce-web-app/Module');
+        setRemoteApp(() => module.default);
+      } catch (err) {
+        console.error('Failed to load commerce-web-app:', err);
+        setError(true);
+      }
+    };
+
+    loadRemoteModule();
+  }, []);
+
+  const FallbackContent = () => (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      {error ? (
+        <Text style={{ color: theme.text.primary, textAlign: 'center', padding: 20 }}>
+          Commerce module is currently unavailable. Please ensure the commerce service is running.
+        </Text>
+      ) : (
+        <LoadingSpinner size={'large'} />
+      )}
+    </View>
+  );
 
   return (
     <LinearGradient
@@ -27,7 +51,7 @@ const CommerceWebApp: React.FC = () => {
           </View>
         }
       >
-        <RemoteApp />
+        {RemoteApp ? <RemoteApp /> : <FallbackContent />}
       </Suspense>
     </LinearGradient>
   );

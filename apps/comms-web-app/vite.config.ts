@@ -7,11 +7,11 @@ export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/comms-web-app',
   server: {
-    port: 4200,
+    port: 4202,
     host: 'localhost',
   },
   preview: {
-    port: 4300,
+    port: 4302,
     host: 'localhost',
   },
   plugins: [react(), nxViteTsPaths(), nxCopyAssetsPlugin(['*.md'])],

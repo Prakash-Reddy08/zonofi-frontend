@@ -63,7 +63,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   kebabMenuCustomStyles,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
+  const [src, setSrc] = React.useState<string>('');
   const navigate = useNavigate();
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {

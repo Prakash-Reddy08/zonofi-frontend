@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet } from 'react-native';
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
+// import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
 import { Button, ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
@@ -115,7 +115,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
 
   return (
     <>
-      <View style={styles.container}>
+      {/* <View style={styles.container}>
         <MapView
           provider={PROVIDER_GOOGLE} // remove if not using Google Maps
           style={styles.map}
@@ -132,7 +132,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
           zoomEnabled
           scrollDuringRotateOrZoomEnabled
         />
-      </View>
+      </View> */}
       <View style={styles.footer}>
         <Text style={styles.boldText}>Pinned Location</Text>
         <Text style={styles.regularText}>{userAddress} </Text>

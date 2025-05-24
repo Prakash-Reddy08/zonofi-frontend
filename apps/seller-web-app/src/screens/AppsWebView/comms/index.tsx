@@ -1,11 +1,39 @@
-import React, { Suspense, useContext } from 'react';
-import { View } from 'react-native';
+import React, { Suspense, useContext, useState, useEffect } from 'react';
+import { View, Text } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import RemoteApp from 'comms-web-app/Module';
 
 export const CommsWebAppScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [RemoteApp, setRemoteApp] = useState<React.ComponentType | null>(null);
+  const [error, setError] = useState<boolean>(false);
+
+  useEffect(() => {
+    const loadRemoteModule = async () => {
+      try {
+        // Try to import the remote module
+        const module = await import('comms-web-app/Module');
+        setRemoteApp(() => module.default);
+      } catch (err) {
+        console.error('Failed to load comms-web-app:', err);
+        setError(true);
+      }
+    };
+
+    loadRemoteModule();
+  }, []);
+
+  const FallbackContent = () => (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      {error ? (
+        <Text style={{ color: theme.text.primary, textAlign: 'center', padding: 20 }}>
+          Communications module is currently unavailable. Please ensure the communications service is running.
+        </Text>
+      ) : (
+        <LoadingSpinner size={'large'} />
+      )}
+    </View>
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.communication.containerBg }}>
@@ -27,7 +55,7 @@ export const CommsWebAppScreen: React.FC = () => {
           </View>
         }
       >
-        <RemoteApp />
+        {RemoteApp ? <RemoteApp /> : <FallbackContent />}
       </Suspense>
     </View>
   );

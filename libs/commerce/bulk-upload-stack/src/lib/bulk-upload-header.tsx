@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
 import {
   Pressable,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -41,13 +40,13 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
   const standardTextStyle = { ...textStyle, ...theme.fontConfig.medium };
 
   const stepCompletedTextStyle = {
-    ...styles.completedStepTextColor,
+    color: '#6BBE4D',
     fontSize: textStyle.fontSize,
     ...theme.fontConfig.medium,
   };
 
   const nextStepTextStyle = {
-    ...styles.nextStep,
+    color: '#9295A5',
     fontSize: textStyle.fontSize,
     ...theme.fontConfig.medium,
   };
@@ -92,16 +91,19 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
                 type="antdesign"
                 name="checkcircle"
                 size={20}
-                style={styles.uploadOrderIcon}
+                style={{ color: '#6BBE4D', marginRight: 5 }}
               />
             ) : (
               <View
-                style={[
-                  styles.stepCircle,
-                  {
-                    backgroundColor: uploadOrderTextStyle.color,
-                  },
-                ]}
+                style={{
+                  height: 24,
+                  width: 24,
+                  borderRadius: 12,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginRight: 5,
+                  backgroundColor: uploadOrderTextStyle.color,
+                }}
               >
                 <Text
                   style={{
@@ -115,7 +117,7 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
               </View>
             )}
             <Text style={selectCustomerTextStyle}>Select Customer</Text>
-            <View style={styles.headerProgressLine}></View>
+            <View style={{ width: '5%', borderWidth: 1, borderStyle: 'solid', borderColor: ' #9295A5', marginHorizontal: '1%' }}></View>
           </>
         )}
         {redirectToMapping ? (
@@ -123,16 +125,19 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
             type="antdesign"
             name="checkcircle"
             size={20}
-            style={styles.uploadOrderIcon}
+            style={{ color: '#6BBE4D', marginRight: 5 }}
           />
         ) : (
           <View
-            style={[
-              styles.stepCircle,
-              {
-                backgroundColor: uploadOrderTextStyle.color,
-              },
-            ]}
+            style={{
+              height: 24,
+              width: 24,
+              borderRadius: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 5,
+              backgroundColor: uploadOrderTextStyle.color,
+            }}
           >
             <Text
               style={{
@@ -146,14 +151,17 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
           </View>
         )}
         <Text style={uploadOrderTextStyle}>Upload Customers</Text>
-        <View style={styles.headerProgressLine}></View>
+        <View style={{ width: '5%', borderWidth: 1, borderStyle: 'solid', borderColor: ' #9295A5', marginHorizontal: '1%' }}></View>
         <View
-          style={[
-            styles.stepCircle,
-            {
-              backgroundColor: productsMappingTextStyle.color,
-            },
-          ]}
+          style={{
+            height: 24,
+            width: 24,
+            borderRadius: 12,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: 5,
+            backgroundColor: productsMappingTextStyle.color,
+          }}
         >
           <Text
             style={{
@@ -172,21 +180,23 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
 
   return (
     <View
-      style={[
-        styles.headerContainer,
-        {
-          backgroundColor: theme.dropDown.background,
-          justifyContent: 'space-between',
-        },
-      ]}
+      style={{
+        margin: 10,
+        paddingHorizontal: '1%',
+        paddingVertical: '1%',
+        borderRadius: 6,
+        flexDirection: 'row',
+        backgroundColor: theme.dropDown.background,
+        justifyContent: 'space-between',
+      }}
     >
-      <Pressable onPress={goBack} style={styles.headerNavigation}>
+      <Pressable onPress={goBack} style={{ flexDirection: 'row', alignItems: 'center', fontSize: 22 }}>
         <Icon
           type="ionicon"
           name="chevron-back"
           color={textStyle.color}
           size={28}
-          style={styles.backIconStyle}
+          style={{ alignItems: 'center', justifyContent: 'center' }}
         />
         <Text
           style={{
@@ -200,18 +210,16 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
             : goBackText}
         </Text>
       </Pressable>
-      {/* <View style={styles.headerProgress}>{renderProgressSteps()}</View> */}
+      {/* <View style={{ flexDirection: 'row', width: '60%', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>{renderProgressSteps()}</View> */}
       {showDownload ? (
         <TouchableOpacity
-          style={[
-            {
-              backgroundColor: 'white',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-around',
-            },
-          ]}
+          style={{
+            backgroundColor: 'white',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-around',
+          }}
           onPress={handleDownload}
         >
           <Icon
@@ -226,14 +234,12 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
             }}
           />
           <Text
-            style={[
-              {
-                fontSize: 16,
-                marginLeft: 4,
-                color: '#33A7E8',
-                ...theme.fontConfig.regular,
-              },
-            ]}
+            style={{
+              fontSize: 16,
+              marginLeft: 4,
+              color: '#33A7E8',
+              ...theme.fontConfig.regular,
+            }}
           >
             Download
           </Text>
@@ -242,59 +248,3 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  headerContainer: {
-    margin: 10,
-    paddingHorizontal: '1%',
-    paddingVertical: '1%',
-    borderRadius: 6,
-    flexDirection: 'row',
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerNavigation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    fontSize: 22,
-  },
-  headerProgress: {
-    flexDirection: 'row',
-    width: '60%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: 22,
-  },
-  headerProgressLine: {
-    width: '5%',
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: ' #9295A5',
-    marginHorizontal: '1%',
-  },
-  nextStep: {
-    color: '#9295A5',
-  },
-  uploadIcon: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: '1%',
-  },
-  uploadOrderIcon: {
-    color: '#6BBE4D',
-    marginRight: 5,
-  },
-  completedStepTextColor: {
-    color: '#6BBE4D',
-  },
-  stepCircle: {
-    height: 24,
-    width: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 5,
-  },
-});

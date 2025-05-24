@@ -9,6 +9,8 @@
 
 import React, { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
+import './polyfills';
+
 
 import App from './app/app';
 
