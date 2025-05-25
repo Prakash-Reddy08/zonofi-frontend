@@ -69,7 +69,7 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
     dispatch(closeChatActionDrawer());
 
     if (trackFinEvent) {
-      finService.track(trackFinEvent);
+      finService.trackEvent(trackFinEvent);
     }
 
     if (isString(path)) {
