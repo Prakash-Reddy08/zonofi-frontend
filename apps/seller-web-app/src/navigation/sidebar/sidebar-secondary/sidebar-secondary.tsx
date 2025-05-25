@@ -4,7 +4,7 @@ import {
   SecondarySidebarItem,
   SellerPrimarySidebarKeys,
 } from '../helpers/types';
-import { SHARED_SVGS, SidebarIcons } from '@zonofi/shared';
+import { SHARED_SVGS, SidebarIcons, finService } from '@zonofi/shared';
 import {
   clearAllMessageData,
   clearAppliedFilter,
@@ -60,13 +60,17 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
     return groupBySection(items);
   }, [loggedInUserType, selectedKey]);
 
-  const onItemPress = ({ path }: SecondarySidebarItem) => {
+  const onItemPress = ({ path, trackFinEvent }: SecondarySidebarItem) => {
     dispatch(clearAppliedFilter());
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateCurrentChannel(''));
     dispatch(clearAllMessageData());
     dispatch(closeChatActionDrawer());
+
+    if (trackFinEvent) {
+      finService.track(trackFinEvent);
+    }
 
     if (isString(path)) {
       navigate(path);
