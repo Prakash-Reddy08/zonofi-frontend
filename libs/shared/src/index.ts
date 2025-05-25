@@ -132,3 +132,4 @@ export * from './lib/info-tooltip/info-tooltip';
 export * from './lib/custom-beacon/custom-beacon';
 export * from './lib/empty-section-view/empty-section-view';
 export * from './lib/finService/FinService';
+export * from './lib/finService/finEnums';
