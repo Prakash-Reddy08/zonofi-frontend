@@ -34,12 +34,14 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
             <span className="home-screen-new-container-body-header-text">
               Explore ZöTok
             </span>
-            <span className="home-screen-new-container-body-header-heading">
+            <span className="home-screen-new-container-body-header-heading primary-font-semibold">
               Grow revenue by WhatsApp campaigns!{' '}
               <span role="img" aria-label="rocket">
                 🚀
               </span>
-              <button onClick={onResetTour}>Reset Tour</button>
+              <button className="primary-font-regular" onClick={onResetTour}>
+                Reset Tour
+              </button>
             </span>
             <span className="home-screen-new-container-body-header-subheading">
               Follow the steps in sequence, clicking Create to complete each

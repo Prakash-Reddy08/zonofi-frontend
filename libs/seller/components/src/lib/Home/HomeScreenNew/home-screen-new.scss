@@ -77,17 +77,20 @@
 
         &-text {
           font-size: 14px;
+          font-size: 20px;
           color: #595959;
         }
 
         &-heading {
           color: #262626;
           font-size: 20px;
+          line-height: 28px;
         }
 
         &-subheading {
           color: #595959;
           font-size: 16px;
+          line-height: 22px;
         }
       }
 
@@ -220,11 +223,13 @@
 
             &:disabled {
               background-color: white !important;
+              cursor: default !important;
             }
 
             &:hover {
               background-color: white;
               color: black;
+              cursor: pointer;
             }
           }
 
@@ -256,7 +261,6 @@
             color: #ffffff;
             width: 100%;
             border: none !important;
-            cursor: none !important;
             border-radius: 4px;
             font-size: 14px;
             line-height: 20px;

@@ -954,6 +954,7 @@ export const TourTooltipData = (
           moduleStartTooltip: 7,
           tooltip: true,
           goBack: false,
+          arrowDirection: 'right-end',
         },
       },
       {
@@ -980,6 +981,7 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
           goBack: false,
+          arrowDirection: 'right-end',
         },
       },
       {
@@ -1007,6 +1009,7 @@ export const TourTooltipData = (
           moduleStartTooltip: 8,
           tooltip: true,
           goBack: false,
+          showBorder: true,
         },
       },
       {

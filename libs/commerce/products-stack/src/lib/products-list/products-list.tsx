@@ -33,6 +33,7 @@ import {
   dispatch,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import _, { capitalize, upperCase } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -119,6 +120,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const navigate = useNavigate();
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -707,14 +709,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <div
             onClick={() => {
               console.log('product678 this case is clicked', product);
-              setTimeout(
-                () =>
-                  activeTourTooltipIndex === 1 &&
-                  dispatch(
-                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                  ),
-                100
-              );
+              isTourActive &&
+                activeTourTooltipIndex === 1 &&
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
             }}
           >
             {product?.sku}

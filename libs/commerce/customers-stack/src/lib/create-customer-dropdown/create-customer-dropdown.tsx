@@ -146,7 +146,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               {CustomerActions.AddCustomer}
             </Text>
             {activeTourTooltipIndex === 7 && isTourActive && (
@@ -174,7 +176,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -205,7 +207,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -228,7 +230,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#3E3C3C',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Bulk Upload History
             </Text>
           </div>
@@ -251,7 +255,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Download Customers
             </Text>
           </div>
@@ -281,7 +287,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -322,7 +328,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#DD360C',
 
