@@ -14,9 +14,10 @@ export type FIN_EVENTS =
     'signup-verify-otp' |
     'signup-gstin-provided' |
     'signup-firm-details-provided' |
-    'signup-businss-category-selected' |
+    'signup-business-category-selected' |
     'signup-complete' |
     'jtbd-view' |
     'jtbd-campaign-started' |
     'login-get-otp' |
-    'login-success'
+    'login-success' |
+    'login-verify-otp'
