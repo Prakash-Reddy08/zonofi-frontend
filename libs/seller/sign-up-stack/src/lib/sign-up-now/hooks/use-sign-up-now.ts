@@ -28,7 +28,8 @@ import {
 import {
   ALL_ROUTES,
   SUPER_ADMIN_ROUTES,
-  SUPPORT_USER_ROUTES,
+  SUPPORT_USER_ROUTES,  
+  finService
 } from '@zonofi/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -135,6 +136,7 @@ export const useSignUpNow = ({
       };
     }
     if (isValid) {
+      finService.trackEvent( isLoginScreen ? 'login-get-otp' : 'signup-get-otp');
       sendOtpAPI({ ...payload });
     }
   }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
@@ -155,6 +157,7 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
+    finService.trackEvent( isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp');
   }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
     !sellerDetails.isEmail

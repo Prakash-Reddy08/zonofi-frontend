@@ -169,9 +169,9 @@ export const useCampaingScreen = () => {
     }
   }, []);
 
-  useEffect(() => {
-    finService.trackEvent('campaign-list-view');
-  }.[])
+  // useEffect(() => {
+  //   finService.trackEvent('campaign-list-view');
+  // }.[])
 
   const kebabMenuOptions = (customersCount: number): KebabMenuCampaignProps => {
     return {
