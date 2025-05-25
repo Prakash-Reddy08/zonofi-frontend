@@ -16,7 +16,7 @@ import {
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
-import EmbeddedLinkCard from '../components/embedded-signup-link';
+import EmbeddedLinkCard from './components/embedded-signup-link';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface WabaSetupDrawerProps {
