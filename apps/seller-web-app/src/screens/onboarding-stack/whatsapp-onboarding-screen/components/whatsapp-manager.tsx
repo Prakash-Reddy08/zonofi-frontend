@@ -3,12 +3,20 @@ import { Typography } from '@mui/material';
 import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
 import { Spinner } from '@zonofi/commerce-common';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ConnectedUsersStatusEnum,
+  dispatch,
+  getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
+  getActiveTourTooltipIndex,
   GetConnectedUsersApiResponse,
+  getIsTourActive,
   getToken,
+  getTourDataFromFirbase,
   getWorkspaceId,
+  updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { WabaSetupDrawer } from '@zonofi/seller-components';
@@ -16,6 +24,7 @@ import { WabaSetupDrawer } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
   AllInclusiveTable,
+  CustomBeacon,
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
@@ -30,7 +39,22 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { WABACreateDropdown } from './waba-create-dropdown';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { getConfigValue } from '@zonofi/common';
-import { ERPEventResponse } from 'libs/seller/components/src/lib/Home/HomeScreenNew/components/home-screen-new';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
+
+interface ERPEventResponse {
+  sellerWorkspaceId: string;
+  data: Data;
+  eventType: string;
+  entityName: string;
+}
+
+interface Data {
+  fileName: string;
+  workspaceId: string;
+  erpSyncBatchId: string;
+  message: string;
+  requestId: string;
+}
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -82,7 +106,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
   const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
 
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state;
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
     marketingTemplateCredit: 0.0,
@@ -482,6 +513,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               if (eventResponse?.eventType === 'FINISH' || eventResponse?.eventType === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') {
                 setWabaSetupDone(true);
                 finService.trackEvent('waba-signed-up');
+                if (isTourActive) {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                  dispatch(updateShowChecklistCompletionModal(3));
+                }
               }
               if (
                 eventResponse?.eventType === 'FAILED' ||
@@ -523,6 +561,18 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       ctrl.abort();
     };
   }, []);
+
+  useEffect(() => {
+    if (isTourActive && locationState?.params === 'add') {
+      setIsWabaSetupDrawerOpen(true);
+      navigate(ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path, {
+        state: {
+          params: null,
+        },
+      });
+      dispatch(updateActiveTourTooltipIndex(2));
+    }
+  }, [location]);
 
   return (
     <div className="whatsapp-manager">
@@ -581,13 +631,18 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="primary-font-semibold">WABA Accounts</span>
-          <WABACreateDropdown
-            setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen}
-            setIsWabaOpen={setIsWabaOpen}
-            dropdownRef={dropdownRef}
-            setPopup={setPopup}
-            popup={popup}
-          />
+          <div style={{ position: 'relative' }}>
+            <WABACreateDropdown
+              setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen}
+              setIsWabaOpen={setIsWabaOpen}
+              dropdownRef={dropdownRef}
+              setPopup={setPopup}
+              popup={popup}
+            />
+            {activeTourTooltipIndex === 0 && isTourActive && (
+              <CustomBeacon style={{ top: '25%', left: '70%' }} />
+            )}
+          </div>
           {/* <div
             className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
             onClick={() => {
