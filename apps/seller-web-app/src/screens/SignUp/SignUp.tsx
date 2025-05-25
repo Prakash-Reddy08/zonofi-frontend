@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, finService } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -356,6 +356,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         });
       }
       setGstError('');
+      finService.trackEvent('signup-gstin-provided');
       goToStep(SignUpStepEnum.COMPANY_DETAILS);
     } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
@@ -389,6 +390,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
       } else {
+        finService.trackEvent('signup-complete');
         goToStep(SignUpStepEnum.LAUNCH);
       }
     } else if (registerSellerAPIResponse.isError) {

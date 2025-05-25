@@ -8,6 +8,7 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
+  finService,
 } from '@zonofi/shared';
 import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
@@ -143,6 +144,8 @@ export const ProductsScreen: React.FC = () => {
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+
+  
 
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);

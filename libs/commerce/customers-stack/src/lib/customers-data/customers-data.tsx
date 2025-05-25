@@ -18,6 +18,7 @@ import {
   Button,
   Environment,
   CFA_COMMERCE_APP_ROUTES,
+  finService,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -578,6 +579,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
+                finService.trackEvent('customer-view-edit');
                 setIsCustomerDetailsDrawerOpen?.(true);
                 dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
               }}
@@ -800,7 +802,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           },
           onClickEdit: () =>
             onClickEdit &&
-            onClickEdit(item?.id ?? '', item?.distributorCode ?? ''),
+            onClickEdit(item?.id ?? '', item?.distributorCode ?? '') &&
+            finService.trackEvent('customer-view-edit'),
         },
         cfaAction: [
           {
