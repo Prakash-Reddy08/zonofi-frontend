@@ -258,11 +258,7 @@ const Customers: React.FC = () => {
     }
   }, [location.state]);
 
-  useEffect(() => {
-   
-      
-    finService.trackEvent('customer-list-view');
-  }, []);
+
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
