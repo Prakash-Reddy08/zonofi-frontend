@@ -168,7 +168,7 @@ export const ProductStockScreen: React.FC<
                 height={ACTUAL_HEIGHT * 0.08}
                 width={ACTUAL_WIDTH * 0.92}
                 visible={false}
-                shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
+                shimmerStyle={[globalStyles.borderRd8, globalStyles.mB10]}
               />
             ))
         ) : (
