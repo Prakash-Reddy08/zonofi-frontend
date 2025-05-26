@@ -80,16 +80,16 @@ export const AddToOrder = React.forwardRef(
 
     const onIncrease = () => {
       onSave(
-        { ...data, newQty: data.quantity + productMOQ },
+        { ...data, newQty: data?.quantity + productMOQ },
         false,
         OrderEditActionType.QUANTITY
       );
     };
 
     const onDecrease = () => {
-      if (data.quantity - productMOQ >= productMOQ) {
+      if (data?.quantity - productMOQ >= productMOQ) {
         onSave(
-          { ...data, newQty: data.quantity - productMOQ },
+          { ...data, newQty: data?.quantity - productMOQ },
           false,
           OrderEditActionType.QUANTITY
         );
@@ -97,8 +97,8 @@ export const AddToOrder = React.forwardRef(
     };
 
     React.useEffect(() => {
-      setQuantity(data.quantity);
-    }, [data.quantity]);
+      setQuantity(data?.quantity);
+    }, [data?.quantity]);
 
     const DeleteButton = () => {
       return (
@@ -193,7 +193,7 @@ export const AddToOrder = React.forwardRef(
         {!isUndefined(data?.newPrice) && (
           <Text style={[styles.linePrice, globalStyles.alignSelfFlexEnd]}>
             {getFormattedAmount(
-              (isEdit ? quantity : data.quantity) * data?.newPrice
+              (isEdit ? quantity : data?.quantity) * data?.newPrice
             )}
           </Text>
         )}
@@ -227,8 +227,8 @@ export const AddToOrder = React.forwardRef(
         eventType={isRemap ? undefined : TrackEventType.SELECTS_PRODUCTS}
         text={isRemap ? Strings.MAP_PRODUCT : Strings.ADD}
         containerStyle={[
-          globalStyles.pH28,
-          globalStyles.pV6,
+          globalStyles.pH20,
+          globalStyles.pV5,
           globalStyles.alignItemsCenter,
           {
             borderWidth: 1.5,
@@ -283,10 +283,10 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
         />
       }
       containerStyle={[
-        globalStyles.padding7,
+        globalStyles.pH4,
         globalStyles.borderRd3,
         globalStyles.alignItemsCenter,
-        globalStyles.pV3,
+        globalStyles.pV2,
         {
           borderWidth: 1,
           borderColor: colors['lightTheme'].transparent,

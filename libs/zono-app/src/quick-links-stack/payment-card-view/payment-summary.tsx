@@ -1,3 +1,5 @@
+import React, { useEffect } from 'react';
+import { ScrollView, View } from 'react-native';
 import { getCalculatedAmount } from '@zonofi/common';
 import {
   getMobileAppliedFilterByScreen,
@@ -10,13 +12,11 @@ import {
   useLazyGetPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useEffect } from 'react';
-import { ScrollView, View } from 'react-native';
-import { SVGS } from '../assets';
-import { IconInfoBox } from '../bottom-navigation-stack';
-import { ACTUAL_WIDTH, DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
-import { getSelectedFilterIds } from '../smart-filter';
-import { colors, globalStyles } from '../styles';
+import { SVGS } from '../../assets';
+import { IconInfoBox } from '../../bottom-navigation-stack';
+import { ACTUAL_WIDTH, DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
+import { getSelectedFilterIds } from '../../smart-filter';
+import { colors, globalStyles } from '../../styles';
 
 interface PaymentSummaryProps {}
 

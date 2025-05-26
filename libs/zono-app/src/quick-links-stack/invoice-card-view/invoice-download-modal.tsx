@@ -1,17 +1,17 @@
+import { forwardRef, RefObject, useMemo } from 'react';
 import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { forwardRef, RefObject, useMemo } from 'react';
-import { globalStyles } from '../styles';
-import { Strings } from '../constants';
-import { DownloadFileUrlData } from '../hooks';
+import { globalStyles } from '../../styles';
+import { Strings } from '../../constants';
+import { DownloadFileUrlData } from '../../hooks';
 import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { BottomSheetModalWrapper, DownloadView } from '../common';
+import { BottomSheetModalWrapper, DownloadView } from '../../common';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 interface DownloadInvoice {
