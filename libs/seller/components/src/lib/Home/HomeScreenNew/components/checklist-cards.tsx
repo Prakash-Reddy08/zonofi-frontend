@@ -123,7 +123,11 @@ export const ChecklistCards: React.FC = () => {
                       <span className="primary-font-regular">
                         Complete{' '}
                         <span className="primary-font-semibold">
-                          "Step {idx}" to enable "Step {idx + 1}"
+                          "Step {idx}"
+                        </span>{' '}
+                        to enable{' '}
+                        <span className="primary-font-semibold">
+                          "Step {idx + 1}"
                         </span>
                       </span>
                     }
