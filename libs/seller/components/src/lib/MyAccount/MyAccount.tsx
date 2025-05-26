@@ -356,7 +356,7 @@ export const MyAccount: React.FC = () => {
   const accountBalance = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
-    return [data.accountBalance];
+    return [data?.accountBalance];
   }, [getCreditAndBillilngAPIResponse.data]);
 
   useEffect(() => {
