@@ -5,7 +5,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 
 export interface ZoTooltipProps
   extends Omit<TooltipProps, 'title' | 'children'> {
-  title: string;
+  title: string | React.ReactNode;
 
   arrowDirection?: 'top' | 'bottom' | 'left' | 'right';
 

@@ -11,14 +11,14 @@ import {
   tourChecklistToModuleMap,
   getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
+import { SHARED_SVGS, SHARED_PNGS, ConditionalWrapper } from '@zonofi/shared';
 import {
   mainChecklistItems,
   RedirectChecklistRoutes,
 } from '../constants/checklist-card-constants';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoTooltip } from '@zonofi/zo-components';
 import { useChecklistCards } from './useChecklistCards';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
@@ -115,43 +115,73 @@ export const ChecklistCards: React.FC = () => {
                 </div>
               </div>
 
-              <ZoButton
-                label={
-                  completionStatus[item?.name] ? 'Completed' : item?.buttonName
-                }
-                disabled={idx > allowedChecklistModule}
-                onClick={async (e) => {
-                  e.stopPropagation();
-                  dispatch(updateIsTourActive(true));
-                  dispatch(updateActiveTourTooltipIndex(0));
-                  dispatch(updateActiveTourModuleIndex(idx));
-                  dispatch(
-                    updateActiveChecklistItemIndex(
-                      item?.initialChecklistItemToBeActive
-                    )
-                  );
-
-                  if (_.startCase(item.name) in RedirectChecklistRoutes) {
-                    console.log('navigating to : 87555', item?.name);
-                    navigate(
-                      RedirectChecklistRoutes[_.startCase(item.name)].route
-                    );
+              <ConditionalWrapper
+                condition={idx > 0 && idx > allowedChecklistModule}
+                wrapper={(children) => (
+                  <ZoTooltip
+                    title={
+                      <span className="primary-font-regular">
+                        Complete{' '}
+                        <span className="primary-font-semibold">
+                          "Step {idx}" to enable "Step {idx + 1}"
+                        </span>
+                      </span>
+                    }
+                    placement="bottom"
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '100%',
+                      }}
+                    >
+                      {children}
+                    </div>
+                  </ZoTooltip>
+                )}
+              >
+                <ZoButton
+                  label={
+                    completionStatus[item?.name]
+                      ? 'Completed'
+                      : item?.buttonName
                   }
-                }}
-                startIcon={
-                  completionStatus[item.name] && (
-                    <SHARED_SVGS.ChecklistCompletedComp
-                      width={20}
-                      height={20}
-                    />
-                  )
-                }
-                className={`home-screen-new-container-body-steps-item-button primary-font-semibold ${toKebabCase(
-                  item?.name
-                )} ${activeTourModuleIndex === idx ? 'button-selected' : ''} ${
-                  completionStatus[item?.name] ? 'button-completed' : ''
-                }`}
-              />
+                  disabled={idx > allowedChecklistModule}
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    dispatch(updateIsTourActive(true));
+                    dispatch(updateActiveTourTooltipIndex(0));
+                    dispatch(updateActiveTourModuleIndex(idx));
+                    dispatch(
+                      updateActiveChecklistItemIndex(
+                        item?.initialChecklistItemToBeActive
+                      )
+                    );
+
+                    if (_.startCase(item.name) in RedirectChecklistRoutes) {
+                      console.log('navigating to : 87555', item?.name);
+                      navigate(
+                        RedirectChecklistRoutes[_.startCase(item.name)].route
+                      );
+                    }
+                  }}
+                  startIcon={
+                    completionStatus[item.name] && (
+                      <SHARED_SVGS.ChecklistCompletedComp
+                        width={20}
+                        height={20}
+                      />
+                    )
+                  }
+                  className={`home-screen-new-container-body-steps-item-button primary-font-semibold ${toKebabCase(
+                    item?.name
+                  )} ${
+                    activeTourModuleIndex === idx ? 'button-selected' : ''
+                  } ${completionStatus[item?.name] ? 'button-completed' : ''}`}
+                />
+              </ConditionalWrapper>
             </div>
           </div>
         );

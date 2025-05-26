@@ -40,7 +40,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                 🚀
               </span>
             </span>
-            <span className="home-screen-new-container-body-header-subheading">
+            <span className="home-screen-new-container-body-header-subheading primary-font-semibold">
               Follow the steps in sequence, clicking Create to complete each
               action, and track your progress with the indicator.
             </span>
