@@ -163,7 +163,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
                 >
                   {titleTruncate(channelTitle || '-', 20)}
                 </Text>
-                {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
+                {optedOut && (
+                  <ChatSVGS.Unsubscribe
+                    color={colors['lightTheme'].red70Opacity}
+                  />
+                )}
               </View>
               {isIssueThread && !!companyName && (
                 <Text
@@ -199,9 +203,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
               style={[
                 globalStyles.ttHovesRegular14,
                 globalStyles.lineHeight24,
+                globalStyles.overflowHidden,
                 {
                   color: colors['lightTheme'].darkGrey,
-                  overflow: 'hidden',
                   maxWidth: ACTUAL_WIDTH * 0.5,
                 },
               ]}

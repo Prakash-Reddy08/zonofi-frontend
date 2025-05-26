@@ -23,8 +23,8 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
     <RNAnimated.ScrollView
       style={[
         globalStyles.mH12,
+        globalStyles.overflowVisible,
         {
-          overflow: 'visible',
           backgroundColor: colors['lightTheme'].background,
         },
       ]}
@@ -179,7 +179,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
         </View>
         <HeaderWithSub
           header={Strings.COND}
-          sub={'None'}
+          sub={Strings.NONE}
           headerFontStyle={globalStyles.ttHovesMedium12}
           subFontStyle={globalStyles.ttHovesMedium14}
           containerStyle={[globalStyles.flex1, globalStyles.mT16]}

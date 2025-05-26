@@ -61,12 +61,14 @@ export const TeamInviteWelcomeModal = forwardRef(
               style={[
                 globalStyles.ttHovesMedium17,
                 globalStyles.pH40,
+                globalStyles.textAlignCenter,
                 {
                   color: colors['lightTheme'].secondaryBlack,
-                  textAlign: 'center',
                 },
               ]}
-            >{`${Strings.YOU_ARE_ADDED} ${workspaceName}`}</Text>
+            >
+              {`${Strings.YOU_ARE_ADDED} ${workspaceName}`}
+            </Text>
             <TouchableOpacity
               onPress={onOkayPress}
               style={[

@@ -12,13 +12,11 @@ import {
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  BottomSheetModalWrapper,
-  LedgerPaymentDetails,
-  SearchView,
-} from '../../common';
+import { BottomSheetModalWrapper, SearchView } from '../../common';
 import moment from 'moment';
 import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
+import { LedgerPaymentDetails } from './../ledger-payment-details';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface LedgerSearchViewProps {}
 
@@ -38,9 +36,9 @@ export const LedgerSearchView: React.FC<LedgerSearchViewProps> = () => {
       DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER],
     [appliedFilters?.dateRange]
   );
-  const modalRef = React.useRef(null);
+  const modalRef = React.useRef<BottomSheetModal>();
 
-  const getPaymentDetails = (id) => {
+  const getPaymentDetails = (id: string | undefined) => {
     if (id) {
       fetchPaymentDetails({
         paymentId: String(id),
@@ -52,10 +50,10 @@ export const LedgerSearchView: React.FC<LedgerSearchViewProps> = () => {
   };
 
   React.useEffect(() => {
-    if (searchKey?.length > 2) {
+    if (searchKey && searchKey?.length > 2) {
       fetch({
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        inviteId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
+        inviteId: selectedPrincipal?.inviteId || '',
         startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
         pageNo: 1,
@@ -69,7 +67,9 @@ export const LedgerSearchView: React.FC<LedgerSearchViewProps> = () => {
     <>
       <SearchView<PartyAccountBook>
         recentSearchType={RecentSearchTypes.LEDGER}
-        searchedResponseItems={response?.data?.partyAccountBook}
+        searchedResponseItems={
+          response?.data?.partyAccountBook as PartyAccountBook[]
+        }
         isLoading={response?.isLoading}
         recordsFound={response?.data?.partyAccountBook?.length}
         searchListElement={(item: PartyAccountBook, index: number) => (
@@ -91,7 +91,8 @@ export const LedgerSearchView: React.FC<LedgerSearchViewProps> = () => {
       >
         <LedgerPaymentDetails
           modalRef={modalRef}
-          paymentDetailsResponse={paymentDetailsResponse}
+          isLoading={paymentDetailsResponse?.isLoading}
+          paymentDetailsResponse={paymentDetailsResponse?.data}
         />
       </BottomSheetModalWrapper>
     </>

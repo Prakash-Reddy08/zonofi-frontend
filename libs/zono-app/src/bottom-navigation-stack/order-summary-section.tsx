@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { colors } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { ScrollView } from 'react-native';
 import { Strings } from '../constants';
 import {
@@ -68,9 +68,9 @@ export const OrderSummarySection: React.FC = () => {
   return (
     <ScrollView
       horizontal
-      contentContainerStyle={{ paddingBottom: 10, paddingRight: 10 }}
+      contentContainerStyle={[globalStyles.pB10, globalStyles.pR12]}
       showsHorizontalScrollIndicator={false}
-      style={{ overflow: 'visible' }}
+      style={globalStyles.overflowVisible}
     >
       {cards.map((summary) => (
         <OrderSummaryCard {...summary} />

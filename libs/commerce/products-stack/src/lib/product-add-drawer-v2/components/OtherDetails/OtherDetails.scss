@@ -57,10 +57,13 @@ $font-family: 'Segoe-UI-VF', sans-serif;
   }
 }
 
-.form-content {
+.product-form-content {
   // padding: 1.5rem;
   background-color: rgb(236, 242, 247);
-
+  &.scrollable {
+    flex: 1;
+    overflow-y: auto;
+  }
   section {
     margin-bottom: 2rem;
 
@@ -73,127 +76,112 @@ $font-family: 'Segoe-UI-VF', sans-serif;
       line-height: 16px;
     }
 
-    .section-description {
+    .products-section-description {
       color: #6b7280;
       font-size: 12px;
-      margin: 0 0 16px;
       font-family: $font-family;
+      margin: 0;
     }
   }
 
-  .form-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
-
-    &.three-columns {
-      justify-content: flex-start;
-      gap: 2rem;
-    }
+  .character-count {
+    font-size: 12px;
+    color: #6b7280;
+    font-family: $font-family;
   }
+  //   .form-field {
+  //     margin-bottom: 4px;
 
-  .form-field {
-    margin-bottom: 4px;
+  //     span {
+  //       font-size: 14px;
+  //       line-height: 20px;
 
-    .character-count {
-      font-size: 12px;
-      color: #6b7280;
-      font-family: $font-family;
-      position: absolute;
-      right: 12px;
-    }
+  //       @media screen and (max-width: 1440px) {
+  //         font-size: 12px;
+  //         line-height: 16px;
+  //       }
+  //     }
 
-    span {
-      font-size: 14px;
-      line-height: 20px;
+  //     label {
+  //       display: block;
+  //       font-size: 12px;
+  //       font-weight: 400;
+  //       color: $text-color;
+  //       margin-bottom: 4px;
+  //       font-family: $font-family;
 
-      @media screen and (max-width: 1440px) {
-        font-size: 12px;
-        line-height: 16px;
-      }
-    }
+  //       .required {
+  //         color: $error-color;
+  //         margin-left: 0.25rem;
+  //         font-family: $font-family;
+  //       }
+  //     }
 
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 400;
-      color: $text-color;
-      margin-bottom: 4px;
-      font-family: $font-family;
+  //     .input-wrapper {
+  //       position: relative;
+  //       display: flex;
+  //       align-items: center;
 
-      .required {
-        color: $error-color;
-        margin-left: 0.25rem;
-        font-family: $font-family;
-      }
-    }
+  //       .info-button {
+  //         position: absolute;
+  //         right: 8px;
+  //         top: 50%;
+  //         transform: translateY(-50%);
+  //         width: 16px;
+  //         height: 16px;
+  //         border-radius: 50%;
+  //         background: #e8f4fa;
+  //         color: #0085c5;
+  //         border: none;
+  //         cursor: pointer;
+  //         display: flex;
+  //         align-items: center;
+  //         justify-content: center;
+  //         font-size: 12px;
+  //         font-weight: 600;
+  //         padding: 0;
+  //         margin: 0;
+  //         z-index: 1;
+  //       }
 
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
+  //       input {
+  //         width: 100%;
+  //         padding-right: 32px;
+  //       }
+  //     }
 
-      .info-button {
-        position: absolute;
-        right: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: #e8f4fa;
-        color: #0085c5;
-        border: none;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 0;
-        margin: 0;
-        z-index: 1;
-      }
+  //     input,
+  //     select,
+  //     option {
+  //       // width: 100%;
+  //       padding: 0.625rem;
+  //       border: 1px solid $border-color;
+  //       border-radius: 0.375rem;
+  //       font-size: 0.875rem;
+  //       transition: all 0.2s;
+  //       background-color: white;
+  //       font-family: $font-family;
 
-      input {
-        width: 100%;
-        padding-right: 32px;
-      }
-    }
+  //       &:focus {
+  //         outline: none;
+  //         border-color: $primary-color;
+  //         box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+  //       }
+  //     }
 
-    input,
-    select,
-    option {
-      // width: 100%;
-      padding: 0.625rem;
-      border: 1px solid $border-color;
-      border-radius: 0.375rem;
-      font-size: 0.875rem;
-      transition: all 0.2s;
-      background-color: white;
-      font-family: $font-family;
+  //     select {
+  //       appearance: none;
+  //       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  //       background-repeat: no-repeat;
+  //       background-position: right 0.5rem center;
+  //       background-size: 1.25rem;
+  //       padding-right: 2rem;
 
-      &:focus {
-        outline: none;
-        border-color: $primary-color;
-        box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
-      }
-    }
-
-    select {
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.5rem center;
-      background-size: 1.25rem;
-      padding-right: 2rem;
-
-      &.with-suffix {
-        padding-right: 2.5rem;
-      }
-    }
-  }
+  //       &.with-suffix {
+  //         padding-right: 2.5rem;
+  //       }
+  //     }
+  //   }
 
   .organize-product,
   .pricing-tax,
@@ -202,6 +190,7 @@ $font-family: 'Segoe-UI-VF', sans-serif;
   .product-attributes {
     padding: 16px;
     border-radius: 12px;
+    box-sizing: border-box;
     margin: 0px 16px 8px 16px;
     background-color: white;
 
@@ -299,7 +288,7 @@ $font-family: 'Segoe-UI-VF', sans-serif;
   }
 }
 
-.other-details-container {
+.products-other-details-container {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -310,11 +299,6 @@ $font-family: 'Segoe-UI-VF', sans-serif;
     background: white;
     z-index: 10;
     border-bottom: 1px solid #e5e7eb;
-  }
-
-  .form-content.scrollable {
-    flex: 1;
-    overflow-y: auto;
   }
 }
 
@@ -354,6 +338,13 @@ $font-family: 'Segoe-UI-VF', sans-serif;
       color: #333;
     }
   }
+}
+
+.product-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
 }
 
 $primary-color: #0284c7;

@@ -8,22 +8,24 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { getFormattedAmount } from '@zonofi/common';
-import { EmptyStateView } from './empty-state-view';
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
 import { MutableRefObject } from 'react';
-import { Text } from './text';
+import { EmptyStateView, Text } from '../common';
 
 interface props {
   paymentDetailsResponse?: OfflinePaymentDetails;
   modalRef?: MutableRefObject<any>;
+  isLoading: boolean;
 }
 
-export const LedgerPaymentDetails: React.FC<props> = (props) => {
-  const { paymentDetailsResponse, modalRef } = props;
-
+export const LedgerPaymentDetails: React.FC<props> = ({
+  paymentDetailsResponse,
+  modalRef,
+  isLoading,
+}) => {
   return (
     <View>
-      {paymentDetailsResponse?.isLoading ? (
+      {isLoading ? (
         <ActivityIndicator
           size={'small'}
           style={[
@@ -91,9 +93,7 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                       },
                     ]}
                   >
-                    {getFormattedAmount(
-                      paymentDetailsResponse?.data?.amountPaid
-                    )}
+                    {getFormattedAmount(paymentDetailsResponse?.amountPaid)}
                   </Text>
                 </View>
                 <View
@@ -103,7 +103,7 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                     globalStyles.flexRowAlCenterJcCenter,
                     globalStyles.p2,
                     {
-                      backgroundColor: '#DDDEFF',
+                      backgroundColor: colors['lightTheme'].lavenderMist,
                     },
                   ]}
                 >
@@ -135,10 +135,10 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                 <HeaderWithSub
                   header={Strings.TXN_DATE}
                   sub={
-                    paymentDetailsResponse?.data?.paymentDate
-                      ? moment(
-                          paymentDetailsResponse?.data?.paymentDate
-                        ).format('MMMM D, YYYY')
+                    paymentDetailsResponse?.paymentDate
+                      ? moment(paymentDetailsResponse?.paymentDate).format(
+                          'MMMM D, YYYY'
+                        )
                       : '-'
                   }
                   headerFontStyle={globalStyles.ttHovesMedium12}
@@ -153,10 +153,10 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                 <HeaderWithSub
                   header={Strings.CLEARING_DATE}
                   sub={
-                    paymentDetailsResponse?.data?.clearingDate
-                      ? moment(
-                          paymentDetailsResponse?.data?.clearingDate
-                        ).format('MMMM D, YYYY')
+                    paymentDetailsResponse?.clearingDate
+                      ? moment(paymentDetailsResponse?.clearingDate).format(
+                          'MMMM D, YYYY'
+                        )
                       : '-'
                   }
                   headerFontStyle={globalStyles.ttHovesMedium12}
@@ -179,7 +179,7 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
                 />
                 <HeaderWithSub
                   header={Strings.TRANSACTION_REF_ID.replace(':', '')}
-                  sub={paymentDetailsResponse?.data?.paymentRefCode ?? '-'}
+                  sub={paymentDetailsResponse?.paymentRefCode ?? '-'}
                   headerFontStyle={globalStyles.ttHovesMedium12}
                   subFontStyle={globalStyles.ttHovesMedium14}
                 />
@@ -219,8 +219,8 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
             ]}
           >
             <View>
-              {paymentDetailsResponse?.data?.paymentInvoiceMap?.length > 0 ? (
-                paymentDetailsResponse?.data?.paymentInvoiceMap?.map((i) => {
+              {paymentDetailsResponse?.paymentInvoiceMap?.length > 0 ? (
+                paymentDetailsResponse?.paymentInvoiceMap?.map((i) => {
                   return (
                     <View
                       style={[

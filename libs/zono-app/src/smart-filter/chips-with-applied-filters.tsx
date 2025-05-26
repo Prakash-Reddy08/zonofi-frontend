@@ -27,7 +27,7 @@ export const ChipWithAppliedFilters: React.FC<ChipWithAppliedFiltersProps> = ({
         screen={screen}
         filterKey={filterKey}
         containerStyle={[
-          { backgroundColor: 'transparent' },
+          { backgroundColor: colors['lightTheme'].transparent },
           globalStyles.pH0,
           globalStyles.pV0,
           globalStyles.pT0,

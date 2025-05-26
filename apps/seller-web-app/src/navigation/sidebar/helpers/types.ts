@@ -1,4 +1,4 @@
-import { SidebarIcons } from '@zonofi/shared';
+import { SidebarIcons, FIN_EVENTS } from '@zonofi/shared';
 
 type SidebarPath = string | ((val: string) => string);
 
@@ -25,6 +25,7 @@ export interface SecondarySidebarItem {
   path: SidebarPath;
   permissions: string[];
   section?: SecondarySidebarSections;
+  trackFinEvent?: FIN_EVENTS;
 }
 
 type SalesItemsKeys =

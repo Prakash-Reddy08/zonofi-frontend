@@ -9,10 +9,10 @@ export const StockToolTip: React.FC = () => {
     <View
       style={[
         globalStyles.posAbsolute,
+        globalStyles.zIndex9999,
         {
           top: 74,
           right: 10,
-          zIndex: 9999,
         },
       ]}
     >
@@ -20,13 +20,13 @@ export const StockToolTip: React.FC = () => {
         style={[
           globalStyles.borderRd2,
           globalStyles.posAbsolute,
+          globalStyles.rotate45deg,
           {
             width: 16,
             height: 16,
             top: -7,
             right: 30,
-            backgroundColor: '#589981',
-            transform: [{ rotate: '45deg' }],
+            backgroundColor: colors['lightTheme'].teal,
           },
         ]}
       />
@@ -36,7 +36,7 @@ export const StockToolTip: React.FC = () => {
           globalStyles.p12,
           globalStyles.borderRd10,
           {
-            backgroundColor: '#589981',
+            backgroundColor: colors['lightTheme'].teal,
             width: ACTUAL_WIDTH * 0.55,
           },
         ]}
@@ -55,7 +55,12 @@ export const StockToolTip: React.FC = () => {
           hitSlop={globalStyles.hitSlopStyle}
           onPress={() => dispatch(updateShowStockToolTip(false))}
         >
-          <Text style={[globalStyles.ttHovesRegular14, { color: 'black' }]}>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
             {Strings.OKAY}
           </Text>
         </TouchableOpacity>

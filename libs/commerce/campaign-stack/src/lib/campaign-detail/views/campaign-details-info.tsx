@@ -11,6 +11,7 @@ import {
   SHARED_SVGS,
   globalStyles,
   TexWithTruncate,
+  finService,
   CustomBeacon,
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
@@ -198,6 +199,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           className="campaign-detail-info-edit tour-campaign-edit-button"
           onClick={() => {
             onCampaignEdit();
+            finService.trackEvent('campaign-view-edit');
             dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           }}
         >

@@ -47,7 +47,7 @@ export const ThreeVerticalSectionsCard: React.FC<
         {
           backgroundColor: needBackgroundConatiner
             ? colors['lightTheme'].secondary
-            : 'transparent',
+            : colors['lightTheme'].transparent,
         },
       ]}
     >

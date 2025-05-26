@@ -20,7 +20,6 @@ import { SVGS } from '../../assets';
 import {
   BottomSheetModalWrapper,
   EmptyStateView,
-  LedgerPaymentDetails,
   ListShimmerLoader,
 } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -28,6 +27,8 @@ import { usePagination } from '../../helpers';
 import { getSelectedFilterIds } from '../../smart-filter';
 import { LedgerInfoCard } from './ledger-info-card';
 import { DateRangeInString } from '../../types';
+import { LedgerPaymentDetails } from './../ledger-payment-details';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface LedgerViewProps {
   paddingTop?: number;
@@ -59,7 +60,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   }, []);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-  const [lastPageNo, setLastPageNo] = useState(null);
+  const [lastPageNo, setLastPageNo] = useState<number>();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchLedgerApi, fetchLedgerResponse] = useGetCustomerLedgerMutation();
   const [fetchPaymentDetails, paymentDetailsResponse] =
@@ -80,7 +81,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
-  const modalRef = React.useRef(null);
+  const modalRef = React.useRef<BottomSheetModal>();
 
   useEffect(() => {
     const transactionTypeIds =
@@ -163,7 +164,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       updateLedgerList(fetchLedgerResponse.data.partyAccountBook);
     }
 
-    setLastPageNo(currentPageNo);
+    setLastPageNo(Number(currentPageNo));
   }, [fetchLedgerResponse, config]);
 
   useEffect(() => {
@@ -235,7 +236,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     [listLength]
   );
 
-  const getPaymentDetails = (id: any) => {
+  const getPaymentDetails = (id: string) => {
     if (id) {
       fetchPaymentDetails({
         paymentId: String(id),
@@ -262,7 +263,9 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.2}
           ListFooterComponent={
-            config.paginatedLoading && <ActivityIndicator size={'small'} />
+            config.paginatedLoading ? (
+              <ActivityIndicator size={'small'} />
+            ) : null
           }
           showsVerticalScrollIndicator={false}
           contentContainerStyle={containerStyle}
@@ -285,7 +288,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       >
         <LedgerPaymentDetails
           modalRef={modalRef}
-          paymentDetailsResponse={paymentDetailsResponse}
+          isLoading={paymentDetailsResponse?.isLoading}
+          paymentDetailsResponse={paymentDetailsResponse?.data}
         />
       </BottomSheetModalWrapper>
     </>

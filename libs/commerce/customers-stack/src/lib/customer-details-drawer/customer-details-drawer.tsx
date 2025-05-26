@@ -379,7 +379,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     }}
                   />
                   {currentTourStepIndex === 3 && isTourActive && (
-                    <CustomBeacon />
+                    <CustomBeacon style={{ top: '25%', left: '-25%' }} />
                   )}
                 </div>
               ) : null}
@@ -387,17 +387,19 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               <div
                 className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
                 onClick={() => {
-                  if (![2, 3].includes(currentTourStepIndex)) {
-                    isTourActive &&
-                      (() => {
-                        const checklistItemId = tourDataFromFirebase?.find(
-                          (tour) => tour.order === currentChecklistItemIndex
-                        )?.id;
-                        checklistItemId && updateTourProgress(checklistItemId);
-                      })();
-                    dispatch(
-                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                    );
+                  if (isTourActive) {
+                    if (![2, 3, 5].includes(currentTourStepIndex)) {
+                      setIsCustomerDetailsDrawerOpen?.(false);
+                    } else {
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (tour) => tour.order === currentChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                    }
+                  } else {
                     setIsCustomerDetailsDrawerOpen?.(false);
                   }
                 }}
@@ -413,6 +415,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   }}
                   className="close-button-customer"
                 />
+                {isTourActive && currentTourStepIndex === 5 && (
+                  <CustomBeacon style={{ top: '70%', left: '25%' }} />
+                )}
               </div>
             </div>
           </div>

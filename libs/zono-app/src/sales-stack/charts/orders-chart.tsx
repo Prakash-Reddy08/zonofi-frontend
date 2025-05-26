@@ -63,13 +63,13 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
       {
         label: Strings.TOTAL_X_ORDERS.replace(
           'X',
-          loggedInUser === 'sales' ? 'Your' : 'Salesmen'
+          loggedInUser === 'sales' ? Strings.YOUR : Strings.SALESMEN
         ),
         value: orderSummary.totalOrdersBySalesman,
         boxFillColor: colors['lightTheme'].brandiesBlue,
       },
       {
-        label: 'Total Customer Orders',
+        label: Strings.TOTAL_CUSTOMER_ORDERS,
         value: orderSummary.totalOrderByCustomer,
         boxFillColor: colors['lightTheme'].limeGreen,
       },
@@ -136,7 +136,7 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
           width={ACTUAL_WIDTH * 0.92}
           height={ACTUAL_HEIGHT * 0.4}
           domain={{ y: [0, maxOrders] }}
-          style={{ background: { fill: 'white' } }} // Set background to transparent
+          style={{ background: { fill: colors['lightTheme'].white } }} // Set background to transparent
         >
           <VictoryAxis
             tickValues={chartData.map((item) => item.order_date_range)}
@@ -145,7 +145,6 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
               tickLabels: {
                 ...globalStyles.ttHovesMedium12,
                 fill: colors['lightTheme'].textPrimaryGrey,
-                // angle: 45,
               },
             }}
             tickLabelComponent={
@@ -167,8 +166,8 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
                 stroke: colors['lightTheme'].background,
                 strokeWidth: 1,
               },
-              axis: { stroke: 'transparent' },
-              ticks: { stroke: 'transparent' },
+              axis: { stroke: colors['lightTheme'].transparent },
+              ticks: { stroke: colors['lightTheme'].transparent },
               tickLabels: {
                 fill: colors['lightTheme'].textPrimaryGrey,
                 ...globalStyles.ttHovesMedium12,

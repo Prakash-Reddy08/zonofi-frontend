@@ -29,6 +29,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
+  finService,
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
@@ -509,8 +510,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               if (eventResponse?.eventType === 'START') {
                 setWabaSetupStarted(true);
               }
-              if (eventResponse?.eventType === 'FINISH') {
+              if (eventResponse?.eventType === 'FINISH' || eventResponse?.eventType === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') {
                 setWabaSetupDone(true);
+                finService.trackEvent('waba-signed-up');
                 if (isTourActive) {
                   const checklistItemId = tourDataFromFirebase?.find(
                     (tour) => tour.order === activeChecklistItemIndex

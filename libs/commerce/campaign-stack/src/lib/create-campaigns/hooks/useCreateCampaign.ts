@@ -407,9 +407,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
-        campaignFrequencyEnable: Object.keys(data_.schedule)?.includes(
-          'repeatFrequency'
-        )
+        campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
           ? true
           : false,
         campaignFrequency: {
@@ -429,9 +427,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           triggerOnDay: data_.triggerOnDay,
           triggerOnWeekDay: data_.triggerOnDay,
         },
-        scheduleEnable: Object.keys(data_.schedule)?.includes('repeatFrequency')
-          ? false
-          : !_.isEmpty(data_.startDate),
+        scheduleEnable: _.isNull(data_.schedule?.repeatFrequency) && !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -526,7 +522,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-  const base64ToFile = (dataURI: string, fileName: string) => {
+  const base64ToFile = (dataURI: string, fileName: string, format: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
     const len = binaryString.length;
@@ -534,9 +530,23 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     for (let i = 0; i < len; i++) {
       byteArray[i] = binaryString.charCodeAt(i);
     }
-    const blob = new Blob([byteArray], { type: 'image/png' });
-    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
-    return new File([blob], filename, { type: 'image/png' });
+    // Map format to MIME type and file extension
+    const formatMap: Record<string, { mime: string; extension: string }> = {
+      IMAGE: { mime: 'image/png', extension: 'png' },
+      VIDEO: { mime: 'video/mp4', extension: 'mp4' },
+      DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
+    };
+    // Fallback if unknown
+    const { mime, extension } = formatMap[format] || {
+      mime: 'application/octet-stream',
+      extension: 'bin',
+    };
+    // Sanitize filename and apply correct extension
+    const sanitizedFileName =
+      fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
+
+    const blob = new Blob([byteArray], { type: mime });
+    return new File([blob], sanitizedFileName, { type: mime });
   };
 
   const onClickPublish = async (publishedNow: boolean) => {
@@ -580,9 +590,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append('postId', campaignData?.postId || '');
       }
       if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+        type CampaignFormat = 'IMAGE' | 'VIDEO' | 'DOCUMENT';
+        const formatMap = {
+          IMAGE: 'image.png',
+          VIDEO: 'video.mp4',
+          DOCUMENT: 'application.pdf',
+        };
+        const format = campaignData?.headerDetails?.campaignHeaderFormat ?? '';
         const file = base64ToFile(
           fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+          uploadedFileDetails?.name?.slice(0, 25) ??
+            formatMap?.[format as CampaignFormat],
+          format
         );
         formData.append('files', file);
       }
@@ -593,6 +612,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
       if (campaignData?.scheduleEnable) {
+        //@ts-ignore
+        formData.append('isRecurring', true);
         if (!_.isEmpty(campaignData?.startDate)) {
           formData.append(
             'startDate',
@@ -651,12 +672,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
 
       if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {
-        formData.append(
-          'scheduleId',
-          campaignData?.scheduleId
-        );
+        formData.append('scheduleId', campaignData?.scheduleId);
       }
-      
+
       if (
         campaignData?.campaignFrequency?.repeatType === RepeatTypeEnum.MONTH
       ) {
