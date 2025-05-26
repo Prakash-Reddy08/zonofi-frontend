@@ -80,6 +80,13 @@ export const completionModalNextItemMap: Record<number, string | null> = {
   4: null,
 };
 
+export const checklistItemIndexMap: Record<number, number[]> = {
+  1: [1, 2, 3],
+  2: [4, 5, 6],
+  3: [7, 8],
+  4: [9, 10, 11],
+};
+
 export const arrowDirectionMap: Record<string, CSSProperties> = {
   'left-start': { top: '12px', left: '-5px' },
   'right-start': { top: '12px', right: '-5px' },
