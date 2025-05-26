@@ -203,7 +203,7 @@ export interface CatalogListData {
   ptr?: number;
   mrp?: number;
   cfas?: ProductCfa[];
-  isActiveForOrderCfaIds: string[];
+  isActiveForOrderCfaIds?: string[];
   margin?: number;
   offer?: boolean;
   moqError?: boolean;
