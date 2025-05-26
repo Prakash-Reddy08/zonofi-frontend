@@ -14,7 +14,11 @@ import {
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import _ from 'lodash';
-import { redirectChecklistRoutes } from '../constants';
+import {
+  checklistItemToTitleMap,
+  completionModalNextItemMap,
+  redirectChecklistRoutes,
+} from '../constants';
 import { useTourCompletionModal } from '../hooks/use-tour-completion-modal';
 
 export const TourCompletionModal: React.FC = () => {
@@ -61,31 +65,15 @@ export const TourCompletionModal: React.FC = () => {
         </div>
         <div className="primary-font-semibold modal-container-joyride-header-content">
           <span className="primary-font-semibold modal-container-joyride-header-content-title">
-            Stage {currentStage} Completed!
+            Step {currentStage} Completed!
           </span>
-          {currentStage && currentStage < 4 && (
-            <span className="modal-container-joyride-header-content-description">
-              Continue to Stage {currentStage + 1}
-            </span>
-          )}
-          {restartJourney && (
-            <span
-              className="modal-container-joyride-header-content-restart"
-              onClick={() => {
-                dispatch(updateActiveTourTooltipIndex(0));
-                dispatch(updateActiveChecklistItemIndex(0));
-                dispatch(updateIsTourActive(true));
-                dispatch(updateShowChecklistCompletionModal(null));
-              }}
-            >
-              Explore {restartJourney} Journey Again
-            </span>
-          )}
         </div>
       </div>
-      <span className="primary-font-semibold modal-container-joyride-description">
-        Or click below to start with Manage Catalogue Listing
-      </span>
+      {completionModalNextItemMap[completedModal] && (
+        <span className="primary-font-semibold modal-container-joyride-description">
+          Continue to start with {completionModalNextItemMap[completedModal]}
+        </span>
+      )}
       <div className="modal-container-joyride-card-stack-container">
         {cardStack.map((item, idx) => {
           const isTop = idx === indicesArray[0];
@@ -106,8 +94,10 @@ export const TourCompletionModal: React.FC = () => {
                   ) as HTMLElement;
                   if (!el) console.log('el not found');
                   setTimeout(() => {
-                    el.style.left = `-${10 * idx}%`;
-                    el.style.transition = 'all 1.2s ease';
+                    if (completedModal < 4) {
+                      el.style.left = `-${10 * idx}%`;
+                      el.style.transition = 'all 1.2s ease';
+                    }
                   }, 300);
                 }
               }}
@@ -190,6 +180,32 @@ export const TourCompletionModal: React.FC = () => {
           );
         })}
       </div>
+      {restartJourney && (
+        <span
+          className="modal-container-joyride-header-content-restart"
+          onClick={() => {
+            dispatch(updateActiveTourTooltipIndex(0));
+            dispatch(updateActiveChecklistItemIndex(0));
+            dispatch(updateIsTourActive(true));
+            navigate(
+              redirectChecklistRoutes[
+                checklistItemToTitleMap[completedModal || 1]
+              ].route,
+              {
+                state: {
+                  action:
+                    redirectChecklistRoutes[
+                      checklistItemToTitleMap[completedModal || 1]
+                    ].action,
+                },
+              }
+            );
+            dispatch(updateShowChecklistCompletionModal(null));
+          }}
+        >
+          Explore {restartJourney} Journey Again
+        </span>
+      )}
     </div>
   );
 };
