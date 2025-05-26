@@ -173,15 +173,33 @@
             gap: 32px;
             padding: 0;
 
-            &-label {
-              padding: 2px 8px;
-              box-sizing: border-box;
-              border-radius: 50px;
-              background-color: #f0f0f0;
-              color: #000000;
-              text-transform: uppercase;
-              width: fit-content;
-              font-size: 10px;
+            &-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+
+              &-label {
+                padding: 2px 8px;
+                box-sizing: border-box;
+                border-radius: 50px;
+                background-color: #f0f0f0;
+                color: #000000;
+                text-transform: uppercase;
+                width: fit-content;
+                font-size: 10px;
+              }
+
+              &-progress {
+                display: flex;
+                flex-direction: row;
+                gap: 4px;
+                align-items: center;
+
+                &-label {
+                  font-size: 10px;
+                  line-height: 14px;
+                }
+              }
             }
 
             &-container {
