@@ -11,8 +11,8 @@ import {
   SHARED_SVGS,
   globalStyles,
   TexWithTruncate,
-  finService,
   CustomBeacon,
+  finService
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
