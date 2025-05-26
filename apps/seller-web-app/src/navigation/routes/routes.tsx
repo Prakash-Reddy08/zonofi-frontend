@@ -22,6 +22,7 @@ import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
 import Intercom from '@intercom/messenger-js-sdk';
+import mixpanel from "mixpanel-browser";
 import { isEmpty } from 'lodash';
 
 function Routes() {
@@ -29,6 +30,10 @@ function Routes() {
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
   const location = useLocation();
+
+  
+
+  const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
 
   useEffect(() => {
     if (workspaceTimezone) {
@@ -72,7 +77,7 @@ function Routes() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      finService.trackNavigation({ location });
+    finService.trackNavigation({ location });
     }
   }, [location]);
 
@@ -84,6 +89,11 @@ function Routes() {
         email: userData?.email,
         name: userData?.firstName + ' ' + userData?.lastName,
         user_id: userData?.id,
+      });
+      mixpanel.init(mixPanelToken, {
+        debug: true,
+        track_pageview: true,
+        persistence: "localStorage",
       });
     }
   }, [workspaceId, isAuthenticated]);

@@ -1,5 +1,7 @@
+
 // src/services/FinService.js
 import { FIN_EVENTS } from './finEnums';
+import mixpanel from 'mixpanel-browser';
 class FinService {
     constructor() {
       this.isInitialized = false;
@@ -96,6 +98,7 @@ class FinService {
     trackEvent(event: FIN_EVENTS = '') {
       if (!this.isInitialized || !event) return;
       window.Intercom('trackEvent', event);
+      mixpanel.track( event, {});
     }
   
     // Track page navigation (call this from router)
