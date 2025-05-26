@@ -1015,7 +1015,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
-        marginPrice: product?.margin ? (
+        marginPrice: product?.PTR ? (
           <div
             style={{
               display: 'flex',
@@ -1026,10 +1026,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             }}
           >
             <span style={styles.marginWrapper}>
-              {product?.PTR &&
-                getFormattedAmount((product?.PTR - product?.price) / 100)}
+                {getFormattedAmount((product?.PTR ) / 100)}
             </span>
-            {!_.isNaN(disc) && (
+            {/* {!_.isNaN(disc) && (
               <span
                 style={{
                   ...styles.notStrikedText,
@@ -1050,7 +1049,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   100 +
                   '%'}
               </span>
-            )}
+            )} */}
           </div>
         ) : (
           <View
