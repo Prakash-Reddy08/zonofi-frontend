@@ -201,6 +201,9 @@ export interface CatalogListData {
   lineInOrder: LineInOrder;
   pts?: number;
   ptr?: number;
+  mrp?: number;
+  cfas?: ProductCfa[];
+  isActiveForOrderCfaIds: string[];
   margin?: number;
   offer?: boolean;
   moqError?: boolean;

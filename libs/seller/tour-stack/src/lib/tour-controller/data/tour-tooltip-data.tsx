@@ -471,6 +471,7 @@ export const TourTooltipData = (
         target: '.product-screen-list-view',
         spotlightPadding: 5,
         disableBeacon: true,
+        disableOverlay: true,
         offset: 0,
         floaterProps: {
           hideArrow: true,

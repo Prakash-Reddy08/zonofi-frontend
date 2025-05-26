@@ -4,7 +4,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import dayjs, { Dayjs } from 'dayjs';
-import './zo-time-picker.scss'
+import './zo-time-picker.scss';
 
 interface TimePickerProps {
   /**
@@ -53,6 +53,8 @@ interface TimePickerProps {
    * Additional HTML attributes to be spread onto the input element.
    */
   inputFieldProps?: React.CSSProperties;
+
+  enableAllMinutes?: boolean;
 }
 
 export const ZoTimePicker = (props: TimePickerProps) => {
@@ -68,6 +70,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
     endAdornment,
     timeFieldStyleProps,
     inputFieldProps,
+    enableAllMinutes,
   } = props;
 
   const [open, setOpen] = useState(false);
@@ -115,7 +118,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
           textDecorationLine: 'underline',
           ...theme.fontConfig.semiBold,
           cursor: 'pointer',
-          lineHeight: '32px'
+          lineHeight: '32px',
         }}
       >
         Clear
@@ -166,7 +169,9 @@ export const ZoTimePicker = (props: TimePickerProps) => {
             },
           },
         }}
-        shouldDisableTime={(val, view) => !filterAvailableTime(val, view)}
+        shouldDisableTime={(val, view) =>
+          enableAllMinutes ? false : !filterAvailableTime(val, view)
+        }
         slots={{
           actionBar: CustomActionBar,
         }}
@@ -180,7 +185,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
               style: {
                 ...theme.fontConfig.regular,
                 color: `${value || open ? '#091E42' : '#BFC0C2'}`,
-                ...((value || open) ? {} : {marginTop: -10})
+                ...(value || open ? {} : { marginTop: -10 }),
               },
             },
             inputProps: {
