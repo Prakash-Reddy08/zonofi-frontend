@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { Avatar, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../../assets';
 import Icon from 'react-native-easy-icon';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 
