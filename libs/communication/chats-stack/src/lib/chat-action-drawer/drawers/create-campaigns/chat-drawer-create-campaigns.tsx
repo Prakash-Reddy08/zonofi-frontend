@@ -641,6 +641,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         }
                       }
                       return (
+                        // eslint-disable-next-line react/jsx-no-useless-fragment
                         <>
                           {item?.msgId?.includes('customTemplate') ? (
                             <>
@@ -1325,11 +1326,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 isUserPermittedToPublishCampaign && (
                   <div
                     className="save-campaign-button"
-                    onClick={() => {
+                    onClick={async () => {
                       if (isSendEnable) {
                         setSendNow(true);
                         fetchCreateCampaign(true, 'update', '');
-                        sendCampaigns();
+                        await sendCampaigns();
+                        setTimeout(() => {
+                          onCloseActionDrawer();
+                        }, 1000);
                       }
                     }}
                     style={{
@@ -1703,6 +1707,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         setSelectedLanguage={setSelectedLanguage}
         handleKeyEnter={handleKeyEnter}
         isNoRecords={isNoRecords}
+        fromThreads={true}
       />
     </main>
   );

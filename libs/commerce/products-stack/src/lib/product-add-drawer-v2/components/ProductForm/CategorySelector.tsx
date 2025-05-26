@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { X, ChevronDown } from 'lucide-react';
-import { SHARED_SVGS, getTagItem, globalStyles } from '@zonofi/shared';
+import React, { useState, useRef, useEffect, useMemo, useContext } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface CategoryOption {
   id: number;
@@ -38,6 +39,48 @@ const buildCategoryTree = (categories: CategoryOption[]): CategoryNode[] => {
     }
   });
   return tree;
+};
+const TagItem: React.FC<{ mainText: string; onDelete: () => void }> = ({
+  mainText,
+  onDelete,
+}) => {
+  const backGrounds = colors.productTagColors;
+  const bgColor = backGrounds[mainText.length % backGrounds.length];
+  const { theme } = useContext(ThemeContext);
+
+  return (
+    <div
+      className="tag-item"
+      style={{
+        backgroundColor: bgColor.background,
+        padding: '2px 4px',
+        borderRadius: 4,
+        display: 'flex',
+        alignItems: 'center',
+      }}
+    >
+      <span
+        style={{
+          color: bgColor?.color ?? colors.white.color,
+          fontSize: 12,
+          ...theme.fontConfig.regular,
+        }}
+      >
+        {mainText}
+      </span>
+      <img
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
+        src={SHARED_SVGS.CloseIconSmall}
+        alt=""
+        style={{
+          marginLeft: '2px',
+        }}
+      />
+    </div>
+  );
 };
 
 export const CategorySelector: React.FC<CategorySelectorProps> = ({
@@ -98,7 +141,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
       >
         <button
           type="button"
-          className={`category-option ${
+          className={`category-option primary-font-regular ${
             selectedCategories.includes(node.id.toString()) ? 'selected' : ''
           }`}
           style={{
@@ -162,7 +205,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         <div className="selected-categories">
           {selectedCategories.length > 0 ? (
             <div className="category-tags">
-              {selectedCategories.map((categoryId) =>
+              {selectedCategories.map((categoryId) => (
                 // <span key={categoryId} className="category-tag">
                 //   {getCategoryName(categoryId)}
                 //   <button
@@ -173,15 +216,21 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
                 //     <X size={14} />
                 //   </button>
                 // </span>
-                getTagItem(
-                  getCategoryName(categoryId),
-                  17,
-                  false,
-                  true,
-                  () => handleRemoveCategory(categoryId),
-                  SHARED_SVGS.CloseIconSmall
-                )
-              )}
+                // getTagItem(
+                //   getCategoryName(categoryId),
+                //   17,
+                //   false,
+                //   true,
+                //   () => handleRemoveCategory(categoryId),
+                //   SHARED_SVGS.CloseIconSmall
+                // )
+                <TagItem
+                  mainText={_.startCase(
+                    _.toLower(getCategoryName(categoryId) || '')
+                  )}
+                  onDelete={() => handleRemoveCategory(categoryId)}
+                />
+              ))}
             </div>
           ) : (
             <span className="placeholder">Select categories</span>

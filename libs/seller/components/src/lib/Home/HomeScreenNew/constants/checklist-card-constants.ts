@@ -20,10 +20,10 @@ export const mainChecklistItems = [
     initialChecklistItemToBeActive: 4,
   },
   {
-    name: 'Set Up WABA',
+    name: 'Setup WABA',
     description:
       'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
-    buttonName: 'SetupWABA',
+    buttonName: 'Setup WABA',
     imageKey: 'SetupWABA',
     panel: 'panel3',
     initialChecklistItemToBeActive: 7,

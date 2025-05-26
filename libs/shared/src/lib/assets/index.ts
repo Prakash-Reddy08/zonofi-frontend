@@ -159,7 +159,6 @@ import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import { ReactComponent as offerIcon } from './svgs/offer.svg';
 import offerIconStr from './svgs/offer.svg';
-import discount from './svgs/discount.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
@@ -561,7 +560,7 @@ import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
 import GenerateKey from './svgs/key-icon.svg';
-import ConnectIcon from './svgs/Connect.svg';
+import ConnectIcon from './svgs/connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -758,7 +757,6 @@ export const SHARED_SVGS = {
   TimelineLocation: TimelineLocation,
   ClockIn: ClockIn,
   offerIconStr,
-  discount,
   ClockOut: ClockOut,
   DownloadBlue: DownloadBlue,
   DownloadWhite: DownloadWhite,

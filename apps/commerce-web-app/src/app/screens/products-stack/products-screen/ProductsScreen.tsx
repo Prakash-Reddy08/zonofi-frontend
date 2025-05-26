@@ -8,6 +8,7 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
+  finService,
 } from '@zonofi/shared';
 import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
@@ -138,17 +139,13 @@ export const ProductsScreen: React.FC = () => {
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
     ),
   });
-
-  const navigate = useNavigate();
-  const location = useLocation();
-  const locationStates = location?.state;
-
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchActive = useAppSelector(getSearchActive);
 
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+
+  
 
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
@@ -188,11 +185,16 @@ export const ProductsScreen: React.FC = () => {
       if (![2, 3, 5]?.includes(activeTourTooltipIndex)) {
         setIsOpenDeatilsDrawer(false);
       }
-      if (![4, 9, 10].includes(activeTourTooltipIndex)) {
+      if (![4, 6, 9, 10].includes(activeTourTooltipIndex)) {
         setIsOpenDrawer({ open: false, type: 'new' });
       }
     }
-  }, [activeTourTooltipIndex, isTourActive]);
+  }, [
+    activeTourTooltipIndex,
+    isTourActive,
+    setIsOpenDeatilsDrawer,
+    setIsOpenDrawer,
+  ]);
 
   return (
     <>

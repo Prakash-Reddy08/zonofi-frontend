@@ -1,9 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CreateSchemeInitialState,
   DivisionDaum,
+  MultiToastType,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
@@ -56,12 +59,11 @@ export const useCreateScheme = () => {
     useCreateProductDiscountMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
   const [selectedProductId, setSelectedProductId] = useState<number>();
-
+  const schemeFormRef = useRef(null);
 
   const fromSchemes = _.isEmpty(productId);
 
-  const fromSchemeEdit = !_.isEmpty(schemeId)
-
+  const fromSchemeEdit = !_.isEmpty(schemeId);
 
   const getProductDetails = () => {
     productDetailsAPI({
@@ -102,7 +104,9 @@ export const useCreateScheme = () => {
       cfas: [],
       stateCodes: [],
     };
-    setCreateSchemeData(schemeInitialState_);
+    if (!fromSchemeEdit) {
+      setCreateSchemeData(schemeInitialState_);
+    }
   }, []);
   useEffect(() => {
     if (!_.isEmpty(productId) || selectedProductId) {
@@ -136,8 +140,6 @@ export const useCreateScheme = () => {
     } else {
       navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
     }
-
-
   };
 
   const onSubmit = () => {
@@ -220,7 +222,31 @@ export const useCreateScheme = () => {
   };
 
   useEffect(() => {
+
     if (createSchemeFreeProductResponse?.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: fromSchemeEdit
+            ? 'Scheme updated Successfully'
+            : 'Scheme Created Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      setCreateSchemeData(schemeInitialState);
+      onClose();
+    } else if (createSchemeFreeProductResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: fromSchemeEdit
+            ? 'Failed to update Scheme'
+            : 'Failed to create Scheme',
+          type: MultiToastType.ERROR,
+        })
+      );
       setCreateSchemeData(schemeInitialState);
       onClose();
     }
@@ -230,6 +256,29 @@ export const useCreateScheme = () => {
     if (createSchemeDiscountResponse?.isSuccess) {
       setCreateSchemeData(schemeInitialState);
       onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: fromSchemeEdit
+            ? 'Scheme updated Successfully'
+            : 'Scheme Created Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createSchemeDiscountResponse?.isError) {
+      setCreateSchemeData(schemeInitialState);
+      onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: fromSchemeEdit
+            ? 'Failed to update Scheme'
+            : 'Failed to create Scheme',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createSchemeDiscountResponse]);
 
@@ -271,6 +320,12 @@ export const useCreateScheme = () => {
     }
   };
 
+  const handleNextClick = () => {
+    if (schemeFormRef.current) {
+      schemeFormRef.current.scrollTop = 0;
+    }
+  };
+
   useEffect(() => {
     if (schemeDetailsAPIResponse?.isSuccess && schemeDetailsAPIResponse?.data) {
       const minOrderQuantity = schemeDetailsAPIResponse?.data?.slabs?.map(
@@ -299,7 +354,7 @@ export const useCreateScheme = () => {
       const productIds: string[] = schemeDetailsAPIResponse?.data
         ?.productVariantIds
         ? JSON.parse(schemeDetailsAPIResponse?.data?.productVariantIds)
-        : [];
+        : JSON.parse(schemeDetailsAPIResponse?.data?.variantIdsX);
       setSelectedProductId(Number(productIds[0]));
 
       const state = {
@@ -315,18 +370,16 @@ export const useCreateScheme = () => {
           freeProduct,
           discountPercentage,
         },
-        startDate: dayjs(
-          schemeDetailsAPIResponse?.data?.startsAt,
-          'DD-MM-YYYY HH:mm:ss'
-        ),
+        startDate: schemeDetailsAPIResponse?.data?.startsAt
+          ? dayjs(schemeDetailsAPIResponse?.data?.startsAt)
+          : '',
         startTime: '',
-        endDate: dayjs(
-          schemeDetailsAPIResponse?.data?.endsAt,
-          'DD-MM-YYYY HH:mm:ss'
-        ),
+        endDate: schemeDetailsAPIResponse?.data?.endsAt
+          ? dayjs(schemeDetailsAPIResponse?.data?.endsAt)?.subtract(1, 'day')
+          : '',
         endTime: '',
         applySchemeFor: 'customers',
-        isSpecific: true,
+        isSpecific: false,
         customers: [],
         cfas: [],
         stateCodes: [],
@@ -351,5 +404,7 @@ export const useCreateScheme = () => {
     setSelectedProductId,
     selectedProductId,
     fromSchemeEdit,
+    handleNextClick,
+    schemeFormRef,
   };
 };

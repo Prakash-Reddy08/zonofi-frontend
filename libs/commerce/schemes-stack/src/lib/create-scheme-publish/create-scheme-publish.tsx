@@ -11,6 +11,7 @@ import React from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useCreateSchemePublish } from './hooks/useCreateSchemePublish';
 import './create-scheme-publish.scss';
+import dayjs from 'dayjs';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;
@@ -97,6 +98,11 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               onChange={(val) => {
                 onChange('endDate', val);
               }}
+              minDate={
+                createSchemeData?.startDate
+                ? dayjs(createSchemeData.startDate)
+                : undefined
+              }
               height={38}
               isRequired={true}
               value={createSchemeData?.endDate ?? ''}
@@ -112,7 +118,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
           </div>
         </div>
       </div>
-      Apply scheme to all Customer or only to specific Customers?
+
       <div
         className="create-scheme-form-card"
         style={{ height: '55vh', minHeight: '700px' }}
@@ -126,11 +132,11 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         <div
           style={{
             ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.flexRowAlCenter,
             width: '95%',
           }}
         >
-          <Hoverable style={{ width: '27.5%' }}>
+          <Hoverable style={{width: '44.5%', marginRight: '12%' }}>
             {(hovered) => (
               <div
                 style={{
@@ -183,7 +189,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             )}
           </Hoverable>
 
-          <Hoverable style={{ width: '27.5%' }}>
+          <Hoverable style={{ width: '44.5%' }}>
             {(hovered) => (
               <div
                 style={{

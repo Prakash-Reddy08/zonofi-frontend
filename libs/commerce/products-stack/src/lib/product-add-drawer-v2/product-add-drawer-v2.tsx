@@ -26,6 +26,7 @@ import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { Spinner } from '@zonofi/commerce-common';
 
 interface TostMsg {
   toast: boolean;
@@ -267,7 +268,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         await createProduct({
           workspaceId: selectedPrincipal?.sellerId,
           //@ts-ignore
-          body: { ...createBody, id: productId || productDetailsResponse?.[0]?.id },
+          body: {
+            ...createBody,
+            id: productId || productDetailsResponse?.[0]?.id,
+          },
         })
           .unwrap()
           .then((res) => {
@@ -493,22 +497,37 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         },
       }}
     >
-      <ProductForm
-        formData={formData}
-        setFormData={setFormData}
-        onSubmit={handleCreateProduct}
-        isLoading={createProductResponse.isLoading}
-        onCancel={() => {
-          setOpenAddDrawer(false);
-          onCloseAddProductDrawer(false);
-          isOpenDrawer?.type === 'edit' &&
-            !editOpenedFromList &&
-            setIsOpenDeatilsDrawer(true);
-        }}
-        existingProduct={productDetailsResponse?.[0]}
-        isLoadingProduct={productDetailsResponseIsLoading}
-        isEdit={isOpenDrawer?.type === 'edit'}
-      />
+      {productDetailsResponseIsLoading ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%',
+            width: '100%',
+          }}
+        >
+          <Spinner color="var(--secondary-green-p-g6)" size="medium" />
+        </div>
+      ) : (
+        <ProductForm
+          formData={formData}
+          setFormData={setFormData}
+          onSubmit={handleCreateProduct}
+          isLoading={createProductResponse.isLoading}
+          onCancel={() => {
+            setOpenAddDrawer(false);
+            onCloseAddProductDrawer(false);
+            isOpenDrawer?.type === 'edit' &&
+              !editOpenedFromList &&
+              setIsOpenDeatilsDrawer(true);
+          }}
+          existingProduct={productDetailsResponse?.[0]}
+          isLoadingProduct={productDetailsResponseIsLoading}
+          isEdit={isOpenDrawer?.type === 'edit'}
+        />
+      )}
       <Toast
         open={toastMsg ? toastMsg.toast : false}
         setToast={() =>

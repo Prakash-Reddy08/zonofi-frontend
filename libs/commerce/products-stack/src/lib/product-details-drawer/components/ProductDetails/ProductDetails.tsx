@@ -194,12 +194,14 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   padding: 8,
                 }}
                 onClick={() => {
-                  if (activeTourTooltipIndex !== 2) {
+                  if (activeTourTooltipIndex === 3 && isTourActive) {
                     dispatch(
                       updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                     );
+                    onOpenEditDrawer?.();
                   }
-                  onOpenEditDrawer?.();
+                  !(isTourActive && activeTourTooltipIndex === 2) &&
+                    onOpenEditDrawer?.();
                 }}
               />
               {activeTourTooltipIndex === 3 && isTourActive && (

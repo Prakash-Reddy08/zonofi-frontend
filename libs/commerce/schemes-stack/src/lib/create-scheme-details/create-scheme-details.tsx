@@ -34,7 +34,8 @@ interface CreateSchemeDetailsProps {
   fromSchemes: boolean;
   setSelectedProductId: React.Dispatch<React.SetStateAction<number>>;
   selectedProductId: number;
-  fromSchemeEdit: boolean
+  fromSchemeEdit: boolean;
+  schemeFormRef: React.MutableRefObject<any>;
 }
 
 export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
@@ -45,7 +46,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
   fromSchemes,
   setSelectedProductId,
   selectedProductId,
-  fromSchemeEdit
+  fromSchemeEdit,
+  schemeFormRef,
 }) => {
   const columns = useReactTableCell(
     productList,
@@ -120,7 +122,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
         )}
 
         <div className="create-scheme-form-wrapper">
-          <div className="create-scheme-form">
+          <div className="create-scheme-form" ref={schemeFormRef}>
             {currentStep === 'Details' ? (
               <>
                 <div className="create-scheme-form-card">
@@ -264,9 +266,9 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                       </div>
                                       <span className="scheme-drawer-search-card-name primary-font-regular">
                                         {`Buying Price: ${getFormattedAmount(
-                                          Number(option?.PTR || '0') / 100
-                                        )} | Selling Price: ${getFormattedAmount(
                                           Number(option?.price || '0') / 100
+                                        )} | Selling Price: ${getFormattedAmount(
+                                          Number(option?.PTR || '0') / 100
                                         )} |  Pack Size: ${
                                           option?.packSize ?? '1'
                                         }`}
@@ -297,7 +299,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         </div>
                       </div>
                       {productListApiResponse?.data?.products &&
-                        productListApiResponse?.data?.products?.length > 0 && !hideDropdown && (
+                        productListApiResponse?.data?.products?.length > 0 &&
+                        !hideDropdown && (
                           <div
                             style={{
                               position: 'absolute',
