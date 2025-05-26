@@ -87,12 +87,13 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
                   type={'material-community'}
                   name={'check-decagram'}
                   size={14}
-                  color="#2ABB7F"
+                  color={colors['lightTheme'].checkGreen}
                 />
                 <Text
                   style={[
                     globalStyles.ttHovesMedium14,
-                    { color: '#626F86', letterSpacing: -0.12 },
+                    globalStyles.letterSpaceMinusZeroPointOneTwo,
+                    { color: colors['lightTheme'].darkGrey },
                   ]}
                 >
                   {' '}
@@ -141,7 +142,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
                 style={
                   (globalStyles.ttHovesMedium14,
                   globalStyles.lineHeight22,
-                  { color: '#B3B9C4' })
+                  { color: colors['lightTheme'].midGrey })
                 }
               >
                 {Strings.VALID}

@@ -49,12 +49,12 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
 }) => {
   const cardData = [
     {
-      onPress: () => Linking.openURL(Strings.ZONO_SUPPORT_PHONE_LINK),
+      onPress: () => Linking.openURL(Strings.SUPPORT_PHONE_LINK),
       Icon: <SVGS.CALL />,
       text: Strings.CALL_SUPPORT,
     },
     {
-      onPress: () => Linking.openURL(Strings.ZONO_SUPPORT_MAIL_LINK),
+      onPress: () => Linking.openURL(Strings.SUPPORT_MAIL_LINK),
       Icon: <SVGS.MAIL />,
       text: Strings.EMAIL_US,
     },

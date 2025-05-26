@@ -28,7 +28,7 @@ export const PaymentFileAction = React.forwardRef(
     const baseActions = [
       {
         icon: <SVGS.ViewImage />,
-        text: 'View Image',
+        text: Strings.VIEW_IMAGE,
         onPress: onViewImagePress,
         showLoader: false,
       },
@@ -39,7 +39,7 @@ export const PaymentFileAction = React.forwardRef(
         ? [
             {
               icon: <SVGS.ParseImage />,
-              text: 'Parse',
+              text: Strings.PARSE,
               onPress: onParseImagePress,
               showLoader: false,
             },

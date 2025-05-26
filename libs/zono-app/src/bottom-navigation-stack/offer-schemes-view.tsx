@@ -45,7 +45,10 @@ export const OfferSchemesView: React.FC<Props> = ({ updateOffersCount }) => {
   return isShowSchemes || cumulativeSchemeRes.data?.length > 0 ? (
     <ScrollView
       style={[globalStyles.mT16]}
-      contentContainerStyle={{ gap: 12, alignItems: 'center' }}
+      contentContainerStyle={[
+        globalStyles.gap12,
+        globalStyles.alignItemsCenter,
+      ]}
     >
       {cumulativeSchemeRes.isLoading
         ? Array(4)

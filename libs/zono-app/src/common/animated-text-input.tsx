@@ -315,7 +315,7 @@ export const AnimatedTextInput = forwardRef(
             style={[
               animatedStyle.animatedText,
               {
-                backgroundColor: 'white',
+                backgroundColor: colors['lightTheme'].white,
                 left: isLeftIcon && !textRef?.current?.isFocused() ? 40 : 12,
                 color:
                   errors.length > 0

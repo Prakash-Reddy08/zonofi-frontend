@@ -351,7 +351,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           title={
             campaignType === lowerCase(Strings.ORDER)
               ? Strings.BOOK_ORDERS
-              : Strings.BOOK_ENQUIRES
+              : Strings.BOOK_ENQUIRIES
           }
           subHeading={Strings.DISPLAY_PRODUCTS_PRICE}
           titleStyle={{ color: colors['lightTheme'].secondaryBlack }}

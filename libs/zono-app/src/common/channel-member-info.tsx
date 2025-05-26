@@ -8,7 +8,7 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Text } from './text';
 
-interface ChannelMmeberInfoProps {
+interface ChannelMemberInfoProps {
   channelName: string;
   profilePic: string;
   distributorCode?: string;
@@ -20,12 +20,14 @@ interface ChannelMmeberInfoProps {
   isActive?: boolean;
 }
 
-const CustomerStatus = ({ status }) => {
-  const statusText = {
-    A: Strings.INVITE_ACCEPTED,
-    P: Strings.INVITE_NOT_ACCEPTED,
-    N: Strings.NOT_INVITED,
-  }[status];
+const StatusValue = {
+  A: Strings.INVITE_ACCEPTED,
+  P: Strings.INVITE_NOT_ACCEPTED,
+  N: Strings.NOT_INVITED,
+};
+
+const CustomerStatus = ({ status }: { status: string }) => {
+  const statusText = StatusValue[status];
 
   if (!statusText) return null;
 
@@ -58,7 +60,7 @@ const CustomerStatus = ({ status }) => {
   );
 };
 
-export const ChannelMmeberInfo: React.FC<ChannelMmeberInfoProps> = ({
+export const ChannelMemberInfo: React.FC<ChannelMemberInfoProps> = ({
   channelName,
   profilePic,
   distributorCode,

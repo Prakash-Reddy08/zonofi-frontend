@@ -27,9 +27,9 @@ export const CampaignListEmptyComponent: React.FC<
         style={[
           globalStyles.ttHovesRegular12,
           globalStyles.mB24,
+          globalStyles.textAlignCenter,
           {
             color: colors['lightTheme'].darkGrey,
-            textAlign: 'center',
             maxWidth: ACTUAL_WIDTH * 0.75,
           },
         ]}

@@ -21,6 +21,7 @@ import {
   query,
   limit,
 } from 'firebase/firestore';
+import { getActiveItemIndex } from './utilities';
 
 const IS_PROD_ENV = process.env.NX_APP_ENV === 'PROD';
 
@@ -158,8 +159,14 @@ export const updateTourProgress = async (itemId: string) => {
     });
 
     getTourProgress();
+  } else {
+    dispatch(
+      updateActiveChecklistItemIndex(
+        getActiveItemIndex(itemId, tourDataFromFirebase)
+      )
+    );
+    return;
   }
-  return;
 };
 
 export const resetTourProgress = async (itemIds: string[]) => {

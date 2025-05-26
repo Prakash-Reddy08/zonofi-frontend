@@ -3,10 +3,14 @@ import { ScrollView, View, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { InviteUserType } from '../types';
 
-const shimmerColors = ['#e0e0e0', '#f5f5f5', '#e0e0e0'];
+const shimmerColors = [
+  colors['lightTheme'].chineseWhite,
+  colors['lightTheme'].whiteSmoke,
+  colors['lightTheme'].chineseWhite,
+];
 
 // Reusable ShimmerBox Component
 const ShimmerBox: React.FC<{
@@ -215,7 +219,7 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     marginHorizontal: 16,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors['lightTheme'].snowColor,
   },
   middleContainer: {
     marginVertical: 16,

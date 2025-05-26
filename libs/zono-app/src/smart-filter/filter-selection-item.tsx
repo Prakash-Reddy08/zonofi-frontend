@@ -29,7 +29,7 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
           backgroundColor:
             selectedFilter === index
               ? colors['lightTheme'].selectedFilterGrey
-              : 'transparent',
+              : colors['lightTheme'].transparent,
         },
       ]}
     >

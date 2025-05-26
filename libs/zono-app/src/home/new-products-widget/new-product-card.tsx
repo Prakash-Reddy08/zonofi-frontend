@@ -196,7 +196,6 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           globalStyles.mB8,
           {
             backgroundColor: colors['lightTheme'].black,
-            alignContent: 'flex-end',
           },
         ]}
         onPress={viewDetailsHandler}

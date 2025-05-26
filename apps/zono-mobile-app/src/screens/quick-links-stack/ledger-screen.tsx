@@ -86,7 +86,7 @@ export const LedgerScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {Strings.Transactions}
+          {Strings.TRANSACTIONS}
         </Text>
       </View>
       <SearchFilterHeader

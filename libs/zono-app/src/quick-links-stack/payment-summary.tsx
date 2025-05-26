@@ -65,7 +65,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={[{ overflow: 'visible' }]}
+      style={[globalStyles.overflowVisible]}
     >
       <View
         style={[

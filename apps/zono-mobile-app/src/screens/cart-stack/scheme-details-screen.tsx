@@ -7,7 +7,6 @@ import {
   Strings,
   SchemesListItem,
   HeaderWithSub,
-  SalesTag,
   HeaderWithInfo,
   PromotionTag,
   AddToCart,
@@ -322,21 +321,6 @@ export const SchemeDetailsScreen: React.FC<
                 header={Strings.UPC}
                 sub={productDetails?.upcCode || '-'}
               />
-              <View>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textSecondary },
-                  ]}
-                >
-                  {Strings.COLL}
-                </Text>
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  {productDetails?.collections?.map((x) => (
-                    <SalesTag text={x} />
-                  ))}
-                </View>
-              </View>
             </View>
             <View
               style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
