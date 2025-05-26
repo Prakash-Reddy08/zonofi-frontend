@@ -81,8 +81,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
         ),
         image: null,
       },
-      buyingPrice: getFormattedAmount(Number(item?.PTR || '0') / 100),
-      sellingPrice: getFormattedAmount(Number(item?.price || '0') / 100),
+      buyingPrice: getFormattedAmount(Number(item?.price || '0') / 100),
+      sellingPrice: getFormattedAmount(Number(item?.PTR || '0') / 100),
       packSize: item?.packSize ?? '1',
       status: (
         <Tag
