@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View, Linking } from 'react-native';
 import {
+  PhysicalAddress,
   dispatch,
   getSellerCustomerDetail,
   getWorkspaceId,
@@ -51,6 +52,7 @@ export const SellerCustomerDetailScreen: React.FC<
   const onGoBack = React.useCallback(() => {
     navigation.canGoBack() && navigation.goBack();
   }, [isEnabled]);
+
   const options = ['call', 'message'];
 
   const FirmDetailsObj = [
@@ -68,7 +70,7 @@ export const SellerCustomerDetailScreen: React.FC<
 
   const fetchCustomerStatusApi = () => {
     fetchCustomerStatus({
-      workspaceId: getSellerCustomer?.inviteId,
+      workspaceId: getSellerCustomer?.inviteId || '',
       isActive: isEnabled,
     }).unwrap();
   };
@@ -170,9 +172,11 @@ export const SellerCustomerDetailScreen: React.FC<
         contentContainerStyle={[globalStyles.pV10]}
       >
         <ChannelMemberInfo
-          channelName={getSellerCustomer?.companyName}
+          channelName={String(getSellerCustomer?.companyName)}
           profilePic={getSellerCustomer?.profilePic}
-          address={formatAddress(getSellerCustomer?.physicalAddress)}
+          address={formatAddress(
+            getSellerCustomer?.physicalAddress as PhysicalAddress
+          )}
           distributorCode={getSellerCustomer?.distributorCode}
           userStatus={getSellerCustomer?.invite?.status}
           isActive={getSellerCustomer?.invite?.isActive}
