@@ -1,24 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import Button from '@mui/material/Button';
-import { SVGS } from '../assets';
+import { ZoButton } from '@zonofi/zo-components';
 import './planYourBusiness.scss';
-import {
-  SellerDetails,
-  useLazyGetBusinessPlanDetailsQuery,
-} from '@zonofi/seller-rtk-store';
-import { ErrorToast } from '../components';
+import { useLazyGetBusinessPlanDetailsQuery } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+// import { ErrorToast } from '../components';
 
 interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
-  setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
-  onError: () => void;
-  onUpdateValue: (key: string, value: string) => void;
-  errorObj: {
-    isError: boolean;
-    errorMsg: string;
-  };
-  closeErrorToast: () => void;
+  //   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
+  //   onError: () => void;
+  //   onUpdateValue: (key: string, value: string) => void;
+  //   errorObj: {
+  //     isError: boolean;
+  //     errorMsg: string;
+  //   };
+  //   closeErrorToast: () => void;
 }
 
 const plans = [
@@ -91,11 +87,9 @@ const plans = [
 
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
-  setSellerDetails,
-  onError,
-  onUpdateValue,
-  errorObj,
-  closeErrorToast,
+  //   onError,
+  //   errorObj,
+  //   closeErrorToast,
 }) => {
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
@@ -106,12 +100,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
     getBusinessPlanDetailsAPI();
   }, []);
 
-  useEffect(() => {
-    if (getBusinessPlanDetailsAPIResponse?.isError) {
-      onError();
-    }
-  }, [getBusinessPlanDetailsAPIResponse]);
-  console.log('errorObj: ', errorObj);
+  //   useEffect(() => {
+  //     if (getBusinessPlanDetailsAPIResponse?.isError) {
+  //       onError();
+  //     }
+  //   }, [getBusinessPlanDetailsAPIResponse]);
+  //   console.log('errorObj: ', errorObj);
   return (
     <div className="planYourBusiness">
       <div className="business_sec">
@@ -157,22 +151,22 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                     <ZoButton
                       label={plan.zoButton}
                       onClick={(e) => {
-                        onUpdateValue('selectedPlan', plan.title);
-                        localStorage.setItem('selectedPlan', plan.title);
+                        // onUpdateValue('selectedPlan', plan.title);
+                        // localStorage.setItem('selectedPlan', plan.title);
                         let planCode =
                           getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
                             (item) => item?.name?.trim() === plan.id
                           )?.plan_code;
                         if (plan.id === 'Custom_Pricing') {
-                          planCode = 'custom';
+                          planCode = 'Custom_Pricing';
                         }
                         if (planCode) {
-                          setSellerDetails((prev) => {
-                            return {
-                              ...prev,
-                              planCode,
-                            };
-                          });
+                          //   setSellerDetails((prev) => {
+                          //     return {
+                          //       ...prev,
+                          //       planCode,
+                          //     };
+                          //   });
                           onSelect(planCode);
                         }
                       }}
@@ -183,31 +177,51 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                   <ul>
                     {plan.planTextOne && (
                       <li>
-                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        <img
+                          src={SHARED_SVGS.CheckIconBlack}
+                          width={16}
+                          height={16}
+                        />
                         {plan.planTextOne}
                       </li>
                     )}
                     {plan.planTextTwo && (
                       <li>
-                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        <img
+                          src={SHARED_SVGS.CheckIconBlack}
+                          width={16}
+                          height={16}
+                        />
                         {plan.planTextTwo}
                       </li>
                     )}
                     {plan.planTextThree && (
                       <li>
-                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        <img
+                          src={SHARED_SVGS.CheckIconBlack}
+                          width={16}
+                          height={16}
+                        />
                         {plan.planTextThree}
                       </li>
                     )}
                     {plan.planTextFour && (
                       <li>
-                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        <img
+                          src={SHARED_SVGS.CheckIconBlack}
+                          width={16}
+                          height={16}
+                        />
                         {plan.planTextFour}
                       </li>
                     )}
                     {plan.planTextFive && (
                       <li>
-                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        <img
+                          src={SHARED_SVGS.CheckIconBlack}
+                          width={16}
+                          height={16}
+                        />
                         {plan.planTextFive}
                       </li>
                     )}
@@ -231,11 +245,11 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
         </p>
       </div>
 
-      <ErrorToast
+      {/* <ErrorToast
         isError={errorObj.isError}
         errorMsg={errorObj.errorMsg}
         onClose={closeErrorToast}
-      />
+      /> */}
     </div>
   );
 };
