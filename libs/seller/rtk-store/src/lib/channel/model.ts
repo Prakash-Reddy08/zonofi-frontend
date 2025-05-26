@@ -567,6 +567,7 @@ export interface ListMessageBotsRequest {
   orderDirection?: 'asc' | 'desc';
   includeAnalytics?: boolean;
   timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
+  includeScheduleOptions?: boolean;
 }
 
 export interface ListMessageBotsResponse {
@@ -687,9 +688,24 @@ export interface UpdateMessageBotSettingRequest {
         }[];
       };
     }[];
+    scheduleOptions?: {
+      occurrence: 'one-off' | 'recurring';
+      recurringType?: 'rate' | 'cron';
+      rateValue?: number;
+      rateUnit?: RateUnit;
+      startDate?: string;
+      endDate?: string;
+      date?: string;
+      time?: string;
+    };
   };
 }
 
+export enum RateUnit {
+  MINUTE = 'minute',
+  HOUR = 'hour',
+  DAY = 'day',
+}
 export interface BotSettingsOptionInfo {
   id: string;
   title: {
