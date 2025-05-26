@@ -22,6 +22,7 @@ import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
 import Intercom from '@intercom/messenger-js-sdk';
+import mixpanel from "mixpanel-browser";
 import { isEmpty } from 'lodash';
 
 function Routes() {
