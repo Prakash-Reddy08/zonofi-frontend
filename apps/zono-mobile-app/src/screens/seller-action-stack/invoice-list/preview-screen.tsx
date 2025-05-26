@@ -122,7 +122,7 @@ const formatSubHeaderText = (type: string, channelName: string) => {
 const formatCountText = (type: string, count: number) => {
   const { singularLabel, pluralLabel } = itemTypeConfigs[type];
   return `${count} ${count > 1 ? pluralLabel : singularLabel} ${
-    Strings.SELELCTED
+    Strings.SELECTED
   }`;
 };
 

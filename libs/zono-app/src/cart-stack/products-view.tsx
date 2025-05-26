@@ -135,7 +135,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     />
   ) : (
     <>
-      <StatusBar translucent backgroundColor={'transparent'} />
+      <StatusBar
+        translucent
+        backgroundColor={colors['lightTheme'].transparent}
+      />
       <FlashList
         extraData={productsList}
         data={productsList}

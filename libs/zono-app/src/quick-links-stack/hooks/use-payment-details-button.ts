@@ -136,7 +136,7 @@ export const usePaymentDetailsButton = ({
       channelId: channelId || '',
       inviteId: customerId,
       workspaceId,
-      text: 'Reject Payment',
+      text: Strings.REJECT_PAYMENT,
       paymentId: String(paymentId),
     };
 

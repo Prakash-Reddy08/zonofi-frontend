@@ -12,13 +12,10 @@ import {
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  BottomSheetModalWrapper,
-  LedgerPaymentDetails,
-  SearchView,
-} from '../common';
+import { BottomSheetModalWrapper, SearchView } from '../common';
 import moment from 'moment';
 import { DEFAULT_DATE_RANGE_MAP } from '../constants';
+import { LedgerPaymentDetails } from './ledger-payment-details';
 
 interface LedgerSearchViewProps {}
 
@@ -91,7 +88,8 @@ export const LedgerSearchView: React.FC<LedgerSearchViewProps> = () => {
       >
         <LedgerPaymentDetails
           modalRef={modalRef}
-          paymentDetailsResponse={paymentDetailsResponse}
+          isLoading={paymentDetailsResponse?.isLoading}
+          paymentDetailsResponse={paymentDetailsResponse?.data}
         />
       </BottomSheetModalWrapper>
     </>

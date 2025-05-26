@@ -576,6 +576,7 @@ export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
 export type CustomerStackParamList = {
   SellerCustomerDetailScreen: undefined;
   CustomerFirmDetailsScreen: {
+    initialPage?: number;
     inviteId?: string;
   };
   CustomerSelectionScreen: {
@@ -643,8 +644,6 @@ export type SellerActionStackParamList = {
     fileSource: string;
     contentType: string;
   };
-  PriceListScreen: undefined;
-  PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
   SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };

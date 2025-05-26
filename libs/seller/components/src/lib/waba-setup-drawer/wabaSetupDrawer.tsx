@@ -280,6 +280,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
               }
+              
             }}
             type="button"
           />

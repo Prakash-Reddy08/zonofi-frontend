@@ -6,6 +6,7 @@ import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
 import {
   getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -17,32 +18,27 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
   handleChecklistItemClick,
 }) => {
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   return expanded !== 'panel2' ? (
     <div
       className="sidebar-product-checklist-container"
       style={{
-        padding: isChecklistCompleted('Create Your Digital Catalog')
-          ? '2px'
-          : 0,
-        background: isChecklistCompleted('Create Your Digital Catalog')
+        padding: isChecklistCompleted(2) ? '2px' : 0,
+        background: isChecklistCompleted(2)
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          isChecklistCompleted('Create Your Digital Catalog')
-            ? 'card-spotlight-completed'
-            : ''
+          isChecklistCompleted(2) ? 'card-spotlight-completed' : ''
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
         <div
           className="sidebar-product-checklist-card-wrapper"
           style={{
-            padding: isChecklistCompleted('Create Your Digital Catalog')
-              ? '2px'
-              : '0px',
+            padding: isChecklistCompleted(2) ? '2px' : '0px',
           }}
         >
           <Accordion
@@ -58,9 +54,9 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
               expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
             >
               <div className="sidebar-product-checklist-summary-content">
-                {isChecklistCompleted('Create Your Digital Catalog') && (
+                {isChecklistCompleted(2) && (
                   <span className="primary-font-semibold sidebar-product-checklist-step-tag">
-                    STEP 2 - Completed
+                    STEP 2 - COMPLETED
                   </span>
                 )}
                 <div className="sidebar-product-checklist-title-row">
@@ -91,8 +87,13 @@ export const SidebarProductChecklist: React.FC<SidebarChecklistProps> = ({
               {expanded === 'panel2' && (
                 <span className="primary-font-semibold sidebar-product-checklist-step-tag">
                   STEP 2{' '}
-                  {isChecklistCompleted('Create Your Digital Catalog') &&
-                    '- Completed'}
+                  {`${
+                    isChecklistCompleted(2)
+                      ? ' - COMPLETED'
+                      : activeTourModuleIndex === 1
+                      ? ' - IN PROGRESS'
+                      : ''
+                  }`}
                 </span>
               )}
               <div className="sidebar-product-checklist-title-row">

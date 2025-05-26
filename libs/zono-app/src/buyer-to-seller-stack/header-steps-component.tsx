@@ -107,7 +107,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           style={[
             globalStyles.flex1,
             globalStyles.mL14,
-            { alignItems: 'flex-start' },
+            globalStyles.alignSelfFlexStart,
           ]}
         >
           <Text

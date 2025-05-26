@@ -6,10 +6,10 @@ export const productList: Record<any, ColumnConfig> = {
     field: 'checkboxText',
   },
   buyingPrice: {
-   name: 'Buying Price',
+   name: 'Price',
   },
   sellingPrice: {
-    name: 'Selling Price',
+    name: 'Price With Margin',
   },
   packSize: {
     name: 'Pack Size',

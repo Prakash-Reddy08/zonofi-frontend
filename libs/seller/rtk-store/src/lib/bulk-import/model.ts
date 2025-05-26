@@ -389,6 +389,7 @@ export interface ListErpUploadsRequest {
 }
 
 export interface ListErpUploadsResponse {
+  dateFilter: string[];
   startRecord: number;
   endRecord: number;
   totalRecords: number;
@@ -409,6 +410,22 @@ export interface ListErpUploadsResponseRecord {
   columnMappingDetails: ColumnMappingDetails;
   erpSystemCode: string;
   customerCount?: number;
+
+  filePath: string;
+  uploadBatches: ListErpUploadsResponseUploadBatch[];
+}
+
+export interface ListErpUploadsResponseUploadBatch {
+  id: string;
+  totalRecords: number;
+  processedRecords: number;
+  notProcessedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: string;
+  entity: string;
+  toBeProcessed: number;
+  msgsAheadInQueue: number;
 }
 
 export interface ColumnMappingDetails {

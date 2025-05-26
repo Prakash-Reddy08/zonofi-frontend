@@ -2,6 +2,7 @@ import { TouchableOpacity, View } from 'react-native';
 import React, { Ref } from 'react';
 import _ from 'lodash';
 import {
+  AuthChannel,
   OTPResponseMobile,
   SendOTPResponse,
   useSendOTPMutation,
@@ -72,7 +73,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
 
   const onSendOtpSuccess = (
     otpResponse: SendOTPResponse | OTPResponseMobile,
-    notAvailableChannel?: 'email' | 'mobile'
+    notAvailableChannel?: AuthChannel
   ) => {
     if (otpResponse?.sendOtp) {
       const inputValue = inputRef?.current?.getTextValue();
@@ -204,7 +205,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       response.isSuccess &&
       inputText &&
       ((!_.isEmpty(mobileResponseText) &&
-        mobileResponseText !== `${'091'}${inputText}`) ||
+        mobileResponseText !== `091${inputText}`) ||
         (!_.isEmpty(emailResponseText) && emailResponseText !== inputText))
     ) {
       setError(errorInitialState);

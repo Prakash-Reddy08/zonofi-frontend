@@ -199,10 +199,10 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                     globalStyles.pV2,
                     globalStyles.pH6,
                     globalStyles.mT2,
+                    globalStyles.alignSelfFlexStart,
                     {
-                      color: '#2ABB7F',
-                      backgroundColor: '#CDFAE4',
-                      alignSelf: 'flex-start',
+                      color: colors['lightTheme'].limeGreen,
+                      backgroundColor: colors['lightTheme'].roseQuartz,
                     },
                   ]}
                 >
@@ -226,7 +226,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
               globalStyles.ttHovesRegular12,
               globalStyles.lineHeight14,
               {
-                color: '#626F86',
+                color: colors['lightTheme'].darkGrey,
               },
             ]}
             selectable
@@ -238,7 +238,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
               globalStyles.ttHovesRegular12,
               globalStyles.lineHeight14,
               {
-                color: '#626F86',
+                color: colors['lightTheme'].darkGrey,
               },
             ]}
             selectable
@@ -274,7 +274,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
           {topItem.map((item, index) => (
             <DrawerItem
               key={index}
-              label={({ focused }) => (
+              label={() => (
                 <Text
                   style={[
                     globalStyles.ttHovesMedium18,
@@ -284,7 +284,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                   {item.name}
                 </Text>
               )}
-              icon={({ focused }) => item.icon}
+              icon={() => item.icon}
               onPress={item.onPress}
             />
           ))}
@@ -294,12 +294,14 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
             <DrawerItem
               key={index}
               label={() => (
-                <View>
+                <View
+                  style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}
+                >
                   <Text
                     style={[
                       globalStyles.ttHovesMedium18,
                       {
-                        color: item?.color || '#626F86',
+                        color: item?.color || colors['lightTheme'].darkGrey,
                         opacity: isLoggingOut ? 0.5 : 1,
                       },
                     ]}
@@ -309,13 +311,14 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                   {isLoggingOut && (
                     <ActivityIndicator
                       size="small"
-                      color={item?.color || '#626F86'}
+                      color={item?.color || colors['lightTheme'].darkGrey}
                       style={[
                         globalStyles.posAbsolute,
                         globalStyles.alignSelfCenter,
                         globalStyles.justifyContentCenter,
                         globalStyles.posTop0,
                         globalStyles.posBottom0,
+                        { opacity: isLoggingOut ? 0.5 : 1 },
                       ]}
                     />
                   )}
@@ -329,13 +332,14 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
 
           <DrawerItem
             pressColor={colors['lightTheme'].white}
-            label={({ focused }) => (
+            label={() => (
               <Text
                 style={[
                   globalStyles.ttHovesRegular16,
                   globalStyles.lineHeight16,
                   globalStyles.mB18,
-                  { color: '#B3B9C4', letterSpacing: -0.14 },
+                  globalStyles.letterSpaceMinusZeroPointOneFour,
+                  { color: colors['lightTheme'].midGrey },
                 ]}
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(

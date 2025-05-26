@@ -1,0 +1,10 @@
+.seller-file-manager {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin: 8px;
+
+  &-body {
+    flex: 1;
+  }
+}

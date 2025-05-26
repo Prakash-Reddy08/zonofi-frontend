@@ -53,7 +53,7 @@ export const LedgerInformationDetailsCard: React.FC<
               }
               subColor={colors['lightTheme'].cashyGreen}
               subFontStyle={globalStyles.ttHovesDemiBold16}
-              subContainerStyle={{ alignSelf: 'flex-end' }}
+              subContainerStyle={globalStyles.alignSelfFlexEnd}
             />
           </View>
         </View>
@@ -112,7 +112,7 @@ export const LedgerInformationDetailsCard: React.FC<
                   }
                   subColor={colors['lightTheme'].black}
                   subFontStyle={globalStyles.ttHovesDemiBold16}
-                  subContainerStyle={{ alignSelf: 'flex-end' }}
+                  subContainerStyle={globalStyles.alignSelfFlexEnd}
                 />
               </View>
             </View>
@@ -189,7 +189,7 @@ export const LedgerInformationDetailsCard: React.FC<
                     color={colors['lightTheme'].cashyGreen}
                   />
                   <Text style={[{ color: colors['lightTheme'].cashyGreen }]}>
-                    Cleared
+                    {Strings.CLEARED}
                   </Text>
                 </View>
                 <Divider
@@ -206,7 +206,7 @@ export const LedgerInformationDetailsCard: React.FC<
                     type="material-community"
                     color={colors['lightTheme'].darkYellow}
                   />
-                  <Text>Settled</Text>
+                  <Text>{Strings.SETTLED}</Text>
                 </View>
               </View>
             </View>

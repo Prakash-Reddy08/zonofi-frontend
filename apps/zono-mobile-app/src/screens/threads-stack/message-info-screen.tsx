@@ -57,7 +57,7 @@ export const MessageInfoScreen: React.FC<
             first: true,
             last: true,
             textColor: colors['lightTheme'].red70Opacity,
-            iconBackgroundColor: 'transparent',
+            iconBackgroundColor: colors['lightTheme'].transparent,
           },
         ]
       : [

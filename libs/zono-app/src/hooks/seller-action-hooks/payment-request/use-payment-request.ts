@@ -187,7 +187,10 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
       dispatch(
         showToast({
           canDisplay: true,
-          message: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+          message: Strings.X_LOCKED.replace(
+            'X',
+            currentChannel?.channelName ?? Strings.CUSTOMER
+          ),
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
         })

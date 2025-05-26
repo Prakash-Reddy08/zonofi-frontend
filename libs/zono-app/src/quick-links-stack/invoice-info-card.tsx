@@ -84,7 +84,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     },
     '': {
       color: colors['lightTheme'].limeGreen,
-      text: 'All Payments',
+      text: Strings.ALL_PAYMENTS,
       background: colors['lightTheme'].roseQuartz,
     },
   };

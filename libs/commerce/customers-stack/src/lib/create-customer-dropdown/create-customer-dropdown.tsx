@@ -9,7 +9,12 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
 } from '@zonofi/seller-rtk-store';
-import { CustomBeacon, CustomSvg, SHARED_SVGS, finService } from '@zonofi/shared';
+import {
+  CustomBeacon,
+  CustomSvg,
+  SHARED_SVGS,
+  finService,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 
@@ -72,7 +77,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
           setPopup(!popup);
           setFormEdited(false);
           finService.trackEvent('customer-add');
-          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          isTourActive &&
+            activeTourTooltipIndex === 6 &&
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >
         <Button
@@ -133,9 +140,11 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               );
               setPopup(false);
               setTimeout(() => {
-                dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                );
+                isTourActive &&
+                  activeTourTooltipIndex === 7 &&
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
               }, 300);
             }}
           >
@@ -147,7 +156,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               {CustomerActions.AddCustomer}
             </Text>
             {activeTourTooltipIndex === 7 && isTourActive && (
@@ -175,7 +186,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -206,7 +217,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -229,7 +240,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#3E3C3C',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Bulk Upload History
             </Text>
           </div>
@@ -252,7 +265,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Download Customers
             </Text>
           </div>
@@ -282,7 +297,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -323,7 +338,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#DD360C',
 

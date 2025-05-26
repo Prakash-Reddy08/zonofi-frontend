@@ -1,4 +1,4 @@
-import { CustomSvg,CustomBeacon, SHARED_SVGS, ThemeContext, finService } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext, finService, CustomBeacon } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';

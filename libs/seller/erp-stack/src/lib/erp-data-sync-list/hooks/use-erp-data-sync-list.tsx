@@ -14,11 +14,10 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
-import Popup from 'reactjs-popup';
+import { ALL_ROUTES, TexWithTruncate, ThemeContext } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TailSpin } from 'react-loader-spinner';
-import { isNull, isUndefined } from 'lodash';
+import { isNull } from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { getConfigValue } from '@zonofi/common';
 
@@ -204,14 +203,14 @@ export const useErpDataSyncList = () => {
     },
     fileName: {
       name: 'File Name',
-      field: 'NavigateLink',
+      field: 'component',
     },
-    createdData: {
-      name: 'Time of Upload',
-    },
-    taskType: {
-      name: 'Task Type',
-    },
+    // createdData: {
+    //   name: 'Time of Upload',
+    // },
+    // taskType: {
+    //   name: 'Task Type',
+    // },
     numberOfRecords: {
       name: 'No. of Records',
       alignment: 'flex-end',
@@ -277,23 +276,43 @@ export const useErpDataSyncList = () => {
       params?.append('erpSyncBatchId', item?.id);
       return {
         sNo: listErpUploadsAPIResponse?.data?.startRecord + index,
-        fileName: {
-          title: item?.fileName ? item?.fileName : '<Not Available>',
-          isHyperLink: isActive || columnMappingFailed ? true : false,
-          navigate: () => {
-            columnMappingFailed
-              ? navigate(
-                  `${
-                    ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
-                  }?${params?.toString()}`
-                )
-              : isActive
-              ? navigate(
-                  `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
-                )
-              : null;
-          },
-        },
+        fileName: (
+          <div
+            className="erp-data-sync-list-filename  primary-font-regular"
+            onClick={() => {
+              columnMappingFailed
+                ? navigate(
+                    `${
+                      ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
+                    }?${params?.toString()}`
+                  )
+                : isActive
+                ? navigate(
+                    `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
+                  )
+                : null;
+            }}
+          >
+            <span
+              className={`seller-font-size-medium ${
+                isActive || columnMappingFailed
+                  ? 'erp-data-sync-list-filename-title-active'
+                  : 'erp-data-sync-list-filename-title'
+              }`}
+            >
+              {item?.fileName ? item?.fileName : '<Not Available>'}
+            </span>
+            <div className="seller-font-size-small erp-data-sync-list-filename-subheading">
+              <span>
+                {item?.sync_type === 'Manual' ? 'File Upload' : 'Automatic'}
+              </span>
+              <span>|</span>
+              <span>
+                {moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a')}
+              </span>
+            </div>
+          </div>
+        ),
         createdData: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
         taskType: item?.sync_type === 'Manual' ? 'File Upload' : 'Automatic',
         numberOfRecords: item?.totalRecords,

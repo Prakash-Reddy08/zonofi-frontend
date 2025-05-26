@@ -6,6 +6,7 @@ import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
 import {
   getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -17,19 +18,20 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
   handleChecklistItemClick,
 }) => {
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   return expanded !== 'panel3' ? (
     <div
       className="sidebar-waba-checklist-container"
       style={{
-        padding: isChecklistCompleted('Set Up WABA') ? '2px' : 0,
-        background: isChecklistCompleted('Set Up WABA')
+        padding: isChecklistCompleted(3) ? '2px' : 0,
+        background: isChecklistCompleted(3)
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          isChecklistCompleted('Set Up WABA') ? 'card-spotlight-completed' : ''
+          isChecklistCompleted(3) ? 'card-spotlight-completed' : ''
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
@@ -47,9 +49,9 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
               className="sidebar-waba-checklist-summary"
             >
               <div className="sidebar-waba-checklist-summary-content">
-                {isChecklistCompleted('Set Up WABA') && (
+                {isChecklistCompleted(3) && (
                   <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
-                    STEP 3 - Completed
+                    STEP 3 - COMPLETED
                   </span>
                 )}
                 <div className="sidebar-waba-checklist-title-row">
@@ -77,9 +79,16 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
             className="sidebar-waba-checklist-summary"
           >
             <div className="sidebar-waba-checklist-summary-content">
-              {isChecklistCompleted('Set Up WABA') && (
+              {expanded === 'panel3' && (
                 <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
-                  STEP 3 - Completed
+                  STEP 3{' '}
+                  {`${
+                    isChecklistCompleted(3)
+                      ? ' - COMPLETED'
+                      : activeTourModuleIndex === 2
+                      ? ' - IN PROGRESS'
+                      : ''
+                  }`}
                 </span>
               )}
               <div className="sidebar-waba-checklist-title-row">
