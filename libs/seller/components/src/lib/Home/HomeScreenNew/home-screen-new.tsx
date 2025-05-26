@@ -39,9 +39,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
               <span role="img" aria-label="rocket">
                 🚀
               </span>
-              <button className="primary-font-regular" onClick={onResetTour}>
-                Reset Tour
-              </button>
             </span>
             <span className="home-screen-new-container-body-header-subheading">
               Follow the steps in sequence, clicking Create to complete each
