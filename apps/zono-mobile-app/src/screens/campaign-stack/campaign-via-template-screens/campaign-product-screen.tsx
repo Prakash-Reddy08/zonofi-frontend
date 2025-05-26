@@ -255,11 +255,9 @@ export const CampaignProductScreen: React.FC<
             onAddPress={onAddPress}
             isEdit={isEdit}
             onRemovePress={onRemovePress}
-            removeLoader={removeProductFromCampaignResponse.isLoading}
-            screen={'product'}
             onProductItemPress={(id) => onProductPressFromModal(id)}
-            checkMode={'both'}
-            selectedProductIds={localSelectedProductIds}
+            checkMode={'toggle'}
+            toggleProductIds={localSelectedProductIds}
           />
         ) : (
           <View style={[globalStyles.mH16]}>
@@ -283,11 +281,12 @@ export const CampaignProductScreen: React.FC<
                   <ProductCard
                     key={item.productVariantId}
                     item={item}
-                    onProductCardPress={() => {
-                      // dispatch(
-                      //   updateSelectedIds(Number(item?.productVariantId))
-                      // );
-                    }}
+                    onProductCardPress={() =>
+                      dispatch(
+                        updateSelectedIds(Number(item?.productVariantId))
+                      )
+                    }
+                    showCheckBox
                     isHideAddToCartOrOrder
                   />
                 )}
@@ -358,7 +357,7 @@ export const CampaignProductScreen: React.FC<
         }}
         onAddCampaignProuducts={(ids) => onAddCampaignProductPress(ids)}
         showLoader={addProductLoading}
-        selectedProductIds={localSelectedProductIds}
+        toggleProductIds={localSelectedProductIds}
         onProductPress={(id) => onProductPressFromModal(id)}
         onClearAllPress={() => setLocalSelectedProductIds([])}
       />

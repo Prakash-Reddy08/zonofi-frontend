@@ -295,7 +295,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
               key={index}
               label={() => (
                 <View
-                  style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}
+                  style={[globalStyles.flexRowAlCenter]}
                 >
                   <Text
                     style={[
@@ -314,11 +314,10 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                       color={item?.color || colors['lightTheme'].darkGrey}
                       style={[
                         globalStyles.posAbsolute,
-                        globalStyles.alignSelfCenter,
-                        globalStyles.justifyContentCenter,
                         globalStyles.posTop0,
                         globalStyles.posBottom0,
-                        { opacity: isLoggingOut ? 0.5 : 1 },
+                        globalStyles.posRight0,
+                        globalStyles.posLeft0,
                       ]}
                     />
                   )}

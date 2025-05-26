@@ -14,5 +14,6 @@ export const mapStockProductToProductVariant = (
     assets: item.assets || [],
     promotions: item.promotions || [],
     categories: item.categories || [],
+    enabled: item?.enabled,
   };
 };

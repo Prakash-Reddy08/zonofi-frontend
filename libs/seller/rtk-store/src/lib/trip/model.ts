@@ -116,6 +116,7 @@ export interface StockProductItem {
   assets?: Asset[];
   categories?: CategoryFilterItem[];
   promotions?: Promotion[];
+  enabled?: boolean;
 }
 
 export interface CheckinCustomer {

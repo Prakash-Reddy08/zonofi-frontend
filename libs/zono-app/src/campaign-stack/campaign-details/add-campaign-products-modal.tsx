@@ -17,7 +17,7 @@ interface AddCampaignProductsModalProps {
   closeModal: () => void;
   onAddCampaignProuducts: (ids: number[]) => void;
   showLoader: boolean;
-  selectedProductIds: number[];
+  toggleProductIds: number[];
   onProductPress: (id: number) => void;
   onClearAllPress: () => void;
 }
@@ -27,7 +27,7 @@ export const AddCampaignProductsModal = forwardRef(
       closeModal,
       onAddCampaignProuducts,
       showLoader,
-      selectedProductIds,
+      toggleProductIds,
       onProductPress,
       onClearAllPress,
     } = props;
@@ -62,16 +62,14 @@ export const AddCampaignProductsModal = forwardRef(
               data={productsList}
               keyExtractor={(item) => item?.id?.toString()}
               renderItem={({ item, index }) => (
-                // <ProductsInfoCard
-                //   onProductItemPress={onProductPress}
-                //   isDisabled
-                //   localSelectedIds={selectedProductIds}
-                // />
                 <ProductCard
                   key={item.productVariantId}
                   item={item}
-                  onProductCardPress={() => {}}
+                  onProductCardPress={onProductPress}
                   isHideAddToCartOrOrder
+                  toggleProductIds={toggleProductIds}
+                  showCheckBox
+                  isDisabled
                 />
               )}
               showsVerticalScrollIndicator={false}
@@ -108,22 +106,20 @@ export const AddCampaignProductsModal = forwardRef(
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => closeModal()}
-        rightText={
-          selectedProductIds?.length > 0 ? Strings.CLEAR_ALL : undefined
-        }
+        rightText={toggleProductIds?.length > 0 ? Strings.CLEAR_ALL : undefined}
         onRightPress={onClearAllPress}
         loading={false}
         requireSearchBar
-        requireBottomButton={selectedProductIds?.length > 0}
+        requireBottomButton={toggleProductIds?.length > 0}
         bottomRightTitle={Strings.ADD}
-        bottomLeftTitle={`${getMetricValue(selectedProductIds?.length)} ${
+        bottomLeftTitle={`${getMetricValue(toggleProductIds?.length)} ${
           Strings.ADD_PRODUCTS
         }`}
         bottomButtonLoader={showLoader}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
         }}
-        onBottomButtonPress={() => onAddCampaignProuducts(selectedProductIds)}
+        onBottomButtonPress={() => onAddCampaignProuducts(toggleProductIds)}
       />
     );
   }

@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TouchableEvent, Text, AddToCart } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isUndefined, startCase } from 'lodash';
 import {
   AddToCartVariant,
   OrderEditActionType,
@@ -24,6 +24,7 @@ import { useProductCardChecks } from '../../hooks';
 import { ActivityIndicator } from 'react-native-paper';
 import { ProductPromotionsAndDiscountsSection } from './product-promotions-discounts-section';
 import { ProductStatusBadge } from './product-status-badge';
+import { ProductQuantityInput } from './product-quantity-input';
 
 interface ProductCardProps {
   item: ProductVariants;
@@ -49,6 +50,13 @@ interface ProductCardProps {
   onRemoveDiscount?: (data: POLineData) => void;
   showRemove?: boolean;
   onRemovePress?: (id: number) => void;
+  showCheckBox?: boolean;
+  checkMode?: 'default' | 'toggle';
+  toggleProductIds?: number[];
+  isDisabled?: boolean;
+  onChangeText?: (item: ProductVariants, text: string) => void;
+  quantityValue?: string;
+  needToEditCount?: boolean;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = (props) => {
@@ -56,7 +64,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
     item,
     type = ProductCardType.CATALOGUE,
     onProductCardPress,
-    isHideAddToCartOrOrder,
+    isHideAddToCartOrOrder = false,
     lineData,
     orderLine,
     isRemap,
@@ -72,20 +80,35 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
     onRemoveDiscount,
     showRemove,
     onRemovePress,
+    showCheckBox = false,
+    checkMode = 'default',
+    toggleProductIds = [],
+    isDisabled = false,
+    onChangeText,
+    quantityValue = '',
+    needToEditCount,
   } = props;
 
   const {
-    showImage,
+    showImageViaConfig,
     isAddToCart,
     isAddToOrder,
     isUnMappedProduct,
     isPriceOrDiscountEdit,
+    selectedProductIds,
   } = useProductCardChecks({
     item,
     type,
     isHideAddToCartOrOrder,
   });
+
   const [removeProductId, setRemoveProductsId] = useState<number>();
+  const isProductSelected = selectedProductIds?.some(
+    (selectedItem) => selectedItem === item.productVariantId
+  );
+  const isToggeleProductSelected = toggleProductIds?.some(
+    (selectedItem) => selectedItem === item.productVariantId
+  );
 
   return (
     <TouchableEvent
@@ -93,19 +116,51 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
       style={[
         globalStyles.p12,
         globalStyles.mB8,
-        { backgroundColor: colors['lightTheme'].white },
+        globalStyles.borderRd2,
+        {
+          backgroundColor:
+            isDisabled && isProductSelected
+              ? colors['lightTheme'].lightGray
+              : colors['lightTheme'].white,
+        },
         globalStyles.flexRow,
       ]}
       onPress={() => onProductCardPress?.(item?.id)}
+      disabled={isDisabled && isProductSelected}
     >
-      {showImage && <ProductImage imageUrl={item?.assets[0]?.redirectUrl} />}
+      {showCheckBox && (
+        <View
+          style={[globalStyles.posAbsolute, { top: 12, left: 12, zIndex: 99 }]}
+        >
+          {(
+            checkMode === 'toggle'
+              ? isToggeleProductSelected
+              : isProductSelected || isToggeleProductSelected
+          ) ? (
+            <SVGS.SquareSelected />
+          ) : (
+            <SVGS.SquareUnselected />
+          )}
+        </View>
+      )}
+
+      {showImageViaConfig && (
+        <ProductImage imageUrl={item?.assets[0]?.redirectUrl} />
+      )}
 
       <View style={[globalStyles.flex1, globalStyles.pL12]}>
-        <View style={[globalStyles.flexRowAlCenter]}>
+        <View
+          style={[
+            type === ProductCardType.STOCK
+              ? globalStyles.flexRowAlCenterJcSpaceBetn
+              : globalStyles.flexRowAlCenter,
+          ]}
+        >
           <Text
             style={[
               globalStyles.ttHovesMedium16,
               globalStyles.mR10,
+              globalStyles.flexShrink1,
               { color: colors['lightTheme'].black },
             ]}
           >{`${startCase(camelCase(item?.name))}`}</Text>
@@ -121,6 +176,19 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
           )}
 
           {item?.isLocked && <SVGS.LockIcon width={12} height={12} />}
+
+          {type === ProductCardType.STOCK && (
+            <ProductQuantityInput
+              item={item}
+              needToEditCount={Boolean(needToEditCount)}
+              quantityValue={quantityValue}
+              onChangeText={(item, text) => {
+                if (!isUndefined(onChangeText)) {
+                  onChangeText(item, text);
+                }
+              }}
+            />
+          )}
         </View>
 
         {!!item?.categories?.length && (
@@ -169,7 +237,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
                 remapType={remapType}
               />
             )}
-            
+
             {isAddToOrder && (
               <AddToOrder
                 data={orderLine as ComOrderDataLine}

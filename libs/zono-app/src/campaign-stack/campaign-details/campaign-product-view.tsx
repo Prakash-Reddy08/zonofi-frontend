@@ -29,10 +29,9 @@ interface CampaignProductsViewProps {
   isEdit?: boolean;
   onRemovePress?: (id: number) => void;
   removeLoader?: boolean;
-  screen?: string;
   onProductItemPress?: (item: number) => void;
-  checkMode?: string;
-  selectedProductIds?: number[];
+  checkMode?: 'default' | 'toggle';
+  toggleProductIds?: number[];
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -46,11 +45,9 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   needSearchIcon = true,
   isEdit = false,
   onRemovePress,
-  removeLoader,
-  screen = '',
   onProductItemPress,
-  checkMode = '',
-  selectedProductIds = [],
+  checkMode,
+  toggleProductIds = [],
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -101,18 +98,16 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             data={productVariantsData}
             renderItem={({ item, index }) => {
               return (
-                // <ProductsInfoCard
-                //   onProductItemPress={onProductItemPress}
-                //   checkMode={checkMode}
-                //   localSelectedIds={selectedProductIds}
-                // />
                 <ProductCard
                   key={item.productVariantId}
                   item={item}
-                  onProductCardPress={() => {}}
+                  onProductCardPress={onProductItemPress}
                   isHideAddToCartOrOrder
                   showRemove={isEdit}
                   onRemovePress={onRemovePress}
+                  showCheckBox
+                  checkMode={checkMode}
+                  toggleProductIds={toggleProductIds}
                 />
               );
             }}

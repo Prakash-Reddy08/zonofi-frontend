@@ -55,6 +55,7 @@ export const tripSlice = createSlice({
         assets: Asset[];
         promotions: Promotion[];
         categories: CategoryFilterItem[];
+        enabled: boolean;
       }>
     ) => {
       const {
@@ -64,6 +65,7 @@ export const tripSlice = createSlice({
         assets,
         promotions,
         categories,
+        enabled,
       } = action.payload;
 
       if (quantity.trim() === '') {
@@ -85,6 +87,7 @@ export const tripSlice = createSlice({
             assets,
             categories,
             promotions,
+            enabled,
           });
         }
       }

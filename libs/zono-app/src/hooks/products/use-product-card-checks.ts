@@ -3,6 +3,7 @@ import {
   useAppSelector,
   getCatalogConfig,
   useGetLoggedInUserType,
+  getSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import { CatalogueView, ProductVariants } from '@zonofi/seller-rtk-store';
 import { InviteUserType, ProductCardType } from '../../types';
@@ -19,6 +20,8 @@ export const useProductCardChecks = ({
   type,
   isHideAddToCartOrOrder,
 }: ProductCardChecksParams) => {
+  const selectedProductIds = useAppSelector(getSelectedIds);
+
   const isDistributor = useGetLoggedInUserType() === InviteUserType.DISTRIBUTOR;
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -26,7 +29,7 @@ export const useProductCardChecks = ({
 
   const catalogueConfg = useAppSelector(getCatalogConfig);
 
-  const showImage = useMemo(
+  const showImageViaConfig = useMemo(
     () => catalogueConfg === CatalogueView.ListWithImagesView,
     [catalogueConfg]
   );
@@ -62,10 +65,11 @@ export const useProductCardChecks = ({
   );
 
   return {
-    showImage,
+    showImageViaConfig,
     isAddToCart,
     isAddToOrder,
     isUnMappedProduct,
     isPriceOrDiscountEdit,
+    selectedProductIds,
   };
 };
