@@ -233,7 +233,7 @@ export const ALL_ROUTES: any = {
     isSellerPath: true,
   },
   FILE_MANAGER: {
-    path: '/admin/fileManager',
+    path: '/admin/filemanager',
     permissions: [],
     isSellerPath: true,
   },
