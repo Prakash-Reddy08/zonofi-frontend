@@ -203,6 +203,8 @@
     "axios": "^0.27.2",
     "babel-plugin-import": "^1.13.8",
     "buffer": "6.0.3",
+    "chonky": "^2.3.2",
+    "chonky-icon-fontawesome": "^2.3.2",
     "circular-dependency-plugin": "^5.2.2",
     "core-js": "^3.6.5",
     "cron": "^4.1.0",
