@@ -34,6 +34,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
+import { initializeUserChecklist } from '@zonofi/seller-tour-stack';
+
 type SendOTPRequest =
   | { authChannel: 'email'; email: string }
   | { authChannel: 'mobile'; mobile: string };
@@ -333,7 +335,13 @@ export const useSignUpNow = ({
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+        initializeUserChecklist(workspacesResponse?.data?.[0]?.userId)
+          ?.then((res) => {
+            navigate(ALL_ROUTES.HOME_PAGE.path);
+          })
+          ?.catch((err) => {
+            navigate(ALL_ROUTES.HOME_PAGE.path);
+          });
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&

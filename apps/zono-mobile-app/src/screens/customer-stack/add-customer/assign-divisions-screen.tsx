@@ -16,6 +16,7 @@ import {
   useDivisionData,
   ScreenWrapper,
 } from '@zonofi/zono-app';
+import { isIos } from '@zonofi/common';
 
 export const AssignDivisionScreen: React.FC<
   CustomerStackNavProps<'AssignDivisionScreen'>
@@ -82,7 +83,7 @@ export const AssignDivisionScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom12,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom20,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}

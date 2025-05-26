@@ -1,8 +1,9 @@
+import { forwardRef, Ref, useMemo } from 'react';
 import {
+  BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { forwardRef, RefObject, useMemo } from 'react';
 import { globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { DownloadFileUrlData } from '../hooks';
@@ -12,7 +13,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, DownloadView } from '../common';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { isIos } from '@zonofi/common';
 
 interface DownloadInvoice {
   invoiceId: string;
@@ -25,10 +26,7 @@ interface InvoiceDownloadModalProps {
 }
 
 export const InvoiceDownloadModal = forwardRef(
-  (
-    props: InvoiceDownloadModalProps,
-    ref: RefObject<BottomSheetModalMethods>
-  ) => {
+  (props: InvoiceDownloadModalProps, ref: Ref<BottomSheetModal>) => {
     const { invoices, onClose: onCloseModal } = props;
     const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
@@ -82,7 +80,10 @@ export const InvoiceDownloadModal = forwardRef(
       >
         <BottomSheetView
           onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
+          style={[
+            globalStyles.flex1,
+            isIos() ? globalStyles.pB20 : globalStyles.pB10,
+          ]}
         >
           <DownloadView
             title={Strings.SAVE_X.replace('X', Strings.INVOICES)}

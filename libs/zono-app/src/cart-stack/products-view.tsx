@@ -146,7 +146,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           paddingBottom:
             paddingbottom !== undefined
               ? paddingbottom
-              : globalStyles.pB40.paddingBottom,
+              : globalStyles.pB50.paddingBottom,
           backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}

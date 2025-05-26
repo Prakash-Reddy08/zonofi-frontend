@@ -1,6 +1,7 @@
 import {
   FirebaseTourProgress,
   dispatch,
+  getActiveTourModuleIndex,
   getTourDataFromFirbase,
   getUserId,
   store,
@@ -16,8 +17,64 @@ import {
   updateDoc,
   doc,
   writeBatch,
+  addDoc,
+  query,
+  limit,
 } from 'firebase/firestore';
 
+// initialize checklist items in firebase
+export const initializeUserChecklist = async (userId: string) => {
+  try {
+    // Check if user's checklist already exists
+    const userChecklistRef = collection(
+      globalThis.sellerFirebasedb,
+      'users',
+      userId,
+      'checklist'
+    );
+
+    const checklistSnapshot = await getDocs(query(userChecklistRef, limit(1)));
+
+    if (!checklistSnapshot.empty) {
+      console.log(`Checklist already initialized for user ${userId}`);
+      return []; // Or return existing checklist if needed
+    }
+
+    // Get the checklist template
+    const templateRef = collection(
+      globalThis.sellerFirebasedb,
+      'checklist_template'
+    );
+    const snapshot = await getDocs(templateRef);
+
+    const initializedItems = [];
+    for (const docSnap of snapshot.docs) {
+      const templateItem = docSnap.data();
+      const initialItem = {
+        title: templateItem['title'],
+        category: templateItem['category'],
+        order: templateItem['order'],
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        templateId: docSnap.id,
+      };
+
+      const docRef = await addDoc(userChecklistRef, initialItem);
+      initializedItems.push({
+        id: docRef.id,
+        ...initialItem,
+      });
+    }
+
+    console.log(`Initialized checklist for user ${userId}`);
+    return initializedItems;
+  } catch (error) {
+    console.error(`Error initializing checklist for user: `, error);
+    return [];
+  }
+};
+
+// To get progress from firebase
 export const getTourProgress = async () => {
   console.log('Getting firebase tour data');
   const userId = getUserId(store.getState());
@@ -61,17 +118,25 @@ export const getTourProgress = async () => {
     dispatch(updateTourDataFromFirebase(dataFromFirebase));
 
     const getActiveContainerIndex = (checklistItemIndex: number) => {
-      return tourChecklistToModuleMap.findIndex((i) =>
-        i?.includes(checklistItemIndex)
-      );
+      return checklistItemIndex === 0
+        ? 0
+        : tourChecklistToModuleMap.findIndex((i) =>
+            i?.includes(checklistItemIndex)
+          );
     };
-
+    console.log(
+      'setting active tour module index to :',
+      getActiveContainerIndex(activeStep),
+      ' from : ',
+      getActiveTourModuleIndex(store.getState())
+    );
     dispatch(updateActiveTourModuleIndex(getActiveContainerIndex(activeStep)));
   }
 
   return;
 };
 
+// To update progress in firebase
 export const updateTourProgress = async (itemId: string) => {
   const userId = getUserId(store.getState());
   const tourDataFromFirebase = getTourDataFromFirbase(store.getState());

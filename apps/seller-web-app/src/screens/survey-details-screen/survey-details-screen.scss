@@ -56,4 +56,16 @@
       overflow: hidden;
     }
   }
+
+  .survey-data-table .generic-table thead th:nth-child(2) {
+    position: sticky;
+    left: 130px;
+    z-index: 99;
+  }
+
+  .survey-data-table .generic-table tbody td:nth-child(2) {
+    position: sticky;
+    left: 130px;
+    z-index: 99;
+  }
 }

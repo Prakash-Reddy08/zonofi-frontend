@@ -1,0 +1,51 @@
+.tags-list {
+  display: flex;
+  gap: 4px;
+  flex-direction: row;
+}
+
+.chip-tag {
+  font-size: 12px;
+  letter-spacing: -0.08px;
+  line-height: 12px;
+  border-radius: 4px;
+  display: flex;
+  gap: 2px;
+  font-weight: 400 !important;
+  padding: 4px;
+  background-color: #f0f0f0;
+  text-transform: capitalize;
+}
+
+.more-chip-tags-count {
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  padding: 4px;
+  font-size: 10px;
+  min-width: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.more-chip-tags-popup {
+  box-shadow: 0px 3px 12px #00000029;
+  width: 150px;
+  padding: 8px 8px;
+  gap: 4px;
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  max-height: 240px;
+  overflow-y: scroll;
+
+  .chip-tag {
+    background-color: #f0f0f0;
+    padding: 4px 8px;
+    margin-bottom: 1px;
+  }
+
+  // .chip-tag:hover {
+  //   background-color: #a7d9f5!important;
+  // }
+}

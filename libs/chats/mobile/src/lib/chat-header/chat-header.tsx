@@ -4,7 +4,7 @@ import {
   ChatSVGS,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
-import { colors, theme, titleTruncate } from '@zonofi/common';
+import { colors, isIos, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   getActiveVisitCustomer,
@@ -176,7 +176,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 40,
+    paddingTop: isIos() ? 0 : 40,
     paddingHorizontal: 16,
     paddingBottom: 16,
     backgroundColor: theme.chat.header,

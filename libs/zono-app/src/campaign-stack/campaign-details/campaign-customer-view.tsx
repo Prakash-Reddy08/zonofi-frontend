@@ -136,10 +136,7 @@ const CampaignCustomerViewComponent: React.FC<
             borderTopRightRadius: 12,
             backgroundColor: colors['lightTheme'].white,
           }}
-          parentStyle={{
-            borderTopLeftRadius: 12,
-            borderTopRightRadius: 12,
-          }}
+          parentStyle={{ ...globalStyles.borderRdTop12 }}
           onAddPress={onAddPress}
         />
         {pageNo === 1 && isLoading ? (
@@ -180,6 +177,7 @@ const CampaignCustomerViewComponent: React.FC<
                 <ActivityIndicator
                   size={'small'}
                   color={colors['lightTheme'].black}
+                  style={[globalStyles.mT10]}
                 />
               ) : null
             }

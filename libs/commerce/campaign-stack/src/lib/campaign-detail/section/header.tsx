@@ -1,4 +1,4 @@
-import { Button, Skeleton } from '@mui/material';
+import { Button } from '@mui/material';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
@@ -30,20 +30,16 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
         : false,
     });
 
-    
   return (
     <div className="campaign-detail-header">
-      <div
-        className="campaign-detail-header-back-btn"
-        
-      >
+      <div className="campaign-detail-header-back-btn">
         <img
           alt="back-btn"
           src={SHARED_SVGS.LeftArrowIcon}
           height={'20px'}
           width={'20px'}
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
-          className='campaign-detail-header-back-btn-img'
+          className="campaign-detail-header-back-btn-img"
         />
         <GetString
           text={'Detail View'}

@@ -25,13 +25,17 @@ export const ChecklistCards: React.FC = () => {
 
   const navigate = useNavigate();
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const activeChecklistItemIndex = useAppSelector(getActiveTourModuleIndex);
   const activeChecklistItemIndexDB = useAppSelector(
     getActiveChecklistItemIndexDB
   );
-  const allowedChecklistModule = tourChecklistToModuleMap?.findIndex((i) =>
-    i?.includes(activeChecklistItemIndexDB)
-  );
+  const allowedChecklistModule =
+    activeChecklistItemIndexDB === 0
+      ? 0
+      : tourChecklistToModuleMap?.findIndex((i) =>
+          i?.includes(activeChecklistItemIndexDB)
+        );
+
+  console.log('active tour module index', activeTourModuleIndex);
 
   return (
     <div className="home-screen-new-container-body-steps">

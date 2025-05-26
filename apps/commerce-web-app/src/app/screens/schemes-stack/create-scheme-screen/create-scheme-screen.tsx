@@ -4,7 +4,7 @@ import {
   CreateSchemeDetails,
   CreateSchemeHeader,
 } from '@zonofi/commerce-schemes-stack';
-import './create-scheme-screen.scss'
+import './create-scheme-screen.scss';
 
 interface CreateSchemeScreenProps {}
 
@@ -22,7 +22,8 @@ export const CreateSchemeScreen: React.FC = () => {
     getPrimaryButtonStatus,
     fromSchemes,
     setSelectedProductId,
-    selectedProductId
+    selectedProductId,
+    fromSchemeEdit
   } = useCreateScheme();
 
   return (
@@ -35,6 +36,7 @@ export const CreateSchemeScreen: React.FC = () => {
         setCurrentStep={setCurrentStep}
         onSubmit={onSubmit}
         isLoading={isLoading}
+        fromSchemeEdit={fromSchemeEdit}
       />
       <CreateSchemeDetails
         createSchemeData={createSchemeData}
@@ -42,8 +44,10 @@ export const CreateSchemeScreen: React.FC = () => {
         fromSchemes={fromSchemes}
         selectedProduct={selectedProduct}
         currentStep={currentStep}
-        setSelectedProductId={setSelectedProductId} 
-        selectedProductId={selectedProductId}/>
+        setSelectedProductId={setSelectedProductId}
+        selectedProductId={selectedProductId}
+        fromSchemeEdit={fromSchemeEdit}
+      />
     </div>
   );
 };

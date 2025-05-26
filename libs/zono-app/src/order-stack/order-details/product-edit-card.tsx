@@ -25,7 +25,7 @@ import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, isIos } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 
 const IMAGE_WIDTH = 84;
@@ -175,7 +175,7 @@ export const ProductEditCard: React.FC<Props> = ({
             <View style={[globalStyles.flexColumn]}>
               <View
                 style={[
-                  globalStyles.flexRow,
+                  globalStyles.flexRowAlCenter,
                   globalStyles.flexWrap,
                   {
                     rowGap: 0,
@@ -199,7 +199,8 @@ export const ProductEditCard: React.FC<Props> = ({
                 </Text>
                 {isRemapable && (
                   <TouchableOpacity
-                    style={globalStyles.mT4}
+                    hitSlop={globalStyles.hitSlopStyle}
+                    activeOpacity={0.7}
                     onPress={() => {
                       onRemap?.(data);
                     }}
@@ -245,9 +246,7 @@ export const ProductEditCard: React.FC<Props> = ({
                         style={[
                           globalStyles.ttHovesMedium12,
                           globalStyles.mH2,
-                          {
-                            color: colors['lightTheme'].black,
-                          },
+                          { color: colors['lightTheme'].black },
                         ]}
                       >
                         {Strings.DOT_SEPERATOR_M}
@@ -260,9 +259,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     <Text
                       style={[
                         globalStyles.ttHovesMedium12,
-                        {
-                          color: colors['lightTheme'].brandiesBlue,
-                        },
+                        { color: colors['lightTheme'].brandiesBlue },
                       ]}
                     >
                       {Strings.PLUS_DISCOUNT}
@@ -389,12 +386,11 @@ const styles = StyleSheet.create({
     ...globalStyles.ttHovesDemiBold16,
     paddingVertical: 0,
     color: colors['lightTheme'].textPrimary,
-    maxWidth: 70,
-    minWidth: 70,
-    maxHeight: 35,
+    width: 75,
+    height: 30,
   },
   rupeeIcon: {
-    marginRight: -2,
+    marginRight: isIos() ? 2 : 0,
     marginTop: 2,
   },
 });

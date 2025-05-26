@@ -86,11 +86,9 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
             className="sidebar-campaign-checklist-summary "
           >
             <div className="sidebar-campaign-checklist-summary-content">
-              {expanded === 'panel4' && (
-                <span>
-                  STEP 4{' '}
-                  {isChecklistCompleted('Launch Your Campaign') &&
-                    '- Completed'}
+              {isChecklistCompleted('Launch Your Campaign') && (
+                <span className="primary-font-semibold sidebar-campaign-checklist-step-tag">
+                  STEP 1 - Completed
                 </span>
               )}
               <div className="sidebar-campaign-checklist-title-row">

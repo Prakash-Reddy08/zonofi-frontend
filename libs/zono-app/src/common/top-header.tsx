@@ -9,7 +9,6 @@ import {
 import React from 'react';
 import {
   LayoutChangeEvent,
-  StatusBar,
   StyleProp,
   TouchableOpacity,
   View,
@@ -22,7 +21,7 @@ import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { titleTruncate } from '@zonofi/common';
+import { isAndroid, isIos, titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
 import { getFormattedName } from '../helpers';
@@ -39,6 +38,7 @@ export interface TopHeaderProps {
   headerText?: string;
   subHeaderText?: string | React.JSX.Element;
   headerTextStyle?: StyleProp<ViewStyle>;
+  extraHeaderTextStyle?: StyleProp<ViewStyle>;
   showActions?: boolean;
 
   // Menu and actions
@@ -61,6 +61,7 @@ export interface TopHeaderProps {
   onShowLoader?: boolean;
   onPlusIconPress?: (() => void) | false;
   onCrossPress?: (() => void) | false;
+  onHeaderTextPress?: () => void;
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
@@ -69,7 +70,9 @@ export interface TopHeaderProps {
   subHeaderTextWidth?: number;
   truncateText?: boolean;
   extraAction?: boolean | JSX.Element;
+  extraHeaderTextAction?: boolean | JSX.Element;
   filterScreen?: MobileSiftScreen;
+  isHeaderDisable?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -78,6 +81,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   headerText,
   subHeaderText,
   headerTextStyle,
+  extraHeaderTextStyle,
   onOpenMenuDrawer,
   onWhatsAppClick,
   onEditClick,
@@ -104,7 +108,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   subHeaderTextWidth,
   truncateText = true,
   extraAction = false,
+  extraHeaderTextAction = false,
   filterScreen,
+  isHeaderDisable = true,
+  onHeaderTextPress,
 }) => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
@@ -118,6 +125,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const onLayoutChange = (e: LayoutChangeEvent) => {
     dispatch(updateTopHeaderHeight(e.nativeEvent.layout.height));
   };
+
   const getSubHeaderText = () => {
     if (!subHeaderText) return;
     return typeof subHeaderText === 'string' ? (
@@ -140,15 +148,16 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <>
+      {/* Header content */}
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          globalStyles.pT16,
+          isIos() ? globalStyles.pT4 : globalStyles.pT12,
           globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,
           {
-            marginTop: insets.top,
+            marginTop: isAndroid() ? insets.top : 0,
             backgroundColor: colors['lightTheme'].white,
             borderBottomColor: colors['lightTheme'].background,
           },
@@ -156,18 +165,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         ]}
         onLayout={onLayoutChange}
       >
-        <StatusBar
-          translucent
-          backgroundColor={colors['lightTheme'].white}
-          barStyle={'dark-content'}
-        />
-        {/* left section */}
+        {/* Left section */}
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
           {onOpenMenuDrawer && (
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => onOpenMenuDrawer?.()}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.MenuDrawerIcon />
             </TouchableOpacity>
@@ -176,7 +180,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onGoBack}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.BackIcon />
             </TouchableOpacity>
@@ -185,32 +189,42 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onCrossPress}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.CrossBlack />
             </TouchableOpacity>
           )}
 
           <View style={[headerTextStyle]}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                {
-                  color: colors['lightTheme'].textPrimary,
-                  maxWidth: headerTextWidth
-                    ? headerTextWidth
-                    : ACTUAL_WIDTH * 0.5,
-                },
-              ]}
+            <TouchableEvent
+              activeOpacity={0.7}
+              style={[extraHeaderTextStyle]}
+              onPress={() => onHeaderTextPress?.()}
+              disabled={isHeaderDisable}
+              hitSlop={globalStyles.hitSlopStyle}
             >
-              {truncateText
-                ? titleTruncate(getFormattedName(String(headerText)), 18)
-                : headerText}
-            </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  {
+                    color: colors['lightTheme'].textPrimary,
+                    maxWidth: headerTextWidth
+                      ? headerTextWidth
+                      : ACTUAL_WIDTH * 0.5,
+                  },
+                ]}
+              >
+                {truncateText
+                  ? titleTruncate(getFormattedName(String(headerText)), 18)
+                  : headerText}
+              </Text>
+              {extraHeaderTextAction && extraHeaderTextAction}
+            </TouchableEvent>
             {getSubHeaderText()}
           </View>
         </View>
-        {/* right section */}
+
+        {/* Right section */}
         {showActions && (
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
             {onshowCallClick && (
@@ -286,7 +300,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {onImageSearchClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
-                hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+                hitSlop={globalStyles.hitSlopStyle}
                 onPress={() => onImageSearchClick?.()}
               >
                 <SVGS.PlusImage />
@@ -302,9 +316,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
+                    { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
                   {Strings.ADD}

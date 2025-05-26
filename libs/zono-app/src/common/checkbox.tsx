@@ -57,7 +57,7 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
             ? colors['lightTheme'].black
             : disabled
             ? colors['lightTheme'].grey
-            : colors['lightTheme'].brandiesBlue
+            : colors['lightTheme'].black
         }
       />
     </Pressable>

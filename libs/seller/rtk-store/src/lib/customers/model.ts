@@ -1019,8 +1019,8 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  name: string;
-  companyName: string;
+  name?: string;
+  companyName?: string;
   telephone?: string;
   email?: string;
   inviteId?: string;
@@ -1046,16 +1046,16 @@ export interface CreateCustomerDetails {
 }
 
 export interface CreateCustomerShippingAddress {
-  shippingAddress1: string;
-  shippingAddress2: string;
-  city: string;
-  state: string;
-  pincode: string;
+  shippingAddress1?: string;
+  shippingAddress2?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
   countryCode: string;
 }
 
 export interface CreateCustomerPhysicalAddress {
-  address1: string;
+  address1?: string;
   address2?: string;
 }
 

@@ -772,7 +772,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       )
                       ?.includes(button?.text)
                       ? button?.url
-                      : 'https://app.zono.money/{{1}}',
+                      : 'https://mobile-qa.zotok.ai/{{1}}',
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                     example: [button?.example?.[0] || ''],

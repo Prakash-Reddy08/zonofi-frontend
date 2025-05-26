@@ -49,7 +49,7 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
               <div className="sidebar-waba-checklist-summary-content">
                 {isChecklistCompleted('Set Up WABA') && (
                   <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
-                    STEP 3
+                    STEP 3 - Completed
                   </span>
                 )}
                 <div className="sidebar-waba-checklist-title-row">
@@ -77,9 +77,9 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
             className="sidebar-waba-checklist-summary"
           >
             <div className="sidebar-waba-checklist-summary-content">
-              {expanded === 'panel3' && (
+              {isChecklistCompleted('Set Up WABA') && (
                 <span className="primary-font-semibold sidebar-waba-checklist-step-tag">
-                  STEP 3 {isChecklistCompleted('Set Up WABA') && '- Completed'}
+                  STEP 3 - Completed
                 </span>
               )}
               <div className="sidebar-waba-checklist-title-row">

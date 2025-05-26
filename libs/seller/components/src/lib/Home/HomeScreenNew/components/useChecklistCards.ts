@@ -1,28 +1,18 @@
 import {
-  dispatch,
-  getActiveTourModuleIndex,
-  getActiveTourTooltipIndex,
   getChecklistSidebarCompletionStatus,
-  getIsTourActive,
   getUserId,
-  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { useEffect, useState } from 'react';
 
 export const useChecklistCards = () => {
   const userId = useAppSelector(getUserId);
-  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const isTourActive = useAppSelector(getIsTourActive);
 
   const [completionStatus, setCompletionStatus] = useState<any>({});
 
   const updatedChecklistItems = useAppSelector(
     getChecklistSidebarCompletionStatus
   )[userId];
-
-  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const toKebabCase = (str) => {
     return str
@@ -64,12 +54,6 @@ export const useChecklistCards = () => {
       return newStatus;
     });
   }, [updatedChecklistItems]);
-
-  useEffect(() => {
-    getTourProgress();
-    console.log('making tour false in useChecklistCard for home-screen');
-    dispatch(updateIsTourActive(false));
-  }, []);
 
   return {
     completionStatus,

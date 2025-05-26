@@ -258,7 +258,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       conversation: {
         id:
           customerDetails?.customerId ||
-          currentChannel?.customerInfo?.id ||
+          currentChannel?.customerInfo?.inviteId ||
           currentChannel?.customerId ||
           uuidv4(),
       },
@@ -269,7 +269,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         ? {
             inviteId:
               customerDetails?.customerId ||
-              currentChannel?.customerInfo?.id ||
+              currentChannel?.customerInfo?.inviteId ||
               currentChannel?.customerId,
           }
         : {}),

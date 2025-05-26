@@ -5,6 +5,7 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import './kebab-menu.scss';
 import { useNavigate } from 'react-router-dom';
+import { Divider, PopoverOrigin } from '@mui/material';
 
 export interface KebabMenuProps {
   options: {
@@ -13,12 +14,15 @@ export interface KebabMenuProps {
     fontColor?: string;
     size?: number;
     onClick: () => void;
+    isDivider?: boolean;
   }[];
   CamId?: string;
   payload?: any;
   styles?: React.CSSProperties;
   hovered?: boolean;
   kebabMenuCustomStyles?: Record<any, any>;
+  anchorOrigin?: PopoverOrigin;
+  transformOrigin?: PopoverOrigin;
 }
 
 export interface KebabMenuCampaignProps {
@@ -28,6 +32,7 @@ export interface KebabMenuCampaignProps {
     size?: number;
     fontColor?: string;
     onClick: ([campaignId]?: string, name?: string) => void;
+    isDivider?: boolean;
   }[];
   optionsForNotPublished?: {
     text: string;
@@ -39,6 +44,8 @@ export interface KebabMenuCampaignProps {
   hovered?: boolean;
   kebabMenuCustomStyles?: Record<any, any>;
   styles?: React.CSSProperties;
+  anchorOrigin?: PopoverOrigin;
+  transformOrigin?: PopoverOrigin;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
@@ -61,6 +68,8 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   styles,
   hovered,
   kebabMenuCustomStyles,
+  anchorOrigin,
+  transformOrigin,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
@@ -103,6 +112,8 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
+        anchorOrigin={anchorOrigin}
+        transformOrigin={transformOrigin}
         slotProps={{
           paper: {
             style: {
@@ -113,38 +124,44 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
           },
         }}
       >
-        {options.map((option) => (
-          <MenuItem
-            sx={{
-              padding: 0,
-              width: '100%',
-              backgroundColor: 'transparent',
-              '&:hover': {
-                backgroundColor: '#EBF6FD',
-              },
-            }}
-            key={option.text}
-            onClick={
-              option?.text === 'Share'
-                ? () => {
-                    if (CamId) {
-                      option?.onClick(CamId, payload);
+        {options.map((option, i) => {
+          const isDivider = option.isDivider;
+          if (isDivider) {
+            return <Divider key={i} />;
+          }
+          return (
+            <MenuItem
+              sx={{
+                padding: 0,
+                width: '100%',
+                backgroundColor: 'transparent',
+                '&:hover': {
+                  backgroundColor: '#EBF6FD',
+                },
+              }}
+              key={option.text}
+              onClick={
+                option?.text === 'Share'
+                  ? () => {
+                      if (CamId) {
+                        option?.onClick(CamId, payload);
+                      }
                     }
-                  }
-                : () => {
-                    option?.onClick();
-                  }
-            }
-          >
-            <GetString
-              className="kebab-menu-option"
-              text={option.text}
-              fontColor={option.fontColor}
-              icon={option.icon}
-              size={option.size || 20}
-            />
-          </MenuItem>
-        ))}
+                  : () => {
+                      option?.onClick();
+                    }
+              }
+            >
+              <GetString
+                className="kebab-menu-option"
+                text={option.text}
+                fontColor={option.fontColor}
+                icon={option.icon}
+                size={option.size || 20}
+              />
+            </MenuItem>
+          );
+        })}
       </Menu>
     </div>
   );

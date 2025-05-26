@@ -211,7 +211,6 @@ export const PaymentDetailsScreen: React.FC<
           setMoreOptionsOpen(false);
         }}
         tooltipItems={moreOptionActionItems}
-        top={50}
       />
       <CollectPaymentModalGroup
         ref={collectPaymentModalRef}

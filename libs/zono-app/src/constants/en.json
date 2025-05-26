@@ -663,7 +663,7 @@
   "SCHEME_OFFER_DETAIL": "Buy More & Get more. Minimum 10% off on 20k order value.",
   "ORDER_NOW": "Order Now",
   "ID": "ID:",
-  "NO_SCHEME_FOUND": "Sorry! We coundn't find any schemes",
+  "NO_SCHEME_FOUND": "Sorry!\nWe coundn't find any schemes",
   "DOT": "·",
   "YOUR_ORDERS": "Your Orders",
   "CUSTOMER_ORDERS": "Customer Orders",
@@ -1351,5 +1351,7 @@
   "DESTINATION": "Destination",
   "CITY_NAME": "City Name",
   "TERMS_OF_DELIVERY": "Terms of Delivery",
-  "REFERENCE": "Reference"
+  "REFERENCE": "Reference",
+  "ENABLE_PERMISSION_FROM_SETTINGS": "Please enable permission from settings",
+  "SWITCH_WORKSPACE": "Switch Workspace"
 }

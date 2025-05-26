@@ -64,7 +64,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View
         style={[
-          globalStyles.pV6,
+          summaryResponse?.isLoading ? globalStyles.pV14 : globalStyles.pV6,
           globalStyles.mR12,
           globalStyles.mL4,
           globalStyles.flexRow,

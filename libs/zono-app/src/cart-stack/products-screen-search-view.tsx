@@ -156,9 +156,7 @@ export const ProductsScreenSearchView: React.FC<
             <Text
               style={[
                 globalStyles.ttHovesDemiBold12,
-                {
-                  color: colors['lightTheme'].black,
-                },
+                { color: colors['lightTheme'].black },
               ]}
             >
               {normalText}

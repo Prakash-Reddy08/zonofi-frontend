@@ -28,6 +28,7 @@ import {
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { usePublishMessage } from '@zonofi/chats-common';
 import uuid from 'react-native-uuid';
+import { isIos } from '@zonofi/common';
 
 export const SendLedgerScreen: React.FC<
   SellerActionStackNavProps<'SendLedgerScreen'>
@@ -210,7 +211,7 @@ export const SendLedgerScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}

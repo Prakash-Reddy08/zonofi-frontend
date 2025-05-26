@@ -4,9 +4,7 @@ import {
   getSellerCustomerDetail,
   getWorkspaceId,
   useAppSelector,
-  useCreateCustomerMutation,
   useLazySearchCustomerQuery,
-  updateErrorMessage,
   dispatch,
   updateSellerCustomerDetails,
   showToast,
@@ -17,21 +15,11 @@ import {
   getCurrentChannel,
   store,
   ErrorVariants,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Strings } from '../../constants';
 import { useGetIsUserPermitted } from '../get-is-user-permitted';
-import { FirmDetailsFieldErrors, FirmDetailsErrorKeys } from '../../types';
-
-const isValidPhone = (str: string) => {
-  return /^\d{13}$/.test(str);
-};
-
-const isValidData = (str: string) => {
-  const datePattern = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
-  return datePattern.test(str);
-};
 
 const firmList = [
   { key: 'first', title: Strings.DETAILS },
@@ -43,20 +31,15 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
   const isUserAllowedToEditCustomer = useGetIsUserPermitted(['customer_write']);
   const channel = getCurrentChannel(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
-  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const getCustomer = useAppSelector(getSellerCustomerDetail);
   const { customerId } = channel || {};
 
-  const [createCustomerAPI, createCustomerAPIResponse] =
-    useCreateCustomerMutation();
+  const [updateCustomerAPI, updateCustomerResponse] =
+    useOrgsUpdateCustomersMutation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
   const [divisionsAPI] = useLazyGetDivisionsQuery();
 
-  const { cfa = [] } = getSellerCustomer ?? {};
-
-  const setErrorMessage = (key: string, msg: string) => {
-    dispatch(updateErrorMessage({ key, msg }));
-    return false;
-  };
+  const { cfa = [] } = getCustomer ?? {};
 
   useEffect(() => {
     getCustomerDetailsApi();
@@ -81,7 +64,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
   const getCustomerDetailsApi = () => {
     getCustomerDetails({
       workspaceId: workspaceId,
-      inviteId: isEmpty(inviteId) ? String(customerId) : inviteId,
+      inviteId: isEmpty(inviteId) ? String(customerId) : String(inviteId),
       includeInactive: true,
       includeCFA: true,
     })
@@ -93,7 +76,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
   };
 
   useEffect(() => {
-    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
+    if (updateCustomerResponse.isSuccess && updateCustomerResponse.data) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -103,186 +86,104 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         })
       );
       getCustomerDetailsApi();
-    } else if (createCustomerAPIResponse.isError) {
+    } else if (updateCustomerResponse.isError) {
       dispatch(updateShowLoaderState({ resetAll: true }));
       dispatch(
         showToast({
           canDisplay: true,
-          //@ts-ignore
-          message: createCustomerAPIResponse.error?.data?.message,
+          message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
       );
     }
-  }, [createCustomerAPIResponse]);
+  }, [updateCustomerResponse]);
 
   const handleSavePress = useCallback(
-    (section: 'details' | 'address' | 'savecfa' | 'removecfa', data: any) => {
-      const handleValue = (value: string) => (value === 'N.A.' ? '' : value);
-      const AvailableCfaData =
-        getSellerCustomer?.cfa?.map((cfaData) => ({
-          cfaCode: cfaData?.cfaCode,
-          divisionCodes: cfaData?.divisions?.map((division) => ({
-            code: division?.code,
-          })),
-        })) ?? [];
+    (data: any, section?: 'savecfa' | 'removecfa') => {
+      function isValidValue(value: any): boolean {
+        return (
+          !isEmpty(value) &&
+          value !== 'N.A.' &&
+          !isNull(value) &&
+          !isUndefined(value) &&
+          value !== 0
+        );
+      }
 
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
-        phone:
-          section === 'details'
-            ? '091' + handleValue(data.companyPhone1)
-            : (getSellerCustomer?.invite?.phone as string),
-        ...(section === 'details'
-          ? !isEmpty(data.companyPhone2)
-            ? { phone2: '091' + handleValue(data.companyPhone2) }
-            : {}
-          : !isEmpty(getSellerCustomer?.invite?.phone2)
-          ? { phone2: getSellerCustomer?.invite?.phone2 }
+        phone: isValidValue(data?.companyPhone1)
+          ? '091' + String(data.companyPhone1)
+          : String(getCustomer?.invite?.phone),
+        ...(isValidValue(data?.companyPhone2)
+          ? { phone2: '091' + data.companyPhone2 }
+          : isValidValue(getCustomer?.invite?.phone2)
+          ? { phone2: getCustomer?.invite?.phone2 }
           : {}),
+        inviteId: String(getCustomer?.inviteId) || String(customerId),
         customerDetails: {
-          ...(section === 'details'
-            ? {
-                name: handleValue(data.spaceName),
-                companyName: handleValue(data.companyName),
-                telephone: '091' + handleValue(data.companyPhone1),
-                email: handleValue(data.companyEmail),
-                CSTNumber: handleValue(data.cstnumber),
-                gstin: handleValue(data.gstin),
-                dlNumber: handleValue(data.dlNumber),
-                dlExpiry: handleValue(data.dlExpiry),
-                distributorCode: handleValue(data.customerCode.toUpperCase()),
-              }
-            : {
-                name: getSellerCustomer?.name as string,
-                companyName: getSellerCustomer?.companyName as string,
-                telephone: isNull(getSellerCustomer?.telephone)
-                  ? getSellerCustomer?.invite?.phone
-                  : getSellerCustomer?.telephone,
-                email: (getSellerCustomer?.email as string) ?? '',
-                CSTNumber: getSellerCustomer?.CSTNumber ?? '',
-                gstin: getSellerCustomer?.gstin ?? '',
-                ...(!isEmpty(getSellerCustomer?.dlNumber)
-                  ? { dlNumber: getSellerCustomer?.dlNumber }
-                  : {}),
-                ...(!isEmpty(getSellerCustomer?.dlExpiry) &&
-                !isNull(getSellerCustomer?.dlExpiry) &&
-                !isUndefined(getSellerCustomer?.dlExpiry)
-                  ? {
-                      dlExpiry: moment(getSellerCustomer?.dlExpiry).format(
-                        'YYYY-MM-DD'
-                      ),
-                    }
-                  : {}),
-                distributorCode:
-                  getSellerCustomer?.distributorCode.toUpperCase() ?? '',
-              }),
-          id: getSellerCustomer?.id,
-          inviteId: getSellerCustomer?.inviteId,
-          ...(section === 'address'
+          ...(isValidValue(data?.spaceName) && { name: data.spaceName }),
+          ...(isValidValue(data?.companyName) && {
+            companyName: data.companyName,
+          }),
+          ...(isValidValue(data?.companyPhone1) && {
+            telephone: '091' + data.companyPhone1,
+          }),
+          ...(isValidValue(data?.companyEmail) && { email: data.companyEmail }),
+          ...(isValidValue(data?.cstnumber) && { CSTNumber: data.cstnumber }),
+          ...(isValidValue(data?.gstin) && { gstin: data.gstin }),
+          ...(isValidValue(data?.customerCode) && {
+            distributorCode: data.customerCode.toUpperCase(),
+          }),
+          ...(isValidValue(data?.postcode) && { postalCode: data.postcode }),
+          ...(isValidValue(data?.stateCode) && { stateCode: data.stateCode }),
+          ...(isValidValue(data?.city) && { cityName: data.city }),
+          ...(isValidValue(data?.physicalAddress?.address1) ||
+          isValidValue(data?.physicalAddress?.address2)
             ? {
                 physicalAddress: {
-                  address1: handleValue(data.physicalAddress.address1),
-                  address2: handleValue(data.physicalAddress.address2),
+                  ...(isValidValue(data?.physicalAddress?.address1) && {
+                    address1: data.physicalAddress.address1,
+                  }),
+                  ...(isValidValue(data?.physicalAddress?.address2) && {
+                    address2: data.physicalAddress.address2,
+                  }),
                 },
-                shippingAddress: {
-                  shippingAddress1: handleValue(
-                    data.physicalShippingAddress.address1
-                  ),
-                  shippingAddress2: handleValue(
-                    data.physicalShippingAddress.address2
-                  ),
-                  city: handleValue(data.shippingCity),
-                  state: handleValue(data.shippingState),
-                  countryCode: 'IN',
-                  pincode: handleValue(data.shippingPostcode),
-                },
-                postalCode: handleValue(data.postcode),
-                stateCode: handleValue(data?.stateCode),
-                countryCode: 'IN',
-                cityName: handleValue(data.city),
               }
-            : {
-                physicalAddress: {
-                  address1: getSellerCustomer?.physicalAddress?.address1 ?? '',
-                  address2: getSellerCustomer?.physicalAddress?.address2 ?? '',
-                },
-                shippingAddress: {
-                  shippingAddress1:
-                    getSellerCustomer?.shippingAddress?.shippingAddress1 ?? '',
-                  shippingAddress2:
-                    getSellerCustomer?.shippingAddress?.shippingAddress2 ?? '',
-                  city: getSellerCustomer?.cityName ?? '',
-                  state:
-                    (getSellerCustomer?.stateDetails?.name as string) ?? '',
-                  countryCode: 'IN',
-                  pincode: getSellerCustomer?.postalCode ?? '',
-                },
-                postalCode: getSellerCustomer?.postalCode ?? '',
-                stateCode:
-                  (getSellerCustomer?.stateDetails?.stateCode as string) ?? '',
-                countryCode: 'IN',
-                cityName: getSellerCustomer?.cityName ?? '',
-              }),
-          grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
-          creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
+            : {}),
+          shippingAddress: {
+            countryCode: 'IN',
+            ...(isValidValue(data?.physicalShippingAddress?.address1) && {
+              shippingAddress1: data.physicalShippingAddress.address1,
+            }),
+            ...(isValidValue(data?.physicalShippingAddress?.address2) && {
+              shippingAddress2: data.physicalShippingAddress.address2,
+            }),
+            ...(isValidValue(data?.shippingCity) && {
+              city: data.shippingCity,
+            }),
+            ...(isValidValue(data?.shippingState) && {
+              state: data.shippingState,
+            }),
+            ...(isValidValue(data?.shippingPostcode) && {
+              pincode: data.shippingPostcode,
+            }),
+          },
         },
-        cfa:
-          section === 'savecfa' || section === 'removecfa'
-            ? data
-            : AvailableCfaData,
+        ...(section === 'savecfa' || section === 'removecfa'
+          ? { cfa: data }
+          : {}),
       };
-      if (isValidate(newCustomer)) {
-        createCustomerAPI({
-          workspaceId: workspaceId,
-          body: newCustomer,
-        });
-      } else {
-        dispatch(updateShowLoaderState({ resetAll: true }));
-      }
-    },
-    [createCustomerAPI, getSellerCustomer, workspaceId]
-  );
 
-  const isValidate = (newCustomer: CreateCustomerRequest) => {
-    if (isEmpty(newCustomer.customerDetails.companyName)) {
-      return setErrorMessage(
-        FirmDetailsErrorKeys.COMPANY_NAME,
-        FirmDetailsFieldErrors.NAME_EMPTY
-      );
-    } else if (isEmpty(newCustomer.customerDetails.name)) {
-      return setErrorMessage(
-        FirmDetailsErrorKeys.SPACE_NAME,
-        FirmDetailsFieldErrors.CUSTOMER_NAME
-      );
-    } else if (isEmpty(newCustomer.customerDetails.distributorCode)) {
-      return setErrorMessage(
-        FirmDetailsErrorKeys.CUSTOMER_DETAILCODE,
-        FirmDetailsFieldErrors.CUSTOMER_CODE
-      );
-    } else if (isEmpty(newCustomer.phone)) {
-      return setErrorMessage(
-        FirmDetailsErrorKeys.COMPANY_PHONE1,
-        FirmDetailsFieldErrors.PHONE_EMPTY
-      );
-    } else if (!isValidPhone(newCustomer.phone)) {
-      return setErrorMessage(
-        FirmDetailsErrorKeys.COMPANY_PHONE1,
-        FirmDetailsFieldErrors.PHONE_INVALID
-      );
-    } else if (
-      !isEmpty(newCustomer.customerDetails.dlExpiry) &&
-      !isValidData(newCustomer?.customerDetails?.dlExpiry as string)
-    ) {
-      return setErrorMessage(
-        FirmDetailsErrorKeys.DLEXPIRY,
-        FirmDetailsFieldErrors.DATE_INVALID
-      );
-    } else {
-      return true;
-    }
-  };
+      updateCustomerAPI({
+        workspaceId: workspaceId,
+        body: newCustomer,
+        inviteId: String(getCustomer?.inviteId) || String(customerId),
+      });
+    },
+    [getCustomer]
+  );
 
   return {
     firmList,

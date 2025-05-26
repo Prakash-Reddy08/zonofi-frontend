@@ -337,7 +337,9 @@ export const ConversationModalGroup = forwardRef(
             {
               invoiceId: (data as InvoiceMessage)?.invoiceId || data?.id,
               docNumber:
-                (data as InvoiceMessage)?.invoiceNumber || data?.docNumber,
+                (data as InvoiceMessage)?.invoiceNumber ||
+                data?.docNumber ||
+                'Invoice',
             },
           ]}
         />

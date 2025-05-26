@@ -3,9 +3,13 @@ import { Text } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomerActions,
-  
+  dispatch,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 import './waba-create-dropdown.scss';
@@ -16,7 +20,6 @@ interface WABACreateDropdownProps {
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   setIsWabaOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsWabaSetupDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
- 
 }
 
 export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
@@ -26,14 +29,16 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
   setIsWabaOpen,
   setIsWabaSetupDrawerOpen,
 }) => {
-
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   return (
     <div ref={dropdownRef} className="waba-dropdown-container">
       <div
-        className="create-customer-button tour-add-customer-selector"
+        className="create-customer-button tour-waba-add-selector"
         onClick={() => {
           setPopup(!popup);
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >
         <Button
@@ -79,26 +84,24 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
         </Button>
       </div>
       {popup && (
-        <div className="create-customer-pop-up" style={{ 
-          display: 'block', 
-          position: 'absolute', 
-          zIndex: 1000,
-          right: 0,  // Align to the right
-          left: 'auto' // Override any left alignment
-        }}>
-           <div
-            className="create-customer-pop-up-item"
+        <div
+          className="create-waba-pop-up tour-waba-add-button"
+          style={{
+            display: 'block',
+            position: 'absolute',
+            zIndex: 1000,
+            right: 0, // Align to the right
+            left: 'auto', // Override any left alignment
+          }}
+        >
+          <div
+            className="create-waba-pop-up-item"
             onClick={() => {
               setPopup(false);
               setIsWabaOpen(true);
             }}
           >
-            <img
-              src={SHARED_SVGS.ConnectIcon}
-              width={20}
-              height={20}
-              alt=""
-            />
+            <img src={SHARED_SVGS.ConnectIcon} width={20} height={20} alt="" />
             <Text
               style={[
                 { paddingLeft: 8, fontSize: 16 },
@@ -110,27 +113,33 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
               Connect WABA
             </Text>
           </div>
-          <div
-            className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-dropdown-add-button"
-            onClick={() => {
-              setPopup(false);
-              setIsWabaSetupDrawerOpen(true);
-            }}
-          >
-            <CustomSvg
-              svg={SVGS.AddCircleBlackIcon}
-              width={18}
-              height={18}
-              colors={{
-                fill: '#000',
+          <div style={{ position: 'relative' }}>
+            <div
+              className="create-waba-pop-up-item waba-list-add-waba-button-text tour-customer-dropdown-add-button"
+              onClick={() => {
+                setIsWabaSetupDrawerOpen(true);
+                setPopup(false);
+                setTimeout(() => {
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
+                }, 200);
               }}
-            />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
-             Add WABA
-            </Text>
+            >
+              <CustomSvg
+                svg={SVGS.AddCircleBlackIcon}
+                width={18}
+                height={18}
+                colors={{
+                  fill: '#000',
+                }}
+              />
+              <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>Add WABA</Text>
+            </div>
+            {activeTourTooltipIndex === 1 && isTourActive && (
+              <CustomBeacon style={{ top: '25%', left: '70%' }} />
+            )}
           </div>
-         
-         
         </div>
       )}
     </div>

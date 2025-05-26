@@ -1,5 +1,5 @@
-import { TouchableOpacity, View } from 'react-native';
 import React, { Ref } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import _ from 'lodash';
 import {
   OTPResponseMobile,
@@ -287,7 +287,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
-          containerStyle={[globalStyles.width100]}
+          containerStyle={[globalStyles.width100, globalStyles.height50]}
           setInputText={setInputText}
           keyboardType={InputKeyboardType.EMAIL}
           disabled={error?.disabled}

@@ -18,6 +18,8 @@ import {
   Products,
   usePostProductDetailsMutation,
   getPrincipalWorkspaceDetails,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import {
@@ -30,6 +32,7 @@ import {
 } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface ProductImagesProps {
   images: any[];
@@ -56,6 +59,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
@@ -396,28 +402,32 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           )}
           <button
             className="add-image-btn"
-            onClick={() => {
+            onClick={(e) => {
               // setShowEmptyState(false);
-              setIsDropdownOpen(!isDropdownOpen);
-              handleUploadClick();
+              e.preventDefault();
+              ![2, 3].includes(currentTourStepIndex) &&
+                (() => {
+                  //   setIsDropdownOpen(!isDropdownOpen);
+                  handleUploadClick();
+                })();
             }}
           >
-            <img src={SVGS.AddImage} alt="Add Image" />
-            Add Image
+            <img src={SVGS.AddImage} alt="Add" />
+            Add Images
           </button>
 
-          {isDropdownOpen && (
+          {/* {isDropdownOpen && (
             <div className="dropdown-menu">
               <button className="menu-item" onClick={handleUploadClick}>
-                <Upload size={18} />
+                <img src={SVGS.AddImage} alt="Add" />
                 Upload Image
               </button>
-              {/* <button className="menu-item">
+              <button className="menu-item">
                 <Link2 size={18} />
                 Add Video Link
-              </button> */}
+              </button>
             </div>
-          )}
+          )} */}
           {isFileError && (
             <p
               className="primary-font-regular"
@@ -588,14 +598,23 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                             : 'transparent',
                         cursor: 'pointer',
                       }}
-                      onClick={handleKebabClick}
+                      onClick={(e) => {
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          handleKebabClick(e);
+                      }}
                       onMouseEnter={() => {
-                        setKebabMenuHovered(`images${idx}`);
-                        setHoveredItemIndex(idx);
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          (() => {
+                            setKebabMenuHovered(`images${idx}`);
+                            setHoveredItemIndex(idx);
+                          })();
                       }}
                       onMouseLeave={() => {
-                        setKebabMenuHovered(null);
-                        setHoveredItemIndex(null);
+                        ![2, 3].includes(currentTourStepIndex) &&
+                          (() => {
+                            setKebabMenuHovered(null);
+                            setHoveredItemIndex(null);
+                          })();
                       }}
                     >
                       <CustomSvg
@@ -700,9 +719,29 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                 </div>
               );
             })}
+            <div className="custom-hr">
+              <span className="diamond"></span>
+              <hr />
+              <span className="diamond"></span>
+            </div>
+            <div className="media-items-footer">
+              <div className="media-items-footer-left-text primary-font-regular">
+                {images.length}/{images.length} image(s) uploaded
+              </div>
+              <div className="media-items-footer-right">
+                <ZoButton
+                  label="Add Image"
+                  variant="secondary"
+                  size="small"
+                  className="media-items-footer-right-button"
+                  onClick={handleUploadClick}
+                  startIcon={<img src={SVGS.AddImageBlue} alt="" />}
+                />
+              </div>
+            </div>
           </div>
         </div>
-        <div
+        {/* <div
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
@@ -728,8 +767,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           )}
           <button
             className="add-image-btn"
-            onClick={() => {
-              handleUploadClick();
+            onClick={(e) => {
+              e.preventDefault();
+              ![2, 3].includes(currentTourStepIndex) && handleUploadClick();
               // setIsDropdownOpen(!isDropdownOpen);
             }}
           >
@@ -765,7 +805,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               <b>Invalid file format </b>Please upload JPEG/PNG format images
             </p>
           )}
-        </div>
+        </div> */}
       </div>
     );
   };

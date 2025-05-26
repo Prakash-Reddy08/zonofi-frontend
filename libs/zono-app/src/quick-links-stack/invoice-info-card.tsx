@@ -107,8 +107,10 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     });
 
   useEffect(() => {
-    checkFileExists(item.docNumber);
-  }, [item.docNumber]);
+    if (item?.docNumber) {
+      checkFileExists(item?.docNumber);
+    }
+  }, [item?.docNumber]);
 
   const onDownloadPress = () => {
     downloadFile({

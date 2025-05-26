@@ -499,10 +499,6 @@ export const useCatalogScreen = () => {
 
       if (searchKey?.length !== 0) {
         productsToAdd?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
-
-        setProductsList((prevState) => {
-          return [...productsToAdd];
-        });
         return;
       } else {
         if (productsToAdd?.length === 0 && productsList?.length === 0) {
@@ -517,12 +513,14 @@ export const useCatalogScreen = () => {
       ) {
         setCategories(listProductsAPIResponse?.data?.categoryTree?.[0]);
       }
-      if (selectedCategories?.length === 0) {
+      if (
+        selectedCategories?.length === 0 &&
+        listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1
+      ) {
         setProductsList((prevState) => {
           return [...prevState, ...productsToAdd];
         });
       } else {
-        setIsEmpty(false);
         if (listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1) {
           setProductsList((prevState) => {
             return [...prevState, ...productsToAdd];
@@ -828,7 +826,10 @@ export const useCatalogScreen = () => {
           getCampaignProductsAPIResponse?.data?.data?.categoryTree?.[0]
         );
       }
-      if (selectedCategories?.length === 0) {
+      if (
+        selectedCategories?.length === 0 &&
+        getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1
+      ) {
         setProductsList((prevState) => {
           return [...prevState, ...newData];
         });
@@ -1092,6 +1093,8 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
+
+  console.log('products: ', productsList);
 
   return {
     showSearch,

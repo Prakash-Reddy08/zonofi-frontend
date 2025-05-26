@@ -17,6 +17,7 @@ import {
   ReturnOnInvestmentsDetails,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
+import { isIos } from '@zonofi/common';
 
 interface CampaignDetailsViewProps {
   campaignPublishAllowed: boolean;
@@ -164,7 +165,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           containerStyle={{
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
             ...globalStyles.borderRd12,
-            elevation: 2,
+            ...globalStyles.shadowEffect,
           }}
           title={
             campaignDetails.data?.type === upperCase(Strings.ORDER)
@@ -205,7 +206,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
         <View
           style={[
             globalStyles.posAbsolute,
-            globalStyles.posBottom12,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
             globalStyles.posLeft16,
             globalStyles.posRight16,
           ]}

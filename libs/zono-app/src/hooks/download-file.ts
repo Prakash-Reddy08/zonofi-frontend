@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
-import { getConfigValue } from '@zonofi/common';
+import { Alert, PermissionsAndroid } from 'react-native';
+import { getConfigValue, isAndroid } from '@zonofi/common';
 import {
   store,
   getToken,
@@ -32,7 +32,7 @@ const REQUEST_PERMISSION_NOTIFICATION = {
 
 const requestPermission = async () => {
   try {
-    if (Platform.OS === 'android') {
+    if (isAndroid()) {
       await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
         REQUEST_PERMISSION_NOTIFICATION

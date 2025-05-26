@@ -67,10 +67,8 @@ export const PriceListSearchScreen: React.FC<
           iconColor={colors['lightTheme'].secondaryBlack}
           placeholderTextColor={colors['lightTheme'].textSecondary}
           placeHolderStyle={[
-            globalStyles.ttHovesMedium16,
             globalStyles.pH10,
             globalStyles.height40,
-            globalStyles.pV0,
           ]}
           ICON_SIZE={16}
           autoFocus={false}

@@ -1,5 +1,4 @@
 import {
-  Platform,
   StyleSheet,
   TextInput as RNTextInput,
   TouchableOpacity,
@@ -17,7 +16,7 @@ import {
 import { Strings } from '../../constants';
 import { InputKeyboardType, OrderEditActionType } from '../../types';
 import { isUndefined } from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, isAndroid } from '@zonofi/common';
 import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { ToastAndroid } from 'react-native';
@@ -63,7 +62,7 @@ export const AddToOrder = React.forwardRef(
 
     const updateQuantity = () => {
       if (quantity) {
-        if (quantity.toString().length > 3 && Platform.OS === 'android') {
+        if (quantity.toString().length > 3 && isAndroid()) {
           ToastAndroid.show(Strings.MAX_QNTY_ALERT, ToastAndroid.SHORT);
         } else {
           onSave(
@@ -199,56 +198,67 @@ export const AddToOrder = React.forwardRef(
         )}
       </View>
     ) : (
-      <GradientButton
-        onPress={() => {
-          if (product) {
-            if (isRemap) {
-              onRemapProduct?.(product);
-            } else {
-              onAddNewProduct?.(product);
-            }
-          }
-        }}
-        icon={
-          !isRemap ? (
-            <Icon
-              name={'plus'}
-              type="entypo"
-              color={
-                isLoading
-                  ? colors['lightTheme'].silverSand
-                  : colors['lightTheme'].black
-              }
-              size={16}
-              style={[globalStyles.mR2]}
-            />
-          ) : undefined
-        }
-        eventType={isRemap ? undefined : TrackEventType.SELECTS_PRODUCTS}
-        text={isRemap ? Strings.MAP_PRODUCT : Strings.ADD}
-        containerStyle={[
-          globalStyles.pH28,
-          globalStyles.pV6,
-          globalStyles.alignItemsCenter,
+      <View
+        style={[
+          globalStyles.borderRd50,
+          globalStyles.borderWidth1plus,
           {
-            borderWidth: 1.5,
-            borderBottomWidth: 3,
-            borderRadius: 50,
-            borderColor: 'black',
+            borderBottomWidth: 4,
+            borderColor: colors['lightTheme'].black,
+            backgroundColor: colors['lightTheme'].white,
+            overflow: 'hidden',
           },
         ]}
-        gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
-        isLoading={isLoading}
-        loaderColor={colors['lightTheme'].black}
-        loaderStyle={[globalStyles.pH16]}
-        loaderSize={EMPTY_CART_LOADER_SIZE}
-        textStyle={[
-          globalStyles.ttHovesDemiBold14,
-          globalStyles.textAlignCenter,
-          { color: colors['lightTheme'].black },
-        ]}
-        disabled={isLoading}
-      />
+      >
+        <GradientButton
+          onPress={() => {
+            if (product) {
+              if (isRemap) {
+                onRemapProduct?.(product);
+              } else {
+                onAddNewProduct?.(product);
+              }
+            }
+          }}
+          icon={
+            !isRemap ? (
+              <Icon
+                name={'plus'}
+                type="entypo"
+                color={
+                  isLoading
+                    ? colors['lightTheme'].silverSand
+                    : colors['lightTheme'].black
+                }
+                size={16}
+                style={[globalStyles.mR2]}
+              />
+            ) : undefined
+          }
+          eventType={isRemap ? undefined : TrackEventType.SELECTS_PRODUCTS}
+          text={isRemap ? Strings.MAP_PRODUCT : Strings.ADD}
+          containerStyle={[
+            globalStyles.pH10,
+            globalStyles.pV6,
+            globalStyles.alignItemsCenter,
+            globalStyles.borderRd16,
+          ]}
+          gradientColor={[
+            colors['lightTheme'].white,
+            colors['lightTheme'].white,
+          ]}
+          isLoading={isLoading}
+          loaderColor={colors['lightTheme'].black}
+          loaderStyle={[globalStyles.pH16]}
+          loaderSize={EMPTY_CART_LOADER_SIZE}
+          textStyle={[
+            globalStyles.ttHovesDemiBold13,
+            globalStyles.textAlignCenter,
+            { color: colors['lightTheme'].black },
+          ]}
+          disabled={isLoading}
+        />
+      </View>
     );
   }
 );

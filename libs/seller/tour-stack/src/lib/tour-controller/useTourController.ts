@@ -3,14 +3,15 @@ import {
   getActiveTourModuleIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  getShowChecklistCompletionModal,
   getTourDataFromFirbase,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TourTooltipData } from './data/tour-tooltip-data';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export const useTourController = () => {
+  const navigate = useNavigate();
   const [holdTourRun, setHoldTourRun] = useState<boolean>(false);
   const joyrideRef = useRef(null);
 
@@ -19,27 +20,29 @@ export const useTourController = () => {
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
+  const steps = useMemo(() => {
+    console.log(
+      'steps data : ',
+      activeTourTooltipIndex,
+      activeTourModuleIndex,
+      TourTooltipData(
+        activeTourTooltipIndex,
+        activeChecklistItemIndex,
+        tourDataFromFirebase,
+        navigate
+      )[activeTourModuleIndex]
+    );
+    return TourTooltipData(
+      activeTourTooltipIndex,
+      activeChecklistItemIndex,
+      tourDataFromFirebase,
+      navigate
+    )[activeTourModuleIndex];
+  }, [activeTourTooltipIndex, activeTourModuleIndex]);
+
   const checkDrawerReady = (target: string) => {
     return Boolean(document.querySelector(target));
-  };
-
-  const waitForDrawer = async (target: string) => {
-    const maxAttempts = 10;
-    let attempts = 0;
-
-    return new Promise((resolve, reject) => {
-      const interval = setInterval(() => {
-        attempts++;
-        if (checkDrawerReady(target)) {
-          clearInterval(interval);
-          console.log('found selector : .joyride-edit-customer-drawer');
-          resolve(true);
-        } else if (attempts >= maxAttempts) {
-          clearInterval(interval);
-          reject(new Error('Drawer did not load in time'));
-        }
-      }, 300);
-    });
   };
 
   useEffect(() => {
@@ -53,10 +56,10 @@ export const useTourController = () => {
           activeTourModuleIndex
         );
         const selectors = TourTooltipData(
-          waitForDrawer,
           activeTourTooltipIndex,
           activeChecklistItemIndex,
-          tourDataFromFirebase
+          tourDataFromFirebase,
+          navigate
         )[activeTourModuleIndex];
         const selector = selectors?.[activeTourTooltipIndex]?.target;
 
@@ -71,10 +74,10 @@ export const useTourController = () => {
               activeTourModuleIndex,
               ' tourData : ',
               TourTooltipData(
-                waitForDrawer,
                 activeTourTooltipIndex,
                 activeChecklistItemIndex,
-                tourDataFromFirebase
+                tourDataFromFirebase,
+                navigate
               )[activeTourModuleIndex]
             );
             setHoldTourRun(false);
@@ -94,7 +97,7 @@ export const useTourController = () => {
     holdTourRun,
     setHoldTourRun,
     joyrideRef,
-    waitForDrawer,
     checkDrawerReady,
+    steps,
   };
 };

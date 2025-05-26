@@ -14,6 +14,8 @@ import {
   updateActionToastDataVisibility,
   MultiToastType,
   clearAppliedFilter,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
@@ -42,6 +44,8 @@ interface Customer {
 }
 
 export const CampaignDetail = () => {
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [removalSuccess, setRemovalSuccess] = useState(false);
 
@@ -129,7 +133,6 @@ export const CampaignDetail = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
-
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, [selectedTab]);
@@ -146,7 +149,7 @@ export const CampaignDetail = () => {
 
   return (
     <div
-      className="campaign-detail"
+      className="campaign-detail tour-campaign-detail"
       style={{
         ...(actionType === CampaignActionType.CAMPAIGN_EDIT ||
         actionType === CampaignActionType.CUSTOMER_EDIT ||
@@ -212,9 +215,28 @@ export const CampaignDetail = () => {
                     {tabs.map((tab) => (
                       <div
                         className={`campaign-analytics-tabs-view ${
-                          tab.tabName === selectedTab ? 'selected' : ''
-                        }`}
-                        onClick={() => setSelectedTab(tab.tabName)}
+                          tab.tabName === selectedTab ? 'selected' : ' '
+                        } 
+                        ${
+                          tab.tabName === 'Customers'
+                            ? ' tour-campaign-customer-tab '
+                            : ''
+                        }
+                        ${
+                          tab.tabName === 'Products'
+                            ? ' tour-campaign-product-tab '
+                            : ''
+                        }
+                        `}
+                        onClick={() => {
+                          setSelectedTab(tab.tabName);
+
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              activeTourTooltipIndex + 1
+                            )
+                          );
+                        }}
                       >
                         <CustomSvg
                           svg={tab.tabIcon}

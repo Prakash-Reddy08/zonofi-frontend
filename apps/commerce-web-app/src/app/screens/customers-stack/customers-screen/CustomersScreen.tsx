@@ -714,6 +714,7 @@ const Customers: React.FC = () => {
       customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,
+      includeAttributes: true,
     });
     setSelectedId(selectedCustomerId?.toString());
   };

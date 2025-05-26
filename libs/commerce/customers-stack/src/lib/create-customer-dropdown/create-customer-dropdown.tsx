@@ -7,6 +7,7 @@ import {
   updateActiveTourTooltipIndex,
   useAppSelector,
   getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -50,6 +51,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   const dropdownRef = useRef(null);
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -113,12 +115,12 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         >
           <span className="primary-font-semibold">Add Customer</span>
         </Button>
-        {activeTourTooltipIndex === 6 && (
+        {activeTourTooltipIndex === 6 && isTourActive && (
           <CustomBeacon style={{ top: '5%', left: '50%' }} />
         )}
       </div>
       {popup && (
-        <div className="create-customer-pop-up">
+        <div className="primary-font-regular create-customer-pop-up">
           <div
             className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-dropdown-add-button"
             onClick={() => {
@@ -147,7 +149,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
               {CustomerActions.AddCustomer}
             </Text>
-            {activeTourTooltipIndex === 7 && (
+            {activeTourTooltipIndex === 7 && isTourActive && (
               <CustomBeacon style={{ top: '25%', left: '70%' }} />
             )}
           </div>

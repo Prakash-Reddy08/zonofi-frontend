@@ -1,3 +1,5 @@
+import React from 'react';
+import { View, Image, StyleSheet } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -15,15 +17,12 @@ import {
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import React from 'react';
 import { Image as CropRectImage } from 'react-native-image-crop-picker';
-import { Image } from 'react-native';
-import { StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { View } from 'react-native';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
+import { isIos } from '@zonofi/common';
 interface Props {
   // image index in the array
   imageId: string;
@@ -113,7 +112,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
         dispatch(
           showToast({
             canDisplay: true,
-            type: ErrorVariants.DANGER,
+            type: ErrorVariants.SUCCESS,
             message: Strings.IMAGE_X_SUCCESS.replace('X', 'deleted'),
             responseStatus: 'success',
           })
@@ -164,9 +163,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
           onLayout={handleContentLayout}
           style={[
             globalStyles.flex1,
-            {
-              backgroundColor: colors['lightTheme'].cloudedPearl,
-            },
+            { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
         >
           <BottomSheetModalHeader
@@ -187,6 +184,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
           <View
             style={[
               globalStyles.m16,
+              isIos() && globalStyles.mB40,
               globalStyles.borderRd12,
               {
                 backgroundColor: colors['lightTheme'].white,

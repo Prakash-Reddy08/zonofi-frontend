@@ -51,6 +51,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { isIos } from '@zonofi/common';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
@@ -346,7 +347,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           containerStyle={{
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
             ...globalStyles.borderRd12,
-            elevation: 2,
+            ...globalStyles.shadowEffect,
           }}
           title={
             campaignType === lowerCase(Strings.ORDER)
@@ -383,7 +384,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                     ...globalStyles.flexRowAlCenterJcSpaceBetn,
                     ...globalStyles.borderRd12,
                     ...globalStyles.pV20,
-                    elevation: 2,
+                    ...globalStyles.shadowEffect,
                   }}
                   title={`${section.description.replace(
                     'X',
@@ -409,7 +410,12 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         )}
       </ScrollView>
 
-      <View style={[globalStyles.pH16, globalStyles.posBottom10]}>
+      <View
+        style={[
+          globalStyles.pH16,
+          isIos() ? globalStyles.mB2 : globalStyles.mB14,
+        ]}
+      >
         <DualButtonRow
           leftButtonText={isEdit ? Strings.CANCEL : Strings.PUBLISH_LATER}
           leftOnPress={isEdit ? onCancel : onPublishLater}

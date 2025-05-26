@@ -5,7 +5,6 @@ import {
   updateIsTourActive,
   updateActiveChecklistItemIndex,
   useAppSelector,
-  getActiveTourModuleIndex,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   updateActiveTourModuleIndex,
@@ -15,7 +14,7 @@ import {
 import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import _ from 'lodash';
-import { mainChecklistItems, redirectChecklistRoutes } from '../constants';
+import { redirectChecklistRoutes } from '../constants';
 import { useTourCompletionModal } from '../hooks/use-tour-completion-modal';
 
 export const TourCompletionModal: React.FC = () => {
@@ -28,42 +27,31 @@ export const TourCompletionModal: React.FC = () => {
     completeCurrentTour, // Add this to your hook
     getCardSpacing,
   } = useTourCompletionModal();
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const completedModal = useAppSelector(getShowChecklistCompletionModal) ?? 0;
 
-  const visibleIndices = cardStack
-    .slice(completedModal - 1, cardStack.length + 1)
-    ?.map((_, idx) => idx);
-
+  const indicesArray = cardStack?.map((_, index) => index);
   const getCardStyle = (index: number, isAnimating: boolean) => {
-    const positionInStack = visibleIndices.indexOf(index);
-    const isTop = positionInStack === 0;
-    const nextTop = positionInStack === 1 || 0;
-    const remainingCards = visibleIndices.length;
-
-    const detachedTop = isTop && isAnimating;
-
-    // Calculate positions
-    getCardSpacing(
-      positionInStack,
-      remainingCards // Don't artificially increase card count
-    );
+    const isTop = index === 0;
+    const nextTop = index === 1;
+    const remainingCards = indicesArray.length - 1;
 
     return {
-      zIndex: cardStack.length - positionInStack,
+      zIndex: cardStack.length - index,
       position: 'absolute',
-      left: `${getCardSpacing(positionInStack, remainingCards)}px`,
-      transition: detachedTop ? 'none' : 'all 0.6s ease',
-      transform: detachedTop ? 'scale(1)' : 'scale(0.95)',
-      opacity: detachedTop ? 1 : nextTop ? 1 : 0.7,
-      filter: detachedTop ? 'none' : nextTop ? 'none' : 'blur(2px)',
-      pointerEvents: nextTop || isTop ? 'auto' : 'none',
-      animation: detachedTop ? 'fadeOutLeft 0.6s forwards' : 'none',
+      left: `${90 * index}px`,
+      transition: isAnimating ? 'all 0.6s ease' : 'none',
+      opacity: isTop ? 1 : nextTop ? 1 : 0.7,
+      filter: isTop ? 'none' : nextTop ? 'none' : 'blur(2px)',
+      pointerEvents: isTop || nextTop ? 'auto' : 'none',
+      animation: isTop && isAnimating ? 'fadeOutLeft 0.6s forwards' : 'none',
     };
   };
   useEffect(() => {
     completeCurrentTour(); // Trigger the card transition
   }, []);
+
+  console.log('visibleIndices', indicesArray, cardStack);
 
   return (
     <div className="modal-container-joyride">
@@ -100,8 +88,8 @@ export const TourCompletionModal: React.FC = () => {
       </span>
       <div className="modal-container-joyride-card-stack-container">
         {cardStack.map((item, idx) => {
-          const isTop = idx === visibleIndices[0];
-          const nextTop = idx === visibleIndices[1];
+          const isTop = idx === indicesArray[0];
+          const nextTop = idx === indicesArray[1];
 
           return (
             <div
@@ -111,8 +99,17 @@ export const TourCompletionModal: React.FC = () => {
               }`}
               style={getCardStyle(idx, isAnimating) as CSSProperties}
               onClick={(e) => {
-                if (!isTop) return;
                 e.stopPropagation();
+                if (!isTop) {
+                  let el = document.querySelector(
+                    `.card-stack-item-${idx}`
+                  ) as HTMLElement;
+                  if (!el) console.log('el not found');
+                  setTimeout(() => {
+                    el.style.left = `-${10 * idx}%`;
+                    el.style.transition = 'all 1.2s ease';
+                  }, 300);
+                }
               }}
             >
               <div
@@ -146,30 +143,32 @@ export const TourCompletionModal: React.FC = () => {
 
                   <ZoButton
                     label={item?.buttonName}
-                    disabled={!nextTop}
+                    disabled={idx !== 1 || cardStack?.length === 1}
                     onClick={async (e) => {
                       e.stopPropagation();
-                      dispatch(updateActiveTourModuleIndex(idx));
+                      dispatch(updateIsTourActive(false));
+                      console.log('nextTop : ', nextTop);
+                      dispatch(updateActiveTourModuleIndex(completedModal));
                       dispatch(
                         updateActiveChecklistItemIndex(
-                          tourChecklistToModuleMap[idx][0]
+                          tourChecklistToModuleMap[completedModal][0]
                         )
                       );
                       dispatch(updateActiveTourTooltipIndex(0));
-                      dispatch(updateIsTourActive(true));
                       dispatch(updateShowChecklistCompletionModal(null));
                       if (_.startCase(item.name) in redirectChecklistRoutes) {
-                        // navigate(
-                        //   redirectChecklistRoutes[_.startCase(item.name)].route,
-                        //   {
-                        //     state: {
-                        //       action:
-                        //         redirectChecklistRoutes[_.startCase(item.name)]
-                        //           .action,
-                        //     },
-                        //   }
-                        // );
+                        navigate(
+                          redirectChecklistRoutes[_.startCase(item.name)].route,
+                          {
+                            state: {
+                              action:
+                                redirectChecklistRoutes[_.startCase(item.name)]
+                                  .action,
+                            },
+                          }
+                        );
                       }
+                      dispatch(updateIsTourActive(true));
                     }}
                     startIcon={
                       idx === 0 && (

@@ -219,7 +219,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 },
               ]}
             >
-              {getOrderStatus(orderItem?.status)}
+              {getOrderStatus(String(orderItem?.status))}
             </Text>
           </View>
         </View>
@@ -253,7 +253,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 alignContents="flex-start"
               />
             </View>
-            {!!orderItem?.tags.length && (
+            {orderItem?.tags.length > 0 && (
               <View
                 style={[
                   globalStyles.flexRow,

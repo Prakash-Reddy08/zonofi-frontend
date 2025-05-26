@@ -43,6 +43,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
+import { isIos } from '@zonofi/common';
 
 export const CampaignProductScreen: React.FC<
   CampaignStackNavProps<'CampaignProductScreen'>
@@ -339,7 +340,7 @@ export const CampaignProductScreen: React.FC<
             globalStyles.posAbsolute,
             globalStyles.posLeft16,
             globalStyles.posRight16,
-            globalStyles.posBottom12,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           ]}
         >
           <GradientButton

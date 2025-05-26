@@ -638,7 +638,8 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     alt=""
                     className="head_sec_icon"
                     onClick={() => {
-                      activeTourStepIndex !== 3 && handleAddSegment();
+                      ![2, 3].includes(activeTourStepIndex) &&
+                        handleAddSegment();
                     }}
                   />
                 </Tooltip>
@@ -732,7 +733,8 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     alt=""
                     className="head_sec_icon"
                     onClick={() => {
-                      activeTourStepIndex !== 3 && handleAddRoutes();
+                      ![2, 3].includes(activeTourStepIndex) &&
+                        handleAddRoutes();
                     }}
                   />
                 </Tooltip>
@@ -821,7 +823,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <span
             className="add_teamMember"
             onClick={() =>
-              activeTourStepIndex !== 3 &&
+              ![2, 3].includes(activeTourStepIndex) &&
               assignActionHandler &&
               assignActionHandler({
                 customerId: customerDetails?.inviteId || '',

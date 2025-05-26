@@ -26,7 +26,7 @@ $font-family: 'Segoe-UI-VF', sans-serif;
   .header-left {
     display: flex;
     align-items: center;
-    gap: 0;
+    gap: 8px;
     cursor: inherit;
 
     .back-button {
@@ -39,9 +39,10 @@ $font-family: 'Segoe-UI-VF', sans-serif;
       justify-content: center;
       transition: color 0.2s;
       font-family: $font-family;
-
+      border-radius: 4px;
       &:hover {
         color: $text-color;
+        background-color: #ebf6fd;
       }
     }
 
@@ -377,47 +378,6 @@ $font-family: 'Segoe-UI-VF', sans-serif;
 
 .with-prefix {
   padding-left: 24px !important;
-}
-
-.product-form-header {
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    cursor: inherit;
-
-    .back-button {
-      background: none;
-      border: none;
-      padding: 0.5rem;
-      color: #6b7280;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.2s;
-      font-family: $font-family;
-
-      &:hover {
-        color: $text-color;
-      }
-    }
-
-    .header-content {
-      .breadcrumb {
-        font-size: 0.75rem;
-        color: #6b7280;
-        margin-top: 0px;
-        font-family: $font-family;
-      }
-    }
-  }
-
-  .back-button-addNewProduct {
-    padding: 0;
-    color: #32a7e8;
-    font-size: 12px;
-    text-decoration: underline;
-  }
 }
 
 .form-content {

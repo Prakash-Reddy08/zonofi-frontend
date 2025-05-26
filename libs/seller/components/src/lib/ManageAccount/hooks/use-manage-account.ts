@@ -98,9 +98,9 @@ export const useManageAccount = () => {
           startTime: dayjs(threadsDateRange.startDate).format(
             'YYYY-MM-DDTHH:mm:ss[Z]'
           ),
-          endTime: dayjs(threadsDateRange.endDate).format(
-            'YYYY-MM-DDTHH:mm:ss[Z]'
-          ),
+          endTime: dayjs(threadsDateRange.endDate)
+            .endOf('day')
+            .format('YYYY-MM-DDTHH:mm:ss[Z]'),
         },
       });
     }

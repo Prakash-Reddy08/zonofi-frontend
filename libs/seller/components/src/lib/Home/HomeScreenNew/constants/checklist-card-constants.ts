@@ -32,7 +32,7 @@ export const mainChecklistItems = [
     name: 'Launch Your Campaign',
     description:
       'Select a product, customer list, and campaign template, then hit send. Publish across WhatsApp, Facebook, and Instagram from one platform.',
-    buttonName: 'Publish',
+    buttonName: 'Launch',
     imageKey: 'PublishCampaign',
     panel: 'panel4',
     initialChecklistItemToBeActive: 9,
