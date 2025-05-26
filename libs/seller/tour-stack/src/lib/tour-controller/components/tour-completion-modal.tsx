@@ -15,6 +15,7 @@ import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import _ from 'lodash';
 import {
+  checklistItemIndexMap,
   checklistItemToTitleMap,
   completionModalNextItemMap,
   redirectChecklistRoutes,
@@ -182,11 +183,8 @@ export const TourCompletionModal: React.FC = () => {
       </div>
       {restartJourney && (
         <span
-          className="modal-container-joyride-header-content-restart"
+          className="modal-container-joyride-header-content-restart primary-font-semibold"
           onClick={() => {
-            dispatch(updateActiveTourTooltipIndex(0));
-            dispatch(updateActiveChecklistItemIndex(0));
-            dispatch(updateIsTourActive(true));
             navigate(
               redirectChecklistRoutes[
                 checklistItemToTitleMap[completedModal || 1]
@@ -199,6 +197,12 @@ export const TourCompletionModal: React.FC = () => {
                     ].action,
                 },
               }
+            );
+            dispatch(updateActiveTourTooltipIndex(0));
+            dispatch(
+              updateActiveChecklistItemIndex(
+                checklistItemIndexMap[completedModal || 1][0]
+              )
             );
             dispatch(updateShowChecklistCompletionModal(null));
           }}
