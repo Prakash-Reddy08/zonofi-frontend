@@ -3,6 +3,9 @@ import { View } from 'react-native';
 import { Avatar, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import { SVGS } from '../../assets';
+import Icon from 'react-native-easy-icon';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 
 export const CurrentWorkspaceCard: React.FC = () => {
   const currentWorkspace = useAppSelector(getWorkspace);
@@ -16,6 +19,19 @@ export const CurrentWorkspaceCard: React.FC = () => {
         labelStyles={[
           globalStyles.ttHovesRegular16,
           { color: colors['lightTheme'].jetBlack },
+        ]}
+      />
+      <Icon
+        type={'octicon'}
+        name={'check-circle-fill'}
+        size={20}
+        color={colors['lightTheme'].checkGreen}
+        style={[
+          globalStyles.posAbsolute,
+          {
+            top: ACTUAL_HEIGHT * 0.046,
+            left: ACTUAL_WIDTH * 0.534,
+          },
         ]}
       />
       <Text

@@ -4,7 +4,7 @@ import { StyleSheet, View, StyleProp, ViewStyle } from 'react-native';
 import type { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { default as RNACarousel } from 'react-native-reanimated-carousel';
 import { ACTUAL_WIDTH } from '../../constants';
-import { globalStyles } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 
 interface RenderItemProps {
   item: CumulativeCampaignDetails;
