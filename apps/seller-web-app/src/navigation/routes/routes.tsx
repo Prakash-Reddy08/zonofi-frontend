@@ -30,6 +30,10 @@ function Routes() {
   const userId = useAppSelector(getUserId);
   const location = useLocation();
 
+  
+
+  const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
+
   useEffect(() => {
     if (workspaceTimezone) {
       moment.tz.setDefault(workspaceTimezone);
@@ -72,7 +76,7 @@ function Routes() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      finService.trackNavigation({ location });
+    finService.trackNavigation({ location });
     }
   }, [location]);
 
@@ -84,6 +88,11 @@ function Routes() {
         email: userData?.email,
         name: userData?.firstName + ' ' + userData?.lastName,
         user_id: userData?.id,
+      });
+      mixpanel.init(mixPanelToken, {
+        debug: true,
+        track_pageview: true,
+        persistence: "localStorage",
       });
     }
   }, [workspaceId, isAuthenticated]);
