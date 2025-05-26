@@ -108,17 +108,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   //   console.log('errorObj: ', errorObj);
   return (
     <div className="planYourBusiness">
-      <div className="business_sec">
-        <h2 className="primary-font-semibold">
-          Simple Pricing. One Product. Unlimited Users.
-        </h2>
-        <p className="primary-font-regular">
-          Pay for WhatsApp messages directly to Meta based on usage - we don’t
-          profit from your messaging. Our pricing is tied to the orders our
-          product generates. <br />
-          We succeed only when you do!
-        </p>
-      </div>
+    
 
       <div className="details_plan_sec primary-font-regular">
         <div className="list">

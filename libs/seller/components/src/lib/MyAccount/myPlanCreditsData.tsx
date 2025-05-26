@@ -36,7 +36,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
     return {
       ...data,
-      accountBalance: [data.accountBalance],
+      accountBalance: [data?.accountBalance],
     };
   }, [getCreditAndBillilngAPIResponse.data]);
 
