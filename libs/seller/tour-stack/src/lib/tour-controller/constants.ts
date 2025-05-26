@@ -1,7 +1,10 @@
 import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { CSSProperties } from 'react';
 
-export const redirectChecklistRoutes = {
+export const redirectChecklistRoutes: Record<
+  string,
+  { route: string; action?: boolean | string }
+> = {
   'Build Customer List': {
     route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
     action: false,
@@ -62,6 +65,20 @@ export const mainChecklistItems = [
     checklistItems: [9, 10, 11],
   },
 ];
+
+export const checklistItemToTitleMap = {
+  1: 'Build Customer List',
+  2: 'Create Your Digital Catalog',
+  3: 'Setup WABA',
+  4: 'Launch Your Campaign',
+};
+
+export const completionModalNextItemMap: Record<number, string | null> = {
+  1: 'Manage Catalogue Listing',
+  2: 'Setup your WABA account',
+  3: 'publishing your campaign',
+  4: null,
+};
 
 export const arrowDirectionMap: Record<string, CSSProperties> = {
   'left-start': { top: '12px', left: '-5px' },
