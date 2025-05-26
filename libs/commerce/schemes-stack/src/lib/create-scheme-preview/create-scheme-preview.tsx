@@ -127,11 +127,9 @@ export const CreateSchemePreview: React.FC<CreateSchemePreviewProps> = ({
             />
             <GetString
               text={`Margin: ${
-                selectedProduct?.margin
+                selectedProduct?.PTR
                   ? getFormattedAmount(
-                      (selectedProduct?.PTR ??
-                        0 - selectedProduct?.price ??
-                        0) / 100
+                      Number(selectedProduct?.PTR) / 100
                     )
                   : '-'
               }`}
