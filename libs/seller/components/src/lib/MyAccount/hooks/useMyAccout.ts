@@ -10,6 +10,7 @@ export const useMyAccount = () => {
   const workspaceData = useAppSelector(getWorkspace);
   const tabs = [
     { tabName: 'General', tabIcon: SVGS.GeneralIconComponent },
+    { tabName: 'Plans & Subscriptions', tabIcon: SVGS.TouchIcon },
     { tabName: 'Credits', tabIcon: SVGS.WalletIconComponent },
     { tabName: 'Manage Account', tabIcon: SVGS.ManageAccount },
   ];
