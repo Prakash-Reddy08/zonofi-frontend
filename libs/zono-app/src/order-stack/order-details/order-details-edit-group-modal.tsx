@@ -199,7 +199,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
         <ReorderModal bottomSheetModalRef={reorderRef} />
         <StatusHistoryModal
           bottomSheetModalRef={statusHistoryRef}
-          status={status}
+          status={status as string}
         />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}

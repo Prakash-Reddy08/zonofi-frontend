@@ -304,7 +304,7 @@ export const OrderDetailsEditScreen: React.FC<
   const renderHeader = () => (
     <View>
       {isLoading ? (
-        <ListShimmerLoader paddingTop={16} listItemCount={1} />
+        <ListShimmerLoader listItemCount={1} />
       ) : (
         <>
           <OrderDetailSummaryCard
