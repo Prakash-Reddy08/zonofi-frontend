@@ -8,7 +8,7 @@ export const mapStockProductToProductVariant = (
     productVariantId: item?.variantProductId,
     name: item?.productName,
     quantity: item?.quantity?.toString(),
-    price: 0,
+    price: Number(item?.price),
     sku: '',
     minOrderQty: item?.quantity,
     assets: item.assets || [],

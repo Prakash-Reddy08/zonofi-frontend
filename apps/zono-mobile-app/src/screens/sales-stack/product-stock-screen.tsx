@@ -125,6 +125,7 @@ export const ProductStockScreen: React.FC<
           promotions: product.promotions || [],
           categories: product.categories || [],
           enabled: Boolean(product?.enabled),
+          price: product?.price,
         })
       );
     },
