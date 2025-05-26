@@ -8,8 +8,8 @@ import {
   colors,
   globalStyles,
   mapStockProductToProductVariant,
+  ProductCard,
   ProductCardType,
-  ProductsInfoCard,
   SalesStackNavProps,
   ScreenWrapper,
   TopHeader,
@@ -17,8 +17,6 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import { View } from 'react-native';
-
-const IMAGE_SIZE = { width: 40, height: 42 };
 
 export const ProductStockListScreen: React.FC<
   SalesStackNavProps<'ProductStockListScreen'>
@@ -42,11 +40,11 @@ export const ProductStockListScreen: React.FC<
 
   const renderItem = ({ item }: { item: ProductVariants }) => {
     return (
-      <ProductsInfoCard
+      <ProductCard
+        key={item.productVariantId}
         item={item}
-        type={ProductCardType.STOCK}
         quantityValue={item.quantity}
-        productImageStyle={IMAGE_SIZE}
+        type={ProductCardType.STOCK}
       />
     );
   };
