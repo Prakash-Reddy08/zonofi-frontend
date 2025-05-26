@@ -657,6 +657,7 @@ export const useCatalogueScreen = () => {
             pts: product?.price,
             ptr: product?.PTR,
             mrp: product?.MRP,
+            isActiveForOrderCfaIds: product?.isActiveForOrderCfaIds,
             margin: product?.PTR - product?.price,
             isAddedToCart: false,
             addedQty: null,
