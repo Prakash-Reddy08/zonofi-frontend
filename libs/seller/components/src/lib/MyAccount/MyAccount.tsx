@@ -34,6 +34,7 @@ import { TopUpModalDetails } from './components/topUpModalDetails';
 import { getFormattedAmount } from '@zonofi/common';
 import { ManageAccount } from '../ManageAccount/manage-account';
 import { Credits } from './Credits/Credits';
+import { ManagePlans } from './components/manage-plans';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -356,7 +357,7 @@ export const MyAccount: React.FC = () => {
   const accountBalance = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
-    return [data.accountBalance];
+    return [data?.accountBalance];
   }, [getCreditAndBillilngAPIResponse.data]);
 
   useEffect(() => {
@@ -773,7 +774,9 @@ export const MyAccount: React.FC = () => {
           )}
         </div>
       ) : selectedTab === 1 ? (
-        <div className="credits-section">
+        <ManagePlans />
+      ) : selectedTab === 2 ? (
+        <div>
           <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
           <TopUpModalDetails
             isOpen={isTopUpModalOpen}
