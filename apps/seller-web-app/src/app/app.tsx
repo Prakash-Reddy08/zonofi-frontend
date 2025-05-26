@@ -15,10 +15,14 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+import { setChonkyDefaults } from 'chonky';
+import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import i18n from 'i18next';
 import { TourController } from '@zonofi/seller-tour-stack';
 import { initReactI18next } from 'react-i18next';
 import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
+
+setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
 const rem = 1;
 EStyleSheet.build({

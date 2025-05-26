@@ -353,12 +353,10 @@ export const MyAccount: React.FC = () => {
       isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
     });
   };
-  const { accountBalance } = useMemo(() => {
+  const accountBalance = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
-    return {
-      ...data,
-    };
+    return [data?.accountBalance];
   }, [getCreditAndBillilngAPIResponse.data]);
 
   useEffect(() => {

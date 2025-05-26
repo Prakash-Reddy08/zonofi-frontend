@@ -178,7 +178,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       errors.skuCode = 'Sku code is required';
       isFormValid = false;
     }
-    if (parseFloat(formData.ptr || '0') <= parseFloat(formData.price || '0')) {
+    if (
+      formData.ptr &&
+      parseFloat(formData.ptr || '0') < parseFloat(formData.price || '0')
+    ) {
       errors.priceWithMargin =
         'Price with Margin should be greater than or equal to Price';
       isFormValid = false;

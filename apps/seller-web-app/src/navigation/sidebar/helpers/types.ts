@@ -65,6 +65,7 @@ type SettingsMenuKey =
   | 'appsAndConsent'
   | 'notification'
   | 'bankDetails'
+  | 'fileManager'
   | 'gstPortal'
   | 'configSettings';
 

@@ -1,23 +1,16 @@
-import React, { useState, useContext, useMemo, useEffect, useRef } from 'react';
+import React, { useContext, useMemo } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../Assets';
 import { LinearProgress } from '@mui/material';
 import { Tooltip } from '@mui/material';
-import { TopUpModalDetails } from './components/topUpModalDetails';
 import {
   BillingAndPlanDetailsResponse,
-  getWorkspace,
-  useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
-  useLazyGetPaymentStatusQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { TopUpPaymentLoader } from './components/top-up-payment-loader';
-import { TopUpStatusModal } from './components/top-up-status-modal';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
@@ -29,14 +22,10 @@ interface MyPlanCreditsDataProps {
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
   setIsTopUpModalOpen,
-  setSelectedTab
+  setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isLoading = useMemo(
-    () => getCreditAndBillilngAPIResponse.isLoading,
-    [getCreditAndBillilngAPIResponse]
-  );
   const {
     planAndSubscriptionDetails,
     accountBalance,
@@ -47,6 +36,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
     return {
       ...data,
+      accountBalance: [data?.accountBalance],
     };
   }, [getCreditAndBillilngAPIResponse.data]);
 
