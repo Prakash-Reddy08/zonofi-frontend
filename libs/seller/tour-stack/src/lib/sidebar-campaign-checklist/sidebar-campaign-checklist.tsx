@@ -6,6 +6,7 @@ import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
 import {
   getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -17,30 +18,27 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
   handleChecklistItemClick,
 }) => {
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   return expanded !== 'panel4' ? (
     <div
       className="sidebar-campaign-checklist-container"
       style={{
-        padding: isChecklistCompleted('Launch Your Campaign') ? '2px' : 0,
-        background: isChecklistCompleted('Launch Your Campaign')
+        padding: isChecklistCompleted(4) ? '2px' : 0,
+        background: isChecklistCompleted(4)
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          isChecklistCompleted('Launch Your Campaign')
-            ? 'card-spotlight-completed'
-            : ''
+          isChecklistCompleted(4) ? 'card-spotlight-completed' : ''
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
         <div
           className="sidebar-campaign-checklist-card-wrapper"
           style={{
-            padding: isChecklistCompleted('Launch Your Campaign')
-              ? '2px'
-              : '0px',
+            padding: isChecklistCompleted(4) ? '2px' : '0px',
           }}
         >
           <Accordion
@@ -56,9 +54,9 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
               className="sidebar-campaign-checklist-summary"
             >
               <div className="sidebar-campaign-checklist-summary-content">
-                {isChecklistCompleted('Launch Your Campaign') && (
+                {isChecklistCompleted(4) && (
                   <span className="primary-font-semibold sidebar-campaign-checklist-step-tag">
-                    STEP 4 - Completed
+                    STEP 4 - COMPLETED
                   </span>
                 )}
                 <div className="sidebar-campaign-checklist-title-row">
@@ -86,9 +84,16 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
             className="sidebar-campaign-checklist-summary "
           >
             <div className="sidebar-campaign-checklist-summary-content">
-              {isChecklistCompleted('Launch Your Campaign') && (
+              {expanded === 'panel4' && (
                 <span className="primary-font-semibold sidebar-campaign-checklist-step-tag">
-                  STEP 1 - Completed
+                  STEP 4{' '}
+                  {`${
+                    isChecklistCompleted(4)
+                      ? ' - COMPLETED'
+                      : activeTourModuleIndex === 3
+                      ? ' - IN PROGRESS'
+                      : ''
+                  }`}
                 </span>
               )}
               <div className="sidebar-campaign-checklist-title-row">

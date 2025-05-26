@@ -28,7 +28,12 @@ export const useTourController = () => {
       tourDataFromFirebase,
       navigate
     )[activeTourModuleIndex];
-  }, [activeTourTooltipIndex, activeTourModuleIndex, tourDataFromFirebase]);
+  }, [
+    activeTourTooltipIndex,
+    activeChecklistItemIndex,
+    tourDataFromFirebase,
+    activeTourModuleIndex,
+  ]);
 
   const checkDrawerReady = (target: string) => {
     return Boolean(document.querySelector(target));
@@ -55,6 +60,7 @@ export const useTourController = () => {
         if (!selector) return;
 
         interval = setInterval(() => {
+          setHoldTourRun(true);
           const tooltipElement = document.querySelector(selector as string);
           console.log('tooltipElement: ', tooltipElement);
           if (tooltipElement) {
@@ -71,8 +77,6 @@ export const useTourController = () => {
             );
             setHoldTourRun(false);
             clearInterval(interval);
-          } else {
-            setHoldTourRun(true);
           }
         }, 300);
       };

@@ -978,7 +978,6 @@ export interface CampaignDataProps {
   totalCustomers?: number;
   totalProducts?: number;
   buttons?: string[];
-  scheduleId?: string;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;

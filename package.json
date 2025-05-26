@@ -253,6 +253,7 @@
     "rc-datepicker": "^5.0.16",
     "react": "^18.3.0",
     "react-bootstrap": "^2.6.0",
+    "react-circular-progressbar": "^2.2.0",
     "react-color": "^2.19.3",
     "react-content-loader": "^7.0.2",
     "react-contenteditable": "^3.3.7",

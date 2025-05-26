@@ -17,6 +17,7 @@ import {
   Tooltip,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
+  finService,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -33,6 +34,7 @@ import {
   dispatch,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import _, { capitalize, upperCase } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -119,6 +121,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const navigate = useNavigate();
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -487,6 +490,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         text: 'Edit Details',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
+          finService.trackEvent('product-view-edit');
         },
         fontColor: 'black',
       },
@@ -632,6 +636,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               <ProductTitleWithImage
                 product={product}
                 onClick={() => {
+                  finService.trackEvent('product-view-edit');
                   onOpenDrawer(Number(product?.id), Number(product?.productId));
                   console.log('product678', product);
                 }}
@@ -641,6 +646,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <ProductTitleWithImage
               product={product}
               onClick={() => {
+                finService.trackEvent('product-view-edit');
                 console.log('product678', product);
 
                 onOpenDrawer(Number(product?.id), Number(product?.productId));
@@ -699,6 +705,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             isHyperLink: true,
             navigate: () => {
               console.log('product678', product);
+              finService.trackEvent('product-view-edit');
               onOpenDrawer(Number(product?.id), Number(product?.productId));
             },
             textOverflowLimit: 50,
@@ -707,9 +714,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <div
             onClick={() => {
               console.log('product678 this case is clicked', product);
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-              );
+              isTourActive &&
+                activeTourTooltipIndex === 1 &&
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
             }}
           >
             {product?.sku}
@@ -778,6 +787,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           isHyperLink: true,
           navigate: () => {
             onOpenDrawer(Number(product?.id), Number(product?.productId));
+            finService.trackEvent('product-view-edit');
           },
           textOverflowLimit: 50,
         },

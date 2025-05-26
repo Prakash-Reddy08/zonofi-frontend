@@ -290,7 +290,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 Auto Fill Data
               </div>
               {currentTourStepIndex === 8 && isTourActive && (
-                <CustomBeacon style={{ top: '50%', left: '-10%' }} />
+                <CustomBeacon style={{ top: 0, left: '-25%' }} />
               )}
             </div>
           ) : null}
@@ -626,12 +626,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={() => {
-              [8, 9].includes(currentTourStepIndex) && onCancel();
               if (isTourActive) {
                 if (currentTourStepIndex === 4) {
-                  dispatch(updateActiveTourTooltipIndex(7));
+                  dispatch(updateActiveTourTooltipIndex(6));
                 }
                 if ([8, 9].includes(currentTourStepIndex)) {
+                  onCancel();
                   dispatch(
                     updateActiveTourTooltipIndex(currentTourStepIndex + 2)
                   );
@@ -641,6 +641,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   (tour) => tour.order === activeChecklistItemIndex
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
+              } else {
+                onCancel();
               }
             }}
           />
