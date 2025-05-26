@@ -1,14 +1,14 @@
+import React, { Ref, forwardRef } from 'react';
+import { View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   RecentSearchTypes,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef } from 'react';
-import { View } from 'react-native';
-import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import { colors, globalStyles } from '../styles';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { colors, globalStyles } from '../../styles';
 import { PaymentSearchView } from './payment-search-view';
 import { useNavigation } from '@react-navigation/native';
 

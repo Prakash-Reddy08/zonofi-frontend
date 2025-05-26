@@ -1,3 +1,4 @@
+import React, { Ref, forwardRef } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   getMobileAppliedFilterByScreen,
@@ -5,13 +6,12 @@ import {
   MobileSiftScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef } from 'react';
-import { hasAppliedFilters, SmartFilter } from '../smart-filter';
+import { hasAppliedFilters, SmartFilter } from '../../smart-filter';
 import {
   FilterSelectionItemOptions,
   ScreenHeaderModalGroupRefObject,
   SmartFilterRef,
-} from '../types';
+} from '../../types';
 import { InvoiceSearchModal } from './invoice-search-modal';
 
 interface InvoiceScreenModalGroupProps {}

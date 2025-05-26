@@ -1,8 +1,8 @@
-import { PaymentList, RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { SearchView } from '../common';
-import { useGetPayment } from '../hooks';
-import { globalStyles } from '../styles';
+import { PaymentList, RecentSearchTypes } from '@zonofi/seller-rtk-store';
+import { SearchView } from '../../common';
+import { useGetPayment } from '../../hooks';
+import { globalStyles } from '../../styles';
 import { PaymentCard } from './payment-card';
 
 interface PaymentSearchViewProps {

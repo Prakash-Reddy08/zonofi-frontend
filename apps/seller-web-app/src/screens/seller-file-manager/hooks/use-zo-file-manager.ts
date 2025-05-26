@@ -319,7 +319,7 @@ export const useZoFileManager = () => {
     }
   };
 
-  const handleZoFileViewOrDownload = async (file, action = 'VIEW') => {
+  const handleZoFileViewOrDownload = async (file, action = 'view') => {
     try {
       const payload = [
         {
@@ -359,7 +359,7 @@ export const useZoFileManager = () => {
     try {
       const payload = [
         {
-          action: 'DELETE',
+          action: 'delete',
           path: file.id,
           type: file.isDir ? 'folder' : 'file',
         },
@@ -406,7 +406,7 @@ export const useZoFileManager = () => {
           console.log(`Key prefix: ${newPrefix}`);
           setKeyPrefix(newPrefix);
         } else {
-          handleZoFileViewOrDownload(file, 'DOWNLOAD');
+          handleZoFileViewOrDownload(file, 'view');
         }
       }
       if (data.id === AddTagsAction.id) {
@@ -415,7 +415,7 @@ export const useZoFileManager = () => {
 
       if (data.id === ChonkyActions.DownloadFiles.id) {
         if (data.state.selectedFiles && data.state.selectedFiles.length === 1) {
-          handleZoFileViewOrDownload(data.state.selectedFiles[0], 'DOWNLOAD');
+          handleZoFileViewOrDownload(data.state.selectedFiles[0], 'download');
         } else {
           alert('Please select exactly one file to download.');
         }

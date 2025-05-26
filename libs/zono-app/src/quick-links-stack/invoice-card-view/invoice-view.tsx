@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { usePagination } from '../helpers';
+import { RefreshControl } from 'react-native';
+import { usePagination } from '../../helpers';
 import {
   Invoice,
   getSelectedPrincipalAccount,
@@ -15,16 +16,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty, isUndefined } from 'lodash';
-import { colors, globalStyles } from '../styles';
-import { RefreshControl } from 'react-native';
+import { colors, globalStyles } from '../../styles';
 import { ActivityIndicator } from 'react-native-paper';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { EmptyStateView, ListShimmerLoader } from '../common';
-import { SVGS } from '../assets';
+import { EmptyStateView, ListShimmerLoader } from '../../common';
+import { SVGS } from '../../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { DEFAULT_DATE_RANGE_MAP, Strings, ZONOAPPROUTES } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import { getSelectedFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../../smart-filter';
 
 interface InvoiceViewProps {
   paddingTop?: number;

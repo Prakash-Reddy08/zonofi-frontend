@@ -1,20 +1,20 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { View } from 'react-native';
-import { colors, globalStyles } from '../styles';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   RecentSearchTypes,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../constants';
-import { LedgerSearchView } from './ledger-search-view';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
+import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { InvoiceSearchView } from './invoice-search-view';
 
-interface LedgerSearchModalProps {}
+interface InvoiceSearchModalProps {}
 
-export const LedgerSearchModal = forwardRef(
-  (props: LedgerSearchModalProps, ref: Ref<BottomSheetModal>) => {
+export const InvoiceSearchModal = forwardRef(
+  (props: InvoiceSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['97%'], []);
     const activeOffsetY = [-250, 250];
 
@@ -37,13 +37,14 @@ export const LedgerSearchModal = forwardRef(
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
+              //@ts-ignore
               ref?.current?.close();
             }}
-            recentSearchType={RecentSearchTypes.LEDGER}
+            recentSearchType={RecentSearchTypes.Invoice}
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           />
         </View>
-        <LedgerSearchView />
+        <InvoiceSearchView searchRef={ref} />
       </BottomSheetModalWrapper>
     );
   }

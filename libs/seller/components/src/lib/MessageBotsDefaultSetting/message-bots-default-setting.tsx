@@ -1,6 +1,12 @@
 import React from 'react';
 import './message-bots-default-setting.scss';
-import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import {
+  ZoButton,
+  ZoDatePicker,
+  ZoInputText,
+  ZoSelect,
+  ZoTimePicker,
+} from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
@@ -14,6 +20,8 @@ import {
 import {
   ComparisonOperators,
   DefaultBotSettingsOptionInfo,
+  RateUnit,
+  RepeatTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -135,6 +143,14 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     handleUpdateValue,
     onSaveChanges,
     updateBotDetailsAPIResponse,
+    enableRecurrence,
+    enableScheduling,
+    toggleRecurrence,
+    toggleScheduling,
+    scheduleData,
+    handleScheduleChange,
+    recurringData,
+    handleRecurringChange,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -240,6 +256,162 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                 className="message-bots-default-setting-body-add-condition-btn"
               />
             </div>
+          </MessageBotSettingContainer>
+          <MessageBotSettingContainer
+            title="Schedule Bot"
+            description="Set the date and time to trigger the bot."
+            showSwitchButton={true}
+            switchButtonCurrentState={enableScheduling}
+            onToggleSwitchButton={toggleScheduling}
+            badgeText="Optional"
+          >
+            {enableScheduling ? (
+              <div className="message-bots-default-setting-body-schedule">
+                <div>
+                  <ZoDatePicker
+                    label={''}
+                    disablePast
+                    error={false}
+                    onChange={(val) => {
+                      handleScheduleChange('startDate', val);
+                    }}
+                    isRequired={true}
+                    title={'Activating on'}
+                    value={scheduleData.startDate}
+                    placeholder="DD/MM/YYYY"
+                    endAdornment={<img src={SHARED_SVGS.CalendarIcon} alt="" />}
+                    height={38}
+                  />
+                </div>
+                <div>
+                  <ZoTimePicker
+                    label=""
+                    placeholder="HH:MM"
+                    value={scheduleData.startTime as any}
+                    onChange={(newValue) => {
+                      handleScheduleChange('startTime', newValue);
+                    }}
+                    endAdornment={<img src={SHARED_SVGS.TimeIcon} alt="" />}
+                    error={false}
+                    enableAllMinutes
+                  />
+                </div>
+              </div>
+            ) : null}
+          </MessageBotSettingContainer>
+
+          <MessageBotSettingContainer
+            title="Bot Recurrence"
+            description="Want it to run again and again? Set your frequency."
+            showSwitchButton={true}
+            switchButtonCurrentState={enableRecurrence}
+            onToggleSwitchButton={toggleRecurrence}
+            badgeText="Optional"
+          >
+            {enableRecurrence ? (
+              <div className="message-bots-default-setting-body-recurrence">
+                <div className="message-bots-default-setting-body-recurrence-start-date">
+                  <div style={{ width: '30%' }}>
+                    <ZoDatePicker
+                      label={''}
+                      disablePast
+                      error={false}
+                      onChange={(val) => {
+                        handleRecurringChange('startDate', val);
+                      }}
+                      isRequired={true}
+                      title={'Start Date'}
+                      value={recurringData.startDate}
+                      placeholder="DD/MM/YYYY"
+                      endAdornment={
+                        <img src={SHARED_SVGS.CalendarIcon} alt="" />
+                      }
+                      height={38}
+                      dateFeildStyleProps={{ padding: '8px 10px' }}
+                    />
+                  </div>
+                  <div style={{ width: '30%' }}>
+                    <ZoTimePicker
+                      label=""
+                      placeholder="HH:MM"
+                      value={recurringData.startTime as any}
+                      onChange={(newValue) => {
+                        handleRecurringChange('startTime', newValue);
+                      }}
+                      endAdornment={<img src={SHARED_SVGS.TimeIcon} alt="" />}
+                      error={false}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                      enableAllMinutes
+                    />
+                  </div>
+                </div>
+                <div className="custom-bot-setting-divider" />
+                <div className="message-bots-default-setting-body-recurrence-repeat-every">
+                  <div style={{ width: '30%' }}>
+                    <ZoInputText
+                      name="repeat-every"
+                      title="Repeat Every"
+                      value={recurringData.repeatEvery}
+                      inputFieldProps={{
+                        name: 'repeat-every',
+                        value: recurringData.repeatEvery,
+                        onChange: (e) => {
+                          const value = parseInt(e.target.value);
+                          if (!isNaN(value) && value < 0) return;
+                          handleRecurringChange('repeatEvery', value);
+                        },
+                        type: 'number',
+                        placeholder: 'Ex: 7',
+                      }}
+                      min={1}
+                      max={99}
+                      maxLength={2}
+                      placeholder=""
+                      required={true}
+                      onFocus={() => {}}
+                      onBlur={() => {}}
+                    />
+                  </div>
+                  <div style={{ width: '30%' }}>
+                    <ZoSelect
+                      title=""
+                      value={recurringData.repeatType}
+                      options={Object.values(RateUnit).map((item) => ({
+                        label: item,
+                        value: item,
+                      }))}
+                      placeholder="Ex: Days"
+                      onSelectValue={(selectedValue) => {
+                        handleRecurringChange('repeatType', selectedValue);
+                      }}
+                      required={true}
+                    />
+                  </div>
+                </div>
+                <div className="custom-bot-setting-divider" />
+                <div className="message-bots-default-setting-body-recurrence-repeat-every">
+                  <div style={{ width: '30%' }}>
+                    <ZoDatePicker
+                      label={''}
+                      disablePast
+                      error={false}
+                      onChange={(val) => {
+                        handleRecurringChange('endDate', val);
+                      }}
+                      title={'End Date'}
+                      value={recurringData.endDate}
+                      placeholder="DD/MM/YYYY"
+                      endAdornment={
+                        <img src={SHARED_SVGS.CalendarIcon} alt="" />
+                      }
+                      height={38}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                      dateFeildStyleProps={{ padding: '8px 10px' }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </MessageBotSettingContainer>
         </div>
       </div>
