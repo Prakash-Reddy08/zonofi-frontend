@@ -15,6 +15,7 @@ interface MessageBotSettingContainerProps {
   handleLogicalOperatorChange?: (val: any) => void;
   onToggleSwitchButton?: (val: boolean) => void;
   currentLogicalCondition?: DefaultBotOperatorEnum;
+  badgeText?: string;
 }
 
 const IOSSwitch = styled(Switch)(({ theme }) => ({
@@ -69,15 +70,23 @@ export const MessageBotSettingContainer: React.FC<
   handleLogicalOperatorChange,
   showLogicalConditionDropdown,
   currentLogicalCondition,
+  badgeText,
 }) => {
   return (
     <div className="message-bot-setting-container">
       <div className="message-bot-setting-container-header">
         <div className="message-bot-setting-container-header-left">
-          <span className="primary-font-semibold seller-font-size-medium">
-            {title}
-          </span>
-          <span className="primary-font-regular seller-font-size-regular">
+          <div className="message-bot-setting-container-header-left-top">
+            <span className="primary-font-semibold seller-font-size-medium">
+              {title}
+            </span>
+            {badgeText ? (
+              <span className="primary-font-regular seller-font-size-small bot-setting-badge">
+                {badgeText}
+              </span>
+            ) : null}
+          </div>
+          <span className="primary-font-regular seller-font-size-regular bot-setting-description">
             {description}
           </span>
         </div>

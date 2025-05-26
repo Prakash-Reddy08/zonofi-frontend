@@ -77,6 +77,25 @@
     &-add-condition-btn {
       width: max-content;
     }
+    &-schedule {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    &-recurrence {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 24px;
+      &-start-date,
+      &-repeat-every {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 16px;
+      }
+    }
   }
 
   &-options-menu {
@@ -97,4 +116,9 @@
       }
     }
   }
+}
+
+.custom-bot-setting-divider {
+  height: 1px;
+  background-color: #d9d9d9;
 }
