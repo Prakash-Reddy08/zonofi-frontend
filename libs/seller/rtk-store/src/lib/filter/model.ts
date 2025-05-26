@@ -503,4 +503,5 @@ export interface Mappings<T> {
   filterKey: ListFilterKeys;
   multiSelect?: boolean;
   updateValues?: boolean;
+  appliedFilterIds?: string[];
 }
