@@ -57,6 +57,8 @@ interface ProductCardProps {
   onChangeText?: (item: ProductVariants, text: string) => void;
   quantityValue?: string;
   needToEditCount?: boolean;
+  hidePriceView?: boolean;
+  hideActiveView?: boolean;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = (props) => {
@@ -87,6 +89,8 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
     onChangeText,
     quantityValue = '',
     needToEditCount,
+    hidePriceView = false,
+    hideActiveView = false,
   } = props;
 
   const {
@@ -196,8 +200,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             <CategoryTagList items={item.categories} isExpandable />
           </View>
         )}
-
-        <ProductPriceMarginView item={item} />
+        {!hidePriceView && <ProductPriceMarginView item={item} />}
 
         {isUnMappedProduct && (
           <Text
@@ -221,7 +224,9 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         />
 
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-          <ProductStatusBadge enabled={Boolean(item?.enabled)} />
+          {!hideActiveView && (
+            <ProductStatusBadge enabled={Boolean(item?.enabled)} />
+          )}
 
           <View style={[globalStyles.flexRowAlCenter]}>
             {isAddToCart && (

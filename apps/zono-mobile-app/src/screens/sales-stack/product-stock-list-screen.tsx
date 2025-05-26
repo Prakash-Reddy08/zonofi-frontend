@@ -33,7 +33,6 @@ export const ProductStockListScreen: React.FC<
       const tempProductList: ProductVariants[] = tripStockList.map(
         mapStockProductToProductVariant
       );
-
       setProductList(tempProductList);
     }
   }, [tripStockList]);
@@ -45,6 +44,8 @@ export const ProductStockListScreen: React.FC<
         item={item}
         quantityValue={item.quantity}
         type={ProductCardType.STOCK}
+        hidePriceView
+        hideActiveView
       />
     );
   };
