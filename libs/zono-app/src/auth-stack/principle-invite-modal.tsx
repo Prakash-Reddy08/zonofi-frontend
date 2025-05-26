@@ -115,7 +115,7 @@ export const PrincipleInviteModal = forwardRef(
                   <Icon
                     type="antdesign"
                     name="close"
-                    color={'#808285'}
+                    color={colors['lightTheme'].grey}
                     size={28}
                   />
                 </TouchableOpacity>
@@ -124,9 +124,9 @@ export const PrincipleInviteModal = forwardRef(
                 <Text
                   style={[
                     globalStyles.ttHovesRegular14,
+                    globalStyles.textAlignCenter,
                     {
                       color: colors['lightTheme'].darkGrey,
-                      textAlign: 'center',
                     },
                   ]}
                 >
@@ -195,9 +195,9 @@ export const PrincipleInviteModal = forwardRef(
                 style={[
                   globalStyles.ttHovesRegular12,
                   globalStyles.mV16,
+                  globalStyles.textAlignCenter,
                   {
                     color: colors['lightTheme'].darkGrey,
-                    textAlign: 'center',
                   },
                 ]}
               >

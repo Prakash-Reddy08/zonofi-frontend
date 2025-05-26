@@ -149,7 +149,6 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
 
   useFocusEffect(
     useCallback(() => {
-      console.log({ refetch });
       if (type === currentTab && dataLength === 0) {
         fetchData({ refresh: false });
       }

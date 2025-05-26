@@ -3,6 +3,7 @@ import { View, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
+import { Strings } from '../constants';
 
 interface Props {
   containerStyles?: StyleProp<ViewStyle>;
@@ -28,7 +29,7 @@ export const EmptyCard: React.FC<Props> = (props) => {
           props?.textStyles,
         ]}
       >
-        Coming soon...
+        {Strings.FEATURE_COMING_SOON}
       </Text>
     </View>
   );

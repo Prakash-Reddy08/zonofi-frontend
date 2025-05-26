@@ -38,12 +38,12 @@ const NotificationSettingView: React.FC<
     {
       appId: AppId.order,
       label: Strings.ORDER_UPDATES,
-      infoMessage: Strings.ORDER_UPDATES_INFO_ZONO,
+      infoMessage: Strings.ORDER_UPDATES_INFO,
     },
     {
       appId: AppId.claim,
       label: Strings.RETURNS_UPDATES,
-      infoMessage: Strings.RETURNS_UPDATES_INFO_ZONO,
+      infoMessage: Strings.RETURNS_UPDATES_INFO,
     },
   ];
 

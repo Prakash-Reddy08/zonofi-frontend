@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   image: {
     // width: 100,
     // height: 100,
-    // backgroundColor: 'white',
+    // backgroundColor: colors['lightTheme'].white,
     shadowColor: 'grey', // Shadow color
     shadowOffset: { width: 0, height: 3 }, // x = 0pt, y = 3pt
     shadowOpacity: 0.5, // Opacity of the shadow

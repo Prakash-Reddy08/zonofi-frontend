@@ -20,7 +20,6 @@ import { SVGS } from '../assets';
 import {
   BottomSheetModalWrapper,
   EmptyStateView,
-  LedgerPaymentDetails,
   ListShimmerLoader,
 } from '../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
@@ -28,6 +27,7 @@ import { usePagination } from '../helpers';
 import { getSelectedFilterIds } from '../smart-filter';
 import { LedgerInfoCard } from './ledger-info-card';
 import { DateRangeInString } from '../types';
+import { LedgerPaymentDetails } from './ledger-payment-details';
 
 interface LedgerViewProps {
   paddingTop?: number;
@@ -285,7 +285,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       >
         <LedgerPaymentDetails
           modalRef={modalRef}
-          paymentDetailsResponse={paymentDetailsResponse}
+          isLoading={paymentDetailsResponse?.isLoading}
+          paymentDetailsResponse={paymentDetailsResponse?.data}
         />
       </BottomSheetModalWrapper>
     </>

@@ -179,7 +179,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
                 disabled={false}
                 key={`${index}${infoMessage}`}
                 label={item.label}
-                isSelected={item.isSelected}
+                isSelected={item.isSelected || false}
                 onPress={item.onPress}
               />
             ))}

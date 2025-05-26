@@ -55,7 +55,7 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = () => {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={[{ overflow: 'visible' }]}
+      style={[globalStyles.overflowVisible]}
     >
       <View
         style={[

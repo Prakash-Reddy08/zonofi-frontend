@@ -71,9 +71,9 @@ export const CreateIssueModal = forwardRef(
         dispatch(
           showToast({
             type: ErrorVariants.DANGER,
-            message: 'Failed to Create Issue Thread!',
+            message: Strings.FAILED_TO_CREATE_ISSUE_THREAD,
             canDisplay: true,
-            responseStatus: 'Error',
+            responseStatus: '',
           })
         );
         onCloseModal();
@@ -132,7 +132,7 @@ export const CreateIssueModal = forwardRef(
     return (
       <ModalWrapper
         ref={ref}
-        title={'Start thread'}
+        title={Strings.START_THREAD}
         leftText={Strings.CLOSE}
         onLeftPress={() => {
           closeModal();
@@ -145,7 +145,7 @@ export const CreateIssueModal = forwardRef(
         requireSearchBar
         onSearchChangeText={(text: string) => setSearchText(text)}
         onCrossIconPress={() => setSearchText('')}
-        rightText={!isEmpty(selectedIds) && 'Start'}
+        rightText={!isEmpty(selectedIds) ? Strings.START : undefined}
         onRightPress={onStartPress}
         loading={loader}
       />

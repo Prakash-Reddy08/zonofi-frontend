@@ -453,7 +453,9 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
               globalStyles.mB8,
             ]}
             gradientColor={Array(2).fill(
-              colors['lightTheme'][checkinResponse.isLoading ? 'grey' : 'black']
+              colors['lightTheme'][
+                checkinResponse.isLoading ? 'grey' : colors['lightTheme'].black
+              ]
             )}
             text={Strings.YES_CHECK_IN}
           />

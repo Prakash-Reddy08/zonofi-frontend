@@ -337,7 +337,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   <Icon
                     name="dot-single"
                     type="entypo"
-                    color="red"
+                    color={colors['lightTheme'].red}
                     size={40}
                     style={[
                       globalStyles.posAbsolute,

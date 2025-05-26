@@ -32,13 +32,15 @@ export const TripStockCard: React.FC<Props> = ({ showClockinModal }) => {
           />
         )
       }
-      primaryText={'Trip Stock Issue'}
+      primaryText={Strings.TRIP_STOCK_ISSUE}
       secondaryText={`${tripStockListCount} Products`}
       secondaryTextStyle={[
         globalStyles.ttHovesRegular12,
         { color: colors['lightTheme'].textPrimaryGrey },
       ]}
-      actionButtonText={tripStockListCount ? 'View Stock' : 'Fill Stock'}
+      actionButtonText={
+        tripStockListCount ? Strings.VIEW_STOCK : Strings.FILL_STOCK
+      }
       actionButtonVariant={tripStockListCount ? 'inlined' : 'outlined'}
       onActionPress={() => {
         if (isCurrentTripPresent) {

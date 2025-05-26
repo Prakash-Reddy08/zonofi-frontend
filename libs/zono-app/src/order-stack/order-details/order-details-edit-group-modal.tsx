@@ -28,6 +28,7 @@ import { OrderSummaryModal } from './order-summary-modal';
 import { OrderTagModal } from './order-tag-modal';
 import { Image, ImageSourcePropType } from 'react-native';
 import { PNGS } from '../../assets';
+import { Strings } from '../../constants';
 
 interface OrderDetailsEditModalGroupProps {
   status?: string;
@@ -189,7 +190,9 @@ export const OrderDetailsEditModalGroup = forwardRef(
         <OrderDownloadModal
           ref={downloadRef}
           orderId={orderId}
-          refOrderNumber={orderSummary?.orderNumber || '<Not Available>'}
+          refOrderNumber={
+            orderSummary?.orderNumber || `<${Strings.NOT_AVAILABLE}>`
+          }
           customerId={orderSummary?.customerId}
           poFileId={orderSummary?.poFileId}
         />

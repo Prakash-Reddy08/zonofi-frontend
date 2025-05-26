@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 import { getFormattedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../../styles';
 import { PNGS } from '../../assets';
+import { Strings } from '../../constants';
 
 interface CampaignCarouselSectionProps {
   cards: { components: TemplateComponent[] }[];
@@ -55,7 +56,7 @@ export const CampaignCarouselSection: React.FC<
               },
             ]}
           >
-            {'Product Name'}
+            {Strings.PRODUCT_NAME}
           </Text>
           <Text
             style={[

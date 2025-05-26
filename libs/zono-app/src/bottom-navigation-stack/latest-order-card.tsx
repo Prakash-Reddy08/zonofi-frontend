@@ -215,7 +215,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   color: orderStyle.text,
                   backgroundColor: !isEmpty(orderItem?.status)
                     ? orderStyle.backgroundColor
-                    : 'tranparent',
+                    : colors['lightTheme'].transparent,
                 },
               ]}
             >

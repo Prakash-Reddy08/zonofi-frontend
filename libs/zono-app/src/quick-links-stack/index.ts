@@ -13,8 +13,6 @@ export * from './invoice-search-modal';
 export * from './invoice-screen-modal-group';
 export * from './ledger-information-details-card';
 export * from './invoice-info-card';
-export * from './category-chip';
-export * from './sub-category-chip';
 export * from './invoice-search-view';
 export * from './invoice-download-modal';
 export * from './payment-view';
@@ -28,4 +26,4 @@ export * from './category-tag-list';
 export * from './invoice-media';
 export * from './payment-details';
 export * from './hooks';
-export * from './disptach-note-card'
+export * from './disptach-note-card';

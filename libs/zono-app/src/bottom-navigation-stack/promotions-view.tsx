@@ -41,7 +41,10 @@ export const PromotionsView: React.FC<Props> = ({ campaigns }) => {
     <ScrollView
       style={[globalStyles.mT16]}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ gap: 12, alignItems: 'center' }}
+      contentContainerStyle={[
+        globalStyles.gap12,
+        globalStyles.alignItemsCenter,
+      ]}
     >
       {campaigns?.map((campaign, index) => (
         <TouchableOpacity

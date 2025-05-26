@@ -62,7 +62,7 @@ export const Footer: React.FC<FooterProps> = ({
             globalStyles.pH6,
             {
               color: colors['lightTheme'].white,
-              backgroundColor: '#404040',
+              backgroundColor: colors['lightTheme'].blackOlive,
             },
           ]}
         >
