@@ -61,7 +61,7 @@ export const TourCompletionModal: React.FC = () => {
         </div>
         <div className="primary-font-semibold modal-container-joyride-header-content">
           <span className="primary-font-semibold modal-container-joyride-header-content-title">
-            Stage {currentStage} Completed!
+            Step {currentStage} Completed!
           </span>
           {currentStage && currentStage < 4 && (
             <span className="modal-container-joyride-header-content-description">
