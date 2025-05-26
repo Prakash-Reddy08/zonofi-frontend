@@ -29,7 +29,7 @@ export const CurrentWorkspaceCard: React.FC = () => {
         style={[
           globalStyles.posAbsolute,
           {
-            top: ACTUAL_HEIGHT * 0.046,
+            top: ACTUAL_HEIGHT * 0.047,
             left: ACTUAL_WIDTH * 0.534,
           },
         ]}
