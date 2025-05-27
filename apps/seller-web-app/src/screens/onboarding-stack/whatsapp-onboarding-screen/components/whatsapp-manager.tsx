@@ -520,6 +520,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   checklistItemId && updateTourProgress(checklistItemId);
                   dispatch(updateShowChecklistCompletionModal(3));
                 }
+                finService.trackEvent('waba-signed-up');
               }
               if (
                 eventResponse?.eventType === 'FAILED' ||

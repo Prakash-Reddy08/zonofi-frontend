@@ -6,6 +6,8 @@ import {
   FileData,
 } from 'chonky';
 import React, { useCallback, useEffect, useState } from 'react';
+import { faDownload } from '@fortawesome/free-solid-svg-icons';
+
 import {
   getWorkspaceId,
   updateObj,
@@ -21,6 +23,14 @@ export const useZoFileManager = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [error, setError] = useState<string | null>(null);
   const [folderPrefix, setKeyPrefix] = useState<string>('drive/');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<FileData[]>([]);
+  const [addTagsDrawerOpen, setAddTagsDrawerOpen] = useState<boolean>(false);
+  const [areTagsBeingAdded, setAreTagsBeingAdded] = useState<boolean>(false);
+  const [toastObj, setToastObj] = useState<{
+    displayToast: boolean;
+    toastMessage: string;
+  }>({ displayToast: false, toastMessage: '' });
   const [files, setFiles] = useState<FileArray>([]);
   const [loading, setLoading] = useState(false);
   const [fetchZoFilePrefixes] = useListZoFilePrefixesMutation();
@@ -275,29 +285,38 @@ export const useZoFileManager = () => {
     }
   };
 
+  const CustomDownloadFiles = defineFileAction({
+    id: ChonkyActions.DownloadFiles.id,
+    requiresSelection: true,
+    hotkeys: ['ctrl+d'],
+    button: {
+      name: 'Download',
+      icon: faDownload,
+    },
+    shouldEnable: ({ state }) => {
+      const files: any = Object.values(state.selectedFiles);
+      return files.length > 0 && files.every((f) => !f.isDir);
+    },
+  });
+
   const handleTagActions = async (selectedFiles?: FileData[]) => {
     if (!selectedFiles || selectedFiles.length === 0) {
       alert('Please select one or more files/folders to tag.');
       return;
     }
+    setSelectedFiles(selectedFiles);
+    setToastObj({ displayToast: false, toastMessage: '' });
+    setAddTagsDrawerOpen(true);
+  };
 
-    const tagsInput = prompt('Enter tags (comma-separated):');
-    if (!tagsInput) return;
-    const tags = tagsInput
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean);
-    if (tags.length === 0) {
-      alert('No valid tags entered.');
-      return;
-    }
-
+  const handleAddTags = async () => {
     const updateObjs: updateObj[] = selectedFiles.map((file) => ({
       action: 'assign_tag',
       type: file.isDir ? 'folder' : 'file',
       path: file.id.startsWith('/') ? file.id.slice(1) : file.id,
-      tags,
+      tags: selectedTags,
     }));
+    setAreTagsBeingAdded(true);
 
     try {
       const response: updateZoFileResponse = await updateZoFileObjects({
@@ -306,20 +325,22 @@ export const useZoFileManager = () => {
       }).unwrap();
 
       if (response && response.data) {
-        let msg = '';
-        response.data.forEach((res) => {
-          msg += `${res.path}: ${res.message}\n`;
-        });
-        alert(`Tags updated:\n${msg}`);
         const updatedFiles = await fetchZoFileContents(folderPrefix);
         setFiles(updatedFiles);
+        setSelectedTags([]);
+        setAddTagsDrawerOpen(false);
+        setAreTagsBeingAdded(false);
+        setToastObj({
+          toastMessage: 'Tags Added Successfully',
+          displayToast: true,
+        });
       }
     } catch (error: any) {
       alert('Failed to update tags: ' + (error.message || error));
     }
   };
 
-  const handleZoFileViewOrDownload = async (file, action = 'VIEW') => {
+  const handleZoFileViewOrDownload = async (file, action = 'view') => {
     try {
       const payload = [
         {
@@ -359,7 +380,7 @@ export const useZoFileManager = () => {
     try {
       const payload = [
         {
-          action: 'DELETE',
+          action: 'delete',
           path: file.id,
           type: file.isDir ? 'folder' : 'file',
         },
@@ -406,7 +427,7 @@ export const useZoFileManager = () => {
           console.log(`Key prefix: ${newPrefix}`);
           setKeyPrefix(newPrefix);
         } else {
-          handleZoFileViewOrDownload(file, 'DOWNLOAD');
+          handleZoFileViewOrDownload(file, 'view');
         }
       }
       if (data.id === AddTagsAction.id) {
@@ -415,7 +436,7 @@ export const useZoFileManager = () => {
 
       if (data.id === ChonkyActions.DownloadFiles.id) {
         if (data.state.selectedFiles && data.state.selectedFiles.length === 1) {
-          handleZoFileViewOrDownload(data.state.selectedFiles[0], 'DOWNLOAD');
+          handleZoFileViewOrDownload(data.state.selectedFiles[0], 'download');
         } else {
           alert('Please select exactly one file to download.');
         }
@@ -462,11 +483,20 @@ export const useZoFileManager = () => {
   return {
     files,
     folderChain,
+    selectedFiles,
+    addTagsDrawerOpen,
+    setAddTagsDrawerOpen,
     handleFileAction,
     AddTagsAction,
     UploadFileAction,
     UploadFolderAction,
     CreateFolderAction,
     loading,
+    selectedTags,
+    setSelectedTags,
+    handleAddTags,
+    CustomDownloadFiles,
+    areTagsBeingAdded,
+    toastObj,
   };
 };

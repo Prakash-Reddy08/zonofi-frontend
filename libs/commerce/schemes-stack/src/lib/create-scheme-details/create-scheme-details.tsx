@@ -409,7 +409,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                       </div>
 
                       <div className="create-scheme-form-radio-text">
-                        <GetString text="freeProduct" fontStyle="semibold" />
+                        <GetString text="Free Product" fontStyle="semibold" />
                         <GetString
                           text="Example, Buy 20, Get 1 Free gives one extra item free with two purchases."
                           fontSize="12px"

@@ -239,6 +239,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
         <div
+          className="product-form-header-right"
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
@@ -307,7 +308,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                         className="product-details-header-close-icon"
                       /> */}
             <div
-              className="product-details-header-right-close-icon tour-product-drawer-close-icon"
+              className={`product-form-header-right-close-button${
+                [4, 6, 9, 10].includes(currentTourStepIndex) ? '-disabled' : ''
+              } tour-product-drawer-close-icon`}
               onClick={() => {
                 ![4, 6, 9, 10].includes(currentTourStepIndex) && onCancel();
                 if (isTourActive) {
@@ -320,7 +323,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             >
               <CustomSvg
                 svg={SHARED_SVGS.CloseIconNewComp}
-                className="product-details-header-close-icon icon-button"
                 colors={{
                   fill:
                     isTourActive && [4, 6, 9, 10].includes(currentTourStepIndex)
