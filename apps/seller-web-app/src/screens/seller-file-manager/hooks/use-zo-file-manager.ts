@@ -5,7 +5,7 @@ import {
   FileArray,
   FileData,
 } from 'chonky';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { faDownload } from '@fortawesome/free-solid-svg-icons';
 
 import {
@@ -86,6 +86,23 @@ export const useZoFileManager = () => {
       toolbar: true,
     },
   });
+
+  const fileActions = useMemo(() => {
+    return [
+      ChonkyActions.SelectAllFiles,
+      ChonkyActions.ClearSelection,
+      ChonkyActions.DeleteFiles,
+      ChonkyActions.MoveFiles,
+      ChonkyActions.EnableCompactView,
+      ChonkyActions.EnableListView,
+      ChonkyActions.KeyboardClickFile,
+      AddTagsAction,
+      UploadFileAction,
+      UploadFolderAction,
+      CreateFolderAction,
+      ChonkyActions.DownloadFiles,
+    ];
+  }, [AddTagsAction, UploadFileAction, UploadFolderAction, CreateFolderAction]);
 
   const folderChain = React.useMemo(() => {
     let folderChain: FileArray;
@@ -336,6 +353,7 @@ export const useZoFileManager = () => {
         });
       }
     } catch (error: any) {
+      setAreTagsBeingAdded(false);
       alert('Failed to update tags: ' + (error.message || error));
     }
   };
@@ -485,6 +503,7 @@ export const useZoFileManager = () => {
     folderChain,
     selectedFiles,
     addTagsDrawerOpen,
+    fileActions,
     setAddTagsDrawerOpen,
     handleFileAction,
     AddTagsAction,
