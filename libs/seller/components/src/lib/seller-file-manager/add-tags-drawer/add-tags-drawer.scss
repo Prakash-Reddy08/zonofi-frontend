@@ -1,0 +1,73 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.add-tags-drawer {
+  @include flexGap(column, 0px);
+  background-color: #ffffff;
+  flex: 1;
+
+  &-header {
+    @include flexGap(row, 4px);
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #d9d9d9;
+    padding: 16px;
+    box-shadow: 0px 0px 6px 0px #00000040;
+
+    &-text {
+      font-size: 14px;
+      line-height: 20px;
+      color: #000000;
+    }
+
+    &-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 8px);
+    padding: 16px 16px 24px 16px;
+    flex: 1;
+    background-color: #ecf0f4;
+
+    &-content {
+      @include flexGap(column, 16px);
+      border-radius: 12px;
+      border: 1px solid #d9d9d9;
+      padding: 16px;
+      overflow-y: scroll;
+      background-color: #ffffff;
+
+      &-item {
+        @include flexGap(row, 8px);
+        align-items: center;
+      }
+    }
+  }
+
+  &-footer {
+    @include flexGap(row, 16px);
+    padding: 12px 24px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    background-color: #132c45;
+
+    &-cancel {
+      background-color: transparent;
+      color: #dd360c;
+      border: 1px solid #dd360c;
+
+      &:hover {
+        background-color: rgb(253, 221, 213);
+      }
+    }
+
+    &-save {
+      color: #ffffff;
+    }
+  }
+}

@@ -11,6 +11,9 @@ import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import React from 'react';
 import './seller-file-manager.scss';
 import { useZoFileManager } from './hooks/use-zo-file-manager';
+import { AddTagsDrawer } from '@zonofi/seller-components';
+import { ZoToast } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
@@ -21,11 +24,18 @@ export const ZoFileManager: React.FC = () => {
     files,
     folderChain,
     handleFileAction,
+    addTagsDrawerOpen,
+    setAddTagsDrawerOpen,
     AddTagsAction,
     UploadFileAction,
     UploadFolderAction,
     CreateFolderAction,
     loading,
+    selectedTags,
+    setSelectedTags,
+    handleAddTags,
+    areTagsBeingAdded,
+    toastObj,
   } = useZoFileManager();
 
   return (
@@ -59,6 +69,24 @@ export const ZoFileManager: React.FC = () => {
           <FileContextMenu />
         </FileBrowser>
       </div>
+      <AddTagsDrawer
+        open={addTagsDrawerOpen}
+        onClose={() => {
+          if (areTagsBeingAdded) {
+            setAddTagsDrawerOpen(false);
+            setSelectedTags([]);
+          }
+        }}
+        selectedTags={selectedTags}
+        setSelectedTags={setSelectedTags}
+        onSave={handleAddTags}
+        isLoading={areTagsBeingAdded}
+      />
+      <ZoToast
+        displayToast={toastObj.displayToast}
+        toastMessage={toastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };
