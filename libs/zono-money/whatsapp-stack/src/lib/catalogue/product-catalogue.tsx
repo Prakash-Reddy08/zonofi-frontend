@@ -54,14 +54,9 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
     let showStrikeThroughPrice = false;
 
     showStrikeThroughPrice = Boolean(
-      !isNaN(disc) &&
-        discType !== 'buy_x_get_y_free' &&
-        item?.isAddedToCart &&
-        item?.pts &&
-        item?.mrp &&
-        item.mrp > 0 &&
-        item.mrp > item.pts &&
-        item?.addedQty >= item?.minOrderQty
+      // !isNaN(disc) &&
+      //   discType !== 'buy_x_get_y_free' &&
+      item?.pts && item?.mrp && item.mrp > 0 && item.mrp > item.pts
     );
 
     return (
@@ -115,9 +110,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                     {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
                   </span>
                   <span className="product_item_pts">
-                    {getFormattedAmount(
-                      Number(item?.discountedPrice?.toFixed(2)) ?? 0
-                    ) ?? 0}
+                    {getFormattedAmount((item?.mrp ?? 0) / 100) ?? 0}
                   </span>
                 </div>
               ) : (
