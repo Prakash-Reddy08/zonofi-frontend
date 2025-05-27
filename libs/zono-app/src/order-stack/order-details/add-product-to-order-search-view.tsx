@@ -1,9 +1,8 @@
+import React, { useMemo } from 'react';
 import {
-  CatalogueView,
   ComOrderDataLine,
   ProductVariants,
   RecentSearchTypes,
-  getCatalogConfig,
   getSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -13,8 +12,7 @@ import {
   ProductCardType,
 } from '../../types';
 import { SearchView } from '../../common';
-import { ProductCard, ProductsInfoCard } from '../../quick-links-stack';
-import React, { useMemo } from 'react';
+import { ProductCard } from '../../quick-links-stack';
 import { useGetProductsList } from '../../hooks';
 
 const defaultOrderLine: ComOrderDataLine = {
@@ -66,7 +64,6 @@ export const AddProductToOrderSearchView: React.FC<
   cfaId,
 }) => {
   const searchKey = useAppSelector(getSearchKey);
-  const catalogueConfg = useAppSelector(getCatalogConfig);
 
   const { productsResponse } = useGetProductsList({
     pageNo: 1,
@@ -104,7 +101,7 @@ export const AddProductToOrderSearchView: React.FC<
   return (
     <SearchView<ProductVariants>
       recentSearchType={RecentSearchTypes.PRODUCTS}
-      searchedResponseItems={productsData}
+      searchedResponseItems={productsData as ProductVariants[]}
       isLoading={productsResponse?.isLoading}
       recordsFound={productsResponse?.data?.total}
       searchListElement={renderItem}

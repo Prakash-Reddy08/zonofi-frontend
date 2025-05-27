@@ -53,19 +53,21 @@ export const useMessageBotsDefaultSettings = () => {
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
   const [enableAudience, setEnableAudience] = useState(true);
+  const [selectedDynamicSegments, setSelectedDynamicSegments] = useState<
+    { id: string; name: string }[]
+  >([]);
   const [openModal, setOpenModal] = useState<{
-    type: 'segments' | 'customers' | '';
+    type: 'segments' | 'dynamicSegments' | 'customers' | '';
     isOpen: boolean;
   }>({
     type: '',
     isOpen: false,
   });
-  const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
-    Channel[]
+  const [selectedSegments, setSelectedSegments] = useState<
+    { id: string; name: string }[]
   >([]);
-  const [selectedRouteSegments, setSelectedRouteSegments] = useState<Channel[]>(
-    []
-  );
+  const [audienceOperator, setAudienceOperator] =
+    useState<DefaultBotOperatorEnum>(DefaultBotOperatorEnum.AND);
   const [scheduleData, setScheduleData] = useState<ScheduleData>({
     startDate: null,
     startTime: null,
@@ -254,6 +256,11 @@ export const useMessageBotsDefaultSettings = () => {
               logicalOperator,
               comparisons: settingsOptions,
             },
+            audience: {
+              segmentIds: enableAudience ? selectedDynamicSegments : [],
+              channelIds: enableAudience ? selectedSegments : [],
+              operator: audienceOperator,
+            },
           },
         },
         ...(enableScheduling || enableRecurrence ? { scheduleOptions } : {}),
@@ -322,10 +329,7 @@ export const useMessageBotsDefaultSettings = () => {
   };
 
   const handleRemoveSegment = (id: string) => {
-    setSelectedRouteSegments((prev) => {
-      return prev.filter((item) => item.id !== id);
-    });
-    setSelectedCustomerSegments((prev) => {
+    setSelectedSegments((prev) => {
       return prev.filter((item) => item.id !== id);
     });
   };
@@ -378,11 +382,12 @@ export const useMessageBotsDefaultSettings = () => {
           const istStartDate = moment
             .utc(scheduleOptions.startDate)
             .tz('Asia/Kolkata');
-          const istEndDate = moment
-            .utc(scheduleOptions.endDate)
-            .tz('Asia/Kolkata');
-          const formattedStartDate = istStartDate.format('DD/MM/YYYY');
-          const formattedEndDate = istEndDate.format('DD/MM/YYYY');
+          const formattedStartDate = moment(scheduleOptions.startDate).format(
+            'YYYY-MM-DD'
+          );
+          const formattedEndDate = moment(scheduleOptions.endDate).format(
+            'YYYY-MM-DD'
+          );
           setRecurringData({
             startDate: formattedStartDate,
             startTime: dayjs(istStartDate.toString()),
@@ -391,6 +396,23 @@ export const useMessageBotsDefaultSettings = () => {
             endDate: formattedEndDate,
           });
         }
+      }
+      if (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp?.audience
+      ) {
+        const audience =
+          fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
+            ?.audience;
+        const channelIds = audience?.channelIds || [];
+        const segmentIds = audience?.segmentIds || [];
+        if (!channelIds.length && !segmentIds.length) {
+          setEnableAudience(false);
+        } else {
+          setEnableAudience(true);
+        }
+        setAudienceOperator(audience.operator);
+        setSelectedSegments(channelIds);
+        setSelectedDynamicSegments(segmentIds);
       }
     }
   }, [fetchBotDetailsAPIResponse]);
@@ -446,10 +468,12 @@ export const useMessageBotsDefaultSettings = () => {
     setEnableAudience,
     openModal,
     setOpenModal,
-    selectedCustomerSegments,
-    setSelectedCustomerSegments,
-    selectedRouteSegments,
+    selectedSegments,
+    setSelectedSegments,
     handleRemoveSegment,
-    setSelectedRouteSegments,
+    selectedDynamicSegments,
+    setSelectedDynamicSegments,
+    setAudienceOperator,
+    audienceOperator,
   };
 };
