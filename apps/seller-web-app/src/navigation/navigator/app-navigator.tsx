@@ -14,8 +14,6 @@ import {
   CommerceWebApp,
   CommsWebApp,
   SalesMemberDetailsFromReportScreen,
-  SellerSurveyCreator,
-  SellerSurveyRenderer,
 } from '../../screens';
 import {
   dispatch,
@@ -269,14 +267,6 @@ const AppNavigator: React.FC = () => {
                 }
               />
             ))}
-          <Route
-            path="/admin/survey"
-            element={<Layout>{permissions([], SellerSurveyCreator)}</Layout>}
-          />
-          <Route
-            path="/admin/surveyform"
-            element={<Layout>{permissions([], SellerSurveyRenderer)}</Layout>}
-          />
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}

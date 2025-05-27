@@ -5,6 +5,7 @@ import {
 import React, { useCallback } from 'react';
 import { GestureResponderEvent, TouchableOpacity } from 'react-native';
 import { TouchableOpacityProps, Platform } from 'react-native';
+import { globalStyles } from '../styles';
 
 interface TouchableEventProps
   extends TouchableOpacityProps,
@@ -27,7 +28,11 @@ export const TouchableEvent: React.FC<TouchableEventProps> = ({
   );
 
   return (
-    <TouchableOpacity {...props} onPress={handlePress}>
+    <TouchableOpacity
+      {...props}
+      onPress={handlePress}
+      hitSlop={globalStyles.hitSlopStyle}
+    >
       {children}
     </TouchableOpacity>
   );

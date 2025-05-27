@@ -5,7 +5,7 @@ import { SVGS } from '../assets';
 import './contactDetailsScreen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared';
+import { CustomSvg, finService } from '@zonofi/shared';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
@@ -56,6 +56,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 
   const handleContinue = () => {
     if (validate()) {
+      finService.trackEvent('signup-firm-details-provided');
       console.log('Continue with contact details');
       setBusinessCategory();
     }

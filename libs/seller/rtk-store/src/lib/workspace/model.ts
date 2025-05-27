@@ -280,7 +280,7 @@ export interface BillingAndPlanDetailsRequest {
 
 export interface BillingAndPlanDetailsResponse {
   planAndSubscriptionDetails: PlanAndSubscriptionDetails;
-  accountBalance: AccountBalance[];
+  accountBalance: AccountBalance;
   messageConsumption: MessageConsumption;
   orderConsumption: OrderConsumption;
 }

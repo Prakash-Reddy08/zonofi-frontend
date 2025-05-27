@@ -15,7 +15,7 @@ import {
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
 
-const ZONODIGITAL_SLIDER_DATA = [
+const SLIDER_DATA = [
   {
     image: <SVGS.ZonoDigitalSliderImg1 />,
     heading: Strings.SEC_ODR_MNGMT,
@@ -34,8 +34,8 @@ const ZONODIGITAL_SLIDER_DATA = [
   },
 ];
 
-const SliderArray = ZONODIGITAL_SLIDER_DATA.map(({ image, heading }, index) => (
-  <OnboardingSlide image={image} heading={heading} key={index} />
+const SliderArray = SLIDER_DATA.map((item, index) => (
+  <OnboardingSlide {...item} key={index} />
 ));
 
 export const OnboardingScreen: React.FC<

@@ -29,12 +29,12 @@ import {
   ALL_ROUTES,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
+  finService,
 } from '@zonofi/shared';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
-import { initializeUserChecklist } from '@zonofi/seller-tour-stack';
 
 type SendOTPRequest =
   | { authChannel: 'email'; email: string }
@@ -136,6 +136,9 @@ export const useSignUpNow = ({
       };
     }
     if (isValid) {
+      finService?.trackEvent(
+        isLoginScreen ? 'login-get-otp' : 'signup-get-otp'
+      );
       sendOtpAPI({ ...payload });
     }
   }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
@@ -156,6 +159,9 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
+    finService.trackEvent(
+      isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp'
+    );
   }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
     !sellerDetails.isEmail
@@ -335,13 +341,7 @@ export const useSignUpNow = ({
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
-        initializeUserChecklist(workspacesResponse?.data?.[0]?.userId)
-          ?.then((res) => {
-            navigate(ALL_ROUTES.HOME_PAGE.path);
-          })
-          ?.catch((err) => {
-            navigate(ALL_ROUTES.HOME_PAGE.path);
-          });
+        navigate(ALL_ROUTES.HOME_PAGE.path);
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&

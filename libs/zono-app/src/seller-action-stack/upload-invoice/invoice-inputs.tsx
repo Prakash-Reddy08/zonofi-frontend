@@ -14,8 +14,8 @@ import {
   Text,
 } from '../../common';
 import Icon from 'react-native-easy-icon';
-import { valueRequired } from '@zonofi/common';
 import moment from 'moment';
+import { ValidationRule, valueRequired } from '@zonofi/common';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -27,6 +27,19 @@ interface InvoiceInputsProps {
   orderList: OrderNumbers[];
 }
 const numbersArray = Array.from({ length: 5 }, (_, index) => index + 1);
+
+interface InputFields {
+  type: string;
+  key: string;
+  label: string;
+  validationRules?: ValidationRule[];
+  prefix?: string;
+  keyboardType?: InputKeyboardType;
+  textInputheight?: number;
+  multiline?: boolean;
+}
+
+const getMandatoryString = (value: string) => `${value}*`;
 
 export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   invoiceDetails,
@@ -50,17 +63,17 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   };
 
   const inputs = React.useMemo(() => {
-    const items: any[] = [
+    const items: InputFields[] = [
       {
         type: 'text',
         key: 'invoiceNumber',
-        label: 'Invoice Number*',
+        label: getMandatoryString(Strings.INVOICE_NUMBER),
         validationRules: [valueRequired],
       },
       {
         type: 'text',
         key: 'invoiceAmount',
-        label: 'Invoice Amount*',
+        label: getMandatoryString(Strings.INVOICE_AMOUNT),
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
@@ -68,23 +81,24 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
       {
         type: 'date',
         key: 'invoiceDate',
-        label: 'Invoice Date*',
+        label: getMandatoryString(Strings.INVOICE_DATE),
       },
       {
         type: 'date',
         key: 'dueDate',
-        label: 'Due Date',
+        label: Strings.DUE_DATE,
       },
       {
         type: 'text',
         key: 'note',
-        label: 'Note(if any)',
+        label: Strings.NOTE,
         textInputheight: 100,
         multiline: true,
       },
       {
         type: 'select',
         key: 'orderNumbers',
+        label: '',
       },
     ];
     return items;
@@ -139,7 +153,11 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                 return (
                   <AnimatedTextInput
                     {...inputProps}
-                    value={invoiceDetails?.[inputProps.key]}
+                    value={
+                      invoiceDetails?.[
+                        inputProps.key as keyof UploadInvoiceInputs
+                      ] as string
+                    }
                     onChangeText={(text) => {
                       const changedText =
                         inputProps?.key === 'invoiceAmount'

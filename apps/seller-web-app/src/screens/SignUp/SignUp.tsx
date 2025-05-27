@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, finService } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -16,15 +16,12 @@ import {
 import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
 import {
-  ErrorVariants,
   SellerDetails,
   SignUpStepEnum,
   authenticate,
   dispatch,
   getRefreshToken,
   getToken,
-  logOut,
-  showToast,
   useAppSelector,
   useCreateSellerMutation,
   useLazyGetBusinessPlanDetailsQuery,
@@ -36,7 +33,6 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
-import { initializeUserChecklist } from '@zonofi/seller-tour-stack';
 
 export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   initialStep = SignUpStepEnum.OTP,
@@ -360,6 +356,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         });
       }
       setGstError('');
+      finService.trackEvent('signup-gstin-provided');
       goToStep(SignUpStepEnum.COMPANY_DETAILS);
     } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
@@ -393,6 +390,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
       } else {
+        finService.trackEvent('signup-complete');
         goToStep(SignUpStepEnum.LAUNCH);
       }
     } else if (registerSellerAPIResponse.isError) {
@@ -417,15 +415,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     ) {
       if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
         dispatch(authenticate());
-        initializeUserChecklist(fetchWorkspacesAPIResponse?.data?.[0]?.userId)
-          ?.then((res) => {
-            navigate(ALL_ROUTES.HOME_PAGE.path);
-            localStorage.removeItem('selectedPlan');
-          })
-          ?.catch((err) => {
-            navigate(ALL_ROUTES.HOME_PAGE.path);
-            localStorage.removeItem('selectedPlan');
-          });
+        navigate(ALL_ROUTES.HOME_PAGE.path);
+        localStorage.removeItem('selectedPlan');
       } else if (step !== SignUpStepEnum.LAUNCH) {
         goToStep(SignUpStepEnum.GST_DETAILS);
       }

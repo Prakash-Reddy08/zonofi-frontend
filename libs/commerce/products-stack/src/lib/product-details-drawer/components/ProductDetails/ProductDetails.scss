@@ -45,10 +45,10 @@
       &-close-icon {
         cursor: pointer;
         padding: 6px;
-        border-radius: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
+        position: relative;
         &:hover {
           background-color: #ebf6fd;
         }

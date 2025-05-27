@@ -9,6 +9,8 @@ import {
   clearAppliedFilter,
   dispatch,
   findCfaId,
+  getActionToastData,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -62,6 +64,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
+  MultiToast,
 } from '@zonofi/seller-design-system';
 import _, { isEmpty } from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -129,6 +132,8 @@ export const SchemesScreen: React.FC = () => {
   const principalColumnConfig = useAppSelector(
     getConfigByTableKey('principalSchemes')
   );
+
+  const actionToastData = useAppSelector(getActionToastData);
 
   const onClickEdit = (selectedSchemeId: number) => {
     navigate(
@@ -531,9 +536,7 @@ export const SchemesScreen: React.FC = () => {
               >
                 <Pressable
                   onPress={() => {
-                    navigate(
-                      CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW
-                    );
+                    navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
                     setPopup(false);
                   }}
                   style={[
@@ -746,9 +749,7 @@ export const SchemesScreen: React.FC = () => {
               button={
                 <ZoButton
                   onClick={() => {
-                    navigate(
-                      CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW
-                    );
+                    navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
                   }}
                   label={'Add Scheme'}
                   startIcon={
@@ -834,6 +835,21 @@ export const SchemesScreen: React.FC = () => {
           onPress: () => setShowSuccessModal(false),
         }}
       />
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </>
   );
 };

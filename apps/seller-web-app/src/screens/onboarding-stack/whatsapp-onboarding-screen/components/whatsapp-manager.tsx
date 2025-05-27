@@ -3,7 +3,7 @@ import { Typography } from '@mui/material';
 import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
 import { Spinner } from '@zonofi/commerce-common';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ConnectedUsersStatusEnum,
   dispatch,
@@ -15,6 +15,7 @@ import {
   getToken,
   getTourDataFromFirbase,
   getWorkspaceId,
+  updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -28,6 +29,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
+  finService,
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
@@ -110,6 +112,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state;
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
     marketingTemplateCredit: 0.0,
@@ -506,8 +510,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               if (eventResponse?.eventType === 'START') {
                 setWabaSetupStarted(true);
               }
-              if (eventResponse?.eventType === 'FINISH') {
+              if (eventResponse?.eventType === 'FINISH' || eventResponse?.eventType === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') {
                 setWabaSetupDone(true);
+                finService.trackEvent('waba-signed-up');
                 if (isTourActive) {
                   const checklistItemId = tourDataFromFirebase?.find(
                     (tour) => tour.order === activeChecklistItemIndex
@@ -515,6 +520,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   checklistItemId && updateTourProgress(checklistItemId);
                   dispatch(updateShowChecklistCompletionModal(3));
                 }
+                finService.trackEvent('waba-signed-up');
               }
               if (
                 eventResponse?.eventType === 'FAILED' ||
@@ -556,6 +562,18 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       ctrl.abort();
     };
   }, []);
+
+  useEffect(() => {
+    if (isTourActive && locationState?.params === 'add') {
+      setIsWabaSetupDrawerOpen(true);
+      navigate(ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path, {
+        state: {
+          params: null,
+        },
+      });
+      dispatch(updateActiveTourTooltipIndex(2));
+    }
+  }, [location]);
 
   return (
     <div className="whatsapp-manager">

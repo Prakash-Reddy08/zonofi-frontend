@@ -261,30 +261,36 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 className="create-customers-auto-fill-data semi-bold-14"
                 style={{
                   cursor: 'pointer',
-                  color: '#32A7E8',
+                  color:
+                    isTourActive && currentTourStepIndex !== 9
+                      ? '#32A7E8'
+                      : '#8C8C8C',
                   marginRight: '16px',
                 }}
                 onClick={() => {
                   // handleInputChange('firmName', 'Zotok');
                   // handleInputChange('code', 'Zo100');
                   // handleInputChange('mobile', '9881217192');
-
-                  setFormData({
-                    ...formData,
-                    firmName: 'Zotok',
-                    code: 'Zo100',
-                    mobile: '9881217192',
-                    name: 'Zotok',
-                  });
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                  );
+                  if (isTourActive && currentTourStepIndex !== 9) {
+                    setFormData({
+                      ...formData,
+                      firmName: 'Zotok',
+                      code: 'Zo100',
+                      mobile: '9881217192',
+                      name: 'Zotok',
+                    });
+                    if (isTourActive && currentTourStepIndex === 8) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                    }
+                  }
                 }}
               >
                 Auto Fill Data
               </div>
               {currentTourStepIndex === 8 && isTourActive && (
-                <CustomBeacon style={{ top: '50%', left: '-10%' }} />
+                <CustomBeacon style={{ top: 0, left: '-25%' }} />
               )}
             </div>
           ) : null}
@@ -296,11 +302,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 ? '#8C8C8C'
                 : '#000',
             }}
-            className="customer-add-drawer-close-button tour-customer-drawer-close-icon"
+            className={`customer-add-drawer-close-button ${
+              [4, 8, 9].includes(currentTourStepIndex) && isTourActive
+                ? 'customer-add-drawer-close-button-disabled'
+                : ''
+            } tour-customer-drawer-close-icon`}
             onClick={() => {
-              isTourActive
-                ? [4, 8, 9].includes(currentTourStepIndex) && onCancel()
-                : onCancel();
+              ![4, 8, 9].includes(currentTourStepIndex) && onCancel();
             }}
           />
         </div>
@@ -622,19 +630,23 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={() => {
-              onCancel();
-              isTourActive &&
-                (() => {
-                  const checklistItemId = tourDataFromFirebase?.find(
-                    (tour) => tour.order === activeChecklistItemIndex
-                  )?.id;
-                  checklistItemId && updateTourProgress(checklistItemId);
-                })();
               if (isTourActive) {
-                dispatch(
-                  updateActiveTourTooltipIndex(currentTourStepIndex + 2)
-                );
-                dispatch(updateShowChecklistCompletionModal(1));
+                if (currentTourStepIndex === 4) {
+                  dispatch(updateActiveTourTooltipIndex(6));
+                }
+                if ([8, 9].includes(currentTourStepIndex)) {
+                  onCancel();
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 2)
+                  );
+                  dispatch(updateShowChecklistCompletionModal(1));
+                }
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              } else {
+                onCancel();
               }
             }}
           />

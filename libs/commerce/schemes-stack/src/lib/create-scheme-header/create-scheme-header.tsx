@@ -19,6 +19,7 @@ interface CampaignHeaderProps {
   onSubmit: () => void;
   isLoading: boolean;
   fromSchemeEdit: boolean;
+  handleNextClick: () => void
 }
 export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -29,6 +30,7 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
   onSubmit,
   isLoading,
   fromSchemeEdit,
+  handleNextClick
 }) => {
   const renderColseIcon = () => (
     <Hoverable>
@@ -103,8 +105,10 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
           onClick: () => {
             if (currentStep === 'Details') {
               setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+              handleNextClick()
             } else {
               onSubmit && onSubmit();
+              handleNextClick()
             }
           },
           styles: { padding: '0px 16px' },

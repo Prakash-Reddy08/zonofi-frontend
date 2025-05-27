@@ -113,7 +113,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
             style={[
               globalStyles.borderRd50,
               globalStyles.p4,
-              { backgroundColor: '#404040' },
+              { backgroundColor: colors['lightTheme'].blackOlive },
             ]}
           >
             <Icon
@@ -121,7 +121,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
               type={'antdesign'}
               size={20}
               color={colors['lightTheme'].white}
-              style={[{ transform: [{ rotate: '45deg' }] }]}
+              style={globalStyles.rotate45deg}
             />
           </View>
         ),
@@ -133,7 +133,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
             style={[
               globalStyles.borderRd50,
               globalStyles.p8,
-              { backgroundColor: '#404040' },
+              { backgroundColor: colors['lightTheme'].blackOlive },
             ]}
           >
             <Icon
@@ -204,11 +204,8 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
                     key={index}
                     src={item.path}
                     source={{ uri: item.path }}
-                    style={{
-                      height: '100%',
-                      width: '100%',
-                      resizeMode: 'contain',
-                    }}
+                    style={[globalStyles.height100, globalStyles.width100]}
+                    resizeMode="contain"
                   />
                 );
               }}

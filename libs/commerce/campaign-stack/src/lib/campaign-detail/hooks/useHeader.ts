@@ -1,4 +1,4 @@
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, finService } from '@zonofi/shared';
 import { useState } from 'react';
 import { PublishStatus } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
@@ -69,7 +69,10 @@ export const useHeader = (props: HeaderProps) => {
         ? [
             {
               text: isPublished ? 'Resend' : 'Publish',
-              onClick: onPublish,
+              onClick: () => {
+                finService.trackEvent('campaign-publish');
+                onPublish()
+              } ,
               icon: isPublished
                 ? SHARED_SVGS.ResendIcon
                 : SHARED_SVGS.RightBlack,

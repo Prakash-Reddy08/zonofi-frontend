@@ -23,7 +23,6 @@ import {
   MobileSiftScreen,
   store,
   updateAllSelectedItem,
-  updateSelectedFilterChip,
 } from '@zonofi/seller-rtk-store';
 import {
   CHIP_FILTER_MAP,
@@ -141,7 +140,6 @@ export const TabView: React.FC<TabViewProps> = ({
   );
 
   const goBack = () => {
-    dispatch(updateSelectedFilterChip('All'));
     dispatch(clearSelectedCfaWithDivisions());
     dispatch(clearShowDivisionIds());
     dispatch(updateAllSelectedItem({}));

@@ -4,6 +4,7 @@ $text-color: black;
 .customer-details-drawer-close-icon {
   padding: 0;
   margin: 0;
+  position: relative;
 
   .close-button-customer {
     background: none;
@@ -27,7 +28,6 @@ $text-color: black;
 .customer-details-drawer-edit-icon {
   padding: 0;
   margin: 0;
-
   position: relative;
 
   .edit-button-customer {

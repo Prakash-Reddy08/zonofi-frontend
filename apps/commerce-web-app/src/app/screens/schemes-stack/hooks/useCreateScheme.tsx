@@ -1,9 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CreateSchemeInitialState,
   DivisionDaum,
+  MultiToastType,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
@@ -56,6 +59,7 @@ export const useCreateScheme = () => {
     useCreateProductDiscountMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
   const [selectedProductId, setSelectedProductId] = useState<number>();
+  const schemeFormRef = useRef(null);
 
   const fromSchemes = _.isEmpty(productId);
 
@@ -218,7 +222,31 @@ export const useCreateScheme = () => {
   };
 
   useEffect(() => {
+
     if (createSchemeFreeProductResponse?.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: fromSchemeEdit
+            ? 'Scheme updated Successfully'
+            : 'Scheme Created Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      setCreateSchemeData(schemeInitialState);
+      onClose();
+    } else if (createSchemeFreeProductResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: fromSchemeEdit
+            ? 'Failed to update Scheme'
+            : 'Failed to create Scheme',
+          type: MultiToastType.ERROR,
+        })
+      );
       setCreateSchemeData(schemeInitialState);
       onClose();
     }
@@ -228,6 +256,29 @@ export const useCreateScheme = () => {
     if (createSchemeDiscountResponse?.isSuccess) {
       setCreateSchemeData(schemeInitialState);
       onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: fromSchemeEdit
+            ? 'Scheme updated Successfully'
+            : 'Scheme Created Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createSchemeDiscountResponse?.isError) {
+      setCreateSchemeData(schemeInitialState);
+      onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: fromSchemeEdit
+            ? 'Failed to update Scheme'
+            : 'Failed to create Scheme',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createSchemeDiscountResponse]);
 
@@ -266,6 +317,12 @@ export const useCreateScheme = () => {
           !_.isEmpty(createSchemeData?.customers) ||
           !_.isEmpty(createSchemeData?.stateCodes))
       );
+    }
+  };
+
+  const handleNextClick = () => {
+    if (schemeFormRef.current) {
+      schemeFormRef.current.scrollTop = 0;
     }
   };
 
@@ -347,5 +404,7 @@ export const useCreateScheme = () => {
     setSelectedProductId,
     selectedProductId,
     fromSchemeEdit,
+    handleNextClick,
+    schemeFormRef,
   };
 };

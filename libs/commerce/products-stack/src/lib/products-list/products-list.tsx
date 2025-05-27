@@ -17,6 +17,7 @@ import {
   Tooltip,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
+  finService,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -33,6 +34,7 @@ import {
   dispatch,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import _, { capitalize, upperCase } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -119,6 +121,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const navigate = useNavigate();
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -487,11 +490,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         text: 'Edit Details',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
+          finService.trackEvent('product-view-edit');
         },
         fontColor: 'black',
       },
       {
-        icon: SHARED_SVGS.discount,
+        icon: SHARED_SVGS.DiscountIcon,
         text: 'Create Scheme',
         size: 24,
         onClick: () => {
@@ -632,6 +636,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               <ProductTitleWithImage
                 product={product}
                 onClick={() => {
+                  finService.trackEvent('product-view-edit');
                   onOpenDrawer(Number(product?.id), Number(product?.productId));
                   console.log('product678', product);
                 }}
@@ -641,6 +646,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <ProductTitleWithImage
               product={product}
               onClick={() => {
+                finService.trackEvent('product-view-edit');
                 console.log('product678', product);
 
                 onOpenDrawer(Number(product?.id), Number(product?.productId));
@@ -699,6 +705,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             isHyperLink: true,
             navigate: () => {
               console.log('product678', product);
+              finService.trackEvent('product-view-edit');
               onOpenDrawer(Number(product?.id), Number(product?.productId));
             },
             textOverflowLimit: 50,
@@ -707,9 +714,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <div
             onClick={() => {
               console.log('product678 this case is clicked', product);
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-              );
+              isTourActive &&
+                activeTourTooltipIndex === 1 &&
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
             }}
           >
             {product?.sku}
@@ -778,6 +787,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           isHyperLink: true,
           navigate: () => {
             onOpenDrawer(Number(product?.id), Number(product?.productId));
+            finService.trackEvent('product-view-edit');
           },
           textOverflowLimit: 50,
         },
@@ -934,30 +944,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             </div>
           ) : null,
         ],
-
         scheme: promotion?.promotion ?? 'N.A',
         pts: (
           <View style={styles.ptsWrapper}>
-            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
-              <>
-                <Text>
-                  {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
-                </Text>
-                <Text
-                  style={[
-                    styles.strikedText,
-                    {
-                      // color: 'rgba(128,128,128,0.7)'
-                      color: theme.details.subheader,
-                    },
-                  ]}
-                >
-                  {getFormattedAmount((product.price ?? 0) / 100)}
-                </Text>
-              </>
-            ) : (
-              <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
-            )}
+            <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
           </View>
         ),
         categories: (
@@ -982,22 +972,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           // getFormattedAmount((product.PTR ?? 0) / 100),
           <View style={styles.ptsWrapper}>
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
-              <>
-                <Text>
-                  {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
-                </Text>
-                <Text
-                  style={[
-                    styles.strikedText,
-                    {
-                      // color: 'rgba(128,128,128,0.7)'
-                      color: theme.details.subheader,
-                    },
-                  ]}
-                >
-                  {getFormattedAmount((product.price ?? 0) / 100)}
-                </Text>
-              </>
+              <Text>
+                {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
+              </Text>
             ) : (
               <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
             )}
@@ -1005,7 +982,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
-        marginPrice: product?.margin ? (
+        marginPrice: product?.PTR ? (
           <div
             style={{
               display: 'flex',
@@ -1016,10 +993,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             }}
           >
             <span style={styles.marginWrapper}>
-              {product?.PTR &&
-                getFormattedAmount((product?.PTR - product?.price) / 100)}
+              {getFormattedAmount(product?.PTR / 100)}
             </span>
-            {!_.isNaN(disc) && (
+            {/* {!_.isNaN(disc) && (
               <span
                 style={{
                   ...styles.notStrikedText,
@@ -1040,7 +1016,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   100 +
                   '%'}
               </span>
-            )}
+            )} */}
           </div>
         ) : (
           <View

@@ -75,6 +75,7 @@ import {
   TableSkeleton,
   ThemeContext,
   Tooltip,
+  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -256,6 +257,8 @@ const Customers: React.FC = () => {
       );
     }
   }, [location.state]);
+
+
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {

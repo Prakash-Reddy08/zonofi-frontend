@@ -16,6 +16,7 @@ import {
   clearAppliedFilter,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
@@ -25,6 +26,7 @@ import { useProductsList } from './hooks/useProductsList';
 import { CampaignLatestInfoToast } from './views/campaign-latest-info-toast';
 import {
   Button,
+  CustomBeacon,
   CustomFooter,
   CustomSvg,
   SHARED_SVGS,
@@ -45,6 +47,7 @@ interface Customer {
 
 export const CampaignDetail = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [removalSuccess, setRemovalSuccess] = useState(false);
@@ -212,7 +215,7 @@ export const CampaignDetail = () => {
               <div className="campaign-analytics-header">
                 <div className="campaign-analytics-top">
                   <div className="campaign-analytics-analytics-ab-test">
-                    {tabs.map((tab) => (
+                    {tabs.map((tab, index) => (
                       <div
                         className={`campaign-analytics-tabs-view ${
                           tab.tabName === selectedTab ? 'selected' : ' '
@@ -252,6 +255,11 @@ export const CampaignDetail = () => {
                         <div className="campaign-tab-name primary-font-regular">
                           {tab.tabName}
                         </div>
+                        {isTourActive &&
+                          ((activeTourTooltipIndex === 3 && index === 1) ||
+                            (activeTourTooltipIndex === 5 && index === 2)) && (
+                            <CustomBeacon style={{ top: '90%', left: '60%' }} />
+                          )}
                       </div>
                     ))}
                   </div>

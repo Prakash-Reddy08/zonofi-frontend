@@ -85,7 +85,7 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
       </div>
       {popup && (
         <div
-          className="create-waba-pop-up tour-waba-add-button"
+          className="create-waba-pop-up"
           style={{
             display: 'block',
             position: 'absolute',
@@ -95,7 +95,7 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
           }}
         >
           <div
-            className="create-waba-pop-up-item"
+            className="primary-font-regular create-waba-pop-up-item"
             onClick={() => {
               setPopup(false);
               setIsWabaOpen(true);
@@ -104,7 +104,7 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
             <img src={SHARED_SVGS.ConnectIcon} width={20} height={20} alt="" />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -115,7 +115,7 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
           </div>
           <div style={{ position: 'relative' }}>
             <div
-              className="create-waba-pop-up-item waba-list-add-waba-button-text tour-customer-dropdown-add-button"
+              className="create-waba-pop-up-item waba-list-add-waba-button-text tour-waba-dropdown-add-button"
               onClick={() => {
                 setIsWabaSetupDrawerOpen(true);
                 setPopup(false);
@@ -134,7 +134,13 @@ export const WABACreateDropdown: React.FC<WABACreateDropdownProps> = ({
                   fill: '#000',
                 }}
               />
-              <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>Add WABA</Text>
+              <Text
+                style={[
+                  { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
+                ]}
+              >
+                Add WABA
+              </Text>
             </div>
             {activeTourTooltipIndex === 1 && isTourActive && (
               <CustomBeacon style={{ top: '25%', left: '70%' }} />

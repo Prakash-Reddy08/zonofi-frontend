@@ -1,18 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { SearchView, Text } from '../common';
 import {
-  CatalogueView,
   POLineData,
   ProductVariants,
   RecentSearchTypes,
-  dispatch,
-  getCatalogConfig,
   getImageSearchKey,
   getSearchKey,
-  updateAllSelectedItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ProductsInfoCard } from '../quick-links-stack';
+import { ProductCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
 import { useGetImageSearchProductList, useGetProductsList } from '../hooks';
 import { usePagination } from '../helpers';
@@ -26,7 +22,6 @@ interface ProductsScreenSearchViewProps {
   route?: any;
   closeSearch?: () => void;
   fromCart?: boolean;
-  screen?: string;
   isShowInitialData?: boolean;
   remapLine?: POLineData;
   remapProductType?: RemapProductType;
@@ -40,7 +35,6 @@ export const ProductsScreenSearchView: React.FC<
   route,
   closeSearch,
   fromCart = false,
-  screen = '',
   isShowInitialData = true,
   remapLine,
   remapProductType,
@@ -49,7 +43,6 @@ export const ProductsScreenSearchView: React.FC<
 }) => {
   const searchKey = useAppSelector(getSearchKey);
   const imageSearchKey = useAppSelector(getImageSearchKey);
-  const catalogueConfg = useAppSelector(getCatalogConfig);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
@@ -115,32 +108,21 @@ export const ProductsScreenSearchView: React.FC<
       }
       searchType={imageSearchKey?.path ? SearchType.IMAGE : SearchType.TEXT}
       searchListElement={(item) => (
-        <ProductsInfoCard
-          onProductCardPress={
-            screen !== 'product'
-              ? (id) => {
-                  if (!fromCart) {
-                    closeSearch?.();
-                    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-                      screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
-                      params: { id: id },
-                    });
-                  }
-                }
-              : () => {}
-          }
+        <ProductCard
           item={item as ProductVariants}
           remapLine={remapLine}
           onCloseRemapModal={() => onCloseRemapModal?.()}
           isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
           remapType={remapProductType}
-          onProductItemPress={
-            screen === 'product'
-              ? (item: ProductVariants) => dispatch(updateAllSelectedItem(item))
-              : () => {}
-          }
-          isShowImg={catalogueConfg === CatalogueView.ListWithImagesView}
-          screen={screen}
+          onProductCardPress={(id) => {
+            if (!fromCart) {
+              closeSearch?.();
+              navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+                screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+                params: { id: id },
+              });
+            }
+          }}
         />
       )}
       isShowInitialData={isShowInitialData}

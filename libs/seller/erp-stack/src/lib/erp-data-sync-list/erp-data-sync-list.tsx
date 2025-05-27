@@ -8,10 +8,10 @@ import {
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { EmptyView } from '@zonofi/seller-design-system';
 import { useErpDataSyncList } from './hooks/use-erp-data-sync-list';
 import { ErpSyncConfigDrawer } from '@zonofi/seller-erp-stack';
 import { ZoButton } from '@zonofi/zo-components';
+import { ERPDataSyncListTable } from './erp-data-sync-list-table';
 
 interface ERPDataSyncListProps {
   goToSetup: () => any;
@@ -32,6 +32,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
     onRefreshList,
     openConfigModal,
     toggleConfigModal,
+    getStatusTag,
   } = useErpDataSyncList();
 
   const NewSyncBtn = () => {
@@ -134,9 +135,14 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
           }
         />
       ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={getData(listErpUploadsAPIResponse?.data) || []}
+        // <AllInclusiveTable
+        //   columns={columns}
+        //   data={getData(listErpUploadsAPIResponse?.data) || []}
+        // />
+
+        <ERPDataSyncListTable
+          data={listErpUploadsAPIResponse?.data}
+          getStatusTag={getStatusTag}
         />
       )}
       {openConfigModal && (

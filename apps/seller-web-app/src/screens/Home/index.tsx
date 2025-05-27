@@ -27,7 +27,10 @@ import {
 // import usertour from 'usertour.js';
 // import usertour from 'usertour.js';
 import { useHome } from './useHome';
-import { getTourProgress } from '@zonofi/seller-tour-stack';
+import {
+  getTourProgress,
+  initializeUserChecklist,
+} from '@zonofi/seller-tour-stack';
 
 declare global {
   interface Window {
@@ -52,6 +55,7 @@ export const HomeLayout: React.FC = () => {
   const { getClientToken, addMessageListener } = usePushNotificationService();
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
   const [newSellerName, setNewSellerName] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(true);
 
   const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
@@ -154,9 +158,23 @@ export const HomeLayout: React.FC = () => {
   }, [USER_ID]);
 
   useEffect(() => {
-    getTourProgress();
-    console.log('making tour false in useChecklistCard for home-screen');
-    dispatch(updateIsTourActive(false));
+    if (userType === 'principal') {
+      const fetchData = async () => {
+        try {
+          await initializeUserChecklist(userId);
+          setIsLoading(false);
+          getTourProgress();
+        } catch (error) {
+          console.error('Error fetching data:', error);
+          setIsLoading(false);
+          getTourProgress();
+        }
+      };
+
+      fetchData();
+      console.log('making tour false in useChecklistCard for home-screen');
+      dispatch(updateIsTourActive(false));
+    }
   }, []);
 
   return (
@@ -164,7 +182,7 @@ export const HomeLayout: React.FC = () => {
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
       ) : showHomeScreenTour ? (
-        <HomeScreenNew newSellerName={newSellerName} />
+        <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
       ) : (
         <CompanyHome />
       )}

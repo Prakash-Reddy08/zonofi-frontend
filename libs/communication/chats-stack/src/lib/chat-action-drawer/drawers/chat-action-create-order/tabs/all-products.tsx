@@ -2,7 +2,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import React from 'react';
+import React, { useContext } from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -11,6 +11,7 @@ import {
   ProductImage,
   SHARED_SVGS,
   TableSkeleton,
+  ThemeContext,
 } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
 import {
@@ -21,6 +22,7 @@ import {
   useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { AddToCartBtn } from '../components/add-to-cart-btn';
+import _ from 'lodash';
 
 interface ChatActionCreateOrderAllProductsProps {
   getCategoryStyles: any;
@@ -51,6 +53,10 @@ export const ChatActionCreateOrderAllProducts: React.FC<
     fetchProductsResponse,
     productVariantIdToEditStateMap,
   } = useAllProducts({ editOrderResponse, addToCartAPIResponse });
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   return (
     <>
       <div className="create-order-product-list-header">
@@ -129,6 +135,26 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                         text: cat.categoryName,
                       };
                     }) || [];
+
+                  const disc = Number(
+                    productVariant?.promotions?.[0]?.discount
+                  );
+                  //@ts-ignore
+                  const discType = productVariant?.promotions[0]?.promotionType;
+                  const cfaId = productVariant?.cfas
+                    ? productVariant?.cfas[0]?.cfaId
+                    : '';
+                  const isActiveForOrder =
+                    productVariant?.isActiveForOrderCfaIds
+                      ? productVariant?.isActiveForOrderCfaIds?.includes(cfaId)
+                      : true;
+
+                  let discountedPrice;
+                  if (disc) {
+                    const orgPrice = productVariant?.price / 100;
+                    const discAmt = (orgPrice / 100) * disc;
+                    discountedPrice = orgPrice - discAmt;
+                  }
                   return (
                     <tr key={product?.id} className="product-row">
                       <td>
@@ -184,7 +210,48 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                         </div>
                       </td>
                       <td className="product-price primary-font-regular">
-                        {getFormattedAmount((productVariant?.price ?? 0) / 100)}
+                        {/* {getFormattedAmount((productVariant?.price ?? 0) / 100)} */}
+                        {!_.isNaN(disc) &&
+                        discType !== 'buy_x_get_y_free' &&
+                        productVariant?.MRP &&
+                        productVariant?.MRP > 0 &&
+                        productVariant?.MRP > productVariant?.price ? (
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'flex-end',
+                              justifyContent: 'flex-start',
+                              padding: 0,
+                            }}
+                          >
+                            <span className="primary-font-regular">
+                              {getFormattedAmount(
+                                Number(discountedPrice?.toFixed(2)) ?? 0
+                              )}
+                            </span>
+                            <span
+                              className="primary-font-regular"
+                              style={{
+                                fontSize: 12,
+                                textDecorationLine: 'line-through',
+                                opacity: 0.7,
+                                textAlign: 'right',
+                                color: theme.details.subheader,
+                              }}
+                            >
+                              {getFormattedAmount(
+                                (productVariant?.price ?? 0) / 100
+                              )}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="primary-font-regular">
+                            {getFormattedAmount(
+                              (productVariant?.price ?? 0) / 100
+                            )}
+                          </span>
+                        )}
                       </td>
                       <td className="product-action">
                         <AddToCartBtn

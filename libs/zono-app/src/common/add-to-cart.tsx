@@ -377,12 +377,12 @@ const styles = (variant: AddToCartVariant) =>
     addToCartButton:
       variant === AddToCartVariant.DETAILS
         ? {
-            ...globalStyles.pV8,
+            ...globalStyles.pV6,
             width: ACTUAL_WIDTH * 0.9,
             ...globalStyles.borderRd50,
           }
         : {
-            ...globalStyles.pV8,
+            ...globalStyles.pV6,
             ...globalStyles.borderRd16,
           },
     addToCartText:
@@ -395,7 +395,7 @@ const styles = (variant: AddToCartVariant) =>
         : globalStyles.flexRowAlCenter,
     linePrice: {
       color: colors['lightTheme'].primaryTextBlack,
-      ...globalStyles.ttHovesMedium12,
+      ...globalStyles.ttHovesDemiBold13,
       ...(variant !== AddToCartVariant.DETAILS
         ? { ...globalStyles.alignSelfFlexEnd, ...globalStyles.mR4 }
         : {}),

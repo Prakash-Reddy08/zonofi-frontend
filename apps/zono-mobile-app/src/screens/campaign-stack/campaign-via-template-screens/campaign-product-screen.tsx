@@ -27,7 +27,6 @@ import {
   EmptyStateView,
   HeaderWithSteps,
   NextActionButton,
-  ProductsInfoCard,
   useGetHeaderText,
   CampaignStackNavProps,
   useAllPaginatedProductList,
@@ -38,6 +37,7 @@ import {
   GradientButton,
   ScreenWrapper,
   ChipFilter,
+  ProductCard,
 } from '@zonofi/zono-app';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -256,11 +256,9 @@ export const CampaignProductScreen: React.FC<
             onAddPress={onAddPress}
             isEdit={isEdit}
             onRemovePress={onRemovePress}
-            removeLoader={removeProductFromCampaignResponse.isLoading}
-            screen={'product'}
             onProductItemPress={(id) => onProductPressFromModal(id)}
-            checkMode={'both'}
-            selectedProductIds={localSelectedProductIds}
+            checkMode={'toggle'}
+            toggleProductIds={localSelectedProductIds}
           />
         ) : (
           <View style={[globalStyles.mH16]}>
@@ -281,17 +279,16 @@ export const CampaignProductScreen: React.FC<
                 data={productsList}
                 keyExtractor={(item) => item?.id?.toString()}
                 renderItem={({ item, index }) => (
-                  <ProductsInfoCard
+                  <ProductCard
+                    key={item.productVariantId}
                     item={item}
-                    key={index}
-                    isHideAddToCartOrOrder
-                    showPriceText
-                    screen={'product'}
-                    onProductItemPress={() => {
+                    onProductCardPress={() =>
                       dispatch(
                         updateSelectedIds(Number(item?.productVariantId))
-                      );
-                    }}
+                      )
+                    }
+                    showCheckBox
+                    isHideAddToCartOrOrder
                   />
                 )}
                 showsVerticalScrollIndicator={false}
@@ -361,7 +358,7 @@ export const CampaignProductScreen: React.FC<
         }}
         onAddCampaignProuducts={(ids) => onAddCampaignProductPress(ids)}
         showLoader={addProductLoading}
-        selectedProductIds={localSelectedProductIds}
+        toggleProductIds={localSelectedProductIds}
         onProductPress={(id) => onProductPressFromModal(id)}
         onClearAllPress={() => setLocalSelectedProductIds([])}
       />

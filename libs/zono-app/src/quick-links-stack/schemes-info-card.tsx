@@ -60,19 +60,21 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
-            <Text
-              style={[
-                globalStyles.textSecondaryGreyHmedium12,
-                { maxWidth: ACTUAL_WIDTH * 0.58 },
-              ]}
-              numberOfLines={1}
-            >
-              {`${Strings.SKU_X.replace('X', '')}`}
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text style={[globalStyles.textSecondaryGreyHmedium12]}>
+                {`${Strings.SKU_X.replace('X', '')}`}
+              </Text>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimaryGrey },
+                  {
+                    color: colors['lightTheme'].textPrimaryGrey,
+                    maxWidth: isBuyXGetY
+                      ? ACTUAL_WIDTH * 0.5
+                      : ACTUAL_WIDTH * 0.41,
+                  },
                 ]}
+                numberOfLines={1}
               >
                 {isBuyXGetY
                   ? schemeItem?.skusX?.toString()
@@ -80,7 +82,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                   ? schemeItem?.sku?.toString()
                   : '-'}
               </Text>
-            </Text>
+            </View>
             {Status.ACTIVE === statusText ? (
               <Icon
                 type="material-community"

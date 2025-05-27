@@ -195,7 +195,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 >
                   {data?.productVariantId
                     ? startCase(camelCase(data.title))
-                    : 'Unmapped'}
+                    : Strings.UNMAPPED}
                 </Text>
                 {isRemapable && (
                   <TouchableOpacity

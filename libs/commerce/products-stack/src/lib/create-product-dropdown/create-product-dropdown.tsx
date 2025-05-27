@@ -1,9 +1,4 @@
-import {
-  CustomBeacon,
-  CustomSvg,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext, finService, CustomBeacon } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -77,6 +72,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          finService.trackEvent('product-add');
         }}
       >
         <Button

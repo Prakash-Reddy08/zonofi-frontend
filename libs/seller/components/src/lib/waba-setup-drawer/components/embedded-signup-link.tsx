@@ -22,6 +22,7 @@ const EmbeddedLinkCard: React.FC<{
           rel="noopener noreferrer"
           className="embedded-signup-link"
           style={{ textDecoration: 'underline' }}
+          onClick={onClick}
         >
           {isLoading ? (
             <span className="regenerating-text">
