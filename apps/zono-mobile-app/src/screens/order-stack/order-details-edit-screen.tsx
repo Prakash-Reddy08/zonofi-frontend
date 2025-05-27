@@ -432,7 +432,7 @@ export const OrderDetailsEditScreen: React.FC<
         onRemapProduct={onRemapProduct}
         onApplyDiscount={onApplyDiscount}
         orderDiscountType={orderDiscountType}
-        selectedLine={selectedLine}
+        selectedLine={selectedLine as ComOrderDataLine}
         orderSummary={orderDetailsSummary}
         orderId={currentOrderId}
         getOrder={getOrder}

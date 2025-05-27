@@ -1,8 +1,8 @@
-import { colors, globalStyles } from '../../../styles';
-import { Text } from '../../../common';
-import { Strings } from '../../../constants';
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { colors, globalStyles } from '../../../styles';
+import { Text, TouchableEvent } from '../../../common';
+import { Strings } from '../../../constants';
 import { Divider } from 'react-native-paper';
 import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { OrderDiscountLevel } from '../../../types';
@@ -22,13 +22,13 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
   onOpenDiscountModal,
 }) => (
   <View style={styles.container}>
-    <TouchableOpacity onPress={onShowOrderSummary}>
+    <TouchableEvent onPress={onShowOrderSummary}>
       <Text style={styles.summaryText}>{Strings.VIEW_ORDER_SUMMARY}</Text>
-    </TouchableOpacity>
+    </TouchableEvent>
     {isUserPermittedToEditPrice && (
       <>
         <Divider style={styles.divider} />
-        <TouchableOpacity
+        <TouchableEvent
           onPress={() =>
             onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER)
           }
@@ -36,7 +36,7 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
           <Text style={styles.discountText}>
             {`+${Strings.ADD_ORDER_LEVEL_DISC}`}
           </Text>
-        </TouchableOpacity>
+        </TouchableEvent>
       </>
     )}
   </View>

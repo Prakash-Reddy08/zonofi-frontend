@@ -54,7 +54,6 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         <>
           <TouchableEvent
             disabled={disabled}
-            activeOpacity={0.8}
             onPress={() => onItemPress(customerId || id, name)}
             eventType={TrackEventType.SELECT_MEMBER_FROM_LIST}
           >

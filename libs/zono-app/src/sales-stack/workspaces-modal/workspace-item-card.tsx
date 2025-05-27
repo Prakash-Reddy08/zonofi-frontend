@@ -19,7 +19,6 @@ export const WorkspaceItem: React.FC<WorkspaceItemProps> = ({
   <>
     <TouchableEvent
       key={workspace?.id}
-      activeOpacity={0.7}
       style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pR16]}
       onPress={() => onWorkspaceSelect(workspace)}
     >

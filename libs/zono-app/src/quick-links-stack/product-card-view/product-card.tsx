@@ -116,7 +116,6 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
 
   return (
     <TouchableEvent
-      activeOpacity={0.6}
       style={[
         globalStyles.p12,
         globalStyles.mB8,
@@ -269,7 +268,6 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
                 />
               ) : (
                 <TouchableEvent
-                  activeOpacity={0.7}
                   style={[globalStyles.mH10]}
                   hitSlop={globalStyles.hitSlopStyle}
                   onPress={() => {
