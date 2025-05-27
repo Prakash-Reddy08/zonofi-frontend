@@ -60,9 +60,11 @@ export const useTourController = () => {
         if (!selector) return;
 
         const waitTime =
-          (activeTourModuleIndex === 0 && activeTourTooltipIndex === 2) ||
+          (activeTourModuleIndex === 0 &&
+            (activeTourTooltipIndex === 2 || activeTourTooltipIndex === 4)) ||
           (activeTourModuleIndex === 0 && activeTourTooltipIndex === 8) ||
-          (activeTourModuleIndex === 1 && activeTourTooltipIndex === 2) ||
+          (activeTourModuleIndex === 1 &&
+            (activeTourTooltipIndex === 2 || activeTourTooltipIndex === 4)) ||
           (activeTourModuleIndex === 1 && activeTourTooltipIndex === 9)
             ? 120
             : 300;

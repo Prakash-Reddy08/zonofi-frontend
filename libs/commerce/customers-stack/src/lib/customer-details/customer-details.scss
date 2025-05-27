@@ -351,6 +351,30 @@
   justify-content: space-between;
   align-items: center;
   padding: 0 16px 16px;
+
+  .head_sec_icon {
+    width: 17px;
+    height: 17px;
+    padding: 3px;
+    cursor: pointer;
+    border-radius: 2px;
+
+    &-disabled {
+      width: 17px;
+      height: 17px;
+      padding: 3px;
+      cursor: not-allowed;
+      border-radius: 2px;
+
+      &:hover {
+        background-color: transparent !important;
+      }
+    }
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+  }
 }
 
 .add_teamMember {
