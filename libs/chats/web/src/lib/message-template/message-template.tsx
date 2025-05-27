@@ -1,4 +1,4 @@
-import React, { forwardRef, Ref } from 'react';
+import React, { forwardRef, Ref, useState } from 'react';
 import { ChatActionType, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
@@ -11,6 +11,7 @@ import {
   chatStyles,
   useGetMessageData,
   useRenderComponent,
+  MessageTagData,
   isOrderSubTag,
   isPaymentSubTag,
   isSupportSubTag,
@@ -35,6 +36,7 @@ import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
+import { camelCase, startCase } from 'lodash';
 import { ActionsOptionsPopover } from './actions-options-popover';
 
 const MessageTemplateView = forwardRef(
@@ -86,9 +88,39 @@ const MessageTemplateView = forwardRef(
     );
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
+    const [selectedTag, setSelectedTag] = useState<MessageTagData | null>(
+      () => {
+        if (!envelope?.actions?.tags) {
+          return { tag: 'business', sub_tag: 'unknown' }; // Default fallback
+        }
+
+        // Extract the latest tag by sorting based on `actionTimetoken`
+        const latestTagEntry = Object.entries(envelope.actions.tags)
+          .map(([key, actions]) => ({
+            key,
+            latestTimetoken: Math.max(
+              ...actions.map((action) => Number(action.actionTimetoken))
+            ),
+          }))
+          .sort((a, b) => b.latestTimetoken - a.latestTimetoken)[0]; // Get the highest timetoken
+
+        if (!latestTagEntry) {
+          return { tag: 'business', sub_tag: 'unknown' }; // Fallback if no valid entry is found
+        }
+
+        try {
+          return JSON.parse(latestTagEntry.key) as MessageTagData;
+        } catch (error) {
+          console.warn('Error parsing tag key:', latestTagEntry.key, error);
+          return { tag: 'business', sub_tag: 'unknown' }; // Fallback on parse error
+        }
+      }
+    ); // Default fallback;
+
     const isOrderTag = isOrderSubTag(subTagValue || '');
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
+    const displayText = startCase(camelCase(tagValue || ''));
 
     const tagActions = useGetTagActions({
       channelId: channelId || '',
