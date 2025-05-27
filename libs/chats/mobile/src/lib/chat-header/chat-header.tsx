@@ -52,18 +52,8 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   } = useGetCurrentChannelData();
 
   const isSales = useGetLoggedInUserType() === 'sales';
-  const [isShowCheckinToolTip, setIsShowCheckinToolTip] = React.useState(false);
-
-  React.useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-    if (isSales && type === ChannelTypeEnum.CUSTOMERTHREAD) {
-      timeout = setTimeout(() => {
-        setIsShowCheckinToolTip(true);
-      }, 1000);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [isSales, type]);
+  const isShowCheckinToolTip =
+    isSales && type === ChannelTypeEnum.CUSTOMERTHREAD;
 
   const {
     ref: checkinRef,

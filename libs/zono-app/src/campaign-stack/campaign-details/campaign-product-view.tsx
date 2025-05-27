@@ -105,7 +105,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
                   isHideAddToCartOrOrder
                   showRemove={isEdit}
                   onRemovePress={onRemovePress}
-                  showCheckBox
+                  showCheckBox={isEdit}
                   checkMode={checkMode}
                   toggleProductIds={toggleProductIds}
                 />
