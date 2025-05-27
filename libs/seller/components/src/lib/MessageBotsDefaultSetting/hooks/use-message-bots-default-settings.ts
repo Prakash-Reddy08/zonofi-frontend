@@ -60,8 +60,8 @@ export const useMessageBotsDefaultSettings = () => {
     type: 'segments' | 'dynamicSegments' | 'customers' | '';
     isOpen: boolean;
   }>({
-    type: 'dynamicSegments',
-    isOpen: true,
+    type: '',
+    isOpen: false,
   });
   const [selectedSegments, setSelectedSegments] = useState<
     { id: string; name: string }[]
@@ -256,12 +256,10 @@ export const useMessageBotsDefaultSettings = () => {
               logicalOperator,
               comparisons: settingsOptions,
             },
-            settings: {
-              audience: {
-                segmentIds: [],
-                channelIds: selectedSegments,
-                operator: audienceOperator,
-              },
+            audience: {
+              segmentIds: enableAudience ? selectedDynamicSegments : [],
+              channelIds: enableAudience ? selectedSegments : [],
+              operator: audienceOperator,
             },
           },
         },
@@ -384,11 +382,12 @@ export const useMessageBotsDefaultSettings = () => {
           const istStartDate = moment
             .utc(scheduleOptions.startDate)
             .tz('Asia/Kolkata');
-          const istEndDate = moment
-            .utc(scheduleOptions.endDate)
-            .tz('Asia/Kolkata');
-          const formattedStartDate = istStartDate.format('DD/MM/YYYY');
-          const formattedEndDate = istEndDate.format('DD/MM/YYYY');
+          const formattedStartDate = moment(scheduleOptions.startDate).format(
+            'YYYY-MM-DD'
+          );
+          const formattedEndDate = moment(scheduleOptions.endDate).format(
+            'YYYY-MM-DD'
+          );
           setRecurringData({
             startDate: formattedStartDate,
             startTime: dayjs(istStartDate.toString()),
@@ -399,15 +398,21 @@ export const useMessageBotsDefaultSettings = () => {
         }
       }
       if (
-        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp?.settings
-          ?.audience
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp?.audience
       ) {
         const audience =
           fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
-            ?.settings?.audience;
+            ?.audience;
         const channelIds = audience?.channelIds || [];
+        const segmentIds = audience?.segmentIds || [];
+        if (!channelIds.length && !segmentIds.length) {
+          setEnableAudience(false);
+        } else {
+          setEnableAudience(true);
+        }
         setAudienceOperator(audience.operator);
         setSelectedSegments(channelIds);
+        setSelectedDynamicSegments(segmentIds);
       }
     }
   }, [fetchBotDetailsAPIResponse]);
@@ -468,5 +473,7 @@ export const useMessageBotsDefaultSettings = () => {
     handleRemoveSegment,
     selectedDynamicSegments,
     setSelectedDynamicSegments,
+    setAudienceOperator,
+    audienceOperator,
   };
 };

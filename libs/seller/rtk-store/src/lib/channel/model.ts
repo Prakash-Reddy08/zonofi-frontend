@@ -626,12 +626,10 @@ export interface MessageBotSettings {
     };
     sessionExpiryTimeout: number;
     startConditionDescription?: string;
-    settings: {
-      audience: {
-        operator: DefaultBotOperatorEnum;
-        segmentIds: { id: string; name: string }[];
-        channelIds: { id: string; name: string }[];
-      };
+    audience: {
+      operator: DefaultBotOperatorEnum;
+      segmentIds: { id: string; name: string }[];
+      channelIds: { id: string; name: string }[];
     };
   };
 }
@@ -678,12 +676,10 @@ export interface UpdateMessageBotSettingRequest {
           logicalOperator: string;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
-        settings: {
-          audience: {
-            operator: DefaultBotOperatorEnum;
-            segmentIds: { id: string; name: string }[];
-            channelIds: { id: string; name: string }[];
-          };
+        audience: {
+          operator: DefaultBotOperatorEnum;
+          segmentIds: { id: string; name: string }[];
+          channelIds: { id: string; name: string }[];
         };
       };
       general?: {
@@ -768,4 +764,34 @@ export interface DefaultBotSettingsOptionInfo {
 export interface DeleteMessageBotRequest {
   id: string;
   sellerWorkspaceId: string;
+}
+
+export interface GetDynamicSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    searchKey?: string;
+  };
+}
+
+export interface GetDynamicSegmentsResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  workspaceId: string;
+  segmentRules: Array<{
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    segmentId: string;
+    metricPeriod: string;
+    operator: string;
+    metricValue: string;
+    sequence: number;
+    groupOperator: string;
+    metricId: string;
+    query?: string;
+  }>;
 }

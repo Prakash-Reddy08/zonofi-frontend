@@ -20,6 +20,7 @@ import {
 } from '@dnd-kit/sortable';
 import {
   ComparisonOperators,
+  DefaultBotOperatorEnum,
   DefaultBotSettingsOptionInfo,
   RateUnit,
   RepeatTypeEnum,
@@ -164,6 +165,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     handleRemoveSegment,
     selectedDynamicSegments,
     setSelectedDynamicSegments,
+    setAudienceOperator,
+    audienceOperator,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -320,6 +323,26 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                       </div>
                     )}
                   </AudienceContainer>
+                  <div className="operator-section">
+                    <div className="divider" />
+                    <ZoSelect
+                      options={Object.values(DefaultBotOperatorEnum).map(
+                        (item) => ({
+                          value: item,
+                          label: item,
+                        })
+                      )}
+                      onSelectValue={(val) => {
+                        setAudienceOperator(val);
+                      }}
+                      placeholder="Operator"
+                      value={audienceOperator}
+                      customZoContainerStyle={{
+                        width: '80px',
+                      }}
+                    />
+                    <div className="divider" />
+                  </div>
                   <AudienceContainer
                     icon={SHARED_SVGS.Filter}
                     heading="Dynamic Segments"
@@ -355,7 +378,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                           width={16}
                           height={16}
                         />{' '}
-                        No segments added
+                        No dynamic segments added
                       </div>
                     )}
                   </AudienceContainer>
@@ -565,12 +588,14 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           width={'40%'}
         >
           <DynamicSegments
-          // onClose={() => {
-          //   setOpenModal({
-          //     isOpen: false,
-          //     type: '',
-          //   });
-          // }}
+            onClose={() => {
+              setOpenModal({
+                isOpen: false,
+                type: '',
+              });
+            }}
+            selectedDynamicSegments={selectedDynamicSegments}
+            setSelectedDynamicSegments={setSelectedDynamicSegments}
           />
         </DrawerWrapperNew>
       )}
