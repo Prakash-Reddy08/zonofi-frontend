@@ -41,24 +41,31 @@ export const ZoFileManager: React.FC = () => {
   return (
     <div className="seller-file-manager">
       <div className="seller-file-manager-body">
+        {loading && (
+          <div className="seller-file-manager-body-loading-overlay">
+            <div className="spinner" />
+          </div>
+        )}
         <FileBrowser
           instanceId={storyName}
           files={files}
           folderChain={folderChain}
           onFileAction={handleFileAction}
+          disableDefaultFileActions={true}
           fileActions={[
+            ChonkyActions.EnableGridView,
+            ChonkyActions.EnableCompactView,
+            ChonkyActions.EnableListView,
+            UploadFileAction,
+            UploadFolderAction,
+            CreateFolderAction,
+            AddTagsAction,
             ChonkyActions.SelectAllFiles,
             ChonkyActions.ClearSelection,
             ChonkyActions.DeleteFiles,
             ChonkyActions.DownloadFiles,
-            ChonkyActions.EnableCompactView,
             ChonkyActions.MoveFiles,
             ChonkyActions.KeyboardClickFile,
-            AddTagsAction,
-            UploadFileAction,
-            ChonkyActions.EnableListView,
-            UploadFolderAction,
-            CreateFolderAction,
           ]}
         >
           <FileNavbar />
