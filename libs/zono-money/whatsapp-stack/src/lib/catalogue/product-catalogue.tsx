@@ -54,10 +54,11 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
     let showStrikeThroughPrice = false;
 
     showStrikeThroughPrice = Boolean(
-      // !isNaN(disc) &&
-      //   discType !== 'buy_x_get_y_free' &&
       item?.pts && item?.mrp && item.mrp > 0 && item.mrp > item.pts
     );
+
+    console.log('showStrikeThroughPrice : ', showStrikeThroughPrice);
+    console.log('price data : ', item.pts, item?.mrp);
 
     return (
       <div
