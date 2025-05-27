@@ -21,9 +21,14 @@ export const useTooltip = (isShowToolTip = true) => {
   useFocusEffect(
     React.useCallback(() => {
       setShowToolTip(isShowToolTip);
-      setTimeout(() => {
+
+      const timeout = setTimeout(() => {
         setShowToolTip(false);
-      }, 3000);
+      }, 4000);
+
+      return () => {
+        clearTimeout(timeout);
+      };
     }, [isShowToolTip])
   );
 
