@@ -228,7 +228,12 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             <ProductStatusBadge enabled={Boolean(item?.enabled)} />
           )}
 
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              hideActiveView && { marginLeft: 'auto' },
+            ]}
+          >
             {isAddToCart && (
               <AddToCart
                 selectedOrder={lineData || item}
