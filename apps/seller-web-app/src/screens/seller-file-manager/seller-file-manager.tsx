@@ -72,7 +72,7 @@ export const ZoFileManager: React.FC = () => {
       <AddTagsDrawer
         open={addTagsDrawerOpen}
         onClose={() => {
-          if (areTagsBeingAdded) {
+          if (!areTagsBeingAdded) {
             setAddTagsDrawerOpen(false);
             setSelectedTags([]);
           }
