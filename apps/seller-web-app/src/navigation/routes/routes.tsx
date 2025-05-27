@@ -95,13 +95,11 @@ function Routes() {
           debug: true,
           track_pageview: true,
           persistence: 'localStorage',
-        })
-        .then(() => {
-          mixpanel.people.set({
+        });
+        mixpanel.people.set({
             user_id: userData?.id,
             email: userData?.email,
             name: userData?.firstName + ' ' + userData?.lastName,
-          });
         });
     }
   }, [workspaceId, isAuthenticated]);
