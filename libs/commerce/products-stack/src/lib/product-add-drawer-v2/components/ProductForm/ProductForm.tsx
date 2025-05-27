@@ -301,23 +301,26 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             </Tooltip>
           ) : null}
           <Tooltip title="Close" arrow>
-            {/* <img
-                        src={SHARED_SVGS.CloseIconNew}
-                        alt=""
-                        onClick={onClose}
-                        className="product-details-header-close-icon"
-                      /> */}
             <div
               className={`product-form-header-right-close-button${
-                [4, 6, 9, 10].includes(currentTourStepIndex) ? '-disabled' : ''
+                [4, 9, 10].includes(currentTourStepIndex) ? '-disabled' : ''
               } tour-product-drawer-close-icon`}
               onClick={() => {
-                ![4, 6, 9, 10].includes(currentTourStepIndex) && onCancel();
                 if (isTourActive) {
-                  [4, 6].includes(currentTourStepIndex) &&
-                    dispatch(
-                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                    );
+                  if (![4, 9, 10].includes(currentTourStepIndex)) {
+                    onCancel();
+                    if (currentTourStepIndex === 6) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (tour) => tour.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                    }
+                  }
+                } else {
+                  onCancel();
                 }
               }}
             >
@@ -667,7 +670,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             onClick={() => {
               if (isTourActive) {
                 if (currentTourStepIndex === 4) {
-                  dispatch(updateActiveTourTooltipIndex(8));
+                  dispatch(updateActiveTourTooltipIndex(7));
                 }
                 if ([9, 10].includes(currentTourStepIndex)) {
                   onCancel();
@@ -676,10 +679,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   );
                   dispatch(updateShowChecklistCompletionModal(2));
                 }
-                const checklistItemId = tourDataFromFirebase?.find(
-                  (tour) => tour.order === activeChecklistItemIndex
-                )?.id;
-                checklistItemId && updateTourProgress(checklistItemId);
+                if ([4, 9, 10].includes(currentTourStepIndex)) {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                }
               } else {
                 onCancel();
               }
