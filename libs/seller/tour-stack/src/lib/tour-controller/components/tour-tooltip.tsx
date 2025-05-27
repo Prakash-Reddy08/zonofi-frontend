@@ -28,7 +28,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
         {!(step?.data?.tooltip && !step?.data?.showBorder) && (
           <div className="tour-guide-popup-container-border" />
         )}
-        {!step?.data?.tooltip && (
+        {step?.data?.step && step?.data?.totalSteps && (
           <div className="tour-guide-popup-container-header">
             <span className="primary-font-semibold tour-guide-popup-container-header-steps">
               STEP {step?.data?.step}/{step?.data?.totalSteps}

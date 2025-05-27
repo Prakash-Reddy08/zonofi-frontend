@@ -475,5 +475,6 @@ export const useErpDataSyncList = () => {
     onRefreshList,
     openConfigModal,
     toggleConfigModal,
+    getStatusTag,
   };
 };
