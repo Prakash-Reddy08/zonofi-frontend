@@ -23,6 +23,7 @@ export const ZoFileManager: React.FC = () => {
   const {
     files,
     folderChain,
+    fileActions,
     handleFileAction,
     addTagsDrawerOpen,
     setAddTagsDrawerOpen,
@@ -52,21 +53,7 @@ export const ZoFileManager: React.FC = () => {
           folderChain={folderChain}
           onFileAction={handleFileAction}
           disableDefaultFileActions={true}
-          fileActions={[
-            ChonkyActions.EnableGridView,
-            ChonkyActions.EnableCompactView,
-            ChonkyActions.EnableListView,
-            UploadFileAction,
-            UploadFolderAction,
-            CreateFolderAction,
-            AddTagsAction,
-            ChonkyActions.SelectAllFiles,
-            ChonkyActions.ClearSelection,
-            ChonkyActions.DeleteFiles,
-            ChonkyActions.DownloadFiles,
-            ChonkyActions.MoveFiles,
-            ChonkyActions.KeyboardClickFile,
-          ]}
+          fileActions={fileActions}
         >
           <FileNavbar />
           <div className="seller-file-manager-body-toolbar">
