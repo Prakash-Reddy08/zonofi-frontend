@@ -18,6 +18,7 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
   finService,
+  CustomBeacon,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -712,6 +713,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           }
         ) : (
           <div
+            style={{ position: 'relative' }}
             onClick={() => {
               console.log('product678 this case is clicked', product);
               isTourActive &&
@@ -722,6 +724,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             }}
           >
             {product?.sku}
+            {activeTourTooltipIndex === 1 && isTourActive && index === 0 && (
+              <CustomBeacon style={{ top: '15%', left: '120%' }} />
+            )}
           </div>
         ),
         skuCodeSelection: {
