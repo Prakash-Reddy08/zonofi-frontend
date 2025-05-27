@@ -89,10 +89,7 @@ export const useZoFileManager = () => {
 
   const fileActions = useMemo(() => {
     return [
-      ChonkyActions.SelectAllFiles,
-      ChonkyActions.ClearSelection,
-      ChonkyActions.DeleteFiles,
-      ChonkyActions.MoveFiles,
+      ChonkyActions.EnableGridView,
       ChonkyActions.EnableCompactView,
       ChonkyActions.EnableListView,
       ChonkyActions.KeyboardClickFile,
@@ -100,6 +97,10 @@ export const useZoFileManager = () => {
       UploadFileAction,
       UploadFolderAction,
       CreateFolderAction,
+      ChonkyActions.SelectAllFiles,
+      ChonkyActions.ClearSelection,
+      ChonkyActions.DeleteFiles,
+      ChonkyActions.MoveFiles,
       ChonkyActions.DownloadFiles,
     ];
   }, [AddTagsAction, UploadFileAction, UploadFolderAction, CreateFolderAction]);
