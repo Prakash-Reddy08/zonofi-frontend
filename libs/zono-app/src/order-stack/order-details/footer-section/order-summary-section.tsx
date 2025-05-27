@@ -23,7 +23,7 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
 }) => (
   <View style={styles.container}>
     <TouchableEvent onPress={onShowOrderSummary}>
-      <Text style={styles.summaryText}>{Strings.VIEW_ORDER_SUMMARY}</Text>
+      <Text style={styles.textStyle}>{Strings.VIEW_ORDER_SUMMARY}</Text>
     </TouchableEvent>
     {isUserPermittedToEditPrice && (
       <>
@@ -33,7 +33,7 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
             onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER)
           }
         >
-          <Text style={styles.discountText}>
+          <Text style={styles.textStyle}>
             {`+${Strings.ADD_ORDER_LEVEL_DISC}`}
           </Text>
         </TouchableEvent>
@@ -46,10 +46,10 @@ const styles = StyleSheet.create({
   container: {
     ...globalStyles.flexRowAlCenterJcCenter,
     ...globalStyles.gap4,
-    ...globalStyles.pV8,
+    ...globalStyles.pV10,
   },
-  summaryText: {
-    ...globalStyles.ttHovesMedium10,
+  textStyle: {
+    ...globalStyles.ttHovesDemiBold10,
     color: colors.lightTheme.brandiesBlue,
   },
   divider: {
@@ -57,9 +57,5 @@ const styles = StyleSheet.create({
     height: 10,
     width: 1,
     backgroundColor: colors.lightTheme.midGrey,
-  },
-  discountText: {
-    ...globalStyles.ttHovesMedium10,
-    color: colors.lightTheme.brandiesBlue,
-  },
+  }
 });

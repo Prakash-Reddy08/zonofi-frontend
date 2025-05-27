@@ -221,6 +221,7 @@ export const OrderDetailsEditScreen: React.FC<
   const showAddProductModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showAddProductModal();
   }, []);
+
   const showDiscountModal = () => {
     orderDetailsEditModalGroupRef?.current?.showDiscountModal();
   };
@@ -257,6 +258,7 @@ export const OrderDetailsEditScreen: React.FC<
     setOrderDiscountType(discountType);
     showDiscountModal();
   };
+
   const onOpenOrderLineDetailModal = (line: ComOrderDataLine) => {
     setSelectedLine(line);
     showOrderLineDetailModal();
