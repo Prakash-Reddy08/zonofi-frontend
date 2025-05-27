@@ -3,7 +3,7 @@ import React from 'react';
 import {
   addToken,
   AssignRouterCustomer,
-  CustomerData,
+  Channel,
 } from '@zonofi/seller-rtk-store';
 import { useAssignSegmentsAndRoutes } from '../hooks/useAssignSegmentsAndRoutes';
 import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
@@ -18,10 +18,24 @@ interface AssignSegmentsAndRoutesProps {
   type: 'assign' | 'remove';
   onClose: () => void;
   tab?: number;
+  onSave?: ({
+    selectedRoutes,
+    selectedSegments,
+  }: {
+    selectedSegments: Channel[];
+    selectedRoutes: Channel[];
+  }) => void;
 }
 export const AssignSegmentsAndRoutes: React.FC<
   AssignSegmentsAndRoutesProps
-> = ({ selectedCustomers, refreshCustomerScreen, onClose, type, tab }) => {
+> = ({
+  selectedCustomers,
+  refreshCustomerScreen,
+  onClose,
+  type,
+  tab,
+  onSave,
+}) => {
   const {
     clearAllSelected,
     routes,
@@ -45,6 +59,7 @@ export const AssignSegmentsAndRoutes: React.FC<
     refreshCustomerScreen,
     tab,
     onClose,
+    onSave,
   });
   console.log('routes: ', routes?.subFolders, routes?.channels);
   console.log(

@@ -570,6 +570,14 @@ export interface ListMessageBotsRequest {
   includeScheduleOptions?: boolean;
 }
 
+export interface ScheduleOptions {
+  occurrence: 'one-off' | 'recurring';
+  startDate: string;
+  endDate: string;
+  rateUnit: RateUnit;
+  rateValue: number;
+  recurringType: 'rate' | 'cron';
+}
 export interface ListMessageBotsResponse {
   data: ListMessageBotsData[];
   meta: {
@@ -603,6 +611,7 @@ export interface ListMessageBotsData {
     dropRate: number;
     timeFilter: string;
   };
+  scheduleOptions?: ScheduleOptions;
 }
 
 export interface MessageBotSettings {
