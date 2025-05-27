@@ -62,28 +62,33 @@ export const AddOrderDiscountModal = React.forwardRef(
     const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
     const [error, setError] = React.useState('');
     const insets = useSafeAreaInsets();
+
     const handleClosePress = useCallback(() => {
       ref?.current?.close();
       setDiscountType(DiscountType.PERCENT);
 
       if (
         !isUndefined(orderLevelDiscount) &&
-        !isEmpty(orderLevelDiscount?.discount)
+        !isEmpty(orderLevelDiscount?.discount) &&
+        orderDiscountType === OrderDiscountLevel.ORDER
       ) {
         setDiscountValue(String(orderLevelDiscount?.discount));
       } else {
         setDiscountValue('');
       }
-    }, [orderLevelDiscount]);
+    }, [orderLevelDiscount, orderDiscountType]);
 
     useEffect(() => {
       if (
         !isUndefined(orderLevelDiscount) &&
-        !isEmpty(orderLevelDiscount?.discount)
+        !isEmpty(orderLevelDiscount?.discount) &&
+        orderDiscountType === OrderDiscountLevel.ORDER
       ) {
         setDiscountValue(String(orderLevelDiscount?.discount));
+      } else {
+        setDiscountValue('');
       }
-    }, [orderLevelDiscount]);
+    }, [orderLevelDiscount, orderDiscountType]);
 
     const maxDiscountValue = React.useMemo(() => {
       return orderDiscountType === OrderDiscountLevel.ITEM

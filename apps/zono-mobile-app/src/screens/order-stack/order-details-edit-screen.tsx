@@ -221,6 +221,7 @@ export const OrderDetailsEditScreen: React.FC<
   const showAddProductModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showAddProductModal();
   }, []);
+
   const showDiscountModal = () => {
     orderDetailsEditModalGroupRef?.current?.showDiscountModal();
   };
@@ -257,6 +258,7 @@ export const OrderDetailsEditScreen: React.FC<
     setOrderDiscountType(discountType);
     showDiscountModal();
   };
+
   const onOpenOrderLineDetailModal = (line: ComOrderDataLine) => {
     setSelectedLine(line);
     showOrderLineDetailModal();
@@ -304,7 +306,7 @@ export const OrderDetailsEditScreen: React.FC<
   const renderHeader = () => (
     <View>
       {isLoading ? (
-        <ListShimmerLoader paddingTop={16} listItemCount={1} />
+        <ListShimmerLoader listItemCount={1} />
       ) : (
         <>
           <OrderDetailSummaryCard
@@ -432,7 +434,7 @@ export const OrderDetailsEditScreen: React.FC<
         onRemapProduct={onRemapProduct}
         onApplyDiscount={onApplyDiscount}
         orderDiscountType={orderDiscountType}
-        selectedLine={selectedLine}
+        selectedLine={selectedLine as ComOrderDataLine}
         orderSummary={orderDetailsSummary}
         orderId={currentOrderId}
         getOrder={getOrder}

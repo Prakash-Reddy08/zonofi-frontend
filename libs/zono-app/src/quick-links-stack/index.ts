@@ -1,4 +1,3 @@
-export * from './products-info-card';
 export * from './schemes-info-card';
 export * from '../common/actions-header';
 export * from './attendance-history-card';
