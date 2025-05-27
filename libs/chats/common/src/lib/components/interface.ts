@@ -1,4 +1,5 @@
 import { MessageEnvelope } from '@zonofi/common';
+import { DocumentRequest } from '@zonofi/seller-rtk-store';
 
 // CONVERSATION
 export interface ConversationProps {
@@ -102,8 +103,8 @@ export interface MessageTemplateProps {
 export interface FileParams {
   link?: string;
   filename?: string;
-  fileName?: string;
   caption?: string;
+  generateLinkParams?: Omit<DocumentRequest, 'workspaceId'>;
 }
 
 export interface ImageViewProps extends FileParams {
