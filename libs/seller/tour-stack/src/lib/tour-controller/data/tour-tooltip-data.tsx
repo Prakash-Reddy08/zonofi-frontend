@@ -762,15 +762,12 @@ export const TourTooltipData = (
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Edit Product
+              Close Edit Drawer
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Tap on a edit button to
-              <span className="primary-font-semibold">“edit product”.</span>
-              <br />
-              <br />
-              <span className="tour-guide-popup-container-content-description-note">
-                Note: Click on “Skip” to skip the step.
+              Tap on a close icon to
+              <span className="primary-font-semibold">
+                “close the edit product drawer”.
               </span>
             </span>
           </div>
