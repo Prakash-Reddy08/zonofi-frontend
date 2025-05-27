@@ -337,8 +337,8 @@ export const ProductEditCard: React.FC<Props> = ({
                     ref={addToOrderRef}
                     isDelete={false}
                     data={data}
-                    onSave={() => onSave}
-                    onDelete={() => onDelete}
+                    onSave={onSave}
+                    onDelete={onDelete}
                     onHandleFocus={onHandleAddToOrderFocus}
                   />
                 </View>

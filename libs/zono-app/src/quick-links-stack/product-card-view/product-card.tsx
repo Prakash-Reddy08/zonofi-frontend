@@ -252,8 +252,8 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
                 data={orderLine as ComOrderDataLine}
                 product={item}
                 isRemap={isRemap}
-                onSave={() => onSave}
-                onDelete={() => onDelete}
+                onSave={onSave}
+                onDelete={onDelete}
                 onAddNewProduct={onAddNewProduct}
                 onRemapProduct={onRemapProduct}
               />

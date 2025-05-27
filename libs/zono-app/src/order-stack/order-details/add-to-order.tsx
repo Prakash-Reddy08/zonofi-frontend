@@ -38,7 +38,6 @@ interface Props {
   isRemap?: boolean;
   isDelete?: boolean;
 }
-const INPUT_WIDTH = 36;
 const EMPTY_CART_LOADER_SIZE = 18;
 const CART_LOADER_SIZE = 20;
 export const AddToOrder = React.forwardRef(
@@ -153,13 +152,12 @@ export const AddToOrder = React.forwardRef(
                 }
                 style={[
                   globalStyles.ttHovesDemiBold16,
-                  globalStyles.padding0,
+                  globalStyles.pV0,
                   globalStyles.textAlignCenter,
                   {
                     color: isLoading
                       ? colors['lightTheme'].grey
                       : colors['lightTheme'].white,
-                    maxWidth: INPUT_WIDTH,
                   },
                 ]}
                 onFocus={() => onHandleFocus && onHandleFocus?.(true)}
