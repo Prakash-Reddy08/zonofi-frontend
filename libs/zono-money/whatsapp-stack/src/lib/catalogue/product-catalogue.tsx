@@ -106,11 +106,11 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
 
               {showStrikeThroughPrice ? (
                 <div className="product_item_pts_striked_container">
-                  <span className="product_item_pts_striked">
-                    {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
-                  </span>
                   <span className="product_item_pts">
                     {getFormattedAmount((item?.mrp ?? 0) / 100) ?? 0}
+                  </span>
+                  <span className="product_item_pts_striked">
+                    {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
                   </span>
                 </div>
               ) : (
