@@ -234,12 +234,18 @@ export function ZoSelect(props: SingleSelectProps) {
   return (
     <div
       className="zo-select-container font-regular"
-      style={{ ...customZoContainerStyle, width: '100%' }}
+      style={{ width: '100%', ...customZoContainerStyle }}
     >
       {title && (
         <span
-          className={titleClassName ? `${titleClassName}` : `select_title ${val ? 'active' : ''}`}
-          style={{ color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined }}
+          className={
+            titleClassName
+              ? `${titleClassName}`
+              : `select_title ${val ? 'active' : ''}`
+          }
+          style={{
+            color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined,
+          }}
         >
           {title}
           {required && <span className="select_asterisk">*</span>}
