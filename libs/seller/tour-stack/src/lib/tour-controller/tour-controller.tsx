@@ -22,7 +22,8 @@ export const TourController: React.FC = () => {
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
   const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
 
-  const { holdTourRun, joyrideRef, steps } = useTourController();
+  const { holdTourRun, setHoldTourRun, joyrideRef, steps } =
+    useTourController();
 
   console.log('run: ', isTourRunning && !holdTourRun);
   console.log('steps: ', steps);
@@ -57,6 +58,8 @@ export const TourController: React.FC = () => {
               dispatch(updateActiveTourTooltipIndex(index + 1));
             } else if (action === 'prev' && index > 0) {
               dispatch(updateActiveTourTooltipIndex(index - 1));
+            } else if (action === 'close' && status === 'running') {
+              setHoldTourRun(true);
             }
           } else if (type === 'tour:end') {
             if (status === 'finished') {
