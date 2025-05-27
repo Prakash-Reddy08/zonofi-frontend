@@ -116,7 +116,6 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
 
   return (
     <TouchableEvent
-      activeOpacity={0.6}
       style={[
         globalStyles.p12,
         globalStyles.mB8,
@@ -228,7 +227,12 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             <ProductStatusBadge enabled={Boolean(item?.enabled)} />
           )}
 
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              hideActiveView && { marginLeft: 'auto' },
+            ]}
+          >
             {isAddToCart && (
               <AddToCart
                 selectedOrder={lineData || item}
@@ -248,8 +252,8 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
                 data={orderLine as ComOrderDataLine}
                 product={item}
                 isRemap={isRemap}
-                onSave={() => onSave}
-                onDelete={() => onDelete}
+                onSave={onSave}
+                onDelete={onDelete}
                 onAddNewProduct={onAddNewProduct}
                 onRemapProduct={onRemapProduct}
               />
@@ -264,7 +268,6 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
                 />
               ) : (
                 <TouchableEvent
-                  activeOpacity={0.7}
                   style={[globalStyles.mH10]}
                   hitSlop={globalStyles.hitSlopStyle}
                   onPress={() => {

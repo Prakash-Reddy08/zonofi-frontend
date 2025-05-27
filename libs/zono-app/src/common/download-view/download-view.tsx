@@ -45,18 +45,16 @@ export const DownloadView: React.FC<DownloadViewProps> = (props) => {
             color={colors['lightTheme'].textSecondary}
           />
         </TouchableOpacity>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold18,
-            {
-              color: colors['lightTheme'].textPrimary,
-              right: ACTUAL_WIDTH / 2 - 126,
-            },
-            globalStyles.flex1,
-          ]}
-        >
-          {title}
-        </Text>
+        <View style={[globalStyles.centerItem]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold18,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {title}
+          </Text>
+        </View>
       </View>
       <Divider style={[globalStyles.divider, globalStyles.mV10]} />
       <FlatList

@@ -197,7 +197,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
           <View style={[headerTextStyle]}>
             <TouchableEvent
-              activeOpacity={0.7}
               style={[extraHeaderTextStyle]}
               onPress={() => onHeaderTextPress?.()}
               disabled={isHeaderDisable}
@@ -290,7 +289,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             )}
             {onSearchClick && (
               <TouchableEvent
-                activeOpacity={0.7}
                 eventType={TrackEventType.SEARCH}
                 onPress={() => onSearchClick?.()}
               >
@@ -345,7 +343,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             )}
             {onCalendarClick && (
               <TouchableEvent
-                activeOpacity={0.7}
                 onPress={() => onCalendarClick?.()}
                 eventType={TrackEventType.CLICK_CALENDAR}
               >

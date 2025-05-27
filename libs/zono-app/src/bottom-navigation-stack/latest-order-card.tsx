@@ -1,11 +1,3 @@
-import { getCalculatedAmount } from '@zonofi/common';
-import {
-  OrderData,
-  OrderImportSourceEnum,
-  TrackEventType,
-} from '@zonofi/seller-rtk-store';
-import { camelCase, isEmpty, startCase } from 'lodash';
-import moment from 'moment';
 import React from 'react';
 import {
   StyleProp,
@@ -14,6 +6,14 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { getCalculatedAmount } from '@zonofi/common';
+import {
+  OrderData,
+  OrderImportSourceEnum,
+  TrackEventType,
+} from '@zonofi/seller-rtk-store';
+import { camelCase, isEmpty, startCase } from 'lodash';
+import moment from 'moment';
 import { SVGS } from '../assets';
 import { Divider, getOrderSvg, ListShimmerLoader, Text } from '../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
@@ -170,25 +170,44 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   </View>
                 </View>
               </View>
-              <View style={globalStyles.gap4}>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                      maxWidth: ACTUAL_WIDTH * 0.5,
-                    },
-                  ]}
-                >
-                  {startCase(
-                    camelCase(
-                      orderItem?.customerFirmName ||
-                        orderItem?.customerName ||
-                        Strings.NOT_AVAILABLE
-                    )
-                  )}
-                </Text>
+              <View style={[globalStyles.gap4, globalStyles.flex1]}>
+                <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      globalStyles.flexShrink1,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {startCase(
+                      camelCase(
+                        orderItem?.customerFirmName ||
+                          orderItem?.customerName ||
+                          Strings.NOT_AVAILABLE
+                      )
+                    )}
+                  </Text>
+
+                  <Text
+                    style={[
+                      globalStyles.pH8,
+                      globalStyles.pV2,
+                      globalStyles.borderRd4,
+                      globalStyles.flexWrap,
+                      globalStyles.ttHovesMedium12,
+                      {
+                        maxWidth: ACTUAL_WIDTH * 0.3,
+                        color: orderStyle.text,
+                        backgroundColor: !isEmpty(orderItem?.status)
+                          ? orderStyle.backgroundColor
+                          : colors['lightTheme'].transparent,
+                      },
+                    ]}
+                  >
+                    {getOrderStatus(orderItem?.status as string)}
+                  </Text>
+                </View>
+
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
@@ -202,25 +221,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 </Text>
               </View>
             </View>
-
-            <Text
-              style={[
-                globalStyles.pH8,
-                globalStyles.pV2,
-                globalStyles.borderRd4,
-                globalStyles.flexWrap,
-                globalStyles.ttHovesMedium12,
-                {
-                  maxWidth: ACTUAL_WIDTH * 0.3,
-                  color: orderStyle.text,
-                  backgroundColor: !isEmpty(orderItem?.status)
-                    ? orderStyle.backgroundColor
-                    : colors['lightTheme'].transparent,
-                },
-              ]}
-            >
-              {getOrderStatus(String(orderItem?.status))}
-            </Text>
           </View>
         </View>
       }

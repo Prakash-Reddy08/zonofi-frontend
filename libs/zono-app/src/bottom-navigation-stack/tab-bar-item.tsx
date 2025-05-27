@@ -63,7 +63,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
 
   return (
     <TouchableEvent
-      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityState={isFocused ? { selected: true } : {}}
       accessibilityLabel={options.tabBarAccessibilityLabel}

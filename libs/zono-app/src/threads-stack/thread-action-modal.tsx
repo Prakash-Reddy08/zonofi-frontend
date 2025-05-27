@@ -127,7 +127,6 @@ export const ThreadActionModal = React.forwardRef(
                   </View>
                 ) : (
                   <TouchableEvent
-                    activeOpacity={0.7}
                     onPress={item?.onPress}
                     eventType={item?.eventType}
                     style={[
