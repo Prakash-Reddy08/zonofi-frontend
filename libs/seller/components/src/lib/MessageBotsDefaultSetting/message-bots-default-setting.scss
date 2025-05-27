@@ -96,6 +96,30 @@
         gap: 16px;
       }
     }
+    &-audience-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    &-audience-tag {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background-color: #ebf6fd;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+
+      img {
+        cursor: pointer;
+      }
+    }
+    &-audience-contents {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
   }
 
   &-options-menu {
@@ -121,4 +145,21 @@
 .custom-bot-setting-divider {
   height: 1px;
   background-color: #d9d9d9;
+}
+
+.empty-audience-state {
+  color: #595959;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.operator-section {
+  display: flex;
+  align-items: center;
+  .divider {
+    height: 1px;
+    background-color: #d9d9d9;
+    flex: 1;
+  }
 }

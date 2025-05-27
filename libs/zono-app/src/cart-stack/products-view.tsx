@@ -1,16 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductCard } from '../quick-links-stack';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
-import { ProductVariants } from '@zonofi/seller-rtk-store';
+import {
+  MobileSiftScreen,
+  ProductVariants,
+  clearMobileAppliedFiltersByScreen,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
 import { colors, globalStyles } from '../styles';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { useGetProductsList } from '../hooks';
 import { QuickLinksStackParamList } from '../navigation';
 
@@ -47,6 +57,18 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.PRODUCTS,
+          })
+        );
+      };
+    }, [])
+  );
 
   useEffect(() => {
     if (

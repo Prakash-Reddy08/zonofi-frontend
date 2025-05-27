@@ -211,9 +211,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                       </td>
                       <td className="product-price primary-font-regular">
                         {/* {getFormattedAmount((productVariant?.price ?? 0) / 100)} */}
-                        {!_.isNaN(disc) &&
-                        discType !== 'buy_x_get_y_free' &&
-                        productVariant?.MRP &&
+                        {productVariant?.MRP &&
                         productVariant?.MRP > 0 &&
                         productVariant?.MRP > productVariant?.price ? (
                           <div
@@ -227,7 +225,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                           >
                             <span className="primary-font-regular">
                               {getFormattedAmount(
-                                Number(discountedPrice?.toFixed(2)) ?? 0
+                                (productVariant?.price ?? 0) / 100
                               )}
                             </span>
                             <span
@@ -241,7 +239,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                               }}
                             >
                               {getFormattedAmount(
-                                (productVariant?.price ?? 0) / 100
+                                (productVariant?.MRP ?? 0) / 100
                               )}
                             </span>
                           </div>

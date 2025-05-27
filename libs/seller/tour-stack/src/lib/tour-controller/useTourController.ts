@@ -61,8 +61,10 @@ export const useTourController = () => {
 
         const waitTime =
           (activeTourModuleIndex === 0 && activeTourTooltipIndex === 2) ||
-          (activeTourModuleIndex === 1 && activeTourTooltipIndex === 2)
-            ? 150
+          (activeTourModuleIndex === 0 && activeTourTooltipIndex === 8) ||
+          (activeTourModuleIndex === 1 && activeTourTooltipIndex === 2) ||
+          (activeTourModuleIndex === 1 && activeTourTooltipIndex === 9)
+            ? 120
             : 300;
 
         interval = setInterval(() => {

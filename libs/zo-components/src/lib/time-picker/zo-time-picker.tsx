@@ -148,6 +148,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <TimePicker
+        timeSteps={{ minutes: enableAllMinutes ? 1 : 5 }}
         label={label}
         disabled={disabled}
         open={!disabled && open}

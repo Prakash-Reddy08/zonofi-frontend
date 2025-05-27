@@ -6,8 +6,15 @@ import {
   getTagItem,
   colors,
   ThemeContext,
+  CustomBeacon,
 } from '@zonofi/shared';
-import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
+import {
+  getActiveTourTooltipIndex,
+  getIsTourActive,
+  ProductVariants,
+  SchemeTypes,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
@@ -48,6 +55,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   const categories = product?.categories || [];
   const visibleTags = categories.slice(0, visibleTagsCount);
   const moreTags = categories.slice(visibleTagsCount);
+
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   return (
     <div className="product-title-with-image" onClick={onClick}>
@@ -119,6 +129,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
         </span>
       </div>
+      {activeTourTooltipIndex === 1 && isTourActive && (
+        <CustomBeacon style={{ top: '37%', left: '70%' }} />
+      )}
     </div>
   );
 };

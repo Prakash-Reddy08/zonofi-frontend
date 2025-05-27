@@ -82,7 +82,7 @@ export const schemesApi = Api.injectEndpoints({
                 const mapping: Mappings<Schemes>[] = [
                   {
                     dataKey: 'cfa',
-                    idKey: 'id',
+                    idKey: 'cfaId',
                     valueKey: 'supplierName',
                     filterKey: ListFilterKeys.Cfa,
                   },

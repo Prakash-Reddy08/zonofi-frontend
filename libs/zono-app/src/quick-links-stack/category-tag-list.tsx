@@ -18,7 +18,6 @@ export const CategoryTagList: React.FC<CategoryProps> = ({
   const onPress = () => setIsExpanded((prev) => !prev);
   return (
     <TouchableEvent
-      activeOpacity={0.7}
       disabled={remaining <= 0}
       onPress={onPress}
       style={[

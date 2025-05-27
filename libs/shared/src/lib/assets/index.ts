@@ -565,6 +565,8 @@ import ConnectIcon from './svgs/connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 import ToggleOff from './svgs/toggle-off.svg';
 import ViewEye from './svgs/view-eye.svg';
+import CloseIconSmallGrey from './svgs/close-small-grey.svg';
+import Filter from './svgs/filter.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1140,6 +1142,8 @@ export const SHARED_SVGS = {
   CloseIconSmall,
   ToggleOff,
   ViewEye,
+  CloseIconSmallGrey,
+  Filter,
 };
 
 export * from './svgs/sidebar-icons';

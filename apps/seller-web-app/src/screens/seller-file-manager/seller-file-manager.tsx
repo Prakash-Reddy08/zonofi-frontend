@@ -11,6 +11,9 @@ import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import React from 'react';
 import './seller-file-manager.scss';
 import { useZoFileManager } from './hooks/use-zo-file-manager';
+import { AddTagsDrawer } from '@zonofi/seller-components';
+import { ZoToast } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
@@ -20,36 +23,37 @@ export const ZoFileManager: React.FC = () => {
   const {
     files,
     folderChain,
+    fileActions,
     handleFileAction,
+    addTagsDrawerOpen,
+    setAddTagsDrawerOpen,
     AddTagsAction,
     UploadFileAction,
     UploadFolderAction,
     CreateFolderAction,
     loading,
+    selectedTags,
+    setSelectedTags,
+    handleAddTags,
+    areTagsBeingAdded,
+    toastObj,
   } = useZoFileManager();
 
   return (
     <div className="seller-file-manager">
       <div className="seller-file-manager-body">
+        {loading && (
+          <div className="seller-file-manager-body-loading-overlay">
+            <div className="spinner" />
+          </div>
+        )}
         <FileBrowser
           instanceId={storyName}
           files={files}
           folderChain={folderChain}
           onFileAction={handleFileAction}
-          fileActions={[
-            ChonkyActions.SelectAllFiles,
-            ChonkyActions.ClearSelection,
-            ChonkyActions.DeleteFiles,
-            ChonkyActions.DownloadFiles,
-            ChonkyActions.EnableCompactView,
-            ChonkyActions.MoveFiles,
-            ChonkyActions.KeyboardClickFile,
-            AddTagsAction,
-            UploadFileAction,
-            ChonkyActions.EnableListView,
-            UploadFolderAction,
-            CreateFolderAction,
-          ]}
+          disableDefaultFileActions={true}
+          fileActions={fileActions}
         >
           <FileNavbar />
           <div className="seller-file-manager-body-toolbar">
@@ -59,6 +63,24 @@ export const ZoFileManager: React.FC = () => {
           <FileContextMenu />
         </FileBrowser>
       </div>
+      <AddTagsDrawer
+        open={addTagsDrawerOpen}
+        onClose={() => {
+          if (!areTagsBeingAdded) {
+            setAddTagsDrawerOpen(false);
+            setSelectedTags([]);
+          }
+        }}
+        selectedTags={selectedTags}
+        setSelectedTags={setSelectedTags}
+        onSave={handleAddTags}
+        isLoading={areTagsBeingAdded}
+      />
+      <ZoToast
+        displayToast={toastObj.displayToast}
+        toastMessage={toastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };
