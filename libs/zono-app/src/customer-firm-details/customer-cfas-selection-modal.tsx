@@ -19,6 +19,7 @@ import { colors, globalStyles } from '../styles';
 import { AddCustomerHeader } from '../sales-stack';
 import { Strings } from '../constants';
 import { CfaItemView } from './cfa-item-view';
+import { isIos } from '@zonofi/common';
 
 interface CustomerCFAsDivisionSelectionModalProps {
   onBackdropPress: () => void;
@@ -161,7 +162,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
           <View
             style={[
               globalStyles.posAbsolute,
-              globalStyles.posBottom10,
+              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
               globalStyles.posLeft16,
               globalStyles.posRight16,
             ]}
