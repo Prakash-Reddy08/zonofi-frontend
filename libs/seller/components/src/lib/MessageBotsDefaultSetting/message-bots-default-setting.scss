@@ -114,6 +114,11 @@
         cursor: pointer;
       }
     }
+    &-audience-contents {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
   }
 
   &-options-menu {

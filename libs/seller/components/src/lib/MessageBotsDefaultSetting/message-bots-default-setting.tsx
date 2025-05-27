@@ -35,6 +35,7 @@ import {
 } from '@dnd-kit/core';
 import { AudienceContainer } from './audience-container';
 import { AssignSegmentsAndRoutes } from '@zonofi/seller-design-system';
+import { DynamicSegments } from './dynamic-segments';
 
 const DraggableMenuItem = ({
   item,
@@ -158,11 +159,11 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     setEnableAudience,
     openModal,
     setOpenModal,
-    selectedCustomerSegments,
-    selectedRouteSegments,
-    setSelectedCustomerSegments,
-    setSelectedRouteSegments,
+    setSelectedSegments,
+    selectedSegments,
     handleRemoveSegment,
+    selectedDynamicSegments,
+    setSelectedDynamicSegments,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -278,51 +279,87 @@ export const MessageBotsDefaultSetting: React.FC = () => {
               onToggleSwitchButton={(val) => setEnableAudience(val)}
             >
               {enableAudience ? (
-                <AudienceContainer
-                  icon={''}
-                  onAdd={() => {
-                    setOpenModal({
-                      type: 'segments',
-                      isOpen: true,
-                    });
-                  }}
-                  onClear={() => {
-                    setSelectedCustomerSegments([]);
-                    setSelectedRouteSegments([]);
-                  }}
-                >
-                  {selectedCustomerSegments.length > 0 ||
-                  selectedRouteSegments.length > 0 ? (
-                    <div className="message-bots-default-setting-body-audience-tags">
-                      {[
-                        ...selectedCustomerSegments,
-                        ...selectedRouteSegments,
-                      ].map((item, index) => (
-                        <div
-                          className="message-bots-default-setting-body-audience-tag primary-font-regular"
-                          key={item.id || index}
-                        >
-                          {item.channelName}
-                          <img
-                            src={SHARED_SVGS.CloseIconSmallGrey}
-                            alt=""
-                            onClick={() => handleRemoveSegment(item.id)}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="empty-audience-state primary-font-regular seller-font-regular">
-                      <img
-                        src={SHARED_SVGS.InfoIcon}
-                        alt=""
-                        width={16}
-                        height={16}
-                      />{' '}
-                      No segments added
-                    </div>
-                  )}
-                </AudienceContainer>
+                <div className="message-bots-default-setting-body-audience-contents">
+                  <AudienceContainer
+                    icon={SHARED_SVGS.Filter}
+                    onAdd={() => {
+                      setOpenModal({
+                        type: 'segments',
+                        isOpen: true,
+                      });
+                    }}
+                    onClear={() => {
+                      setSelectedSegments([]);
+                    }}
+                  >
+                    {selectedSegments.length > 0 ? (
+                      <div className="message-bots-default-setting-body-audience-tags">
+                        {selectedSegments.map((item, index) => (
+                          <div
+                            className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                            key={item.id || index}
+                          >
+                            {item.name}
+                            <img
+                              src={SHARED_SVGS.CloseIconSmallGrey}
+                              alt=""
+                              onClick={() => handleRemoveSegment(item.id)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="empty-audience-state primary-font-regular seller-font-regular">
+                        <img
+                          src={SHARED_SVGS.InfoIcon}
+                          alt=""
+                          width={16}
+                          height={16}
+                        />{' '}
+                        No segments added
+                      </div>
+                    )}
+                  </AudienceContainer>
+                  <AudienceContainer
+                    icon={SHARED_SVGS.Filter}
+                    heading="Dynamic Segments"
+                    onAdd={() => {
+                      setOpenModal({
+                        type: 'dynamicSegments',
+                        isOpen: true,
+                      });
+                    }}
+                    onClear={() => {}}
+                  >
+                    {selectedDynamicSegments.length > 0 ? (
+                      <div className="message-bots-default-setting-body-audience-tags">
+                        {selectedDynamicSegments.map((item, index) => (
+                          <div
+                            className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                            key={item.id || index}
+                          >
+                            {item.name}
+                            <img
+                              src={SHARED_SVGS.CloseIconSmallGrey}
+                              alt=""
+                              onClick={() => handleRemoveSegment(item.id)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="empty-audience-state primary-font-regular seller-font-regular">
+                        <img
+                          src={SHARED_SVGS.InfoIcon}
+                          alt=""
+                          width={16}
+                          height={16}
+                        />{' '}
+                        No segments added
+                      </div>
+                    )}
+                  </AudienceContainer>
+                </div>
               ) : null}
             </MessageBotSettingContainer>
             <MessageBotSettingContainer
@@ -506,10 +543,34 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             type={'assign'}
             tab={0}
             onSave={({ selectedSegments, selectedRoutes }) => {
-              console.log(selectedSegments, selectedRoutes);
-              setSelectedCustomerSegments(selectedSegments);
-              setSelectedRouteSegments(selectedRoutes);
+              setSelectedSegments(
+                [...selectedSegments, ...selectedRoutes].map((item) => ({
+                  id: item.id,
+                  name: item.channelName,
+                }))
+              );
             }}
+          />
+        </DrawerWrapperNew>
+      )}
+      {openModal.type === 'dynamicSegments' && openModal.isOpen && (
+        <DrawerWrapperNew
+          open={true}
+          onClose={() => {
+            setOpenModal({
+              isOpen: false,
+              type: '',
+            });
+          }}
+          width={'40%'}
+        >
+          <DynamicSegments
+          // onClose={() => {
+          //   setOpenModal({
+          //     isOpen: false,
+          //     type: '',
+          //   });
+          // }}
           />
         </DrawerWrapperNew>
       )}

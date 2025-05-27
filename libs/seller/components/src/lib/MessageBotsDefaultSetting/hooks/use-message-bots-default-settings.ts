@@ -53,19 +53,21 @@ export const useMessageBotsDefaultSettings = () => {
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
   const [enableAudience, setEnableAudience] = useState(true);
+  const [selectedDynamicSegments, setSelectedDynamicSegments] = useState<
+    { id: string; name: string }[]
+  >([]);
   const [openModal, setOpenModal] = useState<{
-    type: 'segments' | 'customers' | '';
+    type: 'segments' | 'dynamicSegments' | 'customers' | '';
     isOpen: boolean;
   }>({
-    type: '',
-    isOpen: false,
+    type: 'dynamicSegments',
+    isOpen: true,
   });
-  const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
-    Channel[]
+  const [selectedSegments, setSelectedSegments] = useState<
+    { id: string; name: string }[]
   >([]);
-  const [selectedRouteSegments, setSelectedRouteSegments] = useState<Channel[]>(
-    []
-  );
+  const [audienceOperator, setAudienceOperator] =
+    useState<DefaultBotOperatorEnum>(DefaultBotOperatorEnum.AND);
   const [scheduleData, setScheduleData] = useState<ScheduleData>({
     startDate: null,
     startTime: null,
@@ -254,6 +256,13 @@ export const useMessageBotsDefaultSettings = () => {
               logicalOperator,
               comparisons: settingsOptions,
             },
+            settings: {
+              audience: {
+                segmentIds: [],
+                channelIds: selectedSegments,
+                operator: audienceOperator,
+              },
+            },
           },
         },
         ...(enableScheduling || enableRecurrence ? { scheduleOptions } : {}),
@@ -322,10 +331,7 @@ export const useMessageBotsDefaultSettings = () => {
   };
 
   const handleRemoveSegment = (id: string) => {
-    setSelectedRouteSegments((prev) => {
-      return prev.filter((item) => item.id !== id);
-    });
-    setSelectedCustomerSegments((prev) => {
+    setSelectedSegments((prev) => {
       return prev.filter((item) => item.id !== id);
     });
   };
@@ -392,6 +398,17 @@ export const useMessageBotsDefaultSettings = () => {
           });
         }
       }
+      if (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp?.settings
+          ?.audience
+      ) {
+        const audience =
+          fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
+            ?.settings?.audience;
+        const channelIds = audience?.channelIds || [];
+        setAudienceOperator(audience.operator);
+        setSelectedSegments(channelIds);
+      }
     }
   }, [fetchBotDetailsAPIResponse]);
 
@@ -446,10 +463,10 @@ export const useMessageBotsDefaultSettings = () => {
     setEnableAudience,
     openModal,
     setOpenModal,
-    selectedCustomerSegments,
-    setSelectedCustomerSegments,
-    selectedRouteSegments,
+    selectedSegments,
+    setSelectedSegments,
     handleRemoveSegment,
-    setSelectedRouteSegments,
+    selectedDynamicSegments,
+    setSelectedDynamicSegments,
   };
 };

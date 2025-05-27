@@ -626,6 +626,13 @@ export interface MessageBotSettings {
     };
     sessionExpiryTimeout: number;
     startConditionDescription?: string;
+    settings: {
+      audience: {
+        operator: DefaultBotOperatorEnum;
+        segmentIds: { id: string; name: string }[];
+        channelIds: { id: string; name: string }[];
+      };
+    };
   };
 }
 export interface AdditionalSetting {
@@ -670,6 +677,13 @@ export interface UpdateMessageBotSettingRequest {
         startCondition?: {
           logicalOperator: string;
           comparisons: DefaultBotSettingsOptionInfo[];
+        };
+        settings: {
+          audience: {
+            operator: DefaultBotOperatorEnum;
+            segmentIds: { id: string; name: string }[];
+            channelIds: { id: string; name: string }[];
+          };
         };
       };
       general?: {
