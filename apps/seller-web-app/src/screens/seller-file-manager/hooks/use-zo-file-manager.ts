@@ -33,6 +33,7 @@ export const useZoFileManager = () => {
   }>({ displayToast: false, toastMessage: '' });
   const [files, setFiles] = useState<FileArray>([]);
   const [loading, setLoading] = useState(false);
+  const [documentType, setDocumentType] = useState<string>('');
   const [fetchZoFilePrefixes] = useListZoFilePrefixesMutation();
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
   const [updateZoFileObjects] = useUpdateZoFileObjectsMutation();
@@ -241,61 +242,72 @@ export const useZoFileManager = () => {
   const handleUploadFile = async () => {
     const input = document.createElement('input');
     input.type = 'file';
+    input.multiple = true;
 
     input.onchange = async () => {
       if (!input.files || input.files.length === 0) return;
 
-      const file = input.files[0];
-      const path = folderPrefix.endsWith('/')
-        ? folderPrefix + file.name
-        : folderPrefix + '/' + file.name;
+      const filesArray = Array.from(input.files);
 
-      const uploadReq = [
-        {
+      const uploadReq = filesArray.map((file) => {
+        const path = folderPrefix.endsWith('/')
+          ? folderPrefix + file.name
+          : folderPrefix + '/' + file.name;
+
+        return {
           name: file.name,
           path,
           type: 'file',
-        },
-      ];
+        };
+      });
 
       try {
+        // Get presigned URLs for all files
         const response = await createZoFileObjects({
-          workspaceId: workspaceId,
+          workspaceId,
           uploadReq,
         }).unwrap();
 
-        const urlObj = response?.data[0];
-        if (!urlObj) throw new Error('No presigned URL returned');
+        const urlDataList = response?.data || [];
 
-        const uploadResponse = await fetch(urlObj.presignedUrl, {
-          method: 'PUT',
-          body: file,
-          headers: {
-            'Content-Type': file.type,
-          },
-        });
+        // Upload each file using its corresponding presigned URL
+        await Promise.all(
+          urlDataList.map(async (urlObj, index) => {
+            const file = filesArray[index];
+            const path = uploadReq[index].path;
 
-        if (!uploadResponse.ok) {
-          console.error(`Upload failed for ${file.name}`, uploadResponse);
-          throw new Error(`Upload failed for ${file.name}`);
-        }
+            const uploadResponse = await fetch(urlObj.presignedUrl, {
+              method: 'PUT',
+              body: file,
+              headers: {
+                'Content-Type': file.type,
+              },
+            });
 
-        if (path.includes('knowledge')) {
-          const request = [
-            {
-              action: 'assign_tag',
-              type: 'file',
-              path: path,
-              tags: ['knowledge'],
-            },
-          ];
+            if (!uploadResponse.ok) {
+              console.error(`Upload failed for ${file.name}`, uploadResponse);
+              throw new Error(`Upload failed for ${file.name}`);
+            }
 
-          updateZoFileObjectsReq({
-            workspaceId: workspaceId,
-            request: request,
-          });
-        }
-        console.log('File uploaded successfully.');
+            // Optionally assign 'knowledge' tag
+            if (path.includes('knowledge')) {
+              const request = [
+                {
+                  action: 'assign_tag',
+                  type: 'file',
+                  path,
+                  tags: ['knowledge'],
+                },
+              ];
+              await updateZoFileObjectsReq({
+                workspaceId,
+                request,
+              });
+            }
+          })
+        );
+
+        console.log('All files uploaded successfully.');
         const updatedFiles = await fetchZoFileContents(folderPrefix);
         setFiles(updatedFiles);
       } catch (err: any) {
@@ -355,6 +367,21 @@ export const useZoFileManager = () => {
   const handleTagActions = async (selectedFiles?: FileData[]) => {
     if (!selectedFiles || selectedFiles.length === 0) {
       alert('Please select one or more files/folders to tag.');
+      return;
+    }
+    const path = selectedFiles[0].id;
+    if (path.includes('products')) {
+      setDocumentType('products');
+    } else if (path.includes('invoices')) {
+      setDocumentType('invoices');
+    } else if (path.includes('payments')) {
+      setDocumentType('payments');
+    } else if (path.includes('dispatch')) {
+      setDocumentType('dispatch');
+    } else if (path.includes('knowledge')) {
+      setDocumentType('knowledge');
+    } else {
+      alert('Cannot add tag to this document type.');
       return;
     }
     setSelectedFiles(selectedFiles);
@@ -559,6 +586,7 @@ export const useZoFileManager = () => {
     selectedTags,
     setSelectedTags,
     handleAddTags,
+    documentType,
     CustomDownloadFiles,
     areTagsBeingAdded,
     toastObj,
