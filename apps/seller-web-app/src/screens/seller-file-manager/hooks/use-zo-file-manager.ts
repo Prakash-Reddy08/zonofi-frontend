@@ -36,6 +36,8 @@ export const useZoFileManager = () => {
   const [fetchZoFilePrefixes] = useListZoFilePrefixesMutation();
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
   const [updateZoFileObjects] = useUpdateZoFileObjectsMutation();
+  const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
+    useUpdateZoFileObjectsMutation();
 
   function joinPath(...parts: string[]) {
     return parts.filter(Boolean).join('/').replace(/\/+/g, '/');
@@ -159,6 +161,7 @@ export const useZoFileManager = () => {
     input.type = 'file';
     input.webkitdirectory = true;
     input.multiple = true;
+    let path;
 
     input.onchange = async () => {
       if (!input.files || input.files.length === 0) return;
@@ -173,6 +176,8 @@ export const useZoFileManager = () => {
         path: prefix + file.webkitRelativePath.replace(/\\/g, '/'), // preserve subfolders
         type: 'file',
       }));
+
+      path = uploadReq[0].path;
 
       try {
         const response = await createZoFileObjects({
@@ -206,6 +211,21 @@ export const useZoFileManager = () => {
           })
         );
 
+        if (path.includes('knowledge')) {
+          const request = [
+            {
+              action: 'assign_tag',
+              type: 'folder',
+              path: prefix,
+              tags: ['knowledge'],
+            },
+          ];
+
+          updateZoFileObjectsReq({
+            workspaceId: workspaceId,
+            request: request,
+          });
+        }
         console.log('All files uploaded successfully.');
         const updatedFiles = await fetchZoFileContents(folderPrefix);
         setFiles(updatedFiles);
@@ -260,6 +280,21 @@ export const useZoFileManager = () => {
           throw new Error(`Upload failed for ${file.name}`);
         }
 
+        if (path.includes('knowledge')) {
+          const request = [
+            {
+              action: 'assign_tag',
+              type: 'file',
+              path: path,
+              tags: ['knowledge'],
+            },
+          ];
+
+          updateZoFileObjectsReq({
+            workspaceId: workspaceId,
+            request: request,
+          });
+        }
         console.log('File uploaded successfully.');
         const updatedFiles = await fetchZoFileContents(folderPrefix);
         setFiles(updatedFiles);
@@ -489,6 +524,15 @@ export const useZoFileManager = () => {
       handleZoFileDelete,
     ]
   );
+
+  useEffect(() => {
+    if (updateZoFileObjectsRes?.isSuccess) {
+      if (!updateZoFileObjectsRes?.data) {
+        toast.error('Auto tag failed. Please tag the folder');
+        //do something
+      }
+    }
+  }, [updateZoFileObjectsRes]);
 
   useEffect(() => {
     fetchZoFileContents(folderPrefix)
