@@ -6,7 +6,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
-  ChannelMmeberInfo,
+  ChannelMemberInfo,
   SVGS,
   Strings,
   ThreadDetailSection,
@@ -158,7 +158,7 @@ export const MemberViewInfoScreen: React.FC<
         style={[globalStyles.mH12]}
         showsVerticalScrollIndicator={false}
       >
-        <ChannelMmeberInfo
+        <ChannelMemberInfo
           channelName={channelName}
           profilePic={profilePic}
           teamMember={!!role}

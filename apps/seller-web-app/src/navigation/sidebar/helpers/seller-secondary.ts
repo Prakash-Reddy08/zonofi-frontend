@@ -28,6 +28,7 @@ export const SecondarySidebar: Record<
       displayText: 'Campaign',
       icon: 'Campaign',
       section: 'section1',
+      trackFinEvent: 'campaign-list-view',
     },
     {
       key: 'customers',
@@ -36,6 +37,7 @@ export const SecondarySidebar: Record<
       displayText: 'Customers',
       icon: 'Customers',
       section: 'section1',
+      trackFinEvent: 'customer-list-view',
     },
     {
       key: 'products',
@@ -44,6 +46,7 @@ export const SecondarySidebar: Record<
       displayText: 'Products',
       icon: 'Products',
       section: 'section1',
+      trackFinEvent: 'product-list-view',
     },
     {
       key: 'orders',
@@ -255,6 +258,14 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Bank',
       path: ALL_ROUTES.BANK_DETAILS.path,
+    },
+    {
+      key: 'fileManager',
+      section: 'section2',
+      displayText: 'File Manager',
+      permissions: [],
+      icon: 'FileManager',
+      path: ALL_ROUTES.FILE_MANAGER.path,
     },
     {
       key: 'gstPortal',

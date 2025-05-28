@@ -1,17 +1,22 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CreateSchemeInitialState,
   DivisionDaum,
+  MultiToastType,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
   useGetProductsListMutation,
+  useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
+import dayjs from 'dayjs';
 
 const schemeInitialState = {
   schemeName: '',
@@ -42,6 +47,8 @@ export const useCreateScheme = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const productId = params?.get('id') || '';
+  const schemeId = params?.get('schemeId') || '';
+
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -50,7 +57,13 @@ export const useCreateScheme = () => {
     useCreateBuyXGetYMutation();
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
-  const [selectedProductId, setSelectedProductId] = useState<number>()
+  const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [selectedProductId, setSelectedProductId] = useState<number>();
+  const schemeFormRef = useRef(null);
+
+  const fromSchemes = _.isEmpty(productId);
+
+  const fromSchemeEdit = !_.isEmpty(schemeId);
 
   const getProductDetails = () => {
     productDetailsAPI({
@@ -60,7 +73,7 @@ export const useCreateScheme = () => {
         includeDivisions: true,
         includeCategoryCodesList: true,
         includeCfas: true,
-       productVariantId: selectedProductId || Number(productId),
+        productVariantId: selectedProductId || Number(productId),
       },
       params: {
         pageNo: 1,
@@ -91,13 +104,24 @@ export const useCreateScheme = () => {
       cfas: [],
       stateCodes: [],
     };
-    setCreateSchemeData(schemeInitialState_);
-  },[])
+    if (!fromSchemeEdit) {
+      setCreateSchemeData(schemeInitialState_);
+    }
+  }, []);
   useEffect(() => {
-    if (_.isEmpty(productId) || selectedProductId) {
+    if (!_.isEmpty(productId) || selectedProductId) {
       getProductDetails();
     }
   }, [selectedProductId, productId]);
+
+  useEffect(() => {
+    if (!_.isEmpty(schemeId)) {
+      schemeDetailsAPI({
+        principalWorkspaceId: selectedPrincipal.sellerId || workspaceId,
+        id: Number(schemeId),
+      });
+    }
+  }, [schemeId]);
 
   const onChange = (key: string, val: any) => {
     setCreateSchemeData((prevState) => {
@@ -111,7 +135,11 @@ export const useCreateScheme = () => {
   const onClose = () => {
     setCurrentStep('Details');
     setCreateSchemeData(schemeInitialState);
-    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+    if (fromSchemeEdit || fromSchemes) {
+      navigate(CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST);
+    } else {
+      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+    }
   };
 
   const onSubmit = () => {
@@ -194,7 +222,31 @@ export const useCreateScheme = () => {
   };
 
   useEffect(() => {
+
     if (createSchemeFreeProductResponse?.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: fromSchemeEdit
+            ? 'Scheme updated Successfully'
+            : 'Scheme Created Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      setCreateSchemeData(schemeInitialState);
+      onClose();
+    } else if (createSchemeFreeProductResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: fromSchemeEdit
+            ? 'Failed to update Scheme'
+            : 'Failed to create Scheme',
+          type: MultiToastType.ERROR,
+        })
+      );
       setCreateSchemeData(schemeInitialState);
       onClose();
     }
@@ -204,6 +256,29 @@ export const useCreateScheme = () => {
     if (createSchemeDiscountResponse?.isSuccess) {
       setCreateSchemeData(schemeInitialState);
       onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: fromSchemeEdit
+            ? 'Scheme updated Successfully'
+            : 'Scheme Created Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createSchemeDiscountResponse?.isError) {
+      setCreateSchemeData(schemeInitialState);
+      onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: fromSchemeEdit
+            ? 'Failed to update Scheme'
+            : 'Failed to create Scheme',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createSchemeDiscountResponse]);
 
@@ -245,7 +320,73 @@ export const useCreateScheme = () => {
     }
   };
 
-  const fromSchemes = _.isEmpty(productId)
+  const handleNextClick = () => {
+    if (schemeFormRef.current) {
+      schemeFormRef.current.scrollTop = 0;
+    }
+  };
+
+  useEffect(() => {
+    if (schemeDetailsAPIResponse?.isSuccess && schemeDetailsAPIResponse?.data) {
+      const minOrderQuantity = schemeDetailsAPIResponse?.data?.slabs?.map(
+        (slab) =>
+          Number(
+            slab.args?.find(
+              (x) => x?.name === 'minimumQty' || x?.name === 'qtyXFrom'
+            )?.value
+          )
+      );
+      const maxOrderQuantity = schemeDetailsAPIResponse?.data?.slabs?.map(
+        (slab) =>
+          Number(
+            slab.args?.find(
+              (x) => x?.name === 'maximumQty' || x?.name === 'qtyXTo'
+            )?.value
+          )
+      );
+      const discountPercentage = schemeDetailsAPIResponse?.data?.slabs?.map(
+        (slab) => Number(slab.args?.find((x) => x?.name === 'discount')?.value)
+      );
+      const freeProduct = schemeDetailsAPIResponse?.data?.slabs?.map((slab) =>
+        Number(slab.args?.find((x) => x?.name === 'qtyY')?.value)
+      );
+
+      const productIds: string[] = schemeDetailsAPIResponse?.data
+        ?.productVariantIds
+        ? JSON.parse(schemeDetailsAPIResponse?.data?.productVariantIds)
+        : JSON.parse(schemeDetailsAPIResponse?.data?.variantIdsX);
+      setSelectedProductId(Number(productIds[0]));
+
+      const state = {
+        schemeName: schemeDetailsAPIResponse?.data?.name ?? '',
+        schemeCode: schemeDetailsAPIResponse?.data?.promotionCode ?? '',
+        schemeType:
+          schemeDetailsAPIResponse?.data?.promotionType === 'buy_x_get_y_free'
+            ? 'freeProduct'
+            : 'discount',
+        slabs: {
+          minOrderQuantity,
+          maxOrderQuantity,
+          freeProduct,
+          discountPercentage,
+        },
+        startDate: schemeDetailsAPIResponse?.data?.startsAt
+          ? dayjs(schemeDetailsAPIResponse?.data?.startsAt)
+          : '',
+        startTime: '',
+        endDate: schemeDetailsAPIResponse?.data?.endsAt
+          ? dayjs(schemeDetailsAPIResponse?.data?.endsAt)?.subtract(1, 'day')
+          : '',
+        endTime: '',
+        applySchemeFor: 'customers',
+        isSpecific: false,
+        customers: [],
+        cfas: [],
+        stateCodes: [],
+      };
+      setCreateSchemeData(state);
+    }
+  }, [schemeDetailsAPIResponse]);
 
   return {
     createSchemeData,
@@ -261,6 +402,9 @@ export const useCreateScheme = () => {
     getPrimaryButtonStatus,
     fromSchemes,
     setSelectedProductId,
-    selectedProductId
+    selectedProductId,
+    fromSchemeEdit,
+    handleNextClick,
+    schemeFormRef,
   };
 };

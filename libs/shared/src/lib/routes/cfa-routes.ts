@@ -71,6 +71,7 @@ export const CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
   CREATE_SCHEME_VIEW: (id: number) => `/admin/catalog/schemes/create?id=${id}`,
+  SCHEME_VIEW_DETAILS: (id: number) => `/admin/catalog/schemes/create?schemeId=${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/admin/orders/poFiles/${id}`,

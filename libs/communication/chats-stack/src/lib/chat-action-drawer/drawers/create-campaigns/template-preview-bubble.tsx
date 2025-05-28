@@ -125,11 +125,11 @@ export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
             {
               buttons: [
                 {
-                  url: 'https://stage.app.zono.money/{{1}}',
+                  url: 'https://mobile-qa.zotok.ai/{{1}}',
                   text: 'Book Order',
                   type: 'URL',
                   example: [
-                    'https://stage.app.zono.money/invite/sendpricelist',
+                    'https://mobile-qa.zotok.ai/invite/sendpricelist',
                   ],
                 },
               ],

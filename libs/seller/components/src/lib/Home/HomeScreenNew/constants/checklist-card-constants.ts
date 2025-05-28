@@ -9,6 +9,7 @@ export const mainChecklistItems = [
     imageKey: 'BuildCustomer',
     panel: 'panel1',
     initialChecklistItemToBeActive: 1,
+    checklistItems: [1, 2, 3],
   },
   {
     name: 'Create Your Digital Catalog',
@@ -18,24 +19,27 @@ export const mainChecklistItems = [
     imageKey: 'ManageCatalogue',
     panel: 'panel2',
     initialChecklistItemToBeActive: 4,
+    checklistItems: [4, 5, 6],
   },
   {
-    name: 'Set Up WABA',
+    name: 'Setup WABA',
     description:
       'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
-    buttonName: 'SetupWABA',
+    buttonName: 'Setup WABA',
     imageKey: 'SetupWABA',
     panel: 'panel3',
     initialChecklistItemToBeActive: 7,
+    checklistItems: [7, 8],
   },
   {
     name: 'Launch Your Campaign',
     description:
       'Select a product, customer list, and campaign template, then hit send. Publish across WhatsApp, Facebook, and Instagram from one platform.',
-    buttonName: 'Publish',
+    buttonName: 'Launch',
     imageKey: 'PublishCampaign',
     panel: 'panel4',
     initialChecklistItemToBeActive: 9,
+    checklistItems: [9, 10, 11],
   },
 ];
 

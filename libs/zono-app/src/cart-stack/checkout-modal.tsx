@@ -74,14 +74,6 @@ export const CheckoutModal = forwardRef(
   }
 );
 
-const styles = StyleSheet.create({
-  gradient: {
-    height: 90,
-    width: 90,
-    borderRadius: 45,
-  },
-});
-
 interface CheckoutModalBottomSheetViewProps {
   handleContentLayout: ({
     nativeEvent: {
@@ -126,8 +118,6 @@ const CheckoutModalBottomSheetView: React.FC<
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
 
   const selectedPos = useAppSelector(getSelectedPos);
-  const currPoFile = useAppSelector(getCurrentPOFile);
-  const selectedOrders = useAppSelector(getSelectedOrders);
 
   const importSource = Object.keys(orderType)[currentTabIndex];
 
@@ -144,10 +134,9 @@ const CheckoutModalBottomSheetView: React.FC<
       return [
         {
           highlight: false,
-          text: `${skuCount > 1 ? 'Total ' : ''}${Strings.X_PRODUCTS.replace(
-            'X',
-            skuCount?.toString()
-          )}${skuCount > 1 ? 's' : ''} ${Strings.WILL_CHECKOUT}`,
+          text: `${skuCount > 1 ? `${Strings.TOTAL} ` : ''}${Strings[
+            skuCount > 1 ? 'X_PRODUCTS' : 'X_PRODUCT'
+          ].replace('X', skuCount?.toString())} ${Strings.WILL_CHECKOUT}`,
         },
       ];
     } else {
@@ -258,7 +247,7 @@ const CheckoutModalBottomSheetView: React.FC<
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            Cancel
+            {Strings.CANCEL}
           </Text>
         </TouchableOpacity>
         <Divider style={[globalStyles.verticalDivider]} />
@@ -289,7 +278,7 @@ const CheckoutModalBottomSheetView: React.FC<
                 },
               ]}
             >
-              {variant === 'success' ? 'Check Out' : 'Delete'}
+              {variant === 'success' ? Strings.CHECK_OUT : Strings.DELETE}
             </Text>
           )}
         </TouchableOpacity>
@@ -297,3 +286,11 @@ const CheckoutModalBottomSheetView: React.FC<
     </BottomSheetView>
   );
 };
+
+const styles = StyleSheet.create({
+  gradient: {
+    height: 90,
+    width: 90,
+    borderRadius: 45,
+  },
+});

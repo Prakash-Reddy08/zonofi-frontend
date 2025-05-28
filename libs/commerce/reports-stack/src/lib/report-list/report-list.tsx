@@ -138,16 +138,9 @@ export const ReportList: React.FC<ReportListProps> = ({
           truncateValue={25}
         />
       ),
-      checkInStatus:
-        (
-          <span
-            style={{
-              color: checkInStatusMap[item?.checkinStatus]?.color,
-            }}
-          >
-            {checkInStatusMap[item?.checkinStatus]?.text}
-          </span>
-        ) ?? '-',
+      checkInStatus: (
+        <span>{checkInStatusMap[item?.checkinStatus]?.text ?? '-'}</span>
+      ),
       checkInTime: item?.isFooter
         ? ''
         : moment(item?.checkInDate).format('hh:mm A') ?? '-',

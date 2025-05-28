@@ -454,7 +454,9 @@ export const useCatalogScreen = () => {
             minOrderQty: product?.minOrderQty,
             pts: product?.price,
             ptr: product?.PTR,
+            mrp: product?.MRP,
             margin: product?.PTR - product?.price,
+            isActiveForOrderCfaIds: product?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -498,11 +500,17 @@ export const useCatalogScreen = () => {
       }
 
       if (searchKey?.length !== 0) {
-        productsToAdd?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
-
-        setProductsList((prevState) => {
-          return [...productsToAdd];
-        });
+        if (productsToAdd?.length === 0) return setIsEmpty(true);
+        setIsEmpty(false);
+        if (listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...productsToAdd];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...productsToAdd];
+          });
+        }
         return;
       } else {
         if (productsToAdd?.length === 0 && productsList?.length === 0) {
@@ -517,12 +525,14 @@ export const useCatalogScreen = () => {
       ) {
         setCategories(listProductsAPIResponse?.data?.categoryTree?.[0]);
       }
-      if (selectedCategories?.length === 0) {
+      if (
+        selectedCategories?.length === 0 &&
+        listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1
+      ) {
         setProductsList((prevState) => {
           return [...prevState, ...productsToAdd];
         });
       } else {
-        setIsEmpty(false);
         if (listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1) {
           setProductsList((prevState) => {
             return [...prevState, ...productsToAdd];
@@ -796,6 +806,8 @@ export const useCatalogScreen = () => {
             sku: pv?.sku,
             minOrderQty: pv?.minOrderQty,
             pts: pv?.price,
+            mrp: pv?.MRP,
+            isActiveForOrderCfaIds: pv?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -828,7 +840,10 @@ export const useCatalogScreen = () => {
           getCampaignProductsAPIResponse?.data?.data?.categoryTree?.[0]
         );
       }
-      if (selectedCategories?.length === 0) {
+      if (
+        selectedCategories?.length === 0 &&
+        getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1
+      ) {
         setProductsList((prevState) => {
           return [...prevState, ...newData];
         });
@@ -878,7 +893,9 @@ export const useCatalogScreen = () => {
             minOrderQty: item?.minOrderQty,
             pts: item?.price,
             ptr: item?.PTR,
+            mrp: item?.MRP,
             margin: item?.PTR - item?.price,
+            isActiveForOrderCfaIds: item?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -1092,6 +1109,8 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
+
+  console.log('products: ', productsList);
 
   return {
     showSearch,

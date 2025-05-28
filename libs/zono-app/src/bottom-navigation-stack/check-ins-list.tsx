@@ -5,7 +5,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import _, { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
@@ -66,7 +66,7 @@ export const CheckInsList: React.FC<CheckInsListProps> = ({
       renderItem={renderItem}
       ListEmptyComponent={() =>
         !isLoading &&
-        _.isEmpty(sortedData) && (
+        isEmpty(sortedData) && (
           <EmptyStateView
             icon={<SVGS.NoProduct />}
             headerText={Strings.NO_VISITS_FOUND}
@@ -194,7 +194,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
           />
           <HeaderWithSub
             header={Strings.ORDERS}
-            sub={ordersCount}
+            sub={ordersCount.toString()}
             headerFontStyle={[
               globalStyles.ttHovesMedium12,
               { color: colors['lightTheme'].textSecondary },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
 
 function formatDateTime(visitedDateTime: string) {
   if (!moment.utc(visitedDateTime).isValid()) {
-    return 'Invalid date and time'; // Or handle differently
+    return Strings.INVALID_DATE_TIME; // Or handle differently
   }
 
   return `${moment(visitedDateTime).format('MMMM D, h:mm a')}`;

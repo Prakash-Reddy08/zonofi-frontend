@@ -1,0 +1,103 @@
+import { Drawer } from '@mui/material';
+import { SHARED_SVGS } from '@zonofi/shared';
+import React from 'react';
+import './add-tags-drawer.scss';
+import { ZoButton } from '@zonofi/zo-components';
+
+interface AddTagsDrawerProps {
+  open: boolean;
+  selectedTags: string[];
+  onClose: () => void;
+  setSelectedTags: (val: string[]) => void;
+  onSave: () => void;
+  isLoading: boolean;
+}
+
+export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
+  open,
+  selectedTags,
+  onClose,
+  setSelectedTags,
+  onSave,
+  isLoading,
+}) => {
+  const tags = [
+    { label: 'Broucher', id: 'broucher' },
+    { label: 'Knowledge', id: 'knowledge' },
+    { label: 'Index', id: 'index' },
+    { label: 'User Guide', id: 'userguide' },
+    { label: 'Private', id: 'private' },
+  ];
+  return (
+    <Drawer
+      open={open}
+      onClose={onClose}
+      anchor="right"
+      PaperProps={{
+        sx: {
+          width: '30%',
+          overflowX: 'hidden',
+          zIndex: 999999,
+          display: 'flex',
+          flexDirection: 'column',
+        },
+      }}
+    >
+      <div className="add-tags-drawer">
+        <div className="add-tags-drawer-header primary-font-regular">
+          <span className="add-tags-drawer-header-text primary-font-semibold">
+            Add Tags
+          </span>
+          <img
+            src={SHARED_SVGS.CloseIconSmall}
+            alt=""
+            className="add-tags-drawer-header-icon"
+            onClick={onClose}
+          />
+        </div>
+        <div className="add-tags-drawer-body primary-font-regular">
+          <div className="add-tags-drawer-body-content">
+            {tags.map((item) => {
+              const isSelected = selectedTags.includes(item?.id);
+              return (
+                <div className="add-tags-drawer-body-content-item">
+                  <img
+                    src={
+                      isSelected
+                        ? SHARED_SVGS.CheckedBox
+                        : SHARED_SVGS.DefaultCheckboxNew
+                    }
+                    alt=""
+                    className="item-icon"
+                    onClick={() => {
+                      const tags = selectedTags?.includes(item?.id)
+                        ? selectedTags?.filter((id) => id !== item?.id)
+                        : [...selectedTags, item.id];
+                      setSelectedTags(tags);
+                    }}
+                  />
+                  <span className="item-text">{item?.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="add-tags-drawer-footer">
+          <ZoButton
+            label={'Cancel'}
+            onClick={onClose}
+            startIcon={<img src={SHARED_SVGS.CloseRed} alt="" />}
+            className="add-tags-drawer-footer-cancel"
+          />
+          <ZoButton
+            label={'Save'}
+            onClick={onSave}
+            isLoading={isLoading}
+            startIcon={<img src={SHARED_SVGS.CheckWhiteIcon} alt="" />}
+            className="add-tags-drawer-footer-save"
+          />
+        </div>
+      </div>
+    </Drawer>
+  );
+};

@@ -6,16 +6,16 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerListQuery,
-  useLazyGetCustomerListSearchQuery,
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
+  updateSearchKey,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  AssignAction,
   AvatarNameStatus,
   LinearGradientCard,
   SHARED_SVGS,
@@ -29,7 +29,6 @@ import {
   TableSkeleton,
 } from '@zonofi/shared';
 import {
-  AddMemberButton,
   AppliedSmartFilterView,
   CustomHeader,
   EmptyView,
@@ -74,10 +73,7 @@ export const AssignCustomerToTeamMember: React.FC<
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
-  const [fetchCustomerSearchList, customerSearchListRes] =
-    useLazyGetCustomerListSearchQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [showSearchCard, setShowSearchCard] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
 
@@ -228,90 +224,7 @@ export const AssignCustomerToTeamMember: React.FC<
       payloadObj = { ...payloadObj, onboardingStatus };
     }
 
-    const fetch =
-      eventType === 'searchTerm' ? fetchCustomerSearchList : fetchCustomers;
-    await fetch(payloadObj);
-  };
-  const renderSearchCard = (item: CustomerData, searchKey: string) => {
-    const text = item.isActive === 1 ? 'UNLOCKED' : 'LOCKED';
-    const iconName = item.isActive === 1 ? 'unlock' : 'lock';
-    const color = item.isActive === 1 ? '#00C17F' : '#C93532';
-    const getTag = (text: any, Icon?: JSX.Element, type?: boolean) => {
-      return (
-        <View
-          style={{
-            borderRadius: 2,
-            flexDirection: 'row',
-            justifyContent: 'space-around',
-            alignItems: 'center',
-            backgroundColor: type
-              ? 'rgba(100, 230, 186, 0.1)'
-              : 'rgba(232, 91, 73, 0.1)',
-            width: 75,
-            height: 18,
-            zIndex: 99999,
-            position: 'relative',
-          }}
-        >
-          {Icon}
-          <Text
-            style={{
-              fontSize: 10,
-              color: color,
-            }}
-            numberOfLines={2}
-            ellipsizeMode="tail"
-          >
-            {text}
-          </Text>
-        </View>
-      );
-    };
-    return (
-      <SearchCard
-        left={
-          <View style={{ height: 51 }}>
-            <Text
-              style={{
-                fontSize: 16,
-                paddingBottom: 8,
-                color: theme.text.primary,
-                fontWeight: '600',
-                height: 20,
-                marginTop: -4,
-              }}
-            >
-              {item.companyName}
-            </Text>
-            <View style={{ flexDirection: 'row', marginVertical: 5 }}>
-              {getTag(
-                text,
-                <Icon
-                  type={'evilicon'}
-                  name={iconName}
-                  size={14}
-                  color={color}
-                />,
-                item.isActive === 1 ? true : false
-              )}
-            </View>
-            <Text
-              style={{
-                fontSize: 12,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
-              }}
-            >{`${item?.customerCode ?? ''} | Mobile: ${
-              item?.mobile ?? ''
-            } | City: ${item?.cityName ?? ''}`}</Text>
-          </View>
-        }
-      />
-    );
-  };
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getCustomerData('keyEnter');
+    await fetchCustomers(payloadObj);
   };
 
   React.useEffect(() => {
@@ -547,13 +460,13 @@ export const AssignCustomerToTeamMember: React.FC<
             ],
           }}
           search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: customerSearchListRes?.data?.customers ?? [],
-            showSearchCard: showSearchCard,
-            isLoading: customerSearchListRes?.isLoading,
+            // handleKeyEnter: handleKeyEnter,
+            // isLoading: customerSearchListRes?.isLoading,
             placeholderText:
               'Search by Customer Name, Customer Code, Mobile Number',
+            onCancelSearch: () => {
+              dispatch(updateSearchKey(''));
+            },
           }}
         />
       </View>
@@ -592,7 +505,7 @@ export const AssignCustomerToTeamMember: React.FC<
           left={
             <Text
               style={{
-                color: '#ffffff',
+                color: theme.text.primary,
                 fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >{`${selectedIds.length} Customers Selected`}</Text>

@@ -30,7 +30,7 @@ export const OnboardingSlide: React.FC<OnboardingSlideProps> = ({
       >
         {image}
       </View>
-      <View style={{ flexDirection: 'row' }}>
+      <View style={[globalStyles.flexRow]}>
         <Text
           style={[
             globalStyles.ttHovesMedium20,

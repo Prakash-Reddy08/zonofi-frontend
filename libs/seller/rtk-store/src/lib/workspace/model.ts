@@ -178,7 +178,7 @@ export interface WorkspacePostRequest {
   principal?: string[];
 }
 
-export interface UploadWorkspaceDocumentRequest {
+export interface DocumentRequest {
   workspaceId: string;
   documentType: string;
   entityId?: string;
@@ -195,8 +195,6 @@ export interface DocumentResponse {
   sequenceNo: string;
   subType: string;
 }
-
-export type DocumentRequest = UploadWorkspaceDocumentRequest;
 
 export interface CreatePrincipalWorkspaceRequest {
   firstName: string;
@@ -280,7 +278,7 @@ export interface BillingAndPlanDetailsRequest {
 
 export interface BillingAndPlanDetailsResponse {
   planAndSubscriptionDetails: PlanAndSubscriptionDetails;
-  accountBalance: AccountBalance[];
+  accountBalance: AccountBalance;
   messageConsumption: MessageConsumption;
   orderConsumption: OrderConsumption;
 }

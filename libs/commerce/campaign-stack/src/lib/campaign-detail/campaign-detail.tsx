@@ -14,6 +14,9 @@ import {
   updateActionToastDataVisibility,
   MultiToastType,
   clearAppliedFilter,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
@@ -23,6 +26,7 @@ import { useProductsList } from './hooks/useProductsList';
 import { CampaignLatestInfoToast } from './views/campaign-latest-info-toast';
 import {
   Button,
+  CustomBeacon,
   CustomFooter,
   CustomSvg,
   SHARED_SVGS,
@@ -42,6 +46,9 @@ interface Customer {
 }
 
 export const CampaignDetail = () => {
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
+
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [removalSuccess, setRemovalSuccess] = useState(false);
 
@@ -129,7 +136,6 @@ export const CampaignDetail = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
-
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, [selectedTab]);
@@ -146,7 +152,7 @@ export const CampaignDetail = () => {
 
   return (
     <div
-      className="campaign-detail"
+      className="campaign-detail tour-campaign-detail"
       style={{
         ...(actionType === CampaignActionType.CAMPAIGN_EDIT ||
         actionType === CampaignActionType.CUSTOMER_EDIT ||
@@ -209,12 +215,31 @@ export const CampaignDetail = () => {
               <div className="campaign-analytics-header">
                 <div className="campaign-analytics-top">
                   <div className="campaign-analytics-analytics-ab-test">
-                    {tabs.map((tab) => (
+                    {tabs.map((tab, index) => (
                       <div
                         className={`campaign-analytics-tabs-view ${
-                          tab.tabName === selectedTab ? 'selected' : ''
-                        }`}
-                        onClick={() => setSelectedTab(tab.tabName)}
+                          tab.tabName === selectedTab ? 'selected' : ' '
+                        } 
+                        ${
+                          tab.tabName === 'Customers'
+                            ? ' tour-campaign-customer-tab '
+                            : ''
+                        }
+                        ${
+                          tab.tabName === 'Products'
+                            ? ' tour-campaign-product-tab '
+                            : ''
+                        }
+                        `}
+                        onClick={() => {
+                          setSelectedTab(tab.tabName);
+
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              activeTourTooltipIndex + 1
+                            )
+                          );
+                        }}
                       >
                         <CustomSvg
                           svg={tab.tabIcon}
@@ -230,6 +255,11 @@ export const CampaignDetail = () => {
                         <div className="campaign-tab-name primary-font-regular">
                           {tab.tabName}
                         </div>
+                        {isTourActive &&
+                          ((activeTourTooltipIndex === 3 && index === 1) ||
+                            (activeTourTooltipIndex === 5 && index === 2)) && (
+                            <CustomBeacon style={{ top: '90%', left: '60%' }} />
+                          )}
                       </div>
                     ))}
                   </div>

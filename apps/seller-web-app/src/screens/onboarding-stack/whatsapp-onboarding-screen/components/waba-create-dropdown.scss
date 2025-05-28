@@ -1,8 +1,8 @@
-.create-customer-pop-up {
-    position: absolute;
+.create-waba-pop-up {
+  position: absolute;
   top: 100%;
   right: 0;
-  left: auto;
+  left: 30%;
   background-color: white;
   border: 1px solid #ddd;
   border-radius: 4px;
@@ -10,34 +10,33 @@
   width: 250px;
   z-index: 1000;
   margin-top: 5px;
-  
-    background-color: rgb(255, 255, 255);
-    border-width: 1px;
-    border-color: rgb(223, 224, 224);
-    border-radius: 6px;
-    border-style: solid;
-    padding-top: 8px;
-    padding-bottom: 8px;
-  
-    &-item {
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 10px 16px;
-      flex-direction: row;
-    }
-  
-    &-item:hover {
-      background-color: #e8f4fb;
-    }
+
+  background-color: rgb(255, 255, 255);
+  border-width: 1px;
+  border-color: rgb(223, 224, 224);
+  border-radius: 6px;
+  border-style: solid;
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  &-item {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 16px;
+    flex-direction: row;
   }
 
-  .create-customer-button {
-    position: relative;
+  &-item:hover {
+    background-color: #e8f4fb;
   }
+}
 
-  .waba-dropdown-container {
-    position: relative;
-  }
-  
+.create-waba-button {
+  position: relative;
+}
+
+.waba-dropdown-container {
+  position: relative;
+}

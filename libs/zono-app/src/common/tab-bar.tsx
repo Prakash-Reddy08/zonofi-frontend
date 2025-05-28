@@ -109,7 +109,9 @@ export const TabBar = forwardRef(
               {
                 borderBottomWidth: 2,
                 borderBottomColor:
-                  index === activeTabIndex ? sliderTextColor : 'transparent',
+                  index === activeTabIndex
+                    ? sliderTextColor
+                    : colors['lightTheme'].transparent,
               },
             ]}
           >

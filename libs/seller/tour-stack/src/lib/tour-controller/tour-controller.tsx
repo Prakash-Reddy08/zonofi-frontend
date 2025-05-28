@@ -1,6 +1,6 @@
 import { Modal } from '@zonofi/shared';
 import Joyride from 'react-joyride';
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   dispatch,
   updateActiveTourTooltipIndex,
@@ -8,8 +8,6 @@ import {
   useAppSelector,
   getActiveTourTooltipIndex,
   getActiveTourModuleIndex,
-  getActiveChecklistItemIndex,
-  getTourDataFromFirbase,
   updateShowChecklistCompletionModal,
   getShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
@@ -17,40 +15,17 @@ import { TourToolip } from './components/tour-tooltip';
 import { TourCompletionModal } from './components/tour-completion-modal';
 import './tour-controller.scss';
 import { useTourController } from './useTourController';
-import { TourTooltipData } from './data/tour-tooltip-data';
 
 export const TourController: React.FC = () => {
   const isTourRunning = useAppSelector(getIsTourActive);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
-  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
-  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const openCompletionModal = useAppSelector(getShowChecklistCompletionModal);
 
-  const { holdTourRun, joyrideRef, waitForDrawer } = useTourController();
-
-  const steps = useMemo(() => {
-    console.log(
-      'steps data : ',
-      activeTourTooltipIndex,
-      activeTourModuleIndex,
-      TourTooltipData(
-        waitForDrawer,
-        activeTourTooltipIndex,
-        activeChecklistItemIndex,
-        tourDataFromFirebase
-      )[activeTourModuleIndex]
-    );
-    return TourTooltipData(
-      waitForDrawer,
-      activeTourTooltipIndex,
-      activeChecklistItemIndex,
-      tourDataFromFirebase
-    )[activeTourModuleIndex];
-  }, [waitForDrawer, activeTourTooltipIndex, activeTourModuleIndex]);
+  const { holdTourRun, setHoldTourRun, joyrideRef, steps } =
+    useTourController();
 
   console.log('run: ', isTourRunning && !holdTourRun);
-
   console.log('steps: ', steps);
 
   return (
@@ -83,6 +58,8 @@ export const TourController: React.FC = () => {
               dispatch(updateActiveTourTooltipIndex(index + 1));
             } else if (action === 'prev' && index > 0) {
               dispatch(updateActiveTourTooltipIndex(index - 1));
+            } else if (action === 'close' && status === 'running') {
+              setHoldTourRun(true);
             }
           } else if (type === 'tour:end') {
             if (status === 'finished') {

@@ -59,6 +59,7 @@ interface DualButtonProps {
   primary: ButtonProps;
   secondary?: ButtonProps;
   buttonStyles?: React.CSSProperties;
+  customClassName?: string;
 }
 
 export const DualButton = (props: DualButtonProps) => {
@@ -77,6 +78,7 @@ export const DualButton = (props: DualButtonProps) => {
         gap: '12px',
         ...(props?.buttonStyles ? props?.buttonStyles : {}),
       }}
+      className={props?.customClassName || ''}
     >
       {/* {primary.isLoading  && <LoadingSpinner size={'small'} /> } */}
       {/* uploading customers */}

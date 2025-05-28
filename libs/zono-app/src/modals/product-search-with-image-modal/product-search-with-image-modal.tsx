@@ -51,7 +51,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Image size should be less than 2MB!',
+          message: Strings.IMAGE_SIZE_LIMIT,
           responseStatus: '',
           type: ErrorVariants.DANGER,
         })

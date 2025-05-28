@@ -93,38 +93,7 @@ export const useWabaTemplate = () => {
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
   console.log('selected Tab : ', selectedTab);
 
-  const defaultWabaTemplateResponse: WabaTemplateResponse = {
-    id: '',
-    createdDate: '',
-    updatedDate: '',
-    workspaceId: '',
-    wabaId: '',
-    whatsappPhoneNoId: null,
-    whatsappPhoneNo: '',
-    namespaceId: null,
-    userToken: '',
-    provider: '',
-    sid: null,
-    qualityRating: null,
-    messageLimit: null,
-    isDefault: false,
-    active: false,
-    status: '',
-    displayName: '',
-    profilePic: null,
-    projectId: '',
-    branch: '',
-    tag: '',
-    esLinkID: null,
-    info: null,
-    wabaTemplates: [],
-    pagination: {
-      total: 0,
-      page: 0,
-      limit: 0,
-      totalPages: 0,
-    },
-  };
+
 
   const navigate = useNavigate();
 

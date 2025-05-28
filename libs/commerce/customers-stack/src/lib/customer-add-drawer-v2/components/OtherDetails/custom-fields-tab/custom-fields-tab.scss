@@ -61,6 +61,7 @@
 
           &-item {
             @include flexGap(row, 8px);
+            align-items: center;
 
             &-checkbox {
               width: 20px;
@@ -79,7 +80,7 @@
         @include flexGap(column, 4px);
 
         &-header {
-          font-size: 12px;
+          font-size: 14px;
           color: #262626;
           line-height: 16px;
         }

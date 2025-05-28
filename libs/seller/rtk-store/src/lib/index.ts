@@ -56,3 +56,4 @@ export * from './waha';
 export * from './trip';
 export * from './survey';
 export * from './tour';
+export * from './file-manager';

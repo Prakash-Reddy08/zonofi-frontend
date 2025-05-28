@@ -4,7 +4,6 @@ import {
   useLazySearchCustomerQuery,
   getWorkspaceId,
   AssignedTeamMemberAction,
-  useAddCustomersMutation,
   dispatch,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
@@ -83,7 +82,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
 
-  const [isHovered, setIsHovered] = useState(false);
   // const [updateCustomerAPI, updateCustomerAPIResponse] =
   //   useAddCustomersMutation();
 
@@ -93,10 +91,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     return input.map(({ salesOrg, cfaCode, divisions }) => ({
       salesOrg,
       cfaCode,
-      divisionCodes: divisions.map(d => ({ code: d.code })),
+      divisionCodes: divisions.map((d) => ({ code: d.code })),
     }));
   };
-  
+
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
     let requestObject: any = {
@@ -136,7 +134,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         isActive: data?.invite?.isActive,
         status: data?.invite?.status,
         cfaDetails: data?.cfa,
-        customerCfaDivisionCodes:transform(data?.cfa),
+        customerCfaDivisionCodes: transform(data?.cfa),
         creditLimitPeriod: data?.creditLimitPeriod,
         creditLimit: data?.grossCreditLimit,
         language: data?.languageCode
@@ -159,8 +157,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       setIsLoading(false);
     }
   };
-
-  
 
   const tabs = [
     {
@@ -203,18 +199,13 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       tabView: (
         <CustomFieldsView
           attributeValues={customerDetails?.attributeValues || {}}
+          editCustomer={() => {
+            onClickEdit && onClickEdit(selectedId, customerCode ?? '');
+          }}
         />
       ),
     },
   ];
-
-  const handlePressIn = () => {
-    setIsHovered(true);
-  };
-
-  const handlePressOut = () => {
-    setIsHovered(false);
-  };
 
   useEffect(() => {
     if (open) {
@@ -351,64 +342,87 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 display: 'flex',
                 gap: '8px',
                 alignItems: 'center',
+                boxSizing: 'border-box',
               }}
             >
               {onClickEdit ? (
-                <div className="customer-details-drawer-edit-icon">
+                <div
+                  className={`customer-details-drawer-edit-icon ${
+                    [2, 5].includes(currentTourStepIndex) && isTourActive
+                      ? 'customer-details-drawer-edit-icon-disabled'
+                      : ''
+                  }`}
+                  onClick={() => {
+                    if (isTourActive) {
+                      if (![2, 5].includes(currentTourStepIndex)) {
+                        currentTourStepIndex === 3 &&
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              currentTourStepIndex + 1
+                            )
+                          );
+                        onClickEdit &&
+                          onClickEdit(selectedId, customerCode ?? '');
+                        setIsCustomerDetailsDrawerOpen?.(false);
+                      }
+                    } else {
+                      onClickEdit &&
+                        onClickEdit(selectedId, customerCode ?? '');
+                    }
+                  }}
+                >
                   <CustomSvg
                     svg={SHARED_SVGS.EditPencilBlackComp}
                     colors={{
-                      fill: currentTourStepIndex === 2 ? '#8c8c8c' : 'black',
-                    }}
-                    className="edit-button-customer"
-                    style={{
-                      height: 20,
-                      cursor: 'pointer',
-                      padding: 8,
-                    }}
-                    onClick={() => {
-                      if (currentTourStepIndex !== 2) {
-                        dispatch(
-                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                        );
-                        setIsCustomerDetailsDrawerOpen?.(false);
-                        onClickEdit &&
-                          onClickEdit(selectedId, customerCode ?? '');
-                      }
+                      fill:
+                        isTourActive && currentTourStepIndex === 2
+                          ? '#8c8c8c'
+                          : 'black',
                     }}
                   />
-                  {currentTourStepIndex === 3 && <CustomBeacon />}
+                  {currentTourStepIndex === 3 && isTourActive && (
+                    <CustomBeacon style={{ top: '16.5%', left: '-125%' }} />
+                  )}
                 </div>
               ) : null}
 
               <div
-                className="customer-details-drawer-close-icon tour-customer-drawer-close-icon"
+                className={`customer-details-drawer-close-icon ${
+                  [2, 3].includes(currentTourStepIndex) && isTourActive
+                    ? 'customer-details-drawer-close-icon-disabled'
+                    : ''
+                } tour-customer-drawer-close-icon`}
                 onClick={() => {
-                  if (![2, 3].includes(currentTourStepIndex)) {
-                    isTourActive &&
-                      (() => {
+                  if (isTourActive) {
+                    if (![2, 3].includes(currentTourStepIndex)) {
+                      setIsCustomerDetailsDrawerOpen?.(false);
+                      if (currentTourStepIndex === 5) {
+                        dispatch(
+                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                        );
                         const checklistItemId = tourDataFromFirebase?.find(
                           (tour) => tour.order === currentChecklistItemIndex
                         )?.id;
                         checklistItemId && updateTourProgress(checklistItemId);
-                      })();
-                    dispatch(
-                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                    );
+                      }
+                    }
+                  } else {
                     setIsCustomerDetailsDrawerOpen?.(false);
                   }
                 }}
-                onMouseLeave={handlePressOut}
               >
                 <CustomSvg
                   svg={SHARED_SVGS.CloseIconNewComp}
                   colors={{
-                    fill: [2, 3].includes(currentTourStepIndex)
-                      ? '#8c8c8c'
-                      : '#000',
+                    fill:
+                      isTourActive && [2, 3].includes(currentTourStepIndex)
+                        ? '#8c8c8c'
+                        : '#000',
                   }}
-                  className="close-button-customer"
                 />
+                {isTourActive && currentTourStepIndex === 5 && (
+                  <CustomBeacon style={{ top: '70%', left: '25%' }} />
+                )}
               </div>
             </div>
           </div>

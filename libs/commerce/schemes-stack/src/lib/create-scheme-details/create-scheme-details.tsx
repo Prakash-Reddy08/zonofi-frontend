@@ -34,6 +34,8 @@ interface CreateSchemeDetailsProps {
   fromSchemes: boolean;
   setSelectedProductId: React.Dispatch<React.SetStateAction<number>>;
   selectedProductId: number;
+  fromSchemeEdit: boolean;
+  schemeFormRef: React.MutableRefObject<any>;
 }
 
 export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
@@ -44,6 +46,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
   fromSchemes,
   setSelectedProductId,
   selectedProductId,
+  fromSchemeEdit,
+  schemeFormRef,
 }) => {
   const columns = useReactTableCell(
     productList,
@@ -77,8 +81,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
         ),
         image: null,
       },
-      buyingPrice: getFormattedAmount(Number(item?.PTR || '0') / 100),
-      sellingPrice: getFormattedAmount(Number(item?.price || '0') / 100),
+      buyingPrice: getFormattedAmount(Number(item?.price || '0') / 100),
+      sellingPrice: getFormattedAmount(Number(item?.PTR || '0') / 100),
       packSize: item?.packSize ?? '1',
       status: (
         <Tag
@@ -118,7 +122,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
         )}
 
         <div className="create-scheme-form-wrapper">
-          <div className="create-scheme-form">
+          <div className="create-scheme-form" ref={schemeFormRef}>
             {currentStep === 'Details' ? (
               <>
                 <div className="create-scheme-form-card">
@@ -166,6 +170,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                             onChange('schemeCode', e.target.value),
                           type: 'text',
                         }}
+                        disabled={fromSchemeEdit}
                         placeholder="Enter"
                         required={true}
                         onFocus={() => {}}
@@ -194,7 +199,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         text="Search and pick the product you want to create a scheme for."
                         fontSize="14px"
                         fontColor="#8C8C8C"
-                        style={{...globalStyles.mB16}}
+                        style={{ ...globalStyles.mB16 }}
                       />
 
                       <div className="scheme-drawer-search">
@@ -202,7 +207,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         <input
                           type="text"
                           value={searchVal}
-                          placeholder="Search with Customer name or code"
+                          placeholder="Search with product name or sku"
                           onChange={(e) => {
                             onSearchProducts(e?.target?.value);
                           }}
@@ -243,12 +248,14 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                 return (
                                   <div
                                     className="scheme-drawer-search-card"
-                                    style={{...globalStyles.mB12}}
+                                    style={{ ...globalStyles.mB12 }}
                                     onClick={() => {
                                       option?.productVariantId &&
                                         setSelectedProductId(
                                           option?.productVariantId
                                         );
+                                      setSearchVal('');
+                                      setIsInputFocused(false);
                                     }}
                                   >
                                     <div>
@@ -259,9 +266,9 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                       </div>
                                       <span className="scheme-drawer-search-card-name primary-font-regular">
                                         {`Buying Price: ${getFormattedAmount(
-                                          Number(option?.PTR || '0') / 100
-                                        )} | Selling Price: ${getFormattedAmount(
                                           Number(option?.price || '0') / 100
+                                        )} | Selling Price: ${getFormattedAmount(
+                                          Number(option?.PTR || '0') / 100
                                         )} |  Pack Size: ${
                                           option?.packSize ?? '1'
                                         }`}
@@ -291,6 +298,23 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                           )}
                         </div>
                       </div>
+                      {productListApiResponse?.data?.products &&
+                        productListApiResponse?.data?.products?.length > 0 &&
+                        !hideDropdown && (
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              height: '100vh',
+                              width: '100vw',
+                            }}
+                            onClick={() => {
+                              setSearchVal('');
+                              setIsInputFocused(false);
+                            }}
+                          />
+                        )}
                     </div>
                   )}
                   {selectedProduct && (
@@ -385,7 +409,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                       </div>
 
                       <div className="create-scheme-form-radio-text">
-                        <GetString text="freeProduct" fontStyle="semibold" />
+                        <GetString text="Free Product" fontStyle="semibold" />
                         <GetString
                           text="Example, Buy 20, Get 1 Free gives one extra item free with two purchases."
                           fontSize="12px"

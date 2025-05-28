@@ -1,16 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  GripVertical,
-  MoreVertical,
-  Play,
-  Eye,
-  RotateCw,
-  Trash2,
-  Upload,
-  Link2,
-} from 'lucide-react';
+import { Play } from 'lucide-react';
 import './ImagesTab.scss';
-import noProductImage from './no-product-image.png';
 import {
   getWorkspaceId,
   useUploadWorkspaceDocumentsMutation,
@@ -18,18 +8,14 @@ import {
   Products,
   usePostProductDetailsMutation,
   getPrincipalWorkspaceDetails,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
-import {
-  CustomSvg,
-  getDocumentAsync,
-  getFileInfo,
-  getFileType,
-  SHARED_SVGS,
-  useOuterClick,
-} from '@zonofi/shared';
-import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
+import { getDocumentAsync, SHARED_SVGS, useOuterClick } from '@zonofi/shared';
+import { Button, Dialog, DialogContent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { KebabMenu, ZoButton } from '@zonofi/zo-components';
 
 interface ProductImagesProps {
   images: any[];
@@ -54,8 +40,10 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   fetchProductDetails,
   productId,
 }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
@@ -395,29 +383,33 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             </p>
           )}
           <button
-            className="add-image-btn"
-            onClick={() => {
+            className={`add-image-btn ${
+              isTourActive ? 'add-image-btn-disabled' : ''
+            }`}
+            onClick={(e) => {
               // setShowEmptyState(false);
-              setIsDropdownOpen(!isDropdownOpen);
-              handleUploadClick();
+              e.preventDefault();
+              !isTourActive &&
+                //   setIsDropdownOpen(!isDropdownOpen);
+                handleUploadClick();
             }}
           >
-            <img src={SVGS.AddImage} alt="Add Image" />
-            Add Image
+            <img src={SVGS.AddImage} alt="Add" />
+            Add Images
           </button>
 
-          {isDropdownOpen && (
+          {/* {isDropdownOpen && (
             <div className="dropdown-menu">
               <button className="menu-item" onClick={handleUploadClick}>
-                <Upload size={18} />
+                <img src={SVGS.AddImage} alt="Add" />
                 Upload Image
               </button>
-              {/* <button className="menu-item">
+              <button className="menu-item">
                 <Link2 size={18} />
                 Add Video Link
-              </button> */}
+              </button>
             </div>
-          )}
+          )} */}
           {isFileError && (
             <p
               className="primary-font-regular"
@@ -471,43 +463,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   }) => {
     const images = data?.products?.[0]?.productVariants?.[0]?.assets;
 
-    const [kebabMenuOpen, setKebabMenuOpen] = useState<boolean>(false);
-    const [kebabMenuHovered, setKebabMenuHovered] = useState<string | null>(
-      null
-    );
-    const [hoveredItemIndex, setHoveredItemIndex] = useState<number | null>(
-      null
-    );
-
-    const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(
-      null
-    );
-
-    const menuRef = useRef<HTMLDivElement>(null);
-    const menuListRef = useOuterClick((event) => {
-      if ((event.target as Element).closest('.kebab-menu-list-ref')) return;
-      setKebabMenuOpen(false);
-    });
-
-    const handleKebabClick = (e: React.MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setMenuPos({ x: e.clientX, y: e.clientY });
-      setKebabMenuOpen(true);
-    };
-
-    useEffect(() => {
-      console.log(
-        'menuPos',
-        menuPos,
-        ' kebabMenuOpen : ',
-        kebabMenuOpen,
-        ' right : ',
-        window.innerWidth -
-          (menuRef?.current?.getBoundingClientRect()?.left || 0)
-      );
-    }, [menuPos, kebabMenuOpen]);
-
     return (
       <div
         style={{
@@ -549,7 +504,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
                   <div className="media-item-info">
                     <div className="media-item-name">
-                      {item?.filename}
+                      <div className="media-item-name-file-name">
+                        {item?.filename}
+                      </div>
                       {item?.subType === 'featured' && (
                         <span className="main-image-badge">Main Image</span>
                       )}
@@ -567,142 +524,68 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                   )} */}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      position: 'relative',
+                  <KebabMenu
+                    options={[
+                      {
+                        icon: SHARED_SVGS.ViewEye,
+                        text: 'View Image',
+                        onClick: () => handlePreviewImage(item.redirectUrl),
+                        fontColor: 'black',
+                      },
+                      {
+                        isDivider: true,
+                        onClick: () => {},
+                        text: '',
+                      },
+                      {
+                        icon: SHARED_SVGS.DeleteIconRed,
+                        text: 'Delete',
+                        onClick: () => {
+                          onUploadFile({
+                            presignedUrl: item?.redirectUrl,
+                            uploadType: 'delete_upload',
+                            sequenceNo: item?.sequenceNo,
+                          });
+                        },
+                        fontColor: '#DD360C',
+                      },
+                    ]}
+                    anchorOrigin={{
+                      vertical: 'bottom',
+                      horizontal: 'right',
                     }}
-                  >
-                    <div
-                      ref={menuRef}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '4px',
-                        borderRadius: '2px',
-                        backgroundColor:
-                          kebabMenuHovered === `images${idx}`
-                            ? '#ceeaf9'
-                            : 'transparent',
-                        cursor: 'pointer',
-                      }}
-                      onClick={handleKebabClick}
-                      onMouseEnter={() => {
-                        setKebabMenuHovered(`images${idx}`);
-                        setHoveredItemIndex(idx);
-                      }}
-                      onMouseLeave={() => {
-                        setKebabMenuHovered(null);
-                        setHoveredItemIndex(null);
-                      }}
-                    >
-                      <CustomSvg
-                        svg={SHARED_SVGS.KebabMenuComp}
-                        colors={{
-                          fill:
-                            kebabMenuHovered === `images${idx}`
-                              ? '#32A7E8'
-                              : '#000000',
-                        }}
-                        width={20}
-                        height={20}
-                      />
-                    </div>
-                    {menuPos && kebabMenuOpen && (
-                      <div
-                        ref={menuListRef}
-                        className="kebab-menu-list-ref"
-                        style={{
-                          display: 'flex',
-                          position: 'fixed',
-                          top: menuPos.y + 18,
-                          right:
-                            window.innerWidth -
-                            (menuRef?.current?.getBoundingClientRect()?.right ||
-                              0),
-                          flexDirection: 'column',
-                          alignItems: 'flex-start',
-                          background: '#FFFFFF',
-                          borderRadius: '6px',
-                          paddingBlock: '8px',
-                          zIndex: '9999999',
-                          gap: '4px',
-                          boxShadow: '0px 0px 12px 0px rgba(0, 0, 0, 0.25)',
-                        }}
-                      >
-                        {getImagesTabListActions(item)?.map((action, index) => (
-                          <React.Fragment key={index}>
-                            {index > 0 &&
-                              index < getImagesTabListActions(item)?.length && (
-                                <div
-                                  style={{
-                                    display: 'flex',
-                                    width: '100%',
-                                    height: '1px',
-                                    background: '#F0F0F0',
-                                  }}
-                                />
-                              )}
-                            <div
-                              onMouseEnter={() => setHoveredItemIndex(index)}
-                              onMouseLeave={() => setHoveredItemIndex(null)}
-                              style={{
-                                display: 'flex',
-                                flexDirection: 'row',
-                                padding: '8px 16px',
-                                boxSizing: 'border-box',
-                                gap: '12px',
-                                width: '100%',
-                                cursor: 'pointer',
-                                background:
-                                  hoveredItemIndex === index
-                                    ? '#EBF6FD'
-                                    : 'transparent',
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                action.onClick();
-                                setKebabMenuOpen(false);
-                              }}
-                            >
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                }}
-                              >
-                                <img
-                                  src={action.icon}
-                                  width={20}
-                                  height={20}
-                                  alt="edit-icon"
-                                />
-                              </div>
-                              <span
-                                className="primary-font-regular"
-                                style={{
-                                  fontSize: '14px',
-                                  lineHeight: '20px',
-                                  color: action.fontColor,
-                                }}
-                              >
-                                {action.text}
-                              </span>
-                            </div>
-                          </React.Fragment>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                    transformOrigin={{
+                      vertical: 'top',
+                      horizontal: 'right',
+                    }}
+                  />
                 </div>
               );
             })}
+            <div className="custom-hr">
+              <span className="diamond"></span>
+              <hr />
+              <span className="diamond"></span>
+            </div>
+            <div className="media-items-footer">
+              <div className="media-items-footer-left-text primary-font-regular">
+                {images.length}/{images.length} image(s) uploaded
+              </div>
+              <div className="media-items-footer-right">
+                <ZoButton
+                  label="Add Image"
+                  disabled={isTourActive}
+                  variant="secondary"
+                  size="small"
+                  className="media-items-footer-right-button"
+                  onClick={handleUploadClick}
+                  startIcon={<img src={SVGS.AddImageBlue} alt="" />}
+                />
+              </div>
+            </div>
           </div>
         </div>
-        <div
+        {/* <div
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
@@ -728,8 +611,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           )}
           <button
             className="add-image-btn"
-            onClick={() => {
-              handleUploadClick();
+            onClick={(e) => {
+              e.preventDefault();
+              ![2, 3].includes(currentTourStepIndex) && handleUploadClick();
               // setIsDropdownOpen(!isDropdownOpen);
             }}
           >
@@ -765,7 +649,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               <b>Invalid file format </b>Please upload JPEG/PNG format images
             </p>
           )}
-        </div>
+        </div> */}
       </div>
     );
   };

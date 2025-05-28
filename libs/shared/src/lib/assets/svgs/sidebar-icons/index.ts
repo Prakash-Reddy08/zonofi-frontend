@@ -34,6 +34,7 @@ import { ReactComponent as RolesAccess } from './roles-access.svg';
 import { ReactComponent as SupportUser } from './support-user.svg';
 import { ReactComponent as WabaUser } from './waba-user.svg';
 import { ReactComponent as Surveys } from './survey-icon.svg';
+import { ReactComponent as FileManager } from './file-manager.svg';
 
 export const SidebarIcons = {
   Home,
@@ -72,4 +73,5 @@ export const SidebarIcons = {
   SupportUser,
   WabaUser,
   Surveys,
+  FileManager,
 };

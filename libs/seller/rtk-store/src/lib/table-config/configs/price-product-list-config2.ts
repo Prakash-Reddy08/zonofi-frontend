@@ -22,7 +22,7 @@ export const PriceProductListConfig2: Record<
   },
 
   sellingPrice: {
-    name: 'Price',
+    name: 'Selling Price',
   },
   //   sellingPriceInput: {
   //     name: 'Selling Price',
