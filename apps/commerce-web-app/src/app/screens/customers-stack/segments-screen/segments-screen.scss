@@ -1,0 +1,20 @@
+.dynamic-segments-screen {
+  display: flex;
+  flex-direction: column;
+  margin: 10px;
+  padding-right: 0px;
+  flex: 1;
+  background-color: #ebf0f6;
+}
+
+.dynamic-segments-table-view {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+
+.dynamic-segments-table-loading-view {
+  flex: 1;
+  display: flex;
+}
