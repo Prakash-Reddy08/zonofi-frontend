@@ -920,10 +920,8 @@ export const useGetTemplateFromData = (
       const temp = getNoIntentTemplate(url, type, caption, filename);
       return { template: temp, buttons: [] };
     }
-    const mediaLink = media?.[0]?.cUrl;
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      mediaLink,
       templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {
