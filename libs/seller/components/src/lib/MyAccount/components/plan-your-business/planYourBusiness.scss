@@ -31,7 +31,7 @@
       padding: 4px;
       background-color: #fff;
       transition: all 0.3s ease;
-      border-width: 8px 4px 4px;
+      border-width: 8px 3px 3px;
       border-style: solid;
       border-color: transparent;
 
@@ -39,6 +39,8 @@
         padding: 32px 20px;
         height: 100%;
         box-sizing: border-box;
+        background-color: #fff;
+        border-radius: 8px;
 
         .titlePlan {
           display: flex;
@@ -173,9 +175,10 @@
     // }
 
     .plan_card.active {
-      border: 4px solid #8c3cff;
+      // border: 4px solid #8c3cff;
       //   background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
       color: #fff;
+      background: linear-gradient(140.86deg, #8c3cff -1.16%, #32a7e8 27.59%, #2abb7f 50.59%, #0067ff 76.72%, #000000 103.37%);
     }
   }
 
@@ -192,10 +195,12 @@
     }
   }
 }
+
 .plans-footer {
   display: flex;
   justify-content: flex-end;
   background: transparent;
+
   .plan-continue-btn {
     max-width: max-content;
   }
