@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
 import { getFormattedAmount } from '@zonofi/common';
-import { TableSkeleton } from '@zonofi/shared';
+import { TableSkeleton, ThemeContext } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
@@ -153,6 +153,9 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   });
 
   const discountRef = useRef<any>(null);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   if (
     cartAPIResponse?.isLoading &&
     cartAPIResponse?.originalArgs?.isFirstCall
@@ -275,15 +278,12 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                     ) : discountApplied ? (
                       <div className="create-order-workbook-table-discount">
                         <span>{getFormattedAmount(row?.discountedPrice)}</span>
-                        <span className="create-order-workbook-table-strike-price">
-                          {getFormattedAmount(row?.price)}
-                        </span>
                       </div>
                     ) : !isUndefined(row?.price) ? (
                       isUndefined(row?.productVariantId) ? (
                         '-'
                       ) : (
-                        getFormattedAmount(row?.price)
+                        getFormattedAmount((row?.price ?? 0) / 100)
                       )
                     ) : (
                       ''

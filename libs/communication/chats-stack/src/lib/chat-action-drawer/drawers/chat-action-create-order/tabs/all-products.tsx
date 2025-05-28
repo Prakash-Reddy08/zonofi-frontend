@@ -218,9 +218,9 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                             style={{
                               display: 'flex',
                               flexDirection: 'column',
-                              alignItems: 'flex-end',
-                              justifyContent: 'flex-start',
+                              alignItems: 'flex-start',
                               padding: 0,
+                              position: 'relative',
                             }}
                           >
                             <span className="primary-font-regular">
@@ -236,6 +236,9 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                                 opacity: 0.7,
                                 textAlign: 'right',
                                 color: theme.details.subheader,
+                                position: 'absolute',
+                                top: '100%',
+                                left: '5%',
                               }}
                             >
                               {getFormattedAmount(
