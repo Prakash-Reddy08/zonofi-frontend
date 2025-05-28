@@ -27,10 +27,7 @@ export const ZoFileManager: React.FC = () => {
     handleFileAction,
     addTagsDrawerOpen,
     setAddTagsDrawerOpen,
-    AddTagsAction,
-    UploadFileAction,
-    UploadFolderAction,
-    CreateFolderAction,
+    documentType,
     loading,
     selectedTags,
     setSelectedTags,
@@ -73,6 +70,7 @@ export const ZoFileManager: React.FC = () => {
         setSelectedTags={setSelectedTags}
         onSave={handleAddTags}
         isLoading={areTagsBeingAdded}
+        documentType={documentType}
       />
       <ZoToast
         displayToast={toastObj.displayToast}
