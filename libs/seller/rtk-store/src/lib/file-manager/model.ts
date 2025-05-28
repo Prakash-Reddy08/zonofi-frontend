@@ -1,6 +1,12 @@
 export interface ListZoFilePrefixRequest {
-  workspaceId: string;
-  prefix: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    suffix?: string;
+    subType?: string;
+    documentType: string;
+  };
 }
 
 export interface ListZoFilePrefixResponse {
@@ -11,6 +17,8 @@ export interface ListZoFileResponse {
   id: string;
   name: string;
   isDir: boolean;
+  documentType: string;
+  subType?: string;
 }
 
 export interface createZoFilePrefixRequest {

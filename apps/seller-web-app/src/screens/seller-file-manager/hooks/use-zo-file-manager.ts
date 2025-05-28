@@ -23,6 +23,13 @@ import { isEmpty } from 'lodash';
 export const useZoFileManager = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [error, setError] = useState<string | null>(null);
+  const [folderPath, setFolderPath] = useState<{
+    documentType: string;
+    subType?: string;
+    suffix?: string;
+  }>({
+    documentType: 'drive',
+  });
   const [folderPrefix, setKeyPrefix] = useState<string>('drive/');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<FileData[]>([]);
@@ -36,6 +43,8 @@ export const useZoFileManager = () => {
   const [loading, setLoading] = useState(false);
   const [documentType, setDocumentType] = useState<string>('');
   const [fetchZoFilePrefixes] = useListZoFilePrefixesMutation();
+  const [fetchZoFilePrefixesReq, fetchZoFilePrefixesRes] =
+    useListZoFilePrefixesMutation();
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
   const [updateZoFileObjects] = useUpdateZoFileObjectsMutation();
   const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
@@ -137,13 +146,34 @@ export const useZoFileManager = () => {
     return folderChain;
   }, [folderPrefix]);
 
+  const folderChain2 = useMemo(() => {
+    let folderChain;
+    if (folderPath.documentType === 'drive') {
+      folderChain = [];
+    } else {
+      folderChain = [];
+    }
+    folderChain.unshift({
+      id: '',
+      name: 'drive',
+      isDir: true,
+      documentType: 'drive',
+    });
+  }, [folderPath]);
+
   const fetchZoFileContents = useCallback(
     async (prefix: string): Promise<FileArray> => {
       setLoading(true);
       try {
         const response = await fetchZoFilePrefixes({
-          workspaceId: workspaceId,
-          prefix,
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            documentType: '',
+            subType: '',
+            suffix: '',
+          },
         }).unwrap();
 
         return response.data;
@@ -156,6 +186,30 @@ export const useZoFileManager = () => {
       }
     },
     [folderPrefix]
+  );
+
+  const fetchContent = useCallback(
+    ({
+      documentType,
+      suffix,
+      subType,
+    }: {
+      documentType: string;
+      suffix?: string;
+      subType?: string;
+    }) => {
+      fetchZoFilePrefixesReq({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          documentType: documentType,
+          ...(suffix && { suffix: suffix }),
+          ...(subType && { subType: subType }),
+        },
+      });
+    },
+    []
   );
 
   const handleUploadFolder = async () => {
@@ -604,14 +658,34 @@ export const useZoFileManager = () => {
     }
   }, [updateZoFileObjectsRes]);
 
+  // useEffect(() => {
+  //   fetchZoFileContents(folderPrefix)
+  //     .then((data) => {
+  //       console.log('Raw API Data:', data);
+  //       setFiles(data);
+  //     })
+  //     .catch((error) => setError(error.message));
+  // }, [folderPrefix, setFiles]);
+
   useEffect(() => {
-    fetchZoFileContents(folderPrefix)
-      .then((data) => {
-        console.log('Raw API Data:', data);
-        setFiles(data);
-      })
-      .catch((error) => setError(error.message));
-  }, [folderPrefix, setFiles]);
+    fetchContent({
+      documentType: folderPath.documentType,
+      subType: folderPath.subType,
+      suffix: folderPath.suffix,
+    });
+    console.log('test: folderPath: ', folderPath);
+  }, [folderPath]);
+
+  useEffect(() => {
+    if (fetchZoFilePrefixesRes?.isSuccess && fetchZoFilePrefixesRes?.data) {
+      setFiles(fetchZoFilePrefixesRes?.data?.data);
+    }
+  }, [fetchZoFilePrefixesRes]);
+
+  useEffect(() => {
+    console.log('test: folderchain: ', folderChain2);
+    console.log('test: files: ', files);
+  }, [folderChain2, files]);
 
   return {
     files,
