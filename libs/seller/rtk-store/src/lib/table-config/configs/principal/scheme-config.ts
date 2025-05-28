@@ -9,9 +9,10 @@ export const principalSchemeConfig: Record<
     name: 'Scheme Name',
   },
   status: { name: 'Status', field: 'toolTip' },
+  schemeType: { name: 'Scheme Type', field: 'textWithImage' },
   skuCode: { name: 'SKU Code' },
   schemeTitle: { name: 'Title' },
-  schemeType: { name: 'Scheme Type', field: 'textWithImage' },
+ 
   pts: {
     name: 'PTS',
     sortField: 'ProductPrice',

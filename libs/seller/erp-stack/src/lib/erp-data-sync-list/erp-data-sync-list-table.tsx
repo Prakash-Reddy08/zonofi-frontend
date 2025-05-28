@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import './erp-data-sync-table.scss';
 import {
   ListErpUploadsResponse,
@@ -10,211 +10,277 @@ import moment from 'moment';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { TailSpin } from 'react-loader-spinner';
 
 interface ERPDataSyncListTableProps {
   data: ListErpUploadsResponse;
   getStatusTag: (status: ListErpUploadsStatus) => any;
-}
-
-enum MasterEnum {
-  'BATCH_MASTER' = 'BATCH_MASTER',
-  'CFA_MASTER' = 'CFA_MASTER',
-  'CUSTOMER_MASTER' = 'CUSTOMER_MASTER',
-  'DIVISION_MASTER' = 'DIVISION_MASTER',
-  'HEADER_DIVISION_MASTER' = 'Head HEADER_DIVISION_MASTER',
-  'PRODUCT_MASTER' = 'PRODUCT_MASTER',
-  'LEDGER_DETAILS' = 'LEDGER_DETAILS',
-  'ORDER_INBOUND' = 'ORDER_INBOUND',
-  'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
-  'INVOICE_INBOUND' = 'INVOICE_INBOUND',
-  'PRICE_LIST' = 'PRICE_LIST',
-  'CART_INBOUND' = 'CART_INBOUND',
+  onDownloadFile: (id: string) => void;
+  downloadFileAPIResponse: any;
 }
 
 export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
   data,
   getStatusTag,
+  onDownloadFile,
+  downloadFileAPIResponse,
 }) => {
   const navigate = useNavigate();
 
-  const dataRows = useMemo(() => {
-    return data?.records?.map((item, index) => {
-      let isActive = true;
-      if (
-        (!isNull(item?.status) &&
-          item?.status === ListErpUploadsStatus.PREPARING) ||
-        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND ||
-        item?.status === ListErpUploadsStatus.EMPTY
-      ) {
-        isActive = false;
-      }
-
-      const columnMappingFailed =
-        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND &&
-        !isNull(item?.status);
-
-      const params = new URLSearchParams();
-      let masters = item?.columnMappingDetails?.mastersWithNoColumnMapping?.map(
-        (i) => {
-          return mastersToCode?.[i];
-        }
-      );
-      params?.append('masters', masters?.join(','));
-      params?.append('erpSyncBatchId', item?.id);
-
-      const customerData = item?.uploadBatches?.filter(
-        (i) => i?.entity === MasterEnum.CUSTOMER_MASTER
-      )?.[0];
-      const productData = item?.uploadBatches?.filter(
-        (i) => i?.entity === MasterEnum.PRODUCT_MASTER
-      )?.[0];
-      const invoiceData = item?.uploadBatches?.filter(
-        (i) => i?.entity === MasterEnum.INVOICE_INBOUND
-      )?.[0];
-      const ledgerData = item?.uploadBatches?.filter(
-        (i) => i?.entity === MasterEnum.LEDGER_DETAILS
-      )?.[0];
-
-      return {
-        sno: data?.startRecord + index,
-        fileName: (
-          <div
-            className="erp-data-sync-list-filename  primary-font-regular"
-            onClick={() => {
-              columnMappingFailed
-                ? navigate(
-                    `${
-                      ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
-                    }?${params?.toString()}`
-                  )
-                : isActive
-                ? navigate(
-                    `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
-                  )
-                : null;
-            }}
-          >
-            <span
-              className={`seller-font-size-medium ${
-                isActive || columnMappingFailed
-                  ? 'erp-data-sync-list-filename-title-active'
-                  : 'erp-data-sync-list-filename-title'
-              }`}
-            >
-              {item?.fileName ? item?.fileName : '<Not Available>'}
-            </span>
-            <div className="seller-font-size-small erp-data-sync-list-filename-subheading">
-              <span>
-                {item?.sync_type === 'Manual' ? 'File Upload' : 'Automatic'}
-              </span>
-              <span>|</span>
-              <span>
-                {moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a')}
-              </span>
-            </div>
-          </div>
-        ),
-        uploadedAt: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
-        totalRecords: item?.totalRecords,
-        taskType: item?.sync_type === 'Manual' ? 'File Upload' : 'Automatic',
-        customer: [
-          customerData?.processedRecords || 0,
-          customerData?.notProcessedRecords || 0,
-          customerData?.failedRecords || 0,
-        ],
-        product: [
-          productData?.processedRecords || 0,
-          productData?.notProcessedRecords || 0,
-          productData?.failedRecords || 0,
-        ],
-        ledger: [
-          ledgerData?.processedRecords || 0,
-          ledgerData?.notProcessedRecords || 0,
-          ledgerData?.failedRecords || 0,
-        ],
-        invoice: [
-          invoiceData?.processedRecords || 0,
-          invoiceData?.notProcessedRecords || 0,
-          invoiceData?.failedRecords || 0,
-        ],
-        status: item?.status ? getStatusTag(item?.status) : '-',
-      };
-    });
-  }, [data]);
+  console.log('data', data);
 
   return (
     <div className="erp-data-sync-list-table-container">
       <table className="erp-data-sync-list-table primary-font-regular">
         <thead>
           <tr className=" primary-font-semibold">
-            <th id="generic-table-header-text"></th>
-            <th id="generic-table-header-text"></th>
-            <th id="generic-table-header-text"></th>
-            <th id="generic-table-header-text"></th>
-            <th id="generic-table-header-text" colSpan={3}>
-              Customer Records
-            </th>
-            <th id="generic-table-header-text" colSpan={3}>
-              Product Records
-            </th>
-            <th id="generic-table-header-text" colSpan={3}>
-              Ledger Records
-            </th>
-            <th id="generic-table-header-text" colSpan={3}>
-              Invoice Records
-            </th>
-            <th id="generic-table-header-text"></th>
-          </tr>
-          <tr className=" primary-font-semibold">
             <th id="generic-table-header-text">S.no</th>
             <th id="generic-table-header-text">File Name</th>
             <th id="generic-table-header-text">Total Records</th>
-            <th id="generic-table-header-text">Task Type</th>
-            {Array.from(Array(4).keys()).map((i, index) => (
-              <>
-                <th id="generic-table-header-text">
-                  <img src={Z_SVGS.ERPSuccess} />
-                </th>
-                <th id="generic-table-header-text">
-                  <img src={Z_SVGS.ERPNotProcessed} />
-                </th>
-                <th id="generic-table-header-text">
-                  <img src={Z_SVGS.ERPFailed} />
-                </th>
-              </>
-            ))}
-
+            <th id="generic-table-header-text">Master</th>
+            <th id="generic-table-header-text">
+              <img src={Z_SVGS.ERPSuccess} />
+            </th>
+            <th id="generic-table-header-text">
+              <img src={Z_SVGS.ERPNotProcessed} />
+            </th>
+            <th id="generic-table-header-text">
+              <img src={Z_SVGS.ERPFailed} />
+            </th>
+            <th id="generic-table-header-text">Total</th>
+            <th id="generic-table-header-text">Status</th>
             <th id="generic-table-header-text">Task Status</th>
+            <th id="generic-table-header-text">Actions</th>
           </tr>
         </thead>
         <tbody>
-          {dataRows.map((row, idx) => (
-            <tr key={idx}>
-              <td className="erp-data-sync-list-table-text-left ">{row.sno}</td>
-              <td className="erp-data-sync-list-table-text-left ">
-                {row.fileName}
-              </td>
-              <td>{row.totalRecords}</td>
-              <td>{row.taskType}</td>
-              {row.customer?.map((i) => {
-                return <td>{i}</td>;
-              })}
-              {row.product?.map((i) => {
-                return <td>{i}</td>;
-              })}
-              {row.ledger?.map((i) => {
-                return <td>{i}</td>;
-              })}
-              {row.invoice?.map((i) => {
-                return <td>{i}</td>;
-              })}
-              <td>
-                <span>{row.status}</span>
-              </td>
-            </tr>
-          ))}
+          {data?.records?.map((row, idx) => {
+            let rowSpan = row?.uploadBatches?.length || 1;
+            let isActive = true;
+            if (
+              (!isNull(row?.status) &&
+                row?.status === ListErpUploadsStatus.PREPARING) ||
+              row?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND ||
+              row?.status === ListErpUploadsStatus.EMPTY
+            ) {
+              isActive = false;
+            }
+
+            const columnMappingFailed =
+              row?.status === ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND &&
+              !isNull(row?.status);
+
+            const params = new URLSearchParams();
+            let masters =
+              row?.columnMappingDetails?.mastersWithNoColumnMapping?.map(
+                (i) => {
+                  return mastersToCode?.[i];
+                }
+              );
+            params?.append('masters', masters?.join(','));
+            params?.append('erpSyncBatchId', row?.id);
+            return (
+              <>
+                <tr key={idx}>
+                  <td
+                    className="erp-data-sync-list-table-text-left "
+                    rowSpan={rowSpan}
+                  >
+                    {data?.startRecord + idx}
+                  </td>
+                  <td
+                    className="erp-data-sync-list-table-text-left "
+                    rowSpan={rowSpan}
+                  >
+                    <div
+                      className="erp-data-sync-list-filename  primary-font-regular"
+                      onClick={() => {
+                        columnMappingFailed
+                          ? navigate(
+                              `${
+                                ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
+                              }?${params?.toString()}`
+                            )
+                          : isActive
+                          ? navigate(
+                              `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${row?.id}&status=${row?.status}`
+                            )
+                          : null;
+                      }}
+                    >
+                      <span
+                        className={`seller-font-size-medium ${
+                          isActive || columnMappingFailed
+                            ? 'erp-data-sync-list-filename-title-active'
+                            : 'erp-data-sync-list-filename-title'
+                        }`}
+                      >
+                        {row?.fileName ? row?.fileName : '<Not Available>'}
+                      </span>
+                      <div className="seller-font-size-regular erp-data-sync-list-filename-subheading">
+                        <span>
+                          {row?.sync_type === 'Manual'
+                            ? 'File Upload'
+                            : 'Automatic'}
+                        </span>
+                        <span>|</span>
+                        <span>
+                          {moment(row?.createdAt).format(
+                            'DD/MM/YYYY,  hh:mm a'
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td rowSpan={rowSpan}>{row.totalRecords}</td>
+                  <td className="erp-data-sync-list-table-gray-text">
+                    {mastersToCode?.[row?.uploadBatches?.[0]?.entity]}
+                  </td>
+                  <td className="erp-data-sync-list-table-gray-text">
+                    {row?.uploadBatches?.[0]?.processedRecords || '-'}
+                  </td>
+                  <td className="erp-data-sync-list-table-gray-text">
+                    {row?.uploadBatches?.[0]?.notProcessedRecords || '-'}
+                  </td>
+                  <td className="erp-data-sync-list-table-gray-text">
+                    {row?.uploadBatches?.[0]?.failedRecords || '-'}
+                  </td>
+                  <td className="erp-data-sync-list-table-gray-text">
+                    {row?.uploadBatches?.[0]?.totalRecords || '-'}
+                  </td>
+                  <td>
+                    {row?.uploadBatches?.[0]?.status
+                      ? getUploadBatchStatusTag(row?.uploadBatches?.[0]?.status)
+                      : '-'}
+                  </td>
+                  <td rowSpan={rowSpan}>
+                    <span>{row?.status ? getStatusTag(row?.status) : '-'}</span>
+                  </td>
+                  <td rowSpan={rowSpan}>
+                    <div className="erp-data-sync-list-download-btn">
+                      {downloadFileAPIResponse?.originalArgs?.id === row?.id &&
+                      downloadFileAPIResponse?.isLoading ? (
+                        <TailSpin
+                          height={18}
+                          width={18}
+                          wrapperStyle={{
+                            padding: '8px',
+                          }}
+                        />
+                      ) : (
+                        <img
+                          onClick={() => onDownloadFile(row?.id)}
+                          src={Z_SVGS.DownloadGrey}
+                          className="erp-data-sync-list-download"
+                        />
+                      )}
+                    </div>
+                  </td>
+                </tr>
+                {row?.uploadBatches?.slice(1).map((batch, batchIdx) => (
+                  <tr key={`${idx}-${batchIdx}`}>
+                    <td className="erp-data-sync-list-table-gray-text">
+                      {mastersToCode?.[batch.entity]}
+                    </td>
+                    <td className="erp-data-sync-list-table-gray-text">
+                      {batch.processedRecords || '-'}
+                    </td>
+                    <td className="erp-data-sync-list-table-gray-text">
+                      {batch.notProcessedRecords || '-'}
+                    </td>
+                    <td className="erp-data-sync-list-table-gray-text">
+                      {batch.failedRecords || '-'}
+                    </td>
+                    <td className="erp-data-sync-list-table-gray-text">
+                      {batch.totalRecords || '-'}
+                    </td>
+                    <td>
+                      {batch.status
+                        ? getUploadBatchStatusTag(batch.status)
+                        : '-'}
+                    </td>
+                  </tr>
+                ))}
+              </>
+            );
+          })}
         </tbody>
       </table>
     </div>
+  );
+};
+
+export const getUploadBatchStatusTag = (status) => {
+  const statusMap = {
+    [ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND]: {
+      text: 'COLUMN MAPPING NOT FOUND',
+      bgColor: '#5100C61A',
+      textColor: '#5100C6',
+    },
+    [ListErpUploadsStatus.COLUMN_MAPPING_FOUND]: {
+      text: 'COLUMN MAPPING FOUND',
+      bgColor: '#4F9E521A',
+      textColor: '#4F9E52',
+    },
+    [ListErpUploadsStatus.ANALYSED]: {
+      text: 'ANALYSED',
+      bgColor: '#4F9E521A',
+      textColor: '#4F9E52',
+    },
+    [ListErpUploadsStatus.PREPARING]: {
+      text: 'PREPARING',
+      bgColor: '#5100C61A',
+      textColor: '#5100C6',
+    },
+    [ListErpUploadsStatus.PROCESSING]: {
+      text: 'PROCESSING',
+      bgColor: '#5100C61A',
+      textColor: '#5100C6',
+    },
+    [ListErpUploadsStatus.READY_TO_PROCESS]: {
+      text: 'READY TO PROCESS',
+      bgColor: '#4F9E521A',
+      textColor: '#4F9E52',
+    },
+    [ListErpUploadsStatus.TRANSFORMED]: {
+      text: 'TRANSFORMED',
+      bgColor: '#5100C61A',
+      textColor: '#5100C6',
+    },
+    [ListErpUploadsStatus.COMPLETED]: {
+      text: 'COMPLETED',
+      bgColor: '#4F9E521A',
+      textColor: '#4F9E52',
+    },
+    [ListErpUploadsStatus.CONFIRMED]: {
+      text: 'CONFIRMED',
+      bgColor: '#5100C61A',
+      textColor: '#5100C6',
+    },
+    [ListErpUploadsStatus.FAILED]: {
+      text: 'FAILED',
+      bgColor: '#c936311a',
+      textColor: '#c93631',
+    },
+  };
+
+  const statusData = statusMap[status] || {
+    text: '-',
+    bgColor: '#fff',
+    textColor: '#000',
+  };
+
+  return (
+    <span
+      style={{
+        padding: '4px 7px',
+        backgroundColor: statusData.bgColor,
+        borderRadius: 4,
+        color: statusData.textColor,
+        fontSize: 10,
+      }}
+    >
+      {statusData.text}
+    </span>
   );
 };

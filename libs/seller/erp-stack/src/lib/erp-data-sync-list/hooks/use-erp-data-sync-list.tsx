@@ -476,5 +476,7 @@ export const useErpDataSyncList = () => {
     openConfigModal,
     toggleConfigModal,
     getStatusTag,
+    onDownloadFile,
+    downloadFileAPIResponse,
   };
 };

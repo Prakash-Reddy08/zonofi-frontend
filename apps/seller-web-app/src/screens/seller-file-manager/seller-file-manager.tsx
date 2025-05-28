@@ -23,6 +23,7 @@ export const ZoFileManager: React.FC = () => {
   const {
     files,
     folderChain,
+    fileActions,
     handleFileAction,
     addTagsDrawerOpen,
     setAddTagsDrawerOpen,
@@ -41,25 +42,18 @@ export const ZoFileManager: React.FC = () => {
   return (
     <div className="seller-file-manager">
       <div className="seller-file-manager-body">
+        {loading && (
+          <div className="seller-file-manager-body-loading-overlay">
+            <div className="spinner" />
+          </div>
+        )}
         <FileBrowser
           instanceId={storyName}
           files={files}
           folderChain={folderChain}
           onFileAction={handleFileAction}
-          fileActions={[
-            ChonkyActions.SelectAllFiles,
-            ChonkyActions.ClearSelection,
-            ChonkyActions.DeleteFiles,
-            ChonkyActions.DownloadFiles,
-            ChonkyActions.EnableCompactView,
-            ChonkyActions.MoveFiles,
-            ChonkyActions.KeyboardClickFile,
-            AddTagsAction,
-            UploadFileAction,
-            ChonkyActions.EnableListView,
-            UploadFolderAction,
-            CreateFolderAction,
-          ]}
+          disableDefaultFileActions={true}
+          fileActions={fileActions}
         >
           <FileNavbar />
           <div className="seller-file-manager-body-toolbar">
@@ -72,10 +66,8 @@ export const ZoFileManager: React.FC = () => {
       <AddTagsDrawer
         open={addTagsDrawerOpen}
         onClose={() => {
-          if (!areTagsBeingAdded) {
-            setAddTagsDrawerOpen(false);
-            setSelectedTags([]);
-          }
+          setAddTagsDrawerOpen(false);
+          setSelectedTags([]);
         }}
         selectedTags={selectedTags}
         setSelectedTags={setSelectedTags}

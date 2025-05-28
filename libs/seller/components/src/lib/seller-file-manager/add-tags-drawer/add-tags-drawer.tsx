@@ -52,6 +52,7 @@ export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
             src={SHARED_SVGS.CloseIconSmall}
             alt=""
             className="add-tags-drawer-header-icon"
+            onClick={onClose}
           />
         </div>
         <div className="add-tags-drawer-body primary-font-regular">
