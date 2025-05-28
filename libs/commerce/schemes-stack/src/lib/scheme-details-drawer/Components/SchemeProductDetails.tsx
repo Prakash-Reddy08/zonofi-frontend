@@ -1,19 +1,35 @@
+import { GetScheme } from '@zonofi/seller-rtk-store';
 import { ProductImage, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
-export const SchemeProductDetails: React.FC<any> = () => {
+interface SchemeProductDetailsProps {
+  schemeDetails: GetScheme | undefined;
+}
+
+export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
+  schemeDetails,
+}) => {
   const schemeProductDetailsList: any[] = [
     {
       label: 'Price',
-      amount: '₹ 122.00',
+      amount: schemeDetails?.ptr
+        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
+        : '-',
     },
     {
       label: 'Price with Margin',
-      amount: '₹100',
+      amount: schemeDetails?.pts
+        ? `₹ ${(
+            (Number(schemeDetails?.pts) - Number(schemeDetails?.ptr)) /
+            100
+          ).toFixed(2)}`
+        : '',
     },
     {
       label: 'MRP',
-      amount: '₹200',
+      amount: schemeDetails?.mrp
+        ? `₹ ${(Number(schemeDetails?.mrp) / 100).toFixed(2)}`
+        : '',
     },
   ];
 
@@ -21,22 +37,20 @@ export const SchemeProductDetails: React.FC<any> = () => {
     <div className="scheme-details-container">
       <span className="scheme-details-container-title">Product Details</span>
       <div className="scheme-product-details-container">
-        <ProductImage
-          productImage={
-            'https://images-qa.zono.digital/?workspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505&filename=AG01-001.jpeg&documentType=products&width=1024&height=1024'
-          }
-        />
+        <ProductImage productImage={schemeDetails?.productImageLink ?? ''} />
 
         <div className="scheme-product-details-container-desc">
           <span className="scheme-product-details-container-desc-sku">
-            SKU: 998181444513
+            SKU:{schemeDetails?.sku}
           </span>
           <span className="scheme-product-details-container-desc-text">
-            Masala chat -100Gms
+            {schemeDetails?.name}
           </span>
-          <span className="scheme-product-details-container-desc-tag">
-            Masala
-          </span>
+          {schemeDetails?.category && (
+            <span className="scheme-product-details-container-desc-tag">
+              {schemeDetails?.category}
+            </span>
+          )}
         </div>
       </div>
       <div>
@@ -58,7 +72,9 @@ export const SchemeProductDetails: React.FC<any> = () => {
           <div className="scheme-product-description">
             <div className="scheme-product-description-each">
               <span className="scheme-product-description-each-label">UPC</span>
-              <span className="scheme-product-description-each-amount">-</span>
+              <span className="scheme-product-description-each-amount">
+                {schemeDetails?.upc}
+              </span>
             </div>
           </div>
         </div>

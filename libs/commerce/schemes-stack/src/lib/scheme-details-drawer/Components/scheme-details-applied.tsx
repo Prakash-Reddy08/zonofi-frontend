@@ -1,8 +1,8 @@
-import { Avatar, SHARED_PNGS, } from '@zonofi/shared';
+import { Avatar, SHARED_PNGS } from '@zonofi/shared';
 import React from 'react';
 
 export const SchemeDetailsApplied: React.FC<any> = () => {
-  const type = 'sdfd';
+  const type = 'AllCfa';
   const getAllDetails = (img: string, text: string, number: number) => {
     return (
       <div className="scheme-details-all-cfa-consumer">
@@ -27,15 +27,10 @@ export const SchemeDetailsApplied: React.FC<any> = () => {
   ];
 
   const getEachDetails = (type: string, listCfa: any) => {
-    
     return listCfa.map((item, index) => (
       <div className="each-scheme-cfa-customer-details" key={index}>
         <div className="each-scheme-cfa-customer-details-avatar">
-        <Avatar
-            title={item?.name ?? 'NA'}
-            cfa={true}
-            size={25}
-          />
+          <Avatar title={item?.name ?? 'NA'} cfa={true} size={25} />
         </div>
         <div className="each-scheme-cfa-customer-details-list">
           <span className="each-scheme-cfa-customer-details-list-name">
@@ -47,7 +42,7 @@ export const SchemeDetailsApplied: React.FC<any> = () => {
             </span>
             {type !== 'cfa' && (
               <span className="each-scheme-cfa-customer-details-extra-code">
-               . +91- {item?.number}
+                . +91- {item?.number}
               </span>
             )}
           </div>
@@ -59,7 +54,7 @@ export const SchemeDetailsApplied: React.FC<any> = () => {
   const renderContent = () => {
     switch (type as string) {
       case 'AllCfa':
-        return getAllDetails(SHARED_PNGS?.locationPng, "All CFAs", 200);
+        return getAllDetails(SHARED_PNGS?.locationPng, 'All CFAs', 200);
       case 'image':
         return getAllDetails(SHARED_PNGS?.customersPng, 'All Customers', 200);
       case 'video':
@@ -74,7 +69,7 @@ export const SchemeDetailsApplied: React.FC<any> = () => {
         <span className="scheme-details-container-title">
           Scheme Audience to
         </span>
-        <span className="scheme-details-container-text">Customers</span>
+        <span className="scheme-details-container-text">All CFA's</span>
       </div>
       <div>{renderContent()}</div>
     </div>

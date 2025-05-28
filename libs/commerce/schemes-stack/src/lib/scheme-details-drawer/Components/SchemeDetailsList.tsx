@@ -1,10 +1,10 @@
-import { Scheme } from '@zonofi/seller-rtk-store';
+import { GetScheme } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import moment from 'moment';
 
 interface SchemeDetailsListProps {
-  schemeDetails: Scheme | undefined;
+  schemeDetails: GetScheme | undefined;
 }
 
 interface SchemeDetail {
@@ -85,19 +85,19 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
               <div className="each-container-ele-qty">
                 <span className="each-container-ele-qty-heading">Min Qty</span>
                 <span className="each-container-ele-qty-details">
-                  {each?.[0]}
+                  {each?.[0] ?? ''}
                 </span>
               </div>
               <div className="each-container-ele-qty">
                 <span className="each-container-ele-qty-heading">Max Qty</span>
                 <span className="each-container-ele-qty-details">
-                  {each?.[1]}
+                  {each?.[1] ?? ''}
                 </span>
               </div>
               <div className="each-container-ele-qty">
                 <span className="each-container-ele-qty-heading">Free Qty</span>
                 <span className="each-container-ele-qty-details">
-                  {each?.[2]}
+                  {each?.[2] ?? ''}
                 </span>
               </div>
             </div>
