@@ -91,7 +91,7 @@ export const workspaceApi = Api.injectEndpoints({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `hub/orgs/api/docs/presignedurl/${workspaceId}`,
+          url: `workspaces/documents/${workspaceId}`,
           method: 'GET',
           params: params,
         };

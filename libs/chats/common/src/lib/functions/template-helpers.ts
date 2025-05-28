@@ -47,7 +47,29 @@ export const generateMediaParams = (
       documentType: 'invoice',
       entityId: data?.invoiceId || data?.id,
       mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
-      subType: 'OFFICIAL',
+      subType: 'official',
+      sequenceNo: 1,
+    };
+  }
+  // if (
+  //   type === MessageType.PAYMENT &&
+  //   data?.status === 'sendPaymentRequest' &&
+  //   data?.invoice?.upiAccount
+  // ) {
+  //   return {
+  //     documentType: 'payment',
+  //     entityId: data.invoice.upiAccount?.id || '',
+  //     mimeType: 'image/*',
+  //     subType: 'qr_code',
+  //     sequenceNo: 1,
+  //   };
+  // }
+  if (type === MessageType.DISPATCH) {
+    return {
+      documentType: 'dispatch',
+      entityId: data?.dispatchId || data?.id,
+      mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
+      subType: 'courier_receipt',
       sequenceNo: 1,
     };
   }
