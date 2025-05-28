@@ -1,8 +1,9 @@
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
+import moment from 'moment';
 
-interface SchemeDetailsListProps{
+interface SchemeDetailsListProps {
   schemeDetails: Scheme | undefined;
 }
 
@@ -13,21 +14,31 @@ interface SchemeDetail {
   icon?: React.ReactNode;
 }
 
-export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({schemeDetails}) => {
+export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
+  schemeDetails,
+}) => {
   const schemeDetailsListArr: SchemeDetail[] = [
     {
       label: 'Scheme Type',
-      value: schemeDetails?.promotionType === 'buy_x_get_y_free'?"Free Product":"Discount",
-      color: schemeDetails?.promotionType === 'buy_x_get_y_free'?"#28a745":"#f08943",
+      value:
+        schemeDetails?.promotionType === 'buy_x_get_y_free'
+          ? 'Free Product'
+          : 'Discount',
+      color:
+        schemeDetails?.promotionType === 'buy_x_get_y_free'
+          ? '#28a745'
+          : '#f08943',
       icon: <img src={SHARED_SVGS?.Free} alt="scheme-type" />,
     },
     {
       label: 'Scheme Code',
-      value: '123434',
+      value: schemeDetails?.promotionCode ?? '',
     },
     {
       label: 'Buying Price',
-      value: '50',
+      value: schemeDetails?.ptr
+        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
+        : '',
     },
   ];
 
@@ -62,7 +73,8 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({schemeDetai
           className="scheme-details-container-value"
           style={{ color: '#262626' }}
         >
-          10/08/2025, 9:00 Am - 12/08/2025, 9:00 PM
+          {moment(schemeDetails?.startsAt).format('DD/MM/YYYY h:mm A')} -
+          {moment(schemeDetails?.endsAt).format('DD/MM/YYYY h:mm A')}
         </span>
       </div>
       <div>
