@@ -1,0 +1,97 @@
+import { Scheme } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+import React from 'react';
+
+interface SchemeDetailsListProps{
+  schemeDetails: Scheme | undefined;
+}
+
+interface SchemeDetail {
+  label: string;
+  value: string | number;
+  color?: string;
+  icon?: React.ReactNode;
+}
+
+export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({schemeDetails}) => {
+  const schemeDetailsListArr: SchemeDetail[] = [
+    {
+      label: 'Scheme Type',
+      value: schemeDetails?.promotionType === 'buy_x_get_y_free'?"Free Product":"Discount",
+      color: schemeDetails?.promotionType === 'buy_x_get_y_free'?"#28a745":"#f08943",
+      icon: <img src={SHARED_SVGS?.Free} alt="scheme-type" />,
+    },
+    {
+      label: 'Scheme Code',
+      value: '123434',
+    },
+    {
+      label: 'Buying Price',
+      value: '50',
+    },
+  ];
+
+  const slabs = [
+    [100, 200, 1],
+    [200, 400, 2],
+  ];
+
+  return (
+    <div className="scheme-details-container">
+      <span className="scheme-details-container-title">Scheme Details</span>
+      <div className="scheme-details-container-list">
+        {schemeDetailsListArr.map(({ label, value, color, icon }) => (
+          <div className="scheme-details-container-row" key={label}>
+            <span className="scheme-details-container-label">{label}</span>
+            <span
+              className="scheme-details-container-value"
+              style={{ color: color || '#262626' }}
+            >
+              <span>{value}</span>
+
+              {icon && (
+                <span className="scheme-details-container-icon">{icon}</span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div>
+        <span className="scheme-details-container-label">Validity</span>
+        <span
+          className="scheme-details-container-value"
+          style={{ color: '#262626' }}
+        >
+          10/08/2025, 9:00 Am - 12/08/2025, 9:00 PM
+        </span>
+      </div>
+      <div>
+        <span className="scheme-details-container-label">Slabs</span>
+        {slabs?.map((each) => {
+          return (
+            <div className="each-container-ele">
+              <div className="each-container-ele-qty">
+                <span className="each-container-ele-qty-heading">Min Qty</span>
+                <span className="each-container-ele-qty-details">
+                  {each?.[0]}
+                </span>
+              </div>
+              <div className="each-container-ele-qty">
+                <span className="each-container-ele-qty-heading">Max Qty</span>
+                <span className="each-container-ele-qty-details">
+                  {each?.[1]}
+                </span>
+              </div>
+              <div className="each-container-ele-qty">
+                <span className="each-container-ele-qty-heading">Free Qty</span>
+                <span className="each-container-ele-qty-details">
+                  {each?.[2]}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
