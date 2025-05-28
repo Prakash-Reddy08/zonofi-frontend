@@ -2,6 +2,7 @@ import React from 'react';
 import './erp-data-sync-table.scss';
 import {
   ListErpUploadsResponse,
+  ListErpUploadsResponseUploadBatch,
   ListErpUploadsStatus,
   mastersToCode,
 } from '@zonofi/seller-rtk-store';
@@ -150,7 +151,7 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
                   </td>
                   <td>
                     {row?.uploadBatches?.[0]?.status
-                      ? getUploadBatchStatusTag(row?.uploadBatches?.[0]?.status)
+                      ? getUploadBatchStatusTag(row?.uploadBatches?.[0])
                       : '-'}
                   </td>
                   <td rowSpan={rowSpan}>
@@ -195,9 +196,7 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
                       {batch.totalRecords || '-'}
                     </td>
                     <td>
-                      {batch.status
-                        ? getUploadBatchStatusTag(batch.status)
-                        : '-'}
+                      {batch.status ? getUploadBatchStatusTag(batch) : '-'}
                     </td>
                   </tr>
                 ))}
@@ -210,7 +209,9 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
   );
 };
 
-export const getUploadBatchStatusTag = (status) => {
+export const getUploadBatchStatusTag = (
+  batch: ListErpUploadsResponseUploadBatch
+) => {
   const statusMap = {
     [ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND]: {
       text: 'COLUMN MAPPING NOT FOUND',
@@ -264,11 +265,17 @@ export const getUploadBatchStatusTag = (status) => {
     },
   };
 
-  const statusData = statusMap[status] || {
+  let statusData = statusMap[batch?.status] || {
     text: '-',
     bgColor: '#fff',
     textColor: '#000',
   };
+
+  if (batch?.msgsAheadInQueue > 0) {
+    statusData.text = `In Queue: ${batch?.msgsAheadInQueue}`;
+    statusData.bgColor = '#fff';
+    statusData.textColor = '#595959';
+  }
 
   return (
     <span
@@ -277,8 +284,8 @@ export const getUploadBatchStatusTag = (status) => {
         backgroundColor: statusData.bgColor,
         borderRadius: 4,
         color: statusData.textColor,
-        fontSize: 10,
       }}
+      className="primary-font-regular seller-font-size-small"
     >
       {statusData.text}
     </span>

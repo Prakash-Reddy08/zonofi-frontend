@@ -1,4 +1,4 @@
-import { Avatar, SHARED_SVGS } from '@zonofi/shared';
+import { Avatar, SHARED_PNGS, } from '@zonofi/shared';
 import React from 'react';
 
 export const SchemeDetailsApplied: React.FC<any> = () => {
@@ -59,9 +59,9 @@ export const SchemeDetailsApplied: React.FC<any> = () => {
   const renderContent = () => {
     switch (type as string) {
       case 'AllCfa':
-        return getAllDetails(SHARED_SVGS?.AddMember, 'All Customers', 200);
+        return getAllDetails(SHARED_PNGS?.locationPng, "All CFAs", 200);
       case 'image':
-        return getAllDetails(SHARED_SVGS?.AddMember, 'All Customers', 200);
+        return getAllDetails(SHARED_PNGS?.customersPng, 'All Customers', 200);
       case 'video':
         return getEachDetails('cfa', listCfa);
       default:
