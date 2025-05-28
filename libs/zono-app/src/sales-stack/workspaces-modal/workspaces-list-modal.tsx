@@ -1,4 +1,4 @@
-import { Ref, forwardRef, useEffect, useMemo } from 'react';
+import { Ref, forwardRef, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { BottomSheetModalWrapper, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
@@ -40,8 +40,7 @@ export const WorkspacesListModal = forwardRef(
     const token = useAppSelector(getToken) || '';
     const refreshToken = useAppSelector(getRefreshToken) || '';
 
-    const [regenerateToken, regenerateTokenResponse] =
-      useRegenerateTokenMutation();
+    const [regenerateToken] = useRegenerateTokenMutation();
     const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
     const filteredWorkspaces = useMemo(() => {
@@ -51,22 +50,20 @@ export const WorkspacesListModal = forwardRef(
     }, [currentWorkspace]);
 
     const handleWorkspaceSelectItem = (workspace: Workspace) => {
-      dispatch(selectWorkspace(workspace));
       regenerateToken({
         token,
         refreshToken,
         workspaceId: workspace.id,
-      });
-      dispatch(updateUserInviteId(workspace.teamOwnerInviteId || ''));
+      })
+        .unwrap()
+        .then(() => {
+          dispatch(selectWorkspace(workspace));
+          dispatch(updateUserInviteId(workspace.teamOwnerInviteId || ''));
+          getUserPermissions();
+          clearDataOnWorkspaceSwitch();
+          forceAppReload();
+        });
     };
-
-    useEffect(() => {
-      if (regenerateTokenResponse?.isSuccess) {
-        getUserPermissions();
-        clearDataOnWorkspaceSwitch();
-        forceAppReload();
-      }
-    }, [regenerateTokenResponse.isSuccess]);
 
     return (
       <BottomSheetModalWrapper
