@@ -515,6 +515,8 @@ import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
 import NoDownloadsImage from './pngs/no-downloads-image.png';
 import NoUnreadMessages from './pngs/no-unread-messages.png';
 import NoFeedsImage from './pngs/no-feeds-image.png';
+import customersPng from './pngs/customers.png';
+import locationPng from './pngs/location.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -655,6 +657,8 @@ export const SHARED_PNGS = {
   NoProductDimensions,
   NoUnreadMessages,
   NoFeedsImage,
+  customersPng,
+  locationPng,
 };
 
 export const SHARED_SVGS = {

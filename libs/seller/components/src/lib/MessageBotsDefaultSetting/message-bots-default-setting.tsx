@@ -3,6 +3,7 @@ import './message-bots-default-setting.scss';
 import {
   DrawerWrapperNew,
   ZoButton,
+  ZoCustomerDetails,
   ZoDatePicker,
   ZoInputText,
   ZoSelect,
@@ -37,6 +38,7 @@ import {
 import { AudienceContainer } from './audience-container';
 import { AssignSegmentsAndRoutes } from '@zonofi/seller-design-system';
 import { DynamicSegments } from './dynamic-segments';
+import { CustomerSelection } from './customers-selection';
 
 const DraggableMenuItem = ({
   item,
@@ -167,6 +169,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     setSelectedDynamicSegments,
     setAudienceOperator,
     audienceOperator,
+    selectedCustomers,
+    setSelectedCustomers,
+    handleRemoveCustomer,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -352,7 +357,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         isOpen: true,
                       });
                     }}
-                    onClear={() => {}}
+                    onClear={() => {
+                      setSelectedDynamicSegments([]);
+                    }}
                   >
                     {selectedDynamicSegments.length > 0 ? (
                       <div className="message-bots-default-setting-body-audience-tags">
@@ -379,6 +386,79 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                           height={16}
                         />{' '}
                         No dynamic segments added
+                      </div>
+                    )}
+                  </AudienceContainer>
+                  <div className="operator-section">
+                    <div className="divider" />
+                    <ZoSelect
+                      options={Object.values(DefaultBotOperatorEnum).map(
+                        (item) => ({
+                          value: item,
+                          label: item,
+                        })
+                      )}
+                      onSelectValue={(val) => {
+                        setAudienceOperator(val);
+                      }}
+                      placeholder="Operator"
+                      value={audienceOperator}
+                      customZoContainerStyle={{
+                        width: '80px',
+                      }}
+                    />
+                    <div className="divider" />
+                  </div>
+                  <AudienceContainer
+                    icon={SHARED_SVGS.Filter}
+                    heading="Customers"
+                    onAdd={() => {
+                      setOpenModal({
+                        type: 'customers',
+                        isOpen: true,
+                      });
+                    }}
+                    onClear={() => {
+                      setSelectedCustomers([]);
+                    }}
+                  >
+                    {selectedCustomers.length > 0 ? (
+                      <div className="message-bots-default-setting-body-audience-tags">
+                        {selectedCustomers.map((item, index) => (
+                          <div
+                            className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                            key={item.id || index}
+                          >
+                            <ZoCustomerDetails
+                              customer={{
+                                id: item?.id,
+                                companyName: item?.name,
+                                customerName: item?.phoneNumber || 'N/A',
+                                mobileNumber: item?.distributorCode || '',
+                                address: '',
+                                invitationNotSent: false,
+                                invitationSent: false,
+                                newEntry: false,
+                                isLocked: false,
+                              }}
+                            />
+                            <img
+                              src={SHARED_SVGS.CloseIconSmallGrey}
+                              alt=""
+                              onClick={() => handleRemoveCustomer(item.id)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="empty-audience-state primary-font-regular seller-font-regular">
+                        <img
+                          src={SHARED_SVGS.InfoIcon}
+                          alt=""
+                          width={16}
+                          height={16}
+                        />{' '}
+                        No Customers added
                       </div>
                     )}
                   </AudienceContainer>
@@ -596,6 +676,29 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
             selectedDynamicSegments={selectedDynamicSegments}
             setSelectedDynamicSegments={setSelectedDynamicSegments}
+          />
+        </DrawerWrapperNew>
+      )}
+      {openModal.type === 'customers' && openModal.isOpen && (
+        <DrawerWrapperNew
+          open={true}
+          onClose={() => {
+            setOpenModal({
+              isOpen: false,
+              type: '',
+            });
+          }}
+          width={'40%'}
+        >
+          <CustomerSelection
+            onClose={() => {
+              setOpenModal({
+                isOpen: false,
+                type: '',
+              });
+            }}
+            selectedCustomers={selectedCustomers}
+            setSelectedCustomers={setSelectedCustomers}
           />
         </DrawerWrapperNew>
       )}

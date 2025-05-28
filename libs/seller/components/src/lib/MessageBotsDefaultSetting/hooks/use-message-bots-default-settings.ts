@@ -56,6 +56,9 @@ export const useMessageBotsDefaultSettings = () => {
   const [selectedDynamicSegments, setSelectedDynamicSegments] = useState<
     { id: string; name: string }[]
   >([]);
+  const [selectedCustomers, setSelectedCustomers] = useState<
+    { id: string; name: string; phoneNumber: string; distributorCode: string }[]
+  >([]);
   const [openModal, setOpenModal] = useState<{
     type: 'segments' | 'dynamicSegments' | 'customers' | '';
     isOpen: boolean;
@@ -255,8 +258,9 @@ export const useMessageBotsDefaultSettings = () => {
               comparisons: settingsOptions,
             },
             audience: {
-              segmentIds: enableAudience ? selectedDynamicSegments : [],
-              channelIds: enableAudience ? selectedSegments : [],
+              segments: enableAudience ? selectedDynamicSegments : [],
+              channels: enableAudience ? selectedSegments : [],
+              customers: enableAudience ? selectedCustomers : [],
               operator: audienceOperator,
             },
           },
@@ -331,6 +335,11 @@ export const useMessageBotsDefaultSettings = () => {
       return prev.filter((item) => item.id !== id);
     });
   };
+  const handleRemoveCustomer = (id: string) => {
+    setSelectedCustomers((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
   useEffect(() => {
     fetchBotDetailsAPI({
       sellerWorkspaceId: workspaceId,
@@ -367,7 +376,7 @@ export const useMessageBotsDefaultSettings = () => {
           const istTime = moment
             .utc(scheduleOptions.startDate)
             .tz('Asia/Kolkata');
-          const formattedDate = istTime.format('DD/MM/YYYY');
+          const formattedDate = istTime.format('YYYY-MM-DD');
           setScheduleData({
             startDate: formattedDate,
             startTime: dayjs(istTime.toString()),
@@ -401,16 +410,20 @@ export const useMessageBotsDefaultSettings = () => {
         const audience =
           fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
             ?.audience;
-        const channelIds = audience?.channelIds || [];
-        const segmentIds = audience?.segmentIds || [];
-        if (!channelIds.length && !segmentIds.length) {
+        const channels = audience?.channels || [];
+        const segments = audience?.segments || [];
+        const customers = audience?.customers || [];
+        if (!channels.length && !segments.length && !customers.length) {
           setEnableAudience(false);
         } else {
           setEnableAudience(true);
         }
         setAudienceOperator(audience.operator);
-        setSelectedSegments(channelIds);
-        setSelectedDynamicSegments(segmentIds);
+        setSelectedSegments(channels);
+        setSelectedDynamicSegments(segments);
+        setSelectedCustomers(customers);
+      } else {
+        setEnableAudience(false);
       }
     }
   }, [fetchBotDetailsAPIResponse]);
@@ -473,5 +486,8 @@ export const useMessageBotsDefaultSettings = () => {
     setSelectedDynamicSegments,
     setAudienceOperator,
     audienceOperator,
+    selectedCustomers,
+    setSelectedCustomers,
+    handleRemoveCustomer,
   };
 };

@@ -79,9 +79,8 @@ export const useErpDataSyncList = () => {
               backgroundColor: '#5100C61A',
               borderRadius: 4,
               color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
             }}
+            className="primary-font-semibold seller-font-size-small"
           >
             COLUMN MAPPING NOT FOUND
           </span>
@@ -94,9 +93,8 @@ export const useErpDataSyncList = () => {
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
               color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
             }}
+            className="primary-font-semibold seller-font-size-small"
           >
             COLUMN MAPPING FOUND
           </span>
@@ -109,9 +107,8 @@ export const useErpDataSyncList = () => {
               backgroundColor: '#5100C61A',
               borderRadius: 4,
               color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
             }}
+            className="primary-font-semibold seller-font-size-small"
           >
             PREPARING
           </span>
@@ -124,9 +121,8 @@ export const useErpDataSyncList = () => {
               backgroundColor: '#5100C61A',
               borderRadius: 4,
               color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
             }}
+            className="primary-font-semibold seller-font-size-small"
           >
             CONFIRMED
           </span>
@@ -139,9 +135,8 @@ export const useErpDataSyncList = () => {
               backgroundColor: '#5100C61A',
               borderRadius: 4,
               color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
             }}
+            className="primary-font-semibold seller-font-size-small"
           >
             PROCESSING
           </span>
@@ -154,9 +149,8 @@ export const useErpDataSyncList = () => {
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
               color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
             }}
+            className="primary-font-semibold seller-font-size-small"
           >
             READY TO PROCESS
           </span>
@@ -169,9 +163,8 @@ export const useErpDataSyncList = () => {
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
               color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
             }}
+            className="primary-font-semibold seller-font-size-small"
           >
             COMPLETED
           </span>
@@ -185,9 +178,8 @@ export const useErpDataSyncList = () => {
               backgroundColor: '#c936311a',
               borderRadius: 4,
               color: '#c93631',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
             }}
+            className="primary-font-semibold seller-font-size-small"
           >
             {status.replace(/_/g, ' ')}
           </span>
