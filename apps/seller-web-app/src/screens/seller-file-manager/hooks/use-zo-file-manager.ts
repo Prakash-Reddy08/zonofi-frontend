@@ -18,6 +18,7 @@ import {
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
+import { isEmpty } from 'lodash';
 
 export const useZoFileManager = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -494,8 +495,31 @@ export const useZoFileManager = () => {
     }
   };
 
+  const handleZoFileMove = ({
+    destination,
+    fileArray,
+  }: {
+    destination: string;
+    fileArray: any;
+  }) => {
+    const request = fileArray.map((item) => {
+      return {
+        action: 'move',
+        path: item?.id,
+        target: destination,
+        type: item?.isDir ? 'folder' : 'file',
+      };
+    });
+
+    updateZoFileObjectsReq({
+      workspaceId: workspaceId,
+      request,
+    });
+  };
+
   const handleFileAction = useCallback(
     (data: ChonkyFileActionData) => {
+      const { payload } = data;
       if (data.id === ChonkyActions.OpenFiles.id) {
         if (data.payload.files && data.payload.files.length !== 1) return;
         if (!data.payload.targetFile) return;
@@ -528,6 +552,25 @@ export const useZoFileManager = () => {
           handleZoFileDelete(data.state.selectedFiles[0]);
         } else {
           alert('Please select a single file or folder to delete.');
+        }
+      }
+
+      if (data.id === ChonkyActions.EndDragNDrop.id) {
+        const { destination, draggedFile, selectedFiles } = payload as {
+          destination?: FileArray[0];
+          draggedFile?: FileArray[0];
+          selectedFiles?: FileArray[0];
+        };
+        if (!isEmpty(selectedFiles)) {
+          handleZoFileMove({
+            destination: destination?.id,
+            fileArray: selectedFiles,
+          });
+        } else {
+          handleZoFileMove({
+            destination: destination?.id,
+            fileArray: [draggedFile],
+          });
         }
       }
 
