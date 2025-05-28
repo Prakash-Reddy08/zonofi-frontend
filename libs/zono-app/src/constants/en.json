@@ -1118,5 +1118,7 @@
   "SALESMEN": "Salesmen",
   "TOTAL_CUSTOMER_ORDERS": "Total Customer Orders",
   "PARSE": "Parse",
-  "QTY": "QTY"
+  "QTY": "QTY",
+  "ALL": "All",
+  "ACCEPTED": "Accepted"
 }
