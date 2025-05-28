@@ -232,10 +232,8 @@ export const useMessageBotsDefaultSettings = () => {
       if (recurringData.repeatType) {
         scheduleOptions.rateUnit = recurringData.repeatType;
       }
-      scheduleOptions.endDate = formatDateTime(
-        recurringData.endDate,
-        'YYYY-MM-DD'
-      );
+      const endDate = formatDateTime(recurringData.endDate, 'YYYY-MM-DD');
+      scheduleOptions.endDate = `${endDate}T00:00:00+05:30`;
     }
 
     updateBotDetailsAPI({
