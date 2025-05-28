@@ -574,9 +574,13 @@ export interface ScheduleOptions {
   occurrence: 'one-off' | 'recurring';
   startDate: string;
   endDate: string;
-  rateUnit: RateUnit;
-  rateValue: number;
-  recurringType: 'rate' | 'cron';
+  recurringType?: 'rate' | 'cron';
+  repeatFrequency?: number;
+  repeatType?: RateUnit;
+  date?: string;
+  time?: string;
+  weekDays?: string;
+  triggerOnDay?: string;
 }
 export interface ListMessageBotsResponse {
   data: ListMessageBotsData[];
@@ -722,20 +726,22 @@ export interface UpdateMessageBotSettingRequest {
     scheduleOptions?: {
       occurrence: 'one-off' | 'recurring';
       recurringType?: 'rate' | 'cron';
-      rateValue?: number;
-      rateUnit?: RateUnit;
+      repeatFrequency?: number;
+      repeatType?: RateUnit;
       startDate?: string;
       endDate?: string;
       date?: string;
       time?: string;
+      weekDays?: string;
+      triggerOnDay?: string;
     };
   };
 }
 
 export enum RateUnit {
-  MINUTE = 'minute',
-  HOUR = 'hour',
-  DAY = 'day',
+  DAY = 'Day',
+  WEEK = 'Week',
+  MONTH = 'Month',
 }
 export interface BotSettingsOptionInfo {
   id: string;
