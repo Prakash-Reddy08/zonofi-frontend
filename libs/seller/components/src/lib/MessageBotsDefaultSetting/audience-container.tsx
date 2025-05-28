@@ -9,6 +9,7 @@ interface AudienceContainerProps {
   onAdd?: () => void;
   onClear?: () => void;
   className?: string;
+  hideClear?: boolean;
 }
 export const AudienceContainer: React.FC<AudienceContainerProps> = ({
   heading = 'Segments',
@@ -17,6 +18,7 @@ export const AudienceContainer: React.FC<AudienceContainerProps> = ({
   onAdd,
   onClear,
   className = '',
+  hideClear = false,
 }) => {
   return (
     <div className={`audience-container ${className}`}>
@@ -26,7 +28,7 @@ export const AudienceContainer: React.FC<AudienceContainerProps> = ({
           <h3 className="primary-font-semibold">{heading}</h3>
         </div>
         <div className="audience-actions">
-          {onClear && (
+          {!hideClear && onClear && (
             <ZoButton
               onClick={onClear}
               label="Clear"
