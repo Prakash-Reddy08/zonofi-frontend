@@ -9,6 +9,7 @@ import React, {
 import './CFAsTab.scss';
 import {
   ColumnConfig,
+  getIsTourActive,
   ProductCFATabTabelKey,
   Products,
 } from '@zonofi/seller-rtk-store';
@@ -86,6 +87,9 @@ const CFAsTab: React.FC<{
   const [isEditing, setIsEditing] = useState(false);
   const [updateProduct] = usePostProductDetailsMutation();
   const [selectedCfaId, setSelectedCfaId] = useState<string | null>(null);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+
   const productCFATableConfig: any = {
     cfaWithImage: {
       name: 'CFA',
@@ -408,6 +412,7 @@ const CFAsTab: React.FC<{
                 fontColor: '#D32F2F',
               },
             ]}
+            disabled={true}
             anchorOrigin={{
               vertical: 'bottom',
               horizontal: 'right',
@@ -500,7 +505,9 @@ const CFAsTab: React.FC<{
                     </span>
                   ) : (
                     <span
-                      onClick={() => handleCfaSelect(option.value)}
+                      onClick={() =>
+                        !isTourActive && handleCfaSelect(option.value)
+                      }
                       className="cfa-add-button"
                       style={{ cursor: 'pointer' }}
                     >
@@ -598,9 +605,13 @@ const CFAsTab: React.FC<{
 
         {data?.divisionSummary?.length > 0 && (
           <button
-            className="edit-button"
+            className={`edit-button ${
+              isTourActive ? 'edit-button-disabled' : ''
+            }`}
             onClick={() =>
-              !isEditing ? setIsEditing(true) : handleButtonClick(selectedCFAs)
+              !isTourActive && !isEditing
+                ? setIsEditing(true)
+                : handleButtonClick(selectedCFAs)
             }
           >
             <span className="edit-icon">✎</span>

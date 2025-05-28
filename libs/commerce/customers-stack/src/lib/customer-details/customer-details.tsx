@@ -2,6 +2,7 @@ import React, { PropsWithChildren } from 'react';
 import { useState, useEffect } from 'react';
 import {
   colors,
+  CustomSvg,
   DetailsItem,
   EmptySectionView,
   PriceLists,
@@ -633,10 +634,16 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                   <CustomerDetailsTooltip tooltipKey="segments" />
                 </div>
                 <Tooltip title="Add">
-                  <img
-                    src={SHARED_SVGS.AddCircle}
-                    alt=""
-                    className="head_sec_icon"
+                  <CustomSvg
+                    svg={SHARED_SVGS.AddCircleComp}
+                    colors={{
+                      fill: ![2, 3].includes(activeTourStepIndex)
+                        ? '#32A7E8'
+                        : '#BFBFBF',
+                    }}
+                    className={`head_sec_icon${
+                      [2, 3].includes(activeTourStepIndex) ? '-disabled' : ''
+                    }`}
                     onClick={() => {
                       ![2, 3].includes(activeTourStepIndex) &&
                         handleAddSegment();
@@ -728,10 +735,16 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                   <CustomerDetailsTooltip tooltipKey="routes" />
                 </div>
                 <Tooltip title="Add">
-                  <img
-                    src={SHARED_SVGS.AddCircle}
-                    alt=""
-                    className="head_sec_icon"
+                  <CustomSvg
+                    svg={SHARED_SVGS.AddCircleComp}
+                    colors={{
+                      fill: ![2, 3].includes(activeTourStepIndex)
+                        ? '#32A7E8'
+                        : '#BFBFBF',
+                    }}
+                    className={`head_sec_icon${
+                      [2, 3].includes(activeTourStepIndex) ? '-disabled' : ''
+                    }`}
                     onClick={() => {
                       ![2, 3].includes(activeTourStepIndex) &&
                         handleAddRoutes();
@@ -820,21 +833,29 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             <span className="title">Team Members</span>
             <CustomerDetailsTooltip tooltipKey="teamMember" />
           </div>
-          <span
-            className="add_teamMember"
-            onClick={() =>
-              ![2, 3].includes(activeTourStepIndex) &&
-              assignActionHandler &&
-              assignActionHandler({
-                customerId: customerDetails?.inviteId || '',
-                actionType: 'Assign',
-                name: customerDetails.companyName || '',
-                memberList: [],
-              })
-            }
-          >
-            <span className="icon">+</span> <span className="text">Add</span>
-          </span>
+          <Tooltip title="Add">
+            <CustomSvg
+              className={`head_sec_icon${
+                [2, 3].includes(activeTourStepIndex) ? '-disabled' : ''
+              }`}
+              svg={SHARED_SVGS.AddCircleComp}
+              colors={{
+                fill: ![2, 3].includes(activeTourStepIndex)
+                  ? '#32A7E8'
+                  : '#BFBFBF',
+              }}
+              onClick={() =>
+                ![2, 3].includes(activeTourStepIndex) &&
+                assignActionHandler &&
+                assignActionHandler({
+                  customerId: customerDetails?.inviteId || '',
+                  actionType: 'Assign',
+                  name: customerDetails.companyName || '',
+                  memberList: [],
+                })
+              }
+            />
+          </Tooltip>
         </div>
         <FormControl fullWidth>
           <div

@@ -436,7 +436,7 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
           tooltipButton: "I'll Fill it",
-          arrowDirection: 'right-start',
+          showBorder: true,
           onTooltipClick: (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
@@ -582,7 +582,7 @@ export const TourTooltipData = (
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              product Details
+              Product Details
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
               You’ll be able to view and manage product specs like MOQ,Pack
@@ -644,7 +644,6 @@ export const TourTooltipData = (
               <span className="primry-font-semibold">Tap the pencil icon</span>{' '}
               to update fields like product Name, assigned team, segment.
             </span>{' '}
-            <br />
             <br />
             <span className="primary-font-regular tour-guide-popup-container-content-description-note">
               Note: Click on “Skip” to skip the step.
@@ -763,15 +762,12 @@ export const TourTooltipData = (
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Edit Product
+              Close Edit Drawer
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Tap on a edit button to
-              <span className="primary-font-semibold">“edit product”.</span>
-              <br />
-              <br />
-              <span className="tour-guide-popup-container-content-description-note">
-                Note: Click on “Skip” to skip the step.
+              Tap on a close icon to
+              <span className="primary-font-semibold">
+                “close the edit product drawer”.
               </span>
             </span>
           </div>
