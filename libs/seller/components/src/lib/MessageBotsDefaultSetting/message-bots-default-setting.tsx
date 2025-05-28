@@ -24,7 +24,6 @@ import {
   DefaultBotOperatorEnum,
   DefaultBotSettingsOptionInfo,
   RateUnit,
-  RepeatTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -39,6 +38,7 @@ import { AudienceContainer } from './audience-container';
 import { AssignSegmentsAndRoutes } from '@zonofi/seller-design-system';
 import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
+import { capitalize } from 'lodash';
 
 const DraggableMenuItem = ({
   item,
@@ -296,6 +296,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         isOpen: true,
                       });
                     }}
+                    hideClear={selectedSegments.length === 0}
                     onClear={() => {
                       setSelectedSegments([]);
                     }}
@@ -345,6 +346,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                       customZoContainerStyle={{
                         width: '80px',
                       }}
+                      customInputStyle={{
+                        backgroundColor: '#F5F5F5',
+                      }}
                     />
                     <div className="divider" />
                   </div>
@@ -357,6 +361,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         isOpen: true,
                       });
                     }}
+                    hideClear={selectedDynamicSegments.length === 0}
                     onClear={() => {
                       setSelectedDynamicSegments([]);
                     }}
@@ -406,6 +411,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                       customZoContainerStyle={{
                         width: '80px',
                       }}
+                      customInputStyle={{
+                        backgroundColor: '#F5F5F5',
+                      }}
                     />
                     <div className="divider" />
                   </div>
@@ -418,6 +426,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         isOpen: true,
                       });
                     }}
+                    hideClear={selectedCustomers.length === 0}
                     onClear={() => {
                       setSelectedCustomers([]);
                     }}
@@ -485,7 +494,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                       isRequired={true}
                       title={'Activating on'}
                       value={scheduleData.startDate}
-                      placeholder="DD/MM/YYYY"
+                      placeholder="DD-MM-YYYY"
                       endAdornment={
                         <img src={SHARED_SVGS.CalendarIcon} alt="" />
                       }
@@ -495,7 +504,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   <div>
                     <ZoTimePicker
                       label=""
-                      placeholder="HH:MM"
+                      placeholder="hh:mm aa"
                       value={scheduleData.startTime as any}
                       onChange={(newValue) => {
                         handleScheduleChange('startTime', newValue);
@@ -530,25 +539,23 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         isRequired={true}
                         title={'Start Date'}
                         value={recurringData.startDate}
-                        placeholder="DD/MM/YYYY"
+                        placeholder="DD-MM-YYYY"
                         endAdornment={
                           <img src={SHARED_SVGS.CalendarIcon} alt="" />
                         }
                         height={38}
-                        dateFeildStyleProps={{ padding: '8px 10px' }}
                       />
                     </div>
                     <div style={{ width: '30%' }}>
                       <ZoTimePicker
                         label=""
-                        placeholder="HH:MM"
+                        placeholder="hh:mm aa"
                         value={recurringData.startTime as any}
                         onChange={(newValue) => {
                           handleRecurringChange('startTime', newValue);
                         }}
                         endAdornment={<img src={SHARED_SVGS.TimeIcon} alt="" />}
                         error={false}
-                        inputFieldProps={{ padding: '8px 10px' }}
                         enableAllMinutes
                       />
                     </div>
@@ -583,14 +590,17 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     <div style={{ width: '30%' }}>
                       <ZoSelect
                         title=""
-                        value={recurringData.repeatType}
+                        value={capitalize(recurringData.repeatType)}
                         options={Object.values(RateUnit).map((item) => ({
-                          label: item,
-                          value: item,
+                          label: capitalize(item),
+                          value: capitalize(item),
                         }))}
-                        placeholder="Ex: Days"
+                        placeholder="Ex: Day"
                         onSelectValue={(selectedValue) => {
-                          handleRecurringChange('repeatType', selectedValue);
+                          handleRecurringChange(
+                            'repeatType',
+                            selectedValue.toLowerCase()
+                          );
                         }}
                         required={true}
                       />
@@ -608,7 +618,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         }}
                         title={'End Date'}
                         value={recurringData.endDate}
-                        placeholder="DD/MM/YYYY"
+                        placeholder="DD-MM-YYYY"
                         endAdornment={
                           <img src={SHARED_SVGS.CalendarIcon} alt="" />
                         }
