@@ -732,6 +732,7 @@
   "EDIT_PARSED_DATA": "Edit Parsed Data",
   "GO_TO_THREAD": "Go to Thread",
   "GO_TO_ORDERS": "Go to Orders",
+  "GO_TO_PAYMENT_LIST": "Go to Payment List",
   "PAYMENT_CONFIRM_REQUEST": "Payment Confirmation request sent!",
   "CONFIRM_PAYMENT": "Confirmation of payment",
   "SENT_SUCCESSFULLY": "has been sent successfully to",
