@@ -41,7 +41,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
         billingSummary?.consumptionReport
           ?.total_marketing_conversation_charge ?? '0'
       ),
-      message: '0.12',
+      message: '0.88',
       color: '#2ABB7F',
 
       count:
