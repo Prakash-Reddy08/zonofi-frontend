@@ -1,16 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  GripVertical,
-  MoreVertical,
-  Play,
-  Eye,
-  RotateCw,
-  Trash2,
-  Upload,
-  Link2,
-} from 'lucide-react';
+import { Play } from 'lucide-react';
 import './ImagesTab.scss';
-import noProductImage from './no-product-image.png';
 import {
   getWorkspaceId,
   useUploadWorkspaceDocumentsMutation,
@@ -22,15 +12,8 @@ import {
   getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
-import {
-  CustomSvg,
-  getDocumentAsync,
-  getFileInfo,
-  getFileType,
-  SHARED_SVGS,
-  useOuterClick,
-} from '@zonofi/shared';
-import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
+import { getDocumentAsync, SHARED_SVGS, useOuterClick } from '@zonofi/shared';
+import { Button, Dialog, DialogContent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { KebabMenu, ZoButton } from '@zonofi/zo-components';
 
@@ -57,7 +40,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   fetchProductDetails,
   productId,
 }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const isTourActive = useAppSelector(getIsTourActive);
@@ -401,15 +383,15 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             </p>
           )}
           <button
-            className="add-image-btn"
+            className={`add-image-btn ${
+              isTourActive ? 'add-image-btn-disabled' : ''
+            }`}
             onClick={(e) => {
               // setShowEmptyState(false);
               e.preventDefault();
-              ![2, 3].includes(currentTourStepIndex) &&
-                (() => {
-                  //   setIsDropdownOpen(!isDropdownOpen);
-                  handleUploadClick();
-                })();
+              !isTourActive &&
+                //   setIsDropdownOpen(!isDropdownOpen);
+                handleUploadClick();
             }}
           >
             <img src={SVGS.AddImage} alt="Add" />
@@ -480,43 +462,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
     getImagesTabListActions,
   }) => {
     const images = data?.products?.[0]?.productVariants?.[0]?.assets;
-
-    const [kebabMenuOpen, setKebabMenuOpen] = useState<boolean>(false);
-    const [kebabMenuHovered, setKebabMenuHovered] = useState<string | null>(
-      null
-    );
-    const [hoveredItemIndex, setHoveredItemIndex] = useState<number | null>(
-      null
-    );
-
-    const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(
-      null
-    );
-
-    const menuRef = useRef<HTMLDivElement>(null);
-    const menuListRef = useOuterClick((event) => {
-      if ((event.target as Element).closest('.kebab-menu-list-ref')) return;
-      setKebabMenuOpen(false);
-    });
-
-    const handleKebabClick = (e: React.MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setMenuPos({ x: e.clientX, y: e.clientY });
-      setKebabMenuOpen(true);
-    };
-
-    useEffect(() => {
-      console.log(
-        'menuPos',
-        menuPos,
-        ' kebabMenuOpen : ',
-        kebabMenuOpen,
-        ' right : ',
-        window.innerWidth -
-          (menuRef?.current?.getBoundingClientRect()?.left || 0)
-      );
-    }, [menuPos, kebabMenuOpen]);
 
     return (
       <div
@@ -629,6 +574,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               <div className="media-items-footer-right">
                 <ZoButton
                   label="Add Image"
+                  disabled={isTourActive}
                   variant="secondary"
                   size="small"
                   className="media-items-footer-right-button"

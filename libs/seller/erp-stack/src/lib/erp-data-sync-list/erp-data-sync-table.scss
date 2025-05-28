@@ -15,18 +15,6 @@
   z-index: 99;
 }
 
-.erp-data-sync-list-table thead tr:nth-child(1) {
-  th {
-    border-bottom: none !important;
-  }
-}
-
-.erp-data-sync-list-table thead tr:nth-child(2) {
-  th {
-    border-top: none !important;
-  }
-}
-
 .erp-data-sync-list-table th {
   color: #9295a5;
   padding: 14px 18px;
@@ -38,7 +26,7 @@
 }
 
 .erp-data-sync-list-table td {
-  padding: 14px 18px;
+  padding: 6px 18px;
   border-left: 1px solid #eaeaea;
   border-right: 1px solid #eaeaea;
   border-bottom: 1px solid #eaeaea;
@@ -48,4 +36,8 @@
 
 .erp-data-sync-list-table-text-left {
   text-align: left !important;
+}
+
+.erp-data-sync-list-table-gray-text {
+  color: #595959;
 }

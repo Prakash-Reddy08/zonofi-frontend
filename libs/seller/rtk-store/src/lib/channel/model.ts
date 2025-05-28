@@ -628,8 +628,14 @@ export interface MessageBotSettings {
     startConditionDescription?: string;
     audience: {
       operator: DefaultBotOperatorEnum;
-      segmentIds: { id: string; name: string }[];
-      channelIds: { id: string; name: string }[];
+      segments: { id: string; name: string }[];
+      channels: { id: string; name: string }[];
+      customers: {
+        id: string;
+        name: string;
+        phoneNumber: string;
+        distributorCode: string;
+      }[];
     };
   };
 }
@@ -678,8 +684,14 @@ export interface UpdateMessageBotSettingRequest {
         };
         audience: {
           operator: DefaultBotOperatorEnum;
-          segmentIds: { id: string; name: string }[];
-          channelIds: { id: string; name: string }[];
+          segments: { id: string; name: string }[];
+          channels: { id: string; name: string }[];
+          customers: {
+            id: string;
+            name: string;
+            phoneNumber: string;
+            distributorCode: string;
+          }[];
         };
       };
       general?: {

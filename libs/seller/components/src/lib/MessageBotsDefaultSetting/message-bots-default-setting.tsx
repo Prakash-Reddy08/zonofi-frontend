@@ -3,6 +3,7 @@ import './message-bots-default-setting.scss';
 import {
   DrawerWrapperNew,
   ZoButton,
+  ZoCustomerDetails,
   ZoDatePicker,
   ZoInputText,
   ZoSelect,
@@ -23,7 +24,6 @@ import {
   DefaultBotOperatorEnum,
   DefaultBotSettingsOptionInfo,
   RateUnit,
-  RepeatTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -37,6 +37,8 @@ import {
 import { AudienceContainer } from './audience-container';
 import { AssignSegmentsAndRoutes } from '@zonofi/seller-design-system';
 import { DynamicSegments } from './dynamic-segments';
+import { CustomerSelection } from './customers-selection';
+import { capitalize } from 'lodash';
 
 const DraggableMenuItem = ({
   item,
@@ -167,6 +169,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     setSelectedDynamicSegments,
     setAudienceOperator,
     audienceOperator,
+    selectedCustomers,
+    setSelectedCustomers,
+    handleRemoveCustomer,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -291,6 +296,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         isOpen: true,
                       });
                     }}
+                    hideClear={selectedSegments.length === 0}
                     onClear={() => {
                       setSelectedSegments([]);
                     }}
@@ -340,6 +346,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                       customZoContainerStyle={{
                         width: '80px',
                       }}
+                      customInputStyle={{
+                        backgroundColor: '#F5F5F5',
+                      }}
                     />
                     <div className="divider" />
                   </div>
@@ -352,7 +361,10 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         isOpen: true,
                       });
                     }}
-                    onClear={() => {}}
+                    hideClear={selectedDynamicSegments.length === 0}
+                    onClear={() => {
+                      setSelectedDynamicSegments([]);
+                    }}
                   >
                     {selectedDynamicSegments.length > 0 ? (
                       <div className="message-bots-default-setting-body-audience-tags">
@@ -382,6 +394,83 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                       </div>
                     )}
                   </AudienceContainer>
+                  <div className="operator-section">
+                    <div className="divider" />
+                    <ZoSelect
+                      options={Object.values(DefaultBotOperatorEnum).map(
+                        (item) => ({
+                          value: item,
+                          label: item,
+                        })
+                      )}
+                      onSelectValue={(val) => {
+                        setAudienceOperator(val);
+                      }}
+                      placeholder="Operator"
+                      value={audienceOperator}
+                      customZoContainerStyle={{
+                        width: '80px',
+                      }}
+                      customInputStyle={{
+                        backgroundColor: '#F5F5F5',
+                      }}
+                    />
+                    <div className="divider" />
+                  </div>
+                  <AudienceContainer
+                    icon={SHARED_SVGS.Filter}
+                    heading="Customers"
+                    onAdd={() => {
+                      setOpenModal({
+                        type: 'customers',
+                        isOpen: true,
+                      });
+                    }}
+                    hideClear={selectedCustomers.length === 0}
+                    onClear={() => {
+                      setSelectedCustomers([]);
+                    }}
+                  >
+                    {selectedCustomers.length > 0 ? (
+                      <div className="message-bots-default-setting-body-audience-tags">
+                        {selectedCustomers.map((item, index) => (
+                          <div
+                            className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                            key={item.id || index}
+                          >
+                            <ZoCustomerDetails
+                              customer={{
+                                id: item?.id,
+                                companyName: item?.name,
+                                customerName: item?.phoneNumber || 'N/A',
+                                mobileNumber: item?.distributorCode || '',
+                                address: '',
+                                invitationNotSent: false,
+                                invitationSent: false,
+                                newEntry: false,
+                                isLocked: false,
+                              }}
+                            />
+                            <img
+                              src={SHARED_SVGS.CloseIconSmallGrey}
+                              alt=""
+                              onClick={() => handleRemoveCustomer(item.id)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="empty-audience-state primary-font-regular seller-font-regular">
+                        <img
+                          src={SHARED_SVGS.InfoIcon}
+                          alt=""
+                          width={16}
+                          height={16}
+                        />{' '}
+                        No Customers added
+                      </div>
+                    )}
+                  </AudienceContainer>
                 </div>
               ) : null}
             </MessageBotSettingContainer>
@@ -405,7 +494,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                       isRequired={true}
                       title={'Activating on'}
                       value={scheduleData.startDate}
-                      placeholder="DD/MM/YYYY"
+                      placeholder="DD-MM-YYYY"
                       endAdornment={
                         <img src={SHARED_SVGS.CalendarIcon} alt="" />
                       }
@@ -415,7 +504,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   <div>
                     <ZoTimePicker
                       label=""
-                      placeholder="HH:MM"
+                      placeholder="hh:mm aa"
                       value={scheduleData.startTime as any}
                       onChange={(newValue) => {
                         handleScheduleChange('startTime', newValue);
@@ -450,25 +539,23 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         isRequired={true}
                         title={'Start Date'}
                         value={recurringData.startDate}
-                        placeholder="DD/MM/YYYY"
+                        placeholder="DD-MM-YYYY"
                         endAdornment={
                           <img src={SHARED_SVGS.CalendarIcon} alt="" />
                         }
                         height={38}
-                        dateFeildStyleProps={{ padding: '8px 10px' }}
                       />
                     </div>
                     <div style={{ width: '30%' }}>
                       <ZoTimePicker
                         label=""
-                        placeholder="HH:MM"
+                        placeholder="hh:mm aa"
                         value={recurringData.startTime as any}
                         onChange={(newValue) => {
                           handleRecurringChange('startTime', newValue);
                         }}
                         endAdornment={<img src={SHARED_SVGS.TimeIcon} alt="" />}
                         error={false}
-                        inputFieldProps={{ padding: '8px 10px' }}
                         enableAllMinutes
                       />
                     </div>
@@ -503,14 +590,17 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     <div style={{ width: '30%' }}>
                       <ZoSelect
                         title=""
-                        value={recurringData.repeatType}
+                        value={capitalize(recurringData.repeatType)}
                         options={Object.values(RateUnit).map((item) => ({
-                          label: item,
-                          value: item,
+                          label: capitalize(item),
+                          value: capitalize(item),
                         }))}
-                        placeholder="Ex: Days"
+                        placeholder="Ex: Day"
                         onSelectValue={(selectedValue) => {
-                          handleRecurringChange('repeatType', selectedValue);
+                          handleRecurringChange(
+                            'repeatType',
+                            selectedValue.toLowerCase()
+                          );
                         }}
                         required={true}
                       />
@@ -528,7 +618,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         }}
                         title={'End Date'}
                         value={recurringData.endDate}
-                        placeholder="DD/MM/YYYY"
+                        placeholder="DD-MM-YYYY"
                         endAdornment={
                           <img src={SHARED_SVGS.CalendarIcon} alt="" />
                         }
@@ -596,6 +686,29 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
             selectedDynamicSegments={selectedDynamicSegments}
             setSelectedDynamicSegments={setSelectedDynamicSegments}
+          />
+        </DrawerWrapperNew>
+      )}
+      {openModal.type === 'customers' && openModal.isOpen && (
+        <DrawerWrapperNew
+          open={true}
+          onClose={() => {
+            setOpenModal({
+              isOpen: false,
+              type: '',
+            });
+          }}
+          width={'40%'}
+        >
+          <CustomerSelection
+            onClose={() => {
+              setOpenModal({
+                isOpen: false,
+                type: '',
+              });
+            }}
+            selectedCustomers={selectedCustomers}
+            setSelectedCustomers={setSelectedCustomers}
           />
         </DrawerWrapperNew>
       )}
