@@ -51,6 +51,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
       workspaceId: workspaceId,
       pageNo: 1,
       pageSize: 10,
+      includeDivisionData: true,
       ...(val && val?.length > 0 ? { searchKey: val } : {}),
     });
   };
