@@ -46,12 +46,14 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
   }) => {
     const RenderItem: React.FC<RenderItemProps> = ({ item }) => {
       const { id, customerId, name, isFirst, isLast, disabled, role } = item;
-      const selected = selectedIds?.includes(id);
+
+      const selected =
+        selectedIds?.includes(id) ||
+        selectedIds?.includes(customerId as string);
       return (
         <>
           <TouchableEvent
             disabled={disabled}
-            activeOpacity={0.8}
             onPress={() => onItemPress(customerId || id, name)}
             eventType={TrackEventType.SELECT_MEMBER_FROM_LIST}
           >
@@ -118,7 +120,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                     disabled
                       ? colors['lightTheme'].textSecondaryGRey
                       : selected
-                      ? colors['lightTheme'].brandiesBlue
+                      ? colors['lightTheme'].black
                       : colors['lightTheme'].textSecondaryGRey
                   }
                 />

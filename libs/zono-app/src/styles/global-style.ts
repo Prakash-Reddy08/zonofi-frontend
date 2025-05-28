@@ -431,9 +431,7 @@ export const globalStyles = StyleSheet.create({
   mL16: { marginLeft: 16 },
   mL32: { marginLeft: 32 },
   mL2: { marginLeft: 2 },
-  mL40: {
-    marginLeft: 40,
-  },
+  mL40: { marginLeft: 40 },
   mL60: { marginLeft: 60 },
   mL80: { marginLeft: 80 },
   mT10: { marginTop: 10 },
@@ -1104,6 +1102,11 @@ export const globalStyles = StyleSheet.create({
   ttHovesBold8: {
     fontSize: 8,
     ...fonts.ttHovesBold,
+  },
+  textSecondaryGreyHmedium12: {
+    fontSize: 12,
+    color: colors['lightTheme'].textSecondaryGRey,
+    ...fonts.ttHovesMedium,
   },
   textSecondaryGreyHmedium14: {
     fontSize: 14,

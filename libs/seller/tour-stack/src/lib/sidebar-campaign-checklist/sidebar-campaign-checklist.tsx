@@ -152,17 +152,17 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                     >
                       {item?.title}
                     </span>
+                    {activeChecklistItemIndex === item?.order && (
+                      <div className="sidebar-campaign-checklist-item-active">
+                        <CustomSvg
+                          colors={{ fill: '#32A7E8' }}
+                          svg={SHARED_SVGS.RightArrowComp}
+                          width={16}
+                          height={16}
+                        />
+                      </div>
+                    )}
                   </div>
-                  {activeChecklistItemIndex === item?.order && (
-                    <div className="sidebar-campaign-checklist-item-active">
-                      <CustomSvg
-                        colors={{ fill: '#32A7E8' }}
-                        svg={SHARED_SVGS.RightArrowComp}
-                        width={16}
-                        height={16}
-                      />
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

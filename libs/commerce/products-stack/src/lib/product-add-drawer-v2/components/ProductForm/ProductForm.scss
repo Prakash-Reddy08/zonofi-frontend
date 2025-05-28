@@ -46,24 +46,38 @@ $font-family: 'Segoe-UI-VF';
     margin: 0;
   }
 
-  .create-product-auto-fill-data {
-    font-size: 12px;
-    line-height: 16px;
-    position: relative;
-  }
-
-  .close-button {
-    background: none;
-    border: none;
-    color: #6b7280;
-    cursor: pointer;
-    padding: 0.25rem;
+  &-right {
     display: flex;
+    gap: 4px;
     align-items: center;
-    justify-content: center;
 
-    &:hover {
-      color: $text-color;
+    .create-product-auto-fill-data {
+      font-size: 12px;
+      line-height: 16px;
+      position: relative;
+    }
+
+    &-close-button {
+      background: none;
+      border: none;
+      color: #6b7280;
+      cursor: pointer;
+      padding: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &:hover {
+        color: $text-color;
+        background: #ebf6fd;
+      }
+
+      &-disabled {
+        &:hover {
+          cursor: not-allowed !important;
+          background: transparent !important;
+        }
+      }
     }
   }
 }

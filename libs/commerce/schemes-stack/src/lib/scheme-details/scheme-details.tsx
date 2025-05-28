@@ -74,7 +74,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
     [orderLines, schemeDetails]
   );
 
-  const offer_details = schemeDetails.slabs.map((slab) => {
+  const offer_details = schemeDetails?.slabs?.map((slab) => {
     let MinQty;
     let MaxQty;
     let FreeQty;

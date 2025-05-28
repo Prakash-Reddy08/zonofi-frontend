@@ -436,7 +436,7 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
           tooltipButton: "I'll Fill it",
-          arrowDirection: 'right-start',
+          showBorder: true,
           onTooltipClick: (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
@@ -471,6 +471,7 @@ export const TourTooltipData = (
         target: '.product-screen-list-view',
         spotlightPadding: 5,
         disableBeacon: true,
+        disableOverlay: true,
         offset: 0,
         floaterProps: {
           hideArrow: true,
@@ -581,7 +582,7 @@ export const TourTooltipData = (
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              product Details
+              Product Details
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
               You’ll be able to view and manage product specs like MOQ,Pack
@@ -643,7 +644,6 @@ export const TourTooltipData = (
               <span className="primry-font-semibold">Tap the pencil icon</span>{' '}
               to update fields like product Name, assigned team, segment.
             </span>{' '}
-            <br />
             <br />
             <span className="primary-font-regular tour-guide-popup-container-content-description-note">
               Note: Click on “Skip” to skip the step.
@@ -762,15 +762,12 @@ export const TourTooltipData = (
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Edit Product
+              Close Edit Drawer
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Tap on a edit button to
-              <span className="primary-font-semibold">“edit product”.</span>
-              <br />
-              <br />
-              <span className="tour-guide-popup-container-content-description-note">
-                Note: Click on “Skip” to skip the step.
+              Tap on a close icon to
+              <span className="primary-font-semibold">
+                “close the edit product drawer”.
               </span>
             </span>
           </div>
@@ -809,6 +806,8 @@ export const TourTooltipData = (
         data: {
           moduleStartTooltip: 6,
           tooltip: true,
+          step: 3,
+          totalSteps: 3,
           goBack: false,
           showBorder: true,
         },
@@ -844,7 +843,7 @@ export const TourTooltipData = (
         spotlightClicks: true,
         data: {
           step: 3,
-          totalSteps: 4,
+          totalSteps: 3,
           goBack: true,
           buttonName: 'Skip',
           onSkipClick: (
@@ -884,12 +883,15 @@ export const TourTooltipData = (
               Auto Fill Data
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              You add product details like name, contact number, route, or
-              segment.
+              Add product details like name, price, pack size, and more.
+              <br />
               <br />
               <span className="primary-font-regular">
-                If you're just exploring, use the Auto-Fill Data option to
-                quickly prefill values and test the experience.
+                If you're just exploring,{' '}
+                <span className="primary-font-semibold">
+                  use Auto-Fill Data
+                </span>{' '}
+                to populate these fields with sample info.
               </span>
             </span>
           </div>
@@ -897,8 +899,11 @@ export const TourTooltipData = (
         placement: 'left-start',
         spotlightClicks: true,
         data: {
+          step: 3,
+          totalSteps: 3,
           tooltip: true,
           arrowDirection: 'right-start',
+          showBorder: true,
           tooltipButton: "I'll Fill it",
           onTooltipClick: (
             e: any,
