@@ -66,10 +66,8 @@ export const ZoFileManager: React.FC = () => {
       <AddTagsDrawer
         open={addTagsDrawerOpen}
         onClose={() => {
-          if (!areTagsBeingAdded) {
-            setAddTagsDrawerOpen(false);
-            setSelectedTags([]);
-          }
+          setAddTagsDrawerOpen(false);
+          setSelectedTags([]);
         }}
         selectedTags={selectedTags}
         setSelectedTags={setSelectedTags}
