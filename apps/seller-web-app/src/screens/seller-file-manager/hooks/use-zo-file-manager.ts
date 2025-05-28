@@ -347,15 +347,15 @@ export const useZoFileManager = () => {
         setFiles(updatedFiles);
         setSelectedTags([]);
         setAddTagsDrawerOpen(false);
-        setAreTagsBeingAdded(false);
         setToastObj({
           toastMessage: 'Tags Added Successfully',
           displayToast: true,
         });
       }
     } catch (error: any) {
-      setAreTagsBeingAdded(false);
       alert('Failed to update tags: ' + (error.message || error));
+    } finally {
+      setAreTagsBeingAdded(false);
     }
   };
 
