@@ -8,6 +8,8 @@ import {
   useAppSelector,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomBeacon,
@@ -57,6 +59,8 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -76,10 +80,13 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           setFormEdited(false);
-          finService.trackEvent('customer-add');
-          isTourActive &&
-            activeTourTooltipIndex === 6 &&
-            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          finService.trackEvent('customer-add', {
+            user_id: userData?.id,
+            email: userData?.email,
+            name: userData?.firstName + ' ' + userData?.lastName,
+            sellerWorkspaceId: workspaceId,
+          });
+          dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >
         <Button

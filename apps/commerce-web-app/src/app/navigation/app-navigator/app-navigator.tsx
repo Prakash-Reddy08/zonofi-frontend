@@ -51,7 +51,9 @@ import {
   CreateSchemeScreen,
   SyncCustomersFromWhatsapp,
   DynamicSegmentsReportScreen,
-  DynamicSegmentsReportDetails,
+  DynamicSegmentsReportDetails,,
+  SegmentsScreen,
+  SegmentDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -249,6 +251,33 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            SegmentsScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            SegmentDetailsScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,

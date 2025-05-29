@@ -243,8 +243,8 @@
         filter: none;
         opacity: 1;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-        animation: fadeOutLeft 2.5s forwards !important;
         pointer-events: none !important;
+        animation: fadeOutLeft 1.2s forwards;
       }
 
       &.nextTop {
