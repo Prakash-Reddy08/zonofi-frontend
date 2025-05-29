@@ -90,6 +90,7 @@
         "libs/communication/zoey-stack/src/index.ts"
       ],
       "@zonofi/gandalf-components": ["libs/gandalf/components/src/index.ts"],
+      "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
@@ -111,9 +112,11 @@
         "libs/super-admin/components/src/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
+      "@zonofi/svg-kit": ["libs/svg-kit/src/index.ts"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
+      "@zonofi/zo-types": ["libs/zo-types/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money-design-system": [
         "libs/zono-money/design-system/src/index.ts"

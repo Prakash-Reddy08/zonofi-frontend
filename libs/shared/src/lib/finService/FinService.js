@@ -87,11 +87,11 @@ class FinService {
     console.log('FinService initialized');
   }
 
-  trackEvent(event: FIN_EVENTS = '') {
-    if (!this.isInitialized || !event) return;
-    window.Intercom('trackEvent', event);
-    mixpanel?.track(event, {});
-  }
+  // trackEvent(event: FIN_EVENTS = '') {
+  //   if (!this.isInitialized || !event) return;
+  //   window.Intercom('trackEvent', event);
+  //   mixpanel?.track(event, {});
+  // }
 
   // Track page navigation (call this from router)
   trackNavigation({ location }) {

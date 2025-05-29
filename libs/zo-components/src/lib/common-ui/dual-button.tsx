@@ -1,13 +1,11 @@
 import { Button } from '@mui/material';
 import React, { useContext } from 'react';
 import {
-  Font,
   SHARED_SVGS,
   ThemeContext,
   CustomSvg,
   LoadingSpinner,
 } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
 
 interface ButtonProps {
   /**

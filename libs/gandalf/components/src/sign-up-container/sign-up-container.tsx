@@ -1,6 +1,7 @@
 import React from 'react';
 import './sign-up-container.scss';
 // import { SVGS } from '../assets';
+import { ZotokLogo as ZotokLogoComponent } from '@zonofi/svg-kit';
 import { useNavigate, useLocation } from 'react-router-dom';
 export const SignUpContainer: React.FC<any> = ({
   children,
@@ -15,7 +16,7 @@ export const SignUpContainer: React.FC<any> = ({
   const isLoginScreen = location.pathname === '/login';
   return (
     <div className={`sign-up-container primary-font-regular ${customClass}`}>
-      {/* <img src={SVGS.ZotokLogo} className="sign-up-container-img" /> */}
+      <ZotokLogoComponent className="sign-up-container-img" />
       {children}
       
 
