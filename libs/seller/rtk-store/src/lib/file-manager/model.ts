@@ -32,7 +32,7 @@ export interface createZoFilePrefixRequest {
 
 export interface createObj {
   name: string;
-  path: string;
+  suffix: string;
   documentType: string;
   type: string;
 }
@@ -69,7 +69,7 @@ export interface updateZoFileResponse {
 }
 
 export interface updateZoFileResponseObj {
-  path: string;
+  suffix: string;
   action: string;
   message: string;
   successCount: number;
