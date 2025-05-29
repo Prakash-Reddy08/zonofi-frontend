@@ -12,6 +12,7 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TailSpin } from 'react-loader-spinner';
+import { ZoTooltip } from '@zonofi/zo-components';
 
 interface ERPDataSyncListTableProps {
   data: ListErpUploadsResponse;
@@ -40,13 +41,32 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
             <th id="generic-table-header-text">Total Records</th>
             <th id="generic-table-header-text">Master</th>
             <th id="generic-table-header-text">
-              <img src={Z_SVGS.ERPSuccess} />
+              <ZoTooltip title="Processed" hideIcon={true} placement="left">
+                <img src={Z_SVGS.ERPNotProcessed} />
+              </ZoTooltip>
             </th>
             <th id="generic-table-header-text">
-              <img src={Z_SVGS.ERPNotProcessed} />
+              <ZoTooltip
+                title="Not Processed"
+                hideIcon={true}
+                placement="bottom"
+              >
+                <img src={Z_SVGS.ERPSuccess} />
+              </ZoTooltip>
             </th>
             <th id="generic-table-header-text">
-              <img src={Z_SVGS.ERPFailed} />
+              <ZoTooltip
+                title="Failed"
+                hideIcon={true}
+                placement="right"
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <img src={Z_SVGS.ERPFailed} />
+              </ZoTooltip>
             </th>
             <th id="generic-table-header-text">Total</th>
             <th id="generic-table-header-text">Status</th>
@@ -109,15 +129,6 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
                           : null;
                       }}
                     >
-                      <span
-                        className={`seller-font-size-medium ${
-                          isActive || columnMappingFailed
-                            ? 'erp-data-sync-list-filename-title-active'
-                            : 'erp-data-sync-list-filename-title'
-                        }`}
-                      >
-                        {row?.fileName ? row?.fileName : '<Not Available>'}
-                      </span>
                       <div className="seller-font-size-regular erp-data-sync-list-filename-subheading">
                         <span>
                           {row?.sync_type === 'Manual'
@@ -131,6 +142,15 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
                           )}
                         </span>
                       </div>
+                      <span
+                        className={`seller-font-size-medium ${
+                          isActive || columnMappingFailed
+                            ? 'erp-data-sync-list-filename-title-active'
+                            : 'erp-data-sync-list-filename-title'
+                        }`}
+                      >
+                        {row?.fileName ? row?.fileName : '<Not Available>'}
+                      </span>
                     </div>
                   </td>
                   <td rowSpan={rowSpan}>{row.totalRecords}</td>
