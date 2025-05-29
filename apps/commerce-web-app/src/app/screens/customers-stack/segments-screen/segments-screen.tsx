@@ -61,7 +61,7 @@ export const SegmentsScreen: React.FC = () => {
       segmentName:
         item?.name?.length > 17 ? (
           <Tooltip title={item?.name}>
-            <GetString text={titleTruncate(item?.name, 18)} fontSize={'14px'} />
+            <GetString text={titleTruncate(item?.name, 17)} fontSize={'14px'} />
           </Tooltip>
         ) : (
           item?.name ?? '-'
@@ -70,7 +70,7 @@ export const SegmentsScreen: React.FC = () => {
         item?.description?.length > 19 ? (
           <Tooltip title={item?.description}>
             <GetString
-              text={titleTruncate(item?.description, 20)}
+              text={titleTruncate(item?.description, 19)}
               fontSize={'14px'}
             />
           </Tooltip>
@@ -128,7 +128,10 @@ export const SegmentsScreen: React.FC = () => {
               fontSize: '16px',
               lineHeight: '22px',
             },
-            tabButtonStyle: {},
+            tabButtonStyle: {
+              minWidth: '155px',
+              height: '58px'
+            },
             changeHoverState: true,
           }}
           pagination={{

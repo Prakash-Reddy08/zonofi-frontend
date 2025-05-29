@@ -1079,7 +1079,10 @@ const Customers: React.FC = () => {
                 fontSize: '16px',
                 lineHeight: '22px',
               },
-              tabButtonStyle: {},
+              tabButtonStyle: {
+                minWidth: '155px',
+                height: '58px'
+              },
               changeHoverState: true,
             }}
             pagination={{
