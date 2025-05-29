@@ -49,7 +49,6 @@ import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
 
@@ -82,8 +81,6 @@ export const CampaignScreen: React.FC<{}> = () => {
     setCampaignId,
   } = useCampaingScreen();
 
-  const action = location.state && location.state.action;
-
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => ({
       name: (
@@ -93,7 +90,11 @@ export const CampaignScreen: React.FC<{}> = () => {
             navigate(
               `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
             );
-            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+            if (isTourActive && activeTourTooltipIndex === 1) {
+              dispatch(
+                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+              );
+            }
           }}
         >
           <img
@@ -182,9 +183,9 @@ export const CampaignScreen: React.FC<{}> = () => {
               />
             </div>
           </div>
-          {isTourActive && activeTourTooltipIndex === 1 && index === 0 && (
-            <CustomBeacon style={{ top: '50%', left: '50%' }} />
-          )}
+          {isTourActive &&
+            [1, 9].includes(activeTourTooltipIndex) &&
+            index === 0 && <CustomBeacon style={{ top: '50%', left: '50%' }} />}
         </div>
       ),
       type: item?.type
@@ -238,9 +239,6 @@ export const CampaignScreen: React.FC<{}> = () => {
   };
 
   const CreateCampaignModule = () => {
-    if (action) {
-      setOpenCreateCampaign(true);
-    }
     return (
       <div
         className="campaign-screen-container-create"
