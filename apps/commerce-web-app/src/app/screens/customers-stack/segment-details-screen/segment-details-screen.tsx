@@ -52,7 +52,6 @@ export const SegmentDetailsScreen: React.FC = () => {
     isSearchEntered,
   } = useSegmentDetails();
 
-
   const getColumnData = () => {
     return segmentCustomersData?.data?.map((item, index) => {
       const segmentsChips: ChipsListItem[] =
@@ -109,6 +108,7 @@ export const SegmentDetailsScreen: React.FC = () => {
         setIsEdit={setIsEdit}
         isEdit={isEdit}
         goToSegmentList={goToSegmentList}
+        segmentDetailsState={segmentDetailsState}
       />
       <div className="dynamic-segment-details-container">
         <div className="dynamic-segment-customer">
@@ -335,29 +335,38 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   metricOptions?.metricNames?.find(
                                     (x) => x?.value === selctedValue
                                   )?.value;
-                                const filteredSegments =
-                                  segmentDetailsState?.segmentRules?.map(
-                                    (item) => {
-                                      if (item?.sequence === rules?.sequence) {
-                                        return {
-                                          ...item,
-                                          metricId: metricId,
-                                        };
-                                      } else {
-                                        return item;
-                                      }
-                                    }
+                                const isAlreadySelected =
+                                  segmentDetailsState?.segmentRules?.some(
+                                    (x) => x?.metricId === selctedValue
                                   );
-                                onChange('segmentRules', filteredSegments);
+                                if (!isAlreadySelected) {
+                                  const filteredSegments =
+                                    segmentDetailsState?.segmentRules?.map(
+                                      (item) => {
+                                        if (
+                                          item?.sequence === rules?.sequence
+                                        ) {
+                                          return {
+                                            ...item,
+                                            metricId: metricId,
+                                          };
+                                        } else {
+                                          return item;
+                                        }
+                                      }
+                                    );
+                                  onChange('segmentRules', filteredSegments);
+                                }
                               }}
                               customInputStyle={{
                                 width: '100%',
+                                backgroundColor: '#fff',
                               }}
                               required={true}
                             />
                             <ZoSelect
                               title=""
-                              value={rules?.metricPeriod}
+                              value={`Last ${rules?.metricPeriod} Days`}
                               options={
                                 metricOptions?.metrics?.[rules?.metricId]
                                   ?.metricDays ?? []
@@ -381,6 +390,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                               }}
                               customInputStyle={{
                                 width: '100%',
+                                backgroundColor: '#fff',
                               }}
                               required={true}
                             />
@@ -418,6 +428,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                 }}
                                 customInputStyle={{
                                   width: '100%',
+                                  backgroundColor: '#fff',
                                   marginRight: '6px',
                                 }}
                                 required={true}
@@ -431,6 +442,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   inputFieldProps={{
                                     name: 'metricValue',
                                     value: rules?.metricValue,
+                                    style: {
+                                      backgroundColor: '#fff'
+                                    },
                                     onChange: (e) => {
                                       const filteredSegments =
                                         segmentDetailsState?.segmentRules?.map(
@@ -454,6 +468,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         filteredSegments
                                       );
                                     },
+                              
                                     type: 'number',
                                   }}
                                   min={1}
@@ -517,6 +532,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   fontSize: '12px',
                                   fontFamily: 'Segoe-UI-SemiBold',
                                   paddingRight: '0px',
+                                  border: 'none',
                                 }}
                                 onSelectValue={(selctedValue) => {
                                   const filteredSegments =
@@ -544,9 +560,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   borderRadius: '4px',
                                   fontSize: '12px',
                                   paddingRight: '0px',
+                                  border: 'none',
+                                  borderColor: 'transparent',
                                   //@ts-ignore
                                   '& .MuiSelect-select': {
                                     paddingRight: '0px !important',
+                                    borderColor: 'transparent !important',
                                   },
                                   //@ts-ignore
                                   '& .MuiOutlinedInput-input': {
@@ -680,6 +699,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                           backgroundColor: '#F5F5F5',
                           border: '1px solid #D9D9D9',
                           padding: '4px 8px',
+                          borderRadius: '4px'
                         }}
                       />
                       {segmentDetailsState?.segmentRules?.length !==

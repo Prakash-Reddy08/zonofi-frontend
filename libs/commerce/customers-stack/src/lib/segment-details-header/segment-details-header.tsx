@@ -1,3 +1,4 @@
+import { DynamicSegmentState } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { DualButton, GetString } from '@zonofi/zo-components';
 import React from 'react';
@@ -10,6 +11,7 @@ interface SegmentDetailsHeader {
   setIsEdit: (val: boolean) => void;
   isEdit: boolean;
   goToSegmentList: () => void;
+  segmentDetailsState: DynamicSegmentState;
 }
 
 export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
@@ -20,6 +22,7 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
   setIsEdit,
   isEdit,
   goToSegmentList,
+  segmentDetailsState,
 }) => {
   return (
     <div className="dynamic-segment-details-header">
@@ -52,7 +55,7 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
             >
               <GetString
                 text={
-                  fromSegmentEdit ? 'South Customers' : 'Create Dynamic Segment'
+                  fromSegmentEdit ? segmentDetailsState?.name : 'Create Dynamic Segment'
                 }
                 fontSize="16px"
                 fontStyle="semibold"
@@ -60,7 +63,7 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
               {fromSegmentEdit && (
                 <GetString
                   text={
-                    'Automatically includes customers who haven’t placed any orders in the last 30 days. This segment updates daily to reflect the most recent data.'
+                    segmentDetailsState?.description ?? '-'
                   }
                   fontSize="12px"
                 />
