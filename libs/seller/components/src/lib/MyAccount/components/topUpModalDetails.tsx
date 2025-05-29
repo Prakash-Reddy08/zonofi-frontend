@@ -131,7 +131,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
               <span className="title primary-font-semibold">
                 Top up order credits
               </span>
-              <span className="desc">
+              <span className="desc primary-font-regular">
                 As per your plan ₹20/order is the rate
               </span>
             </span>
@@ -139,7 +139,9 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
               <span className="amount primary-font-bold">
                 {availableOrderCredits}
               </span>
-              <span className="desc">Available Order Credits</span>
+              <span className="desc primary-font-regular">
+                Available Order Credits
+              </span>
             </span>
           </div>
           <div className="amount_btn_sec order">
@@ -151,49 +153,15 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                   className={`btn ${isActive ? 'active' : ''}`}
                   onClick={() => handleOrderAmountClick(val)}
                 >
-                  <span className="price">₹{val}</span>
-                  <span className="icon">
-                    <img
-                      src={
-                        isActive
-                          ? SVGS.RadioCheckedIcon
-                          : SVGS.RadioCheckBoxIcon
-                      }
-                    />
+                  <span
+                    className={`price ${
+                      isActive
+                        ? 'active primary-font-semibold'
+                        : 'primary-font-regular'
+                    }`}
+                  >
+                    ₹{val}
                   </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <div className="topupordercredits message">
-          <div className="top_sec">
-            <span className="left">
-              <span className="title primary-font-semibold">
-                Top up message credits
-              </span>
-              <span className="desc">
-                Whatsapp message rate ₹0.12/utility message, ₹0.88/marketing
-                message
-              </span>
-            </span>
-            <span className="right">
-              <span className="amount primary-font-bold">
-                {availableMessageCredits}
-              </span>
-              <span className="desc">Available Message Credits</span>
-            </span>
-          </div>
-          <div className="amount_btn_sec message">
-            {messageamountOptions.map((val) => {
-              const isActive = selectedMessageAmount === val;
-              return (
-                <div
-                  key={`message-${val}`}
-                  className={`btn ${isActive ? 'active' : ''}`}
-                  onClick={() => handleMessageAmountClick(val)}
-                >
-                  <span className="price">₹{val}</span>
                   <span className="icon">
                     <img
                       src={
@@ -201,6 +169,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                           ? SVGS.RadioCheckedIcon
                           : SVGS.RadioCheckBoxIcon
                       }
+                      alt="radio"
                     />
                   </span>
                 </div>
