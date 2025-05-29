@@ -120,6 +120,10 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
             console.log(error);
           }
         }
+        let phoneNumber = item?.phone;
+        if (phoneNumber) {
+          phoneNumber = '+91-' + phoneNumber.slice(3);
+        }
         return {
           firstName: (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -158,7 +162,7 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
                       ? item?.companyName
                       : '',
                   customerName: item?.name || 'N/A',
-                  mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                  mobileNumber: phoneNumber || '+91 XXXXX XXXXX',
                   address: item?.address || 'Address not available',
                   invitationNotSent: item?.status === 'N' || false,
                   invitationSent: item?.status === 'P' || false,
@@ -235,7 +239,7 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
             pageSize: pageSize,
             setPageSize: onSelectPage,
           }}
-          heading={{ text: 'Customers', styles: { paddingLeft: '15px' } }}
+          //   heading={{ text: 'Customers', styles: { paddingLeft: '15px' } }}
           search={{
             placeholderText: 'Search',
           }}
