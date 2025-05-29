@@ -145,6 +145,7 @@ export interface GetBillingSummaryResponse {
 }
 
 export interface BalanceItem {
+  balance?: number;
   balanceType: 'transactions' | 'consumptions';
   amount: number;
   totalCredit: number;

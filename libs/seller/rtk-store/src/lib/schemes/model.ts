@@ -230,12 +230,14 @@ export interface GetScheme {
   ptr: number;
   mrp: number | string | null;
   upc: any;
+  category?: string;
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfaData[];
   schemeMinQty: number;
   schemeMaxQty: number;
   isExclusive: boolean;
+  productImageLink?: string;
   slabs: Slab[];
 }
 
@@ -291,16 +293,15 @@ export interface FetchSchemesSearchParams {
   };
 }
 
-
 export interface CreateSchemeInitialState {
   schemeName: string;
   schemeCode: string;
   schemeType: string;
   slabs: {
-    minOrderQuantity: number[]|null[];
-    maxOrderQuantity: number[]|null[];
-    freeProduct: number[]|null[];
-    discountPercentage: number[]|null[];
+    minOrderQuantity: number[] | null[];
+    maxOrderQuantity: number[] | null[];
+    freeProduct: number[] | null[];
+    discountPercentage: number[] | null[];
   };
   startDate: any;
   endDate: any;
@@ -311,5 +312,4 @@ export interface CreateSchemeInitialState {
   cfas: Location[];
   customers: CustomerData[];
   stateCodes: any[];
-
 }

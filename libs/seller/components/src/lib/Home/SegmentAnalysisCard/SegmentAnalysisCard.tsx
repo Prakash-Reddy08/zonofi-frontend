@@ -57,8 +57,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   const {
     pieChartData,
     hoveredLabel,
-    setDrillDown,
-    drilldown,
+    setDrillDownLevel,
+    drilldownLevel,
     headerText,
     subHeaderText,
     selectedDrilldownObj,
@@ -78,9 +78,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   });
 
   useEffect(() => {
-    setDrillDown(false);
+    setDrillDownLevel(0);
     setDefaultDrillDown?.(false);
-    drilldownRef.current = false;
+    drilldownRef.current = 0;
   }, [selectedDate, compare, metric, appliedFiltersData]);
 
   if (isLoading) {
@@ -157,18 +157,16 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           >
             {headerText}
           </div>
-          {drilldown && (
+          {drilldownLevel > 0 && (
             <div
               className="segment-analysis-card-sub-header seller-font-size-medium"
               style={theme.fontConfig.semiBold}
               onClick={() => {
-                drilldownRef.current = false;
-                setDrillDown(false);
                 updateChartToDefaultData();
               }}
             >
               <span className="sub-header-span">
-                {selectedDrilldownObj?.name}
+                {selectedDrilldownObj?.[drilldownLevel]?.name}
               </span>
               {subHeaderText}
             </div>

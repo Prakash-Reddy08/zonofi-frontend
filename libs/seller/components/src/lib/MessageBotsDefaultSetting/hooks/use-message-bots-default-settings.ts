@@ -31,6 +31,10 @@ interface RecurringData {
   repeatEvery: number;
   repeatType: RateUnit | '';
   endDate: Dayjs | string | null;
+  weekDays?: string;
+  isTriggerOnDay?: boolean;
+  triggerOnDay?: string;
+  triggerOnWeekDay?: string;
 }
 
 interface useMessageBotsDefaultSettingsProps {}
@@ -82,6 +86,10 @@ export const useMessageBotsDefaultSettings = () => {
     repeatEvery: 1,
     repeatType: '',
     endDate: null,
+    weekDays: '',
+    isTriggerOnDay: false,
+    triggerOnDay: '',
+    triggerOnWeekDay: '',
   });
 
   const formatDateTime = (
@@ -231,12 +239,14 @@ export const useMessageBotsDefaultSettings = () => {
         recurringData.startTime
       );
       scheduleOptions.recurringType = 'rate';
-      scheduleOptions.rateValue = recurringData.repeatEvery;
+      scheduleOptions.repeatFrequency = recurringData.repeatEvery;
       if (recurringData.repeatType) {
-        scheduleOptions.rateUnit = recurringData.repeatType;
+        scheduleOptions.repeatType = recurringData.repeatType;
       }
       const endDate = formatDateTime(recurringData.endDate, 'YYYY-MM-DD');
       scheduleOptions.endDate = `${endDate}T00:00:00+05:30`;
+      scheduleOptions.weekDays = recurringData.weekDays;
+      scheduleOptions.triggerOnDay = recurringData.triggerOnDay;
     }
 
     updateBotDetailsAPI({
@@ -282,7 +292,7 @@ export const useMessageBotsDefaultSettings = () => {
 
   const handleRecurringChange = (
     field: keyof RecurringData,
-    value: Dayjs | string | number | null
+    value: Dayjs | string | number | null | boolean
   ) => {
     setRecurringData((prev) => ({
       ...prev,
@@ -291,41 +301,15 @@ export const useMessageBotsDefaultSettings = () => {
   };
 
   const toggleScheduling = () => {
-    if (enableScheduling) {
-      setScheduleData({
-        startDate: null,
-        startTime: null,
-      });
-    }
     if (!enableScheduling) {
       setEnableRecurrence(false);
-      setRecurringData({
-        startDate: null,
-        startTime: null,
-        repeatEvery: 1,
-        repeatType: '',
-        endDate: null,
-      });
     }
     setEnableScheduling((prev) => !prev);
   };
 
   const toggleRecurrence = () => {
-    if (enableRecurrence) {
-      setRecurringData({
-        startDate: null,
-        startTime: null,
-        repeatEvery: 1,
-        repeatType: '',
-        endDate: null,
-      });
-    }
     if (!enableRecurrence) {
       setEnableScheduling(false);
-      setScheduleData({
-        startDate: null,
-        startTime: null,
-      });
     }
     setEnableRecurrence((prev) => !prev);
   };
@@ -398,9 +382,15 @@ export const useMessageBotsDefaultSettings = () => {
           setRecurringData({
             startDate: formattedStartDate,
             startTime: dayjs(istStartDate.toString()),
-            repeatEvery: scheduleOptions.rateValue,
-            repeatType: scheduleOptions.rateUnit,
+            repeatEvery: scheduleOptions.repeatFrequency,
+            repeatType: scheduleOptions.repeatType,
             endDate: formattedEndDate,
+            isTriggerOnDay:
+              scheduleOptions.repeatType === RateUnit.MONTH &&
+              !scheduleOptions.weekDays,
+            triggerOnDay: scheduleOptions.triggerOnDay,
+            triggerOnWeekDay: scheduleOptions.triggerOnDay,
+            weekDays: scheduleOptions.weekDays,
           });
         }
       }

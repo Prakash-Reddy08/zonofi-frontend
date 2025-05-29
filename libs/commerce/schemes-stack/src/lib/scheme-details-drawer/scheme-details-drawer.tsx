@@ -72,7 +72,9 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       setData({
         productVariantId: product?.id,
         selectedOrder: product,
+        productImageLink: product?.assets?.[0]?.redirectUrl,
         name: scheme?.title,
+        category: product?.categories?.[0]?.categoryName,
         startsAt: scheme?.startsAt ?? '-',
         endsAt: scheme?.endsAt ?? '-',
         minimumQty: product?.minOrderQty ?? '-',
@@ -93,8 +95,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           product?.baseUom !== '' && product?.baseUom ? product?.baseUom : '-',
         boxQty: product?.packingInfo ?? '-',
         pts: scheme?.pts ?? '-',
-        ptr: product?.PTR ?? 0,
-        mrp: product?.MRP ? product?.MRP : '-',
+        ptr: scheme?.ptr ?? 0,
+        mrp: scheme?.mrp ? scheme?.mrp : '-',
         upc:
           product?.upcCode !== '' && product?.upcCode ? product?.upcCode : '-',
         cfaDetails: scheme?.cfaResponse ?? [],
@@ -163,15 +165,15 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
                 overflowY: 'scroll',
               }}
             >
-              <SchemeDetailsList schemeDetails={response?.data} />
-              <SchemeProductDetails />
+              <SchemeDetailsList schemeDetails={data} />
+              <SchemeProductDetails schemeDetails={data} />
               <SchemeDetailsApplied />
             </div>
             {/* {principalWorkspaceDetails.type === 'S' ? (
               <TabNavigator TabList={tabs} />
             ) : (
               data && (
-                <SchemeDetails
+                <de
                   schemeDetails={data}
                   isPrincipal={false}
                   isCfa={cfaView}
