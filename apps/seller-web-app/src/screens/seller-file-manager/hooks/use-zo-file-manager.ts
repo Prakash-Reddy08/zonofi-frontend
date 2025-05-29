@@ -191,10 +191,8 @@ export const useZoFileManager = () => {
       const suffix = folderPath.suffix || '';
 
       const files = Array.from(input.files);
-      const prefix = suffix.endsWith('/') ? suffix : suffix + '/';
-
-      console.log('test: suffix: ', suffix);
-      console.log('test: prefix', prefix);
+      let prefix = suffix.endsWith('/') ? suffix : suffix + '/';
+      prefix = prefix.startsWith('/') ? prefix.slice(1) : prefix;
 
       const uploadReq = files.map((file) => ({
         name: file.name,
@@ -375,6 +373,7 @@ export const useZoFileManager = () => {
     if (!folderName) return;
 
     const suffix = folderPath.suffix || '';
+    const documentType = folderPath.documentType;
 
     const path = suffix
       ? suffix.endsWith('/')
@@ -385,14 +384,14 @@ export const useZoFileManager = () => {
     const uploadReq = [
       {
         name: folderName,
-        suffix: path,
-        documentType: folderPath.documentType,
+        ...(documentType !== 'drive' ? { suffix: path } : {}),
+        documentType: documentType === 'drive' ? folderName : documentType,
         type: 'folder',
       },
     ];
 
     try {
-      const response = createZoFileObjects({
+      createZoFileObjects({
         params: {
           sellerWorkspaceId: workspaceId,
         },
