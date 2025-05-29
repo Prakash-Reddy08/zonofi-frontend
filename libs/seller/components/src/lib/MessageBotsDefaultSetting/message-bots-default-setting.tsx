@@ -24,10 +24,13 @@ import {
   ComparisonOperators,
   DefaultBotOperatorEnum,
   DefaultBotSettingsOptionInfo,
+  dispatch,
   FrequencyWeekDay,
   FrequencyWeekDays,
   RateUnit,
   TriggerOnWeekDay,
+  updateSearchActive,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -438,31 +441,42 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   >
                     {selectedCustomers.length > 0 ? (
                       <div className="message-bots-default-setting-body-audience-tags">
-                        {selectedCustomers.map((item, index) => (
-                          <div
-                            className="message-bots-default-setting-body-audience-tag primary-font-regular"
-                            key={item.id || index}
-                          >
-                            <ZoCustomerDetails
-                              customer={{
-                                id: item?.id,
-                                companyName: item?.name,
-                                customerName: item?.phoneNumber || 'N/A',
-                                mobileNumber: item?.distributorCode || '',
-                                address: '',
-                                invitationNotSent: false,
-                                invitationSent: false,
-                                newEntry: false,
-                                isLocked: false,
-                              }}
-                            />
-                            <img
-                              src={SHARED_SVGS.CloseIconSmallGrey}
-                              alt=""
-                              onClick={() => handleRemoveCustomer(item.id)}
-                            />
-                          </div>
-                        ))}
+                        {selectedCustomers.map((item, index) => {
+                          // remove first 3 digits from phoneNumber and replace it with +91
+                          let phoneNumber = item?.phoneNumber;
+                          if (phoneNumber) {
+                            phoneNumber = '+91-' + phoneNumber.slice(3);
+                          }
+
+                          return (
+                            <div
+                              className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                              key={item.id || index}
+                            >
+                              <ZoCustomerDetails
+                                customer={{
+                                  id: item?.id,
+                                  companyName: item?.name,
+                                  customerName: phoneNumber || 'N/A',
+                                  mobileNumber: item?.distributorCode || '',
+                                  address: '',
+                                  invitationNotSent: false,
+                                  invitationSent: false,
+                                  newEntry: false,
+                                  isLocked: false,
+                                }}
+                                wrapperStyles={{
+                                  padding: '4px 0px',
+                                }}
+                              />
+                              <img
+                                src={SHARED_SVGS.CloseIconSmallGrey}
+                                alt=""
+                                onClick={() => handleRemoveCustomer(item.id)}
+                              />
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : (
                       <div className="empty-audience-state primary-font-regular seller-font-regular">
@@ -968,6 +982,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
               isOpen: false,
               type: '',
             });
+            dispatch(updateSearchActive(false));
+            dispatch(updateSearchKey(''));
           }}
           width={'40%'}
         >
@@ -977,6 +993,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                 isOpen: false,
                 type: '',
               });
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
             }}
             selectedCustomers={selectedCustomers}
             setSelectedCustomers={setSelectedCustomers}
