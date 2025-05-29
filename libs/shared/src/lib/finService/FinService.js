@@ -88,7 +88,6 @@ class FinService {
   }
 
 
-
   // Track page navigation (call this from router)
   trackNavigation({ location }) {
   }

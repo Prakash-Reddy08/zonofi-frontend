@@ -1426,7 +1426,6 @@ export const TourTooltipData = (
         placement: 'left-end',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 11,
           tooltip: true,
           goBack: false,
         },
@@ -1440,6 +1439,64 @@ export const TourTooltipData = (
         },
         content: null,
         disableOverlay: true,
+        spotlightClicks: true,
+      },
+      {
+        target: '.tour-campaign-action-button-selector',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Publish Campaign
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on{' '}
+              <span className="primary-font-semibold">"Actions" button</span> to
+              publish your campaign from the dropdown menu.
+            </span>
+          </div>
+        ),
+        placement: 'left-start',
+        spotlightClicks: true,
+        data: {
+          moduleStartTooltip: 11,
+          arrowDirection: 'right-start',
+          tooltip: true,
+          showBorder: true,
+          goBack: false,
+        },
+      },
+      {
+        target: '.tour-campaign-publish-button',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Publish Campaign
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on <span className="primary-font-semibold">Publish</span> to
+              publish your campaign now !
+            </span>
+          </div>
+        ),
+        placement: 'left-start',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'right-start',
+          goBack: false,
+        },
       },
     ],
   ];
