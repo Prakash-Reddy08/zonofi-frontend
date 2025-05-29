@@ -161,7 +161,7 @@ export const Companies: React.FC = () => {
       <div className="head_left">
         <p>
           The following companies are fetched from Tally. You can sync them to
-          keep updated.This is version 0.0.89
+          keep updated.
         </p>
       </div>
 
