@@ -1,5 +1,7 @@
 import React from 'react';
 import { SignUpContainer } from '@zonofi/gandalf-components';
+import loginBg from './my-svg.svg'
+import './login-signup-screen.scss'
 const LoginSignupScreen: React.FC = () => {
   return (
     <div
@@ -9,7 +11,7 @@ const LoginSignupScreen: React.FC = () => {
       }}
     >
       <img
-        // src={SHARED_SVGS.SignUpBg}
+        src={loginBg}
         alt=""
         style={{
           width: '100%',
