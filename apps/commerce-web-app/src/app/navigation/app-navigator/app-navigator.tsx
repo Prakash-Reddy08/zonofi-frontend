@@ -50,6 +50,8 @@ import {
   CustomersUploadHistory,
   CreateSchemeScreen,
   SyncCustomersFromWhatsapp,
+  DynamicSegmentsReportScreen,
+  DynamicSegmentsReportDetails,,
   SegmentsScreen,
   SegmentDetailsScreen,
 } from '../../screens';
@@ -210,6 +212,28 @@ export const AppNavigator = () => {
             element: permissionWrapper(
               CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
               ProductPerformanceReportScreen
+            ),
+          })
+        )
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              DynamicSegmentsReportScreen
+            ),
+          })
+        )
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS_DETAILS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              DynamicSegmentsReportDetails
             ),
           })
         )
