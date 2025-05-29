@@ -112,7 +112,7 @@ export const SegmentsScreen: React.FC = () => {
       <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
         <CustomHeader
           left={['newTabs']}
-          right={['search', 'break', 'other', 'break', 'pagination']}
+          right={['search', 'calendar', 'break', 'other', 'break', 'pagination']}
           tabs={{
             setSelectedTab: (e) => {
               setSelectedTab(e);
@@ -204,6 +204,7 @@ export const SegmentsScreen: React.FC = () => {
             textContainerStyles={{
               width: '320px',
             }}
+            button={null}
           />
         ) : segementsData?.data?.length === 0 ? (
           <EmptyViewNew
@@ -219,6 +220,7 @@ export const SegmentsScreen: React.FC = () => {
               <ZoButton
                 startIcon={SHARED_SVGS.PlusIcon}
                 onClick={() => {}}
+                type='button'
                 label={'Create'}
                 className="primary-font-semibold"
               />
