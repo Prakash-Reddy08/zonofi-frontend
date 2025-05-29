@@ -106,7 +106,7 @@ import Order from './svgs/order.svg';
 import Payment from './svgs/payment.svg';
 import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
-import AddMember from './svgs/add-member.svg';
+import { ReactComponent as AddMember } from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
 import { ReactComponent as InfoIconButton } from './svgs/info.svg';
 import InputInfo from './svgs/InputInfo.svg';
@@ -569,6 +569,10 @@ import ToggleOff from './svgs/toggle-off.svg';
 import ViewEye from './svgs/view-eye.svg';
 import CloseIconSmallGrey from './svgs/close-small-grey.svg';
 import Filter from './svgs/filter.svg';
+
+import BusinessContact from './pngs/business-contact.png';
+import PersonalContact from './pngs/personal-contact.png';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -659,6 +663,8 @@ export const SHARED_PNGS = {
   NoFeedsImage,
   customersPng,
   locationPng,
+  BusinessContact,
+  PersonalContact,
 };
 
 export const SHARED_SVGS = {

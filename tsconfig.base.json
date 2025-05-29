@@ -83,6 +83,9 @@
       "@zonofi/comms-threads-stack": [
         "libs/communication/threads-stack/src/index.ts"
       ],
+      "@zonofi/comms-threads-stack/*": [
+        "libs/communication/threads-stack/src/lib/*"
+      ],
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
       ],

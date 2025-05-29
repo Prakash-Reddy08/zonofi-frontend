@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  CustomerData,
   Invoice,
   OrderData,
   getCurrentChannel,
@@ -27,18 +26,9 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect, useMemo } from 'react';
-import {
-  getOrderListPyload,
-  getThreadOrderItem,
-} from '../thread-orders/thread-orders';
-import {
-  getInvoicePayload,
-  getThreadInvoiceItem,
-} from '../thread-invoices/thread-invoices';
-import {
-  getThreadPaymentItem,
-  getPaymentListPyload,
-} from '../thread-payments/thread-payments';
+import { getThreadOrderItem } from '../thread-orders/thread-orders';
+import { getThreadInvoiceItem } from '../thread-invoices/thread-invoices';
+import { getThreadPaymentItem } from '../thread-payments/thread-payments';
 import './styles.scss';
 import {
   getCalculatedAmount,
@@ -50,6 +40,7 @@ import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { IdentifyCustomerButton } from '../identify-customer';
 
 export const ThreadSummary: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -460,6 +451,7 @@ export const ThreadSummary: React.FC = () => {
                   : 'N/A'}
               </div>
             </div>
+            <IdentifyCustomerButton onClick={() => {}} />
           </div>
           <div
             style={{

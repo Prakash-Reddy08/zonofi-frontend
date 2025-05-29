@@ -1,10 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { ThreadsSpotlightSearchDropdownItem } from './threads-spotlight-search-dropdown-item';
-import {
-  CustomerThreadItem,
-  SearchThreadsResponse,
-} from '@zonofi/seller-rtk-store';
+import { CustomerThreadItem } from '@zonofi/seller-rtk-store';
 import { NoProductsFound } from './no-products-found';
 import { Spinner } from '@zonofi/commerce-common';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -126,12 +123,6 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
       </div> */}
       <div className="threads-spotlight-search-dropdown-container">
         <div className="threads-spotlight-search-dropdown-header"></div>
-        {/* <div
-          className="threads-spotlight-search-dropdown-container-button"
-          onClick={onAddNewCustomerClick}
-        >
-          <img src={SHARED_SVGS.AddCircleBlueIcon} alt="Add" height={25} />
-          <span className="primary-font-regular">Add Customer</span> */}
 
         <ZoButton
           startIcon={

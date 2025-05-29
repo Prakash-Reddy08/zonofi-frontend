@@ -259,10 +259,9 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     <div style={{ position: 'relative', marginRight: '8px' }}>
       {viewportWidth ? (
         <Tooltip title="Assign Member">
-          <img
-            src={SHARED_SVGS.AddMember}
+          <SHARED_SVGS.AddMember
             style={{ height: 32, width: 32, marginTop: 5, cursor: 'pointer' }}
-            alt=""
+            color="#808285"
             onClick={() => {
               setShowDropDown(!showDropDown);
               setAssigne({ assign: 0, removed: 0 });
