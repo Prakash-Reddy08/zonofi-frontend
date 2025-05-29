@@ -22,13 +22,18 @@ export interface ListZoFileResponse {
 }
 
 export interface createZoFilePrefixRequest {
-  workspaceId: string;
-  uploadReq: createObj[];
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    uploadReq: createObj[];
+  };
 }
 
 export interface createObj {
   name: string;
   path: string;
+  documentType: string;
   type: string;
 }
 
