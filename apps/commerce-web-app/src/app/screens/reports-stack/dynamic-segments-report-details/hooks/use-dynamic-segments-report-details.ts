@@ -1,6 +1,9 @@
 import { useReportCore } from '@zonofi/commerce-reports-stack';
+import { convertUTCToIST } from '@zonofi/common';
 import {
   EpochScreenType,
+  getAppliedFilters,
+  getAppliedFiltersByScreen,
   getConfigByTableKey,
   GetDynamicSegmentsDetailsRequest,
   getEpochRangeWithScreen,
@@ -12,7 +15,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 
 export const useDynamicSegmentsReportDetails = () => {
@@ -23,6 +27,7 @@ export const useDynamicSegmentsReportDetails = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS)
   );
+  const appliedFilters = useSelector(getAppliedFilters);
   const searchText = useAppSelector(getSearchKey);
   const [searchParams] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -30,6 +35,7 @@ export const useDynamicSegmentsReportDetails = () => {
     getConfigByTableKey('customerSegmentsReportConfig')
   );
   const segmentId = searchParams?.get('id');
+  const segmentName = searchParams?.get('name');
   const [getDynamicSegmentsDetailsReq, getDynamicSegmentsDetailsRes] =
     useGetDynamicSegmentsDetailsMutation();
   const [getDynamicSegmentsDetailsEnterReq, getDynamicSegmentsDetailsEnterRes] =
@@ -104,6 +110,11 @@ export const useDynamicSegmentsReportDetails = () => {
     reportsData: getDynamicSegmentsDetailsRes?.data?.customers || [],
   };
 
+  const lastUpdatedAt = '';
+  // getDynamicSegmentsDetailsRes?.data?.updatedAt
+  //   ? convertUTCToIST(getDynamicSegmentsDetailsRes?.data?.updatedAt)
+  //   : '';
+
   const reportsData = showSearchedResults
     ? reportData?.reportEnterData
     : reportData?.reportsData;
@@ -118,6 +129,13 @@ export const useDynamicSegmentsReportDetails = () => {
     startRecord: getDynamicSegmentsDetailsRes?.data?.startRecord ?? 0,
     endRecord: getDynamicSegmentsDetailsRes?.data?.endRecord ?? 20,
     totalRecords: getDynamicSegmentsDetailsRes?.data?.totalRecords ?? 0,
+  };
+
+  const isReportFetching = {
+    isSearchLoading: getDynamicSegmentsDetailsSearchRes?.isLoading,
+    isEnterLoading: getDynamicSegmentsDetailsEnterRes?.isLoading,
+    isDataLoading: getDynamicSegmentsDetailsRes?.isLoading,
+    isApiUninitialised: getDynamicSegmentsDetailsRes?.isUninitialized,
   };
 
   useEffect(() => {
@@ -165,5 +183,10 @@ export const useDynamicSegmentsReportDetails = () => {
     reportColumnConfig,
     reportData,
     isSearchShow,
+    reportsData,
+    appliedFilters,
+    isReportFetching,
+    lastUpdatedAt,
+    segmentName,
   };
 };

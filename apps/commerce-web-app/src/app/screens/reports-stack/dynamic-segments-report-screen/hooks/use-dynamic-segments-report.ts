@@ -53,10 +53,10 @@ export const useDynamicSegmentsReport = () => {
     }));
   };
 
-  const onSegmentNameClick = (id: string) => {
+  const onSegmentNameClick = (id: string, name: string) => {
     console.log('test: segmentId: ', id);
     navigate(
-      `${PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS_DETAILS}?id=${id}&pageNo=${pagination.pageNo}&pageSize=${pagination.pageSize}`
+      `${PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS_DETAILS}?id=${id}&name=${name}`
     );
   };
 

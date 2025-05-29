@@ -23,7 +23,7 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
           <span
             className="table-segment-name primary-font-regular"
             onClick={() => {
-              onSegmentNameClick(item?.segmentId);
+              onSegmentNameClick(item?.segmentId, item?.segmentName);
             }}
           >
             {item?.segmentName || '-'}

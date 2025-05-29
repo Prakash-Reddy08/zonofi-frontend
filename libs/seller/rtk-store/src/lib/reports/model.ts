@@ -1526,3 +1526,14 @@ export interface GetDynamicSegmentsDetailsResponse {
   endRecord: number;
   customers: DynamicSegmentsCustomers[];
 }
+
+export interface DownloadDynamicSegmentsDetailsRequest {
+  segmentId: string;
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  filters?: {
+    inviteIds?: string[];
+  };
+  format: string;
+}

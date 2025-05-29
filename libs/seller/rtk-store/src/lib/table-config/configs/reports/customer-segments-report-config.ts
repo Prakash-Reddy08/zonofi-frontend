@@ -7,9 +7,9 @@ export const CustomerSegmentsReportConfig: Record<
   sNo: {
     name: 'S. No',
   },
-  customerName: {
+  customerNameWithAvatar: {
     name: 'Customer Name',
-    isComponent: true,
+    field: 'avatarNameStatus',
   },
   totalOrderValue: {
     name: 'Total Order Value',
@@ -21,7 +21,7 @@ export const CustomerSegmentsReportConfig: Record<
     name: 'Avg Items Per Order',
   },
   totalInvoiceValue: {
-    name: 'Total Invocie Value',
+    name: 'Total Invoice Value',
   },
   avgInvoiceValue: {
     name: 'Avg Invoice Value',

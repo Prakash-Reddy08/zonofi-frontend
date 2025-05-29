@@ -102,6 +102,7 @@ import {
   ListDynamicSegmentsRequest,
   GetDynamicSegmentsDetailsRequest,
   GetDynamicSegmentsDetailsResponse,
+  DownloadDynamicSegmentsDetailsRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -1330,6 +1331,19 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadDynamicSegmentsDetails: builder.mutation<
+      string,
+      DownloadDynamicSegmentsDetailsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/reports/api/v2/segment-membership/download`,
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
   }),
 });
 
@@ -1388,4 +1402,5 @@ export const {
   useDownloadSalesmenReportMutation,
   useListDynamicSegmentsMutation,
   useGetDynamicSegmentsDetailsMutation,
+  useDownloadDynamicSegmentsDetailsMutation,
 } = reportsApi;
