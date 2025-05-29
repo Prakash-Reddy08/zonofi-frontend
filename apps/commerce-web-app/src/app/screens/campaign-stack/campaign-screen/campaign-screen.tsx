@@ -262,8 +262,6 @@ export const CampaignScreen: React.FC<{}> = () => {
       </div>
     );
   };
-  console.log('successModal', successModal);
-
   return (
     <>
       <div
