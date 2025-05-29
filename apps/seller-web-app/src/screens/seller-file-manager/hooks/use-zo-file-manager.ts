@@ -35,7 +35,7 @@ export const useZoFileManager = () => {
     suffix?: string;
   }>({
     documentType: 'drive',
-    name: 'Drive',
+    name: 'drive',
   });
   const [fileObjects, setFileObjects] = useState<FileArray<MyCustomFileData>>(
     []
@@ -119,7 +119,7 @@ export const useZoFileManager = () => {
     ];
   }, [AddTagsAction, UploadFileAction, UploadFolderAction, CreateFolderAction]);
 
-  const folderChain2 = useMemo(() => {
+  const folderChain = useMemo(() => {
     let chain = [];
     const documentType = folderPath.documentType;
     if (documentType === 'drive') {
@@ -149,7 +149,7 @@ export const useZoFileManager = () => {
     }
     chain.unshift({
       id: 'drive',
-      name: 'Drive',
+      name: 'drive',
       isDir: true,
       documentType: 'drive',
     });
@@ -193,9 +193,12 @@ export const useZoFileManager = () => {
       const files = Array.from(input.files);
       const prefix = suffix.endsWith('/') ? suffix : suffix + '/';
 
+      console.log('test: suffix: ', suffix);
+      console.log('test: prefix', prefix);
+
       const uploadReq = files.map((file) => ({
         name: file.name,
-        path: prefix + file.webkitRelativePath.replace(/\\/g, '/'), // preserve subfolders
+        suffix: prefix + file.webkitRelativePath.replace(/\\/g, '/'), // preserve subfolders
         type: 'file',
         documentType: folderPath.documentType,
       }));
@@ -241,7 +244,7 @@ export const useZoFileManager = () => {
             {
               action: 'assign_tag',
               type: 'folder',
-              path: prefix,
+              suffix: prefix,
               documentType: folderPath.documentType,
               tags: ['knowledge'],
             },
@@ -283,13 +286,15 @@ export const useZoFileManager = () => {
       const suffix = folderPath.suffix || '';
 
       const uploadReq = filesArray.map((file) => {
-        const path = suffix.endsWith('/')
+        let path = suffix.endsWith('/')
           ? suffix + file.name
           : suffix + '/' + file.name;
 
+        path = path.startsWith('/') ? path.slice(1) : path;
+
         return {
           name: file.name,
-          path,
+          suffix: path,
           documentType: folderPath.documentType,
           type: 'file',
         };
@@ -312,7 +317,7 @@ export const useZoFileManager = () => {
         await Promise.all(
           urlDataList.map(async (urlObj, index) => {
             const file = filesArray[index];
-            const path = uploadReq[index].path;
+            const path = uploadReq[index].suffix;
 
             const uploadResponse = await fetch(urlObj.presignedUrl, {
               method: 'PUT',
@@ -333,7 +338,7 @@ export const useZoFileManager = () => {
                 {
                   action: 'assign_tag',
                   type: 'file',
-                  path,
+                  suffix: path,
                   documentType: folderPath.documentType,
                   tags: ['knowledge'],
                 },
@@ -371,21 +376,23 @@ export const useZoFileManager = () => {
 
     const suffix = folderPath.suffix || '';
 
-    const path = suffix.endsWith('/')
-      ? suffix + folderName + '/'
-      : suffix + '/' + folderName + '/';
+    const path = suffix
+      ? suffix.endsWith('/')
+        ? suffix + folderName + '/'
+        : suffix + '/' + folderName + '/'
+      : folderName + '/';
 
     const uploadReq = [
       {
         name: folderName,
-        path,
+        suffix: path,
         documentType: folderPath.documentType,
         type: 'folder',
       },
     ];
 
     try {
-      await createZoFileObjects({
+      const response = createZoFileObjects({
         params: {
           sellerWorkspaceId: workspaceId,
         },
@@ -625,6 +632,11 @@ export const useZoFileManager = () => {
             break;
           case 'delete':
             toast.success('Deleted Successfully');
+            fetchContent({
+              documentType: folderPath.documentType,
+              suffix: folderPath.suffix,
+              subType: folderPath.subType,
+            });
             break;
           default:
             break;
@@ -671,7 +683,7 @@ export const useZoFileManager = () => {
   return {
     files,
     fileObjects,
-    folderChain: folderChain2,
+    folderChain,
     selectedFiles,
     addTagsDrawerOpen,
     fileActions,
