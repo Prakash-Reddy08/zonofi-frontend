@@ -44,12 +44,15 @@ export const TourCompletionModal: React.FC = () => {
     return {
       zIndex: cardStack.length - index,
       position: 'absolute',
-      left: `${90 * index}px`,
+      left: cardStack.length > 1 ? `${90 * index}px` : 'calc(50% - 140px)',
       transition: isAnimating ? 'all 0.6s ease' : 'none',
       opacity: isTop ? 1 : nextTop ? 1 : 0.7,
       filter: isTop ? 'none' : nextTop ? 'none' : 'blur(2px)',
       pointerEvents: isTop || nextTop ? 'auto' : 'none',
-      animation: isTop && isAnimating ? 'fadeOutLeft 0.6s forwards' : 'none',
+      animation:
+        isTop && isAnimating && cardStack.length > 1
+          ? 'fadeOutLeft 2.5s forwards !important'
+          : 'none',
     };
   };
   useEffect(() => {
