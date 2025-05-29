@@ -32,20 +32,35 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
     },
     {
       label: 'Scheme Code',
-      value: schemeDetails?.promotionCode ?? '',
+      value: schemeDetails?.promotionCode ?? '-',
     },
     {
       label: 'Buying Price',
       value: schemeDetails?.ptr
         ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
-        : '',
+        : '-',
     },
   ];
 
-  const slabs = [
-    [100, 200, 1],
-    [200, 400, 2],
-  ];
+  const extractValuesFromSlabs = (slabs) =>
+    slabs
+      ?.map((slab) => {
+        const args = slab.args.reduce(
+          (acc, { name, value }) => ({ ...acc, [name]: value }),
+          {}
+        );
+
+        if (slab.code === 'buy_x_get_y_free') {
+          return [args.qtyXFrom, args.qtyXTo, args.qtyY];
+        } else if (slab.code === 'contains_products') {
+          return [args.minimumQty, args.maximumQty, args.discount];
+        }
+
+        return null;
+      })
+      .filter(Boolean);
+
+  const updatedSlabs = extractValuesFromSlabs(schemeDetails?.slabs);
 
   return (
     <div className="scheme-details-container">
@@ -77,9 +92,9 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
           {moment(schemeDetails?.endsAt).format('DD/MM/YYYY h:mm A')}
         </span>
       </div>
-      <div>
+      <div className="slabs-container">
         <span className="scheme-details-container-label">Slabs</span>
-        {slabs?.map((each) => {
+        {updatedSlabs?.map((each) => {
           return (
             <div className="each-container-ele">
               <div className="each-container-ele-qty">

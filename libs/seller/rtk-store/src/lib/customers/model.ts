@@ -778,6 +778,10 @@ export interface CustomerByIdRequest {
   inviteId: string;
   workspaceId: string;
 }
+export interface customersByCode {
+  workspaceId: string;
+  customerCodeRes: string[];
+}
 
 export type MessageHistoryRequest = CustomerByIdRequest;
 
