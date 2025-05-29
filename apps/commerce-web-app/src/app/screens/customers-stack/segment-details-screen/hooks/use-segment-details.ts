@@ -146,7 +146,7 @@ export const useSegmentDetails = () => {
       let metrics = {};
       getAllMetricsReponse?.data?.map((item) => {
         const metricDays = item?.availableTimePeriods?.map((x) => ({
-          label: x,
+          label: `Last ${x} Days`,
           value: x,
         }));
         const metricOperator = item?.validOperators?.map((x) => ({
