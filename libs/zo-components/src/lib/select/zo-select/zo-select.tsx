@@ -192,6 +192,7 @@ export function ZoSelect(props: SingleSelectProps) {
     customMenuItemStyles,
     renderValue,
     titleClassName,
+    fontSize,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -234,12 +235,18 @@ export function ZoSelect(props: SingleSelectProps) {
   return (
     <div
       className="zo-select-container font-regular"
-      style={{ ...customZoContainerStyle, width: '100%' }}
+      style={{ width: '100%', ...customZoContainerStyle }}
     >
       {title && (
         <span
-          className={titleClassName ? `${titleClassName}` : `select_title ${val ? 'active' : ''}`}
-          style={{ color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined }}
+          className={
+            titleClassName
+              ? `${titleClassName}`
+              : `select_title ${val ? 'active' : ''}`
+          }
+          style={{
+            color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined,
+          }}
         >
           {title}
           {required && <span className="select_asterisk">*</span>}
@@ -275,13 +282,23 @@ export function ZoSelect(props: SingleSelectProps) {
             : (selected) => {
                 if (!selected) {
                   return (
-                    <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                    <span
+                      style={{
+                        color: '#bfbfbf',
+                        ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                      }}
+                    >
                       {placeholder}
                     </span>
                   );
                 }
                 return (
-                  <span style={{ color: '#000', fontSize: '16px' }}>
+                  <span
+                    style={{
+                      color: '#000',
+                      ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                    }}
+                  >
                     {selected}
                   </span>
                 );
@@ -387,7 +404,10 @@ export function ZoSelect(props: SingleSelectProps) {
                   >
                     <span
                       className="font-regular"
-                      style={{ fontSize: '14px', lineHeight: '20px' }}
+                      style={{
+                        ...(fontSize ? { fontSize } : { fontSize: '14px' }),
+                        lineHeight: '20px',
+                      }}
                     >
                       {option?.value}
                     </span>

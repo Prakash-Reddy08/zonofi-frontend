@@ -4,6 +4,7 @@ import { ReactNode, useMemo } from 'react';
 import { replacePlaceholders } from '../functions';
 import { FileParams } from './interface';
 import { BannerTypeKeys } from '../types';
+import { DocumentRequest } from '@zonofi/seller-rtk-store';
 
 type TemplateComponentsType =
   | 'image'
@@ -34,7 +35,10 @@ export const useRenderComponent = (
     type: BannerTypeKeys;
     timetoken: string;
   } | null,
-  templateUI: TemplateComponentsProps
+  templateUI: TemplateComponentsProps,
+  generateFileUrlPayload?: (
+    mimeType: 'image' | 'document'
+  ) => Omit<DocumentRequest, 'workspaceId'> | undefined
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
     const templateValues = Object.entries(template)?.[0];
@@ -50,17 +54,32 @@ export const useRenderComponent = (
       const imageParameters: FileParams[] = parameters
         .map(({ image }) => image)
         .filter((x) => !isUndefined(x))
-        .filter(({ link }) => !isUndefined(link));
+        .filter(({ link }) => !isUndefined(link))
+        .map((item) => ({
+          ...item,
+          generateLinkParams: generateFileUrlPayload?.('image'),
+        }));
       const documentParameters: FileParams[] = parameters
         .map(({ document }) => document)
         .filter((x) => !isUndefined(x))
-        .filter(({ link }) => !isUndefined(link));
+        .filter(({ link }) => !isUndefined(link))
+        .map((item) => ({
+          ...item,
+          generateLinkParams: generateFileUrlPayload?.('document'),
+        }));
 
       let templateType: TemplateComponentsType = 'body';
 
       switch (type) {
         case 'HEADER':
-          if (imageParameters.length > 0) templateType = 'image';
+          if (imageParameters.length > 0)
+            if (
+              imageParameters.every(({ generateLinkParams }) =>
+                isUndefined(generateLinkParams)
+              )
+            )
+              templateType = 'image';
+            else templateType = 'document';
           else if (documentParameters.length > 0) templateType = 'document';
           else templateType = 'header';
           break;

@@ -4,11 +4,12 @@ import './audience-container.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 interface AudienceContainerProps {
   heading?: string;
-  icon?: React.ReactNode;
+  icon?: string;
   children?: React.ReactNode;
   onAdd?: () => void;
   onClear?: () => void;
   className?: string;
+  hideClear?: boolean;
 }
 export const AudienceContainer: React.FC<AudienceContainerProps> = ({
   heading = 'Segments',
@@ -17,16 +18,17 @@ export const AudienceContainer: React.FC<AudienceContainerProps> = ({
   onAdd,
   onClear,
   className = '',
+  hideClear = false,
 }) => {
   return (
     <div className={`audience-container ${className}`}>
       <div className="audience-header">
         <div className="audience-title">
-          {icon && <span className="audience-icon">{icon}</span>}
+          {icon && <img src={icon} alt="icon" />}
           <h3 className="primary-font-semibold">{heading}</h3>
         </div>
         <div className="audience-actions">
-          {onClear && (
+          {!hideClear && onClear && (
             <ZoButton
               onClick={onClear}
               label="Clear"

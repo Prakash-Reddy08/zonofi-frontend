@@ -31,6 +31,10 @@ interface RecurringData {
   repeatEvery: number;
   repeatType: RateUnit | '';
   endDate: Dayjs | string | null;
+  weekDays?: string;
+  isTriggerOnDay?: boolean;
+  triggerOnDay?: string;
+  triggerOnWeekDay?: string;
 }
 
 interface useMessageBotsDefaultSettingsProps {}
@@ -52,20 +56,25 @@ export const useMessageBotsDefaultSettings = () => {
   const [botName, setBotName] = useState('');
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
-  const [enableAudience, setEnableAudience] = useState(true);
+  const [enableAudience, setEnableAudience] = useState(false);
+  const [selectedDynamicSegments, setSelectedDynamicSegments] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [selectedCustomers, setSelectedCustomers] = useState<
+    { id: string; name: string; phoneNumber: string; distributorCode: string }[]
+  >([]);
   const [openModal, setOpenModal] = useState<{
-    type: 'segments' | 'customers' | '';
+    type: 'segments' | 'dynamicSegments' | 'customers' | '';
     isOpen: boolean;
   }>({
     type: '',
     isOpen: false,
   });
-  const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
-    Channel[]
+  const [selectedSegments, setSelectedSegments] = useState<
+    { id: string; name: string }[]
   >([]);
-  const [selectedRouteSegments, setSelectedRouteSegments] = useState<Channel[]>(
-    []
-  );
+  const [audienceOperator, setAudienceOperator] =
+    useState<DefaultBotOperatorEnum>(DefaultBotOperatorEnum.AND);
   const [scheduleData, setScheduleData] = useState<ScheduleData>({
     startDate: null,
     startTime: null,
@@ -77,6 +86,10 @@ export const useMessageBotsDefaultSettings = () => {
     repeatEvery: 1,
     repeatType: '',
     endDate: null,
+    weekDays: '',
+    isTriggerOnDay: false,
+    triggerOnDay: '',
+    triggerOnWeekDay: '',
   });
 
   const formatDateTime = (
@@ -226,14 +239,14 @@ export const useMessageBotsDefaultSettings = () => {
         recurringData.startTime
       );
       scheduleOptions.recurringType = 'rate';
-      scheduleOptions.rateValue = recurringData.repeatEvery;
+      scheduleOptions.repeatFrequency = recurringData.repeatEvery;
       if (recurringData.repeatType) {
-        scheduleOptions.rateUnit = recurringData.repeatType;
+        scheduleOptions.repeatType = recurringData.repeatType;
       }
-      scheduleOptions.endDate = formatDateTime(
-        recurringData.endDate,
-        'YYYY-MM-DD'
-      );
+      const endDate = formatDateTime(recurringData.endDate, 'YYYY-MM-DD');
+      scheduleOptions.endDate = `${endDate}T00:00:00+05:30`;
+      scheduleOptions.weekDays = recurringData.weekDays;
+      scheduleOptions.triggerOnDay = recurringData.triggerOnDay;
     }
 
     updateBotDetailsAPI({
@@ -254,6 +267,12 @@ export const useMessageBotsDefaultSettings = () => {
               logicalOperator,
               comparisons: settingsOptions,
             },
+            audience: {
+              segments: enableAudience ? selectedDynamicSegments : [],
+              channels: enableAudience ? selectedSegments : [],
+              customers: enableAudience ? selectedCustomers : [],
+              operator: audienceOperator,
+            },
           },
         },
         ...(enableScheduling || enableRecurrence ? { scheduleOptions } : {}),
@@ -273,7 +292,7 @@ export const useMessageBotsDefaultSettings = () => {
 
   const handleRecurringChange = (
     field: keyof RecurringData,
-    value: Dayjs | string | number | null
+    value: Dayjs | string | number | null | boolean
   ) => {
     setRecurringData((prev) => ({
       ...prev,
@@ -282,50 +301,26 @@ export const useMessageBotsDefaultSettings = () => {
   };
 
   const toggleScheduling = () => {
-    if (enableScheduling) {
-      setScheduleData({
-        startDate: null,
-        startTime: null,
-      });
-    }
     if (!enableScheduling) {
       setEnableRecurrence(false);
-      setRecurringData({
-        startDate: null,
-        startTime: null,
-        repeatEvery: 1,
-        repeatType: '',
-        endDate: null,
-      });
     }
     setEnableScheduling((prev) => !prev);
   };
 
   const toggleRecurrence = () => {
-    if (enableRecurrence) {
-      setRecurringData({
-        startDate: null,
-        startTime: null,
-        repeatEvery: 1,
-        repeatType: '',
-        endDate: null,
-      });
-    }
     if (!enableRecurrence) {
       setEnableScheduling(false);
-      setScheduleData({
-        startDate: null,
-        startTime: null,
-      });
     }
     setEnableRecurrence((prev) => !prev);
   };
 
   const handleRemoveSegment = (id: string) => {
-    setSelectedRouteSegments((prev) => {
+    setSelectedSegments((prev) => {
       return prev.filter((item) => item.id !== id);
     });
-    setSelectedCustomerSegments((prev) => {
+  };
+  const handleRemoveCustomer = (id: string) => {
+    setSelectedCustomers((prev) => {
       return prev.filter((item) => item.id !== id);
     });
   };
@@ -365,7 +360,7 @@ export const useMessageBotsDefaultSettings = () => {
           const istTime = moment
             .utc(scheduleOptions.startDate)
             .tz('Asia/Kolkata');
-          const formattedDate = istTime.format('DD/MM/YYYY');
+          const formattedDate = istTime.format('YYYY-MM-DD');
           setScheduleData({
             startDate: formattedDate,
             startTime: dayjs(istTime.toString()),
@@ -378,19 +373,47 @@ export const useMessageBotsDefaultSettings = () => {
           const istStartDate = moment
             .utc(scheduleOptions.startDate)
             .tz('Asia/Kolkata');
-          const istEndDate = moment
-            .utc(scheduleOptions.endDate)
-            .tz('Asia/Kolkata');
-          const formattedStartDate = istStartDate.format('DD/MM/YYYY');
-          const formattedEndDate = istEndDate.format('DD/MM/YYYY');
+          const formattedStartDate = moment(scheduleOptions.startDate).format(
+            'YYYY-MM-DD'
+          );
+          const formattedEndDate = moment(scheduleOptions.endDate).format(
+            'YYYY-MM-DD'
+          );
           setRecurringData({
             startDate: formattedStartDate,
             startTime: dayjs(istStartDate.toString()),
-            repeatEvery: scheduleOptions.rateValue,
-            repeatType: scheduleOptions.rateUnit,
+            repeatEvery: scheduleOptions.repeatFrequency,
+            repeatType: scheduleOptions.repeatType,
             endDate: formattedEndDate,
+            isTriggerOnDay:
+              scheduleOptions.repeatType === RateUnit.MONTH &&
+              !scheduleOptions.weekDays,
+            triggerOnDay: scheduleOptions.triggerOnDay,
+            triggerOnWeekDay: scheduleOptions.triggerOnDay,
+            weekDays: scheduleOptions.weekDays,
           });
         }
+      }
+      if (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp?.audience
+      ) {
+        const audience =
+          fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
+            ?.audience;
+        const channels = audience?.channels || [];
+        const segments = audience?.segments || [];
+        const customers = audience?.customers || [];
+        if (!channels.length && !segments.length && !customers.length) {
+          setEnableAudience(false);
+        } else {
+          setEnableAudience(true);
+        }
+        setAudienceOperator(audience.operator);
+        setSelectedSegments(channels);
+        setSelectedDynamicSegments(segments);
+        setSelectedCustomers(customers);
+      } else {
+        setEnableAudience(false);
       }
     }
   }, [fetchBotDetailsAPIResponse]);
@@ -446,10 +469,15 @@ export const useMessageBotsDefaultSettings = () => {
     setEnableAudience,
     openModal,
     setOpenModal,
-    selectedCustomerSegments,
-    setSelectedCustomerSegments,
-    selectedRouteSegments,
+    selectedSegments,
+    setSelectedSegments,
     handleRemoveSegment,
-    setSelectedRouteSegments,
+    selectedDynamicSegments,
+    setSelectedDynamicSegments,
+    setAudienceOperator,
+    audienceOperator,
+    selectedCustomers,
+    setSelectedCustomers,
+    handleRemoveCustomer,
   };
 };

@@ -31,6 +31,7 @@ export const TouchableEvent: React.FC<TouchableEventProps> = ({
     <TouchableOpacity
       {...props}
       onPress={handlePress}
+      activeOpacity={0.7}
       hitSlop={globalStyles.hitSlopStyle}
     >
       {children}

@@ -42,7 +42,7 @@ export const useSegmentAnalysisCard = ({
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getSegmentAnalysis] = useGetSegmentAnalysisMutation();
-  const drilldownRef = useRef<boolean>(false); // Create a ref to track drilldown
+  const drilldownRef = useRef<number>(0); // Create a ref to track drilldown
   const [hoveredLabel, setHoveredLabel] = React.useState({
     show: false,
     name: '',
@@ -51,12 +51,21 @@ export const useSegmentAnalysisCard = ({
     chartOffsetX: 0,
     chartOffsetY: 0,
   });
-  const [drilldown, setDrillDown] = React.useState(false);
-  const [selectedDrilldownObj, setselectedDrilldownObj] = React.useState<{
-    id: string;
-    name: string;
-    value: number;
-  }>();
+  const [drilldownLevel, setDrillDownLevel] = React.useState(0);
+  const [drillDownLevelToDataMap, setDrillDownLevelToDataMap] = React.useState<
+    Record<number, SegmentAnalysisResponse[]>
+  >({});
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const [selectedDrilldownObj, setselectedDrilldownObj] = React.useState<
+    Record<
+      number,
+      {
+        id: string;
+        name: string;
+        value: number;
+      }
+    >
+  >({});
   const [chartOptions, setChartOptions] = useState<EChartsOption>({});
   const [pieChartData, setPieChartData] = useState([]);
   const mainColors = useMemo(
@@ -72,11 +81,21 @@ export const useSegmentAnalysisCard = ({
   const renderHeaderText = () => {
     switch (segmentDimention) {
       case SegmentDimension.CATEGORY:
-        return drilldown ? 'Product Dimensions' : 'Category Dimensions';
+        return drilldownLevel === 1
+          ? 'Product Dimensions'
+          : 'Category Dimensions';
       case SegmentDimension.STATE:
-        return drilldown ? 'District Dimensions' : 'Location Dimensions';
+        return drilldownLevel === 1
+          ? 'District Dimensions'
+          : drilldownLevel === 2
+          ? 'Pincode Dimensions'
+          : 'Location Dimensions';
       case SegmentDimension.CUSTOMER:
-        return drilldown ? 'Category Dimensions' : 'Customer Dimensions';
+        return drilldownLevel === 1
+          ? 'Category Dimensions'
+          : drilldownLevel === 2
+          ? 'Product Dimensions'
+          : 'Customer Dimensions';
       default:
         return '';
     }
@@ -87,9 +106,9 @@ export const useSegmentAnalysisCard = ({
       case SegmentDimension.CATEGORY:
         return ' / Products';
       case SegmentDimension.STATE:
-        return ' / Districts';
+        return drilldownLevel === 1 ? ' / Districts' : ' / Pincode';
       case SegmentDimension.CUSTOMER:
-        return ' / Category';
+        return drilldownLevel === 1 ? ' / Categories' : ' / Products';
       default:
         return '';
     }
@@ -98,11 +117,19 @@ export const useSegmentAnalysisCard = ({
   const getDrillDownProps = useCallback(() => {
     switch (segmentDimention) {
       case SegmentDimension.CATEGORY:
-        return [SegmentAnalysisEnum.PRODUCT, SegmentAnalysisEnum.CATEGORY];
+        return [SegmentAnalysisEnum.CATEGORY, SegmentAnalysisEnum.PRODUCT];
       case SegmentDimension.STATE:
-        return [SegmentAnalysisEnum.DISTRICT, SegmentAnalysisEnum.STATE];
+        return [
+          SegmentAnalysisEnum.STATE,
+          SegmentAnalysisEnum.DISTRICT,
+          SegmentAnalysisEnum.PINCODE,
+        ];
       case SegmentDimension.CUSTOMER:
-        return [SegmentAnalysisEnum.CATEGORY, SegmentAnalysisEnum.CUSTOMER];
+        return [
+          SegmentAnalysisEnum.CUSTOMER,
+          SegmentAnalysisEnum.CATEGORY,
+          SegmentAnalysisEnum.PRODUCT,
+        ];
       default:
         return [];
     }
@@ -147,23 +174,42 @@ export const useSegmentAnalysisCard = ({
     []
   );
   const updateChartToDefaultData = useCallback(() => {
+    let data = initialData?.length > 0 ? initialData : segmentData;
+
+    if (drilldownRef.current > 1) {
+      drilldownRef.current--;
+      data = drillDownLevelToDataMap[drilldownRef.current];
+      setDrillDownLevel(drilldownRef.current);
+    } else {
+      drilldownRef.current = 0;
+      setDrillDownLevel(0);
+    }
+    console.log(
+      data,
+      drillDownLevelToDataMap,
+      drilldownRef.current,
+      selectedIndex,
+      'drilldownRef.current'
+    );
+    const newColors =
+      drilldownRef.current === 1
+        ? generateColors(mainColors[(selectedIndex || 0) % mainColors?.length])
+        : mainColors;
     setChartOptions({
-      color: mainColors,
+      color: newColors,
       tooltip: {
         trigger: 'item',
       },
       dataset: [
         {
           source:
-            (initialData?.length > 0 ? initialData : segmentData)?.map(
-              (data, index) => ({
-                value: data?.currPercent ?? '0',
-                name: data?.companyName || data?.name,
-                itemId: data?.id,
-                groupId: data?.name,
-                index,
-              })
-            ) || [],
+            data?.map((data, index) => ({
+              value: data?.currPercent ?? '0',
+              name: data?.companyName || data?.name,
+              itemId: data?.id,
+              groupId: data?.name,
+              index,
+            })) || [],
         },
       ],
       series: [
@@ -189,10 +235,15 @@ export const useSegmentAnalysisCard = ({
         },
       ],
     });
-    setPieChartData(
-      generateBarChartData(initialData?.length > 0 ? initialData : segmentData)
-    );
-  }, [mainColors, segmentData, initialData]);
+    setPieChartData(generateBarChartData(data));
+  }, [
+    mainColors,
+    segmentData,
+    initialData,
+    generateColors,
+    drillDownLevelToDataMap,
+    selectedIndex,
+  ]);
 
   const fetchSegmentAnalysis = useCallback(
     async (
@@ -237,29 +288,38 @@ export const useSegmentAnalysisCard = ({
       workspaceId,
     ]
   );
+  console.log(selectedIndex, 'selectedIndex');
   const handlePieChartClick = useCallback(
     (event: any) => {
       if (!event.data) return;
-      if (drilldownRef.current) return;
-      fetchSegmentAnalysis(getDrillDownProps()[0], {
-        type: getDrillDownProps()[1],
+      console.log(event.data);
+      if (
+        segmentDimention === SegmentDimension.CATEGORY &&
+        drilldownRef.current === 1
+      )
+        return;
+      if (drilldownRef.current === 2) return;
+      const drillDownProps = getDrillDownProps();
+      fetchSegmentAnalysis(drillDownProps[drilldownRef.current + 1], {
+        type: drillDownProps[drilldownRef.current],
         id: event?.data?.itemId,
       })
         .then((data) => {
           if ('data' in data) {
             const subData =
-              data?.data?.map((item) => {
+              data?.data?.map((item, index) => {
                 return {
                   name: item?.companyName || item?.name,
                   value: item?.currPercent ? Number(item?.currPercent) : 0,
                   itemId: item?.id,
+                  index,
                 };
               }) || [];
             const newColors = generateColors(
               mainColors[event?.data?.index % mainColors?.length]
             );
             setChartOptions({
-              color: newColors,
+              color: drilldownRef.current + 1 > 1 ? mainColors : newColors,
               dataset: [{ source: subData }],
               series: [
                 {
@@ -284,20 +344,30 @@ export const useSegmentAnalysisCard = ({
               ],
             });
             setPieChartData(generateBarChartData(data?.data));
-            setselectedDrilldownObj({
-              id: event?.data?.itemId,
-              name: event?.data?.name,
-              value: event?.data?.value,
-            });
-            setDrillDown(true);
-            drilldownRef.current = true;
+            setDrillDownLevel((prev) => prev + 1);
+            if (drilldownRef.current === 0) {
+              setSelectedIndex(event?.data?.index);
+            }
+            drilldownRef.current++;
+            setselectedDrilldownObj((prev) => ({
+              ...prev,
+              [drilldownRef.current]: {
+                id: event?.data?.itemId,
+                name: event?.data?.name,
+                value: event?.data?.value,
+              },
+            }));
+            setDrillDownLevelToDataMap((prev) => ({
+              ...prev,
+              [drilldownRef.current]: data?.data,
+            }));
           }
         })
         .catch((e) => {
           console.error(e);
         });
     },
-    [fetchSegmentAnalysis, getDrillDownProps, mainColors]
+    [fetchSegmentAnalysis, getDrillDownProps, mainColors, segmentDimention]
   );
   useEffect(() => {
     setChartOptions({
@@ -343,13 +413,13 @@ export const useSegmentAnalysisCard = ({
   }, [mainColors, segmentData]);
   useEffect(() => {
     if (defaultDrillDown) {
-      setDrillDown(true);
-      drilldownRef.current = true;
-      setselectedDrilldownObj({
-        id: segmentDimention,
-        name: segmentDimention,
-        value: 0,
-      });
+      setDrillDownLevel(1);
+      drilldownRef.current = 1;
+      //   setselectedDrilldownObj({
+      //     id: segmentDimention,
+      //     name: segmentDimention,
+      //     value: 0,
+      //   });
     }
   }, [defaultDrillDown]);
 
@@ -360,8 +430,8 @@ export const useSegmentAnalysisCard = ({
     pieChartData,
     hoveredLabel,
     setHoveredLabel,
-    setDrillDown,
-    drilldown,
+    setDrillDownLevel,
+    drilldownLevel,
     headerText: renderHeaderText(),
     subHeaderText: renderSubHeaderText(),
     selectedDrilldownObj,

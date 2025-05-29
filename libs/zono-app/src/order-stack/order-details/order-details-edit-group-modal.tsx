@@ -93,9 +93,12 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showReorderModal = () => reorderRef?.current?.present();
     const showAddProductModal = () =>
       addProductToOrderModalRef?.current?.present();
+    //discount ref
     const showDiscountModal = () => orderDiscountModalRef?.current?.present();
+
     const showOrderLineDetailModal = () =>
       orderLineDetailModalRef?.current?.present();
+
     const showOrderSummaryModal = () =>
       orderSummaryModalRef?.current?.present();
     const showOrderTagModal = () => orderTagModalRef?.current?.present();
@@ -199,7 +202,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
         <ReorderModal bottomSheetModalRef={reorderRef} />
         <StatusHistoryModal
           bottomSheetModalRef={statusHistoryRef}
-          status={status}
+          status={status as string}
         />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}

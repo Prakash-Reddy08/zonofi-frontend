@@ -41,7 +41,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
         {isPercentDiscount && (
           <Text>
             <Text style={{ color: colors['lightTheme'].textSecondary }}>
-              {Strings.WORTH}
+              {` ${Strings.WORTH} `}
             </Text>
             <Text>
               {getCalculatedAmount(

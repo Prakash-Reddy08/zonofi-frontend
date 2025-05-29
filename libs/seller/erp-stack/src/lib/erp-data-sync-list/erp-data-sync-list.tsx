@@ -33,6 +33,8 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
     openConfigModal,
     toggleConfigModal,
     getStatusTag,
+    onDownloadFile,
+    downloadFileAPIResponse,
   } = useErpDataSyncList();
 
   const NewSyncBtn = () => {
@@ -143,6 +145,8 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
         <ERPDataSyncListTable
           data={listErpUploadsAPIResponse?.data}
           getStatusTag={getStatusTag}
+          onDownloadFile={onDownloadFile}
+          downloadFileAPIResponse={downloadFileAPIResponse}
         />
       )}
       {openConfigModal && (

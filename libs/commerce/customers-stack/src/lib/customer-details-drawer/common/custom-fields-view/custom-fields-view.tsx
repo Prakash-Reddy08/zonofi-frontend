@@ -5,13 +5,9 @@ import {
   CustomerAttribute,
 } from '../../../customer-add-drawer-v2/types';
 import { FieldTypeEnum } from '../../../customer-attributes-drawer/add-new-custom-fields-drawer/common';
+import { EmptyViewNew, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import {
-  EmptyViewNew,
-  globalStyles,
-  SHARED_PNGS,
-  SHARED_SVGS,
-} from '@zonofi/shared';
-import {
+  getIsTourActive,
   getWorkspaceId,
   useAppSelector,
   useLazyFetchAllAttributesQuery,
@@ -30,6 +26,7 @@ export const CustomFieldsView: React.FC<CustomFieldsViewProps> = ({
   editCustomer,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const isTourActive = useAppSelector(getIsTourActive);
   const [customFields, setCustomFields] = useState<
     {
       displayName: string;
@@ -124,6 +121,7 @@ export const CustomFieldsView: React.FC<CustomFieldsViewProps> = ({
             button={
               <ZoButton
                 onClick={editCustomer}
+                disabled={isTourActive}
                 label={'Add New'}
                 startIcon={<img src={SHARED_SVGS.IconPlus} />}
                 className="empty-state-btn"

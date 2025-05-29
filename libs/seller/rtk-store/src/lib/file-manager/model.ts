@@ -1,6 +1,12 @@
 export interface ListZoFilePrefixRequest {
-  workspaceId: string;
-  prefix: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    suffix?: string;
+    subType?: string;
+    documentType: string;
+  };
 }
 
 export interface ListZoFilePrefixResponse {
@@ -11,16 +17,23 @@ export interface ListZoFileResponse {
   id: string;
   name: string;
   isDir: boolean;
+  documentType: string;
+  subType?: string;
 }
 
 export interface createZoFilePrefixRequest {
-  workspaceId: string;
-  uploadReq: createObj[];
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    uploadReq: createObj[];
+  };
 }
 
 export interface createObj {
   name: string;
   path: string;
+  documentType: string;
   type: string;
 }
 
@@ -35,14 +48,19 @@ export interface createZoFileResponse {
 }
 
 export interface updateZoFileRequest {
-  workspaceId: string;
-  request: updateObj[];
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    request: updateObj[];
+  };
 }
 
 export interface updateObj {
   action: string;
   type: string;
-  path: string;
+  suffix?: string;
+  documentType: string;
   tags?: string[];
 }
 
@@ -56,5 +74,6 @@ export interface updateZoFileResponseObj {
   message: string;
   successCount: number;
   failureCount: number;
+  presignedUrl: string;
   failedFiles: string[];
 }

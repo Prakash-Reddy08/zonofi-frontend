@@ -73,6 +73,7 @@ export interface CfaRequest {
   stateId?: string[];
   pinCodes?: string[];
   isNoCache?: boolean;
+  includeDivisionData?: boolean;
   disablePagination?: boolean;
 }
 

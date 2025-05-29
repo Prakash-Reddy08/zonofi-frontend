@@ -234,11 +234,13 @@ export const CampaignDetail = () => {
                         onClick={() => {
                           setSelectedTab(tab.tabName);
 
-                          dispatch(
-                            updateActiveTourTooltipIndex(
-                              activeTourTooltipIndex + 1
-                            )
-                          );
+                          isTourActive &&
+                            [3, 5].includes(activeTourTooltipIndex) &&
+                            dispatch(
+                              updateActiveTourTooltipIndex(
+                                activeTourTooltipIndex + 1
+                              )
+                            );
                         }}
                       >
                         <CustomSvg

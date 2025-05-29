@@ -574,9 +574,13 @@ export interface ScheduleOptions {
   occurrence: 'one-off' | 'recurring';
   startDate: string;
   endDate: string;
-  rateUnit: RateUnit;
-  rateValue: number;
-  recurringType: 'rate' | 'cron';
+  recurringType?: 'rate' | 'cron';
+  repeatFrequency?: number;
+  repeatType?: RateUnit;
+  date?: string;
+  time?: string;
+  weekDays?: string;
+  triggerOnDay?: string;
 }
 export interface ListMessageBotsResponse {
   data: ListMessageBotsData[];
@@ -626,6 +630,17 @@ export interface MessageBotSettings {
     };
     sessionExpiryTimeout: number;
     startConditionDescription?: string;
+    audience: {
+      operator: DefaultBotOperatorEnum;
+      segments: { id: string; name: string }[];
+      channels: { id: string; name: string }[];
+      customers: {
+        id: string;
+        name: string;
+        phoneNumber: string;
+        distributorCode: string;
+      }[];
+    };
   };
 }
 export interface AdditionalSetting {
@@ -671,6 +686,17 @@ export interface UpdateMessageBotSettingRequest {
           logicalOperator: string;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
+        audience: {
+          operator: DefaultBotOperatorEnum;
+          segments: { id: string; name: string }[];
+          channels: { id: string; name: string }[];
+          customers: {
+            id: string;
+            name: string;
+            phoneNumber: string;
+            distributorCode: string;
+          }[];
+        };
       };
       general?: {
         theme: string;
@@ -700,20 +726,22 @@ export interface UpdateMessageBotSettingRequest {
     scheduleOptions?: {
       occurrence: 'one-off' | 'recurring';
       recurringType?: 'rate' | 'cron';
-      rateValue?: number;
-      rateUnit?: RateUnit;
+      repeatFrequency?: number;
+      repeatType?: RateUnit;
       startDate?: string;
       endDate?: string;
       date?: string;
       time?: string;
+      weekDays?: string;
+      triggerOnDay?: string;
     };
   };
 }
 
 export enum RateUnit {
-  MINUTE = 'minute',
-  HOUR = 'hour',
-  DAY = 'day',
+  DAY = 'Day',
+  WEEK = 'Week',
+  MONTH = 'Month',
 }
 export interface BotSettingsOptionInfo {
   id: string;
@@ -754,4 +782,34 @@ export interface DefaultBotSettingsOptionInfo {
 export interface DeleteMessageBotRequest {
   id: string;
   sellerWorkspaceId: string;
+}
+
+export interface GetDynamicSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    searchKey?: string;
+  };
+}
+
+export interface GetDynamicSegmentsResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  workspaceId: string;
+  segmentRules: Array<{
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    segmentId: string;
+    metricPeriod: string;
+    operator: string;
+    metricValue: string;
+    sequence: number;
+    groupOperator: string;
+    metricId: string;
+    query?: string;
+  }>;
 }
