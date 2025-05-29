@@ -49,7 +49,9 @@ import {
   ProductsUploadHistory,
   CustomersUploadHistory,
   CreateSchemeScreen,
-  SyncCustomersFromWhatsapp
+  SyncCustomersFromWhatsapp,
+  DynamicSegmentsReportScreen,
+  DynamicSegmentsReportDetails,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -208,6 +210,28 @@ export const AppNavigator = () => {
             element: permissionWrapper(
               CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
               ProductPerformanceReportScreen
+            ),
+          })
+        )
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              DynamicSegmentsReportScreen
+            ),
+          })
+        )
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS_DETAILS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              DynamicSegmentsReportDetails
             ),
           })
         )
@@ -560,7 +584,6 @@ export const AppNavigator = () => {
           element: permissionWrapper([], SyncCustomersFromWhatsapp),
         }))
       )}
-
 
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.LEDGER_BULK_FILE_UPLOAD].map((path) => ({

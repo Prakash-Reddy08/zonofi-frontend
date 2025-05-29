@@ -1460,3 +1460,69 @@ export interface salesmenReportDownloadRequest {
   endDate: string;
   sellerWorkspaceId: string;
 }
+
+export interface ListDynamicSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+  };
+}
+
+export interface DynamicSegments {
+  segmentId: string;
+  segmentName: string;
+  totalCustomers: number;
+}
+
+export interface ListDynamicSegmentsResponse {
+  totalRecords: number;
+  pageNo: number;
+  pageSize: number;
+  startRecord: number;
+  endRecord: number;
+  segments: DynamicSegments[];
+}
+
+export interface GetDynamicSegmentsDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+    segmentId: string;
+    searchKey?: string;
+    startDate?: string;
+    endDate?: string;
+  };
+}
+
+export interface DynamicSegmentsCustomers {
+  customerId: string;
+  customerName: string;
+  distributorCode: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalPayments: string;
+  totalInvoiceValue: string;
+  outstandingAmount: string;
+  averageItemsPerOrder: string;
+  averageOrderValue: string;
+  averageInvoiceValue: string;
+  routes: null;
+  segments: string;
+}
+
+export interface GetDynamicSegmentsDetailsResponse {
+  totalRecords: number;
+  pageNo: number;
+  pageSize: number;
+  startRecord: number;
+  endRecord: number;
+  customers: DynamicSegmentsCustomers[];
+}

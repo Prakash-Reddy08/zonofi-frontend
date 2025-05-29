@@ -141,6 +141,8 @@ const initialState: FiltersState = {
         { id: 'Failed', value: 'Failed', selected: false, eitherOr: true },
       ],
     },
+    [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS]: undefined,
+    [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
