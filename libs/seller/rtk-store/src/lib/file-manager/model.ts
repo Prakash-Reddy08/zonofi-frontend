@@ -43,14 +43,19 @@ export interface createZoFileResponse {
 }
 
 export interface updateZoFileRequest {
-  workspaceId: string;
-  request: updateObj[];
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    request: updateObj[];
+  };
 }
 
 export interface updateObj {
   action: string;
   type: string;
-  path: string;
+  suffix?: string;
+  documentType: string;
   tags?: string[];
 }
 
@@ -64,5 +69,6 @@ export interface updateZoFileResponseObj {
   message: string;
   successCount: number;
   failureCount: number;
+  presignedUrl: string;
   failedFiles: string[];
 }

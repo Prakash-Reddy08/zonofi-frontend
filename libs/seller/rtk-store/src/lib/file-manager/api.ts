@@ -43,15 +43,12 @@ export const ListZoFilePrefixes = Api.injectEndpoints({
       updateZoFileResponse,
       updateZoFileRequest
     >({
-      query(arg) {
-        const { workspaceId, ...remainParams } = arg;
-        const sellerWorkspaceId = workspaceId;
-
+      query(args) {
         return {
-          url: `hub/orgs/api/docs/zo-file/file-operations/${workspaceId}`,
+          url: `hub/orgs/api/docs/zo-file/file-operations/${args.params.sellerWorkspaceId}`,
           method: 'POST',
-          params: { sellerWorkspaceId },
-          body: remainParams,
+          params: args.params,
+          body: args.body,
         };
       },
     }),

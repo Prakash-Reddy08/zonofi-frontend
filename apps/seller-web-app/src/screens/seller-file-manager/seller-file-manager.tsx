@@ -22,6 +22,7 @@ const storyName = 'AWS S3 Browser';
 export const ZoFileManager: React.FC = () => {
   const {
     files,
+    fileObjects,
     folderChain,
     fileActions,
     handleFileAction,
