@@ -28,7 +28,12 @@ export const useTourController = () => {
       tourDataFromFirebase,
       navigate
     )[activeTourModuleIndex];
-  }, [activeTourTooltipIndex, activeTourModuleIndex, tourDataFromFirebase]);
+  }, [
+    activeTourTooltipIndex,
+    activeChecklistItemIndex,
+    tourDataFromFirebase,
+    activeTourModuleIndex,
+  ]);
 
   const checkDrawerReady = (target: string) => {
     return Boolean(document.querySelector(target));
@@ -54,27 +59,29 @@ export const useTourController = () => {
 
         if (!selector) return;
 
+        const waitTime =
+          (activeTourModuleIndex === 0 &&
+            (activeTourTooltipIndex === 2 || activeTourTooltipIndex === 4)) ||
+          (activeTourModuleIndex === 0 && activeTourTooltipIndex === 8) ||
+          (activeTourModuleIndex === 1 &&
+            (activeTourTooltipIndex === 2 || activeTourTooltipIndex === 4)) ||
+          (activeTourModuleIndex === 1 && activeTourTooltipIndex === 9)
+            ? 120
+            : 300;
+
         interval = setInterval(() => {
+          setHoldTourRun(true);
           const tooltipElement = document.querySelector(selector as string);
           console.log('tooltipElement: ', tooltipElement);
           if (tooltipElement) {
             console.log(
               `Step ${activeTourTooltipIndex} element found, running Joyride`,
-              activeTourModuleIndex,
-              ' tourData : ',
-              TourTooltipData(
-                activeTourTooltipIndex,
-                activeChecklistItemIndex,
-                tourDataFromFirebase,
-                navigate
-              )[activeTourModuleIndex]
+              activeTourModuleIndex
             );
             setHoldTourRun(false);
             clearInterval(interval);
-          } else {
-            setHoldTourRun(true);
           }
-        }, 300);
+        }, waitTime);
       };
       checkElement();
       return () => clearInterval(interval);
@@ -82,6 +89,7 @@ export const useTourController = () => {
     return () => {};
   }, [
     activeTourTooltipIndex,
+    activeChecklistItemIndex,
     activeTourModuleIndex,
     isTourActive,
     tourDataFromFirebase,

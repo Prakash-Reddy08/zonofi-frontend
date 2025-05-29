@@ -156,7 +156,7 @@ export const ConversationModalGroup = forwardRef(
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Message deleted successfully',
+          message: Strings.MESSAGE_DELETED_SUCCESS,
           responseStatus: '',
           type: ErrorVariants.SUCCESS,
         })
@@ -168,7 +168,7 @@ export const ConversationModalGroup = forwardRef(
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Failed to delete message',
+          message: Strings.FAILED_TO_DELETE_MESSAGE,
           responseStatus: '',
           type: ErrorVariants.DANGER,
         })
@@ -193,7 +193,7 @@ export const ConversationModalGroup = forwardRef(
         inviteId: customerId || '',
         workspaceId: sellerWorkspaceId,
         text,
-        paymentId: (data as PaymentMessage).paymentTransactionId,
+        paymentId: (data as PaymentMessage).paymentTransactionId || '',
       };
       const onSuccess = () => {
         pubnub.addMessageAction(
@@ -244,26 +244,16 @@ export const ConversationModalGroup = forwardRef(
       >
     > = {
       delete: {
-        heading: 'Warning',
-        content: 'Do you want to delete this message?',
-        buttonText: 'Yes',
+        heading: Strings.WARNING,
+        content: Strings.DELETE_MESSAGE_PROMPT,
+        buttonText: Strings.YES,
         onPress: onDeleteMessage,
       },
-      accept_payment: {
-        heading: 'Accept Payment',
-        content:
-          'Are you sure, you want to confirm payment? This action cannot be undone.',
-        buttonText: 'Accept Payment',
-        onPress: () => {
-          onPaymentAction('confirm', 'Confirm Payment');
-        },
-      },
       reject_payment: {
-        heading: 'Reject Payment',
-        content:
-          'Are you sure, you want to reject payment? This action cannot be undone.',
-        buttonText: 'Reject Payment',
-        onPress: () => onPaymentAction('reject', 'Reject Payment'),
+        heading: Strings.REJECT_PAYMENT,
+        content: Strings.REJECT_PAYMENT_CONFIRM,
+        buttonText: Strings.REJECT_PAYMENT,
+        onPress: () => onPaymentAction('reject', Strings.REJECT_PAYMENT),
       },
     };
 
@@ -278,19 +268,21 @@ export const ConversationModalGroup = forwardRef(
 
     return (
       <React.Fragment>
-        <WarningModal
-          ref={warningRef}
-          content={MODAL_CONTENT[action]?.content}
-          cancelButtonOnPress={() => {
-            warningRef.current?.close();
-            onCloseModal();
-          }}
-          primaryButtonOnPress={() => {
-            MODAL_CONTENT[action]?.onPress();
-            warningRef.current?.close();
-          }}
-          primaryButtonText={MODAL_CONTENT[action]?.buttonText}
-        />
+        {action && (
+          <WarningModal
+            ref={warningRef}
+            content={MODAL_CONTENT[action]?.content || ''}
+            cancelButtonOnPress={() => {
+              warningRef.current?.close();
+              onCloseModal();
+            }}
+            primaryButtonOnPress={() => {
+              MODAL_CONTENT[action]?.onPress();
+              warningRef.current?.close();
+            }}
+            primaryButtonText={MODAL_CONTENT[action]?.buttonText || ''}
+          />
+        )}
         <ForwardMessageBottomModal
           ref={bottomSheetModalRef}
           closeModal={() => {

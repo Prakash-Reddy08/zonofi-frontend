@@ -581,6 +581,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 newEntry: item?.status === 'M' ?? false,
                 isLocked: item?.isActive === 0,
               }}
+              index={index}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 finService.trackEvent('customer-view-edit', {
@@ -590,7 +591,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   sellerWorkspaceId: workspaceId,
                 });
                 setIsCustomerDetailsDrawerOpen?.(true);
-                dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
               }}
             />
 
@@ -665,10 +668,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           companyName: item?.companyName ? item.companyName : item.name,
           profilePic: item.profilePic,
           status: item.status,
+          rootStyle: { position: 'relative' },
+          rowIndex: index,
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
             setIsCustomerDetailsDrawerOpen?.(true);
-            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+            setTimeout(
+              () =>
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                ),
+              100
+            );
           },
           textOverflowLimit: 40,
         },

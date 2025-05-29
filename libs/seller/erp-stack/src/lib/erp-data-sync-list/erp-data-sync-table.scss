@@ -1,0 +1,43 @@
+.erp-data-sync-list-table-container {
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+}
+
+.erp-data-sync-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+.erp-data-sync-list-table thead {
+  position: sticky;
+  top: 0px;
+  z-index: 99;
+}
+
+.erp-data-sync-list-table th {
+  color: #9295a5;
+  padding: 14px 18px;
+  margin: 1em 0;
+  background-color: rgb(255, 255, 255);
+
+  border-top: 2px solid #d9d9d9 !important;
+  border-bottom: 2px solid #d9d9d9 !important;
+}
+
+.erp-data-sync-list-table td {
+  padding: 6px 18px;
+  border-left: 1px solid #eaeaea;
+  border-right: 1px solid #eaeaea;
+  border-bottom: 1px solid #eaeaea;
+  text-align: center;
+  font-size: 14px;
+}
+
+.erp-data-sync-list-table-text-left {
+  text-align: left !important;
+}
+
+.erp-data-sync-list-table-gray-text {
+  color: #595959;
+}

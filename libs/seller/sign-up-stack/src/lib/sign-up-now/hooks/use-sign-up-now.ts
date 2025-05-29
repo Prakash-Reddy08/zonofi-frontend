@@ -30,8 +30,8 @@ import {
 import {
   ALL_ROUTES,
   SUPER_ADMIN_ROUTES,
-  SUPPORT_USER_ROUTES,  
-  finService
+  SUPPORT_USER_ROUTES,
+  finService,
 } from '@zonofi/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';

@@ -23,6 +23,7 @@ export interface KebabMenuProps {
   kebabMenuCustomStyles?: Record<any, any>;
   anchorOrigin?: PopoverOrigin;
   transformOrigin?: PopoverOrigin;
+  disabled?: boolean;
 }
 
 export interface KebabMenuCampaignProps {
@@ -46,6 +47,7 @@ export interface KebabMenuCampaignProps {
   styles?: React.CSSProperties;
   anchorOrigin?: PopoverOrigin;
   transformOrigin?: PopoverOrigin;
+  disabled?: boolean;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
@@ -70,13 +72,14 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   kebabMenuCustomStyles,
   anchorOrigin,
   transformOrigin,
+  disabled,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
   const navigate = useNavigate();
-  const open = Boolean(anchorEl);
+  const open = Boolean(anchorEl && !disabled);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
+    !disabled && setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {
     setAnchorEl(null);
@@ -93,7 +96,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
       onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
       onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
       style={{
-        background: hovered ? '#CEEAF9' : 'transparent',
+        background: hovered && !disabled ? '#CEEAF9' : 'transparent',
         ...kebabMenuCustomStyles,
       }}
     >
@@ -105,6 +108,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
         onClick={handleClick}
         width={20}
         height={20}
+        style={{ cursor: !disabled ? 'pointer' : 'not-allowed' }}
         className={`kebab-menu-icon ${open ? 'menu-open' : ''}`}
       />
       <Menu
@@ -138,6 +142,9 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                 '&:hover': {
                   backgroundColor: '#EBF6FD',
                 },
+                '&:focus': {
+                  backgroundColor: '#EBF6FD',
+                },
               }}
               key={option.text}
               onClick={
@@ -153,7 +160,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               }
             >
               <GetString
-                className="kebab-menu-option"
+                className="kebab-menu-option seller-font-regular"
                 text={option.text}
                 fontColor={option.fontColor}
                 icon={option.icon}

@@ -21,6 +21,9 @@ import {
   query,
   limit,
 } from 'firebase/firestore';
+import { getActiveItemIndex } from './utilities';
+
+const IS_PROD_ENV = process.env.NX_APP_ENV === 'PROD';
 
 // initialize checklist items in firebase
 export const initializeUserChecklist = async (userId: string) => {
@@ -28,7 +31,7 @@ export const initializeUserChecklist = async (userId: string) => {
     // Check if user's checklist already exists
     const userChecklistRef = collection(
       globalThis.sellerFirebasedb,
-      'users',
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
       'checklist'
     );
@@ -84,7 +87,7 @@ export const getTourProgress = async () => {
   if (userId) {
     const checklistRef = collection(
       globalThis.sellerFirebasedb,
-      'users',
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
       'checklist'
     );
@@ -145,7 +148,7 @@ export const updateTourProgress = async (itemId: string) => {
   ) {
     const itemRef = doc(
       globalThis.sellerFirebasedb,
-      'users',
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
       'checklist',
       itemId
@@ -156,8 +159,14 @@ export const updateTourProgress = async (itemId: string) => {
     });
 
     getTourProgress();
+  } else {
+    dispatch(
+      updateActiveChecklistItemIndex(
+        getActiveItemIndex(itemId, tourDataFromFirebase)
+      )
+    );
+    return;
   }
-  return;
 };
 
 export const resetTourProgress = async (itemIds: string[]) => {
@@ -169,7 +178,7 @@ export const resetTourProgress = async (itemIds: string[]) => {
   itemIds.forEach((itemId) => {
     const itemRef = doc(
       globalThis.sellerFirebasedb,
-      'users',
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
       'checklist',
       itemId

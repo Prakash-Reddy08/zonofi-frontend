@@ -90,18 +90,17 @@ function Routes() {
         name: userData?.firstName + ' ' + userData?.lastName,
         user_id: userData?.id,
       });
-      mixpanel
+       mixpanel
         .init(mixPanelToken, {
           debug: true,
+          track_pageview: true,
           persistence: 'localStorage',
-        })
-        // .then(() => {
-          mixpanel.people.set({
+        });
+        mixpanel.people.set({
             user_id: userData?.id,
             email: userData?.email,
             name: userData?.firstName + ' ' + userData?.lastName,
-          });
-        // });
+        });
     }
   }, [workspaceId, isAuthenticated]);
 

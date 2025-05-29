@@ -6,16 +6,15 @@ import {
   store,
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { FeedsItemIcon } from './feeds-item-icon';
 import { FeedsItemContent } from './feeds-item-content';
 import { Text } from '../common';
-import { FeedsItemTitle } from './feeds-item-titile';
+import { FeedsItemTitle } from './feeds-item-title';
 import { getTimeDifference } from '../helpers';
 
 interface FeedsListItem {
@@ -31,7 +30,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
   markEventAsRead,
 }) => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
- 
+
   const onPress = () => {
     markEventAsRead(item.id);
     if (item.entity === 'order') {

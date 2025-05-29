@@ -18,6 +18,7 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
   finService,
+  CustomBeacon,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -36,6 +37,7 @@ import {
   getActiveTourTooltipIndex,
   getUserData,
   getWorkspaceId,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import _, { capitalize, upperCase } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -122,6 +124,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const navigate = useNavigate();
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -489,7 +492,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       {
         icon: SHARED_SVGS.EditPencilBlack,
         size: 24,
-        text: 'Edit',
+        text: 'Edit Details',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
           finService.trackEvent('product-view-edit', {
@@ -520,9 +523,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         onClick: () => {},
       },
       {
-        icon: product?.enabled
-          ? SHARED_SVGS.DisableIcon
-          : SHARED_SVGS.EnableIcon,
+        icon: product?.enabled ? SHARED_SVGS.ToggleOff : SHARED_SVGS.EnableIcon,
         text: product?.enabled ? 'Disable' : 'Enable',
         size: 24,
         onClick: () => {
@@ -736,14 +737,20 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           }
         ) : (
           <div
+            style={{ position: 'relative' }}
             onClick={() => {
               console.log('product678 this case is clicked', product);
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-              );
+              isTourActive &&
+                activeTourTooltipIndex === 1 &&
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
             }}
           >
             {product?.sku}
+            {activeTourTooltipIndex === 1 && isTourActive && index === 0 && (
+              <CustomBeacon style={{ top: '15%', left: '120%' }} />
+            )}
           </div>
         ),
         skuCodeSelection: {
@@ -971,30 +978,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             </div>
           ) : null,
         ],
-
         scheme: promotion?.promotion ?? 'N.A',
         pts: (
           <View style={styles.ptsWrapper}>
-            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
-              <>
-                <Text>
-                  {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
-                </Text>
-                <Text
-                  style={[
-                    styles.strikedText,
-                    {
-                      // color: 'rgba(128,128,128,0.7)'
-                      color: theme.details.subheader,
-                    },
-                  ]}
-                >
-                  {getFormattedAmount((product.price ?? 0) / 100)}
-                </Text>
-              </>
-            ) : (
-              <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
-            )}
+            <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
           </View>
         ),
         categories: (
@@ -1019,22 +1006,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           // getFormattedAmount((product.PTR ?? 0) / 100),
           <View style={styles.ptsWrapper}>
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
-              <>
-                <Text>
-                  {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
-                </Text>
-                <Text
-                  style={[
-                    styles.strikedText,
-                    {
-                      // color: 'rgba(128,128,128,0.7)'
-                      color: theme.details.subheader,
-                    },
-                  ]}
-                >
-                  {getFormattedAmount((product.price ?? 0) / 100)}
-                </Text>
-              </>
+              <Text>
+                {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
+              </Text>
             ) : (
               <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
             )}
@@ -1042,7 +1016,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
-        marginPrice: product?.margin ? (
+        marginPrice: product?.PTR ? (
           <div
             style={{
               display: 'flex',
@@ -1053,10 +1027,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             }}
           >
             <span style={styles.marginWrapper}>
-              {product?.PTR &&
-                getFormattedAmount((product?.PTR - product?.price) / 100)}
+              {getFormattedAmount(product?.PTR / 100)}
             </span>
-            {!_.isNaN(disc) && (
+            {/* {!_.isNaN(disc) && (
               <span
                 style={{
                   ...styles.notStrikedText,
@@ -1077,7 +1050,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   100 +
                   '%'}
               </span>
-            )}
+            )} */}
           </div>
         ) : (
           <View

@@ -514,6 +514,9 @@ import NoProductDimensions from './pngs/no-product-dimensions.png';
 import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
 import NoDownloadsImage from './pngs/no-downloads-image.png';
 import NoUnreadMessages from './pngs/no-unread-messages.png';
+import NoFeedsImage from './pngs/no-feeds-image.png';
+import customersPng from './pngs/customers.png';
+import locationPng from './pngs/location.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -562,6 +565,10 @@ import ZoaiAnalysis from './pngs/zoai-analysis.png';
 import GenerateKey from './svgs/key-icon.svg';
 import ConnectIcon from './svgs/connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
+import ToggleOff from './svgs/toggle-off.svg';
+import ViewEye from './svgs/view-eye.svg';
+import CloseIconSmallGrey from './svgs/close-small-grey.svg';
+import Filter from './svgs/filter.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -649,6 +656,9 @@ export const SHARED_PNGS = {
   NoChannelDimensions,
   NoProductDimensions,
   NoUnreadMessages,
+  NoFeedsImage,
+  customersPng,
+  locationPng,
 };
 
 export const SHARED_SVGS = {
@@ -1134,6 +1144,10 @@ export const SHARED_SVGS = {
   GenerateKey,
   ConnectIcon,
   CloseIconSmall,
+  ToggleOff,
+  ViewEye,
+  CloseIconSmallGrey,
+  Filter,
 };
 
 export * from './svgs/sidebar-icons';

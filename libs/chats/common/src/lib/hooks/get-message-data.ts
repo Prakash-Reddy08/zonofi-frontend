@@ -36,6 +36,7 @@ import {
 } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import {
+  generateMediaParams,
   getCampaignStatus,
   getMessageActionsData,
   getValidUnifiedId,
@@ -385,6 +386,11 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ); // Ensure we never return "0"
   }
 
+  const generateFileUrlPayload = (mimeType: 'image' | 'document') => {
+    const payload = generateMediaParams(msgType, data, mimeType);
+    return payload;
+  };
+
   return {
     deleted,
     variant,
@@ -429,5 +435,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     updateLastActionTimetoken,
     reactions: reactionList,
     channelId: channel,
+    generateFileUrlPayload,
   };
 };

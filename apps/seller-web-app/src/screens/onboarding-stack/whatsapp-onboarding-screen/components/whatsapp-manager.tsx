@@ -518,6 +518,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               }
               if (eventResponse?.eventType === 'FINISH' || eventResponse?.eventType === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') {
                 setWabaSetupDone(true);
+                finService.trackEvent('waba-signed-up');
                 if (isTourActive) {
                   const checklistItemId = tourDataFromFirebase?.find(
                     (tour) => tour.order === activeChecklistItemIndex

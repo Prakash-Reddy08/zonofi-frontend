@@ -62,8 +62,6 @@ export const ZONOAPPROUTES = {
   CREATE_NEW_CAMPAIGN__SCREEN: 'CreateNewCampaignScreen',
   ORDER_TAG_ASSIGN_SCREEN: 'OrderTagAssignScreen',
   ISSUE_THREAD_SCREEN: 'IssueThreadScreen',
-  PRICE_LIST_SCREEN: 'PriceListScreen',
-  PRICE_LIST_SEARCH_SCREEN: 'PriceListSearchScreen',
   CLOSED_THREAD_SCREEN: 'ClosedThreadScreen',
   PAYMENT_SCREEN: 'PaymentScreen',
   ATTENDANCE_SCREEN: 'AttendanceScreen',
