@@ -114,10 +114,17 @@ class FinService {
     //   // Add current page to path history before updating
     //   this.userJourney.path.push(this.userJourney.currentPage);
 
-    //   // Keep path history to a reasonable size (last 10 pages)
-    //   if (this.userJourney.path.length > 10) {
-    //     this.userJourney.path.shift();
-    //   }
+    trackEvent(event: FIN_EVENTS = '', data = {}) {
+      if (!this.isInitialized || !event) return;
+      window.Intercom('trackEvent', event);
+      mixpanel.track( event, { user_id: data.user_id, email: data.email, name: data.name, sellerWorkspaceId: data.sellerWorkspaceId});
+    }
+  
+    // Track page navigation (call this from router)
+    trackNavigation({ location }) {
+      if (!this.isInitialized) return;
+      
+      const currentPath = location.pathname;
 
     //   // Update current page
     //   this.userJourney.currentPage = currentPath;
