@@ -49,10 +49,6 @@ export const TourCompletionModal: React.FC = () => {
       opacity: isTop ? 1 : nextTop ? 1 : 0.7,
       filter: isTop ? 'none' : nextTop ? 'none' : 'blur(2px)',
       pointerEvents: isTop || nextTop ? 'auto' : 'none',
-      animation:
-        isTop && isAnimating && cardStack.length > 1
-          ? 'fadeOutLeft 2.5s forwards !important'
-          : 'none',
     };
   };
   useEffect(() => {
@@ -79,7 +75,7 @@ export const TourCompletionModal: React.FC = () => {
         </span>
       )}
       <div className="modal-container-joyride-card-stack-container">
-        {cardStack.map((item, idx) => {
+        {cardStack.map((item, idx, arr) => {
           const isTop = idx === indicesArray[0];
           const nextTop = idx === indicesArray[1];
 
@@ -89,7 +85,10 @@ export const TourCompletionModal: React.FC = () => {
               className={`card-stack-item ${
                 isTop ? 'top' : nextTop ? 'nextTop' : `card-stack-item-${idx}`
               }`}
-              style={getCardStyle(idx, isAnimating) as CSSProperties}
+              style={{
+                ...(getCardStyle(idx, isAnimating) as CSSProperties),
+                ...(arr.length <= 1 && { animation: 'none' }),
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 if (!isTop) {

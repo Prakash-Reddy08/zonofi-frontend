@@ -19,6 +19,8 @@ import {
   getTourDataFromFirbase,
   getIsTourActive,
   getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
@@ -73,6 +75,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
@@ -338,7 +341,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             (tour) => tour.order === activeChecklistItemIndex
           )?.id;
           console.log('checklistItemId', checklistItemId);
-          checklistItemId && updateTourProgress(checklistItemId);
+          if (activeTourTooltipIndex === 4) {
+            checklistItemId && updateTourProgress(checklistItemId);
+            dispatch(updateActiveTourTooltipIndex(7));
+          }
         } else {
           setIsOpenDeatilsDrawer(true);
         }
