@@ -87,27 +87,11 @@ class FinService {
     console.log('FinService initialized');
   }
 
-  trackEvent(event: FIN_EVENTS = '') {
-    if (!this.isInitialized || !event) return;
-    window.Intercom('trackEvent', event);
-    mixpanel?.track(event, {});
-  }
+
 
   // Track page navigation (call this from router)
   trackNavigation({ location }) {
-    if (!this.isInitialized) return;
-
-    const currentPath = location.pathname;
-
-    const visitorId = window?.Intercom('getVisitorId');
-    console.log('visitorId intercom', visitorId);
-    const isIntercomBooted = window?.Intercom('booted');
-    console.log('isIntercomBooted intercom', isIntercomBooted);
-
-    this.updateFinContext({
-      pathChanged: true,
-      newPath: currentPath,
-    });
+  }
 
     // Only update if page actually changed
     // if (currentPath !== this.userJourney.currentPage) {
@@ -119,12 +103,14 @@ class FinService {
       window.Intercom('trackEvent', event);
       mixpanel.track( event, { user_id: data.user_id, email: data.email, name: data.name, sellerWorkspaceId: data.sellerWorkspaceId});
     }
+
+
   
     // Track page navigation (call this from router)
-    trackNavigation({ location }) {
-      if (!this.isInitialized) return;
+    // trackNavigation({ location }) {
+    //   if (!this.isInitialized) return;
       
-      const currentPath = location.pathname;
+    //   const currentPath = location.pathname;
 
     //   // Update current page
     //   this.userJourney.currentPage = currentPath;
@@ -136,7 +122,7 @@ class FinService {
     //     newPath: currentPath
     //   });
     // }
-  }
+  
 
   // Track user actions (call this from components)
   trackAction(actionName, details = {}) {
