@@ -75,6 +75,7 @@ import {
   TableSkeleton,
   ThemeContext,
   Tooltip,
+  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -203,6 +204,8 @@ const Customers: React.FC = () => {
   const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
     useState<boolean>(false);
 
+  const [selectedTab, setSelectedTab] = useState(0);
+
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
   /* ... assigned team members to customer related props   START ...*/
@@ -256,6 +259,12 @@ const Customers: React.FC = () => {
       );
     }
   }, [location.state]);
+
+  useEffect(() => {
+    if (selectedTab === 1) {
+      goToSegments();
+    }
+  }, [selectedTab]);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -703,6 +712,15 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSyncCustomers();
   };
 
+  const goToSegments = () => {
+    return navigateFunctions.navigateToSegments();
+  };
+
+  const tabs = [
+    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
+    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+  ];
+
   const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
@@ -988,6 +1006,14 @@ const Customers: React.FC = () => {
     }
   }, [currentTourStepIndex, isTourActive]);
 
+  const leftContent: HeaderFeatures[] =
+    selectedAction ||
+    isCfaReturnsToManualOrUploadReturnFlow ||
+    isCfaOrdersToManualOrderFlow ||
+    isLedgerFlow
+      ? ['heading']
+      : ['newTabs'];
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -1023,22 +1049,10 @@ const Customers: React.FC = () => {
           borderColor: '#D9D9D9',
         }}
       >
-        <div
-          style={{ padding: '3px 12px 3px 18px', boxSizing: 'border-box' }}
-          className="customers-screen-header-component"
-        >
+        <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
           <CustomHeader
-            left={['heading']}
+            left={leftContent}
             right={customHeaderRightOptions}
-            // heading={{
-            //   text: isCfaReturnsToManualOrUploadReturnFlow
-            //     ? 'Find customer & create return'
-            //     : isCfaOrdersToManualOrderFlow
-            //     ? 'Find Customer & add to cart'
-            //     : isLedgerFlow
-            //     ? 'Select Customer & Go to Ledger'
-            //     : 'Customers',
-            // }}
             heading={{
               text:
                 selectedAction ||
@@ -1048,7 +1062,28 @@ const Customers: React.FC = () => {
                   ? 'Find Customer & add to cart'
                   : isLedgerFlow
                   ? 'Select Customer & Go to Ledger'
-                  : 'Customers'),
+                  : ''),
+            }}
+            tabs={{
+              setSelectedTab: (e) => {
+                setSelectedTab(e);
+              },
+              selectedTab: selectedTab,
+              tabContent: tabs,
+              tabButtonContainerStyles: {
+                paddingLeft: 0,
+                marginLeft: 0,
+                paddingBottom: 0,
+              },
+              tabTextStyle: {
+                fontSize: '16px',
+                lineHeight: '22px',
+              },
+              tabButtonStyle: {
+                minWidth: '155px',
+                height: '58px'
+              },
+              changeHoverState: true,
             }}
             pagination={{
               startRecord: startRecord,

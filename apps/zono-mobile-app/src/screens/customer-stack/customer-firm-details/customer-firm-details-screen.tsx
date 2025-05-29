@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -17,6 +17,11 @@ import {
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CustomerStackNavProps } from '@zonofi/zono-app';
+import {
+  dispatch,
+  updateSellerCustomerDetails,
+} from '@zonofi/seller-rtk-store';
+import { useFocusEffect } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -33,6 +38,14 @@ export const CustomerFirmDetailsScreen: React.FC<
 
   const { firmList, isUserAllowedToEditCustomer, handleSavePress } =
     useCustomerFirmDetails(inviteId);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateSellerCustomerDetails(null));
+      };
+    }, [])
+  );
 
   const FirstRoute = () => {
     return (

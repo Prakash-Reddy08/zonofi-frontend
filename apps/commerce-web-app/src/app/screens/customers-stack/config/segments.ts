@@ -1,0 +1,27 @@
+import { ColumnConfig } from '@zonofi/seller-rtk-store';
+
+export const segmentsConfig: Record<any, ColumnConfig> = {
+  
+  sNo: {
+    name: 'S.no',
+  },
+  segmentName: {
+    name: 'Name',
+    isComponent: true,
+  },
+  description: {
+   name: 'Description',
+   isComponent: true,
+  },
+  totalCustomers: {
+    name: 'Total Customers',
+  },
+  createdOn: {
+    name: 'Created On',
+  },
+  action: {
+    name: '',
+    isComponent: true,
+    alignment: 'flex-end',
+  },
+};

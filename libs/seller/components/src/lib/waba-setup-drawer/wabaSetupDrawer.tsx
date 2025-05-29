@@ -14,8 +14,9 @@ import {
   updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  
 } from '@zonofi/seller-rtk-store';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
 import EmbeddedLinkCard from './components/embedded-signup-link';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
@@ -43,6 +44,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
   const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
@@ -53,11 +55,24 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
 
+ 
+
+
+  const isInitialState =
+    !wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed;
   useEffect(() => {
     if (isTourActive && generateEmbeddedSignupLinkResponse?.isSuccess) {
       dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
     }
   }, [generateEmbeddedSignupLinkResponse]);
+
+  React.useEffect(() => {
+   return () => {
+    setWabaSetupStarted(false);
+    setWabaSetupDone(false);
+    setWabaSetupFailed(false);
+   }
+  }, []);
 
   const renderIcons = () => {
     return (
@@ -238,7 +253,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                   updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                 );
               }
-              setWabaSetupStarted(true);
+              // setWabaSetupStarted(true);
             }}
             link={embeddedSignupLink}
             onRegenerateLinkClick={() => {
@@ -268,12 +283,19 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
+              finService.trackEvent('waba-generate-link', {
+                user_id: userData?.id,
+                email: userData?.email,
+                name: userData?.firstName + ' ' + userData?.lastName,
+                sellerWorkspaceId: workspaceId,
+              });
               if (isTourActive) {
                 const checklistItemId = tourDataFromFirebase?.find(
                   (tour) => tour.order === activeChecklistItemIndex
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
               }
+              
             }}
             type="button"
           />

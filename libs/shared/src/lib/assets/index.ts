@@ -56,11 +56,11 @@ import HoverActive from './svgs/HoverActive.svg';
 import Default from './svgs/Default.svg';
 import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
-import ExtendedIcon from './svgs/extended';
 import CommsSearchIcon from './svgs/commsSearchIcon.svg';
 import IssuesTabIcon from './svgs/issuesTabIcon.svg';
 import GroupsTabIcon from './svgs/groupsTabIcon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
+import { ReactComponent as CustomersTabIconComponent } from './svgs/customersTabIcon.svg';
 import FacebookGreyIcon from './svgs/facebook-grey.svg';
 import FormGreyIcon from './svgs/form-icon-grey.svg';
 import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
@@ -159,7 +159,6 @@ import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import { ReactComponent as offerIcon } from './svgs/offer.svg';
 import offerIconStr from './svgs/offer.svg';
-import discount from './svgs/discount.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
@@ -517,6 +516,8 @@ import NoDownloadsImage from './pngs/no-downloads-image.png';
 import NoUnreadMessages from './pngs/no-unread-messages.png';
 import NoFeedsImage from './pngs/no-feeds-image.png';
 import NoFilesFolders from './pngs/no-files-folders.png';
+import customersPng from './pngs/customers.png';
+import locationPng from './pngs/location.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -563,7 +564,7 @@ import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
 import GenerateKey from './svgs/key-icon.svg';
-import ConnectIcon from './svgs/Connect.svg';
+import ConnectIcon from './svgs/connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 import ToggleOff from './svgs/toggle-off.svg';
 import ViewEye from './svgs/view-eye.svg';
@@ -574,6 +575,14 @@ import { ReactComponent as RightArrowBlack } from './svgs/arrow_right.svg';
 import UploadFileLottie from './lotties/upload_file_lottie.json';
 import FileUploadingLottie from './lotties/file_uploading_lottie.json';
 
+import NoDynamicSegements from './pngs/no-dynamic-segments.png';
+import { ReactComponent as dynamicSegment } from './svgs/dynamic-segment.svg';
+import FilterIconLarge from './pngs/filter-icon.png';
+import GroupIcon from './svgs/group-icon.svg';
+import CloseIconSmallGrey from './svgs/close-small-grey.svg';
+import Filter from './svgs/filter.svg';
+import CustomersIconNew from './svgs/customers-icon.svg';
+import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -656,6 +665,7 @@ export const SHARED_PNGS = {
   NoCampaignRevenue,
   NoRevenueBreakdown,
   NoDownloadsImage,
+  NoDynamicSegements,
   AssignTeamMemberEmpty,
   FailedImage,
   ZoaiAnalysis,
@@ -665,6 +675,9 @@ export const SHARED_PNGS = {
   NoUnreadMessages,
   NoFeedsImage,
   NoFilesFolders,
+  FilterIconLarge,
+  customersPng,
+  locationPng,
 };
 
 export const SHARED_SVGS = {
@@ -680,6 +693,7 @@ export const SHARED_SVGS = {
   Free,
   Offer,
   DoubleTick,
+  GroupIcon,
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
@@ -704,6 +718,7 @@ export const SHARED_SVGS = {
   Task_Done,
   CheckComp,
   BuildCustomerListComp,
+  CustomersTabIconComponent,
   ChecklistDrawerBackground,
   ChecklistCloseComp,
   RightArrowComp,
@@ -748,6 +763,7 @@ export const SHARED_SVGS = {
   ConnectSuccess,
   ConnectError,
   ConnectLoading,
+  dynamicSegment,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   KebabMenuComp,
@@ -773,7 +789,6 @@ export const SHARED_SVGS = {
   TimelineLocation: TimelineLocation,
   ClockIn: ClockIn,
   offerIconStr,
-  discount,
   ClockOut: ClockOut,
   DownloadBlue: DownloadBlue,
   DownloadWhite: DownloadWhite,
@@ -875,7 +890,6 @@ export const SHARED_SVGS = {
   Default,
   DetailsGreen: DetailsGreen,
   Details: Details,
-  ExtendedIcon,
   CommsSearchIcon,
   IssuesTabIcon,
   GroupsTabIcon,
@@ -1157,6 +1171,10 @@ export const SHARED_SVGS = {
   FolderBlackComponent,
   ImageIconColor,
   RightArrowBlack,
+  CloseIconSmallGrey,
+  Filter,
+  CustomersIconNew,
+  RefreshIconBlue,
 };
 
 export * from './svgs/sidebar-icons';

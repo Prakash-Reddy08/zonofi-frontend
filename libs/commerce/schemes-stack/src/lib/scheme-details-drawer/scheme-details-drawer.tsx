@@ -17,9 +17,11 @@ import {
   GetScheme,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
-import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
-import SchemeDetails from '../scheme-details/scheme-details';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
+import { SchemeDrawerHeader } from './Components/scheme-drawer-header';
+import { SchemeDetailsList } from './Components/SchemeDetailsList';
+import { SchemeProductDetails } from './Components/SchemeProductDetails';
+import { SchemeDetailsApplied } from './Components/scheme-details-applied';
 
 export interface SchemeDetailsDrawerProps {
   open: boolean;
@@ -70,7 +72,9 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       setData({
         productVariantId: product?.id,
         selectedOrder: product,
+        productImageLink: product?.assets?.[0]?.redirectUrl,
         name: scheme?.title,
+        category: product?.categories?.[0]?.categoryName,
         startsAt: scheme?.startsAt ?? '-',
         endsAt: scheme?.endsAt ?? '-',
         minimumQty: product?.minOrderQty ?? '-',
@@ -91,15 +95,16 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           product?.baseUom !== '' && product?.baseUom ? product?.baseUom : '-',
         boxQty: product?.packingInfo ?? '-',
         pts: scheme?.pts ?? '-',
-        ptr: product?.PTR ?? 0,
-        mrp: product?.MRP ? product?.MRP : '-',
+        ptr: scheme?.ptr ?? 0,
+        mrp: scheme?.mrp ? scheme?.mrp : '-',
         upc:
           product?.upcCode !== '' && product?.upcCode ? product?.upcCode : '-',
         cfaDetails: scheme?.cfaResponse ?? [],
         schemeMinQty: scheme?.minimumQty ?? 0,
         schemeMaxQty: scheme?.maximumQty ?? 0,
         isExclusive:
-          scheme?.slabs[0].args.find((x) => x.name === 'type')?.value === '2',
+          scheme?.slabs?.[0].args.find((x) => x?.name === 'type')?.value ===
+          '2',
         slabs: scheme?.slabs,
       });
     }
@@ -114,56 +119,6 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     }
   }, [principalWorkspaceDetails?.sellerId, schemeId]);
 
-  const tabs: TabBarItem[] = [
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Details"
-          icon={
-            focus ? (
-              <Image source={{ uri: SVGS.DetailsGreen }} />
-            ) : (
-              <Image source={{ uri: SVGS.Details }} />
-            )
-          }
-        />
-      ),
-      tabView: (
-        <>
-          {data && (
-            <SchemeDetails
-              schemeDetails={data}
-              isPrincipal={principalWorkspaceDetails.type === 'S'}
-              isCfa={cfaView}
-            />
-          )}
-        </>
-      ),
-    },
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="CFAs"
-          icon={
-            focus ? (
-              <Image source={{ uri: SVGS.CFAGreen }} />
-            ) : (
-              <Image source={{ uri: SVGS.CFA }} />
-            )
-          }
-        />
-      ),
-      tabView: (
-        <SchemeCfaList
-          data={data && data?.cfaDetails ? data.cfaDetails : []}
-          isLoading={false}
-        />
-      ),
-    },
-  ];
-
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -171,8 +126,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         onClose={onClose}
         direction="right"
         style={{
-          backgroundColor: theme.drawer.background,
-          width: '35%',
+          backgroundColor: '#ECF2F7',
+          width: '28%',
           zIndex: 999999,
           display: 'flex',
           flexDirection: 'column',
@@ -202,22 +157,29 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           <>
             <SchemeDrawerHeader
               closeDrawer={onClose}
-              schemeName={response?.data?.promotionCode || ''}
-              startsAt={response?.data?.startsAt}
-              endsAt={response?.data?.endsAt}
+              schemeName={response?.data?.promotionCode}
               schemeDetails={response?.data}
             />
-            {principalWorkspaceDetails.type === 'S' ? (
+            <div
+              style={{
+                overflowY: 'scroll',
+              }}
+            >
+              <SchemeDetailsList schemeDetails={data} />
+              <SchemeProductDetails schemeDetails={data} />
+              <SchemeDetailsApplied />
+            </div>
+            {/* {principalWorkspaceDetails.type === 'S' ? (
               <TabNavigator TabList={tabs} />
             ) : (
               data && (
-                <SchemeDetails
+                <de
                   schemeDetails={data}
                   isPrincipal={false}
                   isCfa={cfaView}
                 />
               )
-            )}
+            )} */}
           </>
         )}
       </Drawer>

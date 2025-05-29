@@ -237,6 +237,9 @@ import { ReactComponent as DownloadHistory } from './svgs/download_history.svg';
 import { ReactComponent as ERPConfigTabIcon1 } from './svgs/erp-config-tab.svg';
 import { ReactComponent as ERPConfigTabIcon2 } from './svgs/erp-column-mapping-tab.svg';
 import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg';
+import ERPFailed from './svgs/erp-list-status-icons-1.svg';
+import ERPSuccess from './svgs/erp-list-status-icons-2.svg';
+import ERPNotProcessed from './svgs/erp-list-status-icons-3.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -461,6 +464,9 @@ export const Z_SVGS = {
   ERPConfigTabIcon1,
   ERPConfigTabIcon2,
   ERPConfigTabIcon3,
+  ERPFailed,
+  ERPSuccess,
+  ERPNotProcessed,
 };
 
 export const Z_PNGS = {

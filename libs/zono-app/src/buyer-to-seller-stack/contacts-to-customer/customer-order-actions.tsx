@@ -33,7 +33,6 @@ export const CustomerOrderActions: React.FC = () => {
       {createOrderActions.map((item, index) => (
         <View key={index}>
           <TouchableEvent
-            activeOpacity={0.7}
             onPress={item?.onPress}
             eventType={item?.eventType}
             style={[

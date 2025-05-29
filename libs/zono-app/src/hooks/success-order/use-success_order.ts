@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { ZONOAPPROUTES } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 
 type Params = {
   onClose: () => void;
@@ -32,21 +32,19 @@ export const useSuccessOrder = ({ onClose }: Params) => {
   }, [navigation, currentChannelId, isOnlyNavigateToThreads]);
 
   return {
-    primaryText: `Order ${type} ${
-      type !== SuccessOrderModalType.CANCELLED ? 'Successfully!' : ''
+    primaryText: `${Strings.ORDER} ${type} ${
+      type !== SuccessOrderModalType.CANCELLED ? Strings.SUCCESSFULLY : ''
     }`,
-    secondaryText: `${
-      data?.customerName ? data.customerName + ' order' : 'Order'
-    } ${data?.skuCount ? `${`with ${data.skuCount} SKU’s `}` : ''}has been ${
-      type === SuccessOrderModalType.CHECKOUT ? 'placed' : type?.toLowerCase()
-    }. 
-\n ${data?.orderNo ? `Order Number: ${data?.orderNo}` : ''}`,
+    secondaryText: Strings.ORDER_PLACED_SUCCESS.replace(
+      'X',
+      (data?.skuCount || 0)?.toString()
+    ).replace('Y', String(data?.orderNo)),
     primaryBtn: {
       text: currentChannelId
-        ? 'Back to thread'
+        ? Strings.BACK_TO_THREAD
         : isOnlyNavigateToThreads
-        ? 'Back to Threads'
-        : 'Back to orders',
+        ? Strings.BACK_TO_THREADS
+        : Strings.BACK_TO_ORDERS,
       onPress: primaryBtnPress,
     },
   };

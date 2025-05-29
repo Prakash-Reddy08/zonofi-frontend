@@ -3,6 +3,7 @@
   flex-direction: column;
   flex: 1;
   overflow: hidden;
+  background-color: #fff;
 }
 
 .erp-data-sync-new-btn {
@@ -229,7 +230,6 @@
 
 .erp-data-sync-list-download {
   cursor: pointer;
-  padding: 6px;
 }
 
 .erp-data-sync-list-download:hover {

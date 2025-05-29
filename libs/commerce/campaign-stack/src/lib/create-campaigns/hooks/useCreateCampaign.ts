@@ -407,9 +407,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
-        campaignFrequencyEnable: Object.keys(data_.schedule)?.includes(
-          'repeatFrequency'
-        )
+        campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
           ? true
           : false,
         campaignFrequency: {
@@ -429,9 +427,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           triggerOnDay: data_.triggerOnDay,
           triggerOnWeekDay: data_.triggerOnDay,
         },
-        scheduleEnable: Object.keys(data_.schedule)?.includes('repeatFrequency')
-          ? false
-          : !_.isEmpty(data_.startDate),
+        scheduleEnable: _.isNull(data_.schedule?.repeatFrequency) && !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -616,6 +612,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
       if (campaignData?.scheduleEnable) {
+        //@ts-ignore
+        formData.append('isRecurring', true);
         if (!_.isEmpty(campaignData?.startDate)) {
           formData.append(
             'startDate',

@@ -61,6 +61,15 @@ $white: #ffffff;
   transition: background-color 0.2s;
   background-color: var(--primary-cyan-prim-p-c6);
 
+  &-disabled {
+    background-color: var(--text-black-grey5) !important;
+    cursor: not-allowed !important;
+
+    &:hover {
+      background-color: var(--text-black-grey5) !important;
+    }
+  }
+
   &:hover {
     background-color: var(--primary-cyan-prim-c7);
   }

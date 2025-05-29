@@ -1,18 +1,17 @@
 import {
+  getActiveChecklistItemIndex,
   getChecklistSidebarCompletionStatus,
+  getTourDataFromFirbase,
   getUserId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 
 export const useChecklistCards = () => {
-  const userId = useAppSelector(getUserId);
-
   const [completionStatus, setCompletionStatus] = useState<any>({});
 
-  const updatedChecklistItems = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  )[userId];
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const toKebabCase = (str) => {
     return str
@@ -22,38 +21,38 @@ export const useChecklistCards = () => {
   };
 
   useEffect(() => {
-    if (!updatedChecklistItems || updatedChecklistItems.length === 0) return;
+    if (!tourDataFromFirebase || tourDataFromFirebase.length === 0) return;
 
     setCompletionStatus((prev) => {
       let newStatus = { ...prev };
 
       // Check Build Customer List (first 3 items)
-      const buildCustomerCompleted = updatedChecklistItems
+      const buildCustomerCompleted = tourDataFromFirebase
         .slice(0, 3)
-        .every((item) => item?.isCompleted === true);
+        .every((item) => item?.status === 'completed');
       newStatus['Build Customer List'] = buildCustomerCompleted;
 
       // Check Manage Catalog (next 3 items)
-      const manageCatalogCompleted = updatedChecklistItems
+      const manageCatalogCompleted = tourDataFromFirebase
         .slice(3, 6)
-        .every((item) => item?.isCompleted === true);
+        .every((item) => item?.status === 'completed');
       newStatus['Create Your Digital Catalog'] = manageCatalogCompleted;
 
       // Check Set Up WABA (next 2 items)
-      const setupWABACompleted = updatedChecklistItems
+      const setupWABACompleted = tourDataFromFirebase
         .slice(6, 8)
-        .every((item) => item?.isCompleted === true);
+        .every((item) => item?.status === 'completed');
       newStatus['Set Up WABA'] = setupWABACompleted;
 
       // Check Publish Campaign (next 3 items)
-      const publishCampaignCompleted = updatedChecklistItems
+      const publishCampaignCompleted = tourDataFromFirebase
         .slice(8, 11)
-        .every((item) => item?.isCompleted === true);
+        .every((item) => item?.status === 'completed');
       newStatus['Launch Your Campaign'] = publishCampaignCompleted;
 
       return newStatus;
     });
-  }, [updatedChecklistItems]);
+  }, [tourDataFromFirebase]);
 
   return {
     completionStatus,

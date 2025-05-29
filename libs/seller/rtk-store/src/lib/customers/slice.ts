@@ -383,9 +383,13 @@ export const customersSlice = createSlice({
     },
     updateSellerCustomerDetails(
       state,
-      action: PayloadAction<CustomerSearchResponse>
+      action: PayloadAction<CustomerSearchResponse | null>
     ) {
-      state.sellerCustomerDetail = action.payload;
+      if (!isNull(action.payload)) {
+        state.sellerCustomerDetail = action.payload;
+      } else {
+        state.sellerCustomerDetail = null;
+      }
     },
     updateErrorMessage(
       state,

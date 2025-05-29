@@ -34,31 +34,27 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
         globalStyles.borderRd8,
         globalStyles.mL4,
         {
-          backgroundColor: 'transparent',
+          backgroundColor: colors['lightTheme'].transparent,
         },
       ]}
     >
       {comingSoon && (
         <View
           style={[
-            {
-              position: 'absolute',
-              zIndex: 9999,
-              alignSelf: 'center',
-              backgroundColor: '#b3b9c433',
-            },
+            { backgroundColor: colors['lightTheme'].midGrey20Opacity },
             globalStyles.borderRd4,
             globalStyles.mT56,
             globalStyles.pH4,
+            globalStyles.posAbsolute,
+            globalStyles.alignSelfCenter,
+            globalStyles.zIndex9999,
           ]}
         >
           <Text
             style={[
               globalStyles.textAlignCenter,
               globalStyles.ttHovesDemiBold8,
-              {
-                color: '#172B4D',
-              },
+              { color: colors['lightTheme'].textPrimary },
             ]}
           >
             {Strings.COMING_SOON.toUpperCase()}

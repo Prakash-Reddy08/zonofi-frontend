@@ -25,7 +25,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import React, { Ref, forwardRef } from 'react';
 import { CheckoutModal } from '../cart-stack';
-import { ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { mapPoLineDataToComOrderDataLine } from '../helpers';
 import { AddOrderDiscountModal, OrderLineDetailModal } from '../order-stack';
 import {
@@ -287,7 +287,7 @@ export const CartScreenModalGroup = forwardRef(
         dispatch(
           showToast({
             canDisplay: true,
-            message: 'Failed to checkout order',
+            message: Strings.FAILED_TO_CHECKOUT_ORDER,
             responseStatus: '',
             type: ErrorVariants.DANGER,
           })
@@ -307,7 +307,7 @@ export const CartScreenModalGroup = forwardRef(
         dispatch(
           showToast({
             canDisplay: true,
-            message: `Error deleting manual order`,
+            message: Strings.ERROR_DELETING_MANUAL_ORDER,
             responseStatus: 'WARNING',
             type: ErrorVariants.DANGER,
           })
@@ -321,7 +321,7 @@ export const CartScreenModalGroup = forwardRef(
         dispatch(
           showToast({
             canDisplay: true,
-            message: `Error deleting PO file`,
+            message: Strings.ERROR_DELETING_PO_FILE,
             responseStatus: 'WARNING',
             type: ErrorVariants.DANGER,
           })

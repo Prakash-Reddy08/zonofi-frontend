@@ -133,7 +133,7 @@ export interface GetBillingSummaryRequest {
 }
 
 export interface GetBillingSummaryResponse {
-  Balance: BalanceItem[];
+  Balance: BalanceItem;
   transactionList: Transaction[];
   consumptionReport: ConsumptionReport;
   orderConsumptionReport: OrderConsumptionReport;
@@ -145,6 +145,7 @@ export interface GetBillingSummaryResponse {
 }
 
 export interface BalanceItem {
+  balance?: number;
   balanceType: 'transactions' | 'consumptions';
   amount: number;
   totalCredit: number;

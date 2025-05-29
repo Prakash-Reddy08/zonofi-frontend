@@ -14,15 +14,12 @@ export const ListZoFilePrefixes = Api.injectEndpoints({
       ListZoFilePrefixResponse,
       ListZoFilePrefixRequest
     >({
-      query(arg) {
-        const { workspaceId, ...remainParams } = arg;
-        const sellerWorkspaceId = workspaceId;
-
+      query(args) {
         return {
-          url: `hub/orgs/api/docs/zo-file/list/${workspaceId}`,
+          url: `hub/orgs/api/docs/zo-file/list/${args.params.sellerWorkspaceId}`,
           method: 'POST',
-          params: { sellerWorkspaceId },
-          body: remainParams,
+          params: args.params,
+          body: args.body,
         };
       },
     }),
@@ -30,15 +27,12 @@ export const ListZoFilePrefixes = Api.injectEndpoints({
       createZoFilePrefixResponse,
       createZoFilePrefixRequest
     >({
-      query(arg) {
-        const { workspaceId, ...remainParams } = arg;
-        const sellerWorkspaceId = workspaceId;
-
+      query(args) {
         return {
-          url: `hub/orgs/api/docs/zo-file/create/${workspaceId}`,
+          url: `hub/orgs/api/docs/zo-file/create/${args.params.sellerWorkspaceId}`,
           method: 'POST',
-          params: { sellerWorkspaceId },
-          body: remainParams,
+          params: args.params,
+          body: args.body,
         };
       },
     }),
@@ -46,15 +40,12 @@ export const ListZoFilePrefixes = Api.injectEndpoints({
       updateZoFileResponse,
       updateZoFileRequest
     >({
-      query(arg) {
-        const { workspaceId, ...remainParams } = arg;
-        const sellerWorkspaceId = workspaceId;
-
+      query(args) {
         return {
-          url: `hub/orgs/api/docs/zo-file/file-operations/${workspaceId}`,
+          url: `hub/orgs/api/docs/zo-file/file-operations/${args.params.sellerWorkspaceId}`,
           method: 'POST',
-          params: { sellerWorkspaceId },
-          body: remainParams,
+          params: args.params,
+          body: args.body,
         };
       },
     }),
