@@ -65,8 +65,15 @@ $font-family: 'Segoe-UI-VF';
 
     &:hover {
       color: $text-color;
-      background-color: #ebf6fd;
+      background: #ebf6fd;
       color: $primary-color;
+    }
+  }
+
+  .customer-add-drawer-close-button-disabled {
+    &:hover {
+      cursor: not-allowed !important;
+      background: transparent !important;
     }
   }
 }

@@ -14,10 +14,12 @@ import {
   getIsTourActive,
   getToken,
   getTourDataFromFirbase,
+  getUserId,
   getWorkspaceId,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   useAppSelector,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { WabaSetupDrawer } from '@zonofi/seller-components';
 
@@ -110,6 +112,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const userId = useAppSelector(getUserId);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -467,6 +470,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   }, []);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
   const accessToken = useAppSelector(getToken);
 
   useEffect(() => {
@@ -477,7 +481,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
             'communication-v2/api/sse/listen?sellerWorkspaceId=' +
-            workspaceId,
+            workspaceId +
+            '&userId=' +
+            userId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -490,11 +496,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               console.log('res: ', res);
               const contentType = res.headers.get('content-type');
               console.log('contentType: ', contentType);
-              if (!contentType && !contentType?.includes('text/event-stream')) {
-                console.log('Content type is not event stream');
-                console.log('aborting connection');
-                ctrl.abort();
-              }
+              // if (!contentType && !contentType?.includes('text/event-stream')) {
+              //   console.log('Content type is not event stream');
+              //   console.log('aborting connection');
+              //   ctrl.abort();
+              // }
             },
             onmessage(event) {
               console.log('received event');
@@ -520,6 +526,12 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   checklistItemId && updateTourProgress(checklistItemId);
                   dispatch(updateShowChecklistCompletionModal(3));
                 }
+                finService.trackEvent('waba-signed-up', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
               }
               if (
                 eventResponse?.eventType === 'FAILED' ||

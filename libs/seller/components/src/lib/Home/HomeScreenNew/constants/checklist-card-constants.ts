@@ -22,10 +22,10 @@ export const mainChecklistItems = [
     checklistItems: [4, 5, 6],
   },
   {
-    name: 'Set Up WABA',
+    name: 'Setup WABA',
     description:
       'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
-    buttonName: 'SetupWABA',
+    buttonName: 'Setup WABA',
     imageKey: 'SetupWABA',
     panel: 'panel3',
     initialChecklistItemToBeActive: 7,
@@ -52,7 +52,7 @@ export const RedirectChecklistRoutes = {
     route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     action: false,
   },
-  'Set Up WABA': {
+  'Setup WABA': {
     route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     action: false,
   },

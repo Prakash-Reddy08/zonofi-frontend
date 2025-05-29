@@ -5,14 +5,16 @@ import {
   getIsTourActive,
   updateActiveTourTooltipIndex,
   useAppSelector,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   SHARED_SVGS,
   globalStyles,
   TexWithTruncate,
-  finService,
   CustomBeacon,
+  finService
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
@@ -39,6 +41,8 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   return (
     <div className="campaign-detail-info">
       <div className="campaign-detail-info-desc">
@@ -199,7 +203,12 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           className="campaign-detail-info-edit tour-campaign-edit-button"
           onClick={() => {
             onCampaignEdit();
-            finService.trackEvent('campaign-view-edit');
+            finService.trackEvent('campaign-view-edit', {
+              user_id: userData?.id,
+              email: userData?.email,
+              name: userData?.firstName + ' ' + userData?.lastName,
+              sellerWorkspaceId: workspaceId,
+            });
             dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           }}
         >

@@ -1,23 +1,16 @@
-import React, { useState, useContext, useMemo, useEffect, useRef } from 'react';
+import React, { useContext, useMemo } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../Assets';
 import { LinearProgress } from '@mui/material';
 import { Tooltip } from '@mui/material';
-import { TopUpModalDetails } from './components/topUpModalDetails';
 import {
   BillingAndPlanDetailsResponse,
-  getWorkspace,
-  useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
-  useLazyGetPaymentStatusQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { TopUpPaymentLoader } from './components/top-up-payment-loader';
-import { TopUpStatusModal } from './components/top-up-status-modal';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
@@ -29,14 +22,10 @@ interface MyPlanCreditsDataProps {
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
   setIsTopUpModalOpen,
-  setSelectedTab
+  setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isLoading = useMemo(
-    () => getCreditAndBillilngAPIResponse.isLoading,
-    [getCreditAndBillilngAPIResponse]
-  );
   const {
     planAndSubscriptionDetails,
     accountBalance,
@@ -47,6 +36,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
     return {
       ...data,
+      accountBalance: [data?.accountBalance],
     };
   }, [getCreditAndBillilngAPIResponse.data]);
 
@@ -180,7 +170,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         <div className="topUp_sec">
           <span className="MessagesCredits">
             <span className="content">
-              Messages Credits
+              Credits
               <Tooltip title="Messages Credits" arrow>
                 <img width={20} height={20} src={SVGS.InfoIcon} />
               </Tooltip>
@@ -191,23 +181,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             >
               {getFormattedAmount(
                 accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.amount
-              )}
-            </span>
-          </span>
-          <span className="OrderCredits">
-            <span className="content">
-              Order Credits
-              <Tooltip title="Order Credits" arrow>
-                <img width={20} height={20} src={SVGS.InfoIcon} />
-              </Tooltip>
-            </span>
-            <span
-              className="price"
-              style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
-            >
-              {getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
                   ?.amount
               )}
             </span>
@@ -290,23 +263,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </Tooltip>
             </span>
           </span>
-          {/* <span className="msgDetails outIn">
-            <span className="outbound">
-              <span className="icon">
-                <img src={SVGS.LeftUpIcon} width={12} height={12} />
-              </span>
-              Outbound: 4,98,384
-            </span>{' '}
-            •
-            <span className="inbound">
-              <span className="icon">
-                <img src={SVGS.LeftDownIcon} width={12} height={12} />
-              </span>
-              Inbound: 9,38,828
-            </span>
-          </span> */}
-        </div>
-        <div className="orders_section">
+
           <span className="message_content">
             <span className="left">Orders test</span>
             <span className="right">

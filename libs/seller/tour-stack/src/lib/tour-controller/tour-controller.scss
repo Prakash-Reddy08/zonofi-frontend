@@ -12,7 +12,7 @@
   padding: 16px;
   padding-top: 24px;
   box-sizing: border-box;
-  width: 306px;
+  max-width: 306px;
   border-bottom: 1px solid #d9d9d9;
   background: white;
   position: relative;
@@ -200,6 +200,7 @@
         font-size: 14px;
         line-height: 20px;
         color: #32a7e8;
+        cursor: pointer;
       }
     }
   }

@@ -260,6 +260,14 @@ export const SecondarySidebar: Record<
       path: ALL_ROUTES.BANK_DETAILS.path,
     },
     {
+      key: 'fileManager',
+      section: 'section2',
+      displayText: 'File Manager',
+      permissions: [],
+      icon: 'FileManager',
+      path: ALL_ROUTES.FILE_MANAGER.path,
+    },
+    {
       key: 'gstPortal',
       section: 'section2',
       displayText: 'GST Portal',

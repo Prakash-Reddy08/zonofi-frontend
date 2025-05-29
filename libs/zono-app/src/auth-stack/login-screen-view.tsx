@@ -152,8 +152,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         ...error,
         errorMessage: isNetworkError
           ? Strings.CONNECTION_ERROR_OTP_FAILED
-          : //@ts-ignore
-            response.error?.data?.message || response.error?.error,
+          : Strings.SOMETHING_WENT_WRONG,
         disabled: true,
       });
     }
@@ -329,6 +328,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 {error.errorMessage !== Strings.CONNECTION_ERROR_OTP_FAILED && (
                   <TouchableOpacity
                     onPress={() => {
+                      setInputText('');
                       inputRef.current?.onClear();
                       setError(errorInitialState);
                     }}
@@ -363,7 +363,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       <GradientButton
         onPress={onSubmit}
         text={Strings.GEN_OTP}
-        disabled={!isValid || error.disabled}
+        disabled={!isValid || error.disabled || !inputText.trim()}
         isLoading={response?.isLoading}
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
         containerStyle={[

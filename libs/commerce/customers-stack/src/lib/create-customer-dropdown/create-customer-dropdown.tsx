@@ -8,8 +8,15 @@ import {
   useAppSelector,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { CustomBeacon, CustomSvg, SHARED_SVGS, finService } from '@zonofi/shared';
+import {
+  CustomBeacon,
+  CustomSvg,
+  SHARED_SVGS,
+  finService,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 
@@ -52,6 +59,8 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -71,7 +80,12 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           setFormEdited(false);
-          finService.trackEvent('customer-add');
+          finService.trackEvent('customer-add', {
+            user_id: userData?.id,
+            email: userData?.email,
+            name: userData?.firstName + ' ' + userData?.lastName,
+            sellerWorkspaceId: workspaceId,
+          });
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >
@@ -133,9 +147,11 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               );
               setPopup(false);
               setTimeout(() => {
-                dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                );
+                isTourActive &&
+                  activeTourTooltipIndex === 7 &&
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
               }, 300);
             }}
           >

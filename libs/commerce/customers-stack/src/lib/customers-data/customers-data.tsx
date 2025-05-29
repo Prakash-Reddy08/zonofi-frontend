@@ -38,6 +38,8 @@ import {
   AssignedTeamMember as MemberList,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -135,6 +137,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setSelectedRows,
 }) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
@@ -577,9 +581,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 newEntry: item?.status === 'M' ?? false,
                 isLocked: item?.isActive === 0,
               }}
+              index={index}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
-                finService.trackEvent('customer-view-edit');
+                finService.trackEvent('customer-view-edit', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
                 setIsCustomerDetailsDrawerOpen?.(true);
                 dispatch(
                   updateActiveTourTooltipIndex(currentTourStepIndex + 1)
@@ -658,6 +668,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           companyName: item?.companyName ? item.companyName : item.name,
           profilePic: item.profilePic,
           status: item.status,
+          rootStyle: { position: 'relative' },
+          rowIndex: index,
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
             setIsCustomerDetailsDrawerOpen?.(true);
@@ -811,7 +823,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClickEdit: () =>
             onClickEdit &&
             onClickEdit(item?.id ?? '', item?.distributorCode ?? '') &&
-            finService.trackEvent('customer-view-edit'),
+            finService.trackEvent('customer-view-edit', {
+              user_id: userData?.id,
+              email: userData?.email,
+              name: userData?.firstName + ' ' + userData?.lastName,
+              sellerWorkspaceId: workspaceId,
+            }),
         },
         cfaAction: [
           {

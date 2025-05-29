@@ -567,8 +567,21 @@ export interface ListMessageBotsRequest {
   orderDirection?: 'asc' | 'desc';
   includeAnalytics?: boolean;
   timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
+  includeScheduleOptions?: boolean;
 }
 
+export interface ScheduleOptions {
+  occurrence: 'one-off' | 'recurring';
+  startDate: string;
+  endDate: string;
+  recurringType?: 'rate' | 'cron';
+  repeatFrequency?: number;
+  repeatType?: RateUnit;
+  date?: string;
+  time?: string;
+  weekDays?: string;
+  triggerOnDay?: string;
+}
 export interface ListMessageBotsResponse {
   data: ListMessageBotsData[];
   meta: {
@@ -602,6 +615,7 @@ export interface ListMessageBotsData {
     dropRate: number;
     timeFilter: string;
   };
+  scheduleOptions?: ScheduleOptions;
 }
 
 export interface MessageBotSettings {
@@ -616,6 +630,17 @@ export interface MessageBotSettings {
     };
     sessionExpiryTimeout: number;
     startConditionDescription?: string;
+    audience: {
+      operator: DefaultBotOperatorEnum;
+      segments: { id: string; name: string }[];
+      channels: { id: string; name: string }[];
+      customers: {
+        id: string;
+        name: string;
+        phoneNumber: string;
+        distributorCode: string;
+      }[];
+    };
   };
 }
 export interface AdditionalSetting {
@@ -661,6 +686,17 @@ export interface UpdateMessageBotSettingRequest {
           logicalOperator: string;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
+        audience: {
+          operator: DefaultBotOperatorEnum;
+          segments: { id: string; name: string }[];
+          channels: { id: string; name: string }[];
+          customers: {
+            id: string;
+            name: string;
+            phoneNumber: string;
+            distributorCode: string;
+          }[];
+        };
       };
       general?: {
         theme: string;
@@ -687,9 +723,26 @@ export interface UpdateMessageBotSettingRequest {
         }[];
       };
     }[];
+    scheduleOptions?: {
+      occurrence: 'one-off' | 'recurring';
+      recurringType?: 'rate' | 'cron';
+      repeatFrequency?: number;
+      repeatType?: RateUnit;
+      startDate?: string;
+      endDate?: string;
+      date?: string;
+      time?: string;
+      weekDays?: string;
+      triggerOnDay?: string;
+    };
   };
 }
 
+export enum RateUnit {
+  DAY = 'Day',
+  WEEK = 'Week',
+  MONTH = 'Month',
+}
 export interface BotSettingsOptionInfo {
   id: string;
   title: {
@@ -729,4 +782,34 @@ export interface DefaultBotSettingsOptionInfo {
 export interface DeleteMessageBotRequest {
   id: string;
   sellerWorkspaceId: string;
+}
+
+export interface GetDynamicSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    searchKey?: string;
+  };
+}
+
+export interface GetDynamicSegmentsResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  workspaceId: string;
+  segmentRules: Array<{
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    segmentId: string;
+    metricPeriod: string;
+    operator: string;
+    metricValue: string;
+    sequence: number;
+    groupOperator: string;
+    metricId: string;
+    query?: string;
+  }>;
 }

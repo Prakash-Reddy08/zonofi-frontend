@@ -193,6 +193,22 @@
     justify-content: center;
     gap: 8px;
 
+    &-disabled {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: transparent !important;
+      color: #0ea5e9;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: not-allowed !important;
+    }
+
     .edit-icon {
       font-size: 16px;
     }
