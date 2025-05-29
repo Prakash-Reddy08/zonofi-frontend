@@ -189,10 +189,10 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({ fileData, containerS
         }}
         onClick={() => setExtended(!extended)}
       >
-        <SHARED_SVGS.ExtendedIcon
+        {/* <SHARED_SVGS.
           text={extended ? ' ' : 'EXTENDED PREV'}
           extended={true}
-        />
+        /> */}
       </div>
       {extended && (
         <div
