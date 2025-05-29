@@ -17,6 +17,7 @@ import {
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
+import { isEmpty } from 'lodash';
 
 interface MyCustomFileData extends FileData {
   documentType: string;
@@ -510,28 +511,34 @@ export const useZoFileManager = () => {
     });
   };
 
-  // const handleZoFileMove = ({
-  //   destination,
-  //   fileArray,
-  // }: {
-  //   destination: string;
-  //   fileArray: any;
-  // }) => {
-  //   const request = fileArray.map((item) => {
-  //     return {
-  //       action: 'move',
-  //       path: item?.id,
-  //       target: destination,
-  //       type: item?.isDir ? 'folder' : 'file',
-  //     };
-  //   });
+  const handleZoFileMove = ({
+    destination,
+    fileArray,
+    documentType,
+  }: {
+    destination: string;
+    fileArray: any;
+    documentType: string;
+  }) => {
+    const request = fileArray?.map((item) => {
+      return {
+        action: 'move',
+        suffix: item?.id,
+        targetPath: 'drive/' + destination,
+        type: item?.isDir ? 'folder' : 'file',
+        documentType: documentType,
+      };
+    });
 
-  //   updateZoFileObjectsReq({
-  //     params
-  //     workspaceId: workspaceId,
-  //     request,
-  //   });
-  // };
+    updateZoFileObjectsReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        request: request,
+      },
+    });
+  };
 
   const handleFileAction = useCallback(
     (data: ChonkyFileActionData) => {
@@ -574,24 +581,26 @@ export const useZoFileManager = () => {
         }
       }
 
-      // if (data.id === ChonkyActions.EndDragNDrop.id) {
-      //   const { destination, draggedFile, selectedFiles } = payload as {
-      //     destination?: FileArray[0];
-      //     draggedFile?: FileArray[0];
-      //     selectedFiles?: FileArray[0];
-      //   };
-      //   if (!isEmpty(selectedFiles)) {
-      //     handleZoFileMove({
-      //       destination: destination?.id,
-      //       fileArray: selectedFiles,
-      //     });
-      //   } else {
-      //     handleZoFileMove({
-      //       destination: destination?.id,
-      //       fileArray: [draggedFile],
-      //     });
-      //   }
-      // }
+      if (data.id === ChonkyActions.EndDragNDrop.id) {
+        const { destination, draggedFile, selectedFiles } = payload as {
+          destination?: FileArray[0];
+          draggedFile?: FileArray[0];
+          selectedFiles?: FileArray[0];
+        };
+        if (!isEmpty(selectedFiles)) {
+          handleZoFileMove({
+            destination: destination?.id,
+            fileArray: selectedFiles,
+            documentType: draggedFile?.documentType,
+          });
+        } else {
+          handleZoFileMove({
+            destination: destination?.id,
+            fileArray: [draggedFile],
+            documentType: draggedFile?.documentType,
+          });
+        }
+      }
 
       if (data.id === UploadFileAction.id) {
         handleUploadFile();
@@ -615,12 +624,12 @@ export const useZoFileManager = () => {
 
   useEffect(() => {
     if (updateZoFileObjectsRes?.isSuccess) {
-      if (!updateZoFileObjectsRes?.data) {
-        toast.error('Auto tag failed. Please tag the folder');
+      const action =
+        updateZoFileObjectsRes?.originalArgs.body.request[0].action;
+      if (!updateZoFileObjectsRes?.data?.data) {
         //do something
       } else {
         const data = updateZoFileObjectsRes?.data?.data[0];
-        const action = data.action;
         switch (action) {
           case 'view':
           case 'download':
@@ -631,6 +640,14 @@ export const useZoFileManager = () => {
             break;
           case 'delete':
             toast.success('Deleted Successfully');
+            fetchContent({
+              documentType: folderPath.documentType,
+              suffix: folderPath.suffix,
+              subType: folderPath.subType,
+            });
+            break;
+          case 'move':
+            toast.success('Moved Successfully');
             fetchContent({
               documentType: folderPath.documentType,
               suffix: folderPath.suffix,

@@ -62,6 +62,7 @@ export interface updateObj {
   suffix?: string;
   documentType: string;
   tags?: string[];
+  targetPath?: string;
 }
 
 export interface updateZoFileResponse {
