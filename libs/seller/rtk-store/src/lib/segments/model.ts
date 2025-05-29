@@ -33,7 +33,6 @@ export interface SegmentListItem {
   segmentRules: SegmentRules[];
 }
 
-
 export interface GetSegmentListResponse {
   endRecord: number;
   startRecord: number;
@@ -42,8 +41,6 @@ export interface GetSegmentListResponse {
   totalCount: number;
   segments: SegmentListItem[];
 }
-
-
 
 export interface GetSegmentByIdRequest {
   sellerWorkspaceId: string;
@@ -75,7 +72,7 @@ export interface UpdateSegmentRequest {
 
 export interface GetAllMetricsRequest {
   sellerWorkspaceId: string;
-  isActive: boolean;
+  active: boolean;
 }
 
 export interface MetricsData {
@@ -93,10 +90,9 @@ export interface MetricsData {
   availableTimePeriods: string[];
 }
 
-
 export interface DynamicSegmentState {
   name: string;
-  description: string
+  description: string;
   segmentRules: {
     id?: string;
     metricId: string;
@@ -105,5 +101,36 @@ export interface DynamicSegmentState {
     metricValue: string;
     sequence: number;
     groupOperator: string;
+  }[];
+}
+
+export interface GetSegmentCustomersRequest {
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  segmentId: string;
+  searchKey?: string;
+}
+
+export interface GetSegmentCustomersResponse {
+  totalRecords: number;
+  pageNo: number;
+  pageSize: number;
+  startRecord: number;
+  endRecord: number;
+  customers: {
+    customerId: string;
+    customerName: string;
+    distributorCode: string;
+    totalOrders: string;
+    totalOrderValue: string;
+    totalPayments: string;
+    totalInvoiceValue: string;
+    outstandingAmount: string;
+    averageItemsPerOrder: string;
+    averageOrderValue: string;
+    averageInvoiceValue: string;
+    routes: string;
+    segments: string;
   }[];
 }

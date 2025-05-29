@@ -570,6 +570,7 @@ import ViewEye from './svgs/view-eye.svg';
 import NoDynamicSegements from './pngs/no-dynamic-segments.png';
 import { ReactComponent as dynamicSegment } from './svgs/dynamic-segment.svg';
 import FilterIconLarge from './pngs/filter-icon.png';
+import GroupIcon from './svgs/group-icon.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -675,6 +676,7 @@ export const SHARED_SVGS = {
   Free,
   Offer,
   DoubleTick,
+  GroupIcon,
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,

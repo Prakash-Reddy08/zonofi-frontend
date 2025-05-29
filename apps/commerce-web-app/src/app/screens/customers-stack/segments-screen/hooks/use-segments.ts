@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { segmentsConfig } from '../../config/segments';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 interface SegmentsHookProps {}
 
@@ -36,6 +37,7 @@ export const useSegments = () => {
   const [selectedAction, setSelectedAction] = useState('');
   const [openCalender, setOpenCalender] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigate = useNavigate();
 
   const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllSegmentsQuery();
 
@@ -80,11 +82,11 @@ export const useSegments = () => {
   }
 
   const goToCustomers = () => {
-    return navigateFunctions.navigateToCustomers();
+     navigateFunctions.navigateToCustomers();
   };
 
   const goToCreateSegment = () => {
-    return navigateFunctions.navigateToCreateSegment();
+    navigateFunctions.navigateToCreateSegment();
   };
 
 
@@ -145,6 +147,7 @@ export const useSegments = () => {
     setOpenCalender,
     dateSelectionRange,
     goToCreateSegment,
-    isSearchEntered: searchText?.length > 0
+    isSearchEntered: searchText?.length > 0,
+    navigate
   };
 };

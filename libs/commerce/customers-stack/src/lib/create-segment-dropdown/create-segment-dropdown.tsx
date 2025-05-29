@@ -39,7 +39,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
   return (
     <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
-        className="create-customer-button tour-add-customer-selector"
+        className="create-customer-button"
         onClick={() => {
           setPopup(!popup);
         }}

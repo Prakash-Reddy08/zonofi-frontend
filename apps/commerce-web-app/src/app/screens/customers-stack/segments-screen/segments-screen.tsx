@@ -14,13 +14,17 @@ import { CreateSegmentDropdown } from '@zonofi/commerce-customers-stack';
 import './segments-screen.scss';
 import {
   AllInclusiveTable,
+  CFA_COMMERCE_ROUTES_VARIABLES,
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
+  TexWithTruncate,
+  Tooltip,
 } from '@zonofi/shared';
-import { KebabMenu, ZoButton } from '@zonofi/zo-components';
+import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
 import moment from 'moment';
+import { titleTruncate } from '@zonofi/common';
 
 export const SegmentsScreen: React.FC = () => {
   const {
@@ -48,13 +52,31 @@ export const SegmentsScreen: React.FC = () => {
     setOpenCalender,
     dateSelectionRange,
     goToCreateSegment,
+    navigate,
   } = useSegments();
 
   const getColumnData = () => {
     return segementsData?.data?.map((item, index) => ({
       sNo: startRecord + index,
-      segmentName: item?.name ?? '-',
-      description: item?.description ?? '-',
+      segmentName:
+        item?.name?.length > 17 ? (
+          <Tooltip title={item?.name}>
+            <GetString text={titleTruncate(item?.name, 18)} fontSize={'14px'} />
+          </Tooltip>
+        ) : (
+          item?.name ?? '-'
+        ),
+      description:
+        item?.description?.length > 19 ? (
+          <Tooltip title={item?.description}>
+            <GetString
+              text={titleTruncate(item?.description, 20)}
+              fontSize={'14px'}
+            />
+          </Tooltip>
+        ) : (
+          item?.description ?? '-'
+        ),
       totalCustomers: item?.customerCount ?? '-',
       createdOn: moment(item?.createdDate).format('DD/MM/YYYY').toString(),
 
@@ -64,7 +86,11 @@ export const SegmentsScreen: React.FC = () => {
             {
               icon: SHARED_SVGS.EditPencilBlack,
               text: 'Edit',
-              onClick: () => {},
+              onClick: () => {
+                navigate(
+                  CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(item?.id)
+                );
+              },
               fontColor: 'black',
             },
           ]}

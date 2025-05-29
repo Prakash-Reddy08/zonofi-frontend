@@ -7,9 +7,11 @@ export const segmentsConfig: Record<any, ColumnConfig> = {
   },
   segmentName: {
     name: 'Name',
+    isComponent: true,
   },
   description: {
    name: 'Description',
+   isComponent: true,
   },
   totalCustomers: {
     name: 'Total Customers',
