@@ -59,8 +59,8 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const tableConfig: Record<any, ColumnConfig> = {
-    firstName: {
-      name: 'First Name',
+    firmName: {
+      name: 'Firm Name',
       isCheckboxField: true,
       field: 'component',
     },
@@ -125,7 +125,7 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
           phoneNumber = '+91-' + phoneNumber.slice(3);
         }
         return {
-          firstName: (
+          firmName: (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <img
                 src={

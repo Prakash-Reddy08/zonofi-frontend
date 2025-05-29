@@ -56,7 +56,7 @@ export const useMessageBotsDefaultSettings = () => {
   const [botName, setBotName] = useState('');
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
-  const [enableAudience, setEnableAudience] = useState(true);
+  const [enableAudience, setEnableAudience] = useState(false);
   const [selectedDynamicSegments, setSelectedDynamicSegments] = useState<
     { id: string; name: string }[]
   >([]);
