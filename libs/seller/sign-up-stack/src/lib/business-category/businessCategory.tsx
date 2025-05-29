@@ -7,6 +7,9 @@ import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import {
   SellerDetails,
   SellerDetailsBusinessCategory,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { finService } from '@zonofi/shared';
 
@@ -48,6 +51,8 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
   sellerDetails,
 }) => {
   const [showWarning, setShowWarning] = useState<boolean>(false);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   return (
     <SignUpContainer customClass="custom">
       <div className="businessDetails">
@@ -120,7 +125,12 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
             }
             onClick={() => {
               if (sellerDetails?.category) {
-                finService.trackEvent('signup-business-category-selected');
+                finService.trackEvent('signup-business-category-selected', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
                 setShowWarning(false);
                 setYourIndustry();
               } else {

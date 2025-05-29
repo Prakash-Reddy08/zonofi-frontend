@@ -29,6 +29,7 @@ interface ZoCustomerDetailsProps {
   customer: CustomerDetails;
   onClick?: () => void;
   index?: number;
+  wrapperStyles?: React.CSSProperties;
 }
 
 // const customers: CustomerDetails[] = [
@@ -146,6 +147,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
   customer,
   onClick,
   index = 0,
+  wrapperStyles,
 }) => {
   const companyNameRef = useRef<HTMLDivElement | null>(null);
   const [isOverflowed, setIsOverflowed] = useState(false);
@@ -194,7 +196,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
   );
 
   return (
-    <div className="customer-details_sec font-regular">
+    <div className="customer-details_sec font-regular" style={wrapperStyles}>
       <div
         className="customer_informaion"
         onClick={handleAvatarOrNameClick}
