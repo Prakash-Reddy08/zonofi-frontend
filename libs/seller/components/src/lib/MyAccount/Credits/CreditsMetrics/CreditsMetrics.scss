@@ -64,6 +64,9 @@
     line-height: 20px;
     color: #454545;
     font-family: 'Segoe-UI';
+    display: flex;
+    align-items: center;
+    gap: 2px;
   }
   &-amount {
     font-family: 'Segoe-UI';
