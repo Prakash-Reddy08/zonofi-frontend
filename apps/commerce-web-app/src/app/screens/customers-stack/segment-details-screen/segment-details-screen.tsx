@@ -591,7 +591,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                               metricValue: '',
                               sequence:
                                 segmentDetailsState?.segmentRules?.length + 1,
-                              groupOperator: '',
+                              groupOperator: 'AND',
                             },
                           ]);
                         }}

@@ -77,7 +77,7 @@ export const useSegmentDetails = () => {
           operator: '',
           metricValue: '',
           sequence: 1,
-          groupOperator: '',
+          groupOperator: 'AND',
         },
       ]);
     }
@@ -195,7 +195,7 @@ export const useSegmentDetails = () => {
           operator: item?.operator,
           metricValue: item?.metricValue,
           sequence: item?.sequence,
-          groupOperator: item?.groupOperator,
+          groupOperator: item?.groupOperator ?? 'AND',
           metricId: item?.metricId,
         })),
       },
@@ -215,7 +215,7 @@ export const useSegmentDetails = () => {
             operator: item?.operator,
             metricValue: item?.metricValue,
             sequence: item?.sequence,
-            groupOperator: item?.groupOperator,
+            groupOperator: item?.groupOperator ?? 'AND',
           })
         ),
       });
