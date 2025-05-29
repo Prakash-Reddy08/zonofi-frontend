@@ -32,7 +32,7 @@ export interface createZoFilePrefixRequest {
 
 export interface createObj {
   name: string;
-  suffix: string;
+  suffix?: string;
   documentType: string;
   type: string;
 }
