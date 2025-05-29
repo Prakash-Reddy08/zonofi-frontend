@@ -524,7 +524,7 @@ export const useZoFileManager = () => {
       return {
         action: 'move',
         suffix: item?.id,
-        targetPath: destination,
+        targetPath: 'drive/' + destination,
         type: item?.isDir ? 'folder' : 'file',
         documentType: documentType,
       };
