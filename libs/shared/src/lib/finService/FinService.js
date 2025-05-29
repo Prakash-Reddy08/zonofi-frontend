@@ -95,10 +95,10 @@ class FinService {
       console.log('FinService initialized');
     }
 
-    trackEvent(event: FIN_EVENTS = '') {
+    trackEvent(event: FIN_EVENTS = '', data = {}) {
       if (!this.isInitialized || !event) return;
       window.Intercom('trackEvent', event);
-      mixpanel.track( event, {});
+      mixpanel.track( event, { user_id: data.user_id, email: data.email, name: data.name, sellerWorkspaceId: data.sellerWorkspaceId});
     }
   
     // Track page navigation (call this from router)

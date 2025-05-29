@@ -14,6 +14,7 @@ import {
   updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
 import EmbeddedLinkCard from './components/embedded-signup-link';
@@ -43,6 +44,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
   const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
@@ -281,7 +283,12 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
-              finService.trackEvent('waba-generate-link');
+              finService.trackEvent('waba-generate-link', {
+                user_id: userData?.id,
+                email: userData?.email,
+                name: userData?.firstName + ' ' + userData?.lastName,
+                sellerWorkspaceId: workspaceId,
+              });
               if (isTourActive) {
                 const checklistItemId = tourDataFromFirebase?.find(
                   (tour) => tour.order === activeChecklistItemIndex

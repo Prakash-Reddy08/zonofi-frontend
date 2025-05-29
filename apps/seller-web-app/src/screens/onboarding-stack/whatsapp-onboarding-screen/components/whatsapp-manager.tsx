@@ -19,6 +19,7 @@ import {
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   useAppSelector,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { WabaSetupDrawer } from '@zonofi/seller-components';
 
@@ -469,6 +470,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   }, []);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
   const accessToken = useAppSelector(getToken);
 
   useEffect(() => {
@@ -523,7 +525,12 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   checklistItemId && updateTourProgress(checklistItemId);
                   dispatch(updateShowChecklistCompletionModal(3));
                 }
-                finService.trackEvent('waba-signed-up');
+                finService.trackEvent('waba-signed-up', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
               }
               if (
                 eventResponse?.eventType === 'FAILED' ||
