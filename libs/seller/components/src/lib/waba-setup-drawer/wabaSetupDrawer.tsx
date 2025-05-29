@@ -64,6 +64,14 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     }
   }, [generateEmbeddedSignupLinkResponse]);
 
+  React.useEffect(() => {
+   return () => {
+    setWabaSetupStarted(false);
+    setWabaSetupDone(false);
+    setWabaSetupFailed(false);
+   }
+  }, []);
+
   const renderIcons = () => {
     return (
       <div className="waba-setup-icons">
@@ -243,7 +251,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                   updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                 );
               }
-              setWabaSetupStarted(true);
+              // setWabaSetupStarted(true);
             }}
             link={embeddedSignupLink}
             onRegenerateLinkClick={() => {
