@@ -170,7 +170,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         <div className="topUp_sec">
           <span className="MessagesCredits">
             <span className="content">
-              Messages Credits
+              Credits
               <Tooltip title="Messages Credits" arrow>
                 <img width={20} height={20} src={SVGS.InfoIcon} />
               </Tooltip>
@@ -181,23 +181,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             >
               {getFormattedAmount(
                 accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.amount
-              )}
-            </span>
-          </span>
-          <span className="OrderCredits">
-            <span className="content">
-              Order Credits
-              <Tooltip title="Order Credits" arrow>
-                <img width={20} height={20} src={SVGS.InfoIcon} />
-              </Tooltip>
-            </span>
-            <span
-              className="price"
-              style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
-            >
-              {getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
                   ?.amount
               )}
             </span>
@@ -280,23 +263,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </Tooltip>
             </span>
           </span>
-          {/* <span className="msgDetails outIn">
-            <span className="outbound">
-              <span className="icon">
-                <img src={SVGS.LeftUpIcon} width={12} height={12} />
-              </span>
-              Outbound: 4,98,384
-            </span>{' '}
-            •
-            <span className="inbound">
-              <span className="icon">
-                <img src={SVGS.LeftDownIcon} width={12} height={12} />
-              </span>
-              Inbound: 9,38,828
-            </span>
-          </span> */}
-        </div>
-        <div className="orders_section">
+
           <span className="message_content">
             <span className="left">Orders test</span>
             <span className="right">

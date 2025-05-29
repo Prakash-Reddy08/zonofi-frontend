@@ -149,7 +149,11 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
           return (
             <div className="each-metrics-container">
               <span className="each-metrics-container-title">
-                {eachMetric?.title}
+                {eachMetric?.title}{' '}
+                <span
+                  className="consumption-metrics-container-summery-credits-each-text-color"
+                  style={{ backgroundColor: eachMetric?.color }}
+                ></span>
               </span>
               <span className="each-metrics-container-amount">
                 {eachMetric?.amount}
