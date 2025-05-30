@@ -554,6 +554,7 @@ import ZohoIcon from './svgs/zoho-icon.svg';
 import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
+import { ReactComponent as plusIconComponent } from './svgs/plus.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
 import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
 import { ReactComponent as ChecklistCompletion } from './svgs/checklist-completion.svg';
@@ -714,6 +715,7 @@ export const SHARED_SVGS = {
   PlaceholderComp,
   ChecklistCompletedComp,
   ChecklistCompletion: ChecklistCompletion,
+  plusIconComponent,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,

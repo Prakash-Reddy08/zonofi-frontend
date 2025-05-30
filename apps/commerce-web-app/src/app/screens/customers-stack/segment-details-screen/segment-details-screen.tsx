@@ -442,9 +442,6 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   inputFieldProps={{
                                     name: 'metricValue',
                                     value: rules?.metricValue,
-                                    style: {
-                                      backgroundColor: '#fff'
-                                    },
                                     onChange: (e) => {
                                       const filteredSegments =
                                         segmentDetailsState?.segmentRules?.map(
@@ -468,7 +465,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         filteredSegments
                                       );
                                     },
-                              
+
                                     type: 'number',
                                   }}
                                   min={1}
@@ -477,6 +474,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onFocus={() => {}}
                                   onBlur={() => {}}
                                   placeholder=""
+                                  containerStyles={{ backgroundColor: '#fff' }}
                                   customZoInputContainerTitle={{
                                     paddingBottom: '2px',
                                     fontWeight: 500,
@@ -699,7 +697,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                           backgroundColor: '#F5F5F5',
                           border: '1px solid #D9D9D9',
                           padding: '4px 8px',
-                          borderRadius: '4px'
+                          borderRadius: '4px',
                         }}
                       />
                       {segmentDetailsState?.segmentRules?.length !==
