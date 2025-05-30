@@ -53,7 +53,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
         amount:
           -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent),
         color: '#FFAB00',
-        message: '',
+        message: '20',
         count: 0,
       },
       {
@@ -62,7 +62,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
           billingSummary?.consumptionReport
             ?.total_service_conversation_charge ?? '0'
         ),
-        message: '0.12',
+        message: '4',
         color: '#0067FF',
         count:
           billingSummary?.consumptionReport?.total_marketing_conversation_count,
