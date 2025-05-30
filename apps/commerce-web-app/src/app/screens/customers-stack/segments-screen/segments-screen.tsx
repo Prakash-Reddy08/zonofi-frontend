@@ -62,7 +62,7 @@ export const SegmentsScreen: React.FC = () => {
     <Hoverable>
       {(hovered) => (
         <GetString
-          text={titleTruncate(name, 22)}
+          text={titleTruncate(name, 25)}
           fontSize={'16px'}
           onClick={() => {
             navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
@@ -87,8 +87,8 @@ export const SegmentsScreen: React.FC = () => {
       sNo: startRecord + index,
       segmentName: (
         <div>
-          {item?.name?.length > 22 ? (
-            <Tooltip title={item?.name} style={{zIndex: 99999999999}}>
+          {item?.name?.length > 25 ? (
+            <Tooltip title={item?.name} style={{ zIndex: 99999999999 }}>
               {getSegmentTitle(item?.name, item.id)}
             </Tooltip>
           ) : (
@@ -100,12 +100,11 @@ export const SegmentsScreen: React.FC = () => {
       description: (
         <div>
           {item?.description?.length > 25 ? (
-            <Tooltip title={item?.description} style={{zIndex: 99999999999}}>
-              <GetString
-                text={titleTruncate(item?.description, 25)}
-                fontSize={'14px'}
-              />
-            </Tooltip>
+            <TexWithTruncate
+              title={item?.description}
+              truncateValue={30}
+              fontSize={16}
+            />
           ) : (
             item?.description ?? '-'
           )}
@@ -121,9 +120,7 @@ export const SegmentsScreen: React.FC = () => {
               icon: SHARED_SVGS.EditPencilBlack,
               text: 'Edit',
               onClick: () => {
-                navigate(
-                  CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(item?.id)
-                );
+                navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
               },
               fontColor: 'black',
             },

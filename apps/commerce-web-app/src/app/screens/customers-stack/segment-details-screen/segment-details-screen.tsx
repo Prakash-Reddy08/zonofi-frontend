@@ -366,7 +366,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                             />
                             <ZoSelect
                               title=""
-                              value={`Last ${rules?.metricPeriod} Days`}
+                              value={
+                                rules?.metricPeriod &&
+                                !_.isEmpty(rules?.metricPeriod)
+                                  ? `Last ${rules?.metricPeriod} Days`
+                                  : ''
+                              }
                               options={
                                 metricOptions?.metrics?.[rules?.metricId]
                                   ?.metricDays ?? []

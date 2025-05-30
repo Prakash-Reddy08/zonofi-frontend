@@ -44,7 +44,9 @@ export const useSegmentDetails = () => {
   const [getSegmentCustomer, getSegmentCustomerResponse] =
     useGetSegmentCustomersMutation();
   const location = useLocation();
-  const segmentId = location?.pathname?.split('segments/')?.[1];
+  const segmentId = location?.pathname?.includes('segments/')
+    ? location?.pathname?.split('segments/')?.[1]
+    : location?.pathname?.split('segment/')?.[1];
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -69,6 +71,7 @@ export const useSegmentDetails = () => {
         sellerWorkspaceId: workspaceId,
         segmentId,
       });
+      location?.pathname?.includes('segment/') && setIsEdit(true);
     } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
       onChange('segmentRules', [
         {
