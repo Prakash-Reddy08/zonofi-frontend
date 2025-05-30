@@ -89,7 +89,9 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
     let total = getTotalAmount;
     if (billingSummary?.Balance?.balance > 0) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      total += Number(billingSummary?.Balance?.balance);
+      total +=
+        Number(billingSummary?.Balance?.balance) +
+        Number(billingSummary?.consumptionReport?.total_charge);
     }
     setTotal(total);
   }, [billingSummary]);
@@ -171,54 +173,6 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
     );
   };
 
-  //   return (
-  //     <div
-  //       style={{
-  //         display: 'flex',
-  //         width: '100%',
-  //         justifyContent: 'space-between',
-  //         alignItems: 'center',
-  //       }}
-  //     >
-  //       <div
-  //         style={{
-  //           display: 'flex',
-  //           flexDirection: 'column',
-  //           flex: 1,
-  //           justifyContent: 'space-between',
-  //           alignItems: 'center',
-  //           borderRadius: '8px',
-  //           border: '1px solid #D9D9D9',
-  //           marginRight: '12px',
-  //           padding: '16px',
-  //           boxSizing: 'border-box',
-  //           gap: '24px',
-  //         }}
-  //       >
-  //         {renderMessageMetricHeaders()}
-  //         {renderMessageMetricProgress()}
-  //       </div>
-  //       {/* <div
-  //         style={{
-  //           display: 'flex',
-  //           flexDirection: 'column',
-  //           flex: 1,
-  //           justifyContent: 'space-between',
-  //           alignItems: 'center',
-  //           borderRadius: '8px',
-  //           border: '1px solid #D9D9D9',
-  //           marginRight: '12px',
-  //           padding: '16px',
-  //           boxSizing: 'border-box',
-  //           gap: '24px',
-  //         }}
-  //       >
-  //         {renderOrderMetricHeaders()}
-  //         {renderOrderMetricProgress()}
-  //       </div> */}
-  //     </div>
-  //   );
-  // };
   return (
     <div
       style={{

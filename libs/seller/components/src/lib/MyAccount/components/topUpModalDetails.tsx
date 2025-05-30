@@ -14,16 +14,12 @@ interface TopUpModalDetailsProps {
   onConfirm: (amount: string) => void;
   amount: string;
   setAmount: (val: string) => void;
-  availableOrderCredits: string;
-  availableMessageCredits: string;
   selectedOrderAmount: string;
   setSelectedOrderAmount: (val: string) => void;
-  selectedMessageAmount: string;
-  setSelectedMessageAmount: (val: string) => void;
+  totalAvaialbleCredits: number;
 }
 
 const orderamountOptions = ['2000', '4000', '6000', '8000', '10000', '15000'];
-const messageamountOptions = ['500', '1000', '1500', '2000', '2500', '3000'];
 
 export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   isOpen,
@@ -31,22 +27,16 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   onConfirm,
   amount,
   setAmount,
-  availableMessageCredits,
-  availableOrderCredits,
-  selectedMessageAmount,
   selectedOrderAmount,
-  setSelectedMessageAmount,
   setSelectedOrderAmount,
+  totalAvaialbleCredits,
 }) => {
   const workspaceData = useAppSelector(getWorkspace);
   const [topUpReq, topUpRes] = useTopUpMutation();
 
   const getTotalAmount = () => {
     const order = selectedOrderAmount ? parseInt(selectedOrderAmount, 10) : 0;
-    const message = selectedMessageAmount
-      ? parseInt(selectedMessageAmount, 10)
-      : 0;
-    return order + message;
+    return order;
   };
 
   const totalAmount = getTotalAmount();
@@ -58,21 +48,12 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
     setAmount(total);
   };
 
-  const topUpClick = ({
-    amount,
-    transactionCredit,
-    consumptionCredit,
-  }: {
-    amount: string;
-    transactionCredit: string;
-    consumptionCredit: string;
-  }) => {
+  const topUpClick = ({ amount }: { amount: string }) => {
     topUpReq({
       body: {
         workspaceId: workspaceData.id,
         amount: Number(amount),
-        transactionCredit: Number(transactionCredit),
-        consumptionCredit: Number(consumptionCredit),
+        platformCredit: Number(amount),
       },
       params: {
         sellerWorkspaceId: workspaceData.id,
@@ -82,12 +63,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
 
   const handleOrderAmountClick = (value: string) => {
     setSelectedOrderAmount(value);
-    updateTotalAmount(value, selectedMessageAmount);
-  };
-
-  const handleMessageAmountClick = (value: string) => {
-    setSelectedMessageAmount(value);
-    updateTotalAmount(selectedOrderAmount, value);
+    updateTotalAmount(value, selectedOrderAmount);
   };
 
   useEffect(() => {
@@ -110,13 +86,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
       // secondaryBtnText="Cancel"
       // onPrimaryClick={() => onConfirm(amount)}
       primaryBtnText={totalAmount > 0 ? `Pay ₹${totalAmount}` : 'Pay'}
-      onPrimaryClick={() =>
-        topUpClick({
-          amount,
-          transactionCredit: selectedOrderAmount,
-          consumptionCredit: selectedMessageAmount,
-        })
-      }
+      onPrimaryClick={() => topUpClick({ amount })}
     >
       <div className="top-up-modal-content">
         <div className="head_sec">
@@ -137,7 +107,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             </span>
             <span className="right">
               <span className="amount primary-font-bold">
-                {availableOrderCredits}
+                {totalAvaialbleCredits}
               </span>
               <span className="desc primary-font-regular">
                 Available Order Credits
