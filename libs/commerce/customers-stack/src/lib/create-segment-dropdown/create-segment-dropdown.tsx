@@ -41,7 +41,8 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
       <div
         className="create-customer-button"
         onClick={() => {
-          setPopup(!popup);
+          // setPopup(!popup);
+          goToCreateSegment()
         }}
       >
         <Button
@@ -64,6 +65,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
               }}
             />
           }
+
           sx={{
             color: '#33A7E8',
             textTransform: 'none',
@@ -85,7 +87,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
           <span className="primary-font-semibold">Create Segments</span>
         </Button>
       </div>
-      {popup && (
+      {/* {popup && (
         <div className="primary-font-regular create-customer-pop-up">
           <div
             className="create-customer-pop-up-item customer-list-add-customer-button-text"
@@ -115,7 +117,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
             </div>
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 };

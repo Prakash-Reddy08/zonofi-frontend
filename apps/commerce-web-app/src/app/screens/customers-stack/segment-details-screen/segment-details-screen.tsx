@@ -163,7 +163,7 @@ export const SegmentDetailsScreen: React.FC = () => {
             ) : segmentCustomersData?.data?.length === 0 ||
               fromSegmentCreation ? (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoFilteredResults}
+                imageUrl={SHARED_PNGS.FilterIconLarge}
                 heading={'No Filters Applied Yet!'}
                 text={
                   'Start by applying one or more filters to create your dynamic customer segment. Once filters are added, matching customers will appear here.'

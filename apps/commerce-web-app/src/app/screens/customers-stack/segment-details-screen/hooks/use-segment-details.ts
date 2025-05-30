@@ -46,7 +46,7 @@ export const useSegmentDetails = () => {
   const location = useLocation();
   const segmentId = location?.pathname?.includes('segments/')
     ? location?.pathname?.split('segments/')?.[1]
-    : location?.pathname?.split('segment/')?.[1];
+    : location?.pathname?.includes('create') ? '' : location?.pathname?.split('segment/')?.[1];
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -158,7 +158,6 @@ export const useSegmentDetails = () => {
         }));
         metrics = { ...metrics, [item?.id]: { metricDays, metricOperator } };
       });
-      console.log('metricOptions', metricNames);
       setMetricOptions({
         metricNames,
         metrics,
