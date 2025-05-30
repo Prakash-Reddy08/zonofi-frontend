@@ -23,56 +23,59 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
   props
 ) => {
   const { billingSummary, setIsTopUpModalOpen } = props;
-  const [metricsList, setMetricsList] = React.useState<Metric[]>([
-    {
-      title: 'Utiltiy Usage',
-      amount: Number(
-        billingSummary?.consumptionReport?.total_utility_conversation_charge ??
-          '0'
-      ),
-      message: '0.12',
-      color: '#8C3CFF',
-      count:
-        billingSummary?.consumptionReport?.total_utility_conversation_count,
-    },
-    {
-      title: 'Marketing Usage',
-      amount: Number(
-        billingSummary?.consumptionReport
-          ?.total_marketing_conversation_charge ?? '0'
-      ),
-      message: '0.88',
-      color: '#2ABB7F',
+  const metricsList = React.useMemo<Metric[]>(
+    () => [
+      {
+        title: 'Utiltiy Usage',
+        amount: Number(
+          billingSummary?.consumptionReport
+            ?.total_utility_conversation_charge ?? '0'
+        ),
+        message: '0.12',
+        color: '#8C3CFF',
+        count:
+          billingSummary?.consumptionReport?.total_utility_conversation_count,
+      },
+      {
+        title: 'Marketing Usage',
+        amount: Number(
+          billingSummary?.consumptionReport
+            ?.total_marketing_conversation_charge ?? '0'
+        ),
+        message: '0.88',
+        color: '#2ABB7F',
 
-      count:
-        billingSummary?.consumptionReport?.total_marketing_conversation_count,
-    },
-    {
-      title: 'Order Usage',
-      amount: '-',
-      color: '#FFAB00',
-      message: '',
-      count: 0,
-    },
-    {
-      title: 'Service Usage',
-      amount: Number(
-        billingSummary?.consumptionReport?.total_service_conversation_charge ??
-          '0'
-      ),
-      message: '0.12',
-      color: '#0067FF',
-      count:
-        billingSummary?.consumptionReport?.total_marketing_conversation_count,
-    },
-    {
-      title: 'total',
-      amount: Number(billingSummary?.Balance?.balance ?? '0'),
-      color: '#D9D9D9',
-      count: 0,
-      message: '',
-    },
-  ]);
+        count:
+          billingSummary?.consumptionReport?.total_marketing_conversation_count,
+      },
+      {
+        title: 'Order Usage',
+        amount: '-',
+        color: '#FFAB00',
+        message: '',
+        count: 0,
+      },
+      {
+        title: 'Service Usage',
+        amount: Number(
+          billingSummary?.consumptionReport
+            ?.total_service_conversation_charge ?? '0'
+        ),
+        message: '0.12',
+        color: '#0067FF',
+        count:
+          billingSummary?.consumptionReport?.total_marketing_conversation_count,
+      },
+      {
+        title: 'total',
+        amount: Number(billingSummary?.consumptionReport?.total_charge ?? '0'),
+        color: '#D9D9D9',
+        count: 0,
+        message: '',
+      },
+    ],
+    [billingSummary]
+  );
   const [total, setTotal] = React.useState<number>(0);
 
   const getTotalAmount = React.useMemo(() => {
@@ -80,7 +83,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       ?.map((item) => Number(item?.amount))
       .filter((value) => !isNaN(value))
       .reduce((sum, value) => sum + value, 0);
-  }, [metricsList]);
+  }, [billingSummary]);
 
   React.useEffect(() => {
     let total = getTotalAmount;
