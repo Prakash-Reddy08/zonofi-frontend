@@ -138,6 +138,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const [newButtonType, setNewButtonType] = useState<string | null>(null);
   const [newButtonUrl, setNewButtonUrl] = useState<string | null>(null);
 
+  const APP_ENV = process.env.NX_APP_ENV;
+
   // Add state for draggable items
   const [draggableItems, setDraggableItems] = useState<ButtonType[]>([]);
 
@@ -772,7 +774,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       )
                       ?.includes(button?.text)
                       ? button?.url
-                      : 'https://mobile-qa.zotok.ai/{{1}}',
+                      : `https://mobile-${
+                          APP_ENV === 'QA' ? 'qa' : 'prod'
+                        }.zotok.ai/{{1}}`,
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                     example: [button?.example?.[0] || ''],
