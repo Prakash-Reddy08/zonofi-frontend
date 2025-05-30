@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
 import { ThemeContext } from '@zonofi/shared';
@@ -26,6 +26,9 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const [total, setTotal] = useState<number>(0);
+
   const {
     planAndSubscriptionDetails,
     accountBalance,
@@ -38,7 +41,22 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       ...data,
       accountBalance: [data?.accountBalance],
     };
-  }, [getCreditAndBillilngAPIResponse.data]);
+  }, [getCreditAndBillilngAPIResponse]);
+
+  const consumptionAmountsList = useMemo(() => {
+    const totalAmount = messageConsumption?.total_charge;
+    const utilityAmount = messageConsumption?.total_utility_conversation_charge;
+    const serviceAmount = messageConsumption?.total_service_conversation_charge;
+    const marketingAmount =
+      messageConsumption?.total_marketing_conversation_charge;
+    return [
+      { amount: utilityAmount, color: '#8C3CFF' },
+      { amount: marketingAmount, color: '#2ABB7F' },
+      { amount: 0, color: '#FFAB00' },
+      { amount: serviceAmount, color: '#0067FF' },
+      { amount: totalAmount, color: '#D9D9D9' },
+    ];
+  }, [messageConsumption]);
 
   console.log(
     'plan47',
@@ -46,7 +64,8 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
     planAndSubscriptionDetails,
     accountBalance,
     messageConsumption,
-    orderConsumption
+    orderConsumption,
+    consumptionAmountsList
   );
 
   return (
@@ -179,10 +198,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               className="price"
               style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             >
-              {getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.amount
-              )}
+              {getFormattedAmount()}
             </span>
           </span>
           <Button
@@ -194,40 +210,34 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             Top Up
           </Button>
         </div>
-        <div className="linearProgress message">
+        <div className="linearProgress">
+          <div className="linearProgress-container">
+            {consumptionAmountsList.slice(0, -1).map((value, index, arr) => {
+              const percentage =
+                (Number(value?.amount) /
+                  (Number(
+                    getCreditAndBillilngAPIResponse.data?.accountBalance
+                      ?.balance || 0
+                  ) +
+                    Number(messageConsumption.total_charge))) *
+                100;
+              console.log(percentage, 'return the percentage');
+              return (
+                <div
+                  key={index}
+                  className="rupee-segment"
+                  style={{
+                    width: `${percentage}%`,
+                    backgroundColor: value?.color,
+                  }}
+                  title={value?.amount?.toString()}
+                />
+              );
+            })}
+          </div>
           <span className="message_content">
             <span className="left">Messages</span>
-            <span className="right">
-              Used{' '}
-              {`${getFormattedAmount(
-                Number(messageConsumption?.total_charge)
-              )}/${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.totalCredit
-              )}`}
-            </span>
           </span>
-          <LinearProgress
-            variant="determinate"
-            value={
-              (Number(messageConsumption?.total_charge) /
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.totalCredit) *
-              100
-            }
-            sx={{
-              height: '8px',
-              borderRadius: '30px',
-              width: '100%',
-              [`&.MuiLinearProgress-colorPrimary`]: {
-                backgroundColor: '#D9D9D9',
-              },
-              [`& .MuiLinearProgress-bar1Determinate`]: {
-                borderRadius: 5,
-                backgroundColor: '#8C3CFF',
-              },
-            }}
-          />
           <span className="msgDetails">
             <span className="utility">
               <span className="dots">•</span>Utility:{' '}
@@ -266,44 +276,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
 
           <span className="message_content">
             <span className="left">Orders test</span>
-            <span className="right">
-              {' '}
-              Used{' '}
-              {`${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
-                  ?.totalCredit -
-                  accountBalance?.find((x) => x?.balanceType === 'transactions')
-                    ?.amount
-              )}/${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
-                  ?.totalCredit
-              )}`}
-            </span>
           </span>
-          <LinearProgress
-            variant="determinate"
-            value={
-              ((accountBalance?.find((x) => x?.balanceType === 'transactions')
-                ?.totalCredit -
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
-                  ?.amount) /
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
-                  ?.totalCredit) *
-              100
-            }
-            sx={{
-              height: '8px',
-              borderRadius: '30px',
-              width: '100%',
-              [`&.MuiLinearProgress-colorPrimary`]: {
-                backgroundColor: '#D9D9D9',
-              },
-              [`& .MuiLinearProgress-bar1Determinate`]: {
-                borderRadius: 5,
-                backgroundColor: '#D99100',
-              },
-            }}
-          />
           <span className="orderPrice_sec">
             <span className="order">
               <span className="icon"></span>Orders received:{' '}
