@@ -18,6 +18,7 @@ import {
 import { ThemeContext } from '@zonofi/shared';
 import { EChartsOption } from 'echarts';
 import moment from 'moment';
+import { AppliedDrilldownDataByLevel } from '../../SegmentAnalysis/hooks/useSegmentAnalysis';
 interface SegmentAnalysisCardHookProps {
   segmentData: SegmentAnalysisResponse[];
   initialData?: SegmentAnalysisResponse[];
@@ -27,6 +28,7 @@ interface SegmentAnalysisCardHookProps {
   metric: any;
   compare: boolean;
   defaultDrillDown?: boolean;
+  appliedDrilldownDataByLevel?: AppliedDrilldownDataByLevel;
 }
 
 export const useSegmentAnalysisCard = ({
@@ -38,6 +40,7 @@ export const useSegmentAnalysisCard = ({
   selectedDate,
   defaultDrillDown,
   initialData,
+  appliedDrilldownDataByLevel,
 }: SegmentAnalysisCardHookProps) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -56,16 +59,9 @@ export const useSegmentAnalysisCard = ({
     Record<number, SegmentAnalysisResponse[]>
   >({});
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
-  const [selectedDrilldownObj, setselectedDrilldownObj] = React.useState<
-    Record<
-      number,
-      {
-        id: string;
-        name: string;
-        value: number;
-      }
-    >
-  >({});
+  const [selectedDrilldownObj, setselectedDrilldownObj] = React.useState<{
+    [level: number]: { id: string; name: string; value: string };
+  }>({});
   const [chartOptions, setChartOptions] = useState<EChartsOption>({});
   const [pieChartData, setPieChartData] = useState([]);
   const mainColors = useMemo(
@@ -415,17 +411,26 @@ export const useSegmentAnalysisCard = ({
     if (defaultDrillDown) {
       setDrillDownLevel(1);
       drilldownRef.current = 1;
-      //   setselectedDrilldownObj({
-      //     id: segmentDimention,
-      //     name: segmentDimention,
-      //     value: 0,
-      //   });
+      setselectedDrilldownObj({
+        ...appliedDrilldownDataByLevel[segmentDimention],
+      });
     }
-  }, [defaultDrillDown]);
+  }, [appliedDrilldownDataByLevel, defaultDrillDown, segmentDimention]);
 
   useEffect(() => {
     setPieChartData(generateBarChartData(segmentData));
   }, [segmentData]);
+  useEffect(() => {
+    if (defaultDrillDown) {
+      setDrillDownLevelToDataMap((prev) => {
+        return {
+          ...prev,
+          0: initialData,
+          1: segmentData,
+        };
+      });
+    }
+  }, [segmentData, defaultDrillDown, initialData]);
   return {
     pieChartData,
     hoveredLabel,

@@ -50,6 +50,7 @@ export const SegmentDetailsScreen: React.FC = () => {
     handleKeyEnter,
     onClearSearch,
     isSearchEntered,
+    getMetricOperator,
   } = useSegmentDetails();
 
   const getColumnData = () => {
@@ -163,7 +164,7 @@ export const SegmentDetailsScreen: React.FC = () => {
             ) : segmentCustomersData?.data?.length === 0 ||
               fromSegmentCreation ? (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoFilteredResults}
+                imageUrl={SHARED_PNGS.FilterIconLarge}
                 heading={'No Filters Applied Yet!'}
                 text={
                   'Start by applying one or more filters to create your dynamic customer segment. Once filters are added, matching customers will appear here.'
@@ -225,7 +226,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                         width: '40%',
                       },
                     }}
-                    placeholder=""
+                    placeholder="Enter Name"
                     required={true}
                     customZoInputContainerTitle={{
                       paddingBottom: 2,
@@ -239,7 +240,7 @@ export const SegmentDetailsScreen: React.FC = () => {
 
                   <ZoInputTextArea
                     value={segmentDetailsState.description}
-                    placeholder={`Enter Text`}
+                    placeholder={`Enter Description`}
                     title="Description"
                     maxRows={4}
                     onChange={(e) => {
@@ -366,7 +367,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                             />
                             <ZoSelect
                               title=""
-                              value={`Last ${rules?.metricPeriod} Days`}
+                              value={
+                                rules?.metricPeriod &&
+                                !_.isEmpty(rules?.metricPeriod)
+                                  ? `Last ${rules?.metricPeriod} Days`
+                                  : ''
+                              }
                               options={
                                 metricOptions?.metrics?.[rules?.metricId]
                                   ?.metricDays ?? []
@@ -402,7 +408,11 @@ export const SegmentDetailsScreen: React.FC = () => {
                             >
                               <ZoSelect
                                 title=""
-                                value={rules?.operator}
+                                value={
+                                  rules?.operator && !_.isEmpty(rules?.operator)
+                                    ? getMetricOperator(rules?.operator)
+                                    : ''
+                                }
                                 options={
                                   metricOptions?.metrics?.[rules?.metricId]
                                     ?.metricOperator ?? []

@@ -138,6 +138,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const [newButtonType, setNewButtonType] = useState<string | null>(null);
   const [newButtonUrl, setNewButtonUrl] = useState<string | null>(null);
 
+  const APP_ENV = process.env.NX_APP_ENV;
+
   // Add state for draggable items
   const [draggableItems, setDraggableItems] = useState<ButtonType[]>([]);
 

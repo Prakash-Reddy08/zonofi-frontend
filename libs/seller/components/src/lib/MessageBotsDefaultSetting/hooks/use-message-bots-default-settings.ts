@@ -238,13 +238,13 @@ export const useMessageBotsDefaultSettings = () => {
         recurringData.startDate,
         recurringData.startTime
       );
-      scheduleOptions.recurringType = 'rate';
+      scheduleOptions.recurringType = 'cron';
       scheduleOptions.repeatFrequency = recurringData.repeatEvery;
       if (recurringData.repeatType) {
         scheduleOptions.repeatType = recurringData.repeatType;
       }
       const endDate = formatDateTime(recurringData.endDate, 'YYYY-MM-DD');
-      scheduleOptions.endDate = `${endDate}T00:00:00+05:30`;
+      scheduleOptions.endDate = endDate ? `${endDate}T00:00:00+05:30` : '';
       scheduleOptions.weekDays = recurringData.weekDays;
       scheduleOptions.triggerOnDay = recurringData.triggerOnDay;
     }
@@ -316,6 +316,11 @@ export const useMessageBotsDefaultSettings = () => {
 
   const handleRemoveSegment = (id: string) => {
     setSelectedSegments((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+  const handleRemoveDynamicSegment = (id: string) => {
+    setSelectedDynamicSegments((prev) => {
       return prev.filter((item) => item.id !== id);
     });
   };
@@ -479,5 +484,6 @@ export const useMessageBotsDefaultSettings = () => {
     selectedCustomers,
     setSelectedCustomers,
     handleRemoveCustomer,
+    handleRemoveDynamicSegment,
   };
 };

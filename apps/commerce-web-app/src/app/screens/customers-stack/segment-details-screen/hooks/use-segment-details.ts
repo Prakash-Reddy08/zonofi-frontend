@@ -44,7 +44,9 @@ export const useSegmentDetails = () => {
   const [getSegmentCustomer, getSegmentCustomerResponse] =
     useGetSegmentCustomersMutation();
   const location = useLocation();
-  const segmentId = location?.pathname?.split('segments/')?.[1];
+  const segmentId = location?.pathname?.includes('segments/')
+    ? location?.pathname?.split('segments/')?.[1]
+    : location?.pathname?.includes('create') ? '' : location?.pathname?.split('segment/')?.[1];
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -69,6 +71,7 @@ export const useSegmentDetails = () => {
         sellerWorkspaceId: workspaceId,
         segmentId,
       });
+      location?.pathname?.includes('segment/') && setIsEdit(true);
     } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
       onChange('segmentRules', [
         {
@@ -114,6 +117,7 @@ export const useSegmentDetails = () => {
   };
 
   const goToSegmentList = () => {
+    setSegmentDetailsState(segmentDetailsInitialState);
     navigateFunctions.navigateToSegments();
   };
 
@@ -124,6 +128,7 @@ export const useSegmentDetails = () => {
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       goToSegmentList();
+      setSegmentDetailsState(segmentDetailsInitialState);
     }
   }, [createSegmentResponse]);
 
@@ -133,8 +138,29 @@ export const useSegmentDetails = () => {
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       goToSegmentList();
+      setSegmentDetailsState(segmentDetailsInitialState);
     }
   }, [updateSegmentResponse]);
+
+
+  const getMetricOperator = (val) => {
+    switch (val) {
+      case 'EQUAL':
+        return 'Equal to (=)'
+      case 'GREATER':
+        return 'Greater Than(>)'
+      case 'LESS':
+        return 'Less Than(<)'
+      case 'GREATER_EQUAL':
+        return 'Greater Than or Equal to (>=)'
+      case 'LESS_EQUAL':
+        return 'Less Than or Equal to (<=)'  
+      case 'BETWEEN':
+        return 'In Between (-)'     
+      default:
+        return '';
+    }
+  }
 
   useEffect(() => {
     if (getAllMetricsReponse?.isSuccess && getAllMetricsReponse?.data) {
@@ -150,12 +176,11 @@ export const useSegmentDetails = () => {
           value: x,
         }));
         const metricOperator = item?.validOperators?.map((x) => ({
-          label: x,
+          label: getMetricOperator(x),
           value: x,
         }));
         metrics = { ...metrics, [item?.id]: { metricDays, metricOperator } };
       });
-      console.log('metricOptions', metricNames);
       setMetricOptions({
         metricNames,
         metrics,
@@ -290,5 +315,6 @@ export const useSegmentDetails = () => {
     handleKeyEnter,
     onClearSearch,
     isSearchEntered: searchText?.length > 0,
+    getMetricOperator
   };
 };
