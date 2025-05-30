@@ -51,7 +51,7 @@ import {
   CreateSchemeScreen,
   SyncCustomersFromWhatsapp,
   DynamicSegmentsReportScreen,
-  DynamicSegmentsReportDetails,,
+  DynamicSegmentsReportDetails,
   SegmentsScreen,
   SegmentDetailsScreen,
 } from '../../screens';
