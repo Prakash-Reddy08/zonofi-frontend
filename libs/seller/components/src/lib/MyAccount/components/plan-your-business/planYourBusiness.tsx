@@ -233,7 +233,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                     {plan.zoButton && (
                       <ZoButton
                         label={plan.zoButton}
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           // onUpdateValue('selectedPlan', plan.title);
                           // localStorage.setItem('selectedPlan', plan.title);
                           let planCode =
@@ -250,7 +250,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                             //       planCode,
                             //     };
                             //   });
-                            onSelect(planCode);
+                            await onSelect(planCode);
                           }
                         }}
                         className="sign-up-now-btn planBusiness"

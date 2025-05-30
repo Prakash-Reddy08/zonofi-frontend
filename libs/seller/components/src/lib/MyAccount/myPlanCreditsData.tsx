@@ -39,7 +39,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
     return {
       ...data,
-      accountBalance: [data?.accountBalance],
+      accountBalance: data?.accountBalance?.balance,
     };
   }, [getCreditAndBillilngAPIResponse]);
 
@@ -215,11 +215,8 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             {consumptionAmountsList.slice(0, -1).map((value, index, arr) => {
               const percentage =
                 (Number(value?.amount) /
-                  (Number(
-                    getCreditAndBillilngAPIResponse.data?.accountBalance
-                      ?.balance || 0
-                  ) +
-                    Number(messageConsumption.total_charge))) *
+                  (Number(accountBalance || 0) +
+                    Number(messageConsumption?.total_charge))) *
                 100;
               console.log(percentage, 'return the percentage');
               return (
