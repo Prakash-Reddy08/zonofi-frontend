@@ -31,6 +31,7 @@ import {
   TriggerOnWeekDay,
   updateSearchActive,
   updateSearchKey,
+  WeekDayTriggerOn,
 } from '@zonofi/seller-rtk-store';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -590,6 +591,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         }}
                         endAdornment={<img src={SHARED_SVGS.TimeIcon} alt="" />}
                         error={false}
+                        enableAllMinutes
                       />
                     </div>
                   </div>
@@ -821,6 +823,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onChange={() => {
                               handleRecurringChange('isTriggerOnDay', false);
                               handleRecurringChange('weekDays', 'Monday');
+                              handleRecurringChange('triggerOnDay', '');
                             }}
                             style={{
                               padding: '0px',
@@ -847,12 +850,25 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             title=""
                             value={recurringData.triggerOnWeekDay}
                             disabled={recurringData.isTriggerOnDay}
-                            options={TriggerOnWeekDay}
+                            options={WeekDayTriggerOn}
                             placeholder=""
                             onSelectValue={(selctedValue) => {
                               handleRecurringChange(
-                                'triggerOnWeekDay',
+                                'triggerOnDay',
                                 selctedValue
+                              );
+                            }}
+                            renderValue={(selectedValue) => {
+                              const selectedDay = WeekDayTriggerOn.find(
+                                (day) => day.value === selectedValue
+                              )?.label;
+                              return (
+                                <div
+                                  className="primary-font-regular"
+                                  style={{ fontSize: '16px' }}
+                                >
+                                  {selectedDay ?? selectedValue}
+                                </div>
                               );
                             }}
                             required={true}
