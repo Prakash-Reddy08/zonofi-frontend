@@ -21,7 +21,7 @@ import {
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
 import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
-import { FileUploadOutput } from '@zonofi/common';
+import { FileUploadOutput, getConfigValue } from '@zonofi/common';
 import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
 // import { Toast } from '../toast';
 // import { ToastType } from '../types';
@@ -138,8 +138,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const [newButtonType, setNewButtonType] = useState<string | null>(null);
   const [newButtonUrl, setNewButtonUrl] = useState<string | null>(null);
 
-  const APP_ENV = process.env.NX_APP_ENV;
-
   // Add state for draggable items
   const [draggableItems, setDraggableItems] = useState<ButtonType[]>([]);
 
@@ -154,6 +152,12 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
   const isMetadataDisabled = isViewMode || isEditMode;
   const isComponentDisabled = isViewMode;
+
+  const getBaseUrl = () => {
+    return getConfigValue('APP_ENV') === 'PROD'
+      ? 'https://mobile.zotok.ai'
+      : 'https://mobile-qa.zotok.ai';
+  };
 
   const handleTemplateNameChange = (value: string) => {
     const updatedValue = value?.split(' ')?.join('')?.toLowerCase();
@@ -774,9 +778,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       )
                       ?.includes(button?.text)
                       ? button?.url
-                      : `https://mobile${
-                          APP_ENV === 'QA' ? '-qa' : ''
-                        }.zotok.ai/{{1}}`,
+                      : `${getBaseUrl()}/{{1}}`,
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                     example: [button?.example?.[0] || ''],
