@@ -1,0 +1,24 @@
+.dynamic-segments-report-custom-header {
+  padding: 0px 16px;
+}
+
+.dynamic-segments-report-table-view {
+  overflow: auto;
+  position: relative;
+  z-index: -1;
+  display: flex;
+  flex: 1;
+
+  .fixLastRow .generic-table tbody tr:last-child {
+    position: relative !important;
+  }
+
+  .fixLastRow .generic-table tbody tr:last-child td div {
+    height: unset !important;
+  }
+}
+
+.dynamic-segments-report-table-loading-view {
+  display: flex;
+  flex: 1;
+}

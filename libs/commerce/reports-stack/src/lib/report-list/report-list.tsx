@@ -47,6 +47,7 @@ interface ReportListProps {
     customerId?: string,
     importSource?: string
   ) => void;
+  isLastColumnFixed?: boolean;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -94,6 +95,7 @@ export const ReportList: React.FC<ReportListProps> = ({
   reportType,
   setSelectedId,
   handleNavigate,
+  isLastColumnFixed = true,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -188,6 +190,14 @@ export const ReportList: React.FC<ReportListProps> = ({
           </span>
         </div>
       ),
+      customerNameWithAvatar: {
+        companyName: item?.customerName ?? '-',
+        profilePic: '',
+        status: '',
+        isHyperLink: false,
+        onClick: () => {},
+        textOverflowLimit: 25,
+      },
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getReportTag(item?.slot, theme),
       skuCode: (
@@ -254,10 +264,13 @@ export const ReportList: React.FC<ReportListProps> = ({
         : item?.skucount
         ? Math.trunc(item?.skucount)
         : '-',
-      totalOrderValue:
-        typeof item?.netordervalue === 'string'
+      totalOrderValue: item?.netordervalue
+        ? typeof item?.netordervalue === 'string'
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
-          : item?.netordervalue ?? '-',
+          : item?.netordervalue ?? '-'
+        : typeof item?.totalOrderValue === 'string'
+        ? getFormattedAmount(Number(item?.totalOrderValue) / 100)
+        : item?.totalOrderValue ?? '-',
       salespersonName:
         typeof item?.name === 'string' ? (
           <TexWithTruncate
@@ -562,6 +575,21 @@ export const ReportList: React.FC<ReportListProps> = ({
       category: item?.Category,
       division: item?.Division ?? '-',
       totalQty: item?.quantity,
+      avgOrderValue:
+        typeof item?.averageOrderValue === 'string'
+          ? getFormattedAmount(Number(item?.averageOrderValue ?? 0) / 100)
+          : item?.averageOrderValue ?? '-',
+      avgItemsPerOrder: item?.averageItemsOrderValue ?? '-',
+      totalInvoiceValue:
+        typeof item?.totalInvoiceValue === 'string'
+          ? getFormattedAmount(Number(item?.totalInvoiceValue ?? 0) / 100)
+          : item?.totalInvoiceValue ?? 0,
+      avgInvoiceValue:
+        typeof item?.averageInvoiceValue === 'string'
+          ? getFormattedAmount(Number(item?.averageInvoiceValue ?? 0) / 100)
+          : item?.averageInvoiceValue ?? 0,
+      noOfSkus: item?.noOfSkus ?? '-',
+      dispatchDate: item?.dispatchDate ?? '-',
       avgSellingPrice: item?.asp
         ? typeof item?.asp === 'string'
           ? getFormattedAmount(
@@ -677,12 +705,11 @@ export const ReportList: React.FC<ReportListProps> = ({
       },
     }));
   };
-
   return (
     <AllInclusiveTable
       columns={columns}
       data={getTableData(reportsData ?? [])}
-      isLastColumnFixed={true}
+      isLastColumnFixed={isLastColumnFixed}
       wrapperClassName={'fixLastRow'}
     />
   );

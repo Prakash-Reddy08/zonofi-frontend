@@ -177,6 +177,13 @@ export const SecondarySidebar: Record<
       icon: 'SupplyTracker',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
+    {
+      key: 'dynamicSegments',
+      displayText: 'Dynamic Segments',
+      permissions: [],
+      icon: 'DynamicSegments',
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS,
+    },
   ],
   [SellerPrimarySidebarKeys.Settings]: [
     {

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ALL_ROUTES,
+  CustomBeacon,
   CustomSvg,
   globalStyles,
   Hoverable,
@@ -22,6 +23,8 @@ import {
   getIsTourActive,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
@@ -87,6 +90,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     getChecklistSidebarCompletionStatus
   );
   const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const {
@@ -360,31 +364,52 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             </div>
           ) : (
             actionType === CampaignActionType.CAMPAIGN_EDIT && (
-              <DualButton
-                primary={{
-                  text: 'Save',
-                  onClick: () => {
-                    onChange('publishNow', false);
-                    setPublishNow && setPublishNow(false);
-                    onClickPublish(false);
-                    onCloseDrawer && onCloseDrawer();
-                    isTourActive &&
-                      (() => {
-                        const checklistItemId = tourDataFromFirebase?.find(
-                          (tour) => tour.order === activeChecklistItemIndex
-                        )?.id;
-                        checklistItemId && updateTourProgress(checklistItemId);
-                      })();
-                  },
-                  showTick: true,
-                  disabled: isSaveDisabled,
-                  backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-                  borderRadius: '4px',
-                  font: 'semibold',
-                  width: '169px',
+              <div
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
-                customClassName="tour-campaign-save-button"
-              />
+              >
+                <DualButton
+                  primary={{
+                    text: 'Save',
+                    onClick: () => {
+                      onChange('publishNow', false);
+                      setPublishNow && setPublishNow(false);
+                      onClickPublish(false);
+                      onCloseDrawer && onCloseDrawer();
+                      isTourActive &&
+                        activeTourStepIndex === 8 &&
+                        (() => {
+                          const checklistItemId = tourDataFromFirebase?.find(
+                            (tour) => tour.order === activeChecklistItemIndex
+                          )?.id;
+                          checklistItemId &&
+                            updateTourProgress(checklistItemId);
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              activeTourStepIndex + 1
+                            )
+                          );
+                        })();
+                    },
+                    showTick: true,
+                    disabled: isSaveDisabled,
+                    backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                    borderRadius: '4px',
+                    font: 'semibold',
+                    width: '169px',
+                  }}
+                  customClassName="tour-campaign-save-button"
+                />
+                {isTourActive && activeTourStepIndex === 8 && (
+                  <CustomBeacon
+                    style={{ top: 'calc(50% - 8px)', left: '-8px' }}
+                  />
+                )}
+              </div>
             )
           )}
         </>

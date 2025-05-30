@@ -426,7 +426,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     <div className="divider" />
                   </div>
                   <AudienceContainer
-                    icon={SHARED_SVGS.Filter}
+                    icon={SHARED_SVGS.CustomersIconNew}
                     heading="Customers"
                     onAdd={() => {
                       setOpenModal({

@@ -203,6 +203,11 @@ export interface CreateSchemeInputs {
   SkusY?: string[];
   promotionCode: string;
 }
+interface schemeCustomerDetails {
+  companyName: string;
+  customerCode: string;
+  mobileNo: string;
+}
 
 export interface GetScheme {
   productVariantId: number;
@@ -238,6 +243,8 @@ export interface GetScheme {
   schemeMaxQty: number;
   isExclusive: boolean;
   productImageLink?: string;
+  customersRes: schemeCustomerDetails[];
+  schemeappliedStatus: string;
   slabs: Slab[];
 }
 

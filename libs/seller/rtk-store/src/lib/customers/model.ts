@@ -371,6 +371,10 @@ export enum CustomerActions {
   SyncFromWhatApp = 'Sync from WhatsApp',
 }
 
+export enum DynamicSegmentActions {
+  CreateSegment = 'Create Segment',
+}
+
 export interface CustomerData {
   invitedWorkspaceId?: string;
   teamMemberId?: string;
@@ -777,6 +781,10 @@ export type CustomerByIdResponse = InvitedCustomer;
 export interface CustomerByIdRequest {
   inviteId: string;
   workspaceId: string;
+}
+export interface customersByCode {
+  workspaceId: string;
+  customerCodeRes: string[];
 }
 
 export type MessageHistoryRequest = CustomerByIdRequest;

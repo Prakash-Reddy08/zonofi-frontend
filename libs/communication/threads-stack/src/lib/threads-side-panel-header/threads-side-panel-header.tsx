@@ -52,8 +52,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const [createCustomerDrawerOpen, setCreateCustomerDrawerOpen] =
     useState<boolean>(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
-  const [generateShortUrlAPI, generateShortUrlAPIResponse] =
-    useGenerateShortUrlMutation();
+  // const [generateShortUrlAPI, generateShortUrlAPIResponse] =
+  //   useGenerateShortUrlMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -139,12 +139,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     prevOpen.current = open;
   }, [open]);
 
-  React.useEffect(() => {
-    generateShortUrlAPI({
-      body: { type: 'CUSTOMER_INVITE', url: invite_url },
-      sellerWorkspaceId: workspaceId,
-    });
-  }, [invite_url]);
+  // React.useEffect(() => {
+  //   generateShortUrlAPI({
+  //     body: { type: 'CUSTOMER_INVITE', url: invite_url },
+  //     sellerWorkspaceId: workspaceId,
+  //   });
+  // }, [invite_url]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -393,9 +393,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                 trackEventAPI({
                   eventType: TrackEventType.WAPP_INVITE_SHARED,
                 });
-                navigator.clipboard.writeText(
-                  generateShortUrlAPIResponse.data?.short_url || ''
-                );
+                // navigator.clipboard.writeText(
+                //   generateShortUrlAPIResponse.data?.short_url || ''
+                // );
                 setCopied(true);
               }}
               onMouseEnter={() => setHovered(true)}
@@ -431,7 +431,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                     className="wapp-invite-modal-description comms-font-size-regular"
                     style={{ ...theme.fontConfig.regular }}
                   >
-                    {generateShortUrlAPIResponse.data?.short_url}
+                    {/* {generateShortUrlAPIResponse.data?.short_url} */}
                   </span>
                 </div>
               </div>
