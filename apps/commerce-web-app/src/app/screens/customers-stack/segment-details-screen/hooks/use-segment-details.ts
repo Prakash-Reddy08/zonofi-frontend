@@ -117,6 +117,7 @@ export const useSegmentDetails = () => {
   };
 
   const goToSegmentList = () => {
+    setSegmentDetailsState(segmentDetailsInitialState);
     navigateFunctions.navigateToSegments();
   };
 
@@ -127,6 +128,7 @@ export const useSegmentDetails = () => {
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       goToSegmentList();
+      setSegmentDetailsState(segmentDetailsInitialState);
     }
   }, [createSegmentResponse]);
 
@@ -136,6 +138,7 @@ export const useSegmentDetails = () => {
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       goToSegmentList();
+      setSegmentDetailsState(segmentDetailsInitialState);
     }
   }, [updateSegmentResponse]);
 
@@ -148,9 +151,9 @@ export const useSegmentDetails = () => {
         return 'Greater Than(>)'
       case 'LESS':
         return 'Less Than(<)'
-      case 'GREATER EQUAL':
+      case 'GREATER_EQUAL':
         return 'Greater Than or Equal to (>=)'
-      case 'LESS EQUAL':
+      case 'LESS_EQUAL':
         return 'Less Than or Equal to (<=)'  
       case 'BETWEEN':
         return 'In Between (-)'     

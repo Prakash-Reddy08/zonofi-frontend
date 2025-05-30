@@ -226,7 +226,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                         width: '40%',
                       },
                     }}
-                    placeholder=""
+                    placeholder="Enter Name"
                     required={true}
                     customZoInputContainerTitle={{
                       paddingBottom: 2,
@@ -240,7 +240,7 @@ export const SegmentDetailsScreen: React.FC = () => {
 
                   <ZoInputTextArea
                     value={segmentDetailsState.description}
-                    placeholder={`Enter Text`}
+                    placeholder={`Enter Description`}
                     title="Description"
                     maxRows={4}
                     onChange={(e) => {
