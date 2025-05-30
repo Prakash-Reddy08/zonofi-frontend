@@ -39,24 +39,30 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
     return {
       ...data,
-      accountBalance: data?.accountBalance?.balance,
+      accountBalance: Number(data?.accountBalance?.balance),
     };
   }, [getCreditAndBillilngAPIResponse]);
 
   const consumptionAmountsList = useMemo(() => {
-    const totalAmount = messageConsumption?.total_charge;
-    const utilityAmount = messageConsumption?.total_utility_conversation_charge;
-    const serviceAmount = messageConsumption?.total_service_conversation_charge;
-    const marketingAmount =
-      messageConsumption?.total_marketing_conversation_charge;
+    const totalAmount = Number(messageConsumption?.total_charge);
+    const utilityAmount = Number(
+      messageConsumption?.total_utility_conversation_charge
+    );
+    const serviceAmount = Number(
+      messageConsumption?.total_service_conversation_charge
+    );
+    const orderAmount = -1 * Number(orderConsumption?.amountSpent);
+    const marketingAmount = Number(
+      messageConsumption?.total_marketing_conversation_charge
+    );
     return [
       { amount: utilityAmount, color: '#8C3CFF' },
       { amount: marketingAmount, color: '#2ABB7F' },
-      { amount: 0, color: '#FFAB00' },
+      { amount: orderAmount, color: '#FFAB00' },
       { amount: serviceAmount, color: '#0067FF' },
       { amount: totalAmount, color: '#D9D9D9' },
     ];
-  }, [messageConsumption]);
+  }, [messageConsumption, orderConsumption]);
 
   console.log(
     'plan47',
@@ -217,8 +223,13 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 Credits Usage
               </span>
               <span className="linearProgress-container-title-holder-usage">
-                Used ₹{Number(messageConsumption?.total_charge)}/₹
-                {Number(accountBalance + messageConsumption?.total_charge)}
+                Used ₹
+                {getFormattedAmount(Number(messageConsumption?.total_charge))}/₹
+                {getFormattedAmount(
+                  Number(
+                    accountBalance + Number(messageConsumption?.total_charge)
+                  )
+                )}
               </span>
             </div>
             <div className="linearProgress-container-bar">
@@ -226,7 +237,8 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 const percentage =
                   (Number(value?.amount) /
                     (Number(accountBalance || 0) +
-                      Number(messageConsumption?.total_charge))) *
+                      Number(messageConsumption?.total_charge) +
+                      -1 * Number(orderConsumption?.amountSpent))) *
                   100;
                 console.log(percentage, 'return the percentage');
                 return (
