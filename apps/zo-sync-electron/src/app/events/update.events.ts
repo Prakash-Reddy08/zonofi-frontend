@@ -59,7 +59,7 @@ export default class UpdateEvents {
       await this.clearPendingUpdateCacheIfPresent();
 
       // Configure auto updater
-      autoUpdater.autoDownload = true;
+      autoUpdater.autoDownload = false;
       autoUpdater.autoInstallOnAppQuit = true;
       autoUpdater.allowDowngrade = true;
       autoUpdater.allowPrerelease = false;
@@ -107,6 +107,28 @@ export default class UpdateEvents {
         log.info('Checking for updates...');
       });
       console.log('Inside the dialog');
+
+      autoUpdater.on('update-available', (info) => {
+        log.info('Update available:', info);
+        dialog
+          .showMessageBox({
+            type: 'info',
+            title: 'Update Available',
+            message: 'A new version of ZoSync is available.',
+            detail: `Version ${info.version} is ready to download. Would you like to download it now?`,
+            buttons: ['Download', 'Later'],
+            defaultId: 0,
+            cancelId: 1,
+          })
+          .then((result) => {
+            if (result.response === 0) {
+              log.info('User chose to download update');
+              autoUpdater.downloadUpdate();
+            } else {
+              log.info('User chose to download later');
+            }
+          });
+      });
 
       autoUpdater.on('update-not-available', (info) => {
         log.info('No updates available:', info);
