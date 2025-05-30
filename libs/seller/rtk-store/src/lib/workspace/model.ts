@@ -341,6 +341,7 @@ export interface MessageConsumption {
 
 export interface OrderConsumption {
   sellerWorkspaceId: string;
+  amountSpent: string;
   totalOrderCount: string;
 }
 

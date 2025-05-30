@@ -34,5 +34,10 @@ export const ManagePlans = () => {
     }
   }, [upgradePlanAPIResponse]);
 
-  return <PlanYourBusiness onSelect={onPlanSelect} />;
+  return (
+    <PlanYourBusiness
+      onSelect={onPlanSelect}
+      updatePlanAPIResponse={upgradePlanAPIResponse}
+    />
+  );
 };
