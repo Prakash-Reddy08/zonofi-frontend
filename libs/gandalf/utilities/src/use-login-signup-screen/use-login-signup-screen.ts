@@ -1,5 +1,5 @@
 
-import { SignUpStepEnum, SellerDetails } from '@zonofi/zo-types';
+import {  SignUpStepType, SellerDetails } from '@zonofi/zo-types';
 import { useState } from 'react';
 export const useLoginSignupScreen = () => {
     const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
@@ -21,15 +21,15 @@ export const useLoginSignupScreen = () => {
         selectedPlan: '',
       });
    
-      const onUpdateValue = (key: string, value: string) => {
+      const onUpdateValue = (key: string, value: string | boolean) => {
         const temp = { ...sellerDetails };
-        temp[key] = value;
+        // temp[key] = value;
         setSellerDetails({ ...temp });
       };
 
-      const goToStep = (step: SignUpStepEnum) => {
-        setStep(step);
-        setSearchParams({ step });
+      const goToStep = (step: SignUpStepType) => {
+        // setStep(step);
+        // setSearchParams({ step });
       };
 
       

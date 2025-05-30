@@ -1,46 +1,36 @@
 import React, { useState } from 'react';
-import { SignUpContainer, SignUpNow } from '@zonofi/gandalf-components';
+import { SignUpNow } from '@zonofi/gandalf-components';
 import { useLoginSignupScreen } from '@zonofi/gandalf-utilities';
-// import { SignUpStepEnum } from '@zonofi/zo-types';
+import  { SignUpStepType}  from '@zonofi/zo-types';
 import './login-signup-screen.scss'
 
- type SignUpStepEnum =
-  | 'PHONE'
-  | 'OTP'
-  | 'GST_DETAILS'
-  | 'WITHOUT_GSTIN'
-  | 'COMPANY_DETAILS'
-  | 'CONTACT_DETAILS'
-  | 'BUSINESS_CATEGORY'
-  | 'YOUR_INDUSTRY'
-  | 'PLAN_BUSINESS'
-  | 'LOADING'
-  | 'LAUNCH'
-  | 'ERROR'
-  | 'CONTACT_US';
+
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
   const { onUpdateValue, sellerDetails, goToStep } = useLoginSignupScreen();
-  const [currentStep, setCurrentStep] = useState<SignUpStepEnum>('PHONE');
+  const [currentStep, setCurrentStep] = useState<SignUpStepType>('PHONE');
 
   const renderStep = () => {
+    console.log('i am rendering step')
     switch (currentStep) {
-      case 'OTP' || 'PHONE':
+      case 'PHONE':
+      case 'OTP':
+            console.log('i am rendering otp step')
         return (
           <SignUpNow
             isWorkspaceApiLoading={false}
             onUpdateValue={onUpdateValue}
             sellerDetails={sellerDetails}
-            onOtpVerified={() => goToStep(SignUpStepEnum.GST_DETAILS)}
+            onOtpVerified={() => goToStep('GST_DETAILS')}
           />
         );
-      // case SignUpStepEnum.GST_DETAILS:
+      // case SignUpStepType.GST_DETAILS:
       //   return (
       //     <SignUpGSTDetails
       //       setShowWithoutGstin={() => {
       //         setGstError('');
-      //         goToStep(SignUpStepEnum.WITHOUT_GSTIN);
+      //         goToStep(SignUpStepType.WITHOUT_GSTIN);
       //       }}
       //       sellerDetails={sellerDetails}
       //       onUpdateValue={onUpdateValue}
@@ -49,63 +39,63 @@ const LoginSignupScreen: React.FC = () => {
       //       gstErrorMessage={gstError}
       //     />
       //   );
-      // case SignUpStepEnum.WITHOUT_GSTIN:
+      // case SignUpStepType.WITHOUT_GSTIN:
       //   return (
       //     <WithoutGstin
-      //       goBack={() => goToStep(SignUpStepEnum.GST_DETAILS)}
+      //       goBack={() => goToStep(SignUpStepType.GST_DETAILS)}
       //       setShowContactDetails={() =>
-      //         goToStep(SignUpStepEnum.CONTACT_DETAILS)
+      //         goToStep(SignUpStepType.CONTACT_DETAILS)
       //       }
       //       sellerDetails={sellerDetails}
       //       onUpdateValue={onUpdateValue}
       //     />
       //   );
-      // case SignUpStepEnum.COMPANY_DETAILS:
+      // case SignUpStepType.COMPANY_DETAILS:
       //   return (
       //     <CompanyDetailsScreen
       //       goBack={handleGoBackFromCompanyDetails}
       //       setShowContactDetails={() => {
       //         resetData();
-      //         goToStep(SignUpStepEnum.CONTACT_DETAILS);
+      //         goToStep(SignUpStepType.CONTACT_DETAILS);
       //       }}
       //       sellerDetails={sellerDetails}
       //       onUpdateValue={onUpdateValue}
       //     />
       //   );
-      // case SignUpStepEnum.CONTACT_DETAILS:
+      // case SignUpStepType.CONTACT_DETAILS:
       //   return (
       //     <ContactDetailsScreen
       //       goBack={() =>
       //         goToStep(
       //           sellerDetails.gstin?.length === 0
-      //             ? SignUpStepEnum.WITHOUT_GSTIN
-      //             : SignUpStepEnum.COMPANY_DETAILS
+      //             ? SignUpStepType.WITHOUT_GSTIN
+      //             : SignUpStepType.COMPANY_DETAILS
       //         )
       //       }
       //       setBusinessCategory={() => {
-      //         goToStep(SignUpStepEnum.BUSINESS_CATEGORY);
+      //         goToStep(SignUpStepType.BUSINESS_CATEGORY);
       //       }}
       //       sellerDetails={sellerDetails}
       //       onUpdateValue={onUpdateValue}
       //     />
       //   );
-      // case SignUpStepEnum.BUSINESS_CATEGORY:
+      // case SignUpStepType.BUSINESS_CATEGORY:
       //   return (
       //     <BusinessCategory
-      //       goBack={() => goToStep(SignUpStepEnum.CONTACT_DETAILS)}
-      //       setYourIndustry={() => goToStep(SignUpStepEnum.YOUR_INDUSTRY)}
+      //       goBack={() => goToStep(SignUpStepType.CONTACT_DETAILS)}
+      //       setYourIndustry={() => goToStep(SignUpStepType.YOUR_INDUSTRY)}
       //       sellerDetails={sellerDetails}
       //       onUpdateValue={onUpdateValue}
       //     />
       //   );
-      // case SignUpStepEnum.YOUR_INDUSTRY:
+      // case SignUpStepType.YOUR_INDUSTRY:
       //   return (
       //     <YourIndustry
-      //       goBack={() => goToStep(SignUpStepEnum.BUSINESS_CATEGORY)}
-      //       setPlanBusiness={() => goToStep(SignUpStepEnum.PLAN_BUSINESS)}
+      //       goBack={() => goToStep(SignUpStepType.BUSINESS_CATEGORY)}
+      //       setPlanBusiness={() => goToStep(SignUpStepType.PLAN_BUSINESS)}
       //       onRegister={() => {
       //         onRegister();
-      //         goToStep(SignUpStepEnum.LOADING);
+      //         goToStep(SignUpStepType.LOADING);
       //       }}
       //       sellerDetails={sellerDetails}
       //       onUpdateValue={onUpdateValue}
@@ -115,9 +105,9 @@ const LoginSignupScreen: React.FC = () => {
       //     />
       //   );
       
-      // case SignUpStepEnum.LOADING:
+      // case SignUpStepType.LOADING:
       //   return <LoadingScreen />;
-      // case SignUpStepEnum.LAUNCH:
+      // case SignUpStepType.LAUNCH:
       //   return (
       //     <RegistredScreen
       //       sellerDetails={sellerDetails}
@@ -125,9 +115,9 @@ const LoginSignupScreen: React.FC = () => {
       //       isLoading={isLaunching}
       //     />
       //   );
-      // case SignUpStepEnum.ERROR:
+      // case SignUpStepType.ERROR:
       //   return <ErrorScreen />;
-      // case SignUpStepEnum.CONTACT_US:
+      // case SignUpStepType.CONTACT_US:
       //   return <ContactUsScreen />;
       default:
         return null;
@@ -183,13 +173,7 @@ const LoginSignupScreen: React.FC = () => {
         }}
       />
       {renderStep()}
-       <SignUpContainer
-      setErrorMessage={()=>{}}
-      setInputErrors={()=>{}}
-      setShowOtpInput={()=>{}}
-      otpScreen={true}
-    >
-    </SignUpContainer>
+       
     </div>
   );
 };

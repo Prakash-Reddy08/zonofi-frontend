@@ -1,4 +1,4 @@
 
-import { ZotokLogo } from './zotok-logo.tsx';
+// import { ZotokLogo } from './zotok-logo';
 
-export { ZotokLogo };
+// export { ZotokLogo };

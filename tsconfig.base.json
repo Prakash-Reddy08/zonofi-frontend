@@ -76,6 +76,7 @@
         "libs/commerce/schemes-stack/src/index.ts"
       ],
       "@zonofi/common": ["libs/common/src/index.ts"],
+       "@zonofi/common/*": ["libs/common/src/lib/*"],
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
@@ -102,12 +103,14 @@
         "libs/seller/onboarding-stack/src/index.ts"
       ],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
+      "@zonofi/seller-rtk-store/*": ["libs/seller/rtk-store/src/lib/*"],
       "@zonofi/seller-sign-up-stack": [
         "libs/seller/sign-up-stack/src/index.ts"
       ],
       "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
+      "@zonofi/shared/*": ["libs/shared/src/lib/*"],
       "@zonofi/super-admin-components": [
         "libs/super-admin/components/src/index.ts"
       ],
@@ -116,6 +119,8 @@
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
+            "@zonofi/zo-components/*": ["libs/zo-components/src/lib/*"],
+
       "@zonofi/zo-types": ["libs/zo-types/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money-design-system": [
