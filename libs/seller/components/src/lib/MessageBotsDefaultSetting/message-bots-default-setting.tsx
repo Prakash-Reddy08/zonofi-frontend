@@ -180,6 +180,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     selectedCustomers,
     setSelectedCustomers,
     handleRemoveCustomer,
+    handleRemoveDynamicSegment,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -385,7 +386,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             <img
                               src={SHARED_SVGS.CloseIconSmallGrey}
                               alt=""
-                              onClick={() => handleRemoveSegment(item.id)}
+                              onClick={() =>
+                                handleRemoveDynamicSegment(item.id)
+                              }
                             />
                           </div>
                         ))}

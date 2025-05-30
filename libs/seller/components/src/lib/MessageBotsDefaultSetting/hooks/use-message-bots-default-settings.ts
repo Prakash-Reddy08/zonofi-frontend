@@ -319,6 +319,11 @@ export const useMessageBotsDefaultSettings = () => {
       return prev.filter((item) => item.id !== id);
     });
   };
+  const handleRemoveDynamicSegment = (id: string) => {
+    setSelectedDynamicSegments((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
   const handleRemoveCustomer = (id: string) => {
     setSelectedCustomers((prev) => {
       return prev.filter((item) => item.id !== id);
@@ -479,5 +484,6 @@ export const useMessageBotsDefaultSettings = () => {
     selectedCustomers,
     setSelectedCustomers,
     handleRemoveCustomer,
+    handleRemoveDynamicSegment,
   };
 };

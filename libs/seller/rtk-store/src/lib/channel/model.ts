@@ -788,28 +788,27 @@ export interface GetDynamicSegmentsRequest {
   params: {
     sellerWorkspaceId: string;
     searchKey?: string;
+    pageSize?: number;
+    pageNo?: number;
+    startDate?: string;
+    endDate?: string;
   };
 }
 
 export interface GetDynamicSegmentsResponse {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  name: string;
-  description: string;
-  isActive: boolean;
-  workspaceId: string;
-  segmentRules: Array<{
+  segments: {
     id: string;
     createdDate: string;
     updatedDate: string;
-    segmentId: string;
-    metricPeriod: string;
-    operator: string;
-    metricValue: string;
-    sequence: number;
-    groupOperator: string;
-    metricId: string;
-    query?: string;
-  }>;
+    name: string;
+    description: string;
+    isActive: boolean;
+    workspaceId: string;
+    customerCount: string;
+    segmentLastRefreshedAt: string;
+  }[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
 }
