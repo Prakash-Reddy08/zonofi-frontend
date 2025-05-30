@@ -279,127 +279,119 @@
     }
 
     .linearProgress {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
       padding: 0;
-      margin: 0 0 20px;
 
       &-container {
-        width: 100%;
-        height: 10px;
         display: flex;
-        border-radius: 6px;
-        overflow: hidden;
-        background-color: #d9d9d9;
-        margin-top: 28px;
-      }
-
-      .message_content {
-        display: flex;
-        justify-content: space-between;
+        flex-direction: column;
+        gap: 8px;
         align-items: center;
-        padding: 0 0 8px;
 
-        .left {
-          font-size: 14px;
-          line-height: 20px;
-          color: #262626;
-        }
-
-        .right {
-          font-size: 12px;
-          line-height: 16px;
-          color: #595959;
-        }
-      }
-
-      .msgDetails {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 12px;
-        line-height: 16px;
-        color: #595959;
-        margin: 8px 0 0;
-
-        .utility {
+        &-title-holder {
           display: flex;
-          gap: 4px;
+          justify-content: space-between;
+          align-items: center;
+          width: 100%;
 
-          .dots {
-            color: #8c3cff;
-            font-size: 28px;
+          &-lable {
+            font-size: 14px;
+            line-height: 20px;
+            color: #262626;
+          }
+
+          &-usage {
+            font-size: 12px;
+            line-height: 16px;
+            color: #595959;
           }
         }
 
-        .marketing {
+        &-bar {
           display: flex;
-          gap: 4px;
-
-          .dots {
-            color: #2abb7f;
-            font-size: 28px;
-          }
+          flex-direction: row;
+          align-items: center;
+          overflow: hidden;
+          width: 100%;
+          height: 8px;
+          border-radius: 50px;
+          background-color: #d9d9d9;
         }
       }
 
-      .msgDetails.outIn {
-        margin-top: 4px;
-
-        .outbound {
-          display: flex;
-          gap: 4px;
-          align-items: center;
-        }
-
-        .inbound {
-          display: flex;
-          gap: 4px;
-          align-items: center;
-        }
-      }
-    }
-
-    .orders_section {
-      padding: 0;
-      margin: 0;
-
-      .message_content {
+      .consumption-details-container {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0 0 8px;
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
 
-        .left {
-          font-size: 14px;
-          line-height: 20px;
-          color: #262626;
-        }
-
-        .right {
+        .msgDetails {
+          display: flex;
+          align-items: center;
+          gap: 12px;
           font-size: 12px;
           line-height: 16px;
           color: #595959;
+
+          .utility {
+            display: flex;
+            gap: 4px;
+
+            .dots {
+              color: #8c3cff;
+              font-size: 28px;
+            }
+          }
+
+          .marketing {
+            display: flex;
+            gap: 4px;
+
+            .dots {
+              color: #2abb7f;
+              font-size: 28px;
+            }
+          }
         }
-      }
 
-      .orderPrice_sec {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 12px;
-        line-height: 16px;
-        color: #595959;
-        padding: 8px 0 0;
-
-        .order {
+        .orderDetails {
           display: flex;
-          gap: 4px;
           align-items: center;
+          gap: 12px;
+          font-size: 12px;
+          line-height: 16px;
+          color: #595959;
+
+          .order {
+            display: flex;
+            gap: 4px;
+
+            .dots {
+              color: #d99100;
+              font-size: 28px;
+            }
+          }
         }
 
-        .price {
+        .serviceDetails {
           display: flex;
-          gap: 4px;
           align-items: center;
+          gap: 12px;
+          font-size: 12px;
+          line-height: 16px;
+          color: #595959;
+
+          .service {
+            display: flex;
+            gap: 4px;
+
+            .dots {
+              color: #0058d9;
+              font-size: 28px;
+            }
+          }
         }
       }
     }

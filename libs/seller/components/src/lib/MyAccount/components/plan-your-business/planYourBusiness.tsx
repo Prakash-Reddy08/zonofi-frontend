@@ -3,6 +3,7 @@ import { GetString, ZoButton } from '@zonofi/zo-components';
 import './planYourBusiness.scss';
 import {
   Plan,
+  UpgradePlanResponse,
   useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
@@ -12,6 +13,7 @@ import { Slider } from '../../../slider/slider';
 
 interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
+  updatePlanAPIResponse: any;
   //   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
   //   onError: () => void;
   //   onUpdateValue: (key: string, value: string) => void;
@@ -92,6 +94,7 @@ const plans = [
 
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
+  updatePlanAPIResponse,
   //   onError,
   //   errorObj,
   //   closeErrorToast,
@@ -115,9 +118,27 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
     return `${Math.round(value).toFixed(0)}`;
   };
 
+  const handleSuggestPlan = (ordersPerQuarter: number) => {
+    if (ordersPerQuarter < 2_000) {
+      setselectedPlanBusiness('On_Demand');
+    } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
+      setselectedPlanBusiness('Prepaid_Basic');
+    } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
+      setselectedPlanBusiness('Prepaid_Pro');
+    } else {
+      setselectedPlanBusiness('Custom_Pricing');
+    }
+  };
+
   useEffect(() => {
     getBusinessPlanDetailsAPI();
   }, []);
+
+  useEffect(() => {
+    if (ordersPerQuarter && ordersPerQuarter > 0) {
+      handleSuggestPlan(ordersPerQuarter);
+    }
+  }, [ordersPerQuarter]);
 
   // useEffect(() => {
   //   if (getBusinessPlanDetailsAPIResponse?.isSuccess && getBusinessPlanDetailsAPIResponse?.data?.plans.length > 0) {
@@ -233,6 +254,11 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                     {plan.zoButton && (
                       <ZoButton
                         label={plan.zoButton}
+                        disabled={selectedPlanBusiness !== plan?.id}
+                        isLoading={
+                          updatePlanAPIResponse?.isLoading &&
+                          selectedPlanBusiness === plan?.id
+                        }
                         onClick={async (e) => {
                           // onUpdateValue('selectedPlan', plan.title);
                           // localStorage.setItem('selectedPlan', plan.title);

@@ -50,7 +50,8 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       },
       {
         title: 'Order Usage',
-        amount: '-',
+        amount:
+          -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent),
         color: '#FFAB00',
         message: '',
         count: 0,
