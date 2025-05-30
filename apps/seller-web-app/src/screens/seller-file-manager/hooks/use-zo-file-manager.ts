@@ -144,7 +144,6 @@ export const useZoFileManager = () => {
       }
       if (folderPath.suffix) {
         const suffix = folderPath.suffix;
-        console.log('suffix: ', suffix);
         let suffixId = folderPath.subType ? `${folderPath.subType}/` : '';
         const parts = suffix.replace(/\/*$/, '').split('/');
         for (const part of parts) {
@@ -165,8 +164,6 @@ export const useZoFileManager = () => {
       isDir: true,
       documentType: 'drive',
     });
-    console.log('test: chain: ', chain);
-    console.log('test: folderPath: ', folderPath);
     return chain;
   }, [folderPath]);
 
@@ -426,7 +423,6 @@ export const useZoFileManager = () => {
       }).unwrap();
 
       if (response && response.data) {
-        console.log('Folder created successfully.');
         fetchContent({
           documentType: folderPath.documentType,
           suffix: folderPath.suffix,
@@ -446,8 +442,6 @@ export const useZoFileManager = () => {
       alert('Please select one or more files/folders to tag.');
       return;
     }
-
-    console.log('selectedFiles: ', selectedFiles);
 
     switch (selectedFiles[0]?.documentType) {
       case 'products':
@@ -615,7 +609,6 @@ export const useZoFileManager = () => {
           draggedFile?: FileArray[0];
           selectedFiles?: FileArray[0];
         };
-        console.log('destination: ', destination);
         if (!isEmpty(selectedFiles)) {
           handleZoFileMove({
             destination: destination?.id,
