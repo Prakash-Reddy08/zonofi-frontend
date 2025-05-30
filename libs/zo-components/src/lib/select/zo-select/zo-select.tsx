@@ -4,7 +4,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Icon from 'react-native-easy-icon';
 import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select.scss';
-import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
 import { Theme } from '@mui/system';
@@ -192,8 +192,9 @@ export function ZoSelect(props: SingleSelectProps) {
     customMenuItemStyles,
     renderValue,
     titleClassName,
+    fontSize,
   } = props;
-  const { theme } = useContext(ThemeContext);
+ 
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);
@@ -281,13 +282,23 @@ export function ZoSelect(props: SingleSelectProps) {
             : (selected) => {
                 if (!selected) {
                   return (
-                    <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                    <span
+                      style={{
+                        color: '#bfbfbf',
+                        ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                      }}
+                    >
                       {placeholder}
                     </span>
                   );
                 }
                 return (
-                  <span style={{ color: '#000', fontSize: '16px' }}>
+                  <span
+                    style={{
+                      color: '#000',
+                      ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                    }}
+                  >
                     {selected}
                   </span>
                 );
@@ -393,7 +404,10 @@ export function ZoSelect(props: SingleSelectProps) {
                   >
                     <span
                       className="font-regular"
-                      style={{ fontSize: '14px', lineHeight: '20px' }}
+                      style={{
+                        ...(fontSize ? { fontSize } : { fontSize: '14px' }),
+                        lineHeight: '20px',
+                      }}
                     >
                       {option?.value}
                     </span>

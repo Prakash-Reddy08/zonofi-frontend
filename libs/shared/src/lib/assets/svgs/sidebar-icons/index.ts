@@ -35,6 +35,7 @@ import { ReactComponent as SupportUser } from './support-user.svg';
 import { ReactComponent as WabaUser } from './waba-user.svg';
 import { ReactComponent as Surveys } from './survey-icon.svg';
 import { ReactComponent as FileManager } from './file-manager.svg';
+import { ReactComponent as DynamicSegments } from './dynamic-segments.svg';
 
 export const SidebarIcons = {
   Home,
@@ -74,4 +75,5 @@ export const SidebarIcons = {
   WabaUser,
   Surveys,
   FileManager,
+  DynamicSegments,
 };

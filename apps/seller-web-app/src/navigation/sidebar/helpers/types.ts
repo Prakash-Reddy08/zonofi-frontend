@@ -52,7 +52,8 @@ type ReportKey =
   | 'orderItemsReport'
   | 'invoiceReport'
   | 'paymentReport'
-  | 'supplyTracker';
+  | 'supplyTracker'
+  | 'dynamicSegments';
 
 type SettingsMenuKey =
   | 'account'

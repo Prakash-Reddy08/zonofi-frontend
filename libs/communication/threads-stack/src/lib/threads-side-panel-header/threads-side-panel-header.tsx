@@ -52,8 +52,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const [createCustomerDrawerOpen, setCreateCustomerDrawerOpen] =
     useState<boolean>(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
-  const [generateShortUrlAPI, generateShortUrlAPIResponse] =
-    useGenerateShortUrlMutation();
+  // const [generateShortUrlAPI, generateShortUrlAPIResponse] =
+  //   useGenerateShortUrlMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -139,12 +139,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     prevOpen.current = open;
   }, [open]);
 
-  React.useEffect(() => {
-    generateShortUrlAPI({
-      body: { type: 'CUSTOMER_INVITE', url: invite_url },
-      sellerWorkspaceId: workspaceId,
-    });
-  }, [invite_url]);
+  // React.useEffect(() => {
+  //   generateShortUrlAPI({
+  //     body: { type: 'CUSTOMER_INVITE', url: invite_url },
+  //     sellerWorkspaceId: workspaceId,
+  //   });
+  // }, [invite_url]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

@@ -50,9 +50,10 @@ import {
   FetchSingleAttributeResponse,
   DeleteAttributeRequest,
   DeleteAttributeResponse,
+  customersByCode,
 } from './model';
 import { Api } from '../api/root-api';
-import _ from 'lodash';
+import _, { get } from 'lodash';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
@@ -370,6 +371,22 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomersByParams: builder.query<CustomerByIdResponse, customersByCode>({
+      query(params: customersByCode) {
+        const { workspaceId, customerCodeRes } = params;
+        const searchParams = new URLSearchParams();
+        customerCodeRes.forEach((code) => {
+          searchParams.append('customerCodes', code);
+        });
+
+        return {
+          url: `customers/${workspaceId}`,
+          method: 'GET',
+          params: searchParams,
+        };
+      },
+    }),
+
     downloadLedger: builder.query<any, DownloadLedgerRequest>({
       query(params: DownloadLedgerRequest) {
         return {
@@ -757,6 +774,7 @@ export const {
   useLazyGetInvoicesTableListQuery,
   useUpdateMobileNumberMutation,
   useGetCustomerByIdQuery,
+  useLazyGetCustomersByParamsQuery,
   useLazyGetCustomerByIdQuery,
   useDownloadLedgerQuery,
   useLazyDownloadLedgerQuery,

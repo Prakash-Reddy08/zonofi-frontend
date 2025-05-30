@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import {SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from './get-string';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';

@@ -1,13 +1,6 @@
 import { Button } from '@mui/material';
-import React, { useContext } from 'react';
-import {
-  Font,
-  SHARED_SVGS,
-  ThemeContext,
-  CustomSvg,
-  LoadingSpinner,
-} from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
+import React from 'react';
+import { SHARED_SVGS, CustomSvg, LoadingSpinner } from '@zonofi/shared';
 
 interface ButtonProps {
   /**
@@ -64,13 +57,12 @@ interface DualButtonProps {
 
 export const DualButton = (props: DualButtonProps) => {
   const { primary, secondary = null } = props;
-  const { theme } = useContext(ThemeContext);
   const font =
     primary.font === 'regular'
-      ? theme.fontConfig.regular
+      ? 'primary-font-regular'
       : primary.font === 'semibold'
-      ? theme.fontConfig.semiBold
-      : theme.fontConfig.bold;
+      ? 'primary-font-semibold'
+      : 'primary-font-bold';
   return (
     <div
       style={{
@@ -89,8 +81,8 @@ export const DualButton = (props: DualButtonProps) => {
         startIcon={
           props?.primary?.showTick && <img src={SHARED_SVGS.TickDoneCheck} />
         }
+        className={`${primary?.font ? font : 'primary-font-regular'}`}
         style={{
-          ...(primary.font ? font : theme.fontConfig.regular),
           fontSize: primary.fontSize || '14px',
           color: primary.fontColor || 'white',
           padding: '8px 12px',
@@ -128,7 +120,7 @@ export const DualButton = (props: DualButtonProps) => {
         {primary.isLoading ? (
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <LoadingSpinner size={'small'} />
-            <div style={{ ...theme.fontConfig.regular, fontSize: 14 }}>
+            <div style={{ fontSize: 14 }} className="primary-font-regular">
               {primary?.loadingText}
             </div>
           </div>
@@ -142,8 +134,8 @@ export const DualButton = (props: DualButtonProps) => {
       {secondary && (
         <Button
           onClick={() => secondary?.onClick()}
+          className="primary-font-regular"
           style={{
-            ...theme.fontConfig.regular,
             fontSize: secondary.fontSize || '14px',
             color: secondary.fontColor || 'white',
             padding: '8px 12px',

@@ -56,11 +56,11 @@ import HoverActive from './svgs/HoverActive.svg';
 import Default from './svgs/Default.svg';
 import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
-import ExtendedIcon from './svgs/extended';
 import CommsSearchIcon from './svgs/commsSearchIcon.svg';
 import IssuesTabIcon from './svgs/issuesTabIcon.svg';
 import GroupsTabIcon from './svgs/groupsTabIcon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
+import { ReactComponent as CustomersTabIconComponent } from './svgs/customersTabIcon.svg';
 import FacebookGreyIcon from './svgs/facebook-grey.svg';
 import FormGreyIcon from './svgs/form-icon-grey.svg';
 import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
@@ -567,6 +567,10 @@ import ConnectIcon from './svgs/connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 import ToggleOff from './svgs/toggle-off.svg';
 import ViewEye from './svgs/view-eye.svg';
+import NoDynamicSegements from './pngs/no-dynamic-segments.png';
+import { ReactComponent as dynamicSegment } from './svgs/dynamic-segment.svg';
+import FilterIconLarge from './pngs/filter-icon.png';
+import GroupIcon from './svgs/group-icon.svg';
 import CloseIconSmallGrey from './svgs/close-small-grey.svg';
 import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
@@ -651,6 +655,7 @@ export const SHARED_PNGS = {
   NoCampaignRevenue,
   NoRevenueBreakdown,
   NoDownloadsImage,
+  NoDynamicSegements,
   AssignTeamMemberEmpty,
   FailedImage,
   ZoaiAnalysis,
@@ -659,6 +664,7 @@ export const SHARED_PNGS = {
   NoProductDimensions,
   NoUnreadMessages,
   NoFeedsImage,
+  FilterIconLarge,
   customersPng,
   locationPng,
 };
@@ -676,6 +682,7 @@ export const SHARED_SVGS = {
   Free,
   Offer,
   DoubleTick,
+  GroupIcon,
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
@@ -700,6 +707,7 @@ export const SHARED_SVGS = {
   Task_Done,
   CheckComp,
   BuildCustomerListComp,
+  CustomersTabIconComponent,
   ChecklistDrawerBackground,
   ChecklistCloseComp,
   RightArrowComp,
@@ -744,6 +752,7 @@ export const SHARED_SVGS = {
   ConnectSuccess,
   ConnectError,
   ConnectLoading,
+  dynamicSegment,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   KebabMenuComp,
@@ -870,7 +879,6 @@ export const SHARED_SVGS = {
   Default,
   DetailsGreen: DetailsGreen,
   Details: Details,
-  ExtendedIcon,
   CommsSearchIcon,
   IssuesTabIcon,
   GroupsTabIcon,

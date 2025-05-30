@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Avatar, ThemeContext } from '@zonofi/shared';
+import { Avatar } from '@zonofi/shared';
 interface getStringProps {
   text: string;
   fontSize?: string;
@@ -28,13 +28,12 @@ export const GetString: React.FC<getStringProps> = ({
   className,
   icon = null,
 }) => {
-  const { theme } = useContext(ThemeContext);
   const fontConfig =
     fontStyle === 'bold'
-      ? theme.fontConfig.bold
+      ? "primary-font-bold"
       : fontStyle === 'semibold'
-      ? { ...theme.fontConfig.semiBold }
-      : { ...theme.fontConfig.regular };
+      ? "primary-font-semibold"
+      : "primary-font-regular";
   return (
     <div
       className={className && className}
@@ -50,7 +49,6 @@ export const GetString: React.FC<getStringProps> = ({
       {icon && <img alt="img" src={icon} width={size} height={size} />}
       <span
         style={{
-          ...fontConfig,
           fontSize: fontSize || '14px',
           color: fontColor || '#2E333C',
           overflowWrap: 'anywhere',
@@ -58,6 +56,7 @@ export const GetString: React.FC<getStringProps> = ({
           textDecoration: showTextUnderLine ? 'underline' : '',
           ...style,
         }}
+        className={fontConfig}
       >
         {text}
       </span>

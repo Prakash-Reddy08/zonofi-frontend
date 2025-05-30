@@ -66,8 +66,8 @@ export const useTourController = () => {
           (activeTourModuleIndex === 1 &&
             (activeTourTooltipIndex === 2 || activeTourTooltipIndex === 4)) ||
           (activeTourModuleIndex === 1 && activeTourTooltipIndex === 9)
-            ? 120
-            : 300;
+            ? 80
+            : 200;
 
         interval = setInterval(() => {
           setHoldTourRun(true);

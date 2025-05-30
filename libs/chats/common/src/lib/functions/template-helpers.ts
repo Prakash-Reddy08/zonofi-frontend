@@ -48,7 +48,6 @@ export const generateMediaParams = (
       entityId: data?.invoiceId || data?.id,
       mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
       subType: 'official',
-      sequenceNo: 1,
     };
   }
   // if (
@@ -70,7 +69,6 @@ export const generateMediaParams = (
       entityId: data?.dispatchId || data?.id,
       mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
       subType: 'courier_receipt',
-      sequenceNo: 1,
     };
   }
   return undefined;
