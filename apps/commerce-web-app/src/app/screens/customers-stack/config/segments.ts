@@ -20,7 +20,7 @@ export const segmentsConfig: Record<any, ColumnConfig> = {
     name: 'Created On',
   },
   action: {
-    name: '',
+    name: 'Actions',
     isComponent: true,
     alignment: 'flex-end',
   },
