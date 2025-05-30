@@ -223,8 +223,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 Credits Usage
               </span>
               <span className="linearProgress-container-title-holder-usage">
-                Used ₹
-                {getFormattedAmount(Number(messageConsumption?.total_charge))}/₹
+                Used{' '}
+                {getFormattedAmount(
+                  Number(messageConsumption?.total_charge) +
+                    Number(orderConsumption?.amountSpent)
+                )}
+                /
                 {getFormattedAmount(
                   Number(
                     accountBalance + Number(messageConsumption?.total_charge)
