@@ -394,9 +394,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                 trackEventAPI({
                   eventType: TrackEventType.WAPP_INVITE_SHARED,
                 });
-                navigator.clipboard.writeText(
-                  generateShortUrlAPIResponse.data?.short_url || ''
-                );
+                // navigator.clipboard.writeText(
+                //   generateShortUrlAPIResponse.data?.short_url || ''
+                // );
                 setCopied(true);
               }}
               onMouseEnter={() => setHovered(true)}
@@ -432,7 +432,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                     className="wapp-invite-modal-description comms-font-size-regular"
                     style={{ ...theme.fontConfig.regular }}
                   >
-                    {generateShortUrlAPIResponse.data?.short_url}
+                    {/* {generateShortUrlAPIResponse.data?.short_url} */}
                   </span>
                 </div>
               </div>
