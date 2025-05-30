@@ -226,7 +226,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 Used{' '}
                 {getFormattedAmount(
                   Number(messageConsumption?.total_charge) +
-                    Number(orderConsumption?.amountSpent)
+                    Math.abs(Number(orderConsumption?.amountSpent))
                 )}
                 /
                 {getFormattedAmount(
@@ -239,7 +239,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             <div className="linearProgress-container-bar">
               {consumptionAmountsList.slice(0, -1).map((value, index, arr) => {
                 const percentage =
-                  (Number(value?.amount) /
+                  (Math.abs(Number(value?.amount)) /
                     (Number(accountBalance || 0) +
                       Number(messageConsumption?.total_charge) +
                       -1 * Number(orderConsumption?.amountSpent))) *

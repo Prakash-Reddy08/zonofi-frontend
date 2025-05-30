@@ -126,7 +126,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
             </ZoTooltip>
           </span>
           <span className="credit-metrics-headers-balance">
-            ₹{billingSummary?.Balance?.balance}
+            {getFormattedAmount(Number(billingSummary?.Balance?.balance))}
           </span>
 
           <Button

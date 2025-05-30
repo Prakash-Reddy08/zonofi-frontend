@@ -7,6 +7,7 @@ import {
   useTopUpMutation,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface TopUpModalDetailsProps {
   isOpen: boolean;
@@ -107,7 +108,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             </span>
             <span className="right">
               <span className="amount primary-font-bold">
-                {totalAvaialbleCredits}
+                {getFormattedAmount(Number(totalAvaialbleCredits))}
               </span>
               <span className="desc primary-font-regular">
                 Available Order Credits
