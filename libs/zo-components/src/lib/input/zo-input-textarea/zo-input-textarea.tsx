@@ -1,6 +1,6 @@
-import React, { useContext, useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
-import { ThemeContext } from '@zonofi/shared';
+
 import { styled } from '@mui/system';
 import '../zo-input-text/zo-input-text.scss';
 import './zo-input-textarea.scss';
@@ -94,7 +94,6 @@ export const ZoInputTextArea = ({
     ref = useRef<HTMLInputElement>(null);
   }
   const [val, setVal] = useState('');
-  const { theme } = useContext(ThemeContext);
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
