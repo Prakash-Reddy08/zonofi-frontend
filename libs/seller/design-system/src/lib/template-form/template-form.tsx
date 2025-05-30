@@ -774,8 +774,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       )
                       ?.includes(button?.text)
                       ? button?.url
-                      : `https://mobile-${
-                          APP_ENV === 'QA' ? 'qa' : 'prod'
+                      : `https://mobile${
+                          APP_ENV === 'QA' ? '-qa' : ''
                         }.zotok.ai/{{1}}`,
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
