@@ -68,7 +68,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       },
       {
         title: 'total',
-        amount: Number(billingSummary?.Balance?.balance ?? '0'),
+        amount: Number(billingSummary?.consumptionReport?.total_charge ?? '0'),
         color: '#D9D9D9',
         count: 0,
         message: '',
@@ -83,7 +83,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       ?.map((item) => Number(item?.amount))
       .filter((value) => !isNaN(value))
       .reduce((sum, value) => sum + value, 0);
-  }, [metricsList]);
+  }, [billingSummary]);
 
   React.useEffect(() => {
     let total = getTotalAmount;
