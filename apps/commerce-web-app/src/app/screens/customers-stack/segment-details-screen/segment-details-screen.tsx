@@ -50,6 +50,7 @@ export const SegmentDetailsScreen: React.FC = () => {
     handleKeyEnter,
     onClearSearch,
     isSearchEntered,
+    getMetricOperator,
   } = useSegmentDetails();
 
   const getColumnData = () => {
@@ -407,7 +408,11 @@ export const SegmentDetailsScreen: React.FC = () => {
                             >
                               <ZoSelect
                                 title=""
-                                value={rules?.operator}
+                                value={
+                                  rules?.operator && !_.isEmpty(rules?.operator)
+                                    ? getMetricOperator(rules?.operator)
+                                    : ''
+                                }
                                 options={
                                   metricOptions?.metrics?.[rules?.metricId]
                                     ?.metricOperator ?? []

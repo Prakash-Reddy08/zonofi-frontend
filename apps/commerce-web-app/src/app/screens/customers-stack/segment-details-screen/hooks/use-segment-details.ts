@@ -139,6 +139,26 @@ export const useSegmentDetails = () => {
     }
   }, [updateSegmentResponse]);
 
+
+  const getMetricOperator = (val) => {
+    switch (val) {
+      case 'EQUAL':
+        return 'Equal to (=)'
+      case 'GREATER':
+        return 'Greater Than(>)'
+      case 'LESS':
+        return 'Less Than(<)'
+      case 'GREATER EQUAL':
+        return 'Greater Than or Equal to (>=)'
+      case 'LESS EQUAL':
+        return 'Less Than or Equal to (<=)'  
+      case 'BETWEEN':
+        return 'In Between (-)'     
+      default:
+        return '';
+    }
+  }
+
   useEffect(() => {
     if (getAllMetricsReponse?.isSuccess && getAllMetricsReponse?.data) {
       const metricNames = getAllMetricsReponse?.data?.map((x) => ({
@@ -153,7 +173,7 @@ export const useSegmentDetails = () => {
           value: x,
         }));
         const metricOperator = item?.validOperators?.map((x) => ({
-          label: x,
+          label: getMetricOperator(x),
           value: x,
         }));
         metrics = { ...metrics, [item?.id]: { metricDays, metricOperator } };
@@ -292,5 +312,6 @@ export const useSegmentDetails = () => {
     handleKeyEnter,
     onClearSearch,
     isSearchEntered: searchText?.length > 0,
+    getMetricOperator
   };
 };
