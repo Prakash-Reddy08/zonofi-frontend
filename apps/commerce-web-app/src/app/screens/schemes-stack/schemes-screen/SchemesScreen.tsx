@@ -805,6 +805,7 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
+        onClickEdit={onClickEdit}
       />
       <SchemeAddDrawer
         isOpenDrawer={isOpenDrawer}

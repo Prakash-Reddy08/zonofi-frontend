@@ -696,7 +696,7 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
     getDynamicSegments: builder.query<
-      GetDynamicSegmentsResponse[],
+      GetDynamicSegmentsResponse,
       GetDynamicSegmentsRequest
     >({
       query(arg) {

@@ -357,8 +357,8 @@ export const MyAccount: React.FC = () => {
   const accountBalance = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
-    return [data?.accountBalance];
-  }, [getCreditAndBillilngAPIResponse.data]);
+    return data?.accountBalance?.balance || 0;
+  }, [getCreditAndBillilngAPIResponse]);
 
   useEffect(() => {
     if (
@@ -586,18 +586,9 @@ export const MyAccount: React.FC = () => {
           }}
           amount={topUpAmount}
           setAmount={setTopUpAmount}
-          availableMessageCredits={getFormattedAmount(
-            accountBalance?.find((x) => x?.balanceType === 'consumptions')
-              ?.amount
-          )}
-          availableOrderCredits={getFormattedAmount(
-            accountBalance?.find((x) => x?.balanceType === 'transactions')
-              ?.amount
-          )}
           selectedOrderAmount={selectedOrderAmount}
           setSelectedOrderAmount={setSelectedOrderAmount}
-          selectedMessageAmount={selectedMessageAmount}
-          setSelectedMessageAmount={setSelectedMessageAmount}
+          totalAvaialbleCredits={accountBalance}
         />
         spaceName
         {paymentProcessing && <TopUpPaymentLoader />}
@@ -741,18 +732,9 @@ export const MyAccount: React.FC = () => {
             }}
             amount={topUpAmount}
             setAmount={setTopUpAmount}
-            availableMessageCredits={getFormattedAmount(
-              accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                ?.amount
-            )}
-            availableOrderCredits={getFormattedAmount(
-              accountBalance?.find((x) => x?.balanceType === 'transactions')
-                ?.amount
-            )}
+            totalAvaialbleCredits={accountBalance}
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
-            selectedMessageAmount={selectedMessageAmount}
-            setSelectedMessageAmount={setSelectedMessageAmount}
           />
           {paymentProcessing && <TopUpPaymentLoader />}
           {paymentStatusModal && (
@@ -786,20 +768,11 @@ export const MyAccount: React.FC = () => {
               setIsTopUpModalOpen(false);
               // handle actual top-up logic
             }}
+            totalAvaialbleCredits={accountBalance}
             amount={topUpAmount}
             setAmount={setTopUpAmount}
-            availableMessageCredits={getFormattedAmount(
-              accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                ?.amount
-            )}
-            availableOrderCredits={getFormattedAmount(
-              accountBalance?.find((x) => x?.balanceType === 'transactions')
-                ?.amount
-            )}
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
-            selectedMessageAmount={selectedMessageAmount}
-            setSelectedMessageAmount={setSelectedMessageAmount}
           />
         </div>
       ) : (
