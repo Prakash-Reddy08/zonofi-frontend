@@ -269,6 +269,7 @@ export const AppNavigator = () => {
         [
           CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
           CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS,
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_EDIT
         ].map((path) => ({
           path,
           element: permissionWrapper(

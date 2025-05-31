@@ -100,51 +100,93 @@
           background-color: #fff;
           border-radius: 8px;
 
-          .titlePlan {
+          .planListHeader {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
 
-            h3 {
-              padding: 0;
-              margin: 0;
-              font-size: 16px;
-              font-weight: 700;
-              line-height: 20px;
-              color: #595959;
-            }
+            .titlePlanContainer {
+              display: flex;
+              flex-direction: column;
+              gap: 4px;
+              align-items: flex-start;
 
-            h4 {
-              padding: 4px 8px;
-              margin: 0;
-            }
-          }
+              .titlePlan {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
 
-          .priceSection {
-            min-height: 56px;
+                h3 {
+                  padding: 0;
+                  margin: 0;
+                  font-size: 16px;
+                  font-weight: 700;
+                  line-height: 20px;
+                  color: #595959;
+                }
 
-            .price {
-              font-weight: 600;
-              margin: 0;
-              padding: 4px 0;
-              font-size: 24px;
-              color: #000;
+                h4 {
+                  padding: 4px 8px;
+                  margin: 0;
+                }
+              }
 
-              span {
-                font-size: 14px;
-                line-height: 16px;
-                color: #8c8c8c;
-                font-weight: 400;
+              .priceSection {
+                min-height: 56px;
+
+                .price {
+                  font-weight: 600;
+                  margin: 0;
+                  padding: 4px 0;
+                  font-size: 24px;
+                  color: #000;
+
+                  span {
+                    font-size: 14px;
+                    line-height: 16px;
+                    color: #8c8c8c;
+                    font-weight: 400;
+                  }
+                }
+
+                .mrp {
+                  font-size: 14px;
+                  line-height: 16px;
+                  color: #8c8c8c;
+                  text-decoration: line-through;
+                  padding: 0;
+                  margin: 0;
+                }
               }
             }
 
-            .mrp {
-              font-size: 14px;
+            .currentPlan {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 12px;
               line-height: 16px;
-              color: #8c8c8c;
-              text-decoration: line-through;
-              padding: 0;
-              margin: 0;
+              padding: 4px 6px;
+              border-radius: 4px;
+              background: #ccefe0;
+              color: #135439 !important;
+              span {
+                color: #135439 !important;
+              }
+            }
+            .suggestedPlan {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 12px;
+              line-height: 16px;
+              padding: 4px 6px;
+              border-radius: 4px;
+              background: #e3d0ff;
+              color: #3f1b73 !important;
+              span {
+                color: #3f1b73 !important;
+              }
             }
           }
 

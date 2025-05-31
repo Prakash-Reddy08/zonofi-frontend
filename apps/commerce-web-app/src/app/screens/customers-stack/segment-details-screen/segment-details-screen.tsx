@@ -50,6 +50,7 @@ export const SegmentDetailsScreen: React.FC = () => {
     handleKeyEnter,
     onClearSearch,
     isSearchEntered,
+    getMetricOperator,
   } = useSegmentDetails();
 
   const getColumnData = () => {
@@ -163,7 +164,7 @@ export const SegmentDetailsScreen: React.FC = () => {
             ) : segmentCustomersData?.data?.length === 0 ||
               fromSegmentCreation ? (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoFilteredResults}
+                imageUrl={SHARED_PNGS.FilterIconLarge}
                 heading={'No Filters Applied Yet!'}
                 text={
                   'Start by applying one or more filters to create your dynamic customer segment. Once filters are added, matching customers will appear here.'
@@ -225,7 +226,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                         width: '40%',
                       },
                     }}
-                    placeholder=""
+                    placeholder="Enter Name"
                     required={true}
                     customZoInputContainerTitle={{
                       paddingBottom: 2,
@@ -239,7 +240,7 @@ export const SegmentDetailsScreen: React.FC = () => {
 
                   <ZoInputTextArea
                     value={segmentDetailsState.description}
-                    placeholder={`Enter Text`}
+                    placeholder={`Enter Description`}
                     title="Description"
                     maxRows={4}
                     onChange={(e) => {
@@ -366,7 +367,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                             />
                             <ZoSelect
                               title=""
-                              value={`Last ${rules?.metricPeriod} Days`}
+                              value={
+                                rules?.metricPeriod &&
+                                !_.isEmpty(rules?.metricPeriod)
+                                  ? `Last ${rules?.metricPeriod} Days`
+                                  : ''
+                              }
                               options={
                                 metricOptions?.metrics?.[rules?.metricId]
                                   ?.metricDays ?? []
@@ -402,7 +408,11 @@ export const SegmentDetailsScreen: React.FC = () => {
                             >
                               <ZoSelect
                                 title=""
-                                value={rules?.operator}
+                                value={
+                                  rules?.operator && !_.isEmpty(rules?.operator)
+                                    ? getMetricOperator(rules?.operator)
+                                    : ''
+                                }
                                 options={
                                   metricOptions?.metrics?.[rules?.metricId]
                                     ?.metricOperator ?? []
@@ -442,9 +452,6 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   inputFieldProps={{
                                     name: 'metricValue',
                                     value: rules?.metricValue,
-                                    style: {
-                                      backgroundColor: '#fff'
-                                    },
                                     onChange: (e) => {
                                       const filteredSegments =
                                         segmentDetailsState?.segmentRules?.map(
@@ -468,7 +475,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         filteredSegments
                                       );
                                     },
-                              
+
                                     type: 'number',
                                   }}
                                   min={1}
@@ -477,6 +484,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onFocus={() => {}}
                                   onBlur={() => {}}
                                   placeholder=""
+                                  containerStyles={{ backgroundColor: '#fff' }}
                                   customZoInputContainerTitle={{
                                     paddingBottom: '2px',
                                     fontWeight: 500,
@@ -594,7 +602,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                         variant="outlined"
                         startIcon={
                           <img
-                            src={SHARED_SVGS.AddCircleIconBlue}
+                            src={SHARED_SVGS.AddCircle}
                             width={18}
                             height={18}
                             alt=""
@@ -642,11 +650,10 @@ export const SegmentDetailsScreen: React.FC = () => {
                     <Button
                       variant="outlined"
                       startIcon={
-                        <img
-                          src={SHARED_SVGS.AddCircleIconBlue}
+                        <SHARED_SVGS.AddCircleUnfilled
                           width={18}
                           height={18}
-                          alt=""
+                          color="#33a7e8"
                         />
                       }
                       onClick={() => {
@@ -699,7 +706,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                           backgroundColor: '#F5F5F5',
                           border: '1px solid #D9D9D9',
                           padding: '4px 8px',
-                          borderRadius: '4px'
+                          borderRadius: '4px',
                         }}
                       />
                       {segmentDetailsState?.segmentRules?.length !==

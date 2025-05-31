@@ -2,16 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { GetString, ZoButton } from '@zonofi/zo-components';
 import './planYourBusiness.scss';
 import {
+  getWorkspace,
   Plan,
+  PlanAndSubscriptionDetails,
+  UpgradePlanResponse,
+  useAppSelector,
+  useLazyGetBillingAndPlanDetailsQuery,
   useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 import { Slider } from '../../../slider/slider';
+import moment from 'moment';
 // import { ErrorToast } from '../components';
 
 interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
+  updatePlanAPIResponse: any;
   //   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
   //   onError: () => void;
   //   onUpdateValue: (key: string, value: string) => void;
@@ -68,7 +75,7 @@ const plans = [
     contentBold: 'Includes 6600 orders per quarter.',
     content:
       ' Ideal for high-volume businesses. Get the best value with bulk order handling and high credit inclusion.',
-    zoButton: 'Buy Now',
+    zoButton: 'Go Pro Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹15 / Order received',
     planTextTwo: 'Includes ₹2000 WhatsApp Credits',
@@ -92,6 +99,7 @@ const plans = [
 
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
+  updatePlanAPIResponse,
   //   onError,
   //   errorObj,
   //   closeErrorToast,
@@ -99,6 +107,13 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
   >(undefined);
+
+  const [suggestedPlan, setSuggestedPlan] = useState<string>('On_Demand');
+
+  const workspaceData = useAppSelector(getWorkspace);
+
+  const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
+    useLazyGetBillingAndPlanDetailsQuery();
 
   // TODO : Plan Details API integration
   // const [plans, setPlans] = useState<Plan[]>([]);
@@ -115,9 +130,41 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
     return `${Math.round(value).toFixed(0)}`;
   };
 
+  const handleSuggestPlan = (ordersPerQuarter: number) => {
+    if (ordersPerQuarter < 2_000) {
+      setselectedPlanBusiness('On_Demand');
+      setSuggestedPlan('On_Demand');
+    } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
+      setselectedPlanBusiness('Prepaid_Basic');
+      setSuggestedPlan('Prepaid_Basic');
+    } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
+      setselectedPlanBusiness('Prepaid_Pro');
+      setSuggestedPlan('Prepaid_Pro');
+    } else {
+      setselectedPlanBusiness('Custom_Pricing');
+      setSuggestedPlan('Custom_Pricing');
+    }
+  };
+
+  const getCreditAndBillilngAPICall = () => {
+    getCreditAndBillilngAPI({
+      sellerWorkspaceId: workspaceData.id,
+    });
+  };
+
+  useEffect(() => {
+    getCreditAndBillilngAPICall();
+  }, []);
+
   useEffect(() => {
     getBusinessPlanDetailsAPI();
   }, []);
+
+  useEffect(() => {
+    if (ordersPerQuarter && ordersPerQuarter > 0) {
+      handleSuggestPlan(ordersPerQuarter);
+    }
+  }, [ordersPerQuarter]);
 
   // useEffect(() => {
   //   if (getBusinessPlanDetailsAPIResponse?.isSuccess && getBusinessPlanDetailsAPIResponse?.data?.plans.length > 0) {
@@ -148,7 +195,14 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               Plan Valid Till
             </span>
             <span className="primary-font-semibold plan-details-section-item-bottom">
-              31 Mar 2025 (5 days)
+              {getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+                ?.subscription?.currentTermEndsAt
+                ? moment(
+                    getCreditAndBillilngAPIResponse?.data
+                      ?.planAndSubscriptionDetails?.subscription
+                      ?.currentTermEndsAt || ''
+                  ).format('DD MMM YYYY')
+                : '-'}
             </span>
           </div>
           <div className="plan-details-section-item">
@@ -164,7 +218,10 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               Bill Amount
             </span>
             <span className="primary-font-semibold plan-details-section-item-bottom">
-              ₹20,000
+              {
+                getCreditAndBillilngAPIResponse?.data
+                  ?.planAndSubscriptionDetails?.subscription?.amount
+              }
             </span>
           </div>
           <Button
@@ -215,16 +272,31 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                   onClick={() => setselectedPlanBusiness(plan.id)}
                 >
                   <div className="planList">
-                    <div className="titlePlan">
-                      <h3 className="primary-font-bold">{plan.title}</h3>
-                      {plan.titlePlan && <h4>{plan.titlePlan}</h4>}
-                    </div>
-                    <div className="priceSection">
-                      <p className="price primary-font-semibold">
-                        {plan.price}{' '}
-                        {plan.priceText && <span>{plan.priceText}</span>}
-                      </p>
-                      {plan.mrp && <p className="mrp">{plan.mrp}</p>}
+                    <div className="planListHeader">
+                      <div className="titlePlanContainer">
+                        <div className="titlePlan">
+                          <h3 className="primary-font-bold">{plan.title}</h3>
+                        </div>
+                        <div className="priceSection">
+                          <p className="price primary-font-semibold">
+                            {plan.price}{' '}
+                            {plan.priceText && <span>{plan.priceText}</span>}
+                          </p>
+                          {plan.mrp && <p className="mrp">{plan.mrp}</p>}
+                        </div>
+                      </div>
+                      {index === 0 && (
+                        <GetString
+                          text="Current Plan"
+                          className="currentPlan primary-font-semibold"
+                        />
+                      )}
+                      {index !== 0 && suggestedPlan === plan?.id && (
+                        <GetString
+                          text="Suggested Plan"
+                          className="suggestedPlan primary-font-semibold"
+                        />
+                      )}
                     </div>
                     <p className="desc">
                       {plan.contentBold && <strong>{plan.contentBold}</strong>}
@@ -232,8 +304,17 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                     </p>
                     {plan.zoButton && (
                       <ZoButton
-                        label={plan.zoButton}
-                        onClick={(e) => {
+                        label={
+                          selectedPlanBusiness === plan?.id
+                            ? 'Chosse This Plan'
+                            : plan?.zoButton
+                        }
+                        disabled={selectedPlanBusiness !== plan?.id}
+                        isLoading={
+                          updatePlanAPIResponse?.isLoading &&
+                          selectedPlanBusiness === plan?.id
+                        }
+                        onClick={async (e) => {
                           // onUpdateValue('selectedPlan', plan.title);
                           // localStorage.setItem('selectedPlan', plan.title);
                           let planCode =
@@ -250,8 +331,23 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                             //       planCode,
                             //     };
                             //   });
-                            onSelect(planCode);
+                            await onSelect(planCode);
                           }
+                        }}
+                        style={{
+                          ...(selectedPlanBusiness === plan?.id
+                            ? {
+                                background:
+                                  'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
+                                color: '#fff',
+                              }
+                            : index === 0
+                            ? {
+                                background: 'transparent',
+                                color: '#454545',
+                                border: '1px solid #D9D9D9',
+                              }
+                            : { background: '#32A7E8', color: '#fff' }),
                         }}
                         className="sign-up-now-btn planBusiness"
                       />

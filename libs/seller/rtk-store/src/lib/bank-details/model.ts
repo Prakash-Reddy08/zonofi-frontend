@@ -199,4 +199,5 @@ export interface ConsumptionReport {
 export interface OrderConsumptionReport {
   sellerWorkspaceId: string;
   totalOrderCount: string;
+  amountSpent: string;
 }
