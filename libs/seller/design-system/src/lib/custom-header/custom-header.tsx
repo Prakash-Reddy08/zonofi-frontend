@@ -400,7 +400,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <Hoverable>
             {(isHovered) => (
-              <Tooltip title="Search">
+              <Tooltip title="Searchss">
                 <TouchableOpacity
                   style={[
                     {
@@ -975,6 +975,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     // @ts-ignore
     cursor: 'pointer',
+    marginLeft: 12,
   },
   margin: {
     marginHorizontal: 6,
