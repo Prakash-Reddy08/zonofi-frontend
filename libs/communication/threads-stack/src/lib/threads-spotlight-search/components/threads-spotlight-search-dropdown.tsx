@@ -126,7 +126,7 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
 
         <ZoButton
           startIcon={
-            <img src={SHARED_SVGS.AddCircleBlueIcon} alt="Add" height={25} />
+            <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" height={25} />
           }
           label={'Add Customer'}
           onClick={onAddNewCustomerClick}

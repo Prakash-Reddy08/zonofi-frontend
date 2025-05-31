@@ -443,7 +443,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                     name: 'metricValue',
                                     value: rules?.metricValue,
                                     style: {
-                                      backgroundColor: '#fff'
+                                      backgroundColor: '#fff',
                                     },
                                     onChange: (e) => {
                                       const filteredSegments =
@@ -468,7 +468,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         filteredSegments
                                       );
                                     },
-                              
+
                                     type: 'number',
                                   }}
                                   min={1}
@@ -594,7 +594,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                         variant="outlined"
                         startIcon={
                           <img
-                            src={SHARED_SVGS.AddCircleIconBlue}
+                            src={SHARED_SVGS.AddCircle}
                             width={18}
                             height={18}
                             alt=""
@@ -642,11 +642,10 @@ export const SegmentDetailsScreen: React.FC = () => {
                     <Button
                       variant="outlined"
                       startIcon={
-                        <img
-                          src={SHARED_SVGS.AddCircleIconBlue}
+                        <SHARED_SVGS.AddCircleUnfilled
                           width={18}
                           height={18}
-                          alt=""
+                          color="#33a7e8"
                         />
                       }
                       onClick={() => {
@@ -699,7 +698,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                           backgroundColor: '#F5F5F5',
                           border: '1px solid #D9D9D9',
                           padding: '4px 8px',
-                          borderRadius: '4px'
+                          borderRadius: '4px',
                         }}
                       />
                       {segmentDetailsState?.segmentRules?.length !==

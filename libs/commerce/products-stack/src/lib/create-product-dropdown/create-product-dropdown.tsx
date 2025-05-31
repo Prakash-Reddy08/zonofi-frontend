@@ -1,4 +1,10 @@
-import { CustomSvg, SHARED_SVGS, ThemeContext, finService, CustomBeacon } from '@zonofi/shared';
+import {
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+  finService,
+  CustomBeacon,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -8,7 +14,6 @@ import {
   getIsTourActive,
   isOpenDrawerProps,
   updateActiveTourTooltipIndex,
-  updateIsTourActive,
   useAppSelector,
   getUserData,
   getWorkspaceId,
@@ -87,11 +92,10 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         <Button
           variant="outlined"
           startIcon={
-            <img
-              src={SHARED_SVGS.AddCircleIconBlue}
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               width={18}
               height={18}
-              alt=""
             />
           }
           endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
