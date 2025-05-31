@@ -400,7 +400,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <Hoverable>
             {(isHovered) => (
-              <Tooltip title="Searchss">
+              <Tooltip title="Search">
                 <TouchableOpacity
                   style={[
                     {
