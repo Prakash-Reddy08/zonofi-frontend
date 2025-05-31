@@ -1,185 +1,187 @@
 .scheme-details-popup-container {
-    padding: 4px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  &-title {
+    font-family: 'Segoe-UI-semiBold';
+    font-size: 14px;
+    line-height: 20px;
+    color: #000000;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  &-text {
+    font-size: 12px;
+    line-height: 16px;
+    font-family: 'Segoe-UI';
+    color: #8c8c8c;
+  }
+  &-list {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  &-row {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    &-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    &-title {
+    gap: 2px;
+  }
+  &-label {
+    font-family: 'Segoe-UI';
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    color: #8c8c8c;
+  }
+  &-value {
+    font-size: 14px;
+    font-family: 'Segoe-UI';
+    display: flex;
+    align-items: center;
+    line-height: 20px;
+  }
+}
+
+.each-container-ele {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  padding: 8px;
+  gap: 8px;
+  margin-bottom: 8px;
+  &-qty {
+    display: flex;
+    flex-direction: column;
+    &-heading {
       font-family: 'Segoe-UI-semiBold';
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      color: #000000;
+    }
+    &-details {
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 20px;
+      color: #262626;
+      font-family: 'Segoe-UI';
+    }
+  }
+}
+
+.scheme-product-details-container {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  &-desc {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    &-sku {
+      font-family: 'Segoe-UI';
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 16px;
+      color: #595959;
+    }
+    &-text {
+      font-family: 'Segoe-UI-semiBold';
+      font-weight: 600;
       font-size: 14px;
       line-height: 20px;
       color: #000000;
     }
-    &-text {
-      font-size: 12px;
-      line-height: 16px;
+    &-tag {
+      display: inline-block;
+      padding: 2px 4px;
+      color: #000000;
+      border: 4px;
       font-family: 'Segoe-UI';
-      color: #8c8c8c;
+      background-color: #ceeaf9;
+      font-size: 14px;
+      width: fit-content;
+      border-radius: 4px;
+      line-height: 20px;
     }
-    &-list {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 12px;
-      justify-content: space-between;
-    }
-    &-row {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
+  }
+}
+
+.scheme-product-description {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  &-each {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     &-label {
       font-family: 'Segoe-UI';
       font-size: 12px;
-      font-weight: 400;
       line-height: 16px;
       color: #8c8c8c;
     }
-    &-value {
-      font-size: 14px;
+    &-amount {
+      color: #262626;
       font-family: 'Segoe-UI';
-      display: flex;
-      align-items: center;
+      font-size: 14px;
       line-height: 20px;
+      color: #262626;
     }
   }
-  
-  .each-container-ele {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    background-color: #f5f5f5;
-    border-radius: 6px;
-    padding: 8px;
-    gap: 8px;
-    margin-bottom: 8px;
-    &-qty {
-      display: flex;
-      flex-direction: column;
-      &-heading {
-        font-family: 'Segoe-UI-semiBold';
-        font-size: 12px;
-        font-weight: 600;
-        line-height: 16px;
-        color: #000000;
-      }
-      &-details {
-        font-weight: 400;
-        font-size: 14px;
-        line-height: 20px;
-        color: #262626;
-        font-family: 'Segoe-UI';
-      }
-    }
+}
+
+.scheme-details-all-cfa-consumer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  &-text {
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+    line-height: 20px;
+    color: #000000;
   }
-  
-  .scheme-product-details-container {
+}
+
+.each-scheme-cfa-customer-details {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+  &-list {
     display: flex;
-    gap: 16px;
-    align-items: center;
-    &-desc {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      &-sku {
-        font-family: 'Segoe-UI';
-        font-weight: 400;
-        font-size: 12px;
-        line-height: 16px;
-        color: #595959;
-      }
-      &-text {
-        font-family: 'Segoe-UI-semiBold';
-        font-weight: 600;
-        font-size: 14px;
-        line-height: 20px;
-        color: #000000;
-      }
-      &-tag {
-        display: inline-block;
-        padding: 2px 4px;
-        color: #000000;
-        border: 4px;
-        font-family: 'Segoe-UI';
-        background-color: #ceeaf9;
-        font-size: 14px;
-        width: fit-content;
-        border-radius: 4px;
-        line-height: 20px;
-      }
-    }
-  }
-  
-  .scheme-product-description {
-    display: flex;
-    gap: 12px;
-    justify-content: space-between;
-    &-each {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      &-label {
-        font-family: 'Segoe-UI';
-        font-size: 12px;
-        line-height: 16px;
-        color: #8c8c8c;
-      }
-      &-amount {
-        color: #262626;
-        font-family: 'Segoe-UI';
-        font-size: 14px;
-        line-height: 20px;
-        color: #262626;
-      }
-    }
-  }
-  
-  .scheme-details-all-cfa-consumer {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    &-text {
+    flex-direction: column;
+    &-name {
       font-family: 'Segoe-UI';
       font-size: 14px;
       line-height: 20px;
       color: #000000;
     }
   }
-  
-  .each-scheme-cfa-customer-details {
+  &-extra {
     display: flex;
-    align-items: center;
-    margin-bottom: 12px;
-    gap: 12px;
-    &-list {
-      display: flex;
-      flex-direction: column;
-      &-name {
-        font-family: 'Segoe-UI';
-        font-size: 14px;
-        line-height: 20px;
-        color: #000000;
-      }
-    }
-    &-extra {
-      display: flex;
-      gap: 4px;
-      &-code {
-        font-family: 'Segoe-UI';
-        font-size: 14px;
-        line-height: 20px;
-        color: #8c8c8c;
-      }
+    gap: 4px;
+    &-code {
+      font-family: 'Segoe-UI';
+      font-size: 14px;
+      line-height: 20px;
+      color: #8c8c8c;
     }
   }
-  
-  .slabs-container {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  
+}
+
+.slabs-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

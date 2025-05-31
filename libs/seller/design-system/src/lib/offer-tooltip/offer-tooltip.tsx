@@ -22,6 +22,9 @@ import { Tooltip } from 'react-bootstrap';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import './offer-tooltip.scss';
+import { getToolTip } from '../tool-tip/tool-tip';
+import { BorderDotStyle } from '../border-dot-styles';
+
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
@@ -78,6 +81,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       const schemeResponseData = schemeResponse?.data;
       setSchemeData({
         id: schemeResponseData?.id,
+
         promotionType: schemeResponseData?.promotionType ?? '-',
         promotionCode: schemeResponseData?.promotionCode ?? '-',
         ptr: schemeResponseData?.ptr,
@@ -95,16 +99,24 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       value:
         schemeData?.promotionType === 'buy_x_get_y_free'
           ? 'Free Product'
-          : 'Discount',
+          : schemeData?.promotionType
+          ? 'Discount'
+          : '-',
       color:
         schemeData?.promotionType === 'buy_x_get_y_free'
           ? '#28a745'
-          : '#f08943',
-      icon: <img src={SVGS?.Free} alt="scheme-type" />,
+          : schemeData?.promotionType
+          ? '#f08943'
+          : '',
+      icon: schemeData?.promotionType ? (
+        <img src={SVGS?.Free} alt="scheme-type" />
+      ) : (
+        ''
+      ),
     },
     {
       label: 'Scheme Code',
-      value: schemeData?.promotionCode ?? '-',
+      value: schemeData?.promotionCode ? schemeData?.promotionCode : '-',
     },
     {
       label: 'Buying Price',
@@ -154,9 +166,13 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
 
   const offerAppliedView = () => (
     <div className="scheme-details-popup-container">
-      <span className="scheme-details-popup-container-title">
-        Scheme Details
-      </span>
+      {schemeData?.promotionCode && (
+        <span className="scheme-details-popup-container-title">
+          <span>{schemeData?.promotionCode}</span>
+          <span> {schemeData && getToolTip(schemeData)}</span>
+        </span>
+      )}
+
       <div className="scheme-details-popup-container-list">
         {schemeDetailsListArr.map(({ label, value, color, icon }) => (
           <div className="scheme-details-popup-container-row" key={label}>
@@ -188,6 +204,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           {moment(schemeData?.endsAt).format('DD/MM/YYYY h:mm A')}
         </span>
       </div>
+      {<BorderDotStyle />}
       <div className="slabs-container">
         <span className="scheme-details-popup-container-label">Slabs</span>
         {updatedSlabs?.map((each) => {
@@ -253,7 +270,9 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         { backgroundColor: theme.primary },
         {
           padding: 16,
-          maxWidth: 280,
+          width: 390,
+          maxWidth: 390,
+          gap: 8,
         },
       ]}
     >
@@ -261,7 +280,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         <View
           style={{
             width: 200,
-            height: 300,
+            height: 200,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -269,23 +288,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           <LoadingSpinner size={'small'} />
         </View>
       ) : (
-        <>
-          <Text
-            style={[
-              { ...theme.fontConfig.bold, color: theme.filter.text },
-              { letterSpacing: 1, fontSize: 10 },
-            ]}
-          >
-            {offerMissed
-              ? 'WARNING'
-              : `SCHEME APPLIED - ${
-                  schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
-                    ? 'FREE PRODUCT'
-                    : 'DISCOUNT'
-                }`}
-          </Text>
-          {offerMissed ? offerNotAppliedView() : offerAppliedView()}
-        </>
+        // eslint-disable-next-line react/jsx-no-useless-fragment
+        <>{offerMissed ? offerNotAppliedView() : offerAppliedView()}</>
       )}
     </View>
   );

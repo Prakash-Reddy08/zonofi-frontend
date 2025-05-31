@@ -208,7 +208,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           <>
             <SchemeDrawerHeader
               closeDrawer={onClose}
-              schemeName={response?.data?.promotionCode}
+              schemeName={response?.data?.name}
               schemeDetails={response?.data}
               editScheme={onClickEdit}
             />

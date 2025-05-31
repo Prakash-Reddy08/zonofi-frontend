@@ -573,6 +573,8 @@ import CloseIconSmallGrey from './svgs/close-small-grey.svg';
 import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
+import AllCfa from './svgs/all-cfa.svg';
+import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
 import BusinessContact from './pngs/business-contact.png';
 import PersonalContact from './pngs/personal-contact.png';
@@ -1161,6 +1163,8 @@ export const SHARED_SVGS = {
   Filter,
   CustomersIconNew,
   RefreshIconBlue,
+  AllCfa,
+  AllCustomers,
   FolderClosed,
 };
 
