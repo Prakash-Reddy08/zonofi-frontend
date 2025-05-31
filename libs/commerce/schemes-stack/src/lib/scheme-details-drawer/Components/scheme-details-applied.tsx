@@ -35,14 +35,16 @@ export const SchemeDetailsApplied: React.FC<schemeDetailsApplied> = ({
             {item?.supplierName || item?.companyName}
           </span>
           <div className="each-scheme-cfa-customer-details-extra">
-            <span className="each-scheme-cfa-customer-details-extra-code">
-              Code: {item?.cfaCode || item?.customerCode}
-            </span>
-            {type !== 'cfa' && (
+            <span className="each-scheme-cfa-customer-details-extra-pair">
               <span className="each-scheme-cfa-customer-details-extra-code">
-                . {item?.mobileNo}
+                Code: {item?.cfaCode || item?.customerCode}
               </span>
-            )}
+              {type !== 'cfa' && (
+                <span className="each-scheme-cfa-customer-details-extra-code">
+                  . {item?.mobileNo}
+                </span>
+              )}
+            </span>
           </div>
         </div>
       </div>
@@ -64,22 +66,26 @@ export const SchemeDetailsApplied: React.FC<schemeDetailsApplied> = ({
     }
   };
 
-  const renderHeaderRightContainer = (img: string, text: string,length:number=0) => {
+  const renderHeaderRightContainer = (
+    img: string,
+    text: string,
+    length: number = 0
+  ) => {
     return (
       <span className="scheme-details-header-image-container">
         <span>
           <img src={img} alt="allcfa" />
         </span>
         <span className="scheme-details-header-image-container-text">
-         {length>0 && length} {text}
+          {length > 0 && length} {text}
         </span>
       </span>
     );
   };
 
   const renderHeaderRight = () => {
-    const selectedCfaLength=schemeDetails?.cfaDetails?.length
-    const selectedCustomerLength=schemeDetails?.customersRes?.length
+    const selectedCfaLength = schemeDetails?.cfaDetails?.length;
+    const selectedCustomerLength = schemeDetails?.customersRes?.length;
     switch (schemeDetails?.schemeappliedStatus as string) {
       case 'AllCfa':
         return renderHeaderRightContainer(SHARED_SVGS?.AllCfa, "All CFA's");
@@ -89,11 +95,18 @@ export const SchemeDetailsApplied: React.FC<schemeDetailsApplied> = ({
           'All Customers'
         );
       case 'SelectedCfa':
-       
-        return renderHeaderRightContainer(SHARED_SVGS?.AllCfa, "CFA's",selectedCfaLength)
-        
+        return renderHeaderRightContainer(
+          SHARED_SVGS?.AllCfa,
+          "CFA's",
+          selectedCfaLength
+        );
+
       case 'SelectedCustomers':
-        return renderHeaderRightContainer(SHARED_SVGS?.AllCustomers, "Customers",selectedCustomerLength)
+        return renderHeaderRightContainer(
+          SHARED_SVGS?.AllCustomers,
+          'Customers',
+          selectedCustomerLength
+        );
       default:
         return;
     }

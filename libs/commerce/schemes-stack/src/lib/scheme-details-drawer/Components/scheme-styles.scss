@@ -227,6 +227,10 @@
   &-extra {
     display: flex;
     gap: 4px;
+    &-pair{
+      display: inline-block;
+      white-space: nowrap;
+    }
     &-code {
       font-family: 'Segoe-UI';
       font-size: 14px;
