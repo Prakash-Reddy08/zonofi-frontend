@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-// eslint-disable-next-line @nx/enforce-module-boundaries
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { InputText, SHARED_SVGS, ThemeContext, Tooltip } from '@zonofi/shared';
 import {
@@ -9,7 +8,6 @@ import {
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
   useLazyGetChannelMembersSentInviteQuery,
-  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../assets';
 import { Avatar } from '@zonofi/chats-web';
@@ -51,11 +49,9 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     DropDownOptionProps[]
   >([]);
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
-  const [customerListReq, customerListRes] =
-    useLazyGetCustomerListSearchQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
-  const { customerId = '' } = channel || {};
+  const { customerId = '', customerInfo } = channel || {};
   const [assignTeamMemberReq] = useAssignTeamMemberOrCustomerMutation();
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const [fetchTeamMembers, teamMembersResponse] =
@@ -165,27 +161,10 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     });
   };
 
-  const customerPayload = {
-    workspaceId: workspaceId,
-    includeCustomerGroupAssignments: 1,
-    includeWorkspaceMembers: 1,
-    searchKey: '',
-    inviteId: [customerId],
-    includeTeamCustomersMapping: true,
-  };
-
   useEffect(() => {
-    if (customerId) {
-      customerListReq(customerPayload);
-    }
-  }, [customerId, showDropDown]);
-
-  useEffect(() => {
-    if (customerListRes?.isSuccess) {
+    if (customerInfo) {
       const customerIds =
-        customerListRes?.data?.customers?.[0]?.teamCustomers?.map(
-          (item) => item.id
-        ) || [];
+        customerInfo?.teamMembers?.map((item) => item.id) || [];
 
       const UpdatedData = channelData.map((item) => ({
         ...item,
@@ -216,7 +195,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
             : selectedMemberCount - 1,
       });
     }
-  }, [customerListRes]);
+  }, [customerInfo]);
 
   useEffect(() => {
     const handleResize = () => {

@@ -1,145 +1,113 @@
 import React from 'react';
 import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
-import PhoneIcon from '@mui/icons-material/Phone';
-import PersonIcon from '@mui/icons-material/Person';
-import Button from '@mui/material/Button';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import { SHARED_PNGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { useGetCurrentChannelData } from '@zonofi/chats-common';
+import './identify-customer.scss';
+import { ZoButton } from '@zonofi/zo-components';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useOrgsUpdateCustomersMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface IdentificationConfirmationModalProps {
   open: boolean;
-  phone: string;
   onClose: () => void;
   onAddBusiness: () => void;
-  onAddPersonal: () => void;
 }
 
 export const IdentificationConfirmationModal: React.FC<
   IdentificationConfirmationModalProps
-> = ({ open, phone, onClose, onAddBusiness, onAddPersonal }) => (
-  <Dialog
-    open={open}
-    onClose={onClose}
-    maxWidth="md"
-    PaperProps={{ style: { borderRadius: 16, minWidth: 500 } }}
-  >
-    <DialogTitle
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        pb: 0,
+> = ({ open, onClose, onAddBusiness }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { customerDetails, customerId = '' } = useGetCurrentChannelData();
+  const [updateCustomer, response] = useOrgsUpdateCustomersMutation();
+
+  const onAddToArchive = () => {
+    updateCustomer({
+      workspaceId,
+      inviteId: customerId,
+      body: {
+        inviteId: customerId,
+        phone: customerDetails?.telephone || '',
+        customerDetails: { isArchive: true },
+      },
+    });
+    onClose();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      PaperProps={{
+        style: { borderRadius: 8, padding: 24, gap: 20 },
       }}
     >
-      <Typography variant="h6" fontWeight={600}>
-        Identify customer !
-      </Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <PhoneIcon sx={{ color: '#3da6e8' }} />
-        <Typography variant="subtitle1" fontWeight={500} sx={{ color: '#222' }}>
-          {phone}
-        </Typography>
-        <IconButton onClick={onClose} size="small" sx={{ ml: 1 }}>
-          <CloseIcon sx={{ color: '#e74c3c' }} />
-        </IconButton>
-      </Box>
-    </DialogTitle>
-    <DialogContent sx={{ pt: 2, pb: 3 }}>
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 4,
-          justifyContent: 'center',
-          alignItems: 'stretch',
-          mt: 2,
-        }}
-      >
+      <div className="identify-customer-modal-header">
+        <div className="primary-font-semibold seller-font-size-sub-heading">
+          Identify customer !
+        </div>
+        <div className="identify-customer-modal-header-phone-box">
+          <div className="identify-customer-modal-header-phone-icon">
+            <SHARED_SVGS.PhoneIcon color="#262626" height={16} width={16} />
+          </div>
+
+          <div className="primary-font-regular seller-font-size-medium">
+            {`+${customerDetails?.telephone.slice(
+              1,
+              3
+            )}-${customerDetails?.telephone.slice(3)}`}
+          </div>
+          <SHARED_SVGS.CloseFilled
+            color="#DD360C"
+            height={18}
+            width={18}
+            onClick={onClose}
+          />
+        </div>
+      </div>
+      <div className="identify-customer-modal-content">
         {/* Business Customer */}
-        <Box
-          sx={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            border: '1px solid #e0e0e0',
-            borderRadius: 10,
-            p: 3,
-            minWidth: 220,
-          }}
-        >
-          <img src={SHARED_PNGS.BusinessContact} alt="business" />
-          <Typography variant="subtitle1" fontWeight={600} sx={{ mt: 1 }}>
-            Business Customer
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{ color: '#666', textAlign: 'center', mt: 1, mb: 2 }}
-          >
-            Save as a business contact in your database.
-          </Typography>
-          <Button
-            variant="outlined"
-            startIcon={<PersonIcon />}
-            sx={{
-              color: '#2196f3',
-              borderColor: '#2196f3',
-              borderRadius: 6,
-              fontWeight: 500,
-              textTransform: 'none',
-              px: 3,
-              py: 1.2,
-            }}
-            onClick={onAddBusiness}
-          >
-            Add Customer
-          </Button>
-        </Box>
+        <div className="identify-customer-modal-option">
+          <div>
+            <img src={SHARED_PNGS.BusinessContact} alt="business" />
+            <div className="primary-font-semibold seller-font-size-medium">
+              Business Customer
+            </div>
+            <div className="primary-font-regular seller-font-size-regular">
+              Save as a business contact in your database.
+            </div>
+          </div>
+          <ZoButton
+            variant="primary"
+            label={'Add Customer'}
+            onClick={() => {}}
+            startIcon={<SHARED_SVGS.AddCircleUnfilled />}
+            className="primary-font-semibold"
+          />
+        </div>
         {/* Personal Customer */}
-        <Box
-          sx={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            border: '1px solid #e0e0e0',
-            borderRadius: 10,
-            p: 3,
-            minWidth: 220,
-          }}
-        >
-          <img src={SHARED_PNGS.PersonalContact} alt="personal" />
-          <Typography variant="subtitle1" fontWeight={600} sx={{ mt: 1 }}>
-            Personal Customer
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{ color: '#666', textAlign: 'center', mt: 1, mb: 2 }}
-          >
-            This customer will be added to your archived customers.
-          </Typography>
-          <Button
-            variant="outlined"
-            startIcon={<PersonIcon />}
-            sx={{
-              color: '#2196f3',
-              borderColor: '#2196f3',
-              borderRadius: 6,
-              fontWeight: 500,
-              textTransform: 'none',
-              px: 3,
-              py: 1.2,
-            }}
-            onClick={onAddPersonal}
-          >
-            Add to Archive
-          </Button>
-        </Box>
-      </Box>
-    </DialogContent>
-  </Dialog>
-);
+        <div className="identify-customer-modal-option">
+          <div>
+            <img src={SHARED_PNGS.PersonalContact} alt="personal" />
+            <div className="primary-font-semibold seller-font-size-medium">
+              Personal Customer
+            </div>
+            <div className="primary-font-regular seller-font-size-regular">
+              This customer will be added to your archived customers.
+            </div>
+          </div>
+          <ZoButton
+            variant="secondary"
+            label={'Add to Archive'}
+            onClick={onAddToArchive}
+            startIcon={<SHARED_SVGS.FolderClosed />}
+            className="primary-font-semibold"
+          />
+        </div>
+      </div>
+    </Dialog>
+  );
+};

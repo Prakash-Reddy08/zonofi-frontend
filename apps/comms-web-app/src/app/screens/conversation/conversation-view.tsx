@@ -67,6 +67,7 @@ interface ConversationProps {
   isBackShow?: boolean;
   listRef?: React.MutableRefObject<HTMLDivElement | null>;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
+  onIdentifyPress?: () => void;
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
@@ -74,12 +75,18 @@ export const ConversationView: React.FC<ConversationProps> = ({
   isBackShow,
   listRef,
   listRefGroupMessages,
+  onIdentifyPress = () => {},
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
   const navigate = useNavigate();
-  const { channelId, sellerWorkspaceId, customerId, channelName } =
-    useGetCurrentChannelData();
+  const {
+    channelId,
+    sellerWorkspaceId,
+    customerId,
+    channelName,
+    customerDetails,
+  } = useGetCurrentChannelData();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
   const [fetchOrderAPI, fetchOrderAPIResponse] = useGetOrderDetailsMutation();
@@ -95,6 +102,12 @@ export const ConversationView: React.FC<ConversationProps> = ({
     getChannelUnreadMesssageCount(channel)
   );
   const loggedInUser = useGetLoggedInUserType();
+  const showIdentify = useMemo(() => {
+    const { segments = [] } = customerDetails || {};
+    return segments.some(
+      ({ channelName }) => channelName === 'Newly acquired leads'
+    );
+  }, [customerDetails]);
 
   const onCloseModal = () => {
     dispatch(
@@ -400,7 +413,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
         }
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
-        belowHeaderBanner={<IdentifyCustomerBanner onIdentify={() => {}} />}
+        belowHeaderBanner={
+          showIdentify ? (
+            <IdentifyCustomerBanner onIdentify={onIdentifyPress} />
+          ) : undefined
+        }
       />
       <ChatActionDrawer />
       <ForwardMessage
