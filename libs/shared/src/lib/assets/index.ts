@@ -575,6 +575,8 @@ import CloseIconSmallGrey from './svgs/close-small-grey.svg';
 import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
+import AllCfa from './svgs/all-cfa.svg';
+import AllCustomers from './svgs/all-customer.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1160,6 +1162,8 @@ export const SHARED_SVGS = {
   Filter,
   CustomersIconNew,
   RefreshIconBlue,
+  AllCfa,
+  AllCustomers,
 };
 
 export * from './svgs/sidebar-icons';

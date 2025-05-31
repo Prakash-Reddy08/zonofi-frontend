@@ -23,7 +23,8 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import './offer-tooltip.scss';
 import { getToolTip } from '../tool-tip/tool-tip';
-import BorderDotStyle from '../border-dot-styles/border-dot-style';
+import { BorderDotStyle } from '../border-dot-styles';
+
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {

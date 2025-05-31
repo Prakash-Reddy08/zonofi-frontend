@@ -1,5 +1,5 @@
 import { GetScheme } from '@zonofi/seller-rtk-store';
-import { Avatar, SHARED_PNGS } from '@zonofi/shared';
+import { Avatar, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
 interface schemeDetailsApplied {
@@ -64,16 +64,36 @@ export const SchemeDetailsApplied: React.FC<schemeDetailsApplied> = ({
     }
   };
 
+  const renderHeaderRightContainer = (img: string, text: string,length:number=0) => {
+    return (
+      <span className="scheme-details-header-image-container">
+        <span>
+          <img src={img} alt="allcfa" />
+        </span>
+        <span className="scheme-details-header-image-container-text">
+         {length>0 && length} {text}
+        </span>
+      </span>
+    );
+  };
+
   const renderHeaderRight = () => {
+    const selectedCfaLength=schemeDetails?.cfaDetails?.length
+    const selectedCustomerLength=schemeDetails?.customersRes?.length
     switch (schemeDetails?.schemeappliedStatus as string) {
       case 'AllCfa':
-        return <span>All CFA's</span>;
+        return renderHeaderRightContainer(SHARED_SVGS?.AllCfa, "All CFA's");
       case 'AllCustomers':
-        return <span>All Customers</span>;
+        return renderHeaderRightContainer(
+          SHARED_SVGS?.AllCustomers,
+          'All Customers'
+        );
       case 'SelectedCfa':
-        return <span>{schemeDetails?.cfaDetails?.length} CFA's</span>;
+       
+        return renderHeaderRightContainer(SHARED_SVGS?.AllCfa, "CFA's",selectedCfaLength)
+        
       case 'SelectedCustomers':
-        return <span>{schemeDetails?.customersRes?.length} Customers</span>;
+        return renderHeaderRightContainer(SHARED_SVGS?.AllCustomers, "Customers",selectedCustomerLength)
       default:
         return;
     }

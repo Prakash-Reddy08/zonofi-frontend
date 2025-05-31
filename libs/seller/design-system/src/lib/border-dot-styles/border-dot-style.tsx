@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 
-const BorderDotStyle: React.FC = () => {
+export const BorderDotStyle: React.FC = () => {
   return (
     <div >
       <Box
@@ -46,4 +46,3 @@ const BorderDotStyle: React.FC = () => {
   );
 };
 
-export default BorderDotStyle;

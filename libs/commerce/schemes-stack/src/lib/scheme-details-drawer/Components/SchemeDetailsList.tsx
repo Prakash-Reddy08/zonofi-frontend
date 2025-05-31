@@ -3,6 +3,10 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import moment from 'moment';
 
+import {
+  BorderDotStyle,
+} from '@zonofi/seller-design-system';
+
 interface SchemeDetailsListProps {
   schemeDetails: GetScheme | undefined;
 }
@@ -92,8 +96,9 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
           {moment(schemeDetails?.endsAt).format('DD/MM/YYYY h:mm A')}
         </span>
       </div>
+      <BorderDotStyle />
       <div className="slabs-container">
-        <span className="scheme-details-container-label">Slabs</span>
+        <span className="scheme-details-container-label">Slab(s)</span>
         {updatedSlabs?.map((each) => {
           return (
             <div className="each-container-ele">
