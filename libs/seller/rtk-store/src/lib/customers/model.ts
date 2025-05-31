@@ -1051,6 +1051,7 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
+  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {

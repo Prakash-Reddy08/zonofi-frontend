@@ -295,9 +295,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                                     variant="secondary"
                                     size="small"
                                     startIcon={
-                                      <img
-                                        src={SHARED_SVGS.AddCircleBlueIcon}
-                                      />
+                                      <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
                                     }
                                     onClick={() => {
                                       setOpenOptionsPopUp(!openOptionsPopUp);

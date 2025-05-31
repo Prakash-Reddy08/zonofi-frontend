@@ -284,7 +284,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   onClick={handleAddCondition}
                   label={'Add Condition'}
                   variant="secondary"
-                  startIcon={<img src={SHARED_SVGS.AddCircleBlueIcon} alt="" />}
+                  startIcon={<SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />}
                   className="message-bots-default-setting-body-add-condition-btn"
                 />
               </div>

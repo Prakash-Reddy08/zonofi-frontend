@@ -602,7 +602,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                         variant="outlined"
                         startIcon={
                           <img
-                            src={SHARED_SVGS.AddCircleIconBlue}
+                            src={SHARED_SVGS.AddCircle}
                             width={18}
                             height={18}
                             alt=""
@@ -650,11 +650,10 @@ export const SegmentDetailsScreen: React.FC = () => {
                     <Button
                       variant="outlined"
                       startIcon={
-                        <img
-                          src={SHARED_SVGS.AddCircleIconBlue}
+                        <SHARED_SVGS.AddCircleUnfilled
                           width={18}
                           height={18}
-                          alt=""
+                          color="#33a7e8"
                         />
                       }
                       onClick={() => {
