@@ -296,7 +296,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                   text={'Filter'}
                   fontSize="14px"
                   fontStyle="semibold"
-                  style={{lineHeight: '29px'}}
+                  style={{lineHeight: '20px'}}
                 />
 
                 <GetString

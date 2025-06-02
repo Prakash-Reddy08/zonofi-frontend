@@ -114,7 +114,7 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
             styles: { padding: '0px 16px' },
             font: 'semibold',
             borderRadius: '4px',
-            border: 'solid 1px #32A7E8',
+            border: 'solid 1.4px #32A7E8',
             width: '100%',
             height: '44px',
             fontColor: '#32A7E8',
