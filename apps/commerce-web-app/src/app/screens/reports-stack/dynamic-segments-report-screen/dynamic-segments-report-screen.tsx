@@ -1,14 +1,23 @@
 import React from 'react';
 import { useDynamicSegmentsReport } from './hooks/use-dynamic-segments-report';
-import { AllInclusiveTable } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import './dynamic-segments-report-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { DynamicSegments } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const DynamicSegmentsReportScreen: React.FC = () => {
   const {
     columns,
     data,
+    downloadSegmentClick,
+    isDownloading,
     onSegmentNameClick,
     onSelectpage,
     pagination,
@@ -29,8 +38,19 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
             {item?.segmentName || '-'}
           </span>
         ),
-        description: '',
+        description: item?.segmentDescription || '-',
         totalCustomers: item?.totalCustomers || 0,
+        actions: (
+          <ZoButton
+            onClick={() => {
+              downloadSegmentClick(item?.segmentId);
+            }}
+            label={''}
+            startIcon={<SHARED_SVGS.DownloadComponent width={20} height={20} />}
+            isLoading={isDownloading}
+            className="dynamic-segments-report-body-table-download"
+          />
+        ),
       };
     });
   };
@@ -42,33 +62,46 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
           Dynamic Segments Reports
         </span>
       </div>
-      <div className="dynamic-segments-report-body">
-        <div className="dynamic-segments-report-body-header">
-          <CustomHeader
-            left={[]}
-            right={['pagination']}
-            pagination={{
-              startRecord: pagination.startRecord,
-              endRecord: pagination.endRecord,
-              totalRecords: pagination.totalRecords,
-              setPageNo: setPageNo,
-              pageNo: pagination.pageNo,
-              lastPage: Math.ceil(
-                pagination.totalRecords / pagination.pageSize
-              ),
-              pageSize: pagination.pageSize,
-              setPageSize: onSelectpage,
+      {isEmpty(data) ? (
+        <div className="dynamic-segments-report-body">
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoReportsImage}
+            heading={'No Reports Available'}
+            text={'No data available for the selected date range'}
+            textContainerStyles={{
+              width: '570px',
             }}
           />
         </div>
-        <div className="dynamic-segments-report-body-table">
-          <AllInclusiveTable
-            data={getData(data) || []}
-            columns={columns}
-            wrapperClassName="dynamic-segments-table"
-          />
+      ) : (
+        <div className="dynamic-segments-report-body">
+          <div className="dynamic-segments-report-body-header">
+            <CustomHeader
+              left={[]}
+              right={['pagination']}
+              pagination={{
+                startRecord: pagination.startRecord,
+                endRecord: pagination.endRecord,
+                totalRecords: pagination.totalRecords,
+                setPageNo: setPageNo,
+                pageNo: pagination.pageNo,
+                lastPage: Math.ceil(
+                  pagination.totalRecords / pagination.pageSize
+                ),
+                pageSize: pagination.pageSize,
+                setPageSize: onSelectpage,
+              }}
+            />
+          </div>
+          <div className="dynamic-segments-report-body-table">
+            <AllInclusiveTable
+              data={getData(data) || []}
+              columns={columns}
+              wrapperClassName="dynamic-segments-table"
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
