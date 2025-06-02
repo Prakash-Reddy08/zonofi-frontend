@@ -46,7 +46,9 @@ export const useSegmentDetails = () => {
   const location = useLocation();
   const segmentId = location?.pathname?.includes('segments/')
     ? location?.pathname?.split('segments/')?.[1]
-    : location?.pathname?.includes('create') ? '' : location?.pathname?.split('segment/')?.[1];
+    : location?.pathname?.includes('create')
+    ? ''
+    : location?.pathname?.split('segment/')?.[1];
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -143,25 +145,24 @@ export const useSegmentDetails = () => {
     }
   }, [updateSegmentResponse]);
 
-
   const getMetricOperator = (val) => {
     switch (val) {
       case 'EQUAL':
-        return 'Equal to (=)'
+        return 'Equal to (=)';
       case 'GREATER':
-        return 'Greater Than(>)'
+        return 'Greater Than (>)';
       case 'LESS':
-        return 'Less Than(<)'
+        return 'Less Than (<)';
       case 'GREATER_EQUAL':
-        return 'Greater Than or Equal to (>=)'
+        return 'Greater Than or Equal to (>=)';
       case 'LESS_EQUAL':
-        return 'Less Than or Equal to (<=)'  
+        return 'Less Than or Equal to (<=)';
       case 'BETWEEN':
-        return 'In Between (-)'     
+        return 'In Between (-)';
       default:
         return '';
     }
-  }
+  };
 
   useEffect(() => {
     if (getAllMetricsReponse?.isSuccess && getAllMetricsReponse?.data) {
@@ -229,7 +230,7 @@ export const useSegmentDetails = () => {
   };
 
   useEffect(() => {
-    if (getSegmentByIdReponse?.data && getSegmentByIdReponse?.isSuccess ) {
+    if (getSegmentByIdReponse?.data && getSegmentByIdReponse?.isSuccess) {
       setSegmentDetailsState({
         name: getSegmentByIdReponse?.data?.name,
         description: getSegmentByIdReponse?.data?.description,
@@ -240,7 +241,9 @@ export const useSegmentDetails = () => {
             metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue: item?.metricValue,
-            metricName: metricOptions?.metricNames?.find((x) => x?.value === item?.metricId)?.label,
+            metricName: metricOptions?.metricNames?.find(
+              (x) => x?.value === item?.metricId
+            )?.label,
             sequence: item?.sequence,
             groupOperator: item?.groupOperator ?? 'AND',
           })
@@ -261,7 +264,17 @@ export const useSegmentDetails = () => {
   }, [getSegmentCustomerResponse]);
 
   const getPrimaryButtonStatus = () => {
-    return true;
+    return (
+      !_.isEmpty(segmentDetailsState?.name) &&
+      !_.isEmpty(segmentDetailsState?.description) &&
+      segmentDetailsState?.segmentRules?.every(
+        (item) =>
+          !_.isEmpty(item?.metricId) &&
+          !_.isEmpty(item?.metricPeriod) &&
+          !_.isEmpty(item?.metricValue) &&
+          !_.isEmpty(item?.operator)
+      )
+    );
   };
 
   const onSelectPage = (pageSize: number) => {
@@ -317,6 +330,6 @@ export const useSegmentDetails = () => {
     handleKeyEnter,
     onClearSearch,
     isSearchEntered: searchText?.length > 0,
-    getMetricOperator
+    getMetricOperator,
   };
 };
