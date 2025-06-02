@@ -1,22 +1,9 @@
-
-// import {authenticate, getEmailOtp, getIsAuthenticated, getOtp, updateLoginTime, updateUserInviteId, updateUserRoles, getUserData, logOut } from '@zonofi/seller-rtk-store/auth/slice';
-// import { dispatch } from '@zonofi/seller-rtk-store/root/store';
-// import { SignUpStepEnum } from '@zonofi/seller-rtk-store/onboarding/model';
-// import { useAppSelector } from '@zonofi/seller-rtk-store/root/store';
-// import { useCreateConfigSettingsMutation, useLazyGetConfigDetailsQuery } from '@zonofi/seller-rtk-store/config/api';
-// import  { useResendOTPMutation, useSendOTPMutation, useVerifyOTPMutation, useLazyGetUserPermissionsQuery, useGetMappedWorkspacesForSupportUserMutation} from '@zonofi/seller-rtk-store/auth/api';
-// import { useLazyGetWorkspaceQuery } from '@zonofi/seller-rtk-store/workspace/api';
-// import { getWorkspaceId } from '@zonofi/seller-rtk-store/workspace/slice';
-
 import {
   // Auth Slice
   authenticate,
   getEmailOtp,
   getIsAuthenticated,
   getOtp,
-  updateLoginTime,
-  updateUserInviteId,
-  updateUserRoles,
   getUserData,
   logOut,
 
@@ -40,21 +27,22 @@ import {
 
   // Workspace
   useLazyGetWorkspaceQuery,
-  getWorkspaceId
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
+import { SellerDetails } from '@zonofi/zo-types';
 
-
-import { ConfigModule, Hierarchy, OrderSplitBy, SellerDetails } from '@zonofi/zo-types';
-
-import { ALL_ROUTES,SUPER_ADMIN_ROUTES, SUPPORT_USER_ROUTES } from '@zonofi/shared/routes/routes';
+import {
+  ALL_ROUTES,
+  SUPER_ADMIN_ROUTES,
+  SUPPORT_USER_ROUTES,
+} from '@zonofi/shared/routes/routes';
 // import { finService } from '@zonofi/shared/finService'
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import moment from 'moment';
 import _ from 'lodash';
-
-
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -98,7 +86,7 @@ export const useSignUpNow = ({
   const [getMappedWorkspacesForSupportUser] =
     useGetMappedWorkspacesForSupportUserMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
-  
+
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -250,7 +238,22 @@ export const useSignUpNow = ({
         } else {
           onUpdateValue('emailId', loginVal || '');
         }
+        const encodedData = btoa(JSON.stringify(dataToTransfer));
+        localStorage.setItem('encodedData', encodedData);
         onOtpVerified();
+      } else if (isLoginScreen) {
+        // Encrypt sensitive data before redirect
+        const dataToTransfer = verifyOtpAPIResponse?.data;
+
+        // Simple base64 encoding (use proper encryption in production)
+        const encodedData = btoa(JSON.stringify(dataToTransfer));
+
+        // Store in localStorage for access in different flows
+        localStorage.setItem('authData', encodedData);
+        const baseUrl = getConfigValue('APP_ENDPOINT');
+
+        window.location.href = `${baseUrl}?data=${encodedData}`;
+        // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
   }, [verifyOtpAPIResponse]);
