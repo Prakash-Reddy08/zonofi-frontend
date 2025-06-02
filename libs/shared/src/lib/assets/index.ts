@@ -405,6 +405,7 @@ import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
 import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
+import AddCircleIcon from './svgs/add_circle.svg';
 import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
@@ -697,6 +698,7 @@ export const SHARED_SVGS = {
   SharedGrey: SharedGrey,
   DownArrowBlue: DownArrowBlue,
   AddCircleUnfilled: AddCircleUnfilled,
+  AddCircleIcon,
   DateIcon,
   DownloadHistory,
   ListView: ListView,
