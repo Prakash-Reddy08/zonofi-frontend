@@ -147,7 +147,7 @@ export const useDynamicSegmentsReportDetails = () => {
         sellerWorkspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
-        segmentId: segmentId,
+        segmentIds: [segmentId],
         startDate: moment(startDate).format('YYYY-MM-DD').toString(),
         endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       },
