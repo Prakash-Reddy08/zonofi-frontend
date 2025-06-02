@@ -11,6 +11,10 @@ import {
   MetricsData,
   GetSegmentCustomersRequest,
   GetSegmentCustomersResponse,
+  GetSegmentFilterdCustomersResponse,
+  GetSegmentFilterdCustomersRequest,
+  GetSegmentCustomersFiltersResponse,
+  GetSegmentCustomersFiltersRequest,
 } from './model';
 
 export const segmentsApi = Api.injectEndpoints({
@@ -85,6 +89,32 @@ export const segmentsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getSegmentFilterdCustomers: builder.mutation<
+      GetSegmentFilterdCustomersResponse,
+      GetSegmentFilterdCustomersRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/segment-membership/customers`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    getSegmentCustomersFilters: builder.mutation<
+      GetSegmentCustomersFiltersResponse,
+      GetSegmentCustomersFiltersRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/segment-membership/customers/filter`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -95,4 +125,6 @@ export const {
   useLazyGetSegmentByIdQuery,
   useUpdateSegmentMutation,
   useGetSegmentCustomersMutation,
+  useGetSegmentFilterdCustomersMutation,
+  useGetSegmentCustomersFiltersMutation,
 } = segmentsApi;

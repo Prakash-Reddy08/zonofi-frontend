@@ -41,6 +41,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
     icon: 'Principals',
     activePaths: [
       CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method,
+      CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.method,
       CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method,
       CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method,
       CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method,

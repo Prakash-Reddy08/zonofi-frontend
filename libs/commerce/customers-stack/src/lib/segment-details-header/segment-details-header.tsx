@@ -119,7 +119,7 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
             height: '44px',
             fontColor: '#32A7E8',
             backgroundColor: 'transparent',
-            disabled: !getPrimaryButtonStatus(),
+            disabled: false,
           }}
           buttonStyles={{ width: '36.2%' }}
           secondary={{
