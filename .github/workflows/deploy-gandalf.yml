@@ -103,8 +103,8 @@ jobs:
       - name: Publish Zono Digital QA
         if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'zono-digital'
         run: |
-          yarn publish-seller-web-app-${{ github.event.inputs.pod  }}:qa
+          yarn publish-gandalf-web-app-${{ github.event.inputs.pod  }}:qa
       - name: Publish Zono Digital PROD
         if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'zono-digital'
         run: |
-          yarn publish-seller-web-app-${{ github.event.inputs.pod  }}:prod
+          yarn publish-gandalf-web-app-${{ github.event.inputs.pod  }}:prod
