@@ -208,7 +208,7 @@ export const SegmentsScreen: React.FC = () => {
             isLoading: false,
             showEnterIcon: true,
             placeholderText:
-              'Search by Customer Name, Customer Code, Mobile Number',
+              'Search by Segment Name',
           }}
           SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
           extraJSXElements={
@@ -298,7 +298,6 @@ export const SegmentsScreen: React.FC = () => {
             columns={columns}
             data={getColumnData() || []}
             overrideCellWidth={true}
-            headerPaddingLeft={28}
             customStyles={{
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',

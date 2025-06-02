@@ -98,6 +98,8 @@ export interface DynamicSegmentState {
     metricId: string;
     metricName: string;
     metricPeriod: string;
+    valueFrom?: string;
+    valueTo?: string;
     operator: string;
     metricValue: string;
     sequence: number;
@@ -109,7 +111,7 @@ export interface GetSegmentCustomersRequest {
   sellerWorkspaceId: string;
   pageNo: number;
   pageSize: number;
-  segmentId: string;
+  segmentIds: string[];
   searchKey?: string;
 }
 
@@ -133,5 +135,55 @@ export interface GetSegmentCustomersResponse {
     averageInvoiceValue: string;
     routes: string;
     segments: string;
+  }[];
+}
+
+export interface GetSegmentFilterdCustomersResponse {
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  customers: {
+    customerId: string;
+    customerName: string;
+    customerCode: string;
+    customerFirmName: string;
+    routes: string;
+    segments: string;
+  }[];
+}
+export interface GetSegmentFilterdCustomersRequest {
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  rules: {
+    groupOperator?: string;
+    sourceColumn: string;
+    operator: string;
+    value: number[] | number;
+    period: number;
+  };
+  filters: {
+    routes: string[];
+    segments: string[];
+  };
+  searchKey: string;
+}
+
+export interface GetSegmentCustomersFiltersResponse {
+  routes: {
+    name: string;
+  }[];
+  segments: {
+    name: string;
+  }[];
+}
+export interface GetSegmentCustomersFiltersRequest {
+  sellerWorkspaceId: string;
+  rules: {
+    groupOperator: string;
+    sourceColumn: string;
+    operator: string;
+    value: number[] | number;
+    period: number;
   }[];
 }
