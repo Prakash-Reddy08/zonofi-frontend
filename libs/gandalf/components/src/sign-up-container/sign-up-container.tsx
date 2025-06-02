@@ -16,7 +16,7 @@ export const SignUpContainer: React.FC<any> = ({
   const isLoginScreen = location.pathname === '/login';
   return (
     <div className={`sign-up-container primary-font-regular ${customClass}`}>
-      <ZotokLogoComponent className="sign-up-container-img" />
+      {/* <ZotokLogoComponent className="sign-up-container-img" /> */}
       {children}
 
       {otpScreen && (

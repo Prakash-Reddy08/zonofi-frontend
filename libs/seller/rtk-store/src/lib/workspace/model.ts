@@ -1,4 +1,4 @@
-import { User } from '../auth';
+import { User } from '../auth/model';
 
 export interface Workspace {
   id: string;
