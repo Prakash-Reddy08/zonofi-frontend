@@ -1,7 +1,7 @@
 import React from 'react';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-// import {  ZoInputText } from '@zonofi/zo-components/input/zo-input-text/zo-input-text';
-// import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button'; 
+import {  ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button'; 
 
 import './sign-up-now.scss';
 import { useSignUpNow } from '@zonofi/gandalf-utilities';
@@ -71,41 +71,41 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
         </div>
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
-            <></>
-            // <ZoInputText
-            //   title={'Mobile Number / Email Id'}
-            //   name={'email'}
-            //   required={true}
-            //   startAdornment={isEmail ? '' : '+91'}
-            //   value={loginVal}
-            //   onBlur={(val: string) => {}}
-            //   focusInput={!showOtpInput}
-            //   disabled={showOtpInput}
-            //   error={inputErrors?.isError}
-            //   helperText={inputErrors?.errorMsg}
-            //   helperTextProps={{
-            //     style: {
-            //       color: '#DD360C',
-            //     },
-            //   }}
-            //   showIcon={inputErrors?.isError}
-            //   inputFieldProps={{
-            //     name: 'loginVal',
-            //     value: loginVal,
-            //     onChange: (e: { target: { value: string } }) => {
-            //       let value;
-            //       if (!isEmail) {
-            //         value = e.target.value.replace(/\D/g, '');
-            //       } else {
-            //         value = e.target.value;
-            //       }
-            //       console.log(errorMessage, value, '23 errorMessage');
-            //       inputErrors?.isError && validateInput(value);
-            //       setLoginVal(value);
-            //     },
-            //     maxLength: !isEmail ? 10 : undefined,
-            //   }}
-            // />
+            // <></>
+            <ZoInputText
+              title={'Mobile Number / Email Id'}
+              name={'email'}
+              required={true}
+              startAdornment={isEmail ? '' : '+91'}
+              value={loginVal}
+              onBlur={(val: string) => {}}
+              focusInput={!showOtpInput}
+              disabled={showOtpInput}
+              error={inputErrors?.isError}
+              helperText={inputErrors?.errorMsg}
+              helperTextProps={{
+                style: {
+                  color: '#DD360C',
+                },
+              }}
+              showIcon={inputErrors?.isError}
+              inputFieldProps={{
+                name: 'loginVal',
+                value: loginVal,
+                onChange: (e: { target: { value: string } }) => {
+                  let value;
+                  if (!isEmail) {
+                    value = e.target.value.replace(/\D/g, '');
+                  } else {
+                    value = e.target.value;
+                  }
+                  console.log(errorMessage, value, '23 errorMessage');
+                  inputErrors?.isError && validateInput(value);
+                  setLoginVal(value);
+                },
+                maxLength: !isEmail ? 10 : undefined,
+              }}
+            />
             
           )}
           {showOtpInput && (
@@ -138,17 +138,18 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   {errorMessage}
                 </span>
               )}
-              {/* <ZoButton
+              <ZoButton
                 onClick={onGenerateOtp}
                 isLoading={sendOtpAPIResponse?.isLoading}
                 label={'Generate OTP'}
+                style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold'}}
                 className="sign-up-now-btn primary-font-semibold"
                 disabled={
                   isEmail
                     ? isEmpty(loginVal)
                     : isEmpty(loginVal) && loginVal?.length !== 10
                 }
-              /> */}
+              />
             </>
           )}
           {showOtpInput && (
@@ -216,20 +217,20 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     Resend OTP in 0:00
                   </span>
                 )}
-                {/* <div
+                <ZoButton
                   onClick={resendOTPInput}
                   disabled={!resendEnabled}
                   label={'Resend OTP'}
                   className="resend-otp-btn primary-font-semibold"
                   variant="secondary"
-                /> */}
+                />
               </div>
               {errorMessage && (
                 <span className="error-message primary-font-semibold">
                   {showOtpInput && errorMessage}
                 </span>
               )}
-              {/* <ZoButton
+              <ZoButton
                 onClick={onVerifyOtp}
                 isLoading={
                   verifyOtpAPIResponse?.isLoading || isWorkspaceApiLoading
@@ -239,7 +240,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 disabled={
                   isEmpty(otpToLogin) || verifyOtpAPIResponse?.isLoading
                 }
-              /> */}
+              />
             </>
           )}
           {showOtpInput &&
