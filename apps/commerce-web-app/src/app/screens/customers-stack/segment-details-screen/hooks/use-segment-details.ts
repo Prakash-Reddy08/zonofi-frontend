@@ -79,6 +79,7 @@ export const useSegmentDetails = () => {
           metricPeriod: '',
           operator: '',
           metricValue: '',
+          metricName: '',
           sequence: 1,
           groupOperator: 'AND',
         },
@@ -228,7 +229,7 @@ export const useSegmentDetails = () => {
   };
 
   useEffect(() => {
-    if (getSegmentByIdReponse?.data && getSegmentByIdReponse?.isSuccess) {
+    if (getSegmentByIdReponse?.data && getSegmentByIdReponse?.isSuccess ) {
       setSegmentDetailsState({
         name: getSegmentByIdReponse?.data?.name,
         description: getSegmentByIdReponse?.data?.description,
@@ -239,13 +240,14 @@ export const useSegmentDetails = () => {
             metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue: item?.metricValue,
+            metricName: metricOptions?.metricNames?.find((x) => x?.value === item?.metricId)?.label,
             sequence: item?.sequence,
             groupOperator: item?.groupOperator ?? 'AND',
           })
         ),
       });
     }
-  }, [getSegmentByIdReponse]);
+  }, [getSegmentByIdReponse, metricOptions]);
 
   useEffect(() => {
     if (
