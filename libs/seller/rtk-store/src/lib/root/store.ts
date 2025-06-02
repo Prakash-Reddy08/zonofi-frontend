@@ -17,7 +17,9 @@ import { tripSlice } from '../trip';
 import { store as signupStore} from './signupStore';
 import autoMergeLevel2 from 'redux-persist/lib/stateReconciler/autoMergeLevel2';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-import createDebugger from 'redux-flipper';
+// import createDebugger from 'redux-flipper';
+
+
 
 
 const persistConfig = {
@@ -62,7 +64,7 @@ const pReducer = persistReducer(persistConfig, rootReducer);
 
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 if (__DEV__) {
-  middlewares.push(createDebugger());
+  // middlewares.push(createDebugger());
 }
 
 const reduxStore = configureStore({
