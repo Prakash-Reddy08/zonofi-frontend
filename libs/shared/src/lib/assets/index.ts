@@ -579,7 +579,7 @@ import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
 import BusinessContact from './pngs/business-contact.png';
 import PersonalContact from './pngs/personal-contact.png';
-
+import TickDoneCheckGreen from './svgs/tick-done-check-green.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1168,6 +1168,7 @@ export const SHARED_SVGS = {
   AllCfa,
   AllCustomers,
   FolderClosed,
+  TickDoneCheckGreen,
 };
 
 export * from './svgs/sidebar-icons';

@@ -46,7 +46,6 @@ import { AudienceContainer } from './audience-container';
 import { AssignSegmentsAndRoutes } from '@zonofi/seller-design-system';
 import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
-import { capitalize } from 'lodash';
 import { Radio } from '@mui/material';
 
 const DraggableMenuItem = ({
@@ -182,6 +181,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     setSelectedCustomers,
     handleRemoveCustomer,
     handleRemoveDynamicSegment,
+    addedAudienceToastState,
+    setAddedAudienceToastState,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -960,6 +961,12 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             type={'assign'}
             tab={0}
             onSave={({ selectedSegments, selectedRoutes }) => {
+              setAddedAudienceToastState({
+                displayToast: true,
+                toastMessage: `${
+                  [...selectedSegments, ...selectedRoutes].length
+                } Segments added successfully`,
+              });
               setSelectedSegments(
                 [...selectedSegments, ...selectedRoutes].map((item) => ({
                   id: item.id,
@@ -990,6 +997,13 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
             selectedDynamicSegments={selectedDynamicSegments}
             setSelectedDynamicSegments={setSelectedDynamicSegments}
+            onAddCustomer={(num) => {
+              if (num <= 0) return;
+              setAddedAudienceToastState({
+                displayToast: true,
+                toastMessage: `${num} Dynamic Segments added successfully`,
+              });
+            }}
           />
         </DrawerWrapperNew>
       )}
@@ -1017,8 +1031,24 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
             selectedCustomers={selectedCustomers}
             setSelectedCustomers={setSelectedCustomers}
+            onAddCustomer={(num) => {
+              if (num <= 0) return;
+              setAddedAudienceToastState({
+                displayToast: true,
+                toastMessage: `${num} Customers added successfully`,
+              });
+            }}
           />
         </DrawerWrapperNew>
+      )}
+
+      {addedAudienceToastState.displayToast && (
+        <div className="message-bot-custom-setting-toast">
+          <img src={SHARED_SVGS.TickDoneCheckGreen} alt="" />
+          <span className="primary-font-regular">
+            {addedAudienceToastState.toastMessage}
+          </span>
+        </div>
       )}
     </>
   );
