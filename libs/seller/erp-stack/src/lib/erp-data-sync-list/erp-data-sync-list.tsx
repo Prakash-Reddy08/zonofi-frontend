@@ -58,6 +58,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
   const ReloadBtn = () => {
     return (
       <div className="erp-refresh-btn">
+        <img src={SHARED_SVGS.RefreshIconBlue} />
         <span
           style={theme.fontConfig.semiBold}
           className="erp-refresh-text"

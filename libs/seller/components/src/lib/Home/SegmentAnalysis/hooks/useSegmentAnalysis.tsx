@@ -18,6 +18,15 @@ interface SegmentAnalysisHookProps {
   compare: boolean;
 }
 
+export type AppliedDrilldownDataByLevel = {
+  [key in SegmentDimension]?: {
+    [level: number]: {
+      id: string;
+      name: string;
+      value: string;
+    };
+  };
+};
 export const useSegmentAnalysis = ({
   selectedDate,
   compare,
@@ -88,6 +97,30 @@ export const useSegmentAnalysis = ({
         break;
     }
   };
+  const [appliedDrilldownDataByLevel, setAppliedDrilldownDataByLevel] =
+    useState<AppliedDrilldownDataByLevel>({
+      [SegmentDimension.CATEGORY]: {
+        0: {
+          id: SegmentDimension.CATEGORY,
+          name: SegmentDimension.CATEGORY,
+          value: '0',
+        },
+      },
+      [SegmentDimension.CUSTOMER]: {
+        0: {
+          id: SegmentDimension.CUSTOMER,
+          name: SegmentDimension.CUSTOMER,
+          value: '0',
+        },
+      },
+      [SegmentDimension.STATE]: {
+        0: {
+          id: SegmentDimension.STATE,
+          name: SegmentDimension.STATE,
+          value: '0',
+        },
+      },
+    });
   const fetchProducts = (id?: string) => {
     let filteredData = {};
     appliedFiltersData
@@ -246,6 +279,7 @@ export const useSegmentAnalysis = ({
       isError: productCategoryLinesResponse?.isError,
       defaultDrillDown,
       setDefaultDrillDown,
+      appliedDrilldownDataByLevel,
     },
     {
       segmentDimention: SegmentDimension.STATE,
@@ -261,6 +295,7 @@ export const useSegmentAnalysis = ({
       defaultDrillDown: districtLineDrillDown,
       setDefaultDrillDown: setDistrictLineDrillDown,
       initialData: stateDistrictResponse?.data,
+      appliedDrilldownDataByLevel,
     },
     {
       segmentDimention: SegmentDimension.CUSTOMER,
@@ -276,6 +311,7 @@ export const useSegmentAnalysis = ({
       defaultDrillDown: customerLineDrillDown,
       setDefaultDrillDown: setCustomerLineDrillDown,
       initialData: customerCategoryResponse?.data,
+      appliedDrilldownDataByLevel,
     },
   ];
   useEffect(() => {
@@ -285,8 +321,34 @@ export const useSegmentAnalysis = ({
     ) {
       if (productCategoryLinesResponse?.data?.length === 0) {
         fetchProducts();
+        setAppliedDrilldownDataByLevel((prev) => {
+          return {
+            ...prev,
+            [SegmentDimension.CATEGORY]: {
+              ...prev[SegmentDimension.CATEGORY],
+              1: {
+                id: SegmentDimension.CATEGORY,
+                name: SegmentDimension.CATEGORY,
+                value: '0',
+              },
+            },
+          };
+        });
       } else if (productCategoryLinesResponse?.data?.length === 1) {
         fetchProducts(productCategoryLinesResponse?.data[0]?.id);
+        setAppliedDrilldownDataByLevel((prev) => {
+          return {
+            ...prev,
+            [SegmentDimension.CATEGORY]: {
+              ...prev[SegmentDimension.CATEGORY],
+              1: {
+                id: productCategoryLinesResponse?.data[0]?.id,
+                name: productCategoryLinesResponse?.data[0]?.name,
+                value: productCategoryLinesResponse?.data[0]?.currPercent,
+              },
+            },
+          };
+        });
       }
     }
   }, [productCategoryLinesResponse]);
@@ -294,6 +356,19 @@ export const useSegmentAnalysis = ({
     if (!stateDistrictResponse?.isLoading && stateDistrictResponse?.isSuccess) {
       if (stateDistrictResponse?.data?.length === 1) {
         fetchDistrict(stateDistrictResponse?.data[0]?.id);
+        setAppliedDrilldownDataByLevel((prev) => {
+          return {
+            ...prev,
+            [SegmentDimension.STATE]: {
+              ...prev[SegmentDimension.STATE],
+              1: {
+                id: stateDistrictResponse?.data[0]?.id,
+                name: stateDistrictResponse?.data[0]?.name,
+                value: stateDistrictResponse?.data[0]?.currPercent,
+              },
+            },
+          };
+        });
       }
     }
   }, [stateDistrictResponse]);
@@ -304,6 +379,19 @@ export const useSegmentAnalysis = ({
     ) {
       if (customerCategoryResponse?.data?.length === 1) {
         fetchCustomer(customerCategoryResponse?.data[0]?.id);
+        setAppliedDrilldownDataByLevel((prev) => {
+          return {
+            ...prev,
+            [SegmentDimension.CATEGORY]: {
+              ...prev[SegmentDimension.CATEGORY],
+              1: {
+                id: customerCategoryResponse?.data[0]?.id,
+                name: customerCategoryResponse?.data[0]?.name,
+                value: customerCategoryResponse?.data[0]?.currPercent,
+              },
+            },
+          };
+        });
       }
     }
   }, [customerCategoryResponse]);
@@ -323,5 +411,6 @@ export const useSegmentAnalysis = ({
     setAppliedFiltersData,
     isFilterOptionsLoading: isListLoading,
     setDefaultDrillDown,
+    appliedDrilldownDataByLevel,
   };
 };

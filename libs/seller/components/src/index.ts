@@ -74,3 +74,4 @@ export * from './lib/survey-details-drawer/survey-details-drawer';
 export * from './lib/survey-preview-drawer/survey-preview-drawer';
 export * from './lib/waba-setup-drawer/wabaSetupDrawer';
 export * from './lib/seller-file-manager';
+export * from './lib/slider/slider';

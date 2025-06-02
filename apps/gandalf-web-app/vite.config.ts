@@ -1,183 +1,69 @@
+/// <reference types='vitest' />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-// import { federation } from '@originjs/vite-plugin-federation';
-// import { resolve } from 'path';
-// import packageJson from '../../package.json';
+import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import commonjsExternals from 'vite-plugin-commonjs-externals';
 
-// const moduleFederationConfig = require('./module-federation.config');
+export default defineConfig({
+  cacheDir: '../../node_modules/.vite/gandalf',
 
-export default defineConfig(({ mode }) => {
-  const isProduction = mode === 'production';
-  
-  return {
-    plugins: [
-      react({
-        babel: {
-          presets: [
-            [
-              '@babel/preset-env',
-              {
-                useBuiltIns: 'entry',
-                loose: true,
-                shippedProposals: true,
-                corejs: 3,
-              },
-            ],
-            '@babel/preset-react',
-            '@babel/preset-flow',
-          ],
-          plugins: [
-            [
-              'module-resolver',
-              {
-                alias: {
-                  '^react-native$': 'react-native-web',
-                  'react-native-linear-gradient': 'react-native-web-linear-gradient',
-                  'react-native-localization': 'react-localization',
-                  'react-native-maps': 'react-native-web-maps',
-                  'victory-native': 'victory',
-                },
-              },
-            ],
-            ['react-native-web'],
-            ['@babel/plugin-proposal-private-methods', { loose: true }],
-            ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
-            ['@babel/plugin-proposal-class-properties', { loose: true }],
-            ['@babel/plugin-transform-react-jsx', { loose: true }],
-            ['@babel/plugin-proposal-export-default-from', { loose: true }],
-            ['@babel/plugin-transform-private-methods', { loose: false }],
-            ...(isProduction ? [['transform-remove-console']] : []),
-            [
-              'babel-plugin-import',
-              {
-                libraryName: '@mui/material',
-                libraryDirectory: '',
-                camel2DashComponentName: false,
-              },
-              'core',
-            ],
-          ],
-        },
-      }),
-      // federation({
-      //   name: moduleFederationConfig.name,
-      //   filename: moduleFederationConfig.filename || 'remoteEntry.js',
-      //   exposes: moduleFederationConfig.exposes || {},
-      //   shared: moduleFederationConfig.shared || {},
-      //   remotes: moduleFederationConfig.remotes || {},
-      // }),
+
+
+  server: {
+    port: 4200,
+    host: 'localhost',
+  },
+
+  preview: {
+    port: 4300,
+    host: 'localhost',
+  },
+
+  plugins: [react(), nxViteTsPaths(), commonjsExternals({
+    externals: ['use-sync-external-store/with-selector'],
+    namedExports: {
+      'react-is': ['isValidElementType', 'isContextConsumer']
+    }
+  }),],
+
+  // Uncomment this if you are using workers.
+  // worker: {
+  //  plugins: [ nxViteTsPaths() ],
+  // },
+  resolve: {
+    alias: [
+      { find: /^react-native$/, replacement: 'react-native-web' },
+      { find: 'react-native-linear-gradient', replacement: 'react-native-web-linear-gradient' },
+      { find: 'react-native-localization', replacement: 'react-localization' },
+      { find: 'react-native-maps', replacement: 'react-native-web-maps' },
+      { find: 'victory-native', replacement: 'victory' },
+
     ],
-    
-    resolve: {
-      alias: {
-        'react-native$': 'react-native-web',
-        'react-native-linear-gradient': 'react-native-web-linear-gradient',
-        'react-native-localization': 'react-localization',
-        'react-native-maps': 'react-native-web-maps',
-        'victory-native': 'victory',
-      },
-      extensions: ['.web.js', '.ts', '.tsx', '.js', '.jsx', '.json'],
-      mainFields: ['browser', 'module', 'main'],
-    },
-    
-    define: {
-      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
-      __DEV__: process.env.NODE_ENV !== 'production',
-      // 'process.env.VERSION': JSON.stringify(packageJson.version),
-      global: 'globalThis',
-    },
-    
-    optimizeDeps: {
-      include: [
-        'react-native-keyboard-aware-scroll-view',
-        'react-native-animatable',
-        'react-native-vector-icons',
-        'react-native-shimmer-placeholder',
-        'react-native-floating-action',
-        'react-native-parsed-text',
-        'react-native-countdown-component',
-        'react-native-confirmation-code-field',
-        'react-native-blob-util',
-        'react-native-lightbox-v2',
-        'react-native-easy-icon',
-        'hoist-non-react-statics',
+  },
+
+  optimizeDeps: {
+    include: ['use-sync-external-store', 'use-sync-external-store/shim', 'react-redux',
+      'use-sync-external-store/with-selector', 'hoist-non-react-statics'
+    ],
+    exclude: ['react-native', 'node_modules'],
+  },
+
+  build: {
+    commonjsOptions: {
+      exclude: [
+        /node_modules/,
       ],
-      exclude: ['moment/locale'],
+
+      include: [/hoist-non-react-statics/]
     },
-    
-    build: {
-      target: 'esnext',
-      minify: isProduction ? 'terser' : false,
-      terserOptions: isProduction ? {
-        compress: {
-          drop_console: true,
-        },
-      } : undefined,
-      rollupOptions: {
-        external: [],
-        output: {
-          format: 'es',
-          entryFileNames: '[name]-[hash].js',
-          chunkFileNames: '[name]-[hash].js',
-          assetFileNames: 'assets/[name]-[hash].[ext]',
-        },
-        plugins: [
-          // Ignore moment locales like the webpack IgnorePlugin
-          {
-            name: 'ignore-moment-locales',
-            resolveId(id) {
-              if (id.includes('moment') && id.includes('locale')) {
-                return false;
-              }
-            },
-          },
-        ],
-      },
-      commonjsOptions: {
-        include: [
-          /react-native-keyboard-aware-scroll-view/,
-          /react-native-animatable/,
-          /react-native-vector-icons/,
-          /react-native-shimmer-placeholder/,
-          /react-native-floating-action/,
-          /react-native-parsed-text/,
-          /react-native-countdown-component/,
-          /react-native-confirmation-code-field/,
-          /react-native-blob-util/,
-          /react-native-lightbox-v2/,
-          /react-native-easy-icon/,
-          /hoist-non-react-statics/,
-          /node_modules/,
-        ],
-        transformMixedEsModules: true,
-      },
+    rollupOptions: {
+      external: ['react', 'react-dom', 'react/jsx-runtime'],
     },
-    
-    server: {
-      port: 3000,
-      host: true,
-      fs: {
-        allow: ['..'],
-      },
-    },
-    
-    preview: {
-      port: 3000,
-      host: true,
-    },
-    
-    // Handle font files like the webpack file-loader
-    assetsInclude: ['**/*.ttf', '**/*.otf'],
-    
-    css: {
-      modules: {
-        localsConvention: 'camelCase',
-      },
-    },
-    
-    // Worker configuration (replaces thread-loader functionality)
-    worker: {
-      format: 'es',
-    },
-  };
+  },
+
+  define: {
+    'import.meta.vitest': undefined,
+    'process.env': {},
+    __DEV__: process.env.NODE_ENV !== 'production',
+  },
 });

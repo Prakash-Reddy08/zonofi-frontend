@@ -20,6 +20,7 @@ interface ConversationWebProps extends ConversationProps {
   onCustomerLocked: () => void;
   listRef?: React.MutableRefObject<HTMLDivElement | null>;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
+  belowHeaderBanner?: JSX.Element;
 }
 
 export const Conversation: React.FC<ConversationWebProps> = ({
@@ -31,10 +32,9 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   isBackShow,
   listRef,
   listRefGroupMessages,
+  belowHeaderBanner,
 }) => {
   const location = useLocation();
-  const entityIsChannels = location.pathname.split('/')[2] === 'communication';
-  const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
   const footerRef = useRef<HTMLDivElement | null>(null);
 
@@ -55,7 +55,11 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         ...globalStyles.flexColumnAlCenter,
       }}
     >
-      <img src={SHARED_PNGS.ThreadsNoView} style={globalStyles.mB10} />
+      <img
+        src={SHARED_PNGS.ThreadsNoView}
+        style={globalStyles.mB10}
+        alt="no conversation selected"
+      />
       <div className="comms-font-size-medium" style={theme.fontConfig.semiBold}>
         {`No ${
           location?.pathname?.includes('thread') ? 'thread' : 'channel'
@@ -87,7 +91,9 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         onOpenDetails={onOpenDetails}
         rightSection={headerRightSection}
         isBackShow={isBackShow}
+        belowHeaderBanner={belowHeaderBanner}
       />
+
       <MessageList
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}

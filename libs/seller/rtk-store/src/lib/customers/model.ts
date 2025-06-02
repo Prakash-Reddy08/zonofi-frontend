@@ -782,6 +782,10 @@ export interface CustomerByIdRequest {
   inviteId: string;
   workspaceId: string;
 }
+export interface customersByCode {
+  workspaceId: string;
+  customerCodeRes: string[];
+}
 
 export type MessageHistoryRequest = CustomerByIdRequest;
 
@@ -1047,6 +1051,7 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
+  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {

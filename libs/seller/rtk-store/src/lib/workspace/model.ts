@@ -319,13 +319,11 @@ export interface BillingPlanAddon {
 }
 
 export interface AccountBalance {
-  id: string;
   createdDate: string;
   updatedDate: string;
   workspaceId: string;
-  balanceType: string;
-  amount: number;
-  totalCredit: number;
+  balance: number;
+  version: number;
 }
 
 export interface MessageConsumption {
@@ -343,6 +341,7 @@ export interface MessageConsumption {
 
 export interface OrderConsumption {
   sellerWorkspaceId: string;
+  amountSpent: string;
   totalOrderCount: string;
 }
 

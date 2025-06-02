@@ -84,6 +84,9 @@
       "@zonofi/comms-threads-stack": [
         "libs/communication/threads-stack/src/index.ts"
       ],
+      "@zonofi/comms-threads-stack/*": [
+        "libs/communication/threads-stack/src/lib/*"
+      ],
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
       ],
@@ -115,7 +118,7 @@
         "libs/super-admin/components/src/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
-      "@zonofi/svg-kit": ["libs/svg-kit/src/index.ts"],
+      "@zonofi/svg-kit/*": ["libs/svg-kit/src/*"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],

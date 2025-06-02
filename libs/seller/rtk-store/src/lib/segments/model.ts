@@ -96,6 +96,7 @@ export interface DynamicSegmentState {
   segmentRules: {
     id?: string;
     metricId: string;
+    metricName: string;
     metricPeriod: string;
     operator: string;
     metricValue: string;

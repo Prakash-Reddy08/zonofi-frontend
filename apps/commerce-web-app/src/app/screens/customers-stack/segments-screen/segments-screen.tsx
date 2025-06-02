@@ -15,16 +15,19 @@ import './segments-screen.scss';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  CustomSvg,
   EmptyViewNew,
+  Hoverable,
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   TexWithTruncate,
   Tooltip,
 } from '@zonofi/shared';
-import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
+import { GetString, KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
 import { titleTruncate } from '@zonofi/common';
+import { Button } from '@mui/material';
 
 export const SegmentsScreen: React.FC = () => {
   const {
@@ -55,31 +58,61 @@ export const SegmentsScreen: React.FC = () => {
     navigate,
   } = useSegments();
 
+  const getSegmentTitle = (name: string, id: string) => (
+    <Hoverable>
+      {(hovered) => (
+        <GetString
+          text={titleTruncate(name, 25)}
+          fontSize={'16px'}
+          onClick={() => {
+            navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
+          }}
+          style={{
+            cursor: 'pointer',
+            ...(hovered
+              ? {
+                  color: '#32A7E8',
+                  textDecoration: 'underline',
+                  textDecorationColor: '#32A7E8',
+                }
+              : {}),
+          }}
+        />
+      )}
+    </Hoverable>
+  );
+
   const getColumnData = () => {
     return segementsData?.data?.map((item, index) => ({
       sNo: startRecord + index,
-      segmentName:
-        item?.name?.length > 17 ? (
-          <Tooltip title={item?.name}>
-            <GetString text={titleTruncate(item?.name, 17)} fontSize={'14px'} />
-          </Tooltip>
-        ) : (
-          item?.name ?? '-'
-        ),
-      description:
-        item?.description?.length > 19 ? (
-          <Tooltip title={item?.description}>
-            <GetString
-              text={titleTruncate(item?.description, 19)}
-              fontSize={'14px'}
+      segmentName: (
+        <div>
+          {item?.name?.length > 25 ? (
+            <Tooltip title={item?.name} style={{ zIndex: 99999999999 }}>
+              {getSegmentTitle(item?.name, item.id)}
+            </Tooltip>
+          ) : (
+            getSegmentTitle(item?.name, item.id)
+          )}
+        </div>
+      ),
+
+      description: (
+        <div>
+          {item?.description?.length > 25 ? (
+            <TexWithTruncate
+              title={item?.description}
+              truncateValue={30}
+              fontSize={16}
             />
-          </Tooltip>
-        ) : (
-          item?.description ?? '-'
-        ),
+          ) : (
+            item?.description ?? '-'
+          )}
+        </div>
+      ),
+
       totalCustomers: item?.customerCount ?? '-',
       createdOn: moment(item?.createdDate).format('DD/MM/YYYY').toString(),
-
       action: (
         <KebabMenu
           options={[
@@ -87,9 +120,7 @@ export const SegmentsScreen: React.FC = () => {
               icon: SHARED_SVGS.EditPencilBlack,
               text: 'Edit',
               onClick: () => {
-                navigate(
-                  CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(item?.id)
-                );
+                navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
               },
               fontColor: 'black',
             },
@@ -112,7 +143,14 @@ export const SegmentsScreen: React.FC = () => {
       <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
         <CustomHeader
           left={['newTabs']}
-          right={['search', 'calendar', 'break', 'other', 'break', 'pagination']}
+          right={[
+            'search',
+            'calendar',
+            'break',
+            'other',
+            'break',
+            'pagination',
+          ]}
           tabs={{
             setSelectedTab: (e) => {
               setSelectedTab(e);
@@ -130,7 +168,7 @@ export const SegmentsScreen: React.FC = () => {
             },
             tabButtonStyle: {
               minWidth: '155px',
-              height: '58px'
+              height: '58px',
             },
             changeHoverState: true,
           }}
@@ -217,13 +255,42 @@ export const SegmentsScreen: React.FC = () => {
               width: '320px',
             }}
             button={
-              <ZoButton
-                startIcon={SHARED_SVGS.PlusIcon}
-                onClick={() => {}}
-                type='button'
-                label={'Create'}
-                className="primary-font-semibold"
-              />
+              <div className="create-customer-button">
+                <Button
+                  startIcon={
+                    <CustomSvg
+                      svg={SHARED_SVGS.plusIconComponent}
+                      height={14}
+                      width={14}
+                      colors={{
+                        fill: '#fff',
+                      }}
+                    />
+                  }
+                  onClick={() => {
+                    goToCreateSegment();
+                  }}
+                  sx={{
+                    color: '#fff',
+                    textTransform: 'none',
+                    backgroundColor: '#32A7E8',
+                    borderColor: 'transparent',
+                    '&:hover': {
+                      backgroundColor: '#32A7E8',
+                      borderColor: 'transparent',
+                    },
+                    fontSize: {
+                      xs: 14,
+                      sm: 14,
+                      md: 14,
+                      lg: 14,
+                      xl: 16,
+                    },
+                  }}
+                >
+                  <span className="primary-font-semibold">Create</span>
+                </Button>
+              </div>
             }
           />
         ) : (

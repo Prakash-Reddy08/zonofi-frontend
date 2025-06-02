@@ -229,9 +229,8 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             className="kpi-summary-card align-center kpi-summary-card-add"
             onClick={handleKpiClick}
           >
-            <img
-              src={SHARED_SVGS.AddCircleBlueIcon}
-              alt=""
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               style={{
                 width: '24px',
                 height: '24px',
