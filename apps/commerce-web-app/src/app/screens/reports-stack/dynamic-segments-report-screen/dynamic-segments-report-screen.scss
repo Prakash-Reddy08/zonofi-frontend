@@ -9,10 +9,11 @@
   margin: 8px;
   border-bottom: 1px;
   flex: 1;
+  overflow-y: hidden;
 
   &-header {
     @include flexGap(row, 0px);
-    padding: 8px 0px;
+    padding: 15px 0px;
     justify-content: space-between;
 
     &-text {
@@ -26,6 +27,7 @@
     @include flexGap(column, 0px);
     flex: 1;
     background-color: #ffffff;
+    overflow-y: scroll;
 
     &-header {
       border-bottom: 1px solid #d9d9d9;
@@ -36,6 +38,22 @@
       color: #32a7e8;
       text-decoration: underline;
       cursor: pointer;
+    }
+
+    &-table {
+      overflow-y: scroll;
+
+      &-download {
+        background-color: transparent;
+        width: fit-content;
+        width: 28px;
+        height: 28px;
+        padding: 4px;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
     }
 
     .dynamic-segments-table .generic-table.table tr {
