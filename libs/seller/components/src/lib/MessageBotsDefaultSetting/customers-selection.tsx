@@ -178,7 +178,7 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
     );
   };
   useEffect(() => {
-    let timeout: NodeJS.Timeout | null = null;
+    let timeout: ReturnType<typeof setTimeout> | null = null;
     if (searchText && searchText.length > 0) {
       timeout = setTimeout(() => {
         getCustomerListAPI({
