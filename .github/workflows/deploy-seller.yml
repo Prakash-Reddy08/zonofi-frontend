@@ -60,10 +60,11 @@ jobs:
       #       echo "::set-output name=mapped::pharma.qa"
       #     fi
 
+      # Note: Node.js 20+ is required for minimatch@10.0.1 (used by electron-builder)
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18.18.0'
+          node-version: '20.18.0'
           cache: 'yarn'
 
       - name: Install node modules
@@ -71,6 +72,10 @@ jobs:
           yarn install --frozen-lockfile
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Check patch compatibility
+        run: |
+          yarn check-patches
 
       - name: ADD project.json files
         run: |
