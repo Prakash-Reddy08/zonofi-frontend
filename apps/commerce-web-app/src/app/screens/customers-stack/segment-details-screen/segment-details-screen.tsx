@@ -138,8 +138,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                 showSearchCard: false,
                 isLoading: false,
                 showEnterIcon: true,
-                placeholderText:
-                  'Search by Customer Name, Customer Code, Mobile Number',
+                placeholderText: 'Search by Customer Name, Customer Code',
               }}
               SiftScreenType={SiftScreenEnum.SEGMENTS_DETAILS_SCREEN}
             />
@@ -158,21 +157,34 @@ export const SegmentDetailsScreen: React.FC = () => {
                   'We couldn’t find any customers matching your search. Try a different keyword.'
                 }
                 textContainerStyles={{
-                  width: '320px',
+                  width: '380px',
                 }}
               />
             ) : segmentCustomersData?.data?.length === 0 ||
               fromSegmentCreation ? (
-              <EmptyViewNew
-                imageUrl={SHARED_PNGS.FilterIconLarge}
-                heading={'No Filters Applied Yet!'}
-                text={
-                  'Start by applying one or more filters to create your dynamic customer segment. Once filters are added, matching customers will appear here.'
-                }
-                textContainerStyles={{
-                  width: '320px',
-                }}
-              />
+              segmentDetailsState?.segmentRules?.length > 0 ? (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoSegmentsImage}
+                  heading={'No Customers Found!'}
+                  text={
+                    'No customers were found matching the applied filters. Please try using different filter criteria.'
+                  }
+                  textContainerStyles={{
+                    width: '380px',
+                  }}
+                />
+              ) : (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.FilterIconLarge}
+                  heading={'No Filters Applied Yet!'}
+                  text={
+                    'Start by applying one or more filters to create your dynamic customer segment. Once filters are added, matching customers will appear here.'
+                  }
+                  textContainerStyles={{
+                    width: '380px',
+                  }}
+                />
+              )
             ) : (
               <AllInclusiveTable
                 columns={columns}
@@ -193,7 +205,11 @@ export const SegmentDetailsScreen: React.FC = () => {
             text={'Create Dynamic Segments'}
             fontSize="16px"
             fontStyle="semibold"
-            style={{ ...globalStyles.mB16, ...globalStyles.mT16, ...globalStyles.mL2 }}
+            style={{
+              ...globalStyles.mB16,
+              ...globalStyles.mT16,
+              ...globalStyles.mL2,
+            }}
           />
           <div className="dynamic-segment-rules-scroll">
             <div className="dynamic-segment-rules-card">
@@ -202,14 +218,14 @@ export const SegmentDetailsScreen: React.FC = () => {
                   text={'Details'}
                   fontSize="14px"
                   fontStyle="semibold"
-                  style={{lineHeight: '20px'}}
+                  style={{ lineHeight: '20px' }}
                 />
 
                 <GetString
                   text={'Define the label and description for the segment'}
                   fontSize="12px"
                   fontColor="#8C8C8C"
-                  style={{lineHeight: '16px'}}
+                  style={{ lineHeight: '16px' }}
                 />
               </div>
 
@@ -224,7 +240,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                       value: segmentDetailsState.name,
                       onChange: (e) => onChange('name', e?.target?.value),
                       style: {
-                        width: '40%',
+                        width: '100%',
                       },
                     }}
                     placeholder="Enter Name"
@@ -266,12 +282,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                       text={'Name*'}
                       fontSize="12px"
                       fontColor="#8C8C8C"
-                      style={{lineHeight: '16px'}}
+                      style={{ lineHeight: '16px' }}
                     />
                     <GetString
                       text={segmentDetailsState?.name}
                       fontSize="14px"
-                      style={{lineHeight: '20px'}}
+                      style={{ lineHeight: '20px' }}
                     />
                   </div>
                   <div>
@@ -279,12 +295,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                       text={'Description*'}
                       fontSize="12px"
                       fontColor="#8C8C8C"
-                      style={{lineHeight: '16px'}}
+                      style={{ lineHeight: '16px' }}
                     />
                     <GetString
                       text={segmentDetailsState?.description}
                       fontSize="14px"
-                      style={{lineHeight: '20px'}}
+                      style={{ lineHeight: '20px' }}
                     />
                   </div>
                 </>
@@ -296,14 +312,14 @@ export const SegmentDetailsScreen: React.FC = () => {
                   text={'Filter'}
                   fontSize="14px"
                   fontStyle="semibold"
-                  style={{lineHeight: '20px'}}
+                  style={{ lineHeight: '20px' }}
                 />
 
                 <GetString
                   text={'Add Segment filters to get the report'}
                   fontSize="12px"
                   fontColor="#8C8C8C"
-                  style={{lineHeight: '16px'}}
+                  style={{ lineHeight: '16px' }}
                 />
               </div>
 

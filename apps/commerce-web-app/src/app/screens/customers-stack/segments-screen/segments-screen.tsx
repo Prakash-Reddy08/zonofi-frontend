@@ -62,7 +62,7 @@ export const SegmentsScreen: React.FC = () => {
     <Hoverable>
       {(hovered) => (
         <GetString
-          text={titleTruncate(name, 25)}
+          text={titleTruncate(name, 35)}
           fontSize={'16px'}
           onClick={() => {
             navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
@@ -87,7 +87,7 @@ export const SegmentsScreen: React.FC = () => {
       sNo: startRecord + index,
       segmentName: (
         <div>
-          {item?.name?.length > 25 ? (
+          {item?.name?.length > 35 ? (
             <Tooltip title={item?.name} style={{ zIndex: 99999999999 }}>
               {getSegmentTitle(item?.name, item.id)}
             </Tooltip>
@@ -99,10 +99,10 @@ export const SegmentsScreen: React.FC = () => {
 
       description: (
         <div>
-          {item?.description?.length > 25 ? (
+          {item?.description?.length > 55 ? (
             <TexWithTruncate
               title={item?.description}
-              truncateValue={30}
+              truncateValue={55}
               fontSize={16}
             />
           ) : (
@@ -170,6 +170,7 @@ export const SegmentsScreen: React.FC = () => {
               minWidth: '155px',
               height: '58px',
             },
+            tabHeight: 58,
             changeHoverState: true,
           }}
           pagination={{
@@ -240,7 +241,7 @@ export const SegmentsScreen: React.FC = () => {
               'We couldn’t find any segments matching your search. Try a different keyword.'
             }
             textContainerStyles={{
-              width: '320px',
+              width: '380px',
             }}
             button={null}
           />
@@ -252,7 +253,7 @@ export const SegmentsScreen: React.FC = () => {
               'Create your own segments using pre-filled filters to better understand your customers.'
             }
             textContainerStyles={{
-              width: '320px',
+              width: '380px',
             }}
             button={
               <div className="create-customer-button">

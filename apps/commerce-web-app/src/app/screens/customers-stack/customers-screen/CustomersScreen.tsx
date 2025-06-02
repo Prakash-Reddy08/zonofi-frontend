@@ -1083,6 +1083,7 @@ const Customers: React.FC = () => {
                 minWidth: '155px',
                 height: '58px'
               },
+              tabHeight: 58,
               changeHoverState: true,
             }}
             pagination={{
