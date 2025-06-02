@@ -7,7 +7,7 @@ import './login-signup-screen.scss'
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const { onUpdateValue, sellerDetails, goToStep, gstError, setGstError, validateGST, validateGSTAPIResponse, handleGoBackFromCompanyDetails, onRegister, isRegistering, errorObj, closeErrorToast, step, handleLaunchApp , isLaunching } = useLoginSignupScreen();
+  const { onUpdateValue, sellerDetails, goToStep, gstError, setGstError, validateGST, validateGSTAPIResponse, resetData, handleGoBackFromCompanyDetails, onRegister, isRegistering, errorObj, closeErrorToast, step, handleLaunchApp , isLaunching } = useLoginSignupScreen();
   console.log('sellerDetails my precious', sellerDetails)
   const renderStep = () => {
     console.log('i am rendering step')

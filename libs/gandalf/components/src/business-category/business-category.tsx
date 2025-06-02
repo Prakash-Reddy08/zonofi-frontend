@@ -4,13 +4,7 @@ import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './business-category.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import {
-  SellerDetails,
-  SellerDetailsBusinessCategory,
-  getUserData,
-  getWorkspaceId,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { SellerDetails } from '@zonofi/zo-types';
 // import { finService } from '@zonofi/shared';
 
 interface BusinessCategoryProps {
@@ -22,21 +16,21 @@ interface BusinessCategoryProps {
 
 const categories = [
   {
-    id: SellerDetailsBusinessCategory.BRAND_OR_MANUFACTURER,
+    id: 'BRAND_OR_MANUFACTURER' as const,
     icon: SVGS.BrandManufacturerIcon,
     title: 'Brands/Manufacturer',
     description:
       'You create or own products under a brand and distribute them through a channel/network of distributors or retailers.',
   },
   {
-    id: SellerDetailsBusinessCategory.DISTRIBUTOR_OR_WHOLESALER,
+    id: 'DISTRIBUTOR_OR_WHOLESALER' as const,
     icon: SVGS.DistributionIcon,
     title: 'Distributor/Wholesaler',
     description:
       'You purchase in bulk from brands or manufacturers and supply goods to retailers or smaller distributors.',
   },
   {
-    id: SellerDetailsBusinessCategory.RETAILER,
+    id: 'RETAILER' as const,
     icon: SVGS.RetailerIcon,
     title: 'Retailer',
     description:
@@ -51,8 +45,6 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
   sellerDetails,
 }) => {
   const [showWarning, setShowWarning] = useState<boolean>(false);
-  const userData = useAppSelector(getUserData);
-  const workspaceId = useAppSelector(getWorkspaceId);
   return (
     <SignUpContainer customClass="custom">
       <div className="businessDetails">
@@ -125,12 +117,6 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
             }
             onClick={() => {
               if (sellerDetails?.category) {
-                // finService.trackEvent('signup-business-category-selected', {
-                //   user_id: userData?.id,
-                //   email: userData?.email,
-                //   name: userData?.firstName + ' ' + userData?.lastName,
-                //   sellerWorkspaceId: workspaceId,
-                // });
                 setShowWarning(false);
                 setYourIndustry();
               } else {

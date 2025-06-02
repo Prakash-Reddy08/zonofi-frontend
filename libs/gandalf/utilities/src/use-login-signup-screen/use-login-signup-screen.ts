@@ -1,9 +1,9 @@
-
 import {  SignUpStepType, SellerDetails } from '@zonofi/zo-types';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useLazyValidateGSTDetailsQuery , useCreateSellerMutation, SignUpStepEnum, useRegenerateTokenMutation, getToken, getRefreshToken } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { useAppSelector } from '../../../../seller/rtk-store/src/lib/root/store';
+import moment from 'moment';
 
 export const useLoginSignupScreen = () => {
     const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
@@ -192,6 +192,8 @@ export const useLoginSignupScreen = () => {
         gstError,
         setGstError,
         validateGST,
+        validateGSTAPIResponse,
+        resetData,
         handleGoBackFromCompanyDetails,
         onRegister,
         isRegistering,

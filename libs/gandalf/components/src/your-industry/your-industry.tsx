@@ -7,7 +7,6 @@ import TextField from '@mui/material/TextField';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
 import { ErrorToast } from '../components';
-import { SellerDetailsIndustry } from '@zonofi/seller-rtk-store';
 
 interface YourIndustryProps {
   goBack: () => void;
@@ -25,42 +24,42 @@ interface YourIndustryProps {
 
 const industry = [
   {
-    id: SellerDetailsIndustry.AGRICULTURE,
+    id: 'AGRICULTURE' as const,
     title: 'Agricultural',
     description: 'Fertilizers, Seeds, Pesticides.',
   },
   {
-    id: SellerDetailsIndustry.FMCG,
+    id: 'FMCG' as const,
     title: 'FMCG',
     description: 'Diary, Food, Home Care.',
   },
   {
-    id: SellerDetailsIndustry.CONSTRUCTION,
+    id: 'CONSTRUCTION' as const,
     title: 'Construction',
     description: 'Iron, Steel, Cement, Paints',
   },
   {
-    id: SellerDetailsIndustry.PIPES,
+    id: 'PIPES' as const,
     title: 'Pipes',
     description: 'Steel, PVC, Coper, CPVC',
   },
   {
-    id: SellerDetailsIndustry.OIL,
+    id: 'OIL' as const,
     title: 'Oil',
     description: 'Packaged Cooking Oil',
   },
   {
-    id: SellerDetailsIndustry.ELECTRONICS,
+    id: 'ELECTRONICS' as const,
     title: 'Electronic',
     description: 'Consumer Electrical Goods',
   },
   {
-    id: SellerDetailsIndustry.SCENTS_AND_FRAGRANCES,
+    id: 'SCENTS_AND_FRAGRANCES' as const,
     title: 'Scents & Fragrances',
     description: 'Perfumes',
   },
   {
-    id: SellerDetailsIndustry.OTHERS,
+    id: 'OTHERS' as const,
     title: 'Other',
     description: 'Any Industry',
   },
@@ -124,7 +123,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                   </div>
                 </div>
               ))}
-              {sellerDetails?.industry === SellerDetailsIndustry.OTHERS && (
+              {sellerDetails?.industry === 'OTHERS' && (
                 <div className="specifyInd">
                   <TextField
                     fullWidth
