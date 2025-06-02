@@ -52,7 +52,7 @@ export const useMessageBotsDefaultSettings = () => {
   >([]);
   const [enableSettings, setEnableSettings] = useState(false);
   const [logicalOperator, setLogicalOperator] =
-    useState<DefaultBotOperatorEnum | null>(null);
+    useState<DefaultBotOperatorEnum | null>(DefaultBotOperatorEnum.AND);
   const [botName, setBotName] = useState('');
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
@@ -79,7 +79,10 @@ export const useMessageBotsDefaultSettings = () => {
     startDate: null,
     startTime: null,
   });
-
+  const [addedAudienceToastState, setAddedAudienceToastState] = useState({
+    displayToast: false,
+    toastMessage: '',
+  });
   const [recurringData, setRecurringData] = useState<RecurringData>({
     startDate: null,
     startTime: null,
@@ -339,6 +342,16 @@ export const useMessageBotsDefaultSettings = () => {
   }, [botId]);
 
   useEffect(() => {
+    if (!addedAudienceToastState.displayToast) return () => {};
+    const timeout = setTimeout(() => {
+      setAddedAudienceToastState({
+        toastMessage: '',
+        displayToast: false,
+      });
+    }, 2000);
+    return () => clearTimeout(timeout);
+  }, [addedAudienceToastState]);
+  useEffect(() => {
     if (
       !fetchBotDetailsAPIResponse.isFetching &&
       fetchBotDetailsAPIResponse.isSuccess
@@ -353,7 +366,7 @@ export const useMessageBotsDefaultSettings = () => {
       );
       setLogicalOperator(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
-          ?.startCondition?.logicalOperator || null
+          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotName(fetchBotDetailsAPIResponse.data?.data?.[0]?.name);
       if (fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions) {
@@ -485,5 +498,7 @@ export const useMessageBotsDefaultSettings = () => {
     setSelectedCustomers,
     handleRemoveCustomer,
     handleRemoveDynamicSegment,
+    addedAudienceToastState,
+    setAddedAudienceToastState,
   };
 };
