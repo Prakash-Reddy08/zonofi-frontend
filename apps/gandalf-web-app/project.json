@@ -17,6 +17,8 @@
         "baseHref": "/",
         "tsConfig": "apps/gandalf-web-app/tsconfig.app.json",
         "assets": [
+          "apps/gandalf-web-app/src/assets",
+          "apps/gandalf-web-app/src/favicon.ico"
         ],
         "progress": true
     },

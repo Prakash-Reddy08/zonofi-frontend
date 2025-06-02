@@ -18,9 +18,14 @@ if (pod === 'zono-digital') {
 let s3Bucket = `s3://app-${env}.${s3Domain}`;
 const region = 'ap-southeast-1';
 
+if (appName === 'gandalf') {
+  s3Bucket = s3Bucket + `/apps/signup`;
+} 
+
 if (appName !== 'seller') {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
+
 
 if (appName === 'web' && env === 'qa') {
   s3Bucket = `s3://stage.app.zono.money`;
