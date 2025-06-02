@@ -5,6 +5,7 @@ import {
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
+  TableSkeleton,
 } from '@zonofi/shared';
 import './dynamic-segments-report-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -18,6 +19,7 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
     data,
     downloadSegmentClick,
     isDownloading,
+    isLoading,
     onSegmentNameClick,
     onSelectpage,
     pagination,
@@ -64,14 +66,18 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
       </div>
       {isEmpty(data) ? (
         <div className="dynamic-segments-report-body">
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoReportsImage}
-            heading={'No Reports Available'}
-            text={'No data available for the selected date range'}
-            textContainerStyles={{
-              width: '570px',
-            }}
-          />
+          {isLoading ? (
+            <TableSkeleton columnCount={5} />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoReportsImage}
+              heading={'No Reports Available'}
+              text={'No data available for the selected date range'}
+              textContainerStyles={{
+                width: '570px',
+              }}
+            />
+          )}
         </div>
       ) : (
         <div className="dynamic-segments-report-body">
