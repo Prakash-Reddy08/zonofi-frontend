@@ -163,7 +163,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                 className="kebab-menu-option seller-font-regular"
                 text={option.text}
                 fontColor={option.fontColor}
-                icon={option.icon}
+                Icon={option.icon}
                 size={option.size || 20}
               />
             </MenuItem>

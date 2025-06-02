@@ -80,7 +80,7 @@ export const useHeader = (props: HeaderProps) => {
         onClick: () => {
           setSegmentDrawerType('assign');
         },
-        icon: SHARED_SVGS.AddCircleUnfilled,
+        icon: SHARED_SVGS. AddCircleIcon,
       },
     ],
   };
