@@ -7,7 +7,7 @@ import './login-signup-screen.scss'
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const { onUpdateValue, sellerDetails, goToStep, gstError, setGstError, validateGST, validateGSTAPIResponse, handleGoBackFromCompanyDetails, onRegister, isRegistering, errorObj, closeErrorToast, step, handleLaunchApp , isLaunching } = useLoginSignupScreen();
+  const { onUpdateValue, sellerDetails, goToStep, gstError, setGstError, validateGST, validateGSTAPIResponse, resetData, handleGoBackFromCompanyDetails, onRegister, isRegistering, errorObj, closeErrorToast, step, handleLaunchApp , isLaunching } = useLoginSignupScreen();
   console.log('sellerDetails my precious', sellerDetails)
   const renderStep = () => {
     console.log('i am rendering step')
@@ -158,20 +158,7 @@ const LoginSignupScreen: React.FC = () => {
           />
         </div>
       )}
-      <img
-        src={`https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg`}
-        alt=""
-        onLoad={() => setImageLoaded(true)}
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          zIndex: -1,
-        }}
-      />
+    <img src={`https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg`} alt="" className="sign-up-background" onLoad={() => setImageLoaded(true)} />
       {renderStep()}
        
     </div>

@@ -1,9 +1,9 @@
-
 import {  SignUpStepType, SellerDetails } from '@zonofi/zo-types';
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import { useLazyValidateGSTDetailsQuery , useCreateSellerMutation, SignUpStepEnum, useRegenerateTokenMutation, getToken, getRefreshToken } from '@zonofi/seller-rtk-store';
+import { useLazyValidateGSTDetailsQuery , useCreateSellerMutation, SignUpStepEnum, useRegenerateTokenMutation, getToken, getRefreshToken, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
-import { useAppSelector } from '../../../../seller/rtk-store/src/lib/root/store';
+import moment from 'moment';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const useLoginSignupScreen = () => {
     const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
@@ -175,7 +175,15 @@ export const useLoginSignupScreen = () => {
       };
 
       const handleAppRedirection = () => {
-        // window.location.href = '/app';
+        const encodedData = localStorage.getItem('encodedData');
+        
+        const baseUrl = getConfigValue('APP_ENDPOINT')
+        if (encodedData) {
+          window.location.href = `${baseUrl}?data=${encodedData}`;
+        } else {
+          window.location.href = `${baseUrl}`;
+        }
+        localStorage.removeItem('encodedData');
       };
 
       useEffect(() => {
@@ -192,6 +200,8 @@ export const useLoginSignupScreen = () => {
         gstError,
         setGstError,
         validateGST,
+        validateGSTAPIResponse,
+        resetData,
         handleGoBackFromCompanyDetails,
         onRegister,
         isRegistering,

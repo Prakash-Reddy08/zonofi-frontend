@@ -9,14 +9,15 @@ import './company-details-screen.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
+import { SellerDetails } from '@zonofi/zo-types';
 import {
-  SellerDetails,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 // import { Tooltip } from '@zonofi/shared/tooltip/tooltip';
 // import { CustomSvg, Tooltip } from '@zonofi/shared';
 import _ from 'lodash';
+import { ZoSelect } from '../zo-select-temp/zo-select-temp';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;
@@ -192,7 +193,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                   hi
                   {/* // <div
                   //   title={
-                  //     'Example: Registered name is “abc” but the brand name can be “xyz”.'
+                  //     'Example: Registered name is "abc" but the brand name can be "xyz."'
                   //   }
                   //   arrowDirection="right"
                   // >
@@ -285,7 +286,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                         },
                       }}
                     />
-                    <div
+                    <ZoSelect
                       title="State"
                       value={sellerDetails?.state}
                       placeholder="Select State"
