@@ -61,7 +61,7 @@ export const useDynamicSegmentsReportDetails = () => {
         sellerWorkspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
-        segmentId: segmentId,
+        segmentIds: [segmentId],
         ...(type === 'search' || type === 'enter'
           ? { searchKey: searchText }
           : {}),
