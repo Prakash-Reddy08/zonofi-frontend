@@ -38,12 +38,14 @@ interface CustomerSelectionProps {
       }[]
     >
   >;
+  onAddCustomer: (numOfCustomers: number) => void;
   onClose: () => void;
 }
 export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
   selectedCustomers,
   setSelectedCustomers,
   onClose,
+  onAddCustomer,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedData, setSelectedData] = useState<
@@ -258,6 +260,10 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
           }}
           primaryBtnAction={() => {
             setSelectedCustomers(selectedData);
+            const newlyAddedCustomers = selectedData.filter(
+              (item) => !selectedCustomers?.find((c) => c?.id === item?.id)
+            );
+            onAddCustomer(newlyAddedCustomers.length);
             onClose();
           }}
           primaryBtnText="Add"

@@ -101,3 +101,41 @@
     }
   }
 }
+
+@media screen and (max-width: 600px) {
+  .businessDetails {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .businessCategory {
+      border-radius: 0px;
+      min-width: auto;
+      overflow-y: hidden;
+      flex: 1;
+
+      .category_sec {
+        max-width: auto;
+        overflow-y: scroll;
+        scrollbar-width: none;
+        flex-direction: column;
+
+        .cat_list {
+          width: 100%;
+        }
+      }
+    }
+
+    .details_bottomSec {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      box-shadow: 0px -2px 4px 0px #00000052;
+      border-top: 1px solid #d9d9d9;
+      padding: 8px 16px;
+      background-color: #ffffff;
+      z-index: 999;
+    }
+  }
+}
