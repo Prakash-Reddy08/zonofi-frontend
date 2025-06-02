@@ -158,7 +158,7 @@ const LoginSignupScreen: React.FC = () => {
           />
         </div>
       )}
-    <img src={SHARED_SVGS.SignUpBg} alt="" className="sign-up-background" onLoad={() => setImageLoaded(true)} />
+    <img src={`https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg`} alt="" className="sign-up-background" onLoad={() => setImageLoaded(true)} />
       {renderStep()}
        
     </div>

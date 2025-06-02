@@ -238,7 +238,7 @@ export const useSignUpNow = ({
         } else {
           onUpdateValue('emailId', loginVal || '');
         }
-        const encodedData = btoa(JSON.stringify(dataToTransfer));
+        const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.setItem('encodedData', encodedData);
         onOtpVerified();
       } else if (isLoginScreen) {
