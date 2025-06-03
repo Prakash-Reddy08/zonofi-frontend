@@ -744,6 +744,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onChange={() => {
                               handleRecurringChange('isTriggerOnDay', true);
                               handleRecurringChange('weekDays', '');
+                              handleRecurringChange('triggerOnWeekDay', null);
                             }}
                             style={{
                               padding: '0px',
@@ -759,6 +760,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onClick={() => {
                               handleRecurringChange('isTriggerOnDay', true);
                               handleRecurringChange('weekDays', '');
+                              handleRecurringChange('triggerOnWeekDay', null);
                             }}
                           >
                             <GetString text="On Day" fontStyle="semibold" />
@@ -840,6 +842,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onClick={() => {
                               handleRecurringChange('isTriggerOnDay', false);
                               handleRecurringChange('weekDays', 'Monday');
+                              handleRecurringChange('triggerOnDay', '');
                             }}
                           >
                             <GetString text="On the" fontStyle="semibold" />
@@ -855,7 +858,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             placeholder=""
                             onSelectValue={(selctedValue) => {
                               handleRecurringChange(
-                                'triggerOnDay',
+                                'triggerOnWeekDay',
                                 selctedValue
                               );
                             }}

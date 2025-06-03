@@ -55,7 +55,7 @@ export const GetString: React.FC<getStringProps> = ({
       <span
         style={{
           fontSize: fontSize || '14px',
-          color: fontColor || '#2E333C',
+          color: fontColor || '#000',
           overflowWrap: 'anywhere',
           // textTransform: 'capitalize',
           textDecoration: showTextUnderLine ? 'underline' : '',

@@ -40,6 +40,7 @@ import {
   getActiveTourTooltipIndex,
   getUserData,
   getWorkspaceId,
+  OutstandingCustomersResponse,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -104,6 +105,7 @@ interface CustomerListProps {
   invitationSent?: boolean;
   selectedRows: CustomerData[];
   setSelectedRows: React.Dispatch<React.SetStateAction<CustomerData[]>>;
+  customerOutstandingResponse?: OutstandingCustomersResponse[];
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -135,6 +137,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   invitationSent,
   selectedRows,
   setSelectedRows,
+  customerOutstandingResponse,
 }) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const userData = useAppSelector(getUserData);
@@ -950,6 +953,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             }
           },
         },
+        creditLimit: item?.grossCreditLimit || 0,
+        city: item?.city,
+        outstanding:
+          (customerOutstandingResponse || [])?.find(
+            (customer) => customer?.inviteid === item?.inviteId
+          )?.outstandingamount || 0,
       };
     });
   };

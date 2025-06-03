@@ -285,7 +285,8 @@ export const useSegmentAnalysis = ({
       segmentDimention: SegmentDimension.STATE,
       data:
         !stateDistrictResponse?.data?.length ||
-        stateDistrictResponse?.data?.length > 1
+        stateDistrictResponse?.data?.length > 1 ||
+        appliedFiltersData?.length > 0
           ? stateDistrictResponse?.data
           : fetchDistrictLinesResponse?.data,
       isLoading:
@@ -301,7 +302,8 @@ export const useSegmentAnalysis = ({
       segmentDimention: SegmentDimension.CUSTOMER,
       data:
         !customerCategoryResponse?.data?.length ||
-        customerCategoryResponse?.data?.length > 1
+        customerCategoryResponse?.data?.length > 1 ||
+        appliedFiltersData?.length > 0
           ? customerCategoryResponse?.data
           : fetchCustomerLinesResponse?.data,
       isLoading:
@@ -334,7 +336,10 @@ export const useSegmentAnalysis = ({
             },
           };
         });
-      } else if (productCategoryLinesResponse?.data?.length === 1) {
+      } else if (
+        productCategoryLinesResponse?.data?.length === 1 &&
+        appliedFiltersData?.length === 0
+      ) {
         fetchProducts(productCategoryLinesResponse?.data[0]?.id);
         setAppliedDrilldownDataByLevel((prev) => {
           return {
@@ -351,10 +356,13 @@ export const useSegmentAnalysis = ({
         });
       }
     }
-  }, [productCategoryLinesResponse]);
+  }, [productCategoryLinesResponse, appliedFiltersData]);
   useEffect(() => {
     if (!stateDistrictResponse?.isLoading && stateDistrictResponse?.isSuccess) {
-      if (stateDistrictResponse?.data?.length === 1) {
+      if (
+        stateDistrictResponse?.data?.length === 1 &&
+        appliedFiltersData?.length === 0
+      ) {
         fetchDistrict(stateDistrictResponse?.data[0]?.id);
         setAppliedDrilldownDataByLevel((prev) => {
           return {
@@ -371,13 +379,16 @@ export const useSegmentAnalysis = ({
         });
       }
     }
-  }, [stateDistrictResponse]);
+  }, [stateDistrictResponse, appliedFiltersData]);
   useEffect(() => {
     if (
       !customerCategoryResponse?.isLoading &&
       customerCategoryResponse?.isSuccess
     ) {
-      if (customerCategoryResponse?.data?.length === 1) {
+      if (
+        customerCategoryResponse?.data?.length === 1 &&
+        appliedFiltersData?.length === 0
+      ) {
         fetchCustomer(customerCategoryResponse?.data[0]?.id);
         setAppliedDrilldownDataByLevel((prev) => {
           return {
@@ -394,7 +405,7 @@ export const useSegmentAnalysis = ({
         });
       }
     }
-  }, [customerCategoryResponse]);
+  }, [customerCategoryResponse, appliedFiltersData]);
   return {
     fetchSegmentAnalysis,
     segmentAnalysisData,

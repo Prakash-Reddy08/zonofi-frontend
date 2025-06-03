@@ -248,8 +248,12 @@ export const useMessageBotsDefaultSettings = () => {
       }
       const endDate = formatDateTime(recurringData.endDate, 'YYYY-MM-DD');
       scheduleOptions.endDate = endDate ? `${endDate}T00:00:00+05:30` : '';
-      scheduleOptions.weekDays = recurringData.weekDays;
-      scheduleOptions.triggerOnDay = recurringData.triggerOnDay;
+      if (recurringData.repeatType !== RateUnit.DAY) {
+        scheduleOptions.weekDays = recurringData.weekDays;
+        scheduleOptions.triggerOnDay = !recurringData.isTriggerOnDay
+          ? recurringData.triggerOnWeekDay
+          : recurringData.triggerOnDay;
+      }
     }
 
     updateBotDetailsAPI({

@@ -34,6 +34,9 @@ export const useGetSelectedSidebarKey = (
   if (splitLocation[2] === 'principal') {
     return SellerPrimarySidebarKeys.Principals;
   }
+  if (splitLocation[2] === 'segments' || splitLocation[2] === 'segment') {
+    return SellerPrimarySidebarKeys.Sales;
+  }
   if (loggedInUser !== 'distributor') {
     if (
       ['orders', 'returns', 'ledgers', 'payments'].includes(splitLocation[2])

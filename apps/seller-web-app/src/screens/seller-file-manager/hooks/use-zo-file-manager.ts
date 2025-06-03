@@ -192,6 +192,10 @@ export const useZoFileManager = () => {
   );
 
   const handleUploadFolder = async () => {
+    if (folderPath.documentType === 'drive') {
+      alert('Cannot upload a folder in the current folder.');
+      return;
+    }
     const input = document.createElement('input');
     input.type = 'file';
     input.webkitdirectory = true;
@@ -288,6 +292,10 @@ export const useZoFileManager = () => {
   };
 
   const handleUploadFile = async () => {
+    if (folderPath.documentType === 'drive') {
+      alert('Cannot upload a file in the current folder.');
+      return;
+    }
     const input = document.createElement('input');
     input.type = 'file';
     input.multiple = true;
@@ -388,6 +396,10 @@ export const useZoFileManager = () => {
   };
 
   const handleCreateFolder = async () => {
+    if (folderPath.documentType === 'drive') {
+      alert('Cannot create a folder in the current folder.');
+      return;
+    }
     const folderName = prompt('Enter folder name');
     if (!folderName) return;
 
@@ -611,13 +623,17 @@ export const useZoFileManager = () => {
         };
         if (!isEmpty(selectedFiles)) {
           handleZoFileMove({
-            destination: destination?.id,
+            destination: `${destination?.documentType}${
+              destination?.subType ? destination?.subType + '/' : ''
+            }/${destination?.suffix?.replace(/^\/+/, '')}`,
             fileArray: selectedFiles,
             documentType: draggedFile?.documentType,
           });
         } else {
           handleZoFileMove({
-            destination: destination?.id,
+            destination: `${destination?.documentType}${
+              destination?.subType ? destination?.subType + '/' : ''
+            }/${destination?.suffix?.replace(/^\/+/, '')}`,
             fileArray: [draggedFile],
             documentType: draggedFile?.documentType,
           });

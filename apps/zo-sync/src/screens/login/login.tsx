@@ -126,12 +126,12 @@ export const Login: React.FC = () => {
             }, 100);
 
             if (res?.erpSystemCode === 'TALLY') {
-              navigate('/home?screen=settings');
+              navigate('/home?screen=companies');
             } else if (res?.erpSystemCode === 'CUSTOM') {
               fetchMasterMappings(sellerWorkspaceId)
                 ?.then((result) => {
                   if (result) {
-                    navigate('/home?screen=settings');
+                    navigate('/home?screen=syncHistory');
                   } else {
                     navigate('/CustomInstruction');
                   }

@@ -61,6 +61,8 @@ import {
   TreeInputItemOptions,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  updateColumnToggleState,
+  useGetCustomerOutstandingMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -135,6 +137,7 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
+  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [formEdited, setFormEdited] = useState(false);
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -156,7 +159,6 @@ const Customers: React.FC = () => {
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
   const [updatedColumnConfig, setUpdatedColumnConfig] =
@@ -205,11 +207,22 @@ const Customers: React.FC = () => {
     useState<boolean>(false);
 
   const [selectedTab, setSelectedTab] = useState(0);
+  const [listData, setListData] = useState<any[]>([]);
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
   /* ... assigned team members to customer related props   START ...*/
   const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
+
+  const [getCustomerOutstandingAPI, customerOutstandingResponse] =
+    useGetCustomerOutstandingMutation();
+
+  const additionalColumns = Object.keys(updatedColumnConfig || columnConfig)
+    .filter((key) => (updatedColumnConfig || columnConfig)[key].isAdditional)
+    .map((filteredKey) => ({
+      ...(updatedColumnConfig || columnConfig)[filteredKey],
+      key: filteredKey,
+    }));
 
   const [assignedTeamMembers, setAssignedTeamMembers] =
     useState<AssignedTeamMember>({
@@ -585,6 +598,18 @@ const Customers: React.FC = () => {
     setIsLoading(false);
   };
 
+  const getCustomerOutstanding = () => {
+    const customerIdList =
+      response?.data?.customers?.map((customer) => customer?.id) || [];
+    if (!_.isEmpty(customerIdList)) {
+      const payload = {
+        params: { sellerWorkspaceId: workspaceId },
+        body: { customerIds: customerIdList, sellerworkspaceid: workspaceId },
+      };
+      getCustomerOutstandingAPI(payload);
+    }
+  };
+
   const handleKeyEnter = () => {
     setPageNo(1);
     getCustomerSearchList('keyEnter');
@@ -625,15 +650,35 @@ const Customers: React.FC = () => {
       ...customer,
       phone: '+91 ' + customer.phone?.slice(3, customer.phone.length),
     }));
-  let listData = [];
-  if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
-    listData = trimMobileNum(customerSearchEnterListRes?.data?.customers);
-  } else if (response.isSuccess) {
-    listData = trimMobileNum(response?.data?.customers);
-  }
+
+  useEffect(() => {
+    if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
+      setListData(
+        trimMobileNum(
+          customerSearchEnterListRes?.data?.customers?.find((x) => ({
+            ...x,
+            inviteId: x?.id,
+            city: x?.cityName,
+          }))
+        )
+      );
+    } else if (response.isSuccess) {
+      setListData(
+        trimMobileNum(
+          response?.data?.customers?.map((x) => ({
+            ...x,
+            inviteId: x?.id,
+            city: x?.cityName,
+          }))
+        )
+      );
+    }
+  }, [response, customerSearchEnterListRes, isSearchShow]);
+
   const selectedCustomerCode = useMemo(() => {
     return listData?.find((x) => x?.id === selectedId)?.distributorCode;
   }, [listData, selectedId]);
+
   const customersColumnConfig = useMemo(() => {
     if (isZonoDigital) {
       const { customerName, ...rest } = columnConfig;
@@ -642,7 +687,7 @@ const Customers: React.FC = () => {
       const { customerSelection, ...rest } = columnConfig;
       return rest;
     }
-  }, [isZonoDigital]);
+  }, [columnConfig, isZonoDigital]);
 
   let selectedConfig = customersColumnConfig;
   if (
@@ -767,6 +812,7 @@ const Customers: React.FC = () => {
 
   let customHeaderRightOptions: HeaderFeatures[] = [
     'search',
+    'columns',
     'filter',
     'download',
     'customComponent',
@@ -1006,6 +1052,12 @@ const Customers: React.FC = () => {
     }
   }, [currentTourStepIndex, isTourActive]);
 
+  useEffect(() => {
+    if (response && response?.data?.customers) {
+      getCustomerOutstanding();
+    }
+  }, [response]);
+
   const leftContent: HeaderFeatures[] =
     selectedAction ||
     isCfaReturnsToManualOrUploadReturnFlow ||
@@ -1081,8 +1133,9 @@ const Customers: React.FC = () => {
               },
               tabButtonStyle: {
                 minWidth: '155px',
-                height: '58px'
+                height: '58px',
               },
+              tabHeight: 58,
               changeHoverState: true,
             }}
             pagination={{
@@ -1111,6 +1164,17 @@ const Customers: React.FC = () => {
                 TreeInputItemOptions.threadSegments,
               ],
               sales: editIcon,
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'customers',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
             }}
             search={{
               handleKeyEnter: handleKeyEnter,
@@ -1323,6 +1387,7 @@ const Customers: React.FC = () => {
               setSortDirection={setSortDirection}
               //@ts-ignore
               columnConfig={updatedColumnConfig}
+              customerOutstandingResponse={customerOutstandingResponse?.data}
               navigate={navigate}
               bulkInvite={bulkInvite}
               setBulkInvite={setBulkInvite}
@@ -1441,11 +1506,8 @@ const Customers: React.FC = () => {
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         customerDetailsError={getCustomerDetailsResponse?.isError}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-        customerDetailsDivisionSummary={undefined}
-        selectedId={0}
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
-        eachCustomerCode={selectedCustomerCode}
         openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
       />
 

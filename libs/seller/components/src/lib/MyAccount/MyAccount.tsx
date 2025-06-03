@@ -758,7 +758,7 @@ export const MyAccount: React.FC = () => {
       ) : selectedTab === 1 ? (
         <ManagePlans />
       ) : selectedTab === 2 ? (
-        <div>
+        <>
           <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
           <TopUpModalDetails
             isOpen={isTopUpModalOpen}
@@ -774,7 +774,7 @@ export const MyAccount: React.FC = () => {
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
           />
-        </div>
+        </>
       ) : (
         <ManageAccount />
       )}

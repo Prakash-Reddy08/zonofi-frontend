@@ -173,10 +173,6 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionCreateOrder />;
     case ChatActionType.ACCEPT_PAYMENT:
       return <ChatActionAcceptPaymentDrawer />;
-    // case ChatActionType.VIEW_ORDER:
-    //   return <x />;
-    // case ChatActionType.VIEW_INVOICE:
-    //   return <ChatActionViewInvoiceDrawer />;
     case ChatActionType.PRODUCT_DETAILS:
       return <ChatActionProductDetails />;
     case ChatActionType.ACCEPT_CUSTOMER:
@@ -195,12 +191,7 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.REVIEW_PAYMENT_INVOICE:
       return <ChatActionReviewInvoiceDrawer />;
     case ChatActionType.SEND_PRICE_LIST:
-      return (
-        <ChatActionSendPriceListDrawer
-        // suggestions={suggestions ?? ['']}
-        // publishMessage={onPublishMessage}
-        />
-      );
+      return <ChatActionSendPriceListDrawer />;
     case ChatActionType.SEND_DISPATCH_NOTES:
       return (
         <ChatActionSendDispatchNotesDrawer publishMessage={onPublishMessage} />
@@ -213,8 +204,6 @@ export const ChatActionDrawer: React.FC = () => {
       return <CreateDispatchNote />;
     case ChatActionType.SEND_PAYMENT_RECEIPT:
       return <ChatActionSendPaymentReceipt publishMessage={onPublishMessage} />;
-    // case ChatActionType.VIEW_ISSUE_THREAD:
-    //   return <div />;
     case ChatActionType.VIEW_DISPATCH_NOTE:
       return (
         <DispatchNoteDetailDrawer
