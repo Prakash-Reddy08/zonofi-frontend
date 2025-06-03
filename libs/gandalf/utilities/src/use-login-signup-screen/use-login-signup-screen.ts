@@ -177,7 +177,7 @@ export const useLoginSignupScreen = () => {
       const handleAppRedirection = () => {
         const encodedData = localStorage.getItem('encodedData');
         
-        const baseUrl = getConfigValue('APP_ENDPOINT')
+        const baseUrl = getConfigValue('APP_ENDPOINT').replace(/\/$/, '');
         if (encodedData) {
           window.location.href = `${baseUrl}?data=${encodedData}`;
         } else {
