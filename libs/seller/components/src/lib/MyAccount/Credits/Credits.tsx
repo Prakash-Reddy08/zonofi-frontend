@@ -36,6 +36,7 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
   const isLoading = useMemo(() => {
     return billingSummary?.isFetching || billingSummary?.isLoading;
   }, [billingSummary]);
+
   useEffect(() => {
     getBillingSummary({
       params: {
