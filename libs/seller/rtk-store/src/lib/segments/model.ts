@@ -1,3 +1,5 @@
+import { SiftScreenEnum } from "../filter";
+
 export interface GetSegmentListRequest {
   sellerWorkspaceId: string;
   pageNo: number;
@@ -113,6 +115,10 @@ export interface GetSegmentCustomersRequest {
   pageSize: number;
   segmentIds: string[];
   searchKey?: string;
+  filters?: {
+    routes?: string[];
+    segments?: string[];
+  };
 }
 
 export interface GetSegmentCustomersResponse {
@@ -161,12 +167,12 @@ export interface GetSegmentFilterdCustomersRequest {
     operator: string;
     value: number[] | number;
     period: number;
+  }[];
+  filters?: {
+    routes?: string[];
+    segments?: string[];
   };
-  filters: {
-    routes: string[];
-    segments: string[];
-  };
-  searchKey: string;
+  searchKey?: string;
 }
 
 export interface GetSegmentCustomersFiltersResponse {
@@ -179,11 +185,27 @@ export interface GetSegmentCustomersFiltersResponse {
 }
 export interface GetSegmentCustomersFiltersRequest {
   sellerWorkspaceId: string;
+  filterScreen: SiftScreenEnum;
   rules: {
-    groupOperator: string;
+    groupOperator?: string;
     sourceColumn: string;
     operator: string;
     value: number[] | number;
     period: number;
   }[];
+}
+
+export interface GetSegmentCustomerFiltersResponse {
+  routes: {
+    name: string;
+  }[];
+  segments: {
+    name: string;
+  }[];
+}
+
+export interface GetSegmentCustomerFiltersRequest {
+  sellerWorkspaceId: string;
+  segmentId: string;
+  filterScreen: SiftScreenEnum;
 }

@@ -11,6 +11,8 @@ import {
   getSearchKey,
   useGetSegmentFilterdCustomersMutation,
   useGetSegmentCustomersFiltersMutation,
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/shared';
 import _ from 'lodash';
@@ -67,9 +69,12 @@ export const useSegmentDetails = () => {
     metricNames: [],
   });
 
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SEGMENTS_DETAILS_SCREEN)
+  );
   const [getSegmentFilterdCustomers, getSegmentFilterdCustomersResponse] =
     useGetSegmentFilterdCustomersMutation();
-  const [getSegmentCustomersFilter, segmentCustomersFilterResponse] =
+  const [getSegmentCustomersFilter] =
     useGetSegmentCustomersFiltersMutation();
 
   const fromSegmentCreation = _.isEmpty(segmentId);
@@ -104,7 +109,13 @@ export const useSegmentDetails = () => {
   }, []);
 
   const fetchSegmentCustomers = (searchKey?: string) => {
+    const segments = appliedSiftFilters?.segments;
+    const routes = appliedSiftFilters?.routes;
     getSegmentCustomer({
+      filters: {
+        ...(routes ? { routes:  [routes]} : {}),
+        ...(segments ? { segments:  [segments]} : {})
+      },
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: pageSize,
@@ -113,9 +124,41 @@ export const useSegmentDetails = () => {
     });
   };
 
+  const fetchFilteredSegmentCustomers = (searchKey?: string) => {
+    const segments = appliedSiftFilters?.segments;
+    const routes = appliedSiftFilters?.routes;
+    getSegmentFilterdCustomers({
+      sellerWorkspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      filters: {
+        ...(routes ? { routes:  [routes]} : {}),
+        ...(segments ? { segments:  [segments]} : {})
+      },
+      ...(searchKey ? { searchKey } : {}),
+      rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
+        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        sourceColumn: getAllMetricsReponse?.data?.find(
+          (x) => x?.id === item?.metricId
+        )?.sourceColumn,
+        operator: item?.operator,
+        value:
+          item?.operator === 'BETWEEN'
+            ? [Number(item?.valueFrom), Number(item?.valueTo)]
+            : Number(item?.metricValue),
+        period: Number(item?.metricPeriod),
+      })),
+    });
+  }
+
   useEffect(() => {
     if (!_.isEmpty(segmentId)) {
-      fetchSegmentCustomers();
+      if (fromSegmentCreation) {
+        fetchFilteredSegmentCustomers()
+      } else {
+        fetchSegmentCustomers();
+      }
+
     }
   }, [pageNo, pageSize]);
 
@@ -153,6 +196,48 @@ export const useSegmentDetails = () => {
       setSegmentDetailsState(segmentDetailsInitialState);
     }
   }, [updateSegmentResponse]);
+
+  const applyFilters = () => {
+    const segments = appliedSiftFilters?.segments;
+    const routes = appliedSiftFilters?.routes;
+    getSegmentFilterdCustomers({
+      sellerWorkspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      filters: {
+        ...(routes ? { routes:  [routes]} : {}),
+        ...(segments ? { segments:  [segments]} : {})
+      },
+      rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
+        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        sourceColumn: getAllMetricsReponse?.data?.find(
+          (x) => x?.id === item?.metricId
+        )?.sourceColumn,
+        operator: item?.operator,
+        value:
+          item?.operator === 'BETWEEN'
+            ? [Number(item?.valueFrom), Number(item?.valueTo)]
+            : Number(item?.metricValue),
+        period: Number(item?.metricPeriod),
+      })),
+    });
+
+    getSegmentCustomersFilter({
+      sellerWorkspaceId: workspaceId,
+      rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
+        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        sourceColumn: getAllMetricsReponse?.data?.find(
+          (x) => x?.id === item?.metricId
+        )?.sourceColumn,
+        operator: item?.operator,
+        value: item?.operator === 'BETWEEN'
+          ? [Number(item?.valueFrom), Number(item?.valueTo)]
+          : Number(item?.metricValue),
+        period: Number(item?.metricPeriod),
+      })),
+      filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN
+    });
+  };
 
   const getMetricOperator = (val) => {
     switch (val) {
@@ -289,6 +374,20 @@ export const useSegmentDetails = () => {
     }
   }, [getSegmentCustomerResponse]);
 
+
+  useEffect(() => {
+    if (
+      getSegmentFilterdCustomersResponse?.data &&
+      getSegmentFilterdCustomersResponse?.isSuccess
+    ) {
+      setTotalCount(getSegmentFilterdCustomersResponse?.data?.totalRecords);
+      setStartRecord(getSegmentFilterdCustomersResponse?.data?.startRecord);
+      setEndRecord(getSegmentFilterdCustomersResponse?.data?.endRecord);
+    }
+  }, [getSegmentFilterdCustomersResponse]);
+
+
+
   const getPrimaryButtonStatus = () => {
     return (
       !_.isEmpty(segmentDetailsState?.name) &&
@@ -324,6 +423,12 @@ export const useSegmentDetails = () => {
     isError: getSegmentCustomerResponse?.isError,
   };
 
+  const segmentFilterdCustomerData = {
+    data: getSegmentFilterdCustomersResponse?.data?.customers,
+    isLoading: getSegmentFilterdCustomersResponse?.isLoading,
+    isError: getSegmentFilterdCustomersResponse?.isError,
+  };
+
   const handleKeyEnter = () => {
     if (searchText?.length > 0) {
       fetchSegmentCustomers(searchText);
@@ -333,6 +438,15 @@ export const useSegmentDetails = () => {
   const onClearSearch = () => {
     fetchSegmentCustomers();
   };
+
+  const applyFilterButttonStatus = segmentDetailsState?.segmentRules?.every(
+    (item) =>
+      !_.isEmpty(item?.metricId) &&
+      !_.isEmpty(item?.metricPeriod) &&
+      (!_.isEmpty(item?.metricValue) ||
+        (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
+      !_.isEmpty(item?.operator)
+  );
 
   return {
     fromSegmentCreation,
@@ -358,5 +472,8 @@ export const useSegmentDetails = () => {
     onClearSearch,
     isSearchEntered: searchText?.length > 0,
     getMetricOperator,
+    applyFilters,
+    segmentFilterdCustomerData,
+    applyFilterButttonStatus,
   };
 };
