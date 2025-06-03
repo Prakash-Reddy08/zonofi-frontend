@@ -26,7 +26,7 @@ export const useLoginSignupScreen = () => {
       });
 
       const [gstError, setGstError] = useState<string>('');
-      const [searchParams, setSearchParams] = useSearchParams();
+      const [, setSearchParams] = useSearchParams();
 
       const [step, setStep] = useState<SignUpStepType>('PHONE');
 
@@ -153,8 +153,8 @@ export const useLoginSignupScreen = () => {
             goToStep(SignUpStepEnum.LAUNCH);
           }
         } else if (registerSellerAPIResponse.isError) {
-          const fullMessage = (registerSellerAPIResponse?.error as any)?.data
-            ?.message;
+          const error = registerSellerAPIResponse?.error as { data?: { message?: string } };
+          const fullMessage = error?.data?.message;
           const match = fullMessage?.match(
             /(?:Error while creating workspace:\s*)+(.*)/
           );
@@ -177,11 +177,16 @@ export const useLoginSignupScreen = () => {
       const handleAppRedirection = () => {
         const encodedData = localStorage.getItem('encodedData');
         
-        const baseUrl = getConfigValue('APP_ENDPOINT').replace(/\/$/, '');
+        // Get the base URL and ensure it doesn't end with a slash
+        let baseUrl = getConfigValue('APP_ENDPOINT');
+        if (baseUrl.endsWith('/')) {
+          baseUrl = baseUrl.slice(0, -1);
+        }
+        
         if (encodedData) {
-          window.location.href = `${baseUrl}?data=${encodedData}`;
+          window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
         } else {
-          window.location.href = `${baseUrl}`;
+          window.location.href = baseUrl;
         }
         localStorage.removeItem('encodedData');
       };

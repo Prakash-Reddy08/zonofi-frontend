@@ -250,8 +250,12 @@ export const useSignUpNow = ({
 
         // Store in localStorage for access in different flows
         localStorage.setItem('authData', encodedData);
-        const baseUrl = getConfigValue('APP_ENDPOINT').replace(/\/$/, '');
-        window.location.href = `${baseUrl}?data=${encodedData}`;
+        let baseUrl = getConfigValue('APP_ENDPOINT');
+        if (baseUrl.endsWith('/')) {
+          baseUrl = baseUrl.slice(0, -1);
+        }      
+        console.log('baseUrl: ', baseUrl);
+          window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
         // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
