@@ -51,6 +51,8 @@ import {
   DeleteAttributeRequest,
   DeleteAttributeResponse,
   customersByCode,
+  OutstandingCustomersResponse,
+  OutstandingCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _, { get } from 'lodash';
@@ -753,6 +755,19 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerOutstanding: builder.mutation<
+      OutstandingCustomersResponse[],
+      OutstandingCustomerRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/reports/api/v1/customer-outstanding-report`,
+          method: 'GET',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -805,4 +820,5 @@ export const {
   useLazyDeleteAttributeQuery,
   useLazyFetchAllAttributesQuery,
   useLazyFetchSingleAttributeQuery,
+  useGetCustomerOutstandingMutation,
 } = customersApi;

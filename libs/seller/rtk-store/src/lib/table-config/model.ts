@@ -516,7 +516,10 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'creditLimit'
+  | 'outstanding'
+  | 'city';
 // | 'priceList';
 // | 'gstNumber'
 
