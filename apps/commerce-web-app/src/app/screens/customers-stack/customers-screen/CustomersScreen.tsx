@@ -1081,7 +1081,7 @@ const Customers: React.FC = () => {
               },
               tabButtonStyle: {
                 minWidth: '155px',
-                height: '58px'
+                height: '58px',
               },
               changeHoverState: true,
             }}
@@ -1441,11 +1441,8 @@ const Customers: React.FC = () => {
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         customerDetailsError={getCustomerDetailsResponse?.isError}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-        customerDetailsDivisionSummary={undefined}
-        selectedId={0}
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
-        eachCustomerCode={selectedCustomerCode}
         openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
       />
 

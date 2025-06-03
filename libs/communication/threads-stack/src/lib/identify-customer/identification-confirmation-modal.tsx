@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Dialog from '@mui/material/Dialog';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { useGetCurrentChannelData } from '@zonofi/chats-common';
@@ -6,6 +6,8 @@ import './identify-customer.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import {
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAppSelector,
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
@@ -13,12 +15,12 @@ import {
 interface IdentificationConfirmationModalProps {
   open: boolean;
   onClose: () => void;
-  onAddBusiness: () => void;
+  onAddCustomer: () => void;
 }
 
 export const IdentificationConfirmationModal: React.FC<
   IdentificationConfirmationModalProps
-> = ({ open, onClose, onAddBusiness }) => {
+> = ({ open, onClose, onAddCustomer }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { customerDetails, customerId = '' } = useGetCurrentChannelData();
   const [updateCustomer, response] = useOrgsUpdateCustomersMutation();
@@ -33,8 +35,27 @@ export const IdentificationConfirmationModal: React.FC<
         customerDetails: { isArchive: true },
       },
     });
-    onClose();
   };
+
+  useEffect(() => {
+    if (response.isSuccess) {
+      updateActionToastData({
+        visibility: true,
+        title: 'Customer Archived',
+        description: 'Customer added to Archived Folder Successfully !',
+        type: MultiToastType.SUCCESS,
+      });
+    } else if (response.isError) {
+      updateActionToastData({
+        visibility: true,
+        title: 'Something went wrong !',
+        description: '',
+        type: MultiToastType.ERROR,
+      });
+    }
+    response.reset();
+    onClose();
+  }, [response]);
 
   return (
     <Dialog
@@ -83,7 +104,7 @@ export const IdentificationConfirmationModal: React.FC<
           <ZoButton
             variant="primary"
             label={'Add Customer'}
-            onClick={() => {}}
+            onClick={onAddCustomer}
             startIcon={<SHARED_SVGS.AddCircleUnfilled />}
             className="primary-font-semibold"
           />
@@ -105,6 +126,7 @@ export const IdentificationConfirmationModal: React.FC<
             onClick={onAddToArchive}
             startIcon={<SHARED_SVGS.FolderClosed />}
             className="primary-font-semibold"
+            isLoading={response?.isLoading}
           />
         </div>
       </div>
