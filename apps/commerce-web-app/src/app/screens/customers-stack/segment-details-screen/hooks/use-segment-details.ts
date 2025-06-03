@@ -78,35 +78,6 @@ export const useSegmentDetails = () => {
 
   const fromSegmentCreation = _.isEmpty(segmentId);
 
-  useEffect(() => {
-    if (!_.isEmpty(segmentId)) {
-      getSegmentById({
-        sellerWorkspaceId: workspaceId,
-        segmentId,
-      });
-      location?.pathname?.includes('segment/') && setIsEdit(true);
-    } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
-      onChange('segmentRules', [
-        {
-          metricId: '',
-          metricPeriod: '',
-          operator: '',
-          metricValue: '',
-          metricName: '',
-          valueFrom: '',
-          valueTo: '',
-          sequence: 1,
-          groupOperator: 'AND',
-        },
-      ]);
-    }
-
-    getAllMetrics({
-      sellerWorkspaceId: workspaceId,
-      active: true,
-    });
-  }, []);
-
   const fetchSegmentCustomers = (searchKey?: string) => {
     const segments = appliedSiftFilters?.segments;
     const routes = appliedSiftFilters?.routes;
@@ -152,10 +123,39 @@ export const useSegmentDetails = () => {
 
   useEffect(() => {
     if (!_.isEmpty(segmentId)) {
-      fetchSegmentCustomers();
-    } else {
-      fetchFilteredSegmentCustomers();
+      getSegmentById({
+        sellerWorkspaceId: workspaceId,
+        segmentId,
+      });
+      location?.pathname?.includes('segment/') && setIsEdit(true);
+    } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
+      onChange('segmentRules', [
+        {
+          metricId: '',
+          metricPeriod: '',
+          operator: '',
+          metricValue: '',
+          metricName: '',
+          valueFrom: '',
+          valueTo: '',
+          sequence: 1,
+          groupOperator: 'AND',
+        },
+      ]);
     }
+
+    getAllMetrics({
+      sellerWorkspaceId: workspaceId,
+      active: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    // if (!_.isEmpty(segmentId)) {
+    //   fetchSegmentCustomers();
+    // } else {
+      fetchFilteredSegmentCustomers();
+    // }
   }, [pageNo, pageSize, appliedSiftFilters]);
 
   const onChange = (key: string, val: any) => {
@@ -339,29 +339,49 @@ export const useSegmentDetails = () => {
 
   useEffect(() => {
     if (getSegmentByIdReponse?.data && getSegmentByIdReponse?.isSuccess) {
+      const segmentRules = getSegmentByIdReponse?.data?.segmentRules?.map(
+        (item) => ({
+          id: item?.id,
+          metricId: item?.metricId,
+          metricPeriod: item?.metricPeriod,
+          operator: item?.operator,
+          ...(item?.operator === 'BETWEEN'
+            ? {
+                valueFrom: item?.metricValue?.split(',')?.[0],
+                valueTo: item?.metricValue?.split(',')?.[1],
+              }
+            : { metricValue: item?.metricValue }),
+          metricValue: item?.metricValue,
+          metricName: metricOptions?.metricNames?.find(
+            (x) => x?.value === item?.metricId
+          )?.label,
+          sequence: item?.sequence,
+          groupOperator: item?.groupOperator ?? 'AND',
+        })
+      );
+
       setSegmentDetailsState({
         name: getSegmentByIdReponse?.data?.name,
         description: getSegmentByIdReponse?.data?.description,
-        segmentRules: getSegmentByIdReponse?.data?.segmentRules?.map(
-          (item) => ({
-            id: item?.id,
-            metricId: item?.metricId,
-            metricPeriod: item?.metricPeriod,
-            operator: item?.operator,
-            ...(item?.operator === 'BETWEEN'
-              ? {
-                  valueFrom: item?.metricValue?.split(',')?.[0],
-                  valueTo: item?.metricValue?.split(',')?.[1],
-                }
-              : { metricValue: item?.metricValue }),
-            metricValue: item?.metricValue,
-            metricName: metricOptions?.metricNames?.find(
-              (x) => x?.value === item?.metricId
-            )?.label,
-            sequence: item?.sequence,
-            groupOperator: item?.groupOperator ?? 'AND',
-          })
-        ),
+        segmentRules: segmentRules,
+      });
+      getSegmentFilterdCustomers({
+        sellerWorkspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        rules: segmentRules?.map((item, index) => ({
+          ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+          sourceColumn: getAllMetricsReponse?.data?.find(
+            (x) => x?.id === item?.metricId
+          )?.sourceColumn,
+          operator: item?.operator,
+          value:
+            item?.operator === 'BETWEEN'
+              ? //@ts-ignore
+                [Number(item?.valueFrom), Number(item?.valueTo)]
+              : Number(item?.metricValue),
+          period: Number(item?.metricPeriod),
+        })),
       });
     }
   }, [getSegmentByIdReponse, metricOptions]);
@@ -431,12 +451,14 @@ export const useSegmentDetails = () => {
 
   const handleKeyEnter = () => {
     if (searchText?.length > 0) {
-      fetchSegmentCustomers(searchText);
+      fetchFilteredSegmentCustomers(searchText)
+      // fetchSegmentCustomers(searchText);
     }
   };
 
   const onClearSearch = () => {
-    fetchSegmentCustomers();
+    fetchFilteredSegmentCustomers()
+    // fetchSegmentCustomers();
   };
 
   const applyFilterButttonStatus = segmentDetailsState?.segmentRules?.every(
