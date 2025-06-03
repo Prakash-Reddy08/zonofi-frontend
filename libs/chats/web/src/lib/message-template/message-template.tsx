@@ -499,10 +499,9 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename, generateLinkParams }, index) => (
+      {file?.map(({ filename, generateLinkParams }, index) => (
         <DocumentView
           key={index}
-          link={link}
           filename={filename || templateName}
           generateLinkParams={generateLinkParams}
         />
