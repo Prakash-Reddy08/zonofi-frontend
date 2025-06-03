@@ -150,6 +150,7 @@ const AppNavigator: React.FC = () => {
   const callBaseApis = () => {
     fetchWorkspacesReq();
     getUserPermissionsReq();
+    navigate(ALL_ROUTES.HOME_PAGE.path);
   };
 
   useEffect(() => {
