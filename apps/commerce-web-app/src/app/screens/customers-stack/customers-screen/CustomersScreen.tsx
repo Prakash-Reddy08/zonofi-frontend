@@ -602,10 +602,15 @@ const Customers: React.FC = () => {
     const customerIdList =
       response?.data?.customers?.map((customer) => customer?.id) || [];
     if (!_.isEmpty(customerIdList)) {
+      console.log(
+        'calling getCustomerOutstandingAPI with customerIdList',
+        customerIdList
+      );
       const payload = {
         params: { sellerWorkspaceId: workspaceId },
         body: { customerIds: customerIdList, sellerworkspaceid: workspaceId },
       };
+      console.log('payload : ', payload);
       getCustomerOutstandingAPI(payload);
     }
   };
@@ -646,16 +651,16 @@ const Customers: React.FC = () => {
   };
 
   const trimMobileNum = (customerData) =>
-    customerData.map((customer) => ({
+    customerData?.map((customer) => ({
       ...customer,
-      phone: '+91 ' + customer.phone?.slice(3, customer.phone.length),
+      phone: '+91 ' + customer?.phone?.slice(3, customer.phone.length),
     }));
 
   useEffect(() => {
     if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
       setListData(
         trimMobileNum(
-          customerSearchEnterListRes?.data?.customers?.find((x) => ({
+          customerSearchEnterListRes?.data?.customers?.map((x) => ({
             ...x,
             inviteId: x?.id,
             city: x?.cityName,
@@ -1053,10 +1058,15 @@ const Customers: React.FC = () => {
   }, [currentTourStepIndex, isTourActive]);
 
   useEffect(() => {
-    if (response && response?.data?.customers) {
+    if (response.isSuccess && response?.data?.customers) {
+      console.log('calling getCustomerOutstanding');
       getCustomerOutstanding();
     }
   }, [response]);
+
+  useEffect(() => {
+    console.log('customerOutstandingResponse', customerOutstandingResponse);
+  }, [customerOutstandingResponse]);
 
   const leftContent: HeaderFeatures[] =
     selectedAction ||

@@ -762,7 +762,7 @@ export const customersApi = Api.injectEndpoints({
       query: (args) => {
         return {
           url: `/hub/reports/api/v1/customer-outstanding-report`,
-          method: 'GET',
+          method: 'POST',
           params: args.params,
           body: args.body,
         };
