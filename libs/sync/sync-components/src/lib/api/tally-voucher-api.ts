@@ -6,6 +6,7 @@ import {
   getTallyVouchersWithAlterId,
   getTallyVouchersWithinAlterIds,
 } from '../helpers/tally-voucher-payload';
+import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
 interface TallyVoucherAPIProps {
   VOUCHERS_ALTERID: string;
   hostname: string;
@@ -120,6 +121,11 @@ export const TallyVoucherAPI = async ({
             ),
             workspaceId,
           });
+          if (vouchersResponse) {
+            vouchersResponse = await replaceXmlSpecialCharacters(
+              vouchersResponse
+            );
+          }
           console.log('vouchersResponse: ', vouchersResponse);
 
           let groupAndVoucherResponses = [
@@ -311,6 +317,21 @@ export const TallyVoucherAPI = async ({
       }
     }
   }
+
+  if (vouchersResponse) {
+    vouchersResponse = await replaceXmlSpecialCharacters(vouchersResponse);
+    console.log('vouchersResponseAfterReplacement', vouchersResponse);
+  }
+
+  if (voucherGroupsResponse) {
+    voucherGroupsResponse = await replaceXmlSpecialCharacters(
+      voucherGroupsResponse
+    );
+    console.log('voucherGroupsResponseAfterReplacement', voucherGroupsResponse);
+  }
+
+  // toast.success('Successfully fetched Vouchers from Tally');
+
   return { voucherGroupsResponse, vouchersResponse };
 };
 
