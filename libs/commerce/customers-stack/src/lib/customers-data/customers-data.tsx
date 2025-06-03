@@ -49,7 +49,7 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
 import { SegmentActionsFooter } from './components/segment-actions-footer';
@@ -955,10 +955,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         },
         creditLimit: item?.grossCreditLimit || 0,
         city: item?.city,
-        outstanding:
-          (customerOutstandingResponse || [])?.find(
-            (customer) => customer?.inviteid === item?.inviteId
-          )?.outstandingamount || 0,
+        outstanding: getFormattedAmount(
+          Number(
+            (customerOutstandingResponse || [])?.find(
+              (customer) => customer?.inviteid === item?.inviteId
+            )?.outstandingamount || 0
+          )
+        ),
       };
     });
   };
