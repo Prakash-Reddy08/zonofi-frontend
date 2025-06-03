@@ -382,8 +382,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     console.log('Setting up EventSource connection');
     let ctrl = new AbortController();
     let isActive = true;
+    let isConnecting = false; // Prevent multiple simultaneous connections
     let retryCount = 0;
+    let retryTimeout: number | null = null;
+    let keepAliveInterval: number | null = null;
     const maxRetryDelay = 30000; // Max 30 seconds between retries
+    const connectionId = Math.random().toString(36).substr(2, 9); // Unique ID for debugging
+    
+    console.log(`🆔 Connection ID: ${connectionId}`);
     
     const getRetryDelay = (attempt: number) => {
       // Exponential backoff with jitter: 1s, 2s, 4s, 8s, up to 30s
@@ -392,65 +398,131 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       return baseDelay + jitter;
     };
 
+    const cleanupConnection = () => {
+      console.log(`🧹 [${connectionId}] Cleaning up existing connection`);
+      isConnecting = false;
+      if (retryTimeout) {
+        clearTimeout(retryTimeout);
+        retryTimeout = null;
+      }
+      if (keepAliveInterval) {
+        clearInterval(keepAliveInterval);
+        keepAliveInterval = null;
+      }
+      ctrl.abort();
+    };
+
+    // Keep the tab "active" to prevent browser throttling
+    const startKeepAlive = () => {
+      // Send a small network request every 25 seconds to keep connection alive
+      keepAliveInterval = window.setInterval(() => {
+        if (isActive && !document.hidden) {
+          // Only log when tab is visible to avoid console spam
+          console.log(`💓 [${connectionId}] Keep-alive ping (tab visible)`);
+        }
+        
+        // Make a lightweight request to keep the connection active
+        // This prevents browser from throttling the EventSource
+        fetch(`${getConfigValue('API_ENDPOINT')}health`, {
+          method: 'HEAD',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+          },
+        }).catch(() => {
+          // Ignore errors - this is just a keep-alive
+        });
+      }, 25000); // Every 25 seconds
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        console.log(`👁️ [${connectionId}] Tab became hidden - but keeping EventSource active`);
+      } else {
+        console.log(`👁️ [${connectionId}] Tab became visible - EventSource should still be active`);
+      }
+    };
+
     const setupEventSource = async () => {
-      if (!isActive) return;
+      // Prevent multiple simultaneous connections
+      if (!isActive || isConnecting) {
+        console.log(`⚠️ [${connectionId}] Skipping connection - isActive: ${isActive}, isConnecting: ${isConnecting}`);
+        return;
+      }
+      
+      isConnecting = true;
+      console.log(`🔄 [${connectionId}] Attempting EventSource connection (attempt ${retryCount + 1})`);
       
       try {
-        console.log(`🔄 Attempting EventSource connection (attempt ${retryCount + 1})`);
-        
         await fetchEventSource(
           `${getConfigValue('API_ENDPOINT')}communication-v2/api/sse/listen?sellerWorkspaceId=${workspaceId}&userId=${userId}`,
           {
             headers: {
               Accept: 'text/event-stream',
               Authorization: `Bearer ${accessToken}`,
+              'Cache-Control': 'no-cache',
+              'Connection': 'keep-alive',
             },
             signal: ctrl.signal,
+            
+            // Configuration to help prevent throttling
+            openWhenHidden: true, // Keep connection open when tab is hidden
 
             onopen: async (res) => {
-              if (!isActive) return;
+              if (!isActive) {
+                console.log(`⚠️ [${connectionId}] Connection opened but component is inactive`);
+                return;
+              }
               
-              console.log('✅ EventSource connection established');
-              console.log('Response status:', res.status);
+              console.log(`✅ [${connectionId}] EventSource connection established`);
+              console.log(`📊 [${connectionId}] Response status: ${res.status}`);
               const contentType = res.headers.get('content-type');
-              console.log('Content-Type:', contentType);
+              console.log(`📋 [${connectionId}] Content-Type: ${contentType}`);
               
               if (res.ok && contentType?.includes('text/event-stream')) {
-                console.log('✅ Valid event stream connection');
+                console.log(`✅ [${connectionId}] Valid event stream connection`);
                 retryCount = 0; // Reset retry count on successful connection
+                isConnecting = false; // Mark as successfully connected
               } else {
-                console.error('❌ Invalid response for event stream');
+                console.error(`❌ [${connectionId}] Invalid response for event stream`);
+                isConnecting = false;
                 throw new Error(`HTTP ${res.status}: ${res.statusText}`);
               }
             },
 
             onmessage(event) {
-              if (!isActive) return;
+              if (!isActive) {
+                console.log(`⚠️ [${connectionId}] Message received but component is inactive`);
+                return;
+              }
               
-              console.log('📨 Received event:', event);
-              console.log('📨 Event data:', event?.data);
+              // Log events differently based on tab visibility
+              if (document.hidden) {
+                console.log(`📨🔇 [${connectionId}] Event received in background tab:`, event?.data);
+              } else {
+                console.log(`📨 [${connectionId}] Event received:`, event?.data);
+              }
               
               // Use the same check as CustomerScreen for consistency
               if (event?.data === '' || !event?.data) {
-                console.log('⚠️ Empty event data, skipping');
+                console.log(`⚠️ [${connectionId}] Empty event data, skipping`);
                 return;
               }
 
               try {
                 const eventResponse: ERPEventResponse = JSON.parse(event.data);
-                console.log('📋 Parsed event response:', eventResponse);
-                console.log('📋 Event type:', eventResponse?.eventType);
+                console.log(`📋 [${connectionId}] Parsed event response:`, eventResponse);
+                console.log(`📋 [${connectionId}] Event type:`, eventResponse?.eventType);
 
                 // Handle different event types
                 switch (eventResponse?.eventType) {
                   case 'START':
-                    console.log('🟢 START event received');
+                    console.log(`🟢 [${connectionId}] START event received${document.hidden ? ' (background)' : ''}`);
                     setWabaSetupStarted(true);
                     break;
                     
                   case 'FINISH':
                   case 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING':
-                    console.log('✅ FINISH event received');
+                    console.log(`✅ [${connectionId}] FINISH event received${document.hidden ? ' (background)' : ''}`);
                     setWabaSetupDone(true);
                     finService.trackEvent('waba-signed-up');
                     
@@ -473,29 +545,31 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   case 'FAILED':
                   case 'ERROR':
                   case 'CANCEL':
-                    console.log('❌ Error/Cancel event received:', eventResponse?.eventType);
+                    console.log(`❌ [${connectionId}] Error/Cancel event received${document.hidden ? ' (background)' : ''}:`, eventResponse?.eventType);
                     setWabaSetupFailed(true);
                     break;
                     
                   default:
-                    console.log('ℹ️ Unhandled event type:', eventResponse?.eventType);
+                    console.log(`ℹ️ [${connectionId}] Unhandled event type:`, eventResponse?.eventType);
                 }
               } catch (parseError) {
-                console.error('❌ Error parsing event data:', parseError);
-                console.error('Raw event data:', event.data);
+                console.error(`❌ [${connectionId}] Error parsing event data:`, parseError);
+                console.error(`📄 [${connectionId}] Raw event data:`, event.data);
               }
             },
 
             onclose() {
-              console.log('🔴 EventSource connection closed by server');
+              console.log(`🔴 [${connectionId}] EventSource connection closed by server`);
+              isConnecting = false;
+              
               if (isActive && !ctrl.signal.aborted) {
                 const delay = getRetryDelay(retryCount);
-                console.log(`⏰ Will retry connection in ${Math.round(delay / 1000)}s`);
+                console.log(`⏰ [${connectionId}] Will retry connection in ${Math.round(delay / 1000)}s`);
                 retryCount++;
                 
-                setTimeout(() => {
+                retryTimeout = setTimeout(() => {
                   if (isActive && !ctrl.signal.aborted) {
-                    console.log('🔄 Retrying EventSource connection after close...');
+                    console.log(`🔄 [${connectionId}] Retrying EventSource connection after close...`);
                     ctrl = new AbortController();
                     setupEventSource();
                   }
@@ -504,15 +578,17 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             },
 
             onerror(err) {
-              console.error('❌ EventSource error:', err);
+              console.error(`❌ [${connectionId}] EventSource error:`, err);
+              isConnecting = false;
+              
               if (isActive && !ctrl.signal.aborted) {
                 const delay = getRetryDelay(retryCount);
-                console.log(`⏰ Will retry connection in ${Math.round(delay / 1000)}s after error`);
+                console.log(`⏰ [${connectionId}] Will retry connection in ${Math.round(delay / 1000)}s after error`);
                 retryCount++;
                 
-                setTimeout(() => {
+                retryTimeout = setTimeout(() => {
                   if (isActive && !ctrl.signal.aborted) {
-                    console.log('🔄 Retrying EventSource connection after error...');
+                    console.log(`🔄 [${connectionId}] Retrying EventSource connection after error...`);
                     ctrl = new AbortController();
                     setupEventSource();
                   }
@@ -522,15 +598,17 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }
         );
       } catch (error) {
-        console.error('❌ Failed to setup EventSource:', error);
+        console.error(`❌ [${connectionId}] Failed to setup EventSource:`, error);
+        isConnecting = false;
+        
         if (isActive && !ctrl.signal.aborted) {
           const delay = getRetryDelay(retryCount);
-          console.log(`⏰ Will retry connection in ${Math.round(delay / 1000)}s after setup failure`);
+          console.log(`⏰ [${connectionId}] Will retry connection in ${Math.round(delay / 1000)}s after setup failure`);
           retryCount++;
           
-          setTimeout(() => {
+          retryTimeout = setTimeout(() => {
             if (isActive && !ctrl.signal.aborted) {
-              console.log('🔄 Retrying EventSource setup...');
+              console.log(`🔄 [${connectionId}] Retrying EventSource setup...`);
               ctrl = new AbortController();
               setupEventSource();
             }
@@ -539,13 +617,19 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       }
     };
 
+    // Start the connection and keep-alive mechanisms
     setupEventSource();
+    startKeepAlive();
+    
+    // Listen for visibility changes for logging purposes
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Cleanup function
     return () => {
-      console.log('🧹 Cleaning up EventSource connection');
+      console.log(`🧹 [${connectionId}] Cleaning up EventSource connection`);
       isActive = false;
-      ctrl.abort();
+      cleanupConnection();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [workspaceId, userId, accessToken, isTourActive, activeChecklistItemIndex, tourDataFromFirebase, userData]);
 
