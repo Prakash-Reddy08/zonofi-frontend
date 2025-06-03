@@ -1,22 +1,9 @@
-
-// import {authenticate, getEmailOtp, getIsAuthenticated, getOtp, updateLoginTime, updateUserInviteId, updateUserRoles, getUserData, logOut } from '@zonofi/seller-rtk-store/auth/slice';
-// import { dispatch } from '@zonofi/seller-rtk-store/root/store';
-// import { SignUpStepEnum } from '@zonofi/seller-rtk-store/onboarding/model';
-// import { useAppSelector } from '@zonofi/seller-rtk-store/root/store';
-// import { useCreateConfigSettingsMutation, useLazyGetConfigDetailsQuery } from '@zonofi/seller-rtk-store/config/api';
-// import  { useResendOTPMutation, useSendOTPMutation, useVerifyOTPMutation, useLazyGetUserPermissionsQuery, useGetMappedWorkspacesForSupportUserMutation} from '@zonofi/seller-rtk-store/auth/api';
-// import { useLazyGetWorkspaceQuery } from '@zonofi/seller-rtk-store/workspace/api';
-// import { getWorkspaceId } from '@zonofi/seller-rtk-store/workspace/slice';
-
 import {
   // Auth Slice
   authenticate,
   getEmailOtp,
   getIsAuthenticated,
   getOtp,
-  updateLoginTime,
-  updateUserInviteId,
-  updateUserRoles,
   getUserData,
   logOut,
 
@@ -40,21 +27,22 @@ import {
 
   // Workspace
   useLazyGetWorkspaceQuery,
-  getWorkspaceId
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
+import { SellerDetails } from '@zonofi/zo-types';
 
-
-import { ConfigModule, Hierarchy, OrderSplitBy, SellerDetails } from '@zonofi/zo-types';
-
-import { ALL_ROUTES,SUPER_ADMIN_ROUTES, SUPPORT_USER_ROUTES } from '@zonofi/shared/routes/routes';
+import {
+  ALL_ROUTES,
+  SUPER_ADMIN_ROUTES,
+  SUPPORT_USER_ROUTES,
+} from '@zonofi/shared/routes/routes';
 // import { finService } from '@zonofi/shared/finService'
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import moment from 'moment';
 import _ from 'lodash';
-
-
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -98,7 +86,7 @@ export const useSignUpNow = ({
   const [getMappedWorkspacesForSupportUser] =
     useGetMappedWorkspacesForSupportUserMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
-  
+
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -244,102 +232,28 @@ export const useSignUpNow = ({
     if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (isLoginScreen) {
-        // Update user invite Id
-        dispatch(
-          updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? '')
-        );
-        // Update user roles
-        !_.isEmpty(verifyOtpAPIResponse?.data?.workspaceRoles) &&
-          dispatch(
-            updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? [])
-          );
-        dispatch(updateLoginTime(moment().valueOf()));
-
-        getOrderConfigDetails({
-          workspaceId: verifyOtpAPIResponse?.data?.workspaceId ?? '',
-          module: ConfigModule.ORDER,
-          rollback: false,
-        })
-          ?.unwrap()
-          ?.then((res) => {
-            const isOrderSplitByIncludes = Object.keys(
-              res?.config ?? {}
-            )?.includes('orderSplitBy');
-            const cfaApprovalRequiredIncludes = Object.keys(
-              res?.config ?? {}
-            )?.includes('cfaApprovalRequired');
-
-            if (!isOrderSplitByIncludes || !cfaApprovalRequiredIncludes) {
-              createConfigSettings({
-                //@ts-ignore
-                config: {
-                  ...(!isOrderSplitByIncludes
-                    ? { orderSplitBy: OrderSplitBy.cfa }
-                    : {}),
-                  ...(!cfaApprovalRequiredIncludes
-                    ? { cfaApprovalRequired: 'true' }
-                    : {}),
-                },
-                module: ConfigModule.ORDER,
-                hierarchy: Hierarchy.WORKSPACE,
-                workspaceId: verifyOtpAPIResponse?.data?.workspaceId ?? '',
-              });
-            }
-          });
-
-        // if (mfaStatus) {
-        //   // MFA is enabled, second channel not added, go to add channel
-        //   navigateFunction('/add-mfa-channel', {
-        //     state: {
-        //       isMobile: isMobile,
-        //       availableContact: value,
-        //       fromURL: fromURL,
-        //       mfaStatus: mfaStatus,
-        //       isPhoneAvailable: isPhoneAvailable,
-        //       isEmailAvailable: isEmailAvailable,
-        //     },
-        //   });
-        // } else
-        // if (!isMobile && !customerMobile) {
-        //   navigateToAddMobile && navigateToAddMobile(value);
-        // } else
-        if (verifyOtpAPIResponse?.data?.role === 'support') {
-          getMappedWorkspacesForSupportUser({
-            supportUserId: verifyOtpAPIResponse?.data?.id,
-          });
-          dispatch(authenticate());
-          navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
-        } else if (verifyOtpAPIResponse?.data?.role === 'admin') {
-          dispatch(authenticate());
-          navigate(SUPER_ADMIN_ROUTES.ROLES_LIST);
-        } else {
-          if (
-            !['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)
-          ) {
-            getUserPermissions()?.then((res) => {
-              fetchWorkspaces();
-            });
-          }
-          // if (loggedInUserType === 'sales') {
-          //   getAllAssignedCustomers({
-          //     teamMemberId: verifyOtpAPIResponse?.data?.inviteId || '',
-          //     workspaceId: verifyOtpAPIResponse?.data?.workspaceId || '',
-          //   })?.then((res) => {
-          //     fetchWorkspaces();
-          //   });
-          // } else {
-          //   fetchWorkspaces();
-          //   getUserPermissions();
-          // }
-        }
       } else if (!isLoginScreen) {
         if (!sellerDetails.isEmail) {
           onUpdateValue('phoneNumber', loginVal || '');
         } else {
           onUpdateValue('emailId', loginVal || '');
         }
+        const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
+        localStorage.setItem('encodedData', encodedData);
         onOtpVerified();
+      } else if (isLoginScreen) {
+        // Encrypt sensitive data before redirect
+        const dataToTransfer = verifyOtpAPIResponse?.data;
+
+        // Simple base64 encoding (use proper encryption in production)
+        const encodedData = btoa(JSON.stringify(dataToTransfer));
+
+        // Store in localStorage for access in different flows
+        localStorage.setItem('authData', encodedData);
+        const baseUrl = getConfigValue('APP_ENDPOINT');
+
+        window.location.href = `${baseUrl}?data=${encodedData}`;
+        // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
   }, [verifyOtpAPIResponse]);

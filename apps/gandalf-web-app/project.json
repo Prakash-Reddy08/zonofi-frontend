@@ -5,7 +5,7 @@
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
+      "executor": "@nx/vite:build",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -17,6 +17,8 @@
         "baseHref": "/",
         "tsConfig": "apps/gandalf-web-app/tsconfig.app.json",
         "assets": [
+          "apps/gandalf-web-app/src/assets",
+          "apps/gandalf-web-app/src/favicon.ico"
         ],
         "progress": true
     },
@@ -79,6 +81,12 @@
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/gandalf-web-app/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js gandalf && node scripts/rename-build-files.js gandalf"
       }
     }
   },

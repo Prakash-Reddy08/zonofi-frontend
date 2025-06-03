@@ -28,14 +28,17 @@ export const CustomerSegmentsReportConfig: Record<
   },
   dueDate: {
     name: 'Due Date',
+    isVisible: false,
   },
   noOfSkus: {
     name: "Number of SKU's",
   },
   dispatchDocNumber: {
     name: 'Dispatch Doc Number',
+    isVisible: false,
   },
   dispatchDate: {
     name: 'Dispatch Date',
+    isVisible: false,
   },
 };

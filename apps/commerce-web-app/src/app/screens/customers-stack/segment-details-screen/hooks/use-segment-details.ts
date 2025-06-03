@@ -9,6 +9,8 @@ import {
   getNavigateFunctions,
   useGetSegmentCustomersMutation,
   getSearchKey,
+  useGetSegmentFilterdCustomersMutation,
+  useGetSegmentCustomersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/shared';
 import _ from 'lodash';
@@ -65,6 +67,11 @@ export const useSegmentDetails = () => {
     metricNames: [],
   });
 
+  const [getSegmentFilterdCustomers, getSegmentFilterdCustomersResponse] =
+    useGetSegmentFilterdCustomersMutation();
+  const [getSegmentCustomersFilter, segmentCustomersFilterResponse] =
+    useGetSegmentCustomersFiltersMutation();
+
   const fromSegmentCreation = _.isEmpty(segmentId);
 
   useEffect(() => {
@@ -82,6 +89,8 @@ export const useSegmentDetails = () => {
           operator: '',
           metricValue: '',
           metricName: '',
+          valueFrom: '',
+          valueTo: '',
           sequence: 1,
           groupOperator: 'AND',
         },
@@ -99,7 +108,7 @@ export const useSegmentDetails = () => {
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: pageSize,
-      segmentId: segmentId,
+      segmentIds: [segmentId],
       ...(searchKey ? { searchKey } : {}),
     });
   };
@@ -197,7 +206,21 @@ export const useSegmentDetails = () => {
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         workspaceId,
-        segmentRules: segmentDetailsState?.segmentRules,
+        segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
+          id: item.id,
+          metricId: item.metricId,
+          metricPeriod: item.metricPeriod,
+          operator: item.operator,
+          metricValue:
+            item?.metricValue && !_.isEmpty(item?.metricValue)
+              ? item?.metricValue
+              : item?.valueFrom,
+          ...(item.operator === 'BETWEEN'
+            ? { valueFrom: item?.metricValue }
+            : { metricValue: item?.metricValue }),
+          sequence: item?.sequence,
+          groupOperator: item.groupOperator,
+        })),
       },
     });
   };
@@ -220,7 +243,10 @@ export const useSegmentDetails = () => {
           segmentId,
           metricPeriod: item?.metricPeriod,
           operator: item?.operator,
-          metricValue: item?.metricValue,
+          metricValue:
+            item?.metricValue && !_.isEmpty(item?.metricValue)
+              ? item?.metricValue
+              : item?.valueFrom,
           sequence: item?.sequence,
           groupOperator: item?.groupOperator ?? 'AND',
           metricId: item?.metricId,
@@ -271,7 +297,8 @@ export const useSegmentDetails = () => {
         (item) =>
           !_.isEmpty(item?.metricId) &&
           !_.isEmpty(item?.metricPeriod) &&
-          !_.isEmpty(item?.metricValue) &&
+          (!_.isEmpty(item?.metricValue) ||
+            (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
           !_.isEmpty(item?.operator)
       )
     );
