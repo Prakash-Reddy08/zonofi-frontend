@@ -312,9 +312,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   title={`Orders: ${getFormattedAmount(
                     -1 * Number(orderConsumption?.amountSpent)
                   )} •  ${`${
-                    planAndSubscriptionDetails?.addons?.find(
-                      (x) => x?.name === 'Maketing Messages'
-                    )?.price ?? '₹20'
+                    planAndSubscriptionDetails?.perOrderPrice ?? '₹20'
                   }/order`}`}
                   arrow
                 >
