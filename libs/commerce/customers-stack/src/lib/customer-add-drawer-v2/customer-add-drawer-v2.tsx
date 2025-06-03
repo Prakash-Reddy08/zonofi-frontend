@@ -468,7 +468,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       if (isOpenDrawer?.type === 'edit') {
         await updateCustomerAPI({
           workspaceId: workspaceId,
-          inviteId: formData?.invited || '',
+          inviteId: formData?.invited || customerDetailsResponse?.id || '',
           body: newCustomer,
         })
           .unwrap()
@@ -621,6 +621,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
       setFormData({
         ...formData,
+        inviteId: details?.id,
         name: details?.name || '',
         code: details?.distributorCode || '',
         mobile: details?.invite?.phone?.substring(3) || '',
