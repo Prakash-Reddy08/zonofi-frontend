@@ -9,9 +9,9 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { useErpDataSyncList } from './hooks/use-erp-data-sync-list';
-import { ErpSyncConfigDrawer } from '@zonofi/seller-erp-stack';
 import { ZoButton } from '@zonofi/zo-components';
 import { ERPDataSyncListTable } from './erp-data-sync-list-table';
+import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
 
 interface ERPDataSyncListProps {
   goToSetup: () => any;
@@ -91,7 +91,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              listErpUploadsAPIResponse?.data?.totalRecords / pageSize
+              (listErpUploadsAPIResponse?.data?.totalRecords ?? 0) / pageSize
             ),
             pageSize: pageSize,
             setPageSize: setPageSize,
@@ -102,7 +102,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
             <ConfigSettingBtn />,
           ]}
           heading={{
-            text: 'ERP Data Sync',
+            text: 'Data Sync',
           }}
         />
       </div>
