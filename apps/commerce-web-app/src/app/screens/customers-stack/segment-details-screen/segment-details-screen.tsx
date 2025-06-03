@@ -6,7 +6,7 @@ import {
   AppliedSiftFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { ListInputItemOptions, SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   Chips,
@@ -51,6 +51,9 @@ export const SegmentDetailsScreen: React.FC = () => {
     onClearSearch,
     isSearchEntered,
     getMetricOperator,
+    applyFilters,
+    segmentFilterdCustomerData,
+    applyFilterButttonStatus,
   } = useSegmentDetails();
 
   const getColumnData = () => {
@@ -99,6 +102,52 @@ export const SegmentDetailsScreen: React.FC = () => {
     });
   };
 
+  const getFilteredCoumnData = () => {
+    return segmentFilterdCustomerData?.data?.map((item, index) => {
+      const segmentsChips: ChipsListItem[] =
+        item.segments && item.segments?.split(',')?.length > 0
+          ? item.segments?.split(',')?.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+
+      const routeChips: ChipsListItem[] =
+        item?.routes && item?.routes?.split(',')?.length > 0
+          ? item?.routes?.split(',')?.map((route) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: route,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+      return {
+        customerName: {
+          companyName: item?.customerName,
+          profilePic: undefined,
+          status: '',
+          onClick: () => {},
+          textOverflowLimit: 40,
+        },
+        customerCode: item?.customerCode,
+        routes: <Chips tags={routeChips} />,
+        segments: <Chips tags={segmentsChips} />,
+      };
+    });
+  };
+
   return (
     <div className="dynamic-segment-details">
       <SegmentDetailsHeader
@@ -128,7 +177,10 @@ export const SegmentDetailsScreen: React.FC = () => {
                 setPageSize: onSelectPage,
               }}
               filter={{
-                listInputItemOptions: [],
+                listInputItemOptions: [
+                  ListInputItemOptions.segmentRoutes,
+                  ListInputItemOptions.segments,
+                ],
               }}
               search={{
                 handleKeyEnter: handleKeyEnter,
@@ -145,11 +197,14 @@ export const SegmentDetailsScreen: React.FC = () => {
           </div>
           <AppliedSiftFilterView />
           <div className="dynamic-segments-customer-table-view">
-            {segmentCustomersData?.isLoading ? (
+            {segmentCustomersData?.isLoading ||
+            segmentFilterdCustomerData?.isLoading ? (
               <div className="dynamic-segments-table-loading-view">
                 <TableSkeleton columnCount={4} />
               </div>
-            ) : segmentCustomersData?.data?.length === 0 && isSearchEntered ? (
+            ) : (segmentCustomersData?.data?.length === 0 ||
+                segmentFilterdCustomerData?.data?.length === 0) &&
+              isSearchEntered ? (
               <EmptyViewNew
                 imageUrl={SHARED_PNGS.NoSearchResultsImage}
                 heading={'No Search Results Found'}
@@ -161,8 +216,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                 }}
               />
             ) : segmentCustomersData?.data?.length === 0 ||
-              fromSegmentCreation ? (
-              segmentDetailsState?.segmentRules?.length > 0 ? (
+              segmentFilterdCustomerData?.data?.length === 0 ? (
+              segmentCustomersData?.data?.length === 0 ||
+              segmentFilterdCustomerData?.data?.length === 0 ? (
                 <EmptyViewNew
                   imageUrl={SHARED_PNGS.NoSegmentsImage}
                   heading={'No Customers Found!'}
@@ -188,7 +244,11 @@ export const SegmentDetailsScreen: React.FC = () => {
             ) : (
               <AllInclusiveTable
                 columns={columns}
-                data={getColumnData() || []}
+                data={
+                  segmentFilterdCustomerData?.data?.length > 0
+                    ? getFilteredCoumnData()
+                    : getColumnData() || []
+                }
                 overrideCellWidth={true}
                 customStyles={{
                   borderTop: '1px solid #EEEFF2',
@@ -786,36 +846,23 @@ export const SegmentDetailsScreen: React.FC = () => {
                     <div style={{ alignSelf: 'center' }}>
                       <Button
                         variant="outlined"
-                        startIcon={
-                          <img
-                            src={SHARED_SVGS.AddCircle}
-                            width={18}
-                            height={18}
-                            alt=""
-                          />
-                        }
+                        startIcon={null}
                         onClick={() => {
-                          onChange('segmentRules', [
-                            ...segmentDetailsState?.segmentRules,
-                            {
-                              metricId: '',
-                              metricPeriod: '',
-                              operator: '',
-                              metricValue: '',
-                              sequence:
-                                segmentDetailsState?.segmentRules?.length + 1,
-                              groupOperator: 'AND',
-                            },
-                          ]);
+                          applyFilters();
                         }}
+                        disabled={!applyFilterButttonStatus}
                         sx={{
-                          color: '#33A7E8',
+                          color: '#fff',
                           textTransform: 'none',
-                          backgroundColor: '#e8f4fb',
-                          borderColor: 'transparent',
+                          backgroundColor: !applyFilterButttonStatus
+                            ? '#7EC8F1'
+                            : '#32A7E8',
                           '&:hover': {
-                            backgroundColor: '#e0f2fe',
-                            borderColor: '#33A7E8',
+                            backgroundColor: '#32A7E8',
+                            color: '#fff',
+                          },
+                          '&.Mui-disabled': {
+                            color: '#fff',
                           },
                           fontSize: {
                             xs: 14,
@@ -827,53 +874,53 @@ export const SegmentDetailsScreen: React.FC = () => {
                         }}
                       >
                         <span className="primary-font-semibold">
-                          Add Filter
+                          Apply Filter
                         </span>
                       </Button>
                     </div>
                   </div>
-                  {segmentDetailsState?.segmentRules?.length === 0 && (
-                    <Button
-                      variant="outlined"
-                      startIcon={
-                        <SHARED_SVGS.AddCircleUnfilled
-                          width={18}
-                          height={18}
-                          color="#33a7e8"
-                        />
-                      }
-                      onClick={() => {
-                        onChange('segmentRules', [
-                          ...segmentDetailsState?.segmentRules,
-                          {
-                            metricId: '',
-                            metricPeriod: '',
-                            operator: '',
-                            metricValue: '',
-                            sequence:
-                              segmentDetailsState?.segmentRules?.length + 1,
-                            groupOperator: '',
-                          },
-                        ]);
-                      }}
-                      sx={{
-                        color: '#33A7E8',
-                        textTransform: 'none',
-                        backgroundColor: '#e0f2fe',
-                        borderColor: '#33A7E8',
-                        width: '115px',
-                        fontSize: {
-                          xs: 14,
-                          sm: 14,
-                          md: 14,
-                          lg: 14,
-                          xl: 16,
+
+                  <Button
+                    variant="outlined"
+                    startIcon={
+                      <img
+                        src={SHARED_SVGS.AddCircle}
+                        width={18}
+                        height={18}
+                        alt=""
+                      />
+                    }
+                    onClick={() => {
+                      onChange('segmentRules', [
+                        ...segmentDetailsState?.segmentRules,
+                        {
+                          metricId: '',
+                          metricPeriod: '',
+                          operator: '',
+                          metricValue: '',
+                          sequence:
+                            segmentDetailsState?.segmentRules?.length + 1,
+                          groupOperator: 'AND',
                         },
-                      }}
-                    >
-                      <span className="primary-font-semibold">Add Filter</span>
-                    </Button>
-                  )}
+                      ]);
+                    }}
+                    sx={{
+                      color: '#33A7E8',
+                      textTransform: 'none',
+                      backgroundColor: '#e0f2fe',
+                      borderColor: '#33A7E8',
+                      width: '135px',
+                      fontSize: {
+                        xs: 14,
+                        sm: 14,
+                        md: 14,
+                        lg: 14,
+                        xl: 16,
+                      },
+                    }}
+                  >
+                    <span className="primary-font-semibold">Add Filter</span>
+                  </Button>
                 </>
               ) : (
                 <div className="segment-rule-text">
@@ -884,9 +931,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                           metricOptions?.metricNames?.find(
                             (x) => x?.value === rules?.metricId
                           )?.label
-                        } ${rules.operator} ${rules.metricValue} in Last ${
-                          rules.metricPeriod
-                        } days`}
+                        } ${getMetricOperator(rules.operator)} ${
+                          rules.metricValue
+                        } in Last ${rules.metricPeriod} days`}
                         fontSize="14px"
                         style={{
                           backgroundColor: '#F5F5F5',
