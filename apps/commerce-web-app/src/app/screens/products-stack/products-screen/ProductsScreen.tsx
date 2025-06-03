@@ -6,28 +6,33 @@ import {
   TableSkeleton,
   highlight,
   KeyboardItemMetaData,
+  SHARED_PNGS,
+  EmptyViewNew,
+  finService,
 } from '@zonofi/shared';
+import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
-import _ from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
-  dispatch,
   getSearchActive,
-  getSearchKey,
+  getShowChecklistSidebar,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
-  updateChecklistItemCompleted,
   useAppSelector,
+  getIsTourActive,
+  getActiveTourTooltipIndex,
+  clearAppliedFilter,
+  getAppliedFilters,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
-import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text } from 'react-native';
+import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
+import { Text } from 'react-native';
 import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
   CustomHeader,
   SegmentActionsFooter,
-  Toast,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,
@@ -42,14 +47,17 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
-import { ZoToast } from '@zonofi/zo-components';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import LinearGradient from 'react-native-linear-gradient';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const {
+    searchKey,
     selectedTab,
     userType,
     loggedInUserType,
@@ -106,6 +114,8 @@ export const ProductsScreen: React.FC = () => {
     setIsOpenDeatilsDrawer,
     popup,
     setPopup,
+    popupEmpty,
+    setPopupEmpty,
     goToUploadProduct,
     setCategoryActionType,
     downloadProductList,
@@ -129,13 +139,17 @@ export const ProductsScreen: React.FC = () => {
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
     ),
   });
-
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const searchActive = useAppSelector(getSearchActive);
 
-  useEffect(() => {
-    dispatch(updateChecklistItemCompleted('Review Product List'));
-  }, []);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
+  
+
+  useEffect(() => {
+    console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
+  }, [isOpenDeatilsDrawer]);
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -166,6 +180,22 @@ export const ProductsScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    if (isTourActive) {
+      if (![2, 3, 5]?.includes(activeTourTooltipIndex)) {
+        setIsOpenDeatilsDrawer(false);
+      }
+      if (![4, 6, 9, 10].includes(activeTourTooltipIndex)) {
+        setIsOpenDrawer({ open: false, type: 'new' });
+      }
+    }
+  }, [
+    activeTourTooltipIndex,
+    isTourActive,
+    setIsOpenDeatilsDrawer,
+    setIsOpenDrawer,
+  ]);
+
   return (
     <>
       <LinearGradient
@@ -192,17 +222,14 @@ export const ProductsScreen: React.FC = () => {
             style={{
               ...(getProductStatus && getProductStatus.length > 0
                 ? {
-                    paddingBlock: '8px',
                     paddingInline: '12px',
                     boxSizing: 'border-box',
                   }
                 : {
                     paddingLeft: searchActive ? 12 : 0,
-                    paddingBlock: '8px',
                     paddingRight: '12px',
                     boxSizing: 'border-box',
                   }),
-              // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
           >
             <CustomHeader
@@ -271,7 +298,7 @@ export const ProductsScreen: React.FC = () => {
                   // ListInputItemOptions.cfaInventory,
                   // ListInputItemOptions.stockLevel,
                   ListInputItemOptions.cfa,
-                  ListInputItemOptions.schemeType,
+                  // ListInputItemOptions.schemeType,
                 ],
                 sales: salesView || cfaView,
               }}
@@ -292,9 +319,6 @@ export const ProductsScreen: React.FC = () => {
                 searchKeyboardHandler: true,
               }}
               iconViewColor={theme.table.linearGradient.primary}
-              download={{
-                onClick: () => setIsOpenDownloads(true),
-              }}
               subHeading={{ text: '' }}
               customHeight={50}
               extraJSXElements={
@@ -314,6 +338,7 @@ export const ProductsScreen: React.FC = () => {
                         setEnableProducts={setEnableProducts}
                         setDisableProducts={setDisableProducts}
                         goToUploadProductHistory={goToUploadProductHistory}
+                        setIsOpenDownloads={setIsOpenDownloads}
                       />,
                     ]
                   : []
@@ -383,23 +408,59 @@ export const ProductsScreen: React.FC = () => {
                   onClickDisableEnable={onClickDisableEnable}
                   enableProducts={enableProducts}
                   disableProducts={disableProducts}
+                  setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
                 />
-              ) : filterEmpty ? (
-                <EmptyView
-                  minHeight={'85.5vh'}
-                  image={SVGS.NoProducts}
-                  header={'No products available.'}
-                  subHeader={
-                    'Kindly contact your Principal or support team to enable product catalogue.'
+              ) : appliedFilters &&
+                !isEmpty(
+                  Object.entries(appliedFilters).filter(
+                    ([key]) => key !== 'sortField'
+                  )
+                ) ? (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoFilteredResults}
+                  heading={'No Filter Results Found'}
+                  text={'Adjust the filters to view relevant pricelist.'}
+                  button={
+                    <ZoButton
+                      onClick={() => {
+                        dispatch(clearAppliedFilter());
+                      }}
+                      label={'Clear Filter'}
+                      className="clear-filter-btn primary-font-semibold"
+                    />
                   }
                 />
+              ) : searchKey ? (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                  heading={'No Search Results Found'}
+                  text={
+                    'We couldn’t find any products matching your search. Try a different keyword.'
+                  }
+                  textContainerStyles={{
+                    width: '320px',
+                  }}
+                />
               ) : (
-                <EmptyView
-                  minHeight="85.5vh"
-                  image={SVGS.NoProducts}
-                  header={'No filtered products available.'}
-                  subHeader={
-                    'Kindly contact your Principal or support team to enable product catalogue.'
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoProductsImage}
+                  heading={'No Product Added'}
+                  text="No products added yet would you like to add now?"
+                  button={
+                    <CreateProductDropdown
+                      popup={popupEmpty}
+                      setPopup={setPopupEmpty}
+                      isOpenDrawer={isOpenDrawer}
+                      setIsOpenDrawer={setIsOpenDrawer}
+                      goToUploadProduct={goToUploadProduct}
+                      setCategoryEdit={setCategoryEdit}
+                      setCategoryActionType={setCategoryActionType}
+                      downloadProductList={downloadProductList}
+                      setEnableProducts={setEnableProducts}
+                      setDisableProducts={setDisableProducts}
+                      goToUploadProductHistory={goToUploadProductHistory}
+                      setIsOpenDownloads={setIsOpenDownloads}
+                    />
                   }
                 />
               )
@@ -503,26 +564,28 @@ export const ProductsScreen: React.FC = () => {
         showAddToCart={selectedTab !== 1}
         fetchProducts={getProducts}
         onOpenEditDrawer={() => {
-          setEditOpenedFromList(false);
-          setIsOpenDeatilsDrawer(false);
-          setIsOpenDrawer({ open: true, type: 'edit' });
+          //   setEditOpenedFromList(false);
+          //   setIsOpenDrawer({ open: true, type: 'edit' });
+          onClickEdit(selectedId, selectedProductId);
         }}
         productId={selectedProductId}
       />
-      <ProductAddDrawerV2
-        setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
-        getProducts={getProducts}
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        productDetailsResponse={productDetailsAPIResponse?.data?.products}
-        productDetailsDivisionSummary={
-          productDetailsAPIResponse?.data?.divisionSummary[0]
-        }
-        selectedId={selectedId}
-        productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
-        editOpenedFromList={editOpenedFromList}
-        productId={selectedProductId}
-      />
+      {isOpenDrawer.open && (
+        <ProductAddDrawerV2
+          setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
+          getProducts={getProducts}
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          productDetailsResponse={productDetailsAPIResponse?.data?.products}
+          productDetailsDivisionSummary={
+            productDetailsAPIResponse?.data?.divisionSummary[0]
+          }
+          selectedId={selectedId}
+          productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
+          editOpenedFromList={editOpenedFromList}
+          productId={selectedProductId}
+        />
+      )}
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}

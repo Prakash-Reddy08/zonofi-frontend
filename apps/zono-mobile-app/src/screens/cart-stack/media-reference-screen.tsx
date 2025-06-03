@@ -15,13 +15,11 @@ import {
   Toast,
 } from '@zonofi/zono-app';
 import {
-  ChannelDetails,
   ErrorVariants,
   OrderSourceFiles,
   dispatch,
   getCurrentChannel,
   getDefaultOrderSourceFiles,
-  getSelectedPrincipalAccount,
   showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';

@@ -88,11 +88,27 @@ export enum ListInputItemOptions {
   TemplateCategory = 'Template Category',
   sourceFilter = 'Order Source',
   userType = 'User Type',
+  pinCode = 'Pin Code',
+  district = 'District',
+  salesmen = 'Salesmen',
+  fulfillments = 'Fulfillments',
+  formType = 'Type',
+  formStatus = 'Status',
+  formCustomers = 'Customer',
+  state = 'States',
+  pincode = 'Pin Code',
+  category = 'Categories',
+  division = 'Divisions',
+  refOrderNumber = 'Order Number',
 }
 
 export enum TreeInputItemOptions {
   threadRoutes = 'Routes',
   threadSegments = 'Segments',
+}
+
+export enum ListInputItemOptionsWithSearch {
+  customers = 'Customers',
 }
 
 export enum StringInputItemOptions {
@@ -116,8 +132,6 @@ export enum ArithmeticOperatorInputOptions {
   receivedAmount = 'receivedAmount',
 }
 
-
-
 export enum Operator {
   less_than = 'lt',
   equal_to = 'eq',
@@ -132,8 +146,12 @@ export interface FilterInputs {
   calendarInputItem?: CalendarInputItem;
   sortField: SortField;
   treeInputItem?: TreeInputItem;
+  listInputItemWithSearch?: ListInputItemWithSearch;
 }
 
+export type ListInputItemWithSearch = {
+  [key in ListInputItemOptionsWithSearch]: InputItem[];
+};
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
@@ -225,6 +243,7 @@ export enum EpochScreenType {
   REPORT = 'REPORT',
   ORDERLIST = 'ORDER LIST',
   INVOICELIST = 'INVOICE LIST',
+  SEGMENT_LIST = 'SEGMENT_LIST',
   SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
   CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
   CAMPAIGN_LIST = 'CAMPAIGN_LIST',
@@ -235,7 +254,7 @@ export enum EpochScreenType {
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
-  CONSUMPTION_METRICS='CONSUMPTION_METRICS'
+  CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
 }
 
 export interface Epoch {
@@ -259,10 +278,15 @@ export enum SiftScreenEnum {
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  SEGMENTS_SCREEN = 'SEGMENTS_SCREEN',
+  SEGMENTS_DETAILS_SCREEN = 'SEGMENTS_DETAILS_SCREEN',
   PRODUCTS_SCREEN = 'PRODUCTS_SCREEN',
+  DYNAMIC_SEGMENT_SCREEN = 'DYNAMIC_SEGMENT_SCREEN',
   ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
+  DYNAMIC_SEGMENTS_REPORTS = 'DYNAMIC_SEGMENTS_REPORTS',
+  DYNAMIC_SEGMENTS_REPORTS_DETAILS = 'DYNAMIC_SEGMENTS_REPORTS_DETAILS',
 }
 
 type SiftScreenValueType = {
@@ -341,6 +365,7 @@ export enum ListFilterKeys {
   Status = 'Status',
   PaymentMode = 'Payment Mode',
   PaymentType = 'Payment Type',
+  DispatchStatus = 'Dispatch Status',
 }
 
 export enum SectionFilterKeys {
@@ -484,4 +509,5 @@ export interface Mappings<T> {
   filterKey: ListFilterKeys;
   multiSelect?: boolean;
   updateValues?: boolean;
+  appliedFilterIds?: string[];
 }

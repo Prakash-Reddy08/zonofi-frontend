@@ -1,24 +1,27 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X } from 'lucide-react';
 import TabHeader from './Tabs/TabHeader';
 import DetailsTab from './Details/DetailsTab';
 import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
   dispatch,
-  getPrincipalWorkspaceDetails,
+  getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
   getSelectedCustomerDetails,
+  getTourDataFromFirbase,
   getWorkspaceId,
-  updateChecklistItemCompleted,
+  updateActiveTourTooltipIndex,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import './ProductDetails.scss';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { Spinner } from '@zonofi/seller-design-system';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface ProductDetailsProps {
   onClose?: () => void;
@@ -34,8 +37,6 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   onClose,
   selectedId,
   onOpenEditDrawer,
-  open,
-  setDrawerOpen,
   getForSpecificCustomer,
   productId,
 }) => {
@@ -48,7 +49,13 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const location = useLocation();
   const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
+
   const customerId =
     selectedCustomerDetails?.id ||
     location.state?.customerId ||
@@ -160,6 +167,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
       ? `₹${(productDetails.MRP / 100).toFixed(2)}`
       : '-',
     promotions: productDetails?.promotions,
+    collections: productDetails?.collections,
     boxQuantity: productDetails?.quantity?.toString() || '-',
     categories: productDetails?.categories || [],
     // isFreeProduct: productDetails.isFreeProduct || false
@@ -168,22 +176,47 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   console.log(transformedProduct, 'transformedProduct', productDetails);
 
   return (
-    <div className="product-details">
+    <div className="product-details product-details-drawer-container tour-product-details-drawer">
       <div className="product-details-header">
         <span className="product-details-header-heading primary-font-semibold">
           Product Details
         </span>
         <div className="product-details-header-right">
           <Tooltip title="Edit" arrow>
-            <img
-              src={SHARED_SVGS.EditPencilBlack}
-              alt="edit-icon"
-              className="product-details-header-right-edit-icon icon-button"
-              onClick={() => {
-                setDrawerOpen && setDrawerOpen(false);
-                onOpenEditDrawer && onOpenEditDrawer();
-              }}
-            />
+            <div
+              className={`product-details-header-right-edit-icon ${
+                [2, 5].includes(activeTourTooltipIndex) && isTourActive
+                  ? 'product-details-header-right-edit-icon-disabled'
+                  : ''
+              } tour-product-drawer-edit-icon`}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.EditPencilBlackComp}
+                colors={{
+                  fill: [2, 5].includes(activeTourTooltipIndex)
+                    ? '#8c8c8c'
+                    : 'black',
+                }}
+                onClick={() => {
+                  if (isTourActive) {
+                    if (![2, 5].includes(activeTourTooltipIndex)) {
+                      activeTourTooltipIndex === 3 &&
+                        dispatch(
+                          updateActiveTourTooltipIndex(
+                            activeTourTooltipIndex + 1
+                          )
+                        );
+                      onOpenEditDrawer?.();
+                    }
+                  } else {
+                    onOpenEditDrawer?.();
+                  }
+                }}
+              />
+              {activeTourTooltipIndex === 3 && isTourActive && (
+                <CustomBeacon style={{ top: '16.5%', left: '-70%' }} />
+              )}
+            </div>
           </Tooltip>
           <Tooltip title="Close" arrow>
             {/* <img
@@ -193,16 +226,41 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-close-icon"
             /> */}
             <div
-              className="product-details-header-right-close-icon"
+              className={`product-details-header-right-close-icon ${
+                [2, 3].includes(activeTourTooltipIndex) && isTourActive
+                  ? 'product-details-header-right-close-icon-disabled'
+                  : ''
+              } tour-product-drawer-close-icon`}
               onClick={() => {
-                dispatch(updateChecklistItemCompleted('View And Edit Product'));
-                onClose?.();
+                if (isTourActive) {
+                  if (![2, 3].includes(activeTourTooltipIndex)) {
+                    const checklistItemId = tourDataFromFirebase?.find(
+                      (tour) => tour.order === currentChecklistItemIndex
+                    )?.id;
+                    if (activeTourTooltipIndex === 5) {
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
+                      );
+                    }
+                    onClose?.();
+                  }
+                } else {
+                  onClose?.();
+                }
               }}
             >
-              <SHARED_SVGS.CloseIconNewComp
-                onClick={onClose}
-                className="product-details-header-close-icon icon-button"
-              />
+              <CustomSvg
+                svg={SHARED_SVGS.CloseIconNewComp}
+                colors={{
+                  fill: [2, 3].includes(activeTourTooltipIndex)
+                    ? '#8c8c8c'
+                    : '#000',
+                }}
+              />{' '}
+              {activeTourTooltipIndex === 4 && isTourActive && (
+                <CustomBeacon style={{ top: '85%', left: '50%' }} />
+              )}
             </div>
           </Tooltip>
         </div>

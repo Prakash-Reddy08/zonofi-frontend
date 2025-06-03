@@ -143,7 +143,8 @@ export const DashboardAppliedFilters: React.FC<
                   <div
                     className="top-container-item-cross"
                     style={{ ...theme.fontConfig.regular }}
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       const newOptions = options?.filter(
                         (y) => y?.id !== option?.id
                       );
@@ -155,6 +156,8 @@ export const DashboardAppliedFilters: React.FC<
                         },
                         clearFilter: false,
                       });
+                      setOpenFilters(false);
+                      setSelectedFilter(undefined);
                     }}
                   >
                     <img
@@ -210,7 +213,8 @@ export const DashboardAppliedFilters: React.FC<
               ?.map((x) => (
                 <div
                   className="content-container-list-item"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     const updateOptions = options ? [...options, x] : [x];
                     console.log(updateOptions, 'returns the NewOptions');
                     updateDashboardFiltersApi({
@@ -220,6 +224,8 @@ export const DashboardAppliedFilters: React.FC<
                       },
                       clearFilter: false,
                     });
+                    setOpenFilters(false);
+                    setSelectedFilter(undefined);
                   }}
                 >
                   <div
@@ -251,7 +257,8 @@ export const DashboardAppliedFilters: React.FC<
             {updateFilterList?.map((item) => (
               <div
                 className="dashboard-filters-list-item"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   setSelectedFilter(item);
                   setSegmentInput('');
                   fetchDashboardFiltersApi(
@@ -343,7 +350,10 @@ export const DashboardAppliedFilters: React.FC<
               style={{ ...theme.fontConfig.regular }}
               placeholder={isAppliedFilters ? '' : 'No Filters'}
               className="dashboard-applied-filter-input"
-              onClick={() => setOpenFilters(!openFilters)}
+              onClick={() => {
+                setSelectedFilter(undefined);
+                setOpenFilters((prev) => !prev);
+              }}
             />
 
             {appliedFiltersData.length > 0 && (

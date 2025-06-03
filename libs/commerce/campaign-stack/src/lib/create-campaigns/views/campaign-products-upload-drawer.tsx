@@ -2,7 +2,7 @@ import React from 'react';
 import { useProductsUpload } from '../hooks/useProductUpload'
 import { DrawerWrapperNew, DualButton, GetString } from '@zonofi/zo-components';
 import { CampaignHeader } from '../sections/header';
-import { CampaignActionType, CampaignProduct } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, CampaignProduct, CampaignDataProps } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
@@ -18,7 +18,6 @@ import { getConfigValue } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { ProductUploadFooter } from '../sections/product-upload-footer';
 import './campaign-products-upload-drawer.scss';
-import { CampaignDataProps } from '../CreateCampaigns';
 
 interface CampaignProductUploadProps {
   open: boolean;

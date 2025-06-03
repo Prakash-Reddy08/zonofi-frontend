@@ -20,18 +20,58 @@
 
     &-right {
       display: flex;
-      gap: 4px;
+      gap: 8px;
       align-items: center;
+
+      &-edit-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        cursor: pointer;
+        border-radius: 4px;
+        position: relative;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+
+        &-disabled {
+          cursor: not-allowed !important;
+          &:hover {
+            background-color: transparent !important;
+          }
+        }
+      }
 
       .icon-button {
         width: 20px;
         height: 20px;
-        padding: 8px;
         cursor: pointer;
         border-radius: 4px;
 
         &:hover {
           background-color: var(--primary-cyan-prim-c1);
+        }
+      }
+
+      &-close-icon {
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 4px;
+        border-radius: 4px;
+        position: relative;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+        &-disabled {
+          cursor: not-allowed !important;
+          &:hover {
+            background-color: transparent !important;
+          }
         }
       }
     }
@@ -46,6 +86,13 @@
       &:hover {
         color: #374151;
         background-color: var(--primary-cyan-prim-c1);
+      }
+
+      &-disabled {
+        cursor: not-allowed !important;
+        &:hover {
+          background-color: transparent !important;
+        }
       }
     }
   }

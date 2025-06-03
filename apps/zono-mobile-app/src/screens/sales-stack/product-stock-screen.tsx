@@ -17,7 +17,6 @@ import {
   ACTUAL_WIDTH,
   ChipFilter,
   EmptyStateView,
-  ProductsInfoCard,
   SVGS,
   SalesStackNavProps,
   Strings,
@@ -33,19 +32,18 @@ import {
   ProductStockGroupModal,
   mapStockProductToProductVariant,
   ScreenWrapper,
+  ProductCard,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const ProductStockScreen: React.FC<
   SalesStackNavProps<'ProductStockScreen'>
 > = ({ navigation, route }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const flatlistRef = useRef<FlatList>(null);
-  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const productStockGroupModalRef =
     React.useRef<ProductStockGroupModalRef>(null);
   const [isEditQnty, setIsEditQnty] = React.useState<boolean>(true);
@@ -126,6 +124,8 @@ export const ProductStockScreen: React.FC<
           assets: product.assets,
           promotions: product.promotions || [],
           categories: product.categories || [],
+          enabled: Boolean(product?.enabled),
+          price: product?.price,
         })
       );
     },
@@ -169,37 +169,21 @@ export const ProductStockScreen: React.FC<
                 height={ACTUAL_HEIGHT * 0.08}
                 width={ACTUAL_WIDTH * 0.92}
                 visible={false}
-                shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
+                shimmerStyle={[globalStyles.borderRd8, globalStyles.mB10]}
               />
             ))
         ) : (
-          // <KeyboardAwareScrollView
-          //   ref={scrollViewRef}
-          //   keyboardShouldPersistTaps={'handled'}
-          //   enableOnAndroid={true}
-          //   showsVerticalScrollIndicator={false}
-          //   enableAutomaticScroll={true}
-          // >
           <FlatList
             ref={flatlistRef}
             data={isEditQnty ? productsList : filteredProduct}
             keyExtractor={(item) => item?.id?.toString()}
             renderItem={({ item, index }) => (
-              <ProductsInfoCard
-                type={ProductCardType.STOCK}
+              <ProductCard
+                key={item.productVariantId}
                 item={item}
-                index={index}
-                key={index}
-                requiredSecondSection={<></>}
+                type={ProductCardType.STOCK}
                 isDisabled
-                mainCardStyle={{
-                  paddingVertical: 6,
-                }}
-                productImageStyle={{
-                  width: 40,
-                  height: 42,
-                }}
-                needEditCount={isEditQnty}
+                needToEditCount
                 onChangeText={onChangeText}
                 quantityValue={
                   stockWithQuantity
@@ -215,7 +199,7 @@ export const ProductStockScreen: React.FC<
             ListFooterComponent={
               config.paginatedLoading ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
                 />
               ) : null
@@ -231,8 +215,6 @@ export const ProductStockScreen: React.FC<
             onEndReached={handleEndReached}
             keyboardShouldPersistTaps="handled"
           />
-
-          // </KeyboardAwareScrollView>
         )}
         {showStockToolTip && productsList.length > 0 && <StockToolTip />}
         <GradientButton

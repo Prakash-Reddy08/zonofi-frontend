@@ -302,9 +302,10 @@ export const useMessageBotWelcomeSetting = () => {
   }, [updateBotDetailsAPIResponse]);
 
   const isSaveDisabled = useMemo(() => {
-    return !(
-      (botDetails?.message?.en || botDetails?.message?.hi) &&
-      selectedOptions?.length > 0
+    return (
+      !botDetails?.message?.en?.trim() ||
+      !botDetails?.message?.hi?.trim() ||
+      selectedOptions?.length === 0
     );
   }, [botDetails, selectedOptions]);
   console.log(botDetails);

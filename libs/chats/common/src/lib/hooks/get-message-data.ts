@@ -36,6 +36,7 @@ import {
 } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import {
+  generateMediaParams,
   getCampaignStatus,
   getMessageActionsData,
   getValidUnifiedId,
@@ -231,7 +232,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
     const errorKey = Object.keys(actions?.['failure'])?.[0];
-    failedToSend = errorKey;
+    if (!errorKey.includes('Skipped sending message for mock customer'))
+      failedToSend = errorKey;
   }
   const acceptCustomer = !isUndefined(actions?.['acceptCustomer']);
 
@@ -384,6 +386,11 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ); // Ensure we never return "0"
   }
 
+  const generateFileUrlPayload = (mimeType: 'image' | 'document') => {
+    const payload = generateMediaParams(msgType, data, mimeType);
+    return payload;
+  };
+
   return {
     deleted,
     variant,
@@ -428,5 +435,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     updateLastActionTimetoken,
     reactions: reactionList,
     channelId: channel,
+    generateFileUrlPayload,
   };
 };

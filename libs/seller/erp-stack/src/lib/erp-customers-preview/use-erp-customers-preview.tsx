@@ -1,5 +1,6 @@
 import {
   BulkImportDataRecord,
+  BulkImportStatus,
   ColumnConfig,
   getPaginationKey,
   useAppSelector,

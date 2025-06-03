@@ -133,7 +133,7 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
     <div>
       <ReactECharts
         option={chartOptions}
-        className="segment-analysis-card-pie-chart"
+        className="segment-analysis-card-bar-chart"
       />
     </div>
   );

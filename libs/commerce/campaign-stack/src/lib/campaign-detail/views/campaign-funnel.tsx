@@ -8,7 +8,12 @@ import {
   Legend,
   Sector,
 } from 'recharts';
-import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import {
+  ChartSkeleton,
+  EmptyViewNew,
+  SHARED_PNGS,
+  globalStyles,
+} from '@zonofi/shared';
 import '../campaign-detail.scss';
 import { GetString } from '@zonofi/zo-components';
 
@@ -30,9 +35,13 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const isDataEmpty = data?.every((x) => x?.value === 0);
-  const filteredData = data?.map((x, index) => ({...x, index}))?.filter((x) => x?.value !== 0);
-  const filteredColors = filteredData?.map(x => x?.index)?.map((y) => COLORS[y])
-  
+  const filteredData = data
+    ?.map((x, index) => ({ ...x, index }))
+    ?.filter((x) => x?.value !== 0);
+  const filteredColors = filteredData
+    ?.map((x) => x?.index)
+    ?.map((y) => COLORS[y]);
+
   const renderLegend = (props: any) => {
     const { payload } = props;
     return (
@@ -175,9 +184,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
       </g>
     );
   };
-  const handleCellClick = (
-    entry: { name: string; value: number }
-  ) => {
+  const handleCellClick = (entry: { name: string; value: number }) => {
     navigateToCampaignCustomers(entry?.name);
   };
 
@@ -186,19 +193,16 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
       <ChartSkeleton />
     </div>
   ) : isDataEmpty ? (
-    <div
-      style={{
-        height: 450,
-        width: '100%',
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcCenter,
-      }}
-    >
-      <img
-        src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 88, ...globalStyles.mB10}}
-      />
-      <GetString text="No data to show" style={{...globalStyles.mL16}} />
+    <div className="campaign-funnel-empty">
+      <img src={SHARED_PNGS.NoRevenueBreakdown} alt="" />
+      <span className="campaign-funnel-empty-heading primary-font-semibold">
+        No Results
+      </span>
+      <span className="campaign-funnel-empty-text primary-font-regular">
+        This funnel will show how many customers viewed, engaged with, and
+        ordered from the campaign. Funnel insights appear once customer
+        interactions begin
+      </span>
     </div>
   ) : (
     <ResponsiveContainer width="100%" height={450}>

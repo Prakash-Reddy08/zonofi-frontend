@@ -13,7 +13,7 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/bot/api/v1/survey-forms/${arg?.formId}`,
+          url: `/hub/bot/api/v1/forms/${arg?.formId}`,
           params: arg?.params,
           method: 'GET',
         };
@@ -22,7 +22,7 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
     submitSurveyForm: builder.mutation<any, SubmitSurveyFormRequest>({
       query(arg) {
         return {
-          url: `/hub/bot/api/v1/survey-forms/${arg?.formId}/answers`,
+          url: `/hub/bot/api/v1/forms/${arg?.formId}/answers`,
           body: arg?.body,
           params: arg?.params,
           method: 'POST',
@@ -34,4 +34,3 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
 
 export const { useLazyGetSurveyFormByIdQuery, useSubmitSurveyFormMutation } =
   SurveyFormsApi;
-//http://localhost:4200/survey/e1449693-2a5c-11f0-8592-02b2e930e7e7

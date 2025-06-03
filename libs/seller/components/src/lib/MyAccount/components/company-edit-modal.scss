@@ -42,3 +42,17 @@
   width: 100%;
   flex-direction: column;
 }
+.gst-container {
+  display: flex;
+  &-verify {
+    display: flex;
+    flex-direction: row;
+    cursor: pointer;
+    &-active {
+      color: red;
+    }
+    &-Inactive {
+      color: #b4b4b4;
+    }
+  }
+}

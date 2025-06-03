@@ -849,6 +849,7 @@ export interface createDispatchNoteReq {
 export interface DispatchListRequest {
   workspaceId: string;
   body?: DispatchListBody;
+  dispatchFilter?: boolean;
 }
 
 export interface DispatchListBody {

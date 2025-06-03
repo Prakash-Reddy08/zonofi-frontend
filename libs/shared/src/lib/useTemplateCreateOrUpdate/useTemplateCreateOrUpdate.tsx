@@ -117,6 +117,8 @@ export const useTemplateCreateOrUpdate = () => {
     esLinkID: null,
     info: null,
     wabaTemplates: [],
+    refreshedMessageLimit: null,
+    refreshedQualityRating: null,
     pagination: {
       total: 0,
       page: 0,

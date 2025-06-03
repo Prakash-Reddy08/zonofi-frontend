@@ -97,6 +97,7 @@ export const useProductScreen = ({ extraComponents }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [popup, setPopup] = useState(false);
+  const [popupEmpty, setPopupEmpty] = useState(false);
   const accessToken = useAppSelector(getToken);
   const userId = useAppSelector(getUserId);
 
@@ -534,6 +535,7 @@ export const useProductScreen = ({ extraComponents }) => {
       },
     });
     setPopup(false);
+    setPopupEmpty(false);
   };
 
   const onDownloadClick = () => {
@@ -588,7 +590,10 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickDisableEnable = (selectedProductVariantId: number, selectedProductId?: number) => {
+  const onClickDisableEnable = (
+    selectedProductVariantId: number,
+    selectedProductId?: number
+  ) => {
     const selectedProduct = productsResponse?.data?.products?.find(
       (product) => {
         return (
@@ -660,15 +665,7 @@ export const useProductScreen = ({ extraComponents }) => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'other', 'break', 'pagination']
-      : [
-          'search',
-          'filter',
-          'download',
-          'break',
-          'other',
-          'break',
-          'pagination',
-        ];
+      : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
   const onViewUploadStatus = () => {
     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
   };
@@ -962,6 +959,7 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [enableProducts, disableProducts]);
 
   return {
+    searchKey,
     selectedTab,
     setSelectedTab,
     tabs,
@@ -1018,6 +1016,8 @@ export const useProductScreen = ({ extraComponents }) => {
     setIsOpenDeatilsDrawer,
     popup,
     setPopup,
+    popupEmpty,
+    setPopupEmpty,
     goToUploadProduct,
     setCategoryActionType,
     downloadProductList,

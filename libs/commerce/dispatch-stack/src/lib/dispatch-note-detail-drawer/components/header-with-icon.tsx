@@ -1,5 +1,5 @@
-import React, { useContext } from 'react';
-import { ThemeContext } from '../../../../../../shared/src/lib/contexts/ThemeContext';
+import { ThemeContext } from '@zonofi/shared';
+import React, { FunctionComponent, SVGProps, useContext } from 'react';
 
 interface HeaderWithIconProps {
   heading: {
@@ -12,7 +12,11 @@ interface HeaderWithIconProps {
     text?: string;
     fontColor?: string;
     fontSize?: string;
-    icon?: string;
+    icon?:
+      | string
+      | FunctionComponent<
+          SVGProps<SVGSVGElement> & { title?: string | undefined }
+        >;
   }[];
 }
 
@@ -23,6 +27,7 @@ const HeaderWithIcon = (props: HeaderWithIconProps) => {
     heading.fontStyle === 'semibold'
       ? { ...theme.fontConfig.semiBold }
       : { ...theme.fontConfig.regular };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
       <span
@@ -34,19 +39,22 @@ const HeaderWithIcon = (props: HeaderWithIconProps) => {
       >
         {heading?.text}
       </span>
-      {subHead?.map((item) => (
+      {subHead?.map(({ icon: Icon, fontSize, fontColor, text }) => (
         <div style={{ display: 'flex', flexDirection: 'row', gap: '8px' }}>
-          {item.icon && (
-            <img alt="img" src={item.icon} height={'20px'} width={'20px'} />
-          )}
+          {Icon &&
+            (typeof Icon === 'string' ? (
+              <img alt="img" src={Icon} height={'20px'} width={'20px'} />
+            ) : (
+              <Icon color="#676769" height={'20px'} width={'20px'} />
+            ))}
           <span
             style={{
               ...theme.fontConfig.regular,
-              fontSize: item?.fontSize || '14px',
-              color: item?.fontColor || '#091E42',
+              fontSize: fontSize || '14px',
+              color: fontColor || '#091E42',
             }}
           >
-            {item?.text}
+            {text}
           </span>
         </div>
       ))}

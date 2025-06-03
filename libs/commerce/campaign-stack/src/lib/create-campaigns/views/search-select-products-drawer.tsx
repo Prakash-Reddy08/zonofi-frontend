@@ -41,6 +41,9 @@ interface SearchSelectProductsDrawerProps {
   productIds?: number[];
   searchAddProducts: () => void;
   isMappingLoading: boolean;
+  isSearchAndAddProductLoading: boolean;
+  onSearchSelectEnter: () => void;
+  handleSearchSelectCancelSearch: () => void
 }
 
 export const SearchSelectProductsDrawer: React.FC<
@@ -59,6 +62,9 @@ export const SearchSelectProductsDrawer: React.FC<
   productIds,
   searchAddProducts,
   isMappingLoading,
+  onSearchSelectEnter,
+  isSearchAndAddProductLoading,
+  handleSearchSelectCancelSearch
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
 
@@ -335,6 +341,8 @@ export const SearchSelectProductsDrawer: React.FC<
             search={{
               placeholderText: 'Search by Product Name',
               searchActiveScreen: 'addCampaignProducts',
+              handleKeyEnter: onSearchSelectEnter,
+              onCancelSearch:  handleSearchSelectCancelSearch,
             }}
             filter={{
               stringInputItemOptions: [StringInputItemOptions.skuCode],
@@ -358,7 +366,7 @@ export const SearchSelectProductsDrawer: React.FC<
             backgroundColor: '#FFF',
           }}
         >
-          {productsListResponse?.isLoading ? (
+          {isSearchAndAddProductLoading ? (
             <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
               <TableSkeleton columnCount={3} />
             </div>

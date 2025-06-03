@@ -12,7 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { ProductsInfoCard } from '../../quick-links-stack';
+import { ProductCard } from '../../quick-links-stack';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 import { ChipFilter } from '../../smart-filter';
@@ -29,10 +29,9 @@ interface CampaignProductsViewProps {
   isEdit?: boolean;
   onRemovePress?: (id: number) => void;
   removeLoader?: boolean;
-  screen?: string;
   onProductItemPress?: (item: number) => void;
-  checkMode?: string;
-  selectedProductIds?: number[];
+  checkMode?: 'default' | 'toggle';
+  toggleProductIds?: number[];
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -46,11 +45,9 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   needSearchIcon = true,
   isEdit = false,
   onRemovePress,
-  removeLoader,
-  screen = '',
   onProductItemPress,
-  checkMode = '',
-  selectedProductIds = [],
+  checkMode,
+  toggleProductIds = [],
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -101,17 +98,16 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             data={productVariantsData}
             renderItem={({ item, index }) => {
               return (
-                <ProductsInfoCard
+                <ProductCard
+                  key={item.productVariantId}
                   item={item}
-                  key={index}
+                  onProductCardPress={onProductItemPress}
                   isHideAddToCartOrOrder
                   showRemove={isEdit}
                   onRemovePress={onRemovePress}
-                  removeLoader={removeLoader}
-                  screen={screen}
-                  onProductItemPress={onProductItemPress}
+                  showCheckBox
                   checkMode={checkMode}
-                  localSelectedIds={selectedProductIds}
+                  toggleProductIds={toggleProductIds}
                 />
               );
             }}
@@ -129,7 +125,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             ListFooterComponent={
               !isEmpty(productVariantsData) && isPaging ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
                 />
               ) : null

@@ -203,6 +203,7 @@ export interface CustomersByOrderValueRequest {
     district?: [];
     pinCode?: [];
     salesTeamMemberId?: [];
+    customerId?: [];
   };
   orderBy?: {
     column: string;
@@ -439,6 +440,7 @@ export interface CustomerCfaReportRequest {
   pageSize?: number;
   cfaIds?: string[];
   slot?: string[];
+  inviteIds?: string[];
   filters?: {
     cfaIds?: string[];
     customerIds?: string[];
@@ -1086,6 +1088,7 @@ export interface SalesTeamCheckinReportDownloadRequest {
   filters: {
     customerIds: string[];
     teamMemberIds: string[];
+    range: number;
   };
 }
 
@@ -1317,6 +1320,7 @@ export interface SegmentAnalysisResponse {
   id: string;
   currPercent: string;
   percentInc: string;
+  companyName?: string;
 }
 
 export interface AppliedFilterItem {
@@ -1455,4 +1459,82 @@ export interface salesmenReportDownloadRequest {
   startDate: string;
   endDate: string;
   sellerWorkspaceId: string;
+}
+
+export interface ListDynamicSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+  };
+}
+
+export interface DynamicSegments {
+  segmentId: string;
+  segmentName: string;
+  totalCustomers: number;
+  segmentDescription: string;
+}
+
+export interface ListDynamicSegmentsResponse {
+  totalRecords: number;
+  pageNo: number;
+  pageSize: number;
+  startRecord: number;
+  endRecord: number;
+  segments: DynamicSegments[];
+}
+
+export interface GetDynamicSegmentsDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+    segmentIds: string[];
+    searchKey?: string;
+    startDate?: string;
+    endDate?: string;
+  };
+}
+
+export interface DynamicSegmentsCustomers {
+  customerId: string;
+  customerName: string;
+  distributorCode: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalPayments: string;
+  totalInvoiceValue: string;
+  outstandingAmount: string;
+  averageItemsPerOrder: string;
+  averageOrderValue: string;
+  averageInvoiceValue: string;
+  routes: null;
+  segments: string;
+}
+
+export interface GetDynamicSegmentsDetailsResponse {
+  totalRecords: number;
+  pageNo: number;
+  pageSize: number;
+  startRecord: number;
+  endRecord: number;
+  customers: DynamicSegmentsCustomers[];
+}
+
+export interface DownloadDynamicSegmentsDetailsRequest {
+  segmentId: string;
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  filters?: {
+    inviteIds?: string[];
+  };
+  format: string;
 }

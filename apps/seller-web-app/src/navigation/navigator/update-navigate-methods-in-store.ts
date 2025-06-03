@@ -81,7 +81,21 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToUploadCustomers: () => {
       navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
-
+    navigateToSyncCustomers: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS);
+    },
+    navigateToCustomers: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+    },
+    navigateToSegmentDetails: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS);
+    },
+    navigateToCreateSegment: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE);
+    },
+    navigateToSegments: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST);
+    },
     navigateToUploadProducts: () => {
       navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
     },

@@ -17,6 +17,12 @@ import {
   GetWaGroupMessagesResponse,
   GenerateEmbeddedSignupLinkRequest,
   GenerateEmbeddedSignupLinkResponse,
+  GetWahaGroupsResponse,
+  GetWahaGroupsRequest,
+  GetWahaGroupMembersResponse,
+  GetWahaGroupMembersRequest,
+  CreateBulkWAHACustomersResponse,
+  CreateBulkWAHACustomersRequest,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -32,8 +38,6 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
           params: args,
         };
       },
-
-      
     }),
     createLinkUserApi: builder.mutation<
       CreateLinkApiResponse,
@@ -130,6 +134,46 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getWahaGroups: builder.query<GetWahaGroupsResponse, GetWahaGroupsRequest>({
+      query(arg) {
+        return {
+          url: '/hub/orgs/api/whatsapp-config/waha-groups',
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    getWahaGroupMembers: builder.mutation<
+      GetWahaGroupMembersResponse,
+      GetWahaGroupMembersRequest
+    >({
+      query(arg) {
+        const { body, ...otherparams } = arg;
+        return {
+          url: '/hub/orgs/api/whatsapp-config/waha-groups-members',
+          method: 'POST',
+          params: otherparams,
+          body: body,
+        };
+      },
+    }),
+
+    createBulkWAHACustomers: builder.mutation<
+      CreateBulkWAHACustomersResponse,
+      CreateBulkWAHACustomersRequest
+    >({
+      query(arg) {
+        const { body, ...otherparams } = arg;
+        return {
+          url: `/hub/orgs/api/waha/customers/create/bulk/${otherparams?.sellerWorkspaceId}`,
+          method: 'POST',
+          params: otherparams,
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -142,4 +186,7 @@ export const {
   useMakeWabaAsDefaultMutation,
   useLazyGetWaGroupMessagesQuery,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  useLazyGetWahaGroupsQuery,
+  useGetWahaGroupMembersMutation,
+  useCreateBulkWAHACustomersMutation,
 } = getConnectedUsersDataApi;

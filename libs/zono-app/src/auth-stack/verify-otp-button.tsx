@@ -19,13 +19,14 @@ import {
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, AuthState } from '../types';
-import _ from 'lodash';
+import _, { upperCase } from 'lodash';
 import { GradientButton } from '../common';
 import { colors } from '../styles';
 import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation';
+import { Platform } from 'react-native';
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;
@@ -85,7 +86,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     const fcmtoken = await messaging().getToken();
     updateFCMToken({
       appName: AppName.SELLER,
-      devicePlatform: DevicePlatform.ANDROID,
+      devicePlatform: upperCase(Platform.OS) as DevicePlatform,
       token: fcmtoken,
       userId: data?.id,
       deviceId: fcmtoken,

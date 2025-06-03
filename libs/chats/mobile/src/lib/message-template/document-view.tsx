@@ -1,12 +1,23 @@
 import React from 'react';
 import { chatStyles, FileParams } from '@zonofi/chats-common';
-import { Linking, StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  GestureResponderEvent,
+  Linking,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { useFileDownloader } from '../helpers';
 import { ActivityIndicator } from 'react-native-paper';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetDocumentsQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface DocumentViewParams extends FileParams {
   onLongPress: () => void;
@@ -16,14 +27,42 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   link = '',
   filename = '',
   onLongPress = () => {},
+  generateLinkParams,
 }) => {
   const { downloadFile, loading } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fileUrl, setFileUrl] = useState(link);
+
+  const [fetchDoc] = useLazyGetDocumentsQuery();
+
+  const getDocLink = async () => {
+    if (generateLinkParams)
+      await fetchDoc({ workspaceId, ...generateLinkParams })
+        .unwrap()
+        .then((response) => {
+          const url = response[0]?.url;
+          setFileUrl(url);
+        });
+  };
+
+  const openFile = async () => {
+    console.log('generateLinkParams', generateLinkParams);
+    await getDocLink();
+    Linking.openURL(fileUrl);
+  };
+
+  const download = async (event: GestureResponderEvent) => {
+    event.stopPropagation();
+    await getDocLink();
+    downloadFile(fileUrl, filename);
+  };
+
   return (
     <TouchableOpacity
       style={[conversationStyles.flexRowAlCenterJcSpaceBetn, styles.container]}
-      onPress={() => Linking.openURL(link)}
+      onPress={openFile}
       onLongPress={onLongPress}
     >
       <View style={[conversationStyles.flexRowAlCenter, styles.fileContainer]}>
@@ -36,12 +75,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
       {loading ? (
         <ActivityIndicator size={20} color={theme.text.secondary} />
       ) : (
-        <TouchableOpacity
-          onPress={(e) => {
-            e.stopPropagation();
-            downloadFile(link, filename);
-          }}
-        >
+        <TouchableOpacity onPress={download}>
           <Icon
             name="download"
             type="material-community"

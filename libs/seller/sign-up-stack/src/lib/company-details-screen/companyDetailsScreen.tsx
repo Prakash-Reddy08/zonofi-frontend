@@ -14,6 +14,7 @@ import {
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, Tooltip } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;
@@ -108,7 +109,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 <div className="content">
                   <label>Company Name</label>
                   <span className="primary-font-regular seller-font-size-medium company-detail-item-text company-name">
-                    {sellerDetails?.companyName}
+                    {_.capitalize(sellerDetails?.companyName || '')}
                   </span>
                 </div>
               </div>
@@ -223,7 +224,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </span>
                 <div className="content">
                   <label>Address</label>
-                  <p className="primary-font-regular">
+                  <div className="primary-font-regular">
                     {sellerDetails?.address
                       ? `${sellerDetails?.address}, `
                       : ''}{' '}
@@ -232,7 +233,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     {sellerDetails?.pinCode
                       ? `- ${sellerDetails?.pinCode}`
                       : ''}
-                  </p>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -304,8 +305,14 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                           },
                         }}
                         endAdornment={
-                          <span className="text-gray-500">
-                            {' '}
+                          <span
+                            className="text-gray-500"
+                            style={{
+                              fontSize: '12px',
+                              lineHeight: '16px',
+                              color: '#8c8c8c',
+                            }}
+                          >
                             {sellerDetails?.pinCode?.length || 0}/6{' '}
                           </span>
                         }

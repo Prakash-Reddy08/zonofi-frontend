@@ -9,12 +9,12 @@ import {
   PaymentRequestScreen,
   PendingInvoicesScreen,
   PreviewScreen,
-  PriceListScreen,
-  PriceListSearchScreen,
   ReviewInvoice,
   SendCampaignListScreen,
+  SendDispatchNoteScreen,
   SendLedgerScreen,
   SendOrderReceiptScreen,
+  SendPaymentReceiptScreen,
   UploadDispatchScreen,
   UploadInvoiceScreen,
 } from '../screens';
@@ -66,14 +66,6 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
           component={CollectPaymentScreen}
         />
         <Stack.Screen
-          name={ZONOAPPROUTES.PRICE_LIST_SCREEN}
-          component={PriceListScreen}
-        />
-        <Stack.Screen
-          name={ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN}
-          component={PriceListSearchScreen}
-        />
-        <Stack.Screen
           name={ZONOAPPROUTES.ADD_PRODUCT_SCREEN}
           component={withAddProductProvider(AddProductScreen)}
         />
@@ -93,9 +85,17 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
           name={ZONOAPPROUTES.PENDING_INVOICES_SCREEN}
           component={PendingInvoicesScreen}
         />
-         <Stack.Screen
+        <Stack.Screen
           name={ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM}
           component={SendOrderReceiptScreen}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.SEND_DISPATCH_NOTE_SCREEN}
+          component={SendDispatchNoteScreen}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.SEND_PAYMENT_RECEIPT_SCREEN}
+          component={SendPaymentReceiptScreen}
         />
       </Stack.Navigator>
     </ErrorBoundary>

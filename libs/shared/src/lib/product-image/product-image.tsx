@@ -6,11 +6,13 @@ import { useState, useLayoutEffect } from 'react';
 interface ProductImageProps {
   productImage: string;
   size?: string;
+  filter?: any
 }
 
 export const ProductImage: React.FC<ProductImageProps> = ({
   productImage,
   size,
+  filter
 }) => {
   const [imageSrc, setImageSrc] = useState(SHARED_SVGS.DefaultProduct);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,6 +75,7 @@ export const ProductImage: React.FC<ProductImageProps> = ({
       className="product_item_default_img"
       alt="Product"
       width={60}
+      style={{...(filter ? {filter} : {})}}
       height={60}
       onError={(e) => {
         console.warn(`Image failed to load: ${imageSrc}`);

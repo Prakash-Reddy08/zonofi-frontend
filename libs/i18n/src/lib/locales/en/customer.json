@@ -1,0 +1,23 @@
+{
+  "details": {
+    "tooltips": {
+      "source": "Indicates how the customer was added — manually, via upload, or integration",
+      "segments": "Segments group customers based on shared characteristics like business type, order behavior, or priority level. Useful for targeted offers, reports, and campaigns.",
+      "routes": "Routes define the delivery path or service channel assigned to a customer. Helps organize fulfillment, logistics, and field team planning",
+      "teamMember": "Assign internal team members to manage this customer’s orders, payments, and service",
+      "priceList": "Custom product pricing applicable to this customer during order placement",
+      "creditDays": "Number of credit days agreed with the customer for invoice payment. Used for aging and reminders",
+      "cfa": "A parent location or operating unit that manages inventory, orders, or regional customer assignments.",
+      "division": "A specific sub-unit or branch under the CFA where the customer is mapped for operations, delivery, or tracking."
+    },
+    "emptyStates": {
+      "segments": "No segments assigned. Click + to add segments for targeting and categorization.",
+      "routes": "No routes defined. Click + to add delivery or service routes for this customer.",
+      "teamMember": "No team member assigned. Click + to assign someone to manage this customer's orders, payments, and issues.",
+      "priceList": "No price list linked. Assign one to apply custom pricing during order placement.",
+      "cfaDivision": "No division selected. Choose one or more to map customer to a location or operating unit.",
+      "physicalAddress": "No physical address added. Enter address for billing and regulatory purposes.",
+      "shippingAddress": "No shipping address defined. Required for delivery and fulfillment."
+    }
+  }
+}

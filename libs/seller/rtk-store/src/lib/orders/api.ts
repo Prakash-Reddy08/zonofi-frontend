@@ -323,7 +323,10 @@ export const ordersApi = Api.injectEndpoints({
               )(store.getState())?.listFilter;
 
               const orderStatuses = data.status
-                .filter(({ status }) => status)
+                .filter(
+                  ({ status }) =>
+                    status && request?.filterModel?.status?.includes(status)
+                )
                 .map(({ status }) => status);
               const orderStatus = getStatusFilters(orderStatuses);
               const orderSource: InputItem[] = Object.entries(
@@ -335,7 +338,7 @@ export const ordersApi = Api.injectEndpoints({
               }));
 
               const notifyOrderStatus =
-                store.getState()?.Orders.notifyOrderStatus;
+                store.getState()?.Orders?.notifyOrderStatus;
               const updatedStatus = orderStatus.map((x) => ({
                 ...x,
                 selected: x.id === notifyOrderStatus,

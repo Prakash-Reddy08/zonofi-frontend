@@ -140,6 +140,7 @@ export type BottomNavigationStackParamList = {
   };
   ThreadsScreen: {
     bottomInsets: number;
+    refetch?: boolean;
   };
   MoreOptionsScreen: {
     bottomInsets: number;
@@ -522,9 +523,11 @@ export type ThreadsStackParamList = {
   ConversationScreen: {
     // to identify issue thread
     id?: string;
+    fromNotification?: boolean;
   };
   IssueThreadScreen: {
     id: string;
+    fromNotification?: boolean;
   };
   ClosedThreadScreen: undefined;
   MediaScreen: undefined;
@@ -573,6 +576,7 @@ export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
 export type CustomerStackParamList = {
   SellerCustomerDetailScreen: undefined;
   CustomerFirmDetailsScreen: {
+    initialPage?: number;
     inviteId?: string;
   };
   CustomerSelectionScreen: {
@@ -625,23 +629,18 @@ export type SellerActionStackParamList = {
   };
   PaymentRequestScreen: undefined;
   ListScreen: {
-    screenName: string;
-    type: string;
     isHideAddToCartOrOrder?: boolean;
   };
   PreviewScreen: {
     data: any[];
     channel: any;
     isHideAddToCartOrOrder?: boolean;
-    type?: string;
   };
-  ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
+  ListSearchScreen: { isHideAddToCartOrOrder?: boolean };
   OrderProcessScreen: {
     fileSource: string;
     contentType: string;
   };
-  PriceListScreen: undefined;
-  PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
   SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };
@@ -680,6 +679,8 @@ export type SellerActionStackParamList = {
     customerId?: string;
   };
   SendOrderReceiptScreen: undefined;
+  SendDispatchNoteScreen: undefined;
+  SendPaymentReceiptScreen: undefined;
 };
 
 /**

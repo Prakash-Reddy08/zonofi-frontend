@@ -31,3 +31,14 @@ export interface RecordCheckInRequest {
   lng: string;
   visitedDateTime: string;
 }
+
+export interface RecordEngagementRequest {
+  sellerWorkspaceId: string;
+  workspaceId: string;
+  customerId: string;
+  campaignId: string;
+}
+
+export interface RecordEngagementResponse {
+  message: string;
+}

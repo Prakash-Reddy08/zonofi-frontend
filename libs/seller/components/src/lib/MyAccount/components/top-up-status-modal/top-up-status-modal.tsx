@@ -45,7 +45,7 @@ export const TopUpStatusModal: React.FC<TopUpStatusModalProps> = ({
             <span className="top-up-status-modal-body-content-text-heading primary-font-semibold">
               {paymentSuccess ? 'Payment Success' : 'Payment Failure'}
             </span>
-            <span className="top-up-status-modal-body-content-text-subheading primary-font-regular">
+            {/* <span className="top-up-status-modal-body-content-text-subheading primary-font-regular">
               {paymentSuccess
                 ? `Top-up successful: ${getFormattedAmount(
                     Number(selectedOrderAmount ?? 0)
@@ -53,7 +53,7 @@ export const TopUpStatusModal: React.FC<TopUpStatusModalProps> = ({
                     Number(selectedMessageAmount ?? 0)
                   )} Message Credits added.`
                 : 'Top up failed due to insufficient balance'}
-            </span>
+            </span> */}
           </div>
           {paymentSuccess ? (
             <ZoButton label="Ok, done" onClick={() => onClickSuccess()} />

@@ -162,7 +162,7 @@ export const CampaignProductModal = forwardRef(
             ListFooterComponent={
               config.paginatedLoading && searchKey === '' ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
                   style={[globalStyles.mT5]}
                 />
@@ -195,7 +195,7 @@ export const CampaignProductModal = forwardRef(
         content={RenderContent()}
         requireSearchBar
         onCrossIconPress={resetPageNo}
-        rightText={!isEmpty(selectedIds) ? '+Add' : ''}
+        rightText={!isEmpty(selectedIds) ? Strings.PLUS_ADD : ''}
         onRightPress={onAddPress}
         loading={addLoader}
         onBackAction={onClose}

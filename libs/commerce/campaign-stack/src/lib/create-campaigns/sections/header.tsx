@@ -1,5 +1,7 @@
 import React from 'react';
 import {
+  ALL_ROUTES,
+  CustomBeacon,
   CustomSvg,
   globalStyles,
   Hoverable,
@@ -10,19 +12,29 @@ import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import {
   CampaignActionType,
   dispatch,
+  getChecklistSidebarCompletionStatus,
+  getShowChecklistSidebar,
+  getUserId,
   PublishStatus,
-  updateChecklistItemCompleted,
   updateSearchActive,
   updateSearchKey,
+  useAppSelector,
+  CampaignDataProps,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
+import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -71,6 +83,16 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setShowTemplateSelectWarning,
   setPublishNow,
 }) => {
+  const userId = useAppSelector(getUserId);
+  const navigate = useNavigate();
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistItemsStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -299,7 +321,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Preview') {
                       onClickPublish(
-                        _.isEmpty(campaignData.startDate) ? true : false
+                        campaignData.scheduleEnable ? false : true
                       );
                       setPublishNow &&
                         setPublishNow(
@@ -311,8 +333,16 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
-                      dispatch(updateChecklistItemCompleted('Create Campaign'));
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted;
                       onButtonClick();
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted &&
+                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     }
                   },
                   styles: {
@@ -334,23 +364,52 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             </div>
           ) : (
             actionType === CampaignActionType.CAMPAIGN_EDIT && (
-              <DualButton
-                primary={{
-                  text: 'Save',
-                  onClick: () => {
-                    onChange('publishNow', false);
-                    setPublishNow && setPublishNow(false);
-                    onClickPublish(false);
-                    onCloseDrawer && onCloseDrawer();
-                  },
-                  showTick: true,
-                  disabled: isSaveDisabled,
-                  backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-                  borderRadius: '4px',
-                  font: 'semibold',
-                  width: '169px',
+              <div
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
-              />
+              >
+                <DualButton
+                  primary={{
+                    text: 'Save',
+                    onClick: () => {
+                      onChange('publishNow', false);
+                      setPublishNow && setPublishNow(false);
+                      onClickPublish(false);
+                      onCloseDrawer && onCloseDrawer();
+                      isTourActive &&
+                        activeTourStepIndex === 8 &&
+                        (() => {
+                          const checklistItemId = tourDataFromFirebase?.find(
+                            (tour) => tour.order === activeChecklistItemIndex
+                          )?.id;
+                          checklistItemId &&
+                            updateTourProgress(checklistItemId);
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              activeTourStepIndex + 1
+                            )
+                          );
+                        })();
+                    },
+                    showTick: true,
+                    disabled: isSaveDisabled,
+                    backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                    borderRadius: '4px',
+                    font: 'semibold',
+                    width: '169px',
+                  }}
+                  customClassName="tour-campaign-save-button"
+                />
+                {isTourActive && activeTourStepIndex === 8 && (
+                  <CustomBeacon
+                    style={{ top: 'calc(50% - 8px)', left: '-8px' }}
+                  />
+                )}
+              </div>
             )
           )}
         </>

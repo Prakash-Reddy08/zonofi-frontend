@@ -17,6 +17,8 @@ import {
   CustomSvg,
   Button,
   Environment,
+  CFA_COMMERCE_APP_ROUTES,
+  finService,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -34,7 +36,10 @@ import {
   updateSearchKey,
   updateSearchActive,
   AssignedTeamMember as MemberList,
-  updateChecklistItemCompleted,
+  updateActiveTourTooltipIndex,
+  getActiveTourTooltipIndex,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -131,6 +136,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   selectedRows,
   setSelectedRows,
 }) => {
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
     useInviteViaEmailMutation();
@@ -152,9 +162,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const { theme } = currentTheme;
   const navigateTo = useNavigate();
   const location = useLocation();
+  const locationStates = location?.state;
   const selectedRowIds = useMemo(() => {
     return selectedRows?.map((item) => item?.id) || [];
   }, [selectedRows]);
+
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -405,8 +417,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
-
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (
@@ -415,7 +425,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     pageSize: number
   ) => {
     return customersList.map((item: CustomerData, index: number) => {
-      console.log(item, 'each customerStastu');
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
       // const segmentsChips: ChipsListItem[] =
@@ -572,10 +581,19 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 newEntry: item?.status === 'M' ?? false,
                 isLocked: item?.isActive === 0,
               }}
+              index={index}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
-                setIsCustomerDetailsDrawerOpen &&
-                  setIsCustomerDetailsDrawerOpen(true);
+                finService.trackEvent('customer-view-edit', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
+                setIsCustomerDetailsDrawerOpen?.(true);
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
               }}
             />
 
@@ -650,10 +668,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           companyName: item?.companyName ? item.companyName : item.name,
           profilePic: item.profilePic,
           status: item.status,
+          rootStyle: { position: 'relative' },
+          rowIndex: index,
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
-            setIsCustomerDetailsDrawerOpen &&
-              setIsCustomerDetailsDrawerOpen(true);
+            setIsCustomerDetailsDrawerOpen?.(true);
+            setTimeout(
+              () =>
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                ),
+              100
+            );
           },
           textOverflowLimit: 40,
         },
@@ -796,7 +822,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           },
           onClickEdit: () =>
             onClickEdit &&
-            onClickEdit(item?.id ?? '', item?.distributorCode ?? ''),
+            onClickEdit(item?.id ?? '', item?.distributorCode ?? '') &&
+            finService.trackEvent('customer-view-edit', {
+              user_id: userData?.id,
+              email: userData?.email,
+              name: userData?.firstName + ' ' + userData?.lastName,
+              sellerWorkspaceId: workspaceId,
+            }),
         },
         cfaAction: [
           {

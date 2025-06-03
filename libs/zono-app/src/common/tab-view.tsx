@@ -20,12 +20,9 @@ import {
   clearShowDivisionIds,
   dispatch,
   getUserData,
-  ListFilterKeys,
   MobileSiftScreen,
   store,
   updateAllSelectedItem,
-  updateSelectedFilterChip,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   CHIP_FILTER_MAP,
@@ -33,7 +30,7 @@ import {
   ZONOAPPROUTES,
 } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
-import { BelowTabHeader, SearchFilterHeader } from '..';
+import { SearchFilterHeader } from '..';
 import { isUndefined } from 'lodash';
 
 interface TabViewProps {
@@ -142,7 +139,6 @@ export const TabView: React.FC<TabViewProps> = ({
   );
 
   const goBack = () => {
-    dispatch(updateSelectedFilterChip('All'));
     dispatch(clearSelectedCfaWithDivisions());
     dispatch(clearShowDivisionIds());
     dispatch(updateAllSelectedItem({}));
@@ -205,13 +201,7 @@ export const TabView: React.FC<TabViewProps> = ({
         },
       ]}
     >
-      <View
-        style={[
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
-        ]}
-      >
+      <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
         {tabBarConfig?.showHeader && <TopHeader {...topHeaderProps} />}
         <View style={[globalStyles.bottomBorderR12]}>
           <TabBar

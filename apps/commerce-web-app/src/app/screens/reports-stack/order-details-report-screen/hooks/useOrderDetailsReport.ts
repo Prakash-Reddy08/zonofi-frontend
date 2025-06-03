@@ -16,6 +16,8 @@ import {
   updateSearchKey,
   updateSearchActive,
   updateHeaderVisible,
+  ListInputItemOptionsWithSearch,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   reportSummaryCurrencyValue,
@@ -64,9 +66,22 @@ export const useOrderDetailsReport = () => {
   const [orderReportFilterAPI] = useOrderDetailsReportFilterMutation();
 
   const fetchReport = (type?: string) => {
+    // const customer = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const customer = appliedSiftFilters?.customer;
+    // const cfa = appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const cfa = appliedSiftFilters?.cfa;
     const tags = appliedSiftFilters?.tags;
+    // const salesmen = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.salesmen
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const salesmen = appliedSiftFilters?.salesmen;
     const checkinIds = appliedSiftFilters?.checkinIds;
     const productVariantIds = appliedSiftFilters?.productVariantIds;
@@ -101,7 +116,7 @@ export const useOrderDetailsReport = () => {
         : orderReportReq;
     apiRequest && apiRequest(payload);
   };
-
+  console.log('orderFilters', appliedSiftFilters);
   const {
     showSearchedResults,
     showSearchCard,
@@ -273,6 +288,7 @@ export const useOrderDetailsReport = () => {
     isSearchLoading: orderReportSearchResponse?.isLoading,
     isEnterLoading: orderReportEnterResponse?.isLoading,
     isDataLoading: orderReportResponse?.isLoading,
+    isApiUninitialised: orderReportResponse?.isUninitialized,
   };
 
   const filters = [];
@@ -319,6 +335,7 @@ export const useOrderDetailsReport = () => {
   };
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

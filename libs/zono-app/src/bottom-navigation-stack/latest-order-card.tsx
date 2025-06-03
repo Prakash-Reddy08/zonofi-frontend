@@ -24,7 +24,6 @@ import {
   getOrderStyle,
 } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { OrderTagChip } from '../order-stack';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
@@ -63,43 +62,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   const extraTagsCount = orderItem?.tags.length - 3;
 
   const isSelected = selectedIds?.includes(String(orderItem?.id));
-  const leftIcon = isSelectable ? (
-    <Icon
-      type={'material-community'}
-      name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
-      color={
-        isSelected
-          ? colors['lightTheme'].black
-          : colors['lightTheme'].textSecondaryGRey
-      }
-      size={20}
-      style={[]}
-    />
-  ) : (
-    <View
-      style={[globalStyles.alignSelfFlexStart, !isLatest && globalStyles.mB4]}
-    >
-      <View>
-        <SVGS.LatestOrder />
-        <View
-          style={[
-            {
-              position: 'absolute',
-              bottom: 0,
-              right: 0,
-              backgroundColor: colors['lightTheme'].white,
-              width: 18,
-              height: 18,
-            },
-            globalStyles.flexRowAlCenterJcCenter,
-            globalStyles.borderRd4,
-          ]}
-        >
-          {getOrderSvg(importSource?.text)}
-        </View>
-      </View>
-    </View>
-  );
 
   return isLoading ? (
     <ListShimmerLoader
@@ -160,9 +122,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold14,
-                    {
-                      color: colors['lightTheme'].textFour,
-                    },
+                    { color: colors['lightTheme'].textFour },
                   ]}
                 >
                   {Strings.VIEW_ALL}
@@ -172,27 +132,82 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           )}
 
           <View style={[getStyles(isLatest).firstSection]}>
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
-              {leftIcon}
-              <View style={globalStyles.gap4}>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                      maxWidth: ACTUAL_WIDTH * 0.5,
-                    },
-                  ]}
-                >
-                  {startCase(
-                    camelCase(
-                      orderItem?.customerFirmName ||
-                        orderItem?.customerName ||
-                        Strings.NOT_AVAILABLE
-                    )
-                  )}
-                </Text>
+            <View
+              style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.gap16]}
+            >
+              {isSelectable ? (
+                isSelected ? (
+                  <SVGS.SquareSelected />
+                ) : (
+                  <SVGS.SquareUnselected />
+                )
+              ) : (
+                <></>
+              )}
+              <View
+                style={[
+                  globalStyles.alignSelfFlexStart,
+                  !isLatest && globalStyles.mB4,
+                ]}
+              >
+                <View>
+                  <SVGS.LatestOrder />
+                  <View
+                    style={[
+                      globalStyles.posAbsolute,
+                      globalStyles.posBottom0,
+                      globalStyles.posRight0,
+                      {
+                        backgroundColor: colors['lightTheme'].white,
+                        width: 18,
+                        height: 18,
+                      },
+                      globalStyles.flexRowAlCenterJcCenter,
+                      globalStyles.borderRd4,
+                    ]}
+                  >
+                    {getOrderSvg(importSource?.text)}
+                  </View>
+                </View>
+              </View>
+              <View style={[globalStyles.gap4, globalStyles.flex1]}>
+                <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      globalStyles.flexShrink1,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {startCase(
+                      camelCase(
+                        orderItem?.customerFirmName ||
+                          orderItem?.customerName ||
+                          Strings.NOT_AVAILABLE
+                      )
+                    )}
+                  </Text>
+
+                  <Text
+                    style={[
+                      globalStyles.pH8,
+                      globalStyles.pV2,
+                      globalStyles.borderRd4,
+                      globalStyles.flexWrap,
+                      globalStyles.ttHovesMedium12,
+                      {
+                        maxWidth: ACTUAL_WIDTH * 0.3,
+                        color: orderStyle.text,
+                        backgroundColor: !isEmpty(orderItem?.status)
+                          ? orderStyle.backgroundColor
+                          : colors['lightTheme'].transparent,
+                      },
+                    ]}
+                  >
+                    {getOrderStatus(orderItem?.status as string)}
+                  </Text>
+                </View>
+
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
@@ -206,25 +221,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 </Text>
               </View>
             </View>
-
-            <Text
-              style={[
-                globalStyles.pH8,
-                globalStyles.pV2,
-                globalStyles.borderRd4,
-                globalStyles.flexWrap,
-                globalStyles.ttHovesMedium12,
-                {
-                  maxWidth: ACTUAL_WIDTH * 0.3,
-                  color: orderStyle.text,
-                  backgroundColor: !isEmpty(orderItem?.status)
-                    ? orderStyle.backgroundColor
-                    : 'tranparent',
-                },
-              ]}
-            >
-              {getOrderStatus(orderItem?.status)}
-            </Text>
           </View>
         </View>
       }

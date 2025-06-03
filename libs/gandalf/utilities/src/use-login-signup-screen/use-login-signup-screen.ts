@@ -1,0 +1,220 @@
+import {  SignUpStepType, SellerDetails } from '@zonofi/zo-types';
+import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useLazyValidateGSTDetailsQuery , useCreateSellerMutation, SignUpStepEnum, useRegenerateTokenMutation, getToken, getRefreshToken, useAppSelector } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
+import moment from 'moment';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+
+export const useLoginSignupScreen = () => {
+    const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
+        phoneNumber: '',
+        gstin: '',
+        tradeName: '',
+        companyName: '',
+        address: '',
+        city: '',
+        state: '',
+        pinCode: '',
+        contactName: '',
+        emailId: '',
+        category: undefined,
+        industry: undefined,
+        gstValidTill: '',
+        planCode: '',
+        isEmail: false,
+        selectedPlan: '',
+      });
+
+      const [gstError, setGstError] = useState<string>('');
+      const [, setSearchParams] = useSearchParams();
+
+      const [step, setStep] = useState<SignUpStepType>('PHONE');
+
+      const [errorObj, setErrorObj] = useState<{
+        isError: boolean;
+        errorMsg: string;
+      }>({
+        isError: false,
+        errorMsg: '',
+      });
+
+      const [validateGSTAPI, validateGSTAPIResponse] =
+      useLazyValidateGSTDetailsQuery();
+
+      const [registerSellerAPI, registerSellerAPIResponse] =
+      useCreateSellerMutation();
+      const [regenerateTokenAPI, regenerateTokenAPIResponse] =
+    useRegenerateTokenMutation();
+   
+      const onUpdateValue = (key: string, value: string | boolean) => {
+        const temp = { ...sellerDetails };
+        temp[key] = value;
+        setSellerDetails({ ...temp });
+      };
+
+      const goToStep = (step: SignUpStepType) => {
+        setStep(step);
+        setSearchParams({ step });
+      };
+
+      const resetData = () => {
+        setSellerDetails((prev) => ({
+          ...prev,
+          ...(prev.emailId ? { phoneNumber: '' } : { emailId: '' }),
+          contactName: '',
+          category: undefined,
+          industry: undefined,
+        }));
+      };
+
+      const validateGST = useCallback(() => {
+        resetData();
+        validateGSTAPI(sellerDetails?.gstin);
+      }, [sellerDetails?.gstin]);
+
+      const handleGoBackFromCompanyDetails = () => {
+        goToStep(SignUpStepEnum.GST_DETAILS);
+        setSellerDetails((prev) => {
+          return {
+            ...prev,
+            gstin: '',
+            tradeName: '',
+            companyName: '',
+            address: '',
+            city: '',
+            state: '',
+            pinCode: '',
+            gstValidTill: '',
+          };
+        });
+      };
+
+      const onRegister = () => {
+        registerSellerAPI({
+          ...(sellerDetails?.gstin?.length !== 0
+            ? { gstIn: sellerDetails?.gstin }
+            : {}),
+          ...(sellerDetails?.gstValidTill
+            ? {
+                gstValidityEndDate: moment(
+                  sellerDetails?.gstValidTill,
+                  'DD/MM/YYYY'
+                ).format('YYYY-MM-DD'),
+              }
+            : {}),
+          spaceName: sellerDetails?.companyName,
+          companyName: sellerDetails?.tradeName || sellerDetails?.companyName,
+          address: {
+            address1: sellerDetails?.address,
+            address2: '',
+            city: sellerDetails?.city,
+            state: sellerDetails?.state,
+            pincode: sellerDetails?.pinCode,
+          },
+          firstName: sellerDetails?.contactName,
+          companyEmail: sellerDetails?.emailId,
+          businessCategory: sellerDetails?.category,
+          mobile: `091${sellerDetails?.phoneNumber}`,
+          industry: sellerDetails?.industry,
+          // planCode: planCode,
+        });
+        // if (planCode === 'custom') {
+        //   goToStep(SignUpStepEnum.CONTACT_US);
+        // }
+      };
+
+      const isRegistering = useMemo(() => {
+        return (
+            registerSellerAPIResponse?.isLoading 
+        );
+      }, [
+        registerSellerAPIResponse
+      ]);
+
+      const token = useAppSelector(getToken);
+      const refreshToken = useAppSelector(getRefreshToken);
+
+      const handleLaunchApp = () => {
+        regenerateTokenAPI({ token, refreshToken });
+      };
+
+      useEffect(() => {
+        if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
+          if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
+            window.location.href =
+              registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
+          } else {
+            // finService.trackEvent('signup-complete', {
+            //   user_id: userData?.id,
+            //   email: userData?.email,
+            //   name: userData?.firstName + ' ' + userData?.lastName,
+            //   sellerWorkspaceId: workspaceId,
+            // });
+            goToStep(SignUpStepEnum.LAUNCH);
+          }
+        } else if (registerSellerAPIResponse.isError) {
+          const error = registerSellerAPIResponse?.error as { data?: { message?: string } };
+          const fullMessage = error?.data?.message;
+          const match = fullMessage?.match(
+            /(?:Error while creating workspace:\s*)+(.*)/
+          );
+          const finalMessage = match ? match[1] : fullMessage;
+          setErrorObj({
+            isError: true,
+            errorMsg: finalMessage,
+          });
+          goToStep(SignUpStepEnum.YOUR_INDUSTRY);
+        }
+      }, [registerSellerAPIResponse]);
+
+      const closeErrorToast = () => {
+        setErrorObj({
+          isError: false,
+          errorMsg: '',
+        });
+      };
+
+      const handleAppRedirection = () => {
+        const encodedData = localStorage.getItem('encodedData');
+        
+        // Get the base URL and ensure it doesn't end with a slash
+        let baseUrl = getConfigValue('APP_ENDPOINT');
+        if (baseUrl.endsWith('/')) {
+          baseUrl = baseUrl.slice(0, -1);
+        }
+        
+        if (encodedData) {
+          window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
+        } else {
+          window.location.href = baseUrl;
+        }
+        localStorage.removeItem('encodedData');
+      };
+
+      useEffect(() => {
+        if (regenerateTokenAPIResponse?.isSuccess) {
+        handleAppRedirection();
+        }
+      }, [regenerateTokenAPIResponse]);
+
+      
+      return {
+        onUpdateValue,
+        sellerDetails,
+        goToStep,
+        gstError,
+        setGstError,
+        validateGST,
+        validateGSTAPIResponse,
+        resetData,
+        handleGoBackFromCompanyDetails,
+        onRegister,
+        isRegistering,
+        errorObj,
+        closeErrorToast,
+        step,
+        handleLaunchApp,
+        isLaunching: regenerateTokenAPIResponse?.isLoading
+      }
+  
+};

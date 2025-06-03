@@ -149,7 +149,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
           onEndReachedThreshold={0.6}
           extraData={notifications}
           stickyHeaderIndices={dateIndices}
-          ListEmptyComponent={<ActivityIndicator size={'large'} />}
+          ListEmptyComponent={<ActivityIndicator size={'small'} />}
           showsVerticalScrollIndicator={false}
         />
       )}

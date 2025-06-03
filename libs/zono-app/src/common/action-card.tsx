@@ -66,7 +66,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
     return {
       backgroundColor: colors['lightTheme'].black,
       color: colors['lightTheme'].white,
-      borderColor: 'transparent',
+      borderColor: colors['lightTheme'].transparent,
     };
   }, [actionButtonVariant]);
 
@@ -117,7 +117,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
             ]}
           >
             {isLoading ? (
-              <ActivityIndicator color={color} />
+              <ActivityIndicator color={color} size={'small'} />
             ) : (
               <Text
                 style={[

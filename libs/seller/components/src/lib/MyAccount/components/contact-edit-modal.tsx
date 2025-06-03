@@ -18,7 +18,6 @@ interface ContactEditModalProps {
   setIsSaveActive: React.Dispatch<React.SetStateAction<boolean>>;
   userDetails: UserDetails;
   setUserDetails: React.Dispatch<React.SetStateAction<UserDetails>>;
-  setModal: React.Dispatch<React.SetStateAction<boolean>>;
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
   isSaving?: boolean;
@@ -30,7 +29,6 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
   setIsSaveActive,
   userDetails,
   setUserDetails,
-  setModal,
   addressErrorMsg,
   setAddressErrorMsg,
   isSaving,
@@ -85,7 +83,7 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
               userDetails?.phone?.length - 10
             )}${userDetails?.phone?.slice(3)}`}
             placeholder="Mobile Number"
-            startAdornment={<img src={SHARED_SVGS.PhoneIcon} alt="" />}
+            startAdornment={<SHARED_SVGS.PhoneIcon color="#676769" />}
             required={true}
             disabled={true}
             inputFieldProps={{

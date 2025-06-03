@@ -70,3 +70,8 @@ export * from './lib/chat-mobile-layout/chat-mobile-layout';
 export * from './lib/customer-details-drawer/customer-details-drawer';
 export * from './lib/CampaignCustomerKebabMenu';
 export * from './lib/bulk-upload-success-modal/bulk-upload-success-modal';
+export * from './lib/upload-file/upload-file';
+export * from './lib/customer-segments-drawer/views/assign-segments-and-routes';
+
+export * from './lib/tool-tip/get-tool-tip';
+export * from './lib/border-dot-styles';

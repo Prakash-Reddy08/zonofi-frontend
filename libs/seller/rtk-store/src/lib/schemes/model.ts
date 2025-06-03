@@ -1,4 +1,6 @@
+import { CustomerData } from '../customers';
 import { ProductVariants } from '../products';
+import { Location } from '../cfa';
 
 export interface CreateSchemeDiscountRequest {
   workspaceId: string;
@@ -201,6 +203,11 @@ export interface CreateSchemeInputs {
   SkusY?: string[];
   promotionCode: string;
 }
+interface schemeCustomerDetails {
+  companyName: string;
+  customerCode: string;
+  mobileNo: string;
+}
 
 export interface GetScheme {
   productVariantId: number;
@@ -228,12 +235,16 @@ export interface GetScheme {
   ptr: number;
   mrp: number | string | null;
   upc: any;
+  category?: string;
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfaData[];
   schemeMinQty: number;
   schemeMaxQty: number;
   isExclusive: boolean;
+  productImageLink?: string;
+  customersRes: schemeCustomerDetails[];
+  schemeappliedStatus: string;
   slabs: Slab[];
 }
 
@@ -287,4 +298,25 @@ export interface FetchSchemesSearchParams {
     pageSize: number;
     searchKey: string;
   };
+}
+
+export interface CreateSchemeInitialState {
+  schemeName: string;
+  schemeCode: string;
+  schemeType: string;
+  slabs: {
+    minOrderQuantity: number[] | null[];
+    maxOrderQuantity: number[] | null[];
+    freeProduct: number[] | null[];
+    discountPercentage: number[] | null[];
+  };
+  startDate: any;
+  endDate: any;
+  startTime: any;
+  endTime: any;
+  applySchemeFor: string;
+  isSpecific: boolean;
+  cfas: Location[];
+  customers: CustomerData[];
+  stateCodes: any[];
 }

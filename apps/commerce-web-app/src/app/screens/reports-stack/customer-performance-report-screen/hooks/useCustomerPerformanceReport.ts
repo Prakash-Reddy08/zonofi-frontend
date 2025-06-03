@@ -1,7 +1,10 @@
 import {
   CustomerByOrderValuee,
   EpochScreenType,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
+  getAppliedFilters,
   getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
@@ -28,6 +31,7 @@ export const useCustomerPerformanceReport = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
@@ -78,21 +82,40 @@ export const useCustomerPerformanceReport = () => {
     };
 
     const salesTeamMemberId = appliedSiftFilters?.salesTeamMemberId;
-    const pincodes = appliedSiftFilters?.pincode;
-    const districts = appliedSiftFilters?.district;
+    // const pincodes = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.pinCode
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const districts = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.district
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const states = appliedFilters?.listInputItem?.[ListInputItemOptions.states]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    // const customers = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((i) => i.selected)
+    //   ?.map((item) => item.value);
+    const pincodes = appliedSiftFilters?.pincodes;
+    const districts = appliedSiftFilters?.districts;
     const states = appliedSiftFilters?.state;
-
+    const customers = appliedSiftFilters?.customer;
     fetchApi({
       ...payload,
       filters: {
-        district: districts,
-        pinCode: pincodes,
-        state: states,
+        district: (districts || []) as any,
+        pinCode: (pincodes || []) as any,
+        state: (states || []) as any,
+        customerId: (customers || []) as any,
         salesTeamMemberId: salesTeamMemberId,
       },
     });
   };
-
+  console.log('appliedSiftFilters', appliedSiftFilters);
   const getReportSearchResults = (data: CustomerByOrderValuee) => {
     const searchCardHeaderText = `${data?.companyName}`;
     const searchCardContentText = `Total Orders: ${
@@ -252,6 +275,7 @@ export const useCustomerPerformanceReport = () => {
     isSearchLoading: customerPerformanceReportSearchAPIResponse?.isLoading,
     isEnterLoading: customerPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: customerPerformanceReportAPIResponse?.isLoading,
+    isApiUninitialised: customerPerformanceReportAPIResponse?.isUninitialized,
   };
 
   const footerData = {
@@ -370,6 +394,7 @@ export const useCustomerPerformanceReport = () => {
   }, [startDate, endDate]);
 
   return {
+    searchText,
     lastUpdatedAt,
     showSearchedResults,
     onEnterPagination,

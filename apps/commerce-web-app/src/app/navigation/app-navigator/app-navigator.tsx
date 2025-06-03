@@ -48,6 +48,12 @@ import {
   CampaignDetailScreen,
   ProductsUploadHistory,
   CustomersUploadHistory,
+  CreateSchemeScreen,
+  SyncCustomersFromWhatsapp,
+  DynamicSegmentsReportScreen,
+  DynamicSegmentsReportDetails,
+  SegmentsScreen,
+  SegmentDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -211,6 +217,28 @@ export const AppNavigator = () => {
         )
       )}
       {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              DynamicSegmentsReportScreen
+            ),
+          })
+        )
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS_DETAILS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              DynamicSegmentsReportDetails
+            ),
+          })
+        )
+      )}
+      {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
@@ -223,6 +251,34 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            SegmentsScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS,
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_EDIT
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            SegmentDetailsScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
@@ -257,7 +313,7 @@ export const AppNavigator = () => {
           element: permissionWrapper([], ProductsUploadHistory),
         }))
       )}
-      
+
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY].map(
           (path) => ({
@@ -387,6 +443,21 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW,
+          CUSTOMER_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW.path,
+          CUSTOMER_COMMERCE_APP_ROUTES.SCHEME_VIEW_DETAILS.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW.permissions,
+            CreateSchemeScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map((path) => ({
           path,
@@ -536,6 +607,14 @@ export const AppNavigator = () => {
           element: permissionWrapper([], BulkUploadScreen),
         }))
       )}
+
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS].map((path) => ({
+          path,
+          element: permissionWrapper([], SyncCustomersFromWhatsapp),
+        }))
+      )}
+
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.LEDGER_BULK_FILE_UPLOAD].map((path) => ({
           path,

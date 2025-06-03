@@ -23,6 +23,7 @@ interface ReportHeaderProps {
   pageNo?: number;
   pageSize?: number;
   isSalesMemberDetails?: boolean;
+  totalRecords?: number;
 }
 
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
@@ -34,6 +35,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   pageNo,
   pageSize,
   isSalesMemberDetails,
+  totalRecords,
 }) => {
   const { theme } = useContext(ThemeContext);
   const location = useLocation();
@@ -46,6 +48,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
     sortBy,
     pageNo,
     pageSize,
+    totalRecords,
   });
 
   return (

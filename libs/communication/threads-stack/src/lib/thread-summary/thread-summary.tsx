@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  CustomerData,
   Invoice,
   OrderData,
   getCurrentChannel,
@@ -27,18 +26,9 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect, useMemo } from 'react';
-import {
-  getOrderListPyload,
-  getThreadOrderItem,
-} from '../thread-orders/thread-orders';
-import {
-  getInvoicePayload,
-  getThreadInvoiceItem,
-} from '../thread-invoices/thread-invoices';
-import {
-  getThreadPaymentItem,
-  getPaymentListPyload,
-} from '../thread-payments/thread-payments';
+import { getThreadOrderItem } from '../thread-orders/thread-orders';
+import { getThreadInvoiceItem } from '../thread-invoices/thread-invoices';
+import { getThreadPaymentItem } from '../thread-payments/thread-payments';
 import './styles.scss';
 import {
   getCalculatedAmount,
@@ -50,8 +40,11 @@ import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { IdentifyCustomerButton } from '../identify-customer';
 
-export const ThreadSummary: React.FC = () => {
+export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
+  onIdentifyPress,
+}) => {
   const { theme } = React.useContext(ThemeContext);
 
   const [segmentDrawerType, setSegmentDrawerType] = useState<
@@ -66,8 +59,14 @@ export const ThreadSummary: React.FC = () => {
     useGetCustomerPaymentsMutation();
   const { getChannelDetails } = useGetChannelDetails({});
   const channel = useAppSelector(getCurrentChannel);
+  const showIdentify = useMemo(() => {
+    const { segments = [] } = channel?.customerInfo || {};
+    return segments.some(
+      ({ channelName }) => channelName === 'Newly acquired leads'
+    );
+  }, [channel?.customerInfo]);
 
-  const customerSegment = channel?.customerInfo?.customer_segment;
+  const customerSegment = channel?.customerInfo?.segments;
   const updatedChipSegment = customerSegment?.map((each) => ({
     text: each?.channelName,
   }));
@@ -195,7 +194,7 @@ export const ThreadSummary: React.FC = () => {
 
   const renderDetailItem = (
     name: string,
-    icon: any,
+    Icon: any,
     marginLeft: number,
     marginRight: number,
     marginBottom: number,
@@ -210,13 +209,17 @@ export const ThreadSummary: React.FC = () => {
           marginBottom,
         }}
       >
-        <img
-          src={icon}
-          style={{ marginRight, marginLeft }}
-          alt=""
-          width={width}
-          height={height}
-        />
+        {typeof Icon === 'string' ? (
+          <img
+            src={Icon}
+            style={{ marginRight, marginLeft }}
+            alt=""
+            width={width}
+            height={height}
+          />
+        ) : (
+          <Icon color="#676769" width={width} height={height} />
+        )}
         <div
           style={{
             ...theme.fontConfig.regular,
@@ -290,7 +293,7 @@ export const ThreadSummary: React.FC = () => {
       name: channel?.customerIsLoading ? '-----' : customer?.name ?? 'N/A',
       mobile: channel?.customerIsLoading
         ? '-----'
-        : customer?.phone || customer?.mobile,
+        : customer?.phone || customer?.mobile || customer?.telephone,
       email: channel?.customerIsLoading ? '-----' : customer?.email ?? 'N/A',
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
@@ -460,6 +463,9 @@ export const ThreadSummary: React.FC = () => {
                   : 'N/A'}
               </div>
             </div>
+            {showIdentify && (
+              <IdentifyCustomerButton onClick={onIdentifyPress} />
+            )}
           </div>
           <div
             style={{
@@ -593,6 +599,7 @@ export const ThreadSummary: React.FC = () => {
             renderSummaryCard(x?.heading, x?.value?.toString(), x?.color)
           )}
         </div>
+
         {latestInvoicesResponse?.isFetching ||
         latestInvoicesResponse?.isLoading ? (
           <div className="thread-summary-card-loader">
@@ -605,23 +612,38 @@ export const ThreadSummary: React.FC = () => {
           </div>
         ) : (
           !_.isEmpty(latestInvoices) && (
-            <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
-              {latestInvoices?.map((invoice: Invoice, index) => {
-                const isShowhr =
-                  latestInvoices?.length - 1 === index ? false : true;
+            <>
+              <div
+                className="comms-font-size-regular"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font14,
+                  color: '#000',
+                  ...globalStyles.mL14,
 
-                return getThreadInvoiceItem(
-                  invoice,
-                  theme,
-                  '100%',
-                  0,
-                  isShowhr,
-                  50,
-                  SelectedTabEnum.DETAILS,
-                  false
-                );
-              })}
-            </div>
+                  fontWeight: 600,
+                }}
+              >
+                Recent Invoices
+              </div>
+              <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
+                {latestInvoices?.map((invoice: Invoice, index) => {
+                  const isShowhr =
+                    latestInvoices?.length - 1 === index ? false : true;
+
+                  return getThreadInvoiceItem(
+                    invoice,
+                    theme,
+                    '100%',
+                    0,
+                    isShowhr,
+                    50,
+                    SelectedTabEnum.DETAILS,
+                    false
+                  );
+                })}
+              </div>
+            </>
           )
         )}
       </div>

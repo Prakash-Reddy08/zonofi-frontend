@@ -23,9 +23,7 @@ export const TopHeader: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
-  const companyName = ['principal', 'cfa'].includes(loggedInUserType)
-    ? workspaceDetails?.businessDetails?.companyName
-    : workspaceDetails?.spaceName;
+  const companyName = workspaceDetails?.spaceName;
   const welcomeText = Strings.WELCOME_MESSAGE_ZONO_DIGITAL;
   const [isOpen, setIsOpen] = useState(false);
   const onOpenFeed = () => {

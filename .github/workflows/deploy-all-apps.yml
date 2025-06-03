@@ -29,6 +29,10 @@ on:
         type: boolean
         required: true
         default: false
+      zono-digital-zono-money:
+        type: boolean
+        required: true
+        default: false
 
 name: Build and Publish all web apps
 jobs:

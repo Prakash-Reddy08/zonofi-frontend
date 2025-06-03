@@ -22,7 +22,6 @@ import {
   GraphDataRequest,
   InvoiceReportsGraphDataResponse,
   InvoiceDetailsRequest,
-  CreateInvoiceRequest,
   InvoiceParsedDataRequest,
   InvoiceParsedDataResponse,
   createDispatchNoteReq,
@@ -375,19 +374,62 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          const customerList = mapDataToInputItems(
-            response.data.customers,
-            'customerId',
-            'name'
-          )?.filter((x: any) => x.value);
+        if (request.dispatchFilter)
           dispatch(
-            addListInputItems({
-              inputItems: customerList,
-              key: ListInputItemOptions.customers,
+            updateMobileFiltersByScreen({
+              screen: MobileSiftScreen.DISPATCH,
+              filter: {},
+              loading: true,
             })
           );
-        });
+        queryFulfilled
+          .then((response) => {
+            if (isWeb()) {
+              const customerList = mapDataToInputItems(
+                response.data.customers,
+                'customerId',
+                'name'
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: customerList,
+                  key: ListInputItemOptions.customers,
+                })
+              );
+            } else {
+              if (request.dispatchFilter) {
+                const mapping: Mappings<DispatchListResponse>[] = [
+                  {
+                    dataKey: 'customers',
+                    idKey: 'customerId',
+                    valueKey: 'name',
+                    filterKey: ListFilterKeys.Customers,
+                    multiSelect: false,
+                  },
+                ];
+                const listFilter =
+                  createListFiltersData(response.data, mapping) || {};
+                dispatch(
+                  updateMobileFiltersByScreen({
+                    screen: MobileSiftScreen.DISPATCH,
+                    loading: false,
+                    filter: { listFilter },
+                  })
+                );
+              }
+            }
+          })
+          .finally(() => {
+            if (request.dispatchFilter)
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.DISPATCH,
+                  filter: {},
+                  loading: false,
+                })
+              );
+          });
+
         const statsArray = [
           { id: '0', name: 'Delivered' },
           { id: '1', name: 'Dispatched' },

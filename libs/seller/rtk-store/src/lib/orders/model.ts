@@ -2171,6 +2171,7 @@ export interface ComOrderData {
   cfaId?: string;
   tags?: { id: number; name: string }[];
   userType?: OrderedUserType;
+  orderDiscount?: OrderDiscount;
 }
 
 export interface OrderDataLine {

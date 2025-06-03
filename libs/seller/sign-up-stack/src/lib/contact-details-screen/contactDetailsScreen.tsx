@@ -4,8 +4,13 @@ import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './contactDetailsScreen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import { SellerDetails } from '@zonofi/seller-rtk-store';
-import { CustomSvg } from '@zonofi/shared';
+import {
+  SellerDetails,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { CustomSvg, finService } from '@zonofi/shared';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
@@ -22,6 +27,8 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 }) => {
   const [contactNameError, setContactNameError] = useState('');
   const [emailIdError, setEmailIdError] = useState('');
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const validate = useCallback(() => {
     let isValid = true;
@@ -56,6 +63,12 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 
   const handleContinue = () => {
     if (validate()) {
+      finService.trackEvent('signup-firm-details-provided', {
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        sellerWorkspaceId: workspaceId,
+      });
       console.log('Continue with contact details');
       setBusinessCategory();
     }
@@ -106,11 +119,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 }}
                 className="GstinIcon"
               />
-              <div
-                style={{
-                  width: '402px',
-                }}
-              >
+              <div className="input-field">
                 <ZoInputText
                   title="Contact Name"
                   required={true}
@@ -122,10 +131,20 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                   inputFieldProps={{
                     value: sellerDetails?.contactName,
                     onChange: (e: { target: { value: string } }) => {
-                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
-                      onUpdateValue('contactName', value);
+                      const input = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                      const formatted = input
+                        .split(' ')
+                        .map(
+                          (word) =>
+                            word.charAt(0).toUpperCase() +
+                            word.slice(1).toLowerCase()
+                        )
+                        .join(' ');
+
+                      onUpdateValue('contactName', formatted);
                     },
                   }}
+                  error={!!contactNameError}
                 />
                 {contactNameError && (
                   <div className="contactErrorMsg">
@@ -213,11 +232,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                     }}
                     className="GstinIcon"
                   />
-                  <div
-                    style={{
-                      width: '402px',
-                    }}
-                  >
+                  <div className="input-field">
                     <ZoInputText
                       title="Email Id"
                       required={true}
@@ -230,6 +245,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                         onChange: (e: { target: { value: string } }) =>
                           onUpdateValue('emailId', e.target.value),
                       }}
+                      error={!!emailIdError}
                     />
                     {emailIdError && (
                       <div className="contactErrorMsg">

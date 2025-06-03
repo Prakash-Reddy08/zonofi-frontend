@@ -809,11 +809,11 @@ export const useGetTemplateFromData = (
     },
     view_invoice: {
       customerId: msgCustomerId,
-      entityId: msgData?.invoiceId,
+      entityId: msgData?.invoiceId || msgData?.id,
     },
     view_campaign: {
       customerId: msgCustomerId,
-      entityId: msgData?.id,
+      entityId: msgData?.id || msgData?.campaignId,
     },
     create_order: {
       customerId: msgCustomerId,
@@ -822,7 +822,7 @@ export const useGetTemplateFromData = (
     download_invoice: envelope,
     accept_payment: {
       customerId: msgCustomerId,
-      entityId: msgData?.paymentTransactionId,
+      entityId: msgData?.paymentTransactionId || msgData?.id,
     },
     reject_payment: envelope,
     review_invoice: {
@@ -920,10 +920,8 @@ export const useGetTemplateFromData = (
       const temp = getNoIntentTemplate(url, type, caption, filename);
       return { template: temp, buttons: [] };
     }
-    const mediaLink = media?.[0]?.cUrl;
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      mediaLink,
       templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {

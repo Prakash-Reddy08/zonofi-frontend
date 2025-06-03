@@ -1,38 +1,29 @@
-import {
-  colors,
-  fontConfig,
-  LoadingSpinner,
-  ReactTable,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Avatar } from '../../../../../shared/src/lib/avatar/avatar';
 import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
-import { StyleSheet, View, Image, Text, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import CustomerCfaDivisionTag from './customer-cfa-division-tag';
-import { AnyARecord } from 'dns';
 import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  Typography,
   Menu,
   MenuItem,
   IconButton,
 } from '@mui/material';
-import { ExpandMore, ExpandLess, MoreVert } from '@mui/icons-material';
+import { MoreVert } from '@mui/icons-material';
 import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import {
   DivisionDaum,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
   getWorkspaceId,
   useAppSelector,
   useLazyGetDivisionsQuery,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 
 const DivisionComponent = (props: {
@@ -42,20 +33,29 @@ const DivisionComponent = (props: {
   setShowDivisions: (index: number) => void;
   showDivisions: number;
   data: any;
-  updateSelectedCfaDivisionDetails: (updateCfaDivision: any,cfaCode?:string) => void;
+  customerDetails: any;
+  handleGetCustomerDetails: any;
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [expanded, setExpanded] = useState(false);
   // const [divisions, setDivisions] = useState(props.data.divisions);
   const [viewMore, setViewMore] = useState(false);
-  const { index, expandedIndex, setExpandedIndex, data, updateSelectedCfaDivisionDetails } = props;
+  const {
+    index,
+    expandedIndex,
+    setExpandedIndex,
+    data,
+    customerDetails,
+    handleGetCustomerDetails,
+  } = props;
   const isExpanded = expandedIndex === index; // Check if this is the open accordion
   const [divisions, setDivisions] = useState(data.divisions);
   const [isDeleted, setIsDeleted] = useState(false);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+  const [updateCustomerAPI] = useOrgsUpdateCustomersMutation();
   const [getDivisionsResponse, setGetDivisionsResponse] = useState<
     DivisionDaum[]
   >([]);
@@ -73,14 +73,35 @@ const DivisionComponent = (props: {
   const open = Boolean(anchorEl);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-  //   event.stopPropagation(); // Prevent accordion from expanding
-  //   setAnchorEl(event.currentTarget);
-  // };
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
-  // const handleMenuClose = () => {
-  //   setAnchorEl(null);
-  // };
+  const InvokeUpdateCustomer = async (updatedCfa) => {
+    console.log(updatedCfa, 'return the updateCfa', customerDetails);
+    const body = {
+      senderWorkspaceId: workspaceId,
+      phone: customerDetails?.phoneNumber,
+      inviteId: customerDetails?.inviteId || '',
+      customerDetails: {
+        name: customerDetails?.name,
+        companyName: customerDetails?.companyName,
+        telephone: customerDetails?.phoneNumber,
+        customerCode: customerDetails?.customerCode,
+        importSource: 'manual',
+      },
+      cfa: updatedCfa,
+    };
+    try {
+      await updateCustomerAPI({
+        workspaceId: workspaceId,
+        inviteId: customerDetails?.inviteId || '',
+        body: body,
+      });
+      handleGetCustomerDetails();
+    } catch (error) {
+      console.error('Failed to create customer:', error);
+    }
+  };
 
   useEffect(() => {
     divisionsAPI({
@@ -111,27 +132,27 @@ const DivisionComponent = (props: {
     const divisionsCodes = getDivisionsResponse
       .filter((eachDivision) => selectedDivisions.includes(eachDivision?.id))
       .map((each) => ({ code: each?.code }));
-
-
-    const updatedCfa = [
-      {
-        divisionCodes: divisionsCodes,
-        cfaCode: data?.cfaCode,
-        salesOrg: '',
-      },
-    ];
-    updateSelectedCfaDivisionDetails(updatedCfa);
+    const updatedCfaExistenData =
+      customerDetails?.customerCfaDivisionCodes?.map((each) => {
+        if (data?.cfaCode === each?.cfaCode) {
+          return {
+            divisionCodes: divisionsCodes,
+            cfaCode: data?.cfaCode,
+            salesOrg: '',
+          };
+        } else {
+          return each;
+        }
+      });
+    InvokeUpdateCustomer(updatedCfaExistenData);
   };
- 
-
 
   const handleDeleteCfaDivision = () => {
-    const updateCfa: any[] = []
-
-    updateSelectedCfaDivisionDetails(updateCfa, data?.cfaCode)
-    setIsDeleted(true); // <-- REMOVE COMPONENT
-    setAnchorEl(null);
-
+    const updateCfaExistenData =
+      customerDetails?.customerCfaDivisionCodes?.filter(
+        (each) => each?.cfaCode !== data?.cfaCode
+      );
+    InvokeUpdateCustomer(updateCfaExistenData);
   };
 
   const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -217,8 +238,8 @@ const DivisionComponent = (props: {
                   </span> */}
                 </span>
                 <span className="mobile_divisionNumber">
-                  <span className="mobile">+91 7893541511</span>
-                  <span className="pointer">•</span>
+                  {/* <span className="mobile">+91 7893541511</span>
+                  <span className="pointer">•</span> */}
                   <span className="divisionnumber">
                     {props.data.divisions.length} Divisions
                   </span>
@@ -237,8 +258,10 @@ const DivisionComponent = (props: {
                 setExpandedIndex(isExpanded ? null : index);
               }}
               size="small"
+              disabled={isTourActive}
               style={{
                 transition: 'background-color 0.2s ease-in-out',
+                cursor: !isTourActive ? 'pointer' : 'not-allowed',
               }}
             >
               {/* {isExpanded ? <ExpandLess /> : <ExpandMore />} */}
@@ -268,8 +291,10 @@ const DivisionComponent = (props: {
                 }
               }}
               size="small"
+              disabled={isTourActive}
               style={{
                 marginLeft: 4,
+                cursor: !isTourActive ? 'pointer' : 'not-allowed',
                 borderRadius: 2,
                 backgroundColor: open ? '#ebf6fd' : 'transparent', // Change background color when open
                 transition: 'background-color 0.2s ease-in-out',
@@ -307,9 +332,7 @@ const DivisionComponent = (props: {
                     fontWeight: '600',
                   }}
                   onClick={() => {
-                    setSelectedDivisions(
-                      data?.divisions.map((each) => each?.id)
-                    );
+                    setSelectedDivisions([]);
                   }}
                 >
                   Clear Selection
@@ -336,13 +359,6 @@ const DivisionComponent = (props: {
                 }) => {
                   const isSelected = selectedDivisions.includes(i?.id || '');
                   return (
-                    // <div className='detailsSec'>
-                    //   <span className='name'>{i?.name}</span>
-                    //   {/* <span className='code'>{i?.code}</span> */}
-                    //   {/* <span className='status'>
-                    //     {<CustomerCfaDivisionTag isActive={i.isActive} />}
-                    //   </span> */}
-                    // </div>
                     <div
                       className="detailsSec"
                       key={i.name}
@@ -507,20 +523,18 @@ const DivisionComponent = (props: {
             }}
             disablePortal={false} // Ensure the menu is rendered in the body, not inside the parent
             disableEnforceFocus={true}
+            disableAutoFocusItem={true}
             sx={{
               zIndex: 2000, // Higher than the drawer's z-index
               position: 'inherit',
             }}
           >
             <MenuItem
-              onClick={() => {
+              onMouseDown={(e) => {
+                e.stopPropagation(); // Stop event bubbling
                 setAnchorEl(null);
-                setIsEditing(true); // ✅ Start editing mode
-                setExpandedIndex(index); // ✅ Force open AccordionDetails
-                // setOriginalDivisions(
-                //   divisions.map((div: any) => div.name || '')
-                // );
-                // setSelectedDivisions(divisions.map((div: any) => div.name)); // Default select all or you can empty []
+                setIsEditing(true);
+                setExpandedIndex(index);
               }}
               sx={{
                 display: 'flex',
@@ -545,9 +559,10 @@ const DivisionComponent = (props: {
               //   setAnchorEl(null);
               //   console.log("Delete clicked");
               // }}
-              onClick={() => {
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                setAnchorEl(null);
                 handleDeleteCfaDivision();
-                handleMenuClose(); // ⬅ Close menu after deleting
               }}
               sx={{
                 display: 'flex',

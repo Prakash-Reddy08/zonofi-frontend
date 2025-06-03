@@ -115,7 +115,9 @@ export interface ShareInviteRequest {
 
 export interface CreateSellerRequest {
   gstIn?: string;
-  companyName: string;
+  spaceName: string;
+  companyName?: string;
+  mobile?: string;
   address: {
     address1: string;
     address2: string;
@@ -334,12 +336,26 @@ export interface QueryBizUserResponse {
   };
 }
 
+export interface UpgradePlanRequest {
+  params: { sellerWorkspaceId: string };
+  body: { plan_code: string };
+  sellerWorkspaceId: string;
+}
+export interface UpgradePlanResponse {
+  hostedpage_id: string;
+  decrypted_hosted_page_id: string;
+  status: string;
+  url: string;
+  action: string;
+  expiring_time: string;
+  created_time: string;
+}
+
 export interface TopUpRequest {
   body: {
     workspaceId?: string;
     amount: number;
-    transactionCredit: number;
-    consumptionCredit: number;
+    platformCredit: number;
   };
   params: {
     sellerWorkspaceId: string;

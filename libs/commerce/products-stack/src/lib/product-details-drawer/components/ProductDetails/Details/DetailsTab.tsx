@@ -1,10 +1,12 @@
 import React from 'react';
 
 import ProductHeader from './ProductHeader';
-import { SHARED_LOTTIES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
 import './DetailsTab.scss';
 import { CategoryFilterItem } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
+import { ProductInfoTooltip } from '../product-info-tooltip/product-info-tooltip';
+import moment from 'moment';
 
 export interface Product {
   sku: string;
@@ -31,6 +33,7 @@ export interface Product {
   redirectUrl?: string;
   MRP?: string;
   promotions?: any;
+  collections?: any;
   categories?: CategoryFilterItem[];
 }
 interface DetailsTabProps {
@@ -83,7 +86,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               <div className="details-tab-item">
                 <div className="details-tab-item-header">
                   <span className="details-tab-item-header-heading primary-font-semibold">
-                    {`Active Scheme(s)`}
+                    {`Active Schemes`}
                   </span>
                 </div>
                 <div className="details-tab-item-scheme-container scheme-open">
@@ -108,32 +111,57 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                         <span className="details-tab-item-scheme-container-header-body-right-heading">
                           {promotion?.name}
                         </span>
-                        <span className="details-tab-item-scheme-container-header-body-right-subheading">
-                          {`${1} Slab(s) • Code: ${
-                            promotion?.promotionCode
-                          } • `}
-                          {type && (
-                            <span
-                              className={`scheme-type-${
-                                type === 'free' ? 'free' : 'discount'
-                              }`}
-                            >
-                              {type === 'free'
-                                ? 'Free Product'
-                                : 'Offer Discount'}
-                              <Player
-                                src={
-                                  type === 'free'
-                                    ? SHARED_LOTTIES.FreeBadgeLottie
-                                    : SHARED_LOTTIES.OfferDiscountLottie
-                                }
-                                loop
-                                autoplay
-                                className="scheme-icon"
-                              />
-                            </span>
-                          )}
-                        </span>
+                        <div className="details-tab-item-scheme-container-header-body-right-details">
+                          <span className="details-tab-item-scheme-container-header-body-right-subheading">
+                            {`${1} Slab(s) • Code: ${
+                              promotion?.promotionCode
+                            } • `}
+                            {type && (
+                              <span
+                                className={`scheme-type-${
+                                  type === 'free' ? 'free' : 'discount'
+                                }`}
+                              >
+                                {type === 'free'
+                                  ? 'Free Product'
+                                  : 'Offer Discount'}
+                                <Player
+                                  src={
+                                    type === 'free'
+                                      ? SHARED_LOTTIES.FreeBadgeLottie
+                                      : SHARED_LOTTIES.OfferDiscountLottie
+                                  }
+                                  loop
+                                  autoplay
+                                  className="scheme-icon"
+                                />
+                              </span>
+                            )}
+                          </span>
+                          <div className="details-tab-item-scheme-container-header-body-right-dates">
+                            <div className="details-tab-item-scheme-container-header-body-right-dates-start">
+                              <img src={SHARED_SVGS.Calender} alt="start" />
+                              <span className="primary-font-regular">
+                                {promotion?.startsAt
+                                  ? moment(promotion?.startsAt).format(
+                                      'DD MMM YYYY'
+                                    )
+                                  : '-'}
+                              </span>
+                            </div>
+                            •
+                            <div className="details-tab-item-scheme-container-header-body-right-dates-end">
+                              <img src={SHARED_SVGS.Calender} alt="start" />
+                              <span className="primary-font-regular">
+                                {promotion?.endsAt
+                                  ? moment(promotion?.endsAt).format(
+                                      'DD MMM YYYY'
+                                    )
+                                  : '-'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -168,7 +196,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               <div className="details-tab-item">
                 <div className="details-tab-item-header">
                   <span className="details-tab-item-header primary-font-semibold">
-                    {`Scheme(s)`}
+                    {`Schemes`}
                   </span>
                 </div>
 
@@ -213,32 +241,63 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                               <span className="details-tab-item-scheme-container-header-body-right-heading">
                                 {item?.name}
                               </span>
-                              <span className="details-tab-item-scheme-container-header-body-right-subheading">
-                                {`${1} Slab(s) • Code: ${
-                                  item?.promotionCode
-                                } • `}
-                                {type && (
-                                  <span
-                                    className={`scheme-type-${
-                                      type === 'free' ? 'free' : 'discount'
-                                    }`}
-                                  >
-                                    {type === 'free'
-                                      ? 'Free Product'
-                                      : 'Offer Discount'}
-                                    <Player
-                                      src={
-                                        type === 'free'
-                                          ? SHARED_LOTTIES.FreeBadgeLottie
-                                          : SHARED_LOTTIES.OfferDiscountLottie
-                                      }
-                                      loop
-                                      autoplay
-                                      className="scheme-icon"
+                              <div className="details-tab-item-scheme-container-header-body-right-details">
+                                <span className="details-tab-item-scheme-container-header-body-right-subheading">
+                                  {`${1} Slab(s) • Code: ${
+                                    item?.promotionCode
+                                  } • `}
+                                  {type && (
+                                    <span
+                                      className={`scheme-type-${
+                                        type === 'free' ? 'free' : 'discount'
+                                      }`}
+                                    >
+                                      {type === 'free'
+                                        ? 'Free Product'
+                                        : 'Offer Discount'}
+                                      <Player
+                                        src={
+                                          type === 'free'
+                                            ? SHARED_LOTTIES.FreeBadgeLottie
+                                            : SHARED_LOTTIES.OfferDiscountLottie
+                                        }
+                                        loop
+                                        autoplay
+                                        className="scheme-icon"
+                                      />
+                                    </span>
+                                  )}
+                                </span>
+                                <div className="details-tab-item-scheme-container-header-body-right-dates">
+                                  <div className="details-tab-item-scheme-container-header-body-right-dates-start">
+                                    <img
+                                      src={SHARED_SVGS.Calender}
+                                      alt="start"
                                     />
-                                  </span>
-                                )}
-                              </span>
+                                    <span className="primary-font-regular">
+                                      {item?.startsAt
+                                        ? moment(item?.startsAt).format(
+                                            'DD MMM YYYY'
+                                          )
+                                        : '-'}
+                                    </span>
+                                  </div>
+                                  •
+                                  <div className="details-tab-item-scheme-container-header-body-right-dates-end">
+                                    <img
+                                      src={SHARED_SVGS.Calender}
+                                      alt="start"
+                                    />
+                                    <span className="primary-font-regular">
+                                      {item?.endsAt
+                                        ? moment(item?.endsAt).format(
+                                            'DD MMM YYYY'
+                                          )
+                                        : '-'}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
                           <div className="details-tab-item-scheme-container-header-icon">
@@ -270,12 +329,25 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                                 </span>
                                 <span>{item?.maxQtyASC || '-'}</span>
                               </div>
-                              <div className="details-tab-item-scheme-container-body-slab-item">
-                                <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
-                                  Free Qty
-                                </span>
-                                <span>{item?.freeQtyASC || '-'}</span>
-                              </div>
+                              {
+                                item?.promotionType === 'product_discount' ? (
+                                  <div className="details-tab-item-scheme-container-body-slab-item">
+                                  <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
+                                    Discount(%)
+                                  </span>
+                                  <span>{item?.promotion || '-'}</span>
+                                </div>
+                                ) : (
+                                  <div className="details-tab-item-scheme-container-body-slab-item">
+                                  <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
+                                    Free Qty
+                                  </span>
+                                  <span>{item?.freeQtyASC || '-'}</span>
+                                </div>
+                                )
+                                
+                              }
+                         
                             </div>
                           </div>
                         )}
@@ -299,35 +371,33 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
         </div>
         <div className="details-tab-item-product-container">
           <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Remaining Shelf Life
-            </span>
-            <span className="details-tab-item-product-container-item-value">
-              {product?.minRemShelfLife ? product?.minRemShelfLife : `N.A`}
-            </span>
-          </div>
-          <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Max Order Qty
-            </span>
-            <span className="details-tab-item-product-container-item-value">
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Max Order Qty
+              </span>
+              <ProductInfoTooltip tooltipKey="maxOrderQty" />
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.maxOrderQty ? product?.maxOrderQty : '-'}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Qty Multiplier
-            </span>
-            <span className="details-tab-item-product-container-item-value">
-              {product?.qtyMultiplier ? product?.qtyMultiplier : '-'}
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Qty Multiplier
+              </span>
+              <ProductInfoTooltip tooltipKey="qtyMultiplier" />
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
+              {product?.qtyMultiplier ? product?.qtyMultiplier : '1'}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">
             <span className="details-tab-item-product-container-item-heading">
-              Product Expiry
+              Sort Order
             </span>
-            <span className="details-tab-item-product-container-item-value">
-              {product?.expiryDate ? product?.expiryDate : '-'}
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
+              {product?.sortOrder ? product?.sortOrder : '-'}
             </span>
           </div>
         </div>
@@ -343,7 +413,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             <span className="details-tab-item-product-container-item-heading">
               Selling Price
             </span>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.price ? product?.price : `-`}
             </span>
           </div>
@@ -351,7 +421,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             <span className="details-tab-item-product-container-item-heading">
               MRP
             </span>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.MRP ? product?.MRP : '-'}
             </span>
           </div>
@@ -359,7 +429,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             <span className="details-tab-item-product-container-item-heading">
               Tax Category
             </span>
-            <span className="details-tab-item-product-container-item-value">
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.taxCategory ? product?.taxCategory : '-'}
             </span>
           </div>
@@ -373,26 +443,35 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
         </div>
         <div className="details-tab-item-product-container">
           <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Base UoM
-            </span>
-            <span className="details-tab-item-product-container-item-value">
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Base UoM
+              </span>
+              <ProductInfoTooltip tooltipKey="baseUom" />
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.baseUom ? product?.baseUom : `-`}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Pack Size
-            </span>
-            <span className="details-tab-item-product-container-item-value">
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Pack Size
+              </span>
+              <ProductInfoTooltip tooltipKey="packSize" />
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.packSize ? product?.packSize : '-'}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Box Quantity
-            </span>
-            <span className="details-tab-item-product-container-item-value">
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Box Quantity
+              </span>
+              <ProductInfoTooltip tooltipKey="boxQuantity" />
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.boxQuantity ? product?.boxQuantity : '-'}
             </span>
           </div>
@@ -406,26 +485,35 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
         </div>
         <div className="details-tab-item-product-container">
           <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Gross Weight
-            </span>
-            <span className="details-tab-item-product-container-item-value">
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Gross Weight
+              </span>
+              <ProductInfoTooltip tooltipKey="grossWeight" />
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.grossWeight ? product?.grossWeight : `-`}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Net Weight
-            </span>
-            <span className="details-tab-item-product-container-item-value">
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Net Weight
+              </span>
+              <ProductInfoTooltip tooltipKey="netWeight" />
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.netWeight ? product?.netWeight : '-'}
             </span>
           </div>
           <div className="details-tab-item-product-container-item">
-            <span className="details-tab-item-product-container-item-heading">
-              Volume
-            </span>
-            <span className="details-tab-item-product-container-item-value">
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Volume
+              </span>
+              <ProductInfoTooltip tooltipKey="volume" />
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-regular">
               {product?.volume ? product?.volume : '-'}
             </span>
           </div>

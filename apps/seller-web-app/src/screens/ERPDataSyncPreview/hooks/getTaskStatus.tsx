@@ -106,6 +106,25 @@ export const getTaskTag = (status) => {
           </span>
         </div>
       );
+    case 'sent_to_queue':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#FFF3DC',
+          }}
+        >
+          <span
+            style={{
+              color: '#B27800',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            SENT TO QUEUE
+          </span>
+        </div>
+      );
     default:
       return <div style={{}}>-</div>;
   }

@@ -73,6 +73,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
           value={query}
           onChangeText={handleInputChange}
           placeholder={Strings.SEARCH_PLACEHOLDER}
+          placeholderTextColor={colors['lightTheme'].ashGray}
         />
         {!!query && (
           <TouchableOpacity activeOpacity={0.8} onPress={onClearSearch}>
@@ -110,6 +111,7 @@ const styles = StyleSheet.create({
     ...globalStyles.ttHovesRegular16,
     marginTop: 2,
     color: colors['lightTheme'].black,
+    paddingVertical: 0,
   },
   cancel: {
     ...globalStyles.ttHovesMedium16,

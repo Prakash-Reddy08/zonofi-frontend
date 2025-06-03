@@ -12,9 +12,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { ThemeContext } from '@zonofi/shared';
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
+import _ from 'lodash';
 
 export interface InputTextProps {
   /**
@@ -143,9 +143,13 @@ export interface InputTextProps {
    */
   borderColor?: string;
   inputType?: 'string' | 'number' | 'password';
-  customZoInputContinaerTitle?: React.CSSProperties;
+  customZoInputContainerTitle?: React.CSSProperties;
   extraTitle?: React.JSX.Element;
   extraDescription?: React.JSX.Element;
+  min?: number;
+  max?: number;
+  maxLength?: number;
+  containerStyles?:  CSSProperties;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -178,18 +182,21 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   title,
   inputType = 'string',
   customZoInputContainerStyle,
-  customZoInputContinaerTitle,
+  customZoInputContainerTitle,
   extraTitle,
   extraDescription,
+  min,
+  max,
+  maxLength,
+  containerStyles
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
   }
 
-  const [val, setVal] = useState<string | number>(
+  const [val, setVal] = useState<string | number | null>(
     inputType === 'number' && value ? Number(value) : value || ''
   );
-  const { theme } = useContext(ThemeContext);
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
@@ -205,9 +212,34 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   }, [value, inputType]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue =
-      inputType === 'number' ? Number(e.target.value) : e.target.value;
-    setVal(inputValue);
+    let inputValue = e.target.value;
+
+    if (inputType === 'number') {
+      if (inputValue === '') {
+        setVal('');
+        return;
+      }
+
+      if (!/^\d+$/.test(inputValue)) return;
+
+      if (!_.isUndefined(maxLength) && inputValue.length > maxLength) return;
+
+      const numericValue = Number(inputValue);
+
+      if (!_.isUndefined(min) && numericValue < min) {
+        setVal(min);
+        return;
+      }
+
+      if (!_.isUndefined(max) && numericValue > max) {
+        setVal(max);
+        return;
+      }
+
+      setVal(numericValue);
+    } else {
+      setVal(inputValue);
+    }
   };
 
   const mergedStyles = {
@@ -237,7 +269,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
                 : ''
             }`}
             style={{
-              ...customZoInputContinaerTitle,
+              ...customZoInputContainerTitle,
             }}
           >
             {title}
@@ -266,6 +298,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
           setIsFocused(false);
           onBlur(e?.target?.value);
         }}
+        style={{...(containerStyles || {})}}
         required={required}
         disabled={disabled}
         className="input_text__textfield"

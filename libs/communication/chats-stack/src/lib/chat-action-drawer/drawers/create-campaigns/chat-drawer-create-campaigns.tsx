@@ -147,7 +147,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     selectedLanguage,
     setSelectedLanguage,
     handleKeyEnter,
-    isNoRecords
+    isNoRecords,
   } = useTemplates();
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
@@ -641,6 +641,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         }
                       }
                       return (
+                        // eslint-disable-next-line react/jsx-no-useless-fragment
                         <>
                           {item?.msgId?.includes('customTemplate') ? (
                             <>
@@ -1325,11 +1326,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 isUserPermittedToPublishCampaign && (
                   <div
                     className="save-campaign-button"
-                    onClick={() => {
+                    onClick={async () => {
                       if (isSendEnable) {
                         setSendNow(true);
                         fetchCreateCampaign(true, 'update', '');
-                        sendCampaigns();
+                        await sendCampaigns();
+                        setTimeout(() => {
+                          onCloseActionDrawer();
+                        }, 1000);
                       }
                     }}
                     style={{
@@ -1680,8 +1684,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     );
   };
 
-
-
   const renderTemplateView = () => (
     <main className="chat-drawer-main create-campaign-container">
       <ChatDetailsHeader
@@ -1705,6 +1707,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
         setSelectedLanguage={setSelectedLanguage}
         handleKeyEnter={handleKeyEnter}
         isNoRecords={isNoRecords}
+        fromThreads={true}
       />
     </main>
   );

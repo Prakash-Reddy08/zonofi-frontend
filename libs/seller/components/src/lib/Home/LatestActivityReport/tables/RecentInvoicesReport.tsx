@@ -1,7 +1,9 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
+  EmptyViewNew,
   SelectedDateRange,
+  SHARED_PNGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -273,12 +275,16 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         </div>
       ) : fetchRecentInvoiceResponse?.isError ||
         fetchRecentInvoiceResponse?.data?.data?.length === 0 ? (
-        <span
-          className="recent-latest-no-data-table"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          No data found
-        </span>
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoInvoicesImage}
+          heading={'No Invoices Found'}
+          text={
+            'No invoices generated for this period. Billing activity, status, and invoice amounts will be visible here once records exist.'
+          }
+          textContainerStyles={{
+            width: '400px',
+          }}
+        />
       ) : (
         <AllInclusiveTable
           columns={columns}

@@ -368,6 +368,11 @@ export enum CustomerActions {
   DownloadCustomers = 'Download Customers',
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
+  SyncFromWhatApp = 'Sync from WhatsApp',
+}
+
+export enum DynamicSegmentActions {
+  CreateSegment = 'Create Segment',
 }
 
 export interface CustomerData {
@@ -777,6 +782,10 @@ export interface CustomerByIdRequest {
   inviteId: string;
   workspaceId: string;
 }
+export interface customersByCode {
+  workspaceId: string;
+  customerCodeRes: string[];
+}
 
 export type MessageHistoryRequest = CustomerByIdRequest;
 
@@ -858,6 +867,8 @@ export interface CustomerSearchResponse {
   routes: CustomerSegment[];
   segments: CustomerSegment[];
   teamMembers: customerDetailTeamMemberResponse[];
+  attributeValues?: Record<string, string | string[]>;
+  importSource?: string;
 }
 
 export interface CustomerPriceList {
@@ -962,7 +973,7 @@ export interface InActiveCustomerRequest {
 export interface CustomerDetailsData {
   inviteId: string;
   id?: string;
-  shippingPincode: string | number | Element | undefined;
+  shippingPincode?: string;
   customerCode: string;
   phoneNumber: string;
   phoneNumber2: string;
@@ -991,12 +1002,15 @@ export interface CustomerDetailsData {
   segments?: CustomerSegment[];
   routes?: CustomerRoute[];
   teamMembers?: customerDetailTeamMemberResponse[];
+  importSource?: string;
+  creditLimit?: number;
 }
 
 export interface CreateCustomerRequest {
   phone: string;
   customerDetails: CreateCustomerDetails;
   senderWorkspaceId?: string;
+  inviteId?: string;
   phone2?: string;
   companyCode?: string;
   priceListCriteria?: string;
@@ -1004,6 +1018,7 @@ export interface CreateCustomerRequest {
   cfa?: CreateCustomerCfa[];
   location?: number[];
   priceListCode?: string;
+  customAttributes?: Record<string, string | string[] | number>;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1012,8 +1027,8 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  name: string;
-  companyName: string;
+  name?: string;
+  companyName?: string;
   telephone?: string;
   email?: string;
   inviteId?: string;
@@ -1036,19 +1051,20 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
+  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {
-  shippingAddress1: string;
-  shippingAddress2: string;
-  city: string;
-  state: string;
-  pincode: string;
+  shippingAddress1?: string;
+  shippingAddress2?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
   countryCode: string;
 }
 
 export interface CreateCustomerPhysicalAddress {
-  address1: string;
+  address1?: string;
   address2?: string;
 }
 
@@ -1253,4 +1269,125 @@ export interface NewCreateCustomerResponse {
     email: string;
     inviteId: string;
   };
+}
+
+export interface FetchAllAttributesRequest {
+  params: {
+    sellerWorkspaceId: string;
+    searchKey?: string;
+  };
+}
+
+export interface Attribute {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  displayName: string;
+  description: string;
+  dataType: string;
+  isRequired: boolean;
+  isActive: boolean;
+  defaultValue: string;
+  isSystem: boolean;
+  validationRules: ValidationRules;
+  workspaceId: string;
+  attributeKey: string;
+  attributeOptions: AttributeOption[];
+}
+
+export type FetchAllAttributesResponse = Attribute[];
+
+export interface FetchSingleAttributeRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export type FetchSingleAttributeResponse = Attribute;
+
+export interface ValidationRules {
+  min?: number;
+  max?: number;
+  minLength?: number;
+  maxLength?: number;
+  minDate?: string;
+  maxDate?: string;
+  pattern?: string;
+  timeFormat?: TimeFormatEnum;
+}
+
+export interface AttributeOption {
+  id?: string;
+  textOptionValue: string;
+}
+export interface CreateAttributeRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+  };
+  body: {
+    id?: string;
+    createdDate?: string;
+    updatedDate?: string;
+    name: string;
+    displayName: string;
+    description: string;
+    dataType: string;
+    isRequired: boolean;
+    isActive?: boolean;
+    defaultValue?: string;
+    isSystem?: boolean;
+    validationRules?: ValidationRules;
+    workspaceId: string;
+    attributeKey?: string;
+    attributeOptions?: AttributeOption[];
+  };
+}
+
+export interface CreateAttributeResponse {}
+
+export interface DeleteAttributeRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface DeleteAttributeResponse {}
+
+export enum DataTypeEnum {
+  Text = 'text',
+  Number = 'number',
+  Date = 'date',
+  Dropdown = 'picklist',
+  Checkbox = 'multi_picklist',
+  Time = 'time',
+}
+
+export enum TimeFormatEnum {
+  TWELVE_HOUR = 'hh:mm A',
+  TWENTY_FOUR_HOUR = 'HH:mm',
+}
+
+export interface CustomerCfaDivisions {
+  id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
+}
+
+export interface InputCfa {
+  id: string;
+  salesOrg: string;
+  cfaCode: string;
+  name: string;
+  divisions: CustomerCfaDivisions[];
+}
+
+export interface OutputCfa {
+  salesOrg: string;
+  cfaCode: string;
+  divisionCodes: { code: string }[];
 }

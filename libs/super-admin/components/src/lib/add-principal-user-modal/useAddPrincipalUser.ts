@@ -263,7 +263,8 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
         businessCategory:
           categories.find((c) => c.title === formData.businessCategory)?.id ||
           formData.businessCategory,
-        companyName: formData.companyName,
+        spaceName: formData.companyName,
+        ...(formData.tradeName ? { companyName: formData.tradeName } : {}),
         firstName: formData.contactName,
         email: formData.email,
         companyEmail: formData.email,

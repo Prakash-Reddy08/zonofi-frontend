@@ -7,6 +7,7 @@ import {
   matchRoutes,
   useNavigate,
   Location,
+  useSearchParams,
 } from 'react-router-dom';
 import {
   SupportWebApp,
@@ -14,8 +15,6 @@ import {
   CommerceWebApp,
   CommsWebApp,
   SalesMemberDetailsFromReportScreen,
-  SellerSurveyCreator,
-  SellerSurveyRenderer,
 } from '../../screens';
 import {
   dispatch,
@@ -29,8 +28,11 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   LoggedInUserType,
-  getUserId,
-  getUserChannelGroups,
+  useLazyGetWorkspaceQuery,
+  useLazyGetUserPermissionsQuery,
+  authenticate,
+  onAuthSuccess,
+  getToken,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -39,39 +41,35 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
-import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
-import { HEADER_TRUE_PATHS } from './header-true-paths';
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
-import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
+import { Layout } from '../layout';
 
 const AppNavigator: React.FC = () => {
-  const pubnub = usePubNub();
   const loggedInUserType = useGetLoggedInUserType();
+  const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const encodedData = searchParams.get('data');
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const token = useAppSelector(getToken);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
-  const userId = useAppSelector(getUserId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  const channelGroups = useAppSelector(getUserChannelGroups);
+  const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
+  const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
 
   useUpdateNavigateMethodsInStore();
-  useEffect(() => {
-    if (userId) pubnub.setUUID(userId);
-  }, [userId]);
-
   usePubnubListener();
   useHandleLastVisitTime();
 
@@ -138,14 +136,8 @@ const AppNavigator: React.FC = () => {
     }
   }
 
-  const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
-    location,
-    loggedInUserType
-  );
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
-  const shouldSettingsHeaderBeRendered =
-    determineShouldSettingsHeaderBeRendered(location);
 
   if (location.pathname === '/') {
     navigate(ALL_ROUTES.HOME_PAGE.path);
@@ -154,6 +146,11 @@ const AppNavigator: React.FC = () => {
   if (isLoggedInOnBehalf) {
     navigate(ALL_ROUTES.HOME_PAGE.path);
   }
+
+  const callBaseApis = () => {
+    fetchWorkspacesReq();
+    getUserPermissionsReq();
+  };
 
   useEffect(() => {
     const isOnboardingPath = onboardingRoutes
@@ -174,21 +171,29 @@ const AppNavigator: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (pubnub && userId) {
-      try {
-        pubnub.setUUID(userId);
+    if (encodedData) {
+      const decodedString = atob(encodedData);
+      const parsedData = JSON.parse(decodedString);
 
-        if (channelGroups.length !== 0) {
-          pubnub.subscribe({
-            channels: [],
-            channelGroups: channelGroups,
-          });
-        }
-      } catch (e) {
-        console.error(e);
+      dispatch(onAuthSuccess(parsedData));
+      dispatch(authenticate());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (fetchWorkspacesRes.isSuccess && fetchWorkspacesRes.data) {
+      if (!_.isEmpty(fetchWorkspacesRes.data)) {
+        dispatch(authenticate());
+        navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
-  }, [channelGroups, userId]);
+  }, [fetchWorkspacesRes]);
+
+  useEffect(() => {
+    if (token && encodedData) {
+      callBaseApis();
+    }
+  }, [token]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);
@@ -244,30 +249,33 @@ const AppNavigator: React.FC = () => {
           ))}
         </Routes>
       ) : shouldCommerceAppBeRendered ? (
-        <BaseLayout
-          header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
-          settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={false}
-          component={<CommerceWebApp />}
-        />
+        <Layout>
+          <CommerceWebApp />
+        </Layout>
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommsWebApp />} />
+        <Layout>
+          <CommsWebApp />
+        </Layout>
       ) : shouldSupportAppBeRendered ? (
-        <BaseLayout header={true} component={<SupportWebApp />} />
+        <Layout>
+          <SupportWebApp />
+        </Layout>
       ) : shouldSuperAdminAppBeRendered ? (
-        <BaseLayout header={true} component={<SuperAdminWebApp />} />
+        <Layout>
+          <SuperAdminWebApp />
+        </Layout>
       ) : (
         <Routes>
           <Route
             key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
             path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
             element={
-              <BaseLayout
-                component={permissions(
+              <Layout>
+                {permissions(
                   ['product_read'],
                   SalesMemberDetailsFromReportScreen
                 )}
-              />
+              </Layout>
             }
           />
           {settingsRoutes.map((route) => (
@@ -275,10 +283,7 @@ const AppNavigator: React.FC = () => {
               key={route.value}
               path={route.value}
               element={
-                <BaseLayout
-                  header={true}
-                  component={permissions(route.permissions, route.element)}
-                />
+                <Layout>{permissions(route.permissions, route.element)}</Layout>
               }
             />
           ))}
@@ -287,10 +292,7 @@ const AppNavigator: React.FC = () => {
               key={route.value}
               path={route.value}
               element={
-                <BaseLayout
-                  component={permissions(route.permissions, route.element)}
-                  header={false}
-                />
+                <Layout>{permissions(route.permissions, route.element)}</Layout>
               }
             />
           ))}
@@ -300,31 +302,12 @@ const AppNavigator: React.FC = () => {
                 key={route.value}
                 path={route.value}
                 element={
-                  <BaseLayout
-                    component={permissions(route.permissions, route.element)}
-                    header={false}
-                  />
+                  <Layout>
+                    {permissions(route.permissions, route.element)}
+                  </Layout>
                 }
               />
             ))}
-          <Route
-            path="/admin/survey"
-            element={
-              <BaseLayout
-                component={permissions([], SellerSurveyCreator)}
-                header={false}
-              />
-            }
-          />
-          <Route
-            path="/admin/surveyform"
-            element={
-              <BaseLayout
-                component={permissions([], SellerSurveyRenderer)}
-                header={false}
-              />
-            }
-          />
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
@@ -352,40 +335,6 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   return !_.isEmpty(matches);
 }
 
-function determineShouldHeaderBeRendered(location, loggedInUserType) {
-  let matching = false;
-
-  // FOR CFA AND PRINCIPAL CASE
-
-  const allRoutes = HEADER_TRUE_PATHS.map((item) => ({
-    path: item,
-  }));
-
-  const matches = matchRoutes(allRoutes, location);
-
-  if (!_.isEmpty(matches)) {
-    matching = true;
-  }
-  // FOR DT CASE
-  if (loggedInUserType === 'distributor') {
-    if (
-      [
-        'orders',
-        'ledgers',
-        'schemes',
-        'products',
-        'returns',
-        'invoices',
-        'workspace-config',
-      ].includes(location.pathname.split('/').slice(-1)[0])
-    ) {
-      matching = true;
-    }
-  }
-
-  return matching;
-}
-
 function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   let matching = false;
 
@@ -397,14 +346,6 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
     matching = true;
   }
 
-  return matching;
-}
-
-function determineShouldSettingsHeaderBeRendered(location: Location) {
-  let matching = false;
-  if (location.pathname.split('/').includes('settings')) {
-    matching = true;
-  }
   return matching;
 }
 

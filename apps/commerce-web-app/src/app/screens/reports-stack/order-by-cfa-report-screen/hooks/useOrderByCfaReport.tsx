@@ -14,6 +14,7 @@ import {
   SiftScreenEnum,
   useSupplyTrackerReportFilterMutation,
   getAppliedFiltersByScreen,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -30,13 +31,13 @@ export const useOrderByCfaReport = () => {
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
-  const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
-  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('cfaOrderReport')
+  );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key: string) =>
@@ -53,9 +54,22 @@ export const useOrderByCfaReport = () => {
   const [selectedId, setSelectedId] = useState('');
 
   const fetchReport = (type?: string) => {
-    const cfaIds = appliedSiftFilters?.fulfillments;
+    // const cfaIds = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.fulfillments
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const tags = appliedFilters?.listInputItem?.[ListInputItemOptions.tags]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const customer = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //     ?.map((item) => item.value);
+    const cfaIds = appliedSiftFilters?.cfa;
     const tags = appliedSiftFilters?.tags;
-
+    const customer = appliedSiftFilters?.customer;
     const apiRequest =
       type === 'search'
         ? reportSearchReq
@@ -81,6 +95,7 @@ export const useOrderByCfaReport = () => {
           : {}),
         cfaIds: cfaIds,
         slot: tags,
+        inviteIds: customer,
         // filters: {
         //   cfaIds: cfaIds,
         //   slot: '',
@@ -184,6 +199,7 @@ export const useOrderByCfaReport = () => {
     isSearchLoading: reportSearchResponse?.isLoading,
     isEnterLoading: reportEnterResponse?.isLoading,
     isDataLoading: reportResponse?.isLoading,
+    isApiUninitialised: reportResponse?.isUninitialized,
   };
 
   const filters = [ListInputItemOptions.tags, ListInputItemOptions.cfaReports];
@@ -201,6 +217,7 @@ export const useOrderByCfaReport = () => {
   }, [startDate, endDate]);
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,

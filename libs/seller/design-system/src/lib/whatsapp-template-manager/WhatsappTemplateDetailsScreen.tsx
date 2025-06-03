@@ -81,6 +81,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     consumptionMetricsResponse,
     metricSummary,
     consumptionMtricColors,
+    onRefreshTemplate,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -225,28 +226,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
   };
-  // const CreateTemplate = () => {
-  //   return (
-  //     <div
-  //       className="whatsapp-add-template"
-  //       onClick={() => {
-  //         setInitialJson({});
-  //         setWhatsappTemplateDrawer({
-  //           open: true,
-  //           screen: 'add',
-  //         });
-  //       }}
-  //     >
-  //       <img
-  //         src={SHARED_SVGS.AddCircle}
-  //         alt="plus icon"
-  //         width={20}
-  //         height={20}
-  //       />
-  //       <span className="whatsapp-add-template-text">Add Template</span>
-  //     </div>
-  //   );
-  // };
 
   const handleError = (error: FetchBaseQueryError, title: string) => {
     if (error.status === 400) {
@@ -456,7 +435,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     <>
       <div className="waba-templates-details">
         <div className="waba-templates-details-top-container">
-          <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+          <WabaTemplatesDetailsHeader
+            onRefreshTemplate={onRefreshTemplate}
+            wabaTemplateList={wabaTemplateList}
+          />
           <WabaTemplatesDetailsInformation
             wabaTemplateList={wabaTemplateList}
           />
@@ -479,8 +461,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                       'search',
                       'filter',
                       'break',
-                      'refresh',
-                      'break',
+                      // 'refresh',
+                      // 'break',
                       // 'columns',
                       // 'calendar',
                       ...(selectedTab === 1
@@ -629,7 +611,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                       textColor: '#8C8C8C',
                       fontSize: 12,
                     }}
-                    right={['pagination']}
+                    right={[]}
                     headingStyle={{
                       fontFamily: 'Segoe-UI-SemiBold',
                       fontSize: 16,
@@ -646,7 +628,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                     }}
                   />
                 </div>
-                <div>
+                <div className="allInclusive-templateDetails-screen">
                   <AllInclusiveTable
                     columns={metricsConfig}
                     data={getConsumptionMetric() || []}

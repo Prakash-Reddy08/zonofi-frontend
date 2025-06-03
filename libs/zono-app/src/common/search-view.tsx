@@ -179,7 +179,7 @@ export const SearchView = <T,>({
           ) : (
             <ActivityIndicator
               color={colors?.lightTheme?.black}
-              size={'large'}
+              size={'small'}
               style={[
                 {
                   ...globalStyles?.height32,
@@ -206,7 +206,7 @@ export const SearchView = <T,>({
             ListFooterComponent={
               isPaginatedLoading ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
                 />
               ) : null

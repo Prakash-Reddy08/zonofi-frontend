@@ -7,6 +7,7 @@ import {
   dispatch,
   getAppliedThreadsFilter,
   threadsFiltersInitialState,
+  ThreadTypeEnum,
   updateAppliedThreadsFitler,
   updateCurrentChannel,
   updateSelectedMessage,
@@ -18,12 +19,12 @@ import { ThreadsList } from '../threads-list';
 import { ThreadSidePanelClearFilter } from '../threads-side-panel-header';
 
 export const ThreadsNavigatorView: React.FC = () => {
-  const [value, setValue] = useState<ChannelTypeEnum>(
+  const [value, setValue] = useState<ThreadTypeEnum>(
     ChannelTypeEnum.CUSTOMERTHREAD
   );
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
 
-  const handleChange = (_: React.SyntheticEvent, newValue: ChannelTypeEnum) => {
+  const handleChange = (_: React.SyntheticEvent, newValue: ThreadTypeEnum) => {
     setValue(newValue);
     dispatch(updateThreadTabNavigationValue(newValue));
     dispatch(closeChatActionDrawer());

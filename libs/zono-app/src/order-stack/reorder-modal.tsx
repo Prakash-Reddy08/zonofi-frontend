@@ -6,20 +6,15 @@ import {
   updateReOrderProductList,
   updateReOrderProductsSelectedList,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { ReorderDetails } from './reorder-selection-details';
 import React from 'react';
 
 interface ReorderModalProps {
   bottomSheetModalRef: React.MutableRefObject<BottomSheetModal>;
-  status?: string;
-  type?: 'order' | 'returns';
 }
 
 export const ReorderModal: React.FC<ReorderModalProps> = ({
   bottomSheetModalRef,
-  status,
-  type = 'order',
 }) => {
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 

@@ -44,6 +44,7 @@ import {
   PaymentTransactionStatusEnum,
   PaymentScreenModeEnum,
   PaymentTransactionDoctype,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -51,10 +52,11 @@ import {
   AppliedSiftFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { Hoverable } from 'react-native-web-hover';
 import { TouchableOpacity } from 'react-native';
 import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -595,7 +597,9 @@ export const PaymentsScreen: React.FC = () => {
             height: '79%',
           }}
         >
-          {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
+          {enterPaymentsResponse?.isLoading ||
+          paymentsResponse?.isUninitialized ||
+          paymentsResponse?.isLoading ? (
             <View
               // @ts-ignore
               style={{ height: '72vh' }}
@@ -605,7 +609,7 @@ export const PaymentsScreen: React.FC = () => {
                 columnCount={5}
               />
             </View>
-          ) : paymentsResponse?.data?.payments?.length > 0 ? (
+          ) : listData?.length > 0 ? (
             <PaymentsList
               paymentsList={listData}
               columnConfig={columnConfig}
@@ -615,10 +619,47 @@ export const PaymentsScreen: React.FC = () => {
               handleNavigate={navigateDetailPage}
               onOpenDetails={onOpenDetails}
             />
+          ) : isSearchShow ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any payments matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : appliedSiftFilters &&
+            !isEmpty(
+              Object.entries(appliedSiftFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant payments.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoPaymentsImage}
-              text={'No payments to show'}
+              heading={'No Payments Availble'}
+              text={
+                'No payments available. Recorded payments will be listed here to help reconcile collections and invoice status'
+              }
+              textContainerStyles={{
+                width: '570px',
+              }}
             />
           )}
         </View>

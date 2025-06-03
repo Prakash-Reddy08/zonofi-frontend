@@ -9,7 +9,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../styles';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { ProductsInfoCard } from '../../quick-links-stack';
+import { ProductCard } from '../../quick-links-stack';
 import { SVGS } from '../../assets';
 import { useAllPaginatedProductList } from '../campiagn-hooks';
 
@@ -17,7 +17,7 @@ interface AddCampaignProductsModalProps {
   closeModal: () => void;
   onAddCampaignProuducts: (ids: number[]) => void;
   showLoader: boolean;
-  selectedProductIds: number[];
+  toggleProductIds: number[];
   onProductPress: (id: number) => void;
   onClearAllPress: () => void;
 }
@@ -27,7 +27,7 @@ export const AddCampaignProductsModal = forwardRef(
       closeModal,
       onAddCampaignProuducts,
       showLoader,
-      selectedProductIds,
+      toggleProductIds,
       onProductPress,
       onClearAllPress,
     } = props;
@@ -62,22 +62,21 @@ export const AddCampaignProductsModal = forwardRef(
               data={productsList}
               keyExtractor={(item) => item?.id?.toString()}
               renderItem={({ item, index }) => (
-                <ProductsInfoCard
+                <ProductCard
+                  key={item.productVariantId}
                   item={item}
-                  key={index}
+                  onProductCardPress={onProductPress}
                   isHideAddToCartOrOrder
-                  showPriceText
-                  screen={'product'}
-                  onProductItemPress={onProductPress}
+                  toggleProductIds={toggleProductIds}
+                  showCheckBox
                   isDisabled
-                  localSelectedIds={selectedProductIds}
                 />
               )}
               showsVerticalScrollIndicator={false}
               ListFooterComponent={
                 isPaginatedLoading ? (
                   <ActivityIndicator
-                    size={'large'}
+                    size={'small'}
                     color={colors['lightTheme'].secondaryBlack}
                   />
                 ) : null
@@ -107,22 +106,20 @@ export const AddCampaignProductsModal = forwardRef(
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => closeModal()}
-        rightText={
-          selectedProductIds?.length > 0 ? Strings.CLEAR_ALL : undefined
-        }
+        rightText={toggleProductIds?.length > 0 ? Strings.CLEAR_ALL : undefined}
         onRightPress={onClearAllPress}
         loading={false}
         requireSearchBar
-        requireBottomButton={selectedProductIds?.length > 0}
+        requireBottomButton={toggleProductIds?.length > 0}
         bottomRightTitle={Strings.ADD}
-        bottomLeftTitle={`${getMetricValue(selectedProductIds?.length)} ${
+        bottomLeftTitle={`${getMetricValue(toggleProductIds?.length)} ${
           Strings.ADD_PRODUCTS
         }`}
         bottomButtonLoader={showLoader}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
         }}
-        onBottomButtonPress={() => onAddCampaignProuducts(selectedProductIds)}
+        onBottomButtonPress={() => onAddCampaignProuducts(toggleProductIds)}
       />
     );
   }

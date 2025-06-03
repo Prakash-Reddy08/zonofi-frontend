@@ -268,7 +268,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
           ListEmptyComponent={() => {
             return isLoading ? (
               <ActivityIndicator
-                size={'large'}
+                size={'small'}
                 color={colors['lightTheme'].secondaryBlack}
                 style={[globalStyles.mT5]}
               />

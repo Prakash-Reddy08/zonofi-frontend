@@ -674,7 +674,8 @@ export const useChatActionCreateCampaign = () => {
     }
   }, [fileUploaded]);
 
-  const base64ToFile = (dataURI: string, fileName: string) => {
+  
+  const base64ToFile = (dataURI: string, fileName: string, format: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
     const len = binaryString.length;
@@ -682,10 +683,26 @@ export const useChatActionCreateCampaign = () => {
     for (let i = 0; i < len; i++) {
       byteArray[i] = binaryString.charCodeAt(i);
     }
-    const blob = new Blob([byteArray], { type: 'image/png' });
-    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
-    return new File([blob], filename, { type: 'image/png' });
+    // Map format to MIME type and file extension
+    const formatMap: Record<string, { mime: string; extension: string }> = {
+      IMAGE: { mime: 'image/png', extension: 'png' },
+      VIDEO: { mime: 'video/mp4', extension: 'mp4' },
+      DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
+    };
+    // Fallback if unknown
+    const { mime, extension } = formatMap[format] || {
+      mime: 'application/octet-stream',
+      extension: 'bin',
+    };
+    // Sanitize filename and apply correct extension
+    const sanitizedFileName =
+      fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
+
+    const blob = new Blob([byteArray], { type: mime });
+    return new File([blob], sanitizedFileName, { type: mime });
   };
+
+
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
 
@@ -790,9 +807,19 @@ export const useChatActionCreateCampaign = () => {
       setSelectedIds([]);
     } else {
       if (!_.isEmpty(fileData?.uri)) {
+
+        type CampaignFormat = 'IMAGE' | 'VIDEO' | 'DOCUMENT';
+        const formatMap = {
+          IMAGE: 'image.png',
+          VIDEO: 'video.mp4',
+          DOCUMENT: 'application.pdf',
+        };
+        const format = selectedTemplate?.headerDetails?.campaignHeaderFormat ?? ''
         const file = base64ToFile(
           fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+          uploadedFileDetails?.name?.slice(0, 25) ??
+            formatMap?.[format as CampaignFormat],
+          format 
         );
         formData.append('files', file);
       }

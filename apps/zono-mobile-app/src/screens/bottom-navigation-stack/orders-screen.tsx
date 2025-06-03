@@ -116,7 +116,7 @@ export const OrdersScreen: React.FC<
           });
         },
         icon: isLoading ? (
-          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
+          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} size={'small'}/>
         ) : (
           <Icon
             type="entypo"

@@ -1,11 +1,14 @@
 import { DualButton, GetString } from '@zonofi/zo-components';
 import React from 'react';
-import { CampaignDataProps } from '../CreateCampaigns';
 import { isEmpty } from 'lodash';
 import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
-import { CampaignActionType, EditLineData } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  EditLineData,
+  CampaignDataProps,
+} from '@zonofi/seller-rtk-store';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
 import { globalStyles } from '@zonofi/shared';
@@ -196,7 +199,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 }}
                 buttonStyles={{
                   height: 55,
-                  ...globalStyles.mL16
+                  ...globalStyles.mL16,
                 }}
               />
             )}

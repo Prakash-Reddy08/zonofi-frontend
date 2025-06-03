@@ -1,4 +1,4 @@
-import { Permission } from '../sent-team-invites';
+import { Permission } from '../sent-team-invites/model';
 
 export enum AppName {
   SELLER = 'SELLER',
@@ -105,23 +105,27 @@ export interface IDivision {
   name: string;
   headDivisionId: string;
 }
+
+export type AuthChannel = 'mobile' | 'email';
+
 export interface SendOTPRequest {
   mobile?: string;
-  authChannel?: 'email' | 'mobile';
+  authChannel?: AuthChannel;
   email?: string;
   inviteId?: string;
   isSelfOnboarding?: boolean;
+  message?: string;
 }
 export interface ResendOTPRequest {
   mobile?: string;
-  authChannel?: 'email' | 'mobile';
+  authChannel?: AuthChannel;
   email?: string;
   inviteId?: string;
 }
 
 export interface VerifyOTPRequest {
   mobile?: string;
-  authChannel?: 'email' | 'mobile';
+  authChannel?: AuthChannel;
   email?: string;
   otp: string;
   mfaStatus: boolean;

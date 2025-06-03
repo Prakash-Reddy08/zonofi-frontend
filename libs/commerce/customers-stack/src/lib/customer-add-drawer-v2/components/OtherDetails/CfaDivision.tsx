@@ -30,6 +30,8 @@ import {
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { CompleteCustomerFormData } from '../../types';
+import { useTranslation } from 'react-i18next';
+import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
 
 interface Supplier {
   cfaCode: any;
@@ -100,6 +102,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   selectedDivisions,
   setSelectedDivisions,
 }) => {
+  const { t } = useTranslation('customer');
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedSupplier, setExpandedSupplier] = useState<number | null>(null);
   const [activeFilter, setActiveFilter] = useState('all'); // "all", "unlocked", "locked"
@@ -177,149 +180,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
       }
     }
   }, [cfaSearchAPIResponse, divisionsAPIResponse]);
-  // Sample data
-  // const suppliers = [
-  //   {
-  //     id: 1,
-  //     name: 'Hyderabad Malakpet 3833',
-  //     mobile: '+91 6782349160',
-  //     backgroundColor: '#F9D5FE',
-  //     isLocked: true,
-  //     divisions: [
-  //       'Beauty',
-  //       'Masala',
-  //       'Healthcare',
-  //       'Interiors',
-  //       'Electronics',
-  //       'Clothing',
-  //       'Foods',
-  //       'Chocolates',
-  //       'Cars',
-  //       'Bikes',
-  //       'Accessories',
-  //       'Appliences',
-  //       'Musics',
-  //       'Utensils',
-  //       'Spacies',
-  //       'Dry fruits',
-  //       'Vegetables',
-  //     ],
-  //   },
-  //   {
-  //     id: 2,
-  //     name: 'Hyderabad Dilsukhnagar 2022',
-  //     mobile: '+91 7893541123',
-  //     backgroundColor: '#FDF7BC',
-  //     isLocked: false,
-  //     divisions: [
-  //       'Masala',
-  //       'Healthcare',
-  //       'Electronics',
-  //       'Clothing',
-  //       'Foods',
-  //       'Chocolates',
-  //       'Cars',
-  //       'Bikes',
-  //       'Interiors',
-  //       'Dry fruits',
-  //       'Vegetables',
-  //     ],
-  //   },
-  //   {
-  //     id: 3,
-  //     name: 'Hyderabad Ameerpet 4034',
-  //     mobile: '+91 9876543210',
-  //     backgroundColor: '#FFE1D9',
-  //     isLocked: true,
-  //     divisions: [
-  //       'Accessories',
-  //       'Appliences',
-  //       'Musics',
-  //       'Utensils',
-  //       'Spacies',
-  //       'Dry fruits',
-  //       'Vegetables',
-  //       'Healthcare',
-  //       'Interiors',
-  //       'Electronics',
-  //     ],
-  //   },
-  //   {
-  //     id: 4,
-  //     name: 'Hyderabad Kukatpally 6887',
-  //     mobile: '+91 9876543210',
-  //     backgroundColor: '#E5EFFF',
-  //     isLocked: true,
-  //     divisions: [
-  //       'Foods',
-  //       'Chocolates',
-  //       'Cars',
-  //       'Bikes',
-  //       'Accessories',
-  //       'Appliances',
-  //       'Music',
-  //       'Dry fruits',
-  //       'Vegetables',
-  //     ],
-  //   },
-  //   {
-  //     id: 5,
-  //     name: 'Hyderabad Gachibowli 5423',
-  //     mobile: '+91 9876543210',
-  //     backgroundColor: '#FEE2BE',
-  //     isLocked: false,
-  //     divisions: [
-  //       'Dry fruits',
-  //       'Vegetables',
-  //       'Utensils',
-  //       'Spices',
-  //       'Dry Fruits',
-  //       'Vegetables',
-  //       'Cars',
-  //       'Bikes',
-  //     ],
-  //   },
-  //   {
-  //     id: 6,
-  //     name: 'Hyderabad Secunderabad 6623',
-  //     mobile: '+91 9876546650',
-  //     backgroundColor: '#F9D5FE',
-  //     isLocked: false,
-  //     divisions: [
-  //       'Accessories',
-  //       'Appliences',
-  //       'Musics',
-  //       'Dry fruits',
-  //       'Vegetables',
-  //       'Utensils',
-  //       'Spices',
-  //       'Dry Fruits',
-  //       'Vegetables',
-  //       'Cars',
-  //       'Bikes',
-  //     ],
-  //   },
-  //   {
-  //     id: 7,
-  //     name: 'Hyderabad Madhapur 7723',
-  //     mobile: '+91 9876544440',
-  //     backgroundColor: '#FDF7BC',
-  //     isLocked: false,
-  //     divisions: [
-  //       'Dry fruits',
-  //       'Vegetables',
-  //       'Utensils',
-  //       'Spices',
-  //       'Dry Fruits',
-  //       'Vegetables',
-  //       'Cars',
-  //       'Bikes',
-  //       'Accessories',
-  //       'Appliences',
-  //       'Musics',
-  //     ],
-  //   },
-  // ];
 
   // Handle toggle of IOSSwitch
   const handleSwitchToggle = () => {
@@ -392,12 +252,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
         return supplier
           ? {
-            divisionCodes: divisions
-              .filter((division) => allDivisionCodes.has(division.code)) // filter valid divisions
-              .map((division) => ({ code: division.code })),
-            cfaCode: supplier?.cfaCode,
-            salesOrg: '',
-          }
+              divisionCodes: divisions
+                .filter((division) => allDivisionCodes.has(division.code)) // filter valid divisions
+                .map((division) => ({ code: division.code })),
+              cfaCode: supplier?.cfaCode,
+              salesOrg: '',
+            }
           : null;
       })
       .filter((item) => item !== null);
@@ -474,6 +334,20 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   return (
     <div id="cfa_division">
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+          paddingBlock: 8,
+        }}
+      >
+        <SHARED_SVGS.InfoIconComponent />
+        <span className="primary-font-regular" style={{ fontSize: 12 }}>
+          {t('details.tooltips.cfa')}
+        </span>
+      </div>
       <Box
         sx={{
           display: 'flex',
@@ -488,8 +362,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             onClick={() => setActiveFilter('all')}
             sx={{
               bgcolor: activeFilter === 'all' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${activeFilter === 'all' ? '#32A7E8' : '#D9D9D9'
-                }`,
+              border: `1px solid ${
+                activeFilter === 'all' ? '#32A7E8' : '#D9D9D9'
+              }`,
               fontSize: '12px',
               color: activeFilter === 'all' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -508,8 +383,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             onClick={() => setActiveFilter('unlocked')}
             sx={{
               bgcolor: activeFilter === 'unlocked' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${activeFilter === 'unlocked' ? '#32A7E8' : '#D9D9D9'
-                }`,
+              border: `1px solid ${
+                activeFilter === 'unlocked' ? '#32A7E8' : '#D9D9D9'
+              }`,
               fontSize: '12px',
               color: activeFilter === 'unlocked' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -528,8 +404,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             onClick={() => setActiveFilter('locked')}
             sx={{
               bgcolor: activeFilter === 'locked' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${activeFilter === 'locked' ? '#32A7E8' : '#D9D9D9'
-                }`,
+              border: `1px solid ${
+                activeFilter === 'locked' ? '#32A7E8' : '#D9D9D9'
+              }`,
               fontSize: '12px',
               color: activeFilter === 'locked' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -583,10 +460,35 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             borderRadius: '8px',
           }}
         >
-          {!cfaSearchAPIResponse.isUninitialized && !cfaSearchAPIResponse.isFetching && filteredSuppliers.length === 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '70vh' }}>
-              <img src={SHARED_SVGS.NoDivisionsIcon} width={120} alt="No CFA's found" />
-              <h4 style={{ fontSize: '14px', color: '#454545', fontFamily: "'Seogoe-UI-VF', sans-serif", padding: 0, margin: 0, fontWeight: 400, }}>No CFA's found</h4>
+          {!cfaSearchAPIResponse.isUninitialized &&
+          !cfaSearchAPIResponse.isFetching &&
+          filteredSuppliers.length === 0 ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '70vh',
+              }}
+            >
+              <img
+                src={SHARED_SVGS.NoDivisionsIcon}
+                width={120}
+                alt="No CFA's found"
+              />
+              <h4
+                style={{
+                  fontSize: '14px',
+                  color: '#454545',
+                  fontFamily: "'Seogoe-UI-VF', sans-serif",
+                  padding: 0,
+                  margin: 0,
+                  fontWeight: 400,
+                }}
+              >
+                No CFA's found
+              </h4>
             </div>
           ) : (
             <>
@@ -603,7 +505,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                   startAdornment: (
                     <InputAdornment position="start">
                       {/* <SearchIcon /> */}
-                      <img src={SHARED_SVGS.SearchIconNew} width={20} alt="unchecked" />
+                      <img
+                        src={SHARED_SVGS.SearchIconNew}
+                        width={20}
+                        alt="unchecked"
+                      />
                     </InputAdornment>
                   ),
                 }}
@@ -639,9 +545,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                         alignItems: 'center',
                         mb: 1,
                         // border: '1px solid #d9d9d9',
-                        border: selectedDivisions[supplier.id]?.length > 0
-                          ? '1px solid #32A7E8'
-                          : '1px solid #d9d9d9',
+                        border:
+                          selectedDivisions[supplier.id]?.length > 0
+                            ? '1px solid #32A7E8'
+                            : '1px solid #d9d9d9',
                         borderRadius: '6px',
                         display: 'flex',
                         flexDirection: 'column',
@@ -659,14 +566,35 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           indeterminate={
                             selectedDivisions[supplier.id]?.length > 0 &&
                             selectedDivisions[supplier.id]?.length <
-                            supplier.divisions.length
+                              supplier.divisions.length
                           }
                           onChange={() =>
-                            handleCheckboxClick(supplier.id, supplier?.divisions)
+                            handleCheckboxClick(
+                              supplier.id,
+                              supplier?.divisions
+                            )
                           }
-                          icon={<img src={SHARED_SVGS.DefaultCheckboxNew} width={20} alt="unchecked" />}
-                          checkedIcon={<img src={SHARED_SVGS.CheckedCheckboxNew} width={20} alt="checked" />}
-                          indeterminateIcon={<img src={SHARED_SVGS.NeutralCheckboxNew} width={20} alt="indeterminate" />}
+                          icon={
+                            <img
+                              src={SHARED_SVGS.DefaultCheckboxNew}
+                              width={20}
+                              alt="unchecked"
+                            />
+                          }
+                          checkedIcon={
+                            <img
+                              src={SHARED_SVGS.CheckedCheckboxNew}
+                              width={20}
+                              alt="checked"
+                            />
+                          }
+                          indeterminateIcon={
+                            <img
+                              src={SHARED_SVGS.NeutralCheckboxNew}
+                              width={20}
+                              alt="indeterminate"
+                            />
+                          }
                           sx={{
                             color: '#CCCCCC', // Border color for unchecked state
                             '&.MuiCheckbox-indeterminate': {
@@ -691,12 +619,18 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                         {/* Supplier Details */}
                         <ListItemText
                           onClick={() => handleToggle(supplier?.id)}
-                          style={{ cursor: 'pointer', margin: 0, }}
+                          style={{ cursor: 'pointer', margin: 0 }}
                           primary={
-                            <Typography variant="subtitle1" fontWeight="bold" style={{ marginBottom: '2px' }}>
+                            <Typography
+                              variant="subtitle1"
+                              fontWeight="bold"
+                              style={{ marginBottom: '2px' }}
+                            >
                               <span className="title">{supplier?.name}</span>
                               <span
-                                title={supplier.isLocked ? 'Locked' : 'Unlocked'}
+                                title={
+                                  supplier.isLocked ? 'Locked' : 'Unlocked'
+                                }
                               >
                                 <span
                                   className="icon"
@@ -719,7 +653,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           }
                           secondary={
                             <Typography variant="body2" color="text.secondary">
-                              <span className="mobile">+91 {supplier.mobile}</span>
+                              <span className="mobile">
+                                +91 {supplier.mobile}
+                              </span>
                               <span className="pointer">•</span>
                               <span className="divisionnumber">
                                 {supplier.divisions.length} Divisions
@@ -733,11 +669,20 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           <IconButton onClick={() => handleToggle(supplier.id)}>
                             {expandedSupplier === supplier.id ? (
                               // <ExpandLessIcon />
-                              <img src={SHARED_SVGS.SelectArrowUp} width={16} height={16} alt="" />
-
+                              <img
+                                src={SHARED_SVGS.SelectArrowUp}
+                                width={16}
+                                height={16}
+                                alt=""
+                              />
                             ) : (
                               // <ExpandMoreIcon />
-                              <img src={SHARED_SVGS.SelectArrowDown} width={16} height={16} alt="" />
+                              <img
+                                src={SHARED_SVGS.SelectArrowDown}
+                                width={16}
+                                height={16}
+                                alt=""
+                              />
                             )}
                           </IconButton>
                         </ListItemSecondaryAction>
@@ -777,11 +722,14 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                         }}
                       >
                         <div className="division_head_sec">
-                          <span className="select-division-title">
-                            Select Divisions (
-                            {selectedDivisions[supplier.id]?.length || 0}/
-                            {supplier.divisions.length})
-                          </span>
+                          <div className="title-with-tooltip">
+                            <span className="select-division-title">
+                              Select Divisions (
+                              {selectedDivisions[supplier.id]?.length || 0}/
+                              {supplier.divisions.length})
+                            </span>
+                            <CustomerDetailsTooltip tooltipKey="division" />
+                          </div>
                           {selectedDivisions[supplier.id]?.length > 0 && (
                             <span
                               className="clear_division"
@@ -797,13 +745,17 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           style={{ paddingLeft: 0 }}
                         >
                           <div
-                            className={`division_items ${selectedDivisions[supplier.id]?.length ===
+                            className={`division_items ${
+                              selectedDivisions[supplier.id]?.length ===
                               supplier.divisions.length
-                              ? 'selected'
-                              : ''
-                              }`}
+                                ? 'selected'
+                                : ''
+                            }`}
                             onClick={() =>
-                              handleSelectAllClick(supplier.id, supplier.divisions)
+                              handleSelectAllClick(
+                                supplier.id,
+                                supplier.divisions
+                              )
                             }
                             style={{
                               cursor: 'pointer',
@@ -821,8 +773,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             return (
                               <div
                                 key={index}
-                                className={`division_items ${isSelected ? 'selected' : ''
-                                  }`}
+                                className={`division_items ${
+                                  isSelected ? 'selected' : ''
+                                }`}
                                 onClick={() =>
                                   handleDivisionClick(supplier.id, division)
                                 }
@@ -863,7 +816,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
           >
             <Typography
               variant="subtitle1"
-              sx={{ fontWeight: 'bold', fontFamily: "'Seogoe-UI-VF', sans-serif" }}
+              sx={{
+                fontWeight: 'bold',
+                fontFamily: "'Seogoe-UI-VF', sans-serif",
+              }}
             >
               Selected Suppliers:
             </Typography>
@@ -884,9 +840,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                         alignItems: 'center',
                         mb: 1,
                         // border: '1px solid #d9d9d9',
-                        border: selectedDivisions[supplier.id]?.length > 0
-                          ? '1px solid #32A7E8'
-                          : '1px solid #d9d9d9',
+                        border:
+                          selectedDivisions[supplier.id]?.length > 0
+                            ? '1px solid #32A7E8'
+                            : '1px solid #d9d9d9',
                         borderRadius: '6px',
                         display: 'flex',
                         flexDirection: 'column',
@@ -904,7 +861,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           indeterminate={
                             selectedDivisions[supplier.id]?.length > 0 &&
                             selectedDivisions[supplier.id]?.length <
-                            supplier.divisions.length
+                              supplier.divisions.length
                           }
                           onChange={() =>
                             handleCheckboxClick(supplier.id, supplier.divisions)
@@ -1040,11 +997,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           style={{ paddingLeft: 0 }}
                         >
                           <div
-                            className={`division_items ${selectedDivisions[supplier.id]?.length ===
+                            className={`division_items ${
+                              selectedDivisions[supplier.id]?.length ===
                               supplier.divisions.length
-                              ? 'selected'
-                              : ''
-                              }`}
+                                ? 'selected'
+                                : ''
+                            }`}
                             onClick={() =>
                               handleSelectAllClick(
                                 supplier.id,
@@ -1066,8 +1024,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             return (
                               <div
                                 key={index}
-                                className={`division_items ${isSelected ? 'selected' : ''
-                                  }`}
+                                className={`division_items ${
+                                  isSelected ? 'selected' : ''
+                                }`}
                                 onClick={() =>
                                   handleDivisionClick(supplier.id, division)
                                 }
@@ -1093,7 +1052,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-              borderRadius: '8px'
+              borderRadius: '8px',
             }}
           >
             <Typography

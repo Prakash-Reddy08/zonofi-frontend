@@ -54,6 +54,7 @@ import { LedgerSearchCard } from './LedgerSearchCard';
 import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
 import _ from 'lodash';
+import { ZoButton } from '@zonofi/zo-components';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -800,6 +801,7 @@ export const LedgerScreen: React.FC = () => {
           <AppliedSmartFilterView />
           {customersResponse.isFetching ||
           ledgerTransactionResponse.isFetching ||
+          response?.isUninitialized ||
           response.isLoading ? (
             <View
               // @ts-ignore
@@ -824,10 +826,46 @@ export const LedgerScreen: React.FC = () => {
                 navigateToPaymentDetails(id);
               }}
             />
+          ) : searchKey ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any ledgers matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant ledgers.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
+            />
           ) : (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoLedgersImage}
-              text={'No ledgers to show'}
+              heading={'No Ledger Records Available'}
+              text={
+                'No ledger records to show. Once transactions are linked, this section will reflect balances and running statements.'
+              }
+              textContainerStyles={{
+                width: '630px',
+              }}
             />
           )}
         </>

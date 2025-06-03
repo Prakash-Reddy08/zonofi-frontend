@@ -33,6 +33,7 @@ import {
   useLazyGetConsumptionReportQuery,
   EpochScreenType,
   getEpochRangeWithScreen,
+  useTemplatListRefreshMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
@@ -134,6 +135,8 @@ export const useWhatsappTemplate = () => {
       limit: 0,
       totalPages: 0,
     },
+    refreshedMessageLimit: null,
+    refreshedQualityRating: null,
   };
 
   const [wabaTemplateList, setWabaTemplateList] =
@@ -145,6 +148,8 @@ export const useWhatsappTemplate = () => {
 
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
+  const [getTemplateListDataRefresh, getTemplateListDataRefreshResponse] =
+  useTemplatListRefreshMutation();
   const [deleteTemplateApi, deleteTemplateApiResponse] =
     useDeleteTemplateMutation();
   const [searchTemplateApi, searchTemplateApiResponse] =
@@ -178,7 +183,7 @@ export const useWhatsappTemplate = () => {
         {
           label: 'Marketing Credits',
           value: consumptionMetricsData?.total_marketing_conversation_count,
-          charge: `₹${consumptionMetricsData?.total_auth_conversation_charge}`,
+          charge: `₹${consumptionMetricsData?.total_marketing_conversation_charge}`,
         },
         {
           label: 'Utility Credits',
@@ -409,7 +414,7 @@ export const useWhatsappTemplate = () => {
       const data = getTemplateListDataResponse?.data;
       if (data) {
         setTableData(getRowData());
-        setWabaTemplateList(data);
+        setWabaTemplateList({...wabaTemplateList, ...data});
       }
       console.log(
         'lastUpdated : ',
@@ -428,6 +433,27 @@ export const useWhatsappTemplate = () => {
     }
   }, [getTemplateListDataResponse]);
 
+  useEffect(() => {
+    if (getTemplateListDataRefreshResponse && getTemplateListDataRefreshResponse?.isSuccess) {
+      setWabaTemplateList({ ...wabaTemplateList,
+        // wabaId: getTemplateListDataRefreshResponse?.data?.data?.id,
+        // whatsappPhoneNo: getTemplateListDataRefreshResponse?.data?.data?.whatsappPhoneNo,
+        refreshedMessageLimit: getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
+        refreshedQualityRating: getTemplateListDataRefreshResponse?.data?.data?.qualityRating,
+        // provider: getTemplateListDataRefreshResponse?.data?.data?.provider,
+        // status: getTemplateListDataRefreshResponse?.data?.data?.status,
+      });
+    }
+  }, [getTemplateListDataRefreshResponse]);
+
+  const onRefreshTemplate = async () => {
+    await getTemplateListDataRefresh({
+      sellerWorkspaceId: workspaceId,
+      payload: {
+        waConfigId: getTemplateListDataResponse?.data?.id,
+      },
+    });
+  };
   useEffect(() => {
     (async () => {
       await handleGetTemplateList(filters);
@@ -686,6 +712,7 @@ export const useWhatsappTemplate = () => {
     wabaTemplateConfig,
     consumptionMetricsResponse,
     metricSummary,
-    consumptionMtricColors
+    consumptionMtricColors,
+    onRefreshTemplate,
   };
 };

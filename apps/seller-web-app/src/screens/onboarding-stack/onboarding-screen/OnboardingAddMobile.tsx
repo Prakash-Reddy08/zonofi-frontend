@@ -43,7 +43,7 @@ export const OnboardingAddMobile: React.FC<any> = () => {
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} /> */}
           <img
-            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            src={Z_SVGS.ZonoLogo}
             // @ts-ignore
             style={{
               ...styles.brandLogo,
