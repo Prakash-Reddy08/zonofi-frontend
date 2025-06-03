@@ -405,6 +405,7 @@ import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
 import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
+import AddCircleIcon from './svgs/add_circle.svg';
 import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
@@ -573,10 +574,12 @@ import CloseIconSmallGrey from './svgs/close-small-grey.svg';
 import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
+import AllCfa from './svgs/all-cfa.svg';
+import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
 import BusinessContact from './pngs/business-contact.png';
 import PersonalContact from './pngs/personal-contact.png';
-
+import TickDoneCheckGreen from './svgs/tick-done-check-green.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -695,6 +698,7 @@ export const SHARED_SVGS = {
   SharedGrey: SharedGrey,
   DownArrowBlue: DownArrowBlue,
   AddCircleUnfilled: AddCircleUnfilled,
+  AddCircleIcon,
   DateIcon,
   DownloadHistory,
   ListView: ListView,
@@ -1161,7 +1165,10 @@ export const SHARED_SVGS = {
   Filter,
   CustomersIconNew,
   RefreshIconBlue,
+  AllCfa,
+  AllCustomers,
   FolderClosed,
+  TickDoneCheckGreen,
 };
 
 export * from './svgs/sidebar-icons';

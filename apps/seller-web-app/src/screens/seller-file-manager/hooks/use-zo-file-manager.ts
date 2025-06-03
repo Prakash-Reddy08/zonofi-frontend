@@ -611,13 +611,17 @@ export const useZoFileManager = () => {
         };
         if (!isEmpty(selectedFiles)) {
           handleZoFileMove({
-            destination: destination?.id,
+            destination: `${
+              destination?.documentType
+            }/${destination?.suffix.replace(/^\/+/, '')}`,
             fileArray: selectedFiles,
             documentType: draggedFile?.documentType,
           });
         } else {
           handleZoFileMove({
-            destination: destination?.id,
+            destination: `${
+              destination?.documentType
+            }/${destination?.suffix.replace(/^\/+/, '')}`,
             fileArray: [draggedFile],
             documentType: draggedFile?.documentType,
           });

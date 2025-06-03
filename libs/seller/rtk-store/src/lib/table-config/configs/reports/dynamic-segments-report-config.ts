@@ -15,6 +15,7 @@ export const DynamicSegmentsReportConfig: Record<
   },
   totalCustomers: {
     name: 'Total Customers',
+    alignment: 'flex-end',
   },
   actions: {
     name: 'Actions',

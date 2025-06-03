@@ -1476,6 +1476,7 @@ export interface DynamicSegments {
   segmentId: string;
   segmentName: string;
   totalCustomers: number;
+  segmentDescription: string;
 }
 
 export interface ListDynamicSegmentsResponse {
@@ -1495,7 +1496,7 @@ export interface GetDynamicSegmentsDetailsRequest {
     sellerWorkspaceId: string;
     pageNo: number;
     pageSize: number;
-    segmentId: string;
+    segmentIds: string[];
     searchKey?: string;
     startDate?: string;
     endDate?: string;

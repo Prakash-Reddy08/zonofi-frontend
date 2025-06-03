@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const Buffer = require('buffer/').Buffer;
+import { Buffer } from 'buffer';
 
 export const UploadToS3 = (
   presignedUrl: string,

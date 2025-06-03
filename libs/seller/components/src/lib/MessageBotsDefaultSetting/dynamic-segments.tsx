@@ -21,11 +21,13 @@ interface DynamicSegmentsProps {
       }[]
     >
   >;
+  onAddCustomer: (numOfCustomers: number) => void;
 }
 export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
   onClose,
   selectedDynamicSegments,
   setSelectedDynamicSegments,
+  onAddCustomer,
 }) => {
   const [selectedData, setSelectedData] = useState<
     { id: string; name: string }[]
@@ -190,6 +192,11 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
           }}
           primaryBtnAction={() => {
             setSelectedDynamicSegments(selectedData);
+            const newlyAddedCustomers = selectedData.filter(
+              (segment) =>
+                !selectedDynamicSegments.find((x) => x.id === segment.id)
+            );
+            onAddCustomer(newlyAddedCustomers.length);
             onClose();
           }}
           primaryBtnText="Add"

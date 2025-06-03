@@ -138,8 +138,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                 showSearchCard: false,
                 isLoading: false,
                 showEnterIcon: true,
-                placeholderText:
-                  'Search by Customer Name, Customer Code, Mobile Number',
+                placeholderText: 'Search by Customer Name, Customer Code',
               }}
               SiftScreenType={SiftScreenEnum.SEGMENTS_DETAILS_SCREEN}
             />
@@ -158,27 +157,39 @@ export const SegmentDetailsScreen: React.FC = () => {
                   'We couldn’t find any customers matching your search. Try a different keyword.'
                 }
                 textContainerStyles={{
-                  width: '320px',
+                  width: '380px',
                 }}
               />
             ) : segmentCustomersData?.data?.length === 0 ||
               fromSegmentCreation ? (
-              <EmptyViewNew
-                imageUrl={SHARED_PNGS.FilterIconLarge}
-                heading={'No Filters Applied Yet!'}
-                text={
-                  'Start by applying one or more filters to create your dynamic customer segment. Once filters are added, matching customers will appear here.'
-                }
-                textContainerStyles={{
-                  width: '320px',
-                }}
-              />
+              segmentDetailsState?.segmentRules?.length > 0 ? (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoSegmentsImage}
+                  heading={'No Customers Found!'}
+                  text={
+                    'No customers were found matching the applied filters. Please try using different filter criteria.'
+                  }
+                  textContainerStyles={{
+                    width: '380px',
+                  }}
+                />
+              ) : (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.FilterIconLarge}
+                  heading={'No Filters Applied Yet!'}
+                  text={
+                    'Start by applying one or more filters to create your dynamic customer segment. Once filters are added, matching customers will appear here.'
+                  }
+                  textContainerStyles={{
+                    width: '380px',
+                  }}
+                />
+              )
             ) : (
               <AllInclusiveTable
                 columns={columns}
                 data={getColumnData() || []}
                 overrideCellWidth={true}
-                headerPaddingLeft={28}
                 customStyles={{
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
@@ -194,7 +205,11 @@ export const SegmentDetailsScreen: React.FC = () => {
             text={'Create Dynamic Segments'}
             fontSize="16px"
             fontStyle="semibold"
-            style={{ ...globalStyles.mB16 }}
+            style={{
+              ...globalStyles.mB16,
+              ...globalStyles.mT16,
+              ...globalStyles.mL2,
+            }}
           />
           <div className="dynamic-segment-rules-scroll">
             <div className="dynamic-segment-rules-card">
@@ -203,12 +218,14 @@ export const SegmentDetailsScreen: React.FC = () => {
                   text={'Details'}
                   fontSize="14px"
                   fontStyle="semibold"
+                  style={{ lineHeight: '20px' }}
                 />
 
                 <GetString
                   text={'Define the label and description for the segment'}
                   fontSize="12px"
                   fontColor="#8C8C8C"
+                  style={{ lineHeight: '16px' }}
                 />
               </div>
 
@@ -223,7 +240,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                       value: segmentDetailsState.name,
                       onChange: (e) => onChange('name', e?.target?.value),
                       style: {
-                        width: '40%',
+                        width: '100%',
                       },
                     }}
                     placeholder="Enter Name"
@@ -260,26 +277,30 @@ export const SegmentDetailsScreen: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <div style={{ ...globalStyles.mT16 }}>
+                  <div>
                     <GetString
                       text={'Name*'}
                       fontSize="12px"
                       fontColor="#8C8C8C"
+                      style={{ lineHeight: '16px' }}
                     />
                     <GetString
                       text={segmentDetailsState?.name}
                       fontSize="14px"
+                      style={{ lineHeight: '20px' }}
                     />
                   </div>
-                  <div style={{ ...globalStyles.mT16 }}>
+                  <div>
                     <GetString
                       text={'Description*'}
                       fontSize="12px"
                       fontColor="#8C8C8C"
+                      style={{ lineHeight: '16px' }}
                     />
                     <GetString
                       text={segmentDetailsState?.description}
                       fontSize="14px"
+                      style={{ lineHeight: '20px' }}
                     />
                   </div>
                 </>
@@ -291,12 +312,14 @@ export const SegmentDetailsScreen: React.FC = () => {
                   text={'Filter'}
                   fontSize="14px"
                   fontStyle="semibold"
+                  style={{ lineHeight: '20px' }}
                 />
 
                 <GetString
                   text={'Add Segment filters to get the report'}
                   fontSize="12px"
                   fontColor="#8C8C8C"
+                  style={{ lineHeight: '16px' }}
                 />
               </div>
 
@@ -304,120 +327,36 @@ export const SegmentDetailsScreen: React.FC = () => {
                 <>
                   {}
                   <div className="segment-rules-container">
-                    {segmentDetailsState?.segmentRules?.map((rules, index) => (
-                      <>
-                        <div className="segment-rules-item">
-                          <img
-                            src={SHARED_SVGS.GroupIcon}
-                            style={{ width: '20px', ...globalStyles.mT16 }}
-                            alt=""
-                          />
-                          <div
-                            style={{
-                              ...globalStyles.displayFlex,
-                              ...globalStyles.flexColumn,
-                              width: '100%',
-                              ...globalStyles.mL8,
-                              ...globalStyles.mR8,
-                              gap: '8px',
-                            }}
-                          >
-                            <ZoSelect
-                              title=""
-                              value={
-                                metricOptions?.metricNames?.find(
-                                  (x) => x?.value === rules?.metricId
-                                )?.label
-                              }
-                              options={metricOptions?.metricNames}
-                              placeholder="Select Filter"
-                              onSelectValue={(selctedValue) => {
-                                const metricId =
-                                  metricOptions?.metricNames?.find(
-                                    (x) => x?.value === selctedValue
-                                  )?.value;
-                                const isAlreadySelected =
-                                  segmentDetailsState?.segmentRules?.some(
-                                    (x) => x?.metricId === selctedValue
-                                  );
-                                if (!isAlreadySelected) {
-                                  const filteredSegments =
-                                    segmentDetailsState?.segmentRules?.map(
-                                      (item) => {
-                                        if (
-                                          item?.sequence === rules?.sequence
-                                        ) {
-                                          return {
-                                            ...item,
-                                            metricId: metricId,
-                                          };
-                                        } else {
-                                          return item;
-                                        }
-                                      }
-                                    );
-                                  onChange('segmentRules', filteredSegments);
-                                }
-                              }}
-                              customInputStyle={{
-                                width: '100%',
-                                backgroundColor: '#fff',
-                              }}
-                              required={true}
-                            />
-                            <ZoSelect
-                              title=""
-                              value={
-                                rules?.metricPeriod &&
-                                !_.isEmpty(rules?.metricPeriod)
-                                  ? `Last ${rules?.metricPeriod} Days`
-                                  : ''
-                              }
-                              options={
-                                metricOptions?.metrics?.[rules?.metricId]
-                                  ?.metricDays ?? []
-                              }
-                              placeholder="Select Days"
-                              onSelectValue={(selctedValue) => {
-                                const filteredSegments =
-                                  segmentDetailsState?.segmentRules?.map(
-                                    (item) => {
-                                      if (item?.sequence === rules?.sequence) {
-                                        return {
-                                          ...item,
-                                          metricPeriod: selctedValue,
-                                        };
-                                      } else {
-                                        return item;
-                                      }
-                                    }
-                                  );
-                                onChange('segmentRules', filteredSegments);
-                              }}
-                              customInputStyle={{
-                                width: '100%',
-                                backgroundColor: '#fff',
-                              }}
-                              required={true}
+                    {segmentDetailsState?.segmentRules?.map((rules, index) => {
+                      const seletedMatricName =
+                        metricOptions?.metricNames?.find(
+                          (x) => x?.value === rules?.metricId
+                        )?.label;
+                      return (
+                        <>
+                          <div className="segment-rules-item">
+                            <img
+                              src={SHARED_SVGS.GroupIcon}
+                              style={{ width: '20px', ...globalStyles.mT16 }}
+                              alt=""
                             />
                             <div
                               style={{
                                 ...globalStyles.displayFlex,
-                                ...globalStyles.flexRowAlCenter,
+                                ...globalStyles.flexColumn,
+                                width: '100%',
+                                ...globalStyles.mL8,
+                                ...globalStyles.mR8,
+                                gap: '8px',
                               }}
                             >
                               <ZoSelect
                                 title=""
-                                value={
-                                  rules?.operator && !_.isEmpty(rules?.operator)
-                                    ? getMetricOperator(rules?.operator)
-                                    : ''
-                                }
-                                options={
-                                  metricOptions?.metrics?.[rules?.metricId]
-                                    ?.metricOperator ?? []
-                                }
-                                placeholder="Operator"
+                                value={rules.metricName}
+                                options={metricOptions?.metricNames?.map(
+                                  (x) => ({ label: x?.label, value: x?.label })
+                                )}
+                                placeholder="Select Filter"
                                 onSelectValue={(selctedValue) => {
                                   const filteredSegments =
                                     segmentDetailsState?.segmentRules?.map(
@@ -427,7 +366,11 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         ) {
                                           return {
                                             ...item,
-                                            operator: selctedValue,
+                                            metricId:
+                                              metricOptions?.metricNames?.find(
+                                                (x) => x?.label === selctedValue
+                                              )?.value,
+                                            metricName: selctedValue,
                                           };
                                         } else {
                                           return item;
@@ -439,109 +382,29 @@ export const SegmentDetailsScreen: React.FC = () => {
                                 customInputStyle={{
                                   width: '100%',
                                   backgroundColor: '#fff',
-                                  marginRight: '6px',
                                 }}
                                 required={true}
                               />
-                              <div
-                                style={{ width: '40%', ...globalStyles.mL8 }}
-                              >
-                                <ZoInputText
-                                  name="metricValue"
-                                  value={rules?.metricValue}
-                                  inputFieldProps={{
-                                    name: 'metricValue',
-                                    value: rules?.metricValue,
-                                    onChange: (e) => {
-                                      const filteredSegments =
-                                        segmentDetailsState?.segmentRules?.map(
-                                          (item) => {
-                                            if (
-                                              item?.sequence === rules?.sequence
-                                            ) {
-                                              return {
-                                                ...item,
-                                                metricValue:
-                                                  e?.target?.value?.toString(),
-                                              };
-                                            } else {
-                                              return item;
-                                            }
-                                          }
-                                        );
-
-                                      onChange(
-                                        'segmentRules',
-                                        filteredSegments
-                                      );
-                                    },
-
-                                    type: 'number',
-                                  }}
-                                  min={1}
-                                  max={99999999999999}
-                                  required={true}
-                                  onFocus={() => {}}
-                                  onBlur={() => {}}
-                                  placeholder=""
-                                  containerStyles={{ backgroundColor: '#fff' }}
-                                  customZoInputContainerTitle={{
-                                    paddingBottom: '2px',
-                                    fontWeight: 500,
-                                    lineHeight: '20px',
-                                    fontFamily: 'Segoe-UI-VF',
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                          {segmentDetailsState?.segmentRules?.length > 1 && (
-                            <img
-                              src={SHARED_SVGS.DeleteIconRed}
-                              style={{
-                                cursor: 'pointer',
-                                width: '20px',
-                                ...globalStyles.mT12,
-                              }}
-                              onClick={() => {
-                                const newSegmentRules =
-                                  segmentDetailsState?.segmentRules?.filter(
-                                    (item) => item?.sequence !== rules?.sequence
-                                  );
-                                onChange('segmentRules', newSegmentRules);
-                              }}
-                            />
-                          )}
-                        </div>
-                        {segmentDetailsState?.segmentRules?.length !==
-                          index + 1 && (
-                          <>
-                            <div className="segment-rules-hr-line" />
-                            <div
-                              style={{
-                                alignSelf: 'center',
-                                ...globalStyles.mB10,
-                              }}
-                            >
                               <ZoSelect
                                 title=""
                                 value={
-                                  rules?.groupOperator &&
-                                  !_.isEmpty(rules?.groupOperator)
-                                    ? rules?.groupOperator
-                                    : 'AND'
+                                  rules?.metricPeriod &&
+                                  !_.isEmpty(rules?.metricPeriod)
+                                    ? `Last ${rules?.metricPeriod} Days`
+                                    : ''
                                 }
-                                options={[
-                                  { label: 'AND', value: 'AND' },
-                                  { label: 'OR', value: 'OR' },
-                                ]}
-                                placeholder=""
-                                selectInputStyle={{
-                                  fontSize: '12px',
-                                  fontFamily: 'Segoe-UI-SemiBold',
-                                  paddingRight: '0px',
-                                  border: 'none',
-                                }}
+                                options={
+                                  metricOptions?.metrics?.[rules?.metricId]
+                                    ?.metricDays
+                                    ? metricOptions?.metrics?.[
+                                        rules?.metricId
+                                      ]?.metricDays?.map((x) => ({
+                                        label: x?.label,
+                                        value: x?.label,
+                                      }))
+                                    : []
+                                }
+                                placeholder="Select Days"
                                 onSelectValue={(selctedValue) => {
                                   const filteredSegments =
                                     segmentDetailsState?.segmentRules?.map(
@@ -551,7 +414,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         ) {
                                           return {
                                             ...item,
-                                            groupOperator: selctedValue,
+                                            metricPeriod:
+                                              metricOptions?.metrics?.[
+                                                rules?.metricId
+                                              ]?.metricDays?.find(
+                                                (x) => x?.label === selctedValue
+                                              )?.value,
                                           };
                                         } else {
                                           return item;
@@ -561,42 +429,360 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onChange('segmentRules', filteredSegments);
                                 }}
                                 customInputStyle={{
-                                  width: '64px',
-                                  height: '36px',
-                                  marginTop: '-20px',
-                                  backgroundColor: '#F0F0F0',
-                                  borderRadius: '4px',
-                                  fontSize: '12px',
-                                  paddingRight: '0px',
-                                  border: 'none',
-                                  borderColor: 'transparent',
-                                  //@ts-ignore
-                                  '& .MuiSelect-select': {
-                                    paddingRight: '0px !important',
-                                    borderColor: 'transparent !important',
-                                  },
-                                  //@ts-ignore
-                                  '& .MuiOutlinedInput-input': {
-                                    paddingRight: '0px !important',
-                                  },
+                                  width: '100%',
+                                  backgroundColor: '#fff',
                                 }}
-                                fontSize={12}
                                 required={true}
                               />
-                            </div>
+                              <div
+                                style={{
+                                  ...globalStyles.displayFlex,
+                                  ...globalStyles.flexRowAlCenter,
+                                }}
+                              >
+                                <ZoSelect
+                                  title=""
+                                  value={
+                                    rules?.operator &&
+                                    !_.isEmpty(rules?.operator)
+                                      ? getMetricOperator(rules?.operator)
+                                      : ''
+                                  }
+                                  options={
+                                    metricOptions?.metrics?.[rules?.metricId]
+                                      ?.metricOperator
+                                      ? metricOptions?.metrics?.[
+                                          rules?.metricId
+                                        ]?.metricOperator.map((x) => ({
+                                          label: x?.label,
+                                          value: x?.label,
+                                        }))
+                                      : []
+                                  }
+                                  placeholder="Operator"
+                                  onSelectValue={(selctedValue) => {
+                                    const filteredSegments =
+                                      segmentDetailsState?.segmentRules?.map(
+                                        (item) => {
+                                          if (
+                                            item?.sequence === rules?.sequence
+                                          ) {
+                                            return {
+                                              ...item,
+                                              operator:
+                                                metricOptions?.metrics?.[
+                                                  rules?.metricId
+                                                ]?.metricOperator?.find(
+                                                  (x) =>
+                                                    x?.label === selctedValue
+                                                )?.value,
+                                              ...(selctedValue ===
+                                              'In Between (-)'
+                                                ? { metricValue: '' }
+                                                : {
+                                                    valueFrom: '',
+                                                    valueTo: '',
+                                                  }),
+                                            };
+                                          } else {
+                                            return item;
+                                          }
+                                        }
+                                      );
+                                    onChange('segmentRules', filteredSegments);
+                                  }}
+                                  customInputStyle={{
+                                    width: '100%',
+                                    backgroundColor: '#fff',
+                                    marginRight: '6px',
+                                  }}
+                                  required={true}
+                                />
+                                {rules?.operator === 'BETWEEN' ? (
+                                  <div
+                                    style={{
+                                      ...globalStyles.displayFlex,
+                                      ...globalStyles.flexRowAlCenter,
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        width: '50%',
+                                        ...globalStyles.mL8,
+                                      }}
+                                    >
+                                      <ZoInputText
+                                        name="metricValueFrom"
+                                        value={rules?.metricValue}
+                                        inputFieldProps={{
+                                          name: 'metricValueFrom',
+                                          value: rules?.valueFrom,
+                                          onChange: (e) => {
+                                            const filteredSegments =
+                                              segmentDetailsState?.segmentRules?.map(
+                                                (item) => {
+                                                  if (
+                                                    item?.sequence ===
+                                                    rules?.sequence
+                                                  ) {
+                                                    return {
+                                                      ...item,
+                                                      valueFrom:
+                                                        e?.target?.value?.toString(),
+                                                    };
+                                                  } else {
+                                                    return item;
+                                                  }
+                                                }
+                                              );
 
-                            {/* <div className="segment-rules-operator">
-                            <GetString
-                              text={rules?.groupOperator}
-                              fontSize="semi-bold"
-                              style={{ ...globalStyles.mR4 }}
-                            />
-                            <img src={SHARED_SVGS.ArrowDownDark} />
-                          </div> */}
-                          </>
-                        )}
-                      </>
-                    ))}
+                                            onChange(
+                                              'segmentRules',
+                                              filteredSegments
+                                            );
+                                          },
+
+                                          type: 'number',
+                                        }}
+                                        min={1}
+                                        max={99999999999999}
+                                        required={true}
+                                        onFocus={() => {}}
+                                        onBlur={() => {}}
+                                        placeholder="From"
+                                        containerStyles={{
+                                          backgroundColor: '#fff',
+                                        }}
+                                        customZoInputContainerTitle={{
+                                          paddingBottom: '2px',
+                                          fontWeight: 500,
+                                          lineHeight: '20px',
+                                          fontFamily: 'Segoe-UI-VF',
+                                        }}
+                                      />
+                                    </div>
+
+                                    <div
+                                      style={{
+                                        width: '50%',
+                                        ...globalStyles.mL8,
+                                      }}
+                                    >
+                                      <ZoInputText
+                                        name="metricValueTo"
+                                        value={rules?.valueTo}
+                                        inputFieldProps={{
+                                          name: 'metricValueTo',
+                                          value: rules?.valueTo,
+                                          onChange: (e) => {
+                                            const filteredSegments =
+                                              segmentDetailsState?.segmentRules?.map(
+                                                (item) => {
+                                                  if (
+                                                    item?.sequence ===
+                                                    rules?.sequence
+                                                  ) {
+                                                    return {
+                                                      ...item,
+                                                      valueTo:
+                                                        e?.target?.value?.toString(),
+                                                    };
+                                                  } else {
+                                                    return item;
+                                                  }
+                                                }
+                                              );
+
+                                            onChange(
+                                              'segmentRules',
+                                              filteredSegments
+                                            );
+                                          },
+
+                                          type: 'number',
+                                        }}
+                                        min={1}
+                                        max={99999999999999}
+                                        required={true}
+                                        onFocus={() => {}}
+                                        onBlur={() => {}}
+                                        placeholder="To"
+                                        containerStyles={{
+                                          backgroundColor: '#fff',
+                                        }}
+                                        customZoInputContainerTitle={{
+                                          paddingBottom: '2px',
+                                          fontWeight: 500,
+                                          lineHeight: '20px',
+                                          fontFamily: 'Segoe-UI-VF',
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div
+                                    style={{
+                                      width: '40%',
+                                      ...globalStyles.mL8,
+                                    }}
+                                  >
+                                    <ZoInputText
+                                      name="metricValue"
+                                      value={rules?.metricValue}
+                                      inputFieldProps={{
+                                        name: 'metricValue',
+                                        value: rules?.metricValue,
+                                        onChange: (e) => {
+                                          const filteredSegments =
+                                            segmentDetailsState?.segmentRules?.map(
+                                              (item) => {
+                                                if (
+                                                  item?.sequence ===
+                                                  rules?.sequence
+                                                ) {
+                                                  return {
+                                                    ...item,
+                                                    metricValue:
+                                                      e?.target?.value?.toString(),
+                                                  };
+                                                } else {
+                                                  return item;
+                                                }
+                                              }
+                                            );
+
+                                          onChange(
+                                            'segmentRules',
+                                            filteredSegments
+                                          );
+                                        },
+
+                                        type: 'number',
+                                      }}
+                                      min={1}
+                                      max={99999999999999}
+                                      required={true}
+                                      onFocus={() => {}}
+                                      onBlur={() => {}}
+                                      placeholder="Value"
+                                      containerStyles={{
+                                        backgroundColor: '#fff',
+                                      }}
+                                      customZoInputContainerTitle={{
+                                        paddingBottom: '2px',
+                                        fontWeight: 500,
+                                        lineHeight: '20px',
+                                        fontFamily: 'Segoe-UI-VF',
+                                      }}
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            {segmentDetailsState?.segmentRules?.length > 1 && (
+                              <img
+                                src={SHARED_SVGS.DeleteIconRed}
+                                style={{
+                                  cursor: 'pointer',
+                                  width: '20px',
+                                  ...globalStyles.mT12,
+                                }}
+                                onClick={() => {
+                                  const newSegmentRules =
+                                    segmentDetailsState?.segmentRules?.filter(
+                                      (item) =>
+                                        item?.sequence !== rules?.sequence
+                                    );
+                                  onChange('segmentRules', newSegmentRules);
+                                }}
+                              />
+                            )}
+                          </div>
+                          {segmentDetailsState?.segmentRules?.length !==
+                            index + 1 && (
+                            <>
+                              <div className="segment-rules-hr-line" />
+                              <div
+                                style={{
+                                  alignSelf: 'center',
+                                  ...globalStyles.mB10,
+                                }}
+                              >
+                                <ZoSelect
+                                  title=""
+                                  value={
+                                    rules?.groupOperator &&
+                                    !_.isEmpty(rules?.groupOperator)
+                                      ? rules?.groupOperator
+                                      : 'AND'
+                                  }
+                                  options={[
+                                    { label: 'AND', value: 'AND' },
+                                    { label: 'OR', value: 'OR' },
+                                  ]}
+                                  placeholder=""
+                                  selectInputStyle={{
+                                    fontSize: '12px',
+                                    fontFamily: 'Segoe-UI-SemiBold',
+                                    paddingRight: '0px',
+                                    border: 'none',
+                                  }}
+                                  onSelectValue={(selctedValue) => {
+                                    const filteredSegments =
+                                      segmentDetailsState?.segmentRules?.map(
+                                        (item) => {
+                                          if (
+                                            item?.sequence === rules?.sequence
+                                          ) {
+                                            return {
+                                              ...item,
+                                              groupOperator: selctedValue,
+                                            };
+                                          } else {
+                                            return item;
+                                          }
+                                        }
+                                      );
+                                    onChange('segmentRules', filteredSegments);
+                                  }}
+                                  customInputStyle={{
+                                    width: '70px',
+                                    height: '36px',
+                                    marginTop: '-20px',
+                                    backgroundColor: '#F0F0F0',
+                                    borderRadius: '4px',
+                                    fontSize: '12px',
+                                    paddingRight: '0px',
+                                    border: 'none',
+                                    borderColor: 'transparent',
+                                    //@ts-ignore
+                                    '& .MuiSelect-select': {
+                                      paddingRight: '0px !important',
+                                      borderColor: 'transparent !important',
+                                    },
+                                    //@ts-ignore
+                                    '& .MuiOutlinedInput-input': {
+                                      paddingRight: '0px !important',
+                                    },
+                                  }}
+                                  fontSize={12}
+                                  required={true}
+                                />
+                              </div>
+
+                              {/* <div className="segment-rules-operator">
+                              <GetString
+                                text={rules?.groupOperator}
+                                fontSize="semi-bold"
+                                style={{ ...globalStyles.mR4 }}
+                              />
+                              <img src={SHARED_SVGS.ArrowDownDark} />
+                            </div> */}
+                            </>
+                          )}
+                        </>
+                      );
+                    })}
                     <div style={{ alignSelf: 'center' }}>
                       <Button
                         variant="outlined"

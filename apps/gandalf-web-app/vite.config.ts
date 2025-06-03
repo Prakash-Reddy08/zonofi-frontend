@@ -19,7 +19,9 @@ export default defineConfig({
 
   plugins: [
     svgr({
-      include: '**/*.svg',
+      svgrOptions: {
+        exportType: 'default',
+      },
     }),
     react(),
     nxViteTsPaths(),
@@ -29,8 +31,31 @@ export default defineConfig({
   // worker: {
   //  plugins: [ nxViteTsPaths() ],
   // },
+  resolve: {
+    alias: [
+      { find: /^react-native$/, replacement: 'react-native-web' },
+      { find: 'react-native-linear-gradient', replacement: 'react-native-web-linear-gradient' },
+      { find: 'react-native-localization', replacement: 'react-localization' },
+      { find: 'react-native-maps', replacement: 'react-native-web-maps' },
+      { find: 'victory-native', replacement: 'victory' },
+
+    ],
+  },
+
+  optimizeDeps: {
+    include: ['use-sync-external-store', 'use-sync-external-store/shim', 'react-redux',
+      'use-sync-external-store/with-selector', 'hoist-non-react-statics'
+    ],
+    exclude: ['react-native'],
+  },
 
   define: {
     'import.meta.vitest': undefined,
+    'process.env': JSON.stringify(
+      Object.fromEntries(
+        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
+      )
+    ),
+    __DEV__: process.env.NODE_ENV !== 'production',
   },
 });

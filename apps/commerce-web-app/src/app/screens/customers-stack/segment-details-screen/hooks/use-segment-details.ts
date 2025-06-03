@@ -9,6 +9,8 @@ import {
   getNavigateFunctions,
   useGetSegmentCustomersMutation,
   getSearchKey,
+  useGetSegmentFilterdCustomersMutation,
+  useGetSegmentCustomersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/shared';
 import _ from 'lodash';
@@ -46,7 +48,9 @@ export const useSegmentDetails = () => {
   const location = useLocation();
   const segmentId = location?.pathname?.includes('segments/')
     ? location?.pathname?.split('segments/')?.[1]
-    : location?.pathname?.includes('create') ? '' : location?.pathname?.split('segment/')?.[1];
+    : location?.pathname?.includes('create')
+    ? ''
+    : location?.pathname?.split('segment/')?.[1];
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -62,6 +66,11 @@ export const useSegmentDetails = () => {
   const [metricOptions, setMetricOptions] = useState<MetricOptions>({
     metricNames: [],
   });
+
+  const [getSegmentFilterdCustomers, getSegmentFilterdCustomersResponse] =
+    useGetSegmentFilterdCustomersMutation();
+  const [getSegmentCustomersFilter, segmentCustomersFilterResponse] =
+    useGetSegmentCustomersFiltersMutation();
 
   const fromSegmentCreation = _.isEmpty(segmentId);
 
@@ -79,6 +88,9 @@ export const useSegmentDetails = () => {
           metricPeriod: '',
           operator: '',
           metricValue: '',
+          metricName: '',
+          valueFrom: '',
+          valueTo: '',
           sequence: 1,
           groupOperator: 'AND',
         },
@@ -96,7 +108,7 @@ export const useSegmentDetails = () => {
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: pageSize,
-      segmentId: segmentId,
+      segmentIds: [segmentId],
       ...(searchKey ? { searchKey } : {}),
     });
   };
@@ -142,25 +154,24 @@ export const useSegmentDetails = () => {
     }
   }, [updateSegmentResponse]);
 
-
   const getMetricOperator = (val) => {
     switch (val) {
       case 'EQUAL':
-        return 'Equal to (=)'
+        return 'Equal to (=)';
       case 'GREATER':
-        return 'Greater Than(>)'
+        return 'Greater Than (>)';
       case 'LESS':
-        return 'Less Than(<)'
+        return 'Less Than (<)';
       case 'GREATER_EQUAL':
-        return 'Greater Than or Equal to (>=)'
+        return 'Greater Than or Equal to (>=)';
       case 'LESS_EQUAL':
-        return 'Less Than or Equal to (<=)'  
+        return 'Less Than or Equal to (<=)';
       case 'BETWEEN':
-        return 'In Between (-)'     
+        return 'In Between (-)';
       default:
         return '';
     }
-  }
+  };
 
   useEffect(() => {
     if (getAllMetricsReponse?.isSuccess && getAllMetricsReponse?.data) {
@@ -195,7 +206,21 @@ export const useSegmentDetails = () => {
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         workspaceId,
-        segmentRules: segmentDetailsState?.segmentRules,
+        segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
+          id: item.id,
+          metricId: item.metricId,
+          metricPeriod: item.metricPeriod,
+          operator: item.operator,
+          metricValue:
+            item?.metricValue && !_.isEmpty(item?.metricValue)
+              ? item?.metricValue
+              : item?.valueFrom,
+          ...(item.operator === 'BETWEEN'
+            ? { valueFrom: item?.metricValue }
+            : { metricValue: item?.metricValue }),
+          sequence: item?.sequence,
+          groupOperator: item.groupOperator,
+        })),
       },
     });
   };
@@ -218,7 +243,10 @@ export const useSegmentDetails = () => {
           segmentId,
           metricPeriod: item?.metricPeriod,
           operator: item?.operator,
-          metricValue: item?.metricValue,
+          metricValue:
+            item?.metricValue && !_.isEmpty(item?.metricValue)
+              ? item?.metricValue
+              : item?.valueFrom,
           sequence: item?.sequence,
           groupOperator: item?.groupOperator ?? 'AND',
           metricId: item?.metricId,
@@ -239,13 +267,16 @@ export const useSegmentDetails = () => {
             metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue: item?.metricValue,
+            metricName: metricOptions?.metricNames?.find(
+              (x) => x?.value === item?.metricId
+            )?.label,
             sequence: item?.sequence,
             groupOperator: item?.groupOperator ?? 'AND',
           })
         ),
       });
     }
-  }, [getSegmentByIdReponse]);
+  }, [getSegmentByIdReponse, metricOptions]);
 
   useEffect(() => {
     if (
@@ -259,7 +290,18 @@ export const useSegmentDetails = () => {
   }, [getSegmentCustomerResponse]);
 
   const getPrimaryButtonStatus = () => {
-    return true;
+    return (
+      !_.isEmpty(segmentDetailsState?.name) &&
+      !_.isEmpty(segmentDetailsState?.description) &&
+      segmentDetailsState?.segmentRules?.every(
+        (item) =>
+          !_.isEmpty(item?.metricId) &&
+          !_.isEmpty(item?.metricPeriod) &&
+          (!_.isEmpty(item?.metricValue) ||
+            (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
+          !_.isEmpty(item?.operator)
+      )
+    );
   };
 
   const onSelectPage = (pageSize: number) => {
@@ -315,6 +357,6 @@ export const useSegmentDetails = () => {
     handleKeyEnter,
     onClearSearch,
     isSearchEntered: searchText?.length > 0,
-    getMetricOperator
+    getMetricOperator,
   };
 };

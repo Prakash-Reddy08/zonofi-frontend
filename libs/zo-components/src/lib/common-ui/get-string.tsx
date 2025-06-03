@@ -10,7 +10,7 @@ interface getStringProps {
   showTextUnderLine?: boolean;
   onClick?: () => void;
   className?: string;
-  icon?: any;
+  Icon?: any;
   isTextCentered?: boolean;
   size?: number;
 }
@@ -26,7 +26,7 @@ export const GetString: React.FC<getStringProps> = ({
   showAvatar = false,
   showTextUnderLine = false,
   className,
-  icon: Icon = null,
+  Icon = null,
 }) => {
   const fontConfig =
     fontStyle === 'bold'
@@ -49,12 +49,13 @@ export const GetString: React.FC<getStringProps> = ({
       {Icon && typeof Icon === 'string' ? (
         <img alt="img" src={Icon} width={size} height={size} />
       ) : (
-        <Icon width={size} height={size} />
+        Icon && <Icon width={size} height={size} />
+
       )}
       <span
         style={{
           fontSize: fontSize || '14px',
-          color: fontColor || '#2E333C',
+          color: fontColor || '#000',
           overflowWrap: 'anywhere',
           // textTransform: 'capitalize',
           textDecoration: showTextUnderLine ? 'underline' : '',
