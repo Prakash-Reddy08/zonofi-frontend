@@ -8,6 +8,7 @@ const packageJson = require('../../package.json');
 const TerserPlugin = require('terser-webpack-plugin');
 const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
 const WebpackObfuscator = require('webpack-obfuscator');
+const HtmlReplacementPlugin = require('./webpack-html-replacement');
 
 // const BundleAnalyzerPlugin =
 //   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
@@ -48,6 +49,17 @@ module.exports = composePlugins(
         ),
         __DEV__: process.env.NODE_ENV !== 'production',
         'process.env.VERSION': JSON.stringify(packageJson.version),
+        'process.env.GTM_CONTAINER_ID': JSON.stringify(
+          process.env.GTM_CONTAINER_ID || 'GTM-TJWGDL6N'
+        ),
+      })
+    );
+
+    // Add HTML replacement plugin for GTM container ID
+    const gtmContainerId = process.env.GTM_CONTAINER_ID || 'GTM-TJWGDL6N';
+    config.plugins.push(
+      new HtmlReplacementPlugin({
+        gtmContainerId: gtmContainerId,
       })
     );
 
