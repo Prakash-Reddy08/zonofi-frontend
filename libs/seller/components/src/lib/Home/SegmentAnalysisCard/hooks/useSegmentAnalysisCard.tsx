@@ -245,7 +245,7 @@ export const useSegmentAnalysisCard = ({
     async (
       type: SegmentAnalysisEnum,
       drilldownBy?: { type: SegmentAnalysisEnum; id: string },
-      filters?: Record<string, any>
+      filters?: any
     ) => {
       let filteredData = { ...(filters || []) };
       appliedFiltersData
