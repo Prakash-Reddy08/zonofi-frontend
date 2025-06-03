@@ -589,6 +589,10 @@ export const MyAccount: React.FC = () => {
           selectedOrderAmount={selectedOrderAmount}
           setSelectedOrderAmount={setSelectedOrderAmount}
           totalAvaialbleCredits={accountBalance}
+          perOrderPrice={
+            getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+              ?.perOrderPrice || '20'
+          }
         />
         spaceName
         {paymentProcessing && <TopUpPaymentLoader />}
@@ -735,6 +739,10 @@ export const MyAccount: React.FC = () => {
             totalAvaialbleCredits={accountBalance}
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
+            perOrderPrice={
+              getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+                ?.perOrderPrice || '20'
+            }
           />
           {paymentProcessing && <TopUpPaymentLoader />}
           {paymentStatusModal && (
@@ -773,6 +781,10 @@ export const MyAccount: React.FC = () => {
             setAmount={setTopUpAmount}
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
+            perOrderPrice={
+              getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+                ?.perOrderPrice || '20'
+            }
           />
         </>
       ) : (

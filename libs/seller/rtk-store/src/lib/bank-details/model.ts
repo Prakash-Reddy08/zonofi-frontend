@@ -161,16 +161,29 @@ export interface Transaction {
   absoluteAmount: number;
   transactionType: string;
   balanceType: string;
-  additionalTransactionDetails: WhatsAppTransactionDetails | null;
+  additionalTransactionDetails: AdditionalTransactionDetails | null;
   expiresOn: string | null;
   transactionDate: string;
   closingBalance: number;
 }
 
-export interface WhatsAppTransactionDetails {
+export interface AdditionalTransactionDetails {
   ordersCount: string;
   transactionDate: string;
   workspaceId: string;
+  auth_conversation_charge: number;
+  auth_conversation_count: number;
+  date: string;
+  marketing_conversation_charge: number;
+  marketing_conversation_count: number;
+  projectId: number;
+  service_conversation_charge: number;
+  service_conversation_count: number;
+  total_conversation_charge: number;
+  total_conversation_count: number;
+  utility_conversation_charge: number;
+  utility_conversation_count: number;
+  whatsAppId: string;
 }
 
 export interface ConsumptionReport {

@@ -307,13 +307,17 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             </span>
             <span className="orderDetails">
               <span className="order">
-                <span className="dots">•</span>Orders: ₹20/order{' '}
+                <span className="dots">•</span>Orders:{' '}
+                {getFormattedAmount(
+                  Number(planAndSubscriptionDetails?.perOrderPrice || '20')
+                )}
+                /order
                 <Tooltip
                   title={`Orders: ${getFormattedAmount(
                     -1 * Number(orderConsumption?.amountSpent)
-                  )} •  ${`${
-                    planAndSubscriptionDetails?.perOrderPrice ?? '₹20'
-                  }/order`}`}
+                  )} •  ${`${getFormattedAmount(
+                    Number(planAndSubscriptionDetails?.perOrderPrice || '20')
+                  )}/order`}`}
                   arrow
                 >
                   <img width={20} height={20} src={SVGS.InfoIcon} />
@@ -322,7 +326,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             </span>
             <span className="serviceDetails">
               <span className="service">
-                <span className="dots">•</span>Service: ₹4/message{' '}
+                <span className="dots">•</span>Service: No Charge/message{' '}
                 <Tooltip
                   title={`Service: ${getFormattedAmount(
                     Number(

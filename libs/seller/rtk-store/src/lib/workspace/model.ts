@@ -293,7 +293,7 @@ export interface PlanAndSubscriptionDetails {
   email: string;
   subscription: Subscription;
   addons: BillingPlanAddon[];
-  perOrderPrice: any;
+  perOrderPrice: string;
 }
 
 export interface Subscription {
