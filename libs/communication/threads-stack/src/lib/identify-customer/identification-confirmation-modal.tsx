@@ -83,8 +83,8 @@ export const IdentificationConfirmationModal: React.FC<
           </div>
           <SHARED_SVGS.CloseFilled
             color="#DD360C"
-            height={18}
-            width={18}
+            height={24}
+            width={24}
             onClick={onClose}
           />
         </div>
