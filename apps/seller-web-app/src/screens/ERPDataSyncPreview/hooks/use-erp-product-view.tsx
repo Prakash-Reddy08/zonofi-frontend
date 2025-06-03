@@ -738,6 +738,7 @@ export const useErpProductView = (
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    updateProcessingStatusAPIResponse,
   ]);
 
   useEffect(() => {
