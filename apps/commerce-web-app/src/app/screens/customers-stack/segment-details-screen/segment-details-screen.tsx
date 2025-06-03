@@ -215,7 +215,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                   width: '380px',
                 }}
               />
-            ) : segmentCustomersData?.data?.length === 0 ||
+            ) : (segmentCustomersData?.data?.length === 0 &&
+                _.isUndefined(segmentFilterdCustomerData?.data)) ||
               segmentFilterdCustomerData?.data?.length === 0 ||
               (_.isUndefined(segmentCustomersData?.data) &&
                 _.isUndefined(segmentFilterdCustomerData?.data)) ? (
@@ -390,10 +391,6 @@ export const SegmentDetailsScreen: React.FC = () => {
                   {}
                   <div className="segment-rules-container">
                     {segmentDetailsState?.segmentRules?.map((rules, index) => {
-                      const seletedMatricName =
-                        metricOptions?.metricNames?.find(
-                          (x) => x?.value === rules?.metricId
-                        )?.label;
                       return (
                         <>
                           <div className="segment-rules-item">
