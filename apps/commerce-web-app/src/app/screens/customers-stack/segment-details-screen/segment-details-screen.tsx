@@ -216,7 +216,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                 }}
               />
             ) : segmentCustomersData?.data?.length === 0 ||
-              segmentFilterdCustomerData?.data?.length === 0 ? (
+              segmentFilterdCustomerData?.data?.length === 0 ||
+              (_.isUndefined(segmentCustomersData?.data) &&
+                _.isUndefined(segmentFilterdCustomerData?.data)) ? (
               segmentCustomersData?.data?.length === 0 ||
               segmentFilterdCustomerData?.data?.length === 0 ? (
                 <EmptyViewNew
