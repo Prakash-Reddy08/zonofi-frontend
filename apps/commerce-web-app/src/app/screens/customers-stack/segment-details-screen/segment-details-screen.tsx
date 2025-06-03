@@ -135,7 +135,8 @@ export const SegmentDetailsScreen: React.FC = () => {
             ];
       return {
         customerName: {
-          companyName: item?.customerName,
+          customerName: item?.customerName || 'N/A',
+          companyName: item?.customerFirmName,
           profilePic: undefined,
           status: '',
           onClick: () => {},

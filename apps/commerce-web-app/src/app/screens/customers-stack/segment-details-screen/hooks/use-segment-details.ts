@@ -154,7 +154,7 @@ export const useSegmentDetails = () => {
     // if (!_.isEmpty(segmentId)) {
     //   fetchSegmentCustomers();
     // } else {
-      fetchFilteredSegmentCustomers();
+    fetchFilteredSegmentCustomers();
     // }
   }, [pageNo, pageSize, appliedSiftFilters]);
 
@@ -383,6 +383,23 @@ export const useSegmentDetails = () => {
           period: Number(item?.metricPeriod),
         })),
       });
+      getSegmentCustomersFilter({
+        sellerWorkspaceId: workspaceId,
+        rules: segmentRules?.map((item, index) => ({
+          ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+          sourceColumn: getAllMetricsReponse?.data?.find(
+            (x) => x?.id === item?.metricId
+          )?.sourceColumn,
+          operator: item?.operator,
+          value:
+            item?.operator === 'BETWEEN'
+              ? //@ts-ignore
+                [Number(item?.valueFrom), Number(item?.valueTo)]
+              : Number(item?.metricValue),
+          period: Number(item?.metricPeriod),
+        })),
+        filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
+      });
     }
   }, [getSegmentByIdReponse, metricOptions]);
 
@@ -451,13 +468,13 @@ export const useSegmentDetails = () => {
 
   const handleKeyEnter = () => {
     if (searchText?.length > 0) {
-      fetchFilteredSegmentCustomers(searchText)
+      fetchFilteredSegmentCustomers(searchText);
       // fetchSegmentCustomers(searchText);
     }
   };
 
   const onClearSearch = () => {
-    fetchFilteredSegmentCustomers()
+    fetchFilteredSegmentCustomers();
     // fetchSegmentCustomers();
   };
 
