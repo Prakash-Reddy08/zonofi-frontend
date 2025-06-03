@@ -190,7 +190,7 @@ const AppNavigator: React.FC = () => {
   }, [fetchWorkspacesRes]);
 
   useEffect(() => {
-    if (token) {
+    if (token && encodedData) {
       callBaseApis();
     }
   }, [token]);
