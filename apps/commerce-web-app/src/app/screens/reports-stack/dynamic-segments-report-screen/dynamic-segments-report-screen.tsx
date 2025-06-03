@@ -103,6 +103,7 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
             <AllInclusiveTable
               data={getData(data) || []}
               columns={columns}
+              overrideCellWidth={true}
               wrapperClassName="dynamic-segments-table"
             />
           </div>
