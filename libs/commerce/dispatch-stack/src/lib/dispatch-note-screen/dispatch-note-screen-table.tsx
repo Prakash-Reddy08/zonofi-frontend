@@ -100,36 +100,6 @@ export const DispatchNoteTableScreen = () => {
     }));
   };
 
-  // const CreatePriceList = () => {
-  //   return (
-  //     <div className="create-dispatch">
-  //       <div
-  //         className="create-dispatch-height"
-  //         onClick={() => actionPress(ChatActionType.CREATE_DISPATCH_NOTES)}
-  //       >
-  //         <div className="create-dispatch-button">
-  //           <img
-  //             alt="add-circle"
-  //             src={SHARED_SVGS.AddCircle}
-  //             width="12px"
-  //             height="12px"
-  //             style={{ marginTop: '2px' }}
-  //           />
-  //           <span
-  //             style={{
-  //               fontSize: '16px',
-  //               lineHeight: '16px',
-  //               ...theme.fontConfig.semiBold,
-  //               color: '#33A7E8',
-  //             }}
-  //           >
-  //             Create Dispatch
-  //           </span>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   );
-  // };
   return (
     <div
       style={{

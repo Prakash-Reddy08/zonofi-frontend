@@ -28,12 +28,14 @@ export interface SchemeDetailsDrawerProps {
   open: boolean;
   schemeId: number;
   onClose: () => void;
+  onClickEdit?: (id: number) => any;
 }
 
 export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   open,
   schemeId,
   onClose,
+  onClickEdit,
 }) => {
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsListMutation();
@@ -159,6 +161,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     }
   }, [principalWorkspaceDetails?.sellerId, schemeId]);
 
+  
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -205,8 +208,9 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           <>
             <SchemeDrawerHeader
               closeDrawer={onClose}
-              schemeName={response?.data?.promotionCode}
+              schemeName={response?.data?.name}
               schemeDetails={response?.data}
+              editScheme={onClickEdit}
             />
             <div
               style={{

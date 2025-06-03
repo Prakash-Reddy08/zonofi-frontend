@@ -30,6 +30,9 @@ export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
+    const baseUrl = getConfigValue('API_ENDPOINT');
+    const environmentVariables = process.env;
+    console.log('prepareHeaders in rtkstorebase',baseUrl, headers, 'environmentVariables', environmentVariables);
     const accessToken = getToken(store.getState());
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);

@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
 import { ThemeContext } from '@zonofi/shared';
@@ -26,6 +26,9 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const [total, setTotal] = useState<number>(0);
+
   const {
     planAndSubscriptionDetails,
     accountBalance,
@@ -36,9 +39,30 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
     return {
       ...data,
-      accountBalance: [data?.accountBalance],
+      accountBalance: Number(data?.accountBalance?.balance),
     };
-  }, [getCreditAndBillilngAPIResponse.data]);
+  }, [getCreditAndBillilngAPIResponse]);
+
+  const consumptionAmountsList = useMemo(() => {
+    const totalAmount = Number(messageConsumption?.total_charge);
+    const utilityAmount = Number(
+      messageConsumption?.total_utility_conversation_charge
+    );
+    const serviceAmount = Number(
+      messageConsumption?.total_service_conversation_charge
+    );
+    const orderAmount = -1 * Number(orderConsumption?.amountSpent);
+    const marketingAmount = Number(
+      messageConsumption?.total_marketing_conversation_charge
+    );
+    return [
+      { amount: utilityAmount, color: '#8C3CFF' },
+      { amount: marketingAmount, color: '#2ABB7F' },
+      { amount: orderAmount, color: '#FFAB00' },
+      { amount: serviceAmount, color: '#0067FF' },
+      { amount: totalAmount, color: '#D9D9D9' },
+    ];
+  }, [messageConsumption, orderConsumption]);
 
   console.log(
     'plan47',
@@ -46,7 +70,8 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
     planAndSubscriptionDetails,
     accountBalance,
     messageConsumption,
-    orderConsumption
+    orderConsumption,
+    consumptionAmountsList
   );
 
   return (
@@ -66,10 +91,10 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </h3>
               <span>
                 Valid till{' '}
-                {planAndSubscriptionDetails?.subscription?.nextBillingAt
+                {planAndSubscriptionDetails?.subscription?.currentTermEndsAt
                   ? moment(
-                      planAndSubscriptionDetails?.subscription?.nextBillingAt ||
-                        ''
+                      planAndSubscriptionDetails?.subscription
+                        ?.currentTermEndsAt || ''
                     ).format('DD MMM YYYY')
                   : '-'}
               </span>
@@ -154,7 +179,15 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               <h3 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
                 Credits
               </h3>
-              <span>Plan credits valid till 31 Mar 2025</span>
+              <span>
+                Plan credits valid till{' '}
+                {planAndSubscriptionDetails?.subscription?.currentTermEndsAt
+                  ? moment(
+                      planAndSubscriptionDetails?.subscription
+                        ?.currentTermEndsAt || ''
+                    ).format('DD MMM YYYY')
+                  : '-'}
+              </span>
             </div>
           </div>
           {/* <Button
@@ -179,10 +212,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               className="price"
               style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             >
-              {getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.amount
-              )}
+              {getFormattedAmount(Number(accountBalance || 0))}
             </span>
           </span>
           <Button
@@ -194,129 +224,122 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             Top Up
           </Button>
         </div>
-        <div className="linearProgress message">
-          <span className="message_content">
-            <span className="left">Messages</span>
-            <span className="right">
-              Used{' '}
-              {`${getFormattedAmount(
-                Number(messageConsumption?.total_charge)
-              )}/${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.totalCredit
-              )}`}
-            </span>
-          </span>
-          <LinearProgress
-            variant="determinate"
-            value={
-              (Number(messageConsumption?.total_charge) /
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.totalCredit) *
-              100
-            }
-            sx={{
-              height: '8px',
-              borderRadius: '30px',
-              width: '100%',
-              [`&.MuiLinearProgress-colorPrimary`]: {
-                backgroundColor: '#D9D9D9',
-              },
-              [`& .MuiLinearProgress-bar1Determinate`]: {
-                borderRadius: 5,
-                backgroundColor: '#8C3CFF',
-              },
-            }}
-          />
-          <span className="msgDetails">
-            <span className="utility">
-              <span className="dots">•</span>Utility:{' '}
-              <Tooltip
-                title={`Utility: ${getFormattedAmount(
-                  Number(messageConsumption?.total_utility_conversation_charge)
-                )} •  ${`${
-                  planAndSubscriptionDetails?.addons?.find(
-                    (x) => x?.name === 'Utility Messages '
-                  )?.price ?? 0
-                }/message`}`}
-                arrow
-              >
-                <img width={20} height={20} src={SVGS.InfoIcon} />
-              </Tooltip>
-            </span>{' '}
-            •
-            <span className="marketing">
-              <span className="dots">•</span>Marketing:{' '}
-              <Tooltip
-                title={`Marketing: ${getFormattedAmount(
+        <div className="linearProgress">
+          <div className="linearProgress-container">
+            <div className="linearProgress-container-title-holder">
+              <span className="linearProgress-container-title-holder-label">
+                Credits Usage
+              </span>
+              <span className="linearProgress-container-title-holder-usage">
+                Used{' '}
+                {getFormattedAmount(
+                  Number(messageConsumption?.total_charge) +
+                    Math.abs(Number(orderConsumption?.amountSpent))
+                )}
+                /
+                {getFormattedAmount(
                   Number(
-                    messageConsumption?.total_marketing_conversation_charge
+                    accountBalance + Number(messageConsumption?.total_charge)
                   )
-                )} •  ${`${
-                  planAndSubscriptionDetails?.addons?.find(
-                    (x) => x?.name === 'Maketing Messages'
-                  )?.price ?? 0
-                }/message`}`}
-                arrow
-              >
-                <img width={20} height={20} src={SVGS.InfoIcon} />
-              </Tooltip>
+                )}
+              </span>
+            </div>
+            <div className="linearProgress-container-bar">
+              {consumptionAmountsList.slice(0, -1).map((value, index, arr) => {
+                const percentage =
+                  (Math.abs(Number(value?.amount)) /
+                    (Number(accountBalance || 0) +
+                      Number(messageConsumption?.total_charge) +
+                      -1 * Number(orderConsumption?.amountSpent))) *
+                  100;
+                console.log(percentage, 'return the percentage');
+                return (
+                  <div
+                    key={index}
+                    className="rupee-segment"
+                    style={{
+                      width: `${percentage}%`,
+                      backgroundColor: value?.color,
+                    }}
+                    title={value?.amount?.toString()}
+                  />
+                );
+              })}
+            </div>
+          </div>
+          <div className="consumption-details-container">
+            <span className="msgDetails">
+              <span className="utility">
+                <span className="dots">•</span>Utility: ₹0.12/message{' '}
+                <Tooltip
+                  title={`Utility: ${getFormattedAmount(
+                    Number(
+                      messageConsumption?.total_utility_conversation_charge
+                    )
+                  )} •  ${`${
+                    planAndSubscriptionDetails?.addons?.find(
+                      (x) => x?.name === 'Utility Messages '
+                    )?.price ?? '₹0.12'
+                  }/message`}`}
+                  arrow
+                >
+                  <img width={20} height={20} src={SVGS.InfoIcon} />
+                </Tooltip>
+              </span>{' '}
+              •
+              <span className="marketing">
+                <span className="dots">•</span>Marketing: ₹0.88/message{' '}
+                <Tooltip
+                  title={`Marketing: ${getFormattedAmount(
+                    Number(
+                      messageConsumption?.total_marketing_conversation_charge
+                    )
+                  )} •  ${`${
+                    planAndSubscriptionDetails?.addons?.find(
+                      (x) => x?.name === 'Maketing Messages'
+                    )?.price ?? '₹0.88'
+                  }/message`}`}
+                  arrow
+                >
+                  <img width={20} height={20} src={SVGS.InfoIcon} />
+                </Tooltip>
+              </span>
             </span>
-          </span>
-
-          <span className="message_content">
-            <span className="left">Orders test</span>
-            <span className="right">
-              {' '}
-              Used{' '}
-              {`${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
-                  ?.totalCredit -
-                  accountBalance?.find((x) => x?.balanceType === 'transactions')
-                    ?.amount
-              )}/${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
-                  ?.totalCredit
-              )}`}
+            <span className="orderDetails">
+              <span className="order">
+                <span className="dots">•</span>Orders: ₹20/order{' '}
+                <Tooltip
+                  title={`Orders: ${getFormattedAmount(
+                    -1 * Number(orderConsumption?.amountSpent)
+                  )} •  ${`${
+                    planAndSubscriptionDetails?.perOrderPrice ?? '₹20'
+                  }/order`}`}
+                  arrow
+                >
+                  <img width={20} height={20} src={SVGS.InfoIcon} />
+                </Tooltip>
+              </span>
             </span>
-          </span>
-          <LinearProgress
-            variant="determinate"
-            value={
-              ((accountBalance?.find((x) => x?.balanceType === 'transactions')
-                ?.totalCredit -
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
-                  ?.amount) /
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
-                  ?.totalCredit) *
-              100
-            }
-            sx={{
-              height: '8px',
-              borderRadius: '30px',
-              width: '100%',
-              [`&.MuiLinearProgress-colorPrimary`]: {
-                backgroundColor: '#D9D9D9',
-              },
-              [`& .MuiLinearProgress-bar1Determinate`]: {
-                borderRadius: 5,
-                backgroundColor: '#D99100',
-              },
-            }}
-          />
-          <span className="orderPrice_sec">
-            <span className="order">
-              <span className="icon"></span>Orders received:{' '}
-              {`${orderConsumption?.totalOrderCount ?? 0}`}
-            </span>{' '}
-            •
-            <span className="price">
-              <span className="icon"></span>Price per order:{' '}
-              {`${getFormattedAmount(
-                Number(planAndSubscriptionDetails?.perOrderPrice) ?? 0
-              )}`}
+            <span className="serviceDetails">
+              <span className="service">
+                <span className="dots">•</span>Service: ₹4/message{' '}
+                <Tooltip
+                  title={`Service: ${getFormattedAmount(
+                    Number(
+                      messageConsumption?.total_marketing_conversation_charge
+                    )
+                  )} •  ${`${
+                    planAndSubscriptionDetails?.addons?.find(
+                      (x) => x?.name === 'Maketing Messages'
+                    )?.price ?? '₹4'
+                  }/message`}`}
+                  arrow
+                >
+                  <img width={20} height={20} src={SVGS.InfoIcon} />
+                </Tooltip>
+              </span>
             </span>
-          </span>
+          </div>
         </div>
       </div>
     </div>

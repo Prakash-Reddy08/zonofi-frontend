@@ -168,19 +168,9 @@ export interface Transaction {
 }
 
 export interface WhatsAppTransactionDetails {
-  date: string;
-  projectId: string;
-  whatsAppId: string;
-  auth_conversation_count: number;
-  auth_conversation_charge: number;
-  total_conversation_count: number;
-  total_conversation_charge: number;
-  service_conversation_count: number;
-  utility_conversation_count: number;
-  service_conversation_charge: number;
-  utility_conversation_charge: number;
-  marketing_conversation_count: number;
-  marketing_conversation_charge: number;
+  ordersCount: string;
+  transactionDate: string;
+  workspaceId: string;
 }
 
 export interface ConsumptionReport {
@@ -199,4 +189,5 @@ export interface ConsumptionReport {
 export interface OrderConsumptionReport {
   sellerWorkspaceId: string;
   totalOrderCount: string;
+  amountSpent: string;
 }

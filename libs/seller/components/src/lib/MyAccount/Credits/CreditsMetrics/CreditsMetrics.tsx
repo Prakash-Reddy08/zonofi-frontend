@@ -50,9 +50,10 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       },
       {
         title: 'Order Usage',
-        amount: '-',
+        amount:
+          -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent ?? 0),
         color: '#FFAB00',
-        message: '',
+        message: billingSummary?.perOrderPrice ?? '-',
         count: 0,
       },
       {
@@ -61,7 +62,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
           billingSummary?.consumptionReport
             ?.total_service_conversation_charge ?? '0'
         ),
-        message: '0.12',
+        message: '4',
         color: '#0067FF',
         count:
           billingSummary?.consumptionReport?.total_marketing_conversation_count,
@@ -89,7 +90,9 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
     let total = getTotalAmount;
     if (billingSummary?.Balance?.balance > 0) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      total += Number(billingSummary?.Balance?.balance);
+      total +=
+        Number(billingSummary?.Balance?.balance) +
+        Number(billingSummary?.consumptionReport?.total_charge);
     }
     setTotal(total);
   }, [billingSummary]);
@@ -123,7 +126,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
             </ZoTooltip>
           </span>
           <span className="credit-metrics-headers-balance">
-            ₹{billingSummary?.Balance?.balance}
+            {getFormattedAmount(Number(billingSummary?.Balance?.balance))}
           </span>
 
           <Button
@@ -171,54 +174,6 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
     );
   };
 
-  //   return (
-  //     <div
-  //       style={{
-  //         display: 'flex',
-  //         width: '100%',
-  //         justifyContent: 'space-between',
-  //         alignItems: 'center',
-  //       }}
-  //     >
-  //       <div
-  //         style={{
-  //           display: 'flex',
-  //           flexDirection: 'column',
-  //           flex: 1,
-  //           justifyContent: 'space-between',
-  //           alignItems: 'center',
-  //           borderRadius: '8px',
-  //           border: '1px solid #D9D9D9',
-  //           marginRight: '12px',
-  //           padding: '16px',
-  //           boxSizing: 'border-box',
-  //           gap: '24px',
-  //         }}
-  //       >
-  //         {renderMessageMetricHeaders()}
-  //         {renderMessageMetricProgress()}
-  //       </div>
-  //       {/* <div
-  //         style={{
-  //           display: 'flex',
-  //           flexDirection: 'column',
-  //           flex: 1,
-  //           justifyContent: 'space-between',
-  //           alignItems: 'center',
-  //           borderRadius: '8px',
-  //           border: '1px solid #D9D9D9',
-  //           marginRight: '12px',
-  //           padding: '16px',
-  //           boxSizing: 'border-box',
-  //           gap: '24px',
-  //         }}
-  //       >
-  //         {renderOrderMetricHeaders()}
-  //         {renderOrderMetricProgress()}
-  //       </div> */}
-  //     </div>
-  //   );
-  // };
   return (
     <div
       style={{

@@ -18,6 +18,13 @@ import {
 import { Button } from '../button/button';
 import _ from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';
+import { Tooltip } from 'react-bootstrap';
+import { SVGS } from '@zonofi/commerce-design-system';
+import moment from 'moment';
+import './offer-tooltip.scss';
+import { getToolTip } from '../tool-tip/tool-tip';
+import { BorderDotStyle } from '../border-dot-styles';
+
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
@@ -38,9 +45,86 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
+  const [schemeData, setSchemeData] = useState({
+    id: 0,
+    promotionType: '',
+    promotionCode: '',
+    ptr: 0,
+    startsAt: '',
+    endsAt: '',
+    slabs: [],
+  });
+
+  const extractValuesFromSlabs = (slabs) =>
+    slabs
+      ?.map((slab) => {
+        const args = slab.args.reduce(
+          (acc, { name, value }) => ({ ...acc, [name]: value }),
+          {}
+        );
+
+        if (slab.code === 'buy_x_get_y_free') {
+          return [args.qtyXFrom, args.qtyXTo, args.qtyY];
+        } else if (slab.code === 'contains_products') {
+          return [args.minimumQty, args.maximumQty, args.discount];
+        }
+
+        return null;
+      })
+      .filter(Boolean);
 
   const offerApplied = variant === 'Offer Applied';
   const offerMissed = variant === 'Offer Missed';
+
+  React.useEffect(() => {
+    if (schemeResponse?.isSuccess) {
+      const schemeResponseData = schemeResponse?.data;
+      setSchemeData({
+        id: schemeResponseData?.id,
+
+        promotionType: schemeResponseData?.promotionType ?? '-',
+        promotionCode: schemeResponseData?.promotionCode ?? '-',
+        ptr: schemeResponseData?.ptr,
+        startsAt: schemeResponseData?.startsAt,
+        endsAt: schemeResponseData?.endsAt,
+        slabs: schemeResponseData?.slabs ?? [],
+      });
+    }
+  }, [schemeResponse]);
+  const updatedSlabs = extractValuesFromSlabs(schemeData?.slabs);
+
+  const schemeDetailsListArr: any[] = [
+    {
+      label: 'Scheme Type',
+      value:
+        schemeData?.promotionType === 'buy_x_get_y_free'
+          ? 'Free Product'
+          : schemeData?.promotionType
+          ? 'Discount'
+          : '-',
+      color:
+        schemeData?.promotionType === 'buy_x_get_y_free'
+          ? '#28a745'
+          : schemeData?.promotionType
+          ? '#f08943'
+          : '',
+      icon: schemeData?.promotionType ? (
+        <img src={SVGS?.Free} alt="scheme-type" />
+      ) : (
+        ''
+      ),
+    },
+    {
+      label: 'Scheme Code',
+      value: schemeData?.promotionCode ? schemeData?.promotionCode : '-',
+    },
+    {
+      label: 'Buying Price',
+      value: schemeData?.ptr
+        ? `₹ ${(Number(schemeData?.ptr) / 100).toFixed(2)}`
+        : '-',
+    },
+  ];
 
   const tagStyle = {
     text: offerApplied
@@ -81,87 +165,74 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   }, [promotionId, sellerWorkspaceId, highlight]);
 
   const offerAppliedView = () => (
-    <>
-      <Text
-        style={[
-          { ...theme.fontConfig.bold, color: theme.text.primary },
-          { fontSize: 12, paddingVertical: 16 },
-        ]}
-      >
-        {schemeResponse.data?.title}
-      </Text>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <View style={{ marginLeft: -10 }}>
-          <DetailsItem
-            heading="Scheme Code"
-            value={schemeResponse.data?.id ?? ''}
-            headingColor={theme.text.primary}
-            headingFontSize={10}
-            valueFontSize={12}
-          />
-          <DetailsItem
-            heading="PTS"
-            value={getFormattedAmount((schemeResponse?.data?.pts ?? 0) / 100)}
-            headingColor={theme.text.primary}
-            headingFontSize={10}
-            valueFontSize={12}
-          />
-          <DetailsItem
-            heading="Min Qty"
-            value={
-              schemeResponse.data?.minimumQty ??
-              !_.isEmpty(schemeResponse.data?.slabs)
-                ? schemeResponse.data?.slabs[0]?.args[0].value
-                : '-'
-            }
-            headingColor={theme.text.primary}
-            headingFontSize={10}
-            valueFontSize={12}
-          />
-        </View>
-        <View>
-          <DetailsItem
-            heading="SKU Code"
-            value={
-              schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
-                ? schemeResponse.data.skusX
-                : schemeResponse.data?.sku
-            }
-            headingColor={theme.text.primary}
-            headingFontSize={10}
-            valueFontSize={12}
-          />
-          <DetailsItem
-            heading={
-              schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
-                ? 'Free Qty'
-                : 'Discount'
-            }
-            value={
-              schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
-                ? schemeResponse.data?.qtyY
-                : `${schemeResponse.data?.discountPercentage ?? 0}%`
-            }
-            headingColor={theme.text.primary}
-            headingFontSize={10}
-            valueFontSize={12}
-          />
-          <DetailsItem
-            heading="Max Qty"
-            value={schemeResponse.data?.maximumQty}
-            headingColor={theme.text.primary}
-            headingFontSize={10}
-            valueFontSize={12}
-          />
-        </View>
-      </View>
-    </>
+    <div className="scheme-details-popup-container">
+      {schemeData?.promotionCode && (
+        <span className="scheme-details-popup-container-title">
+          <span>{schemeData?.promotionCode}</span>
+          <span> {schemeData && getToolTip(schemeData)}</span>
+        </span>
+      )}
+
+      <div className="scheme-details-popup-container-list">
+        {schemeDetailsListArr.map(({ label, value, color, icon }) => (
+          <div className="scheme-details-popup-container-row" key={label}>
+            <span className="scheme-details-popup-container-label">
+              {label}
+            </span>
+            <span
+              className="scheme-details-popup-container-value"
+              style={{ color: color || '#262626' }}
+            >
+              <span>{value ?? '-'}</span>
+
+              {icon && (
+                <span className="scheme-details-popup-container-icon">
+                  {icon}
+                </span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div>
+        <span className="scheme-details-popup-container-label">Validity</span>
+        <span
+          className="scheme-details-popup-container-value"
+          style={{ color: '#262626' }}
+        >
+          {moment(schemeData?.startsAt).format('DD/MM/YYYY h:mm A')} -
+          {moment(schemeData?.endsAt).format('DD/MM/YYYY h:mm A')}
+        </span>
+      </div>
+      {<BorderDotStyle />}
+      <div className="slabs-container">
+        <span className="scheme-details-popup-container-label">Slabs</span>
+        {updatedSlabs?.map((each) => {
+          return (
+            <div className="each-container-ele">
+              <div className="each-container-ele-qty">
+                <span className="each-container-ele-qty-heading">Min Qty</span>
+                <span className="each-container-ele-qty-details">
+                  {each?.[0] ?? ''}
+                </span>
+              </div>
+              <div className="each-container-ele-qty">
+                <span className="each-container-ele-qty-heading">Max Qty</span>
+                <span className="each-container-ele-qty-details">
+                  {each?.[1] ?? ''}
+                </span>
+              </div>
+              <div className="each-container-ele-qty">
+                <span className="each-container-ele-qty-heading">Free Qty</span>
+                <span className="each-container-ele-qty-details">
+                  {each?.[2] ?? ''}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 
   const offerNotAppliedView = () => (
@@ -199,7 +270,9 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         { backgroundColor: theme.primary },
         {
           padding: 16,
-          maxWidth: 250,
+          width: 390,
+          maxWidth: 390,
+          gap: 8,
         },
       ]}
     >
@@ -207,7 +280,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         <View
           style={{
             width: 200,
-            height: 300,
+            height: 200,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -215,23 +288,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           <LoadingSpinner size={'small'} />
         </View>
       ) : (
-        <>
-          <Text
-            style={[
-              { ...theme.fontConfig.bold, color: theme.filter.text },
-              { letterSpacing: 1, fontSize: 10 },
-            ]}
-          >
-            {offerMissed
-              ? 'WARNING'
-              : `SCHEME APPLIED - ${
-                  schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
-                    ? 'FREE PRODUCT'
-                    : 'DISCOUNT'
-                }`}
-          </Text>
-          {offerMissed ? offerNotAppliedView() : offerAppliedView()}
-        </>
+        // eslint-disable-next-line react/jsx-no-useless-fragment
+        <>{offerMissed ? offerNotAppliedView() : offerAppliedView()}</>
       )}
     </View>
   );

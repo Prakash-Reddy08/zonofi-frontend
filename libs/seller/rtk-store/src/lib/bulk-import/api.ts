@@ -383,6 +383,24 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    updateProcessingStatus: builder.mutation<
+      any,
+      {
+        uploadBatchId: string;
+        params: {
+          entity: string;
+          selectAll: boolean;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/uploadbatch/processing-status/${arg?.uploadBatchId}`,
+          method: 'PUT',
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -406,4 +424,5 @@ export const {
   useGenerateCredentialsMutation,
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
+  useUpdateProcessingStatusMutation,
 } = bulkImportApi;

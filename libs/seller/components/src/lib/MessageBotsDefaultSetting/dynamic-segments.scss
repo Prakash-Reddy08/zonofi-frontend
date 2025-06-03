@@ -22,6 +22,7 @@
     border: 1px solid #d9d9d9;
     border-radius: 12px;
     gap: 12px;
+    overflow: hidden;
     &-segments {
       flex: 1;
       overflow-y: scroll;
@@ -40,4 +41,9 @@
       }
     }
   }
+}
+.dynamic-segment-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

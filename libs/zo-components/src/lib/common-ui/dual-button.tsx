@@ -134,7 +134,7 @@ export const DualButton = (props: DualButtonProps) => {
       {secondary && (
         <Button
           onClick={() => secondary?.onClick()}
-          className="primary-font-regular"
+          className={`${primary?.font ? font : 'primary-font-regular'}`}
           style={{
             fontSize: secondary.fontSize || '14px',
             color: secondary.fontColor || 'white',

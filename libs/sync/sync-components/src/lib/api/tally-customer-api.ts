@@ -4,6 +4,7 @@ import {
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
 import { toast } from 'react-toastify';
+import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
 
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
@@ -20,11 +21,15 @@ export const TallyCustomerAPI = async ({
   fromDate,
   toDate,
 }: TallyCustomerAPIProps) => {
-console.log('TallyCustomerAPIcalled');  
+  console.log('TallyCustomerAPIcalled');
   let customerGroupsResponse = null;
   let customersResponse = null;
   let groupNames = null;
-  if (CUSTOMER_ALTERID && CUSTOMER_ALTERID !== undefined && CUSTOMER_ALTERID > "0" ) {
+  if (
+    CUSTOMER_ALTERID &&
+    CUSTOMER_ALTERID !== undefined &&
+    CUSTOMER_ALTERID > '0'
+  ) {
     console.log(
       'Request Payload Customers Group: ',
       tallyCustomersGroupRequestPayload
@@ -34,10 +39,10 @@ console.log('TallyCustomerAPIcalled');
       hostname,
       xmlReqData: tallyCustomersGroupRequestPayload,
     });
-    console.log('customerGroupsResponse',customerGroupsResponse);
+    console.log('customerGroupsResponse', customerGroupsResponse);
 
     groupNames = await extractGroupNames(customerGroupsResponse);
-    console.log('groupNames',groupNames);
+    console.log('groupNames', groupNames);
 
     console.log(
       'Request Payload Customers(Ledger): ',
@@ -47,7 +52,7 @@ console.log('TallyCustomerAPIcalled');
     customersResponse = await window.electron.getCustomers({
       hostname,
       xmlReqData: getTallyCustomersWithAlterId(CUSTOMER_ALTERID),
-      workspaceId, 
+      workspaceId,
     });
   } else {
     console.log(
@@ -76,7 +81,10 @@ console.log('TallyCustomerAPIcalled');
       xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate),
       workspaceId,
     });
-    console.log('customersResponse: ', customersResponse);
+    if (customersResponse) {
+      customersResponse = await replaceXmlSpecialCharacters(customersResponse);
+    }
+    console.log('customersResponseAfter Replacement: ', customersResponse);
   }
 
   return {

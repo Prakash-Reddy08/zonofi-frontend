@@ -92,11 +92,10 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         <Button
           variant="outlined"
           startIcon={
-            <img
-              src={SHARED_SVGS.AddCircleIconBlue}
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               width={18}
               height={18}
-              alt=""
             />
           }
           endIcon={

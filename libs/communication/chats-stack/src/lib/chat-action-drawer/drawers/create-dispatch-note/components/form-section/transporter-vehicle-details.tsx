@@ -80,12 +80,9 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
     // setTranspostVehicle({ status: success, msg: error || '' });
 
     // if (success) {
-      onChange(
-        'vehicleNumber',
-        vechileNumber || dispatchNoteData.vehicleNumber
-      );
+    onChange('vehicleNumber', vechileNumber || dispatchNoteData.vehicleNumber);
     // } else if (dispatchNoteData.vehicleNumber) {
-      // onChange('vehicleNumber', '');
+    // onChange('vehicleNumber', '');
     // }
   }, [vechileNumber]);
 
@@ -98,7 +95,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
       dispatchNoteData;
     if (transporterName || vehicleNumber || driverName || driverPhoneNumber) {
       setTransporterVehicleDetails(true);
-    } 
+    }
     // else {
     //   setTransporterVehicleDetails(false);
     // }
@@ -209,7 +206,9 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
                 ? 'Please enter valid phone number'
                 : ''
             }
-            startAdornment={getImageIcon(SHARED_SVGS.PhoneIcon)}
+            startAdornment={
+              <SHARED_SVGS.PhoneIcon color="#676769" height={20} width={20} />
+            }
             inputFieldProps={{
               style: styleInputContainer,
               value: dispatchNoteData.driverPhoneNumber,

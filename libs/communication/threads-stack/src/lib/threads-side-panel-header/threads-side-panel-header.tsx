@@ -312,13 +312,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                         ...theme.fontConfig.regular,
                       }}
                     >
-                      <img
-                        src={SHARED_SVGS.AddMember}
+                      <SHARED_SVGS.AddMember
                         width={27}
                         height={27}
                         style={{ marginRight: 6 }}
-                        alt="assignTeam"
-                      />{' '}
+                        color="#808285"
+                      />
                       Assign Team Members
                     </MenuItem>
                     <MenuItem

@@ -5,6 +5,7 @@ import {
 } from '../helpers/tally-voucher-customer-payload';
 import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
 import moment from 'moment';
+import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -24,8 +25,8 @@ export const TallyVoucherCustomersAPI = async ({
   let voucherCustomerGroupsResponse = null;
   let groupNames = null;
 
-  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD'); 
-  console.log('newFromDate',newFromDate);
+  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
+  console.log('newFromDate', newFromDate);
   //@ts-ignore
   voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
     hostname,
@@ -37,15 +38,29 @@ export const TallyVoucherCustomersAPI = async ({
   groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
   console.log(
     'Request Payload VoucherCustomers(Ledger): ',
-    getTallyVoucherCustomer(newFromDate,VOUCHERS_CUSTOMERS_ALTERID)
+    getTallyVoucherCustomer(newFromDate, VOUCHERS_CUSTOMERS_ALTERID)
   );
 
   //@ts-ignore
   VoucherCustomersResponse = await window.electron.getTallyVoucherCustomers({
     hostname,
-    xmlReqData: getTallyVoucherCustomer(newFromDate, VOUCHERS_CUSTOMERS_ALTERID),
+    xmlReqData: getTallyVoucherCustomer(
+      newFromDate,
+      VOUCHERS_CUSTOMERS_ALTERID
+    ),
     workspaceId,
   });
+  if (VoucherCustomersResponse) {
+    VoucherCustomersResponse = await replaceXmlSpecialCharacters(
+      VoucherCustomersResponse
+    );
+  }
+  console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
+  if (VoucherCustomersResponse) {
+    VoucherCustomersResponse = await replaceXmlSpecialCharacters(
+      VoucherCustomersResponse
+    );
+  }
 
   return {
     voucherCustomerGroupsResponse,

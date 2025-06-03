@@ -407,6 +407,7 @@ export interface CustomerData {
   sellerWorkspaceId: string;
   inviteId: string;
   city: string;
+  grossCreditLimit?: number;
   totalDebit: number;
   totalCredit: number;
   outStandingBalance: number;
@@ -1051,6 +1052,7 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
+  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {
@@ -1389,4 +1391,22 @@ export interface OutputCfa {
   salesOrg: string;
   cfaCode: string;
   divisionCodes: { code: string }[];
+}
+
+export interface OutstandingCustomersResponse {
+  inviteid: string;
+  customername: string;
+  customerfirmname: string;
+  outstandingamount: string;
+  sellerworkspaceid: string;
+}
+
+export interface OutstandingCustomerRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerIds: string[];
+    sellerworkspaceid: string;
+  };
 }
