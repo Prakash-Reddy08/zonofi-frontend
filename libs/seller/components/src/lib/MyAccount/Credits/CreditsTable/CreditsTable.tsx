@@ -174,7 +174,11 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     return billingSummary?.transactionList?.map((item) => {
       return {
         type: typeObject[item?.transactionType],
-        count: item?.additionalTransactionDetails?.ordersCount ?? '-',
+        count:
+          item?.transactionType === 'SPENT_ON_WHATSAPP'
+            ? item?.additionalTransactionDetails?.total_conversation_count ??
+              '-'
+            : item?.additionalTransactionDetails?.ordersCount ?? '-',
         credit: (
           <div
             style={{ textAlign: 'right', color: '#2ABB7F' }}
