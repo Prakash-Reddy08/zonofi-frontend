@@ -2,7 +2,6 @@ export * from './button-dropdown/button-dropdown';
 export * from './cfa-selection-modal/cfa-selection-modal';
 export * from './confirmation-modal/confirmation-modal';
 export * from './delete-warning-modal/delete-warning-modal';
-export * from './details-section/details-section';
 export * from './details-summary-wrapper/details-summary-wrapper';
 export * from './download-button/download-button';
 export * from './head-division-drop-down/head-division-drop-down';

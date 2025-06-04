@@ -102,10 +102,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
           <div className="top_sec">
             <span className="left">
               <span className="title primary-font-semibold">
-                Top up order credits
+                Top up credits
               </span>
               <span className="desc primary-font-regular">
-                As per your plan ₹{perOrderPrice || 20}/order is the rate
+                Top up with the desired amount
               </span>
             </span>
             <span className="right">
@@ -113,7 +113,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 {getFormattedAmount(Number(totalAvaialbleCredits))}
               </span>
               <span className="desc primary-font-regular">
-                Available Order Credits
+                Available Credits
               </span>
             </span>
           </div>

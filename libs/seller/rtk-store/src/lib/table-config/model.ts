@@ -439,7 +439,7 @@ export type CfaOrdersColumnKey =
   | 'cfa';
 
 export type PrincipalSchemesColumnKey =
-  // | 'schemeName'
+  | 'schemeName'
   | 'schemeCode'
   | 'status'
   // | 'skuCode'
@@ -1215,6 +1215,10 @@ export type DynamicSegmentsReportColumnKey =
 export type CustomerSegmentColumnKey =
   | 'sNo'
   | 'customerNameWithAvatar'
+  | 'totalOrders'
+  | 'totalPayments'
+  | 'outstandingAmount'
+  | 'totalPaymentsValue'
   | 'totalOrderValue'
   | 'avgOrderValue'
   | 'avgItemsPerOrder'

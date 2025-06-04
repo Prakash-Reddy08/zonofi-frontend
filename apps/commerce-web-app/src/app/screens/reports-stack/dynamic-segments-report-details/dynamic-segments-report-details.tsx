@@ -57,6 +57,8 @@ export const DynamicSegmentsReportDetails: React.FC = () => {
         pageSize={pageSize}
         sortBy={sortBy}
         sortDirection={sortDirection}
+        isBackEnabled={true}
+        isCalendarHidden={true}
       />
       <ReportsTableLayout>
         <div className="dynamic-segments-report-custom-header">

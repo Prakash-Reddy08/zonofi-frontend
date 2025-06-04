@@ -1,9 +1,10 @@
 import { View, Text } from 'react-native';
 import React, { useContext } from 'react';
-import { InfoTooltip, ThemeContext } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { I18nNamespace } from '@zonofi/i18n';
+import { InfoTooltip } from '../info-tooltip/info-tooltip';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export interface DetailsSectionProps {
   heading: string | JSX.Element;

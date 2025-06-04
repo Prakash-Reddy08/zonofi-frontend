@@ -4,10 +4,11 @@ export const principalSchemeConfig: Record<
   PrincipalSchemesColumnKey,
   ColumnConfig
 > = {
-  schemeCode: { name: 'Scheme Code', isHyperlink: true },
-  // schemeName: {
-  //   name: 'Scheme Name',
-  // },
+  schemeCode: { name: 'Scheme Code' },
+  schemeName: {
+    name: 'Scheme Name',
+    isHyperlink: true,
+  },
   status: { name: 'Status', field: 'toolTip' },
   // schemeType: { name: 'Scheme Type', field: 'textWithImage' },
   // skuCode: { name: 'SKU Code' },
