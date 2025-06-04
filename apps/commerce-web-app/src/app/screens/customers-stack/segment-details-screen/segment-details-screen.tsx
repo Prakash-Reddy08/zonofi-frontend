@@ -177,6 +177,13 @@ export const SegmentDetailsScreen: React.FC = () => {
                 pageSize: pageSize,
                 setPageSize: onSelectPage,
               }}
+              heading={{
+                text: `${
+                  segmentFilterdCustomerData?.data
+                    ? segmentFilterdCustomerData?.data?.length
+                    : 0
+                } Customers`,
+              }}
               filter={{
                 listInputItemOptions: [
                   ListInputItemOptions.segmentRoutes,
