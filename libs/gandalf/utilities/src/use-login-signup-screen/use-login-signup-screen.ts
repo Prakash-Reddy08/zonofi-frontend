@@ -124,7 +124,7 @@ export const useLoginSignupScreen = () => {
       businessCategory: sellerDetails?.category,
       mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
-      // planCode: planCode,
+      planCode: 'OND001',
     });
     // if (planCode === 'custom') {
     //   goToStep(SignUpStepEnum.CONTACT_US);
