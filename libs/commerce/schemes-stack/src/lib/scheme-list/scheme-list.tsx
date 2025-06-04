@@ -244,7 +244,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <ProductTitleWithImage
             product={item?.product}
             onClick={() => {}}
-            filter={'grayscale(100%)'}
             customStyles={{ padding: '0px', marginBlock: '12px' }}
             schemeItem={item}
           />

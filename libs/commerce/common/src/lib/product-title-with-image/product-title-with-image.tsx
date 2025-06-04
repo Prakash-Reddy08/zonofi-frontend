@@ -101,12 +101,6 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                   ? 'Free Product'
                   : 'Discount'
               }
-              text={
-                schemeItem?.name
-                // item?.promotionType === SchemeTypes.BUYXGETY
-                //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
-              }
               promotionId={schemeItem?.id}
             />
           ) : null}
