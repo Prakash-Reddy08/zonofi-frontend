@@ -469,7 +469,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         await updateCustomerAPI({
           workspaceId: workspaceId,
           inviteId: formData?.invited || '',
-          body: newCustomer,
+          body: { ...newCustomer, inviteId: formData?.invited || '' },
         })
           .unwrap()
           .then((res) => {
