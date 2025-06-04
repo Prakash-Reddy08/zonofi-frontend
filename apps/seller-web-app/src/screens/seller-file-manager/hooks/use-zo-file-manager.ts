@@ -693,6 +693,7 @@ export const useZoFileManager = () => {
             break;
           case 'assign_tag':
             toast.success('Tag added successfully');
+            setAddTagsDrawerOpen(false);
             break;
           case 'delete':
             toast.success('Deleted Successfully');
