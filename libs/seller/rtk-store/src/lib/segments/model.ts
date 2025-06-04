@@ -158,7 +158,7 @@ export interface GetSegmentFilterdCustomersResponse {
     customerFirmName: string;
     status: string;
     isActive: number;
-    phone: string;
+    mobileNumber: string;
     routes: string;
     segments: string;
   }[];
