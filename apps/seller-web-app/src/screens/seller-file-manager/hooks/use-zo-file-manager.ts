@@ -502,6 +502,10 @@ export const useZoFileManager = () => {
   };
 
   const handleZoFileViewOrDownload = (file, action = 'view') => {
+    if (file.isDir && action === 'download') {
+      alert('Cannot download a folder.');
+      return;
+    }
     const payload = [
       {
         action,
@@ -521,6 +525,10 @@ export const useZoFileManager = () => {
   };
 
   const handleZoFileDelete = async (file) => {
+    if (folderPath.documentType === 'drive') {
+      alert('Cannot delete a file or folder in the current folder.');
+      return;
+    }
     if (!window.confirm(`Are you sure you want to delete "${file.name}"?`))
       return;
 
@@ -621,19 +629,25 @@ export const useZoFileManager = () => {
           draggedFile?: FileArray[0];
           selectedFiles?: FileArray[0];
         };
+        if (destination?.documentType === 'drive') {
+          alert('Cannot move to the target location.');
+          return;
+        }
+        let target = `${destination?.documentType}${
+          destination?.subType ? destination?.subType + '/' : ''
+        }/${
+          destination?.suffix ? destination?.suffix?.replace(/^\/+/, '') : ''
+        }`;
+        target = target.replace(/\/+$/, '');
         if (!isEmpty(selectedFiles)) {
           handleZoFileMove({
-            destination: `${destination?.documentType}${
-              destination?.subType ? destination?.subType + '/' : ''
-            }/${destination?.suffix?.replace(/^\/+/, '')}`,
+            destination: target,
             fileArray: selectedFiles,
             documentType: draggedFile?.documentType,
           });
         } else {
           handleZoFileMove({
-            destination: `${destination?.documentType}${
-              destination?.subType ? destination?.subType + '/' : ''
-            }/${destination?.suffix?.replace(/^\/+/, '')}`,
+            destination: target,
             fileArray: [draggedFile],
             documentType: draggedFile?.documentType,
           });
