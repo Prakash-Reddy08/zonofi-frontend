@@ -38,6 +38,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
           params: args,
         };
       },
+      providesTags: ['wabaUserData'],
     }),
     createLinkUserApi: builder.mutation<
       CreateLinkApiResponse,
