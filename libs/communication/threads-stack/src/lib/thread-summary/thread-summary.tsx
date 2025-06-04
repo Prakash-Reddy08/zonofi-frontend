@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  CustomerData,
   Invoice,
   OrderData,
   getCurrentChannel,
@@ -27,18 +26,9 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect, useMemo } from 'react';
-import {
-  getOrderListPyload,
-  getThreadOrderItem,
-} from '../thread-orders/thread-orders';
-import {
-  getInvoicePayload,
-  getThreadInvoiceItem,
-} from '../thread-invoices/thread-invoices';
-import {
-  getThreadPaymentItem,
-  getPaymentListPyload,
-} from '../thread-payments/thread-payments';
+import { getThreadOrderItem } from '../thread-orders/thread-orders';
+import { getThreadInvoiceItem } from '../thread-invoices/thread-invoices';
+import { getThreadPaymentItem } from '../thread-payments/thread-payments';
 import './styles.scss';
 import {
   getCalculatedAmount,
@@ -50,8 +40,11 @@ import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { IdentifyCustomerButton } from '../identify-customer';
 
-export const ThreadSummary: React.FC = () => {
+export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
+  onIdentifyPress,
+}) => {
   const { theme } = React.useContext(ThemeContext);
 
   const [segmentDrawerType, setSegmentDrawerType] = useState<
@@ -66,6 +59,12 @@ export const ThreadSummary: React.FC = () => {
     useGetCustomerPaymentsMutation();
   const { getChannelDetails } = useGetChannelDetails({});
   const channel = useAppSelector(getCurrentChannel);
+  const showIdentify = useMemo(() => {
+    const { segments = [] } = channel?.customerInfo || {};
+    return segments.some(
+      ({ channelName }) => channelName === 'Newly acquired leads'
+    );
+  }, [channel?.customerInfo]);
 
   const customerSegment = channel?.customerInfo?.segments;
   const updatedChipSegment = customerSegment?.map((each) => ({
@@ -195,7 +194,7 @@ export const ThreadSummary: React.FC = () => {
 
   const renderDetailItem = (
     name: string,
-    icon: any,
+    Icon: any,
     marginLeft: number,
     marginRight: number,
     marginBottom: number,
@@ -210,13 +209,17 @@ export const ThreadSummary: React.FC = () => {
           marginBottom,
         }}
       >
-        <img
-          src={icon}
-          style={{ marginRight, marginLeft }}
-          alt=""
-          width={width}
-          height={height}
-        />
+        {typeof Icon === 'string' ? (
+          <img
+            src={Icon}
+            style={{ marginRight, marginLeft }}
+            alt=""
+            width={width}
+            height={height}
+          />
+        ) : (
+          <Icon color="#676769" width={width} height={height} />
+        )}
         <div
           style={{
             ...theme.fontConfig.regular,
@@ -460,6 +463,9 @@ export const ThreadSummary: React.FC = () => {
                   : 'N/A'}
               </div>
             </div>
+            {showIdentify && (
+              <IdentifyCustomerButton onClick={onIdentifyPress} />
+            )}
           </div>
           <div
             style={{

@@ -208,7 +208,7 @@ import TrashCan from './pngs/trash-can.png';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
 import { ReactComponent as ManageAccount } from './svgs/manage-account.svg';
 import { ReactComponent as WalletIconComponent } from './svgs/WalletIcon.svg';
-
+import { ReactComponent as TouchIcon } from './svgs/touch.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -419,4 +419,5 @@ export const SVGS = {
   SelectedRadio,
   RightArrowBlack,
   ManageAccount,
+  TouchIcon,
 };

@@ -118,7 +118,7 @@ const requestPermission = async (permissionType, onSuccessHandler) => {
 
 const showSettingsAlert = () => {
   Alert.alert(
-    Strings.X_PERMISSION.replace('X', 'Location'),
+    Strings.X_PERMISSION.replace('X', Strings.LOCATION),
     Strings.LOCATION_OPEN_SETTINGS,
     [
       {

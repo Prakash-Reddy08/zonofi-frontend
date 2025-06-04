@@ -28,6 +28,7 @@ import { OrderSummaryModal } from './order-summary-modal';
 import { OrderTagModal } from './order-tag-modal';
 import { Image, ImageSourcePropType } from 'react-native';
 import { PNGS } from '../../assets';
+import { Strings } from '../../constants';
 
 interface OrderDetailsEditModalGroupProps {
   status?: string;
@@ -92,9 +93,12 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showReorderModal = () => reorderRef?.current?.present();
     const showAddProductModal = () =>
       addProductToOrderModalRef?.current?.present();
+    //discount ref
     const showDiscountModal = () => orderDiscountModalRef?.current?.present();
+
     const showOrderLineDetailModal = () =>
       orderLineDetailModalRef?.current?.present();
+
     const showOrderSummaryModal = () =>
       orderSummaryModalRef?.current?.present();
     const showOrderTagModal = () => orderTagModalRef?.current?.present();
@@ -189,14 +193,16 @@ export const OrderDetailsEditModalGroup = forwardRef(
         <OrderDownloadModal
           ref={downloadRef}
           orderId={orderId}
-          refOrderNumber={orderSummary?.orderNumber || '<Not Available>'}
+          refOrderNumber={
+            orderSummary?.orderNumber || `<${Strings.NOT_AVAILABLE}>`
+          }
           customerId={orderSummary?.customerId}
           poFileId={orderSummary?.poFileId}
         />
         <ReorderModal bottomSheetModalRef={reorderRef} />
         <StatusHistoryModal
           bottomSheetModalRef={statusHistoryRef}
-          status={status}
+          status={status as string}
         />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}

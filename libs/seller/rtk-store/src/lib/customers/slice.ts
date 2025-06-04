@@ -383,9 +383,13 @@ export const customersSlice = createSlice({
     },
     updateSellerCustomerDetails(
       state,
-      action: PayloadAction<CustomerSearchResponse>
+      action: PayloadAction<CustomerSearchResponse | null>
     ) {
-      state.sellerCustomerDetail = action.payload;
+      if (!isNull(action.payload)) {
+        state.sellerCustomerDetail = action.payload;
+      } else {
+        state.sellerCustomerDetail = null;
+      }
     },
     updateErrorMessage(
       state,
@@ -410,11 +414,16 @@ export const customersSlice = createSlice({
         key?: LoaderStateKeys;
         value?: boolean;
         resetAll?: boolean;
+        showAll?: boolean;
       }>
     ) {
       if (action.payload.resetAll) {
         Object.keys(state.showLoaderState).forEach((key) => {
           state.showLoaderState[key as LoaderStateKeys] = false;
+        });
+      } else if (action.payload.showAll) {
+        Object.keys(state.showLoaderState).forEach((key) => {
+          state.showLoaderState[key as LoaderStateKeys] = true;
         });
       } else if (
         action.payload.key !== undefined &&

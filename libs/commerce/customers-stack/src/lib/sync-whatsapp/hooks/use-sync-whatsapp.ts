@@ -89,6 +89,7 @@ export const useSyncWhatsapp = () => {
   const [selectedGroup, setSelectedGroup] = useState<WahaGroups>();
 
   const actionToastData = useAppSelector(getActionToastData);
+  const [isRefreshDisabled, setIsRefreshDisabled] = useState(true)
 
   const navigate = useNavigate();
 
@@ -101,6 +102,7 @@ export const useSyncWhatsapp = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
+    setIsRefreshDisabled(true)
     const status = getConnectedUsersDataResponse?.data?.find((user) =>
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.status;
@@ -110,7 +112,6 @@ export const useSyncWhatsapp = () => {
     const exisitUserId = getConnectedUsersDataResponse?.data?.find((user) =>
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.id;
-
 
     if (status === ConnectedUsersStatusEnum.WORKING) {
       getExistedUsersById({
@@ -176,7 +177,9 @@ export const useSyncWhatsapp = () => {
   useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
       fetchConnectedUsersData();
-      setSelectedWahaId(createLinkUserApiResponse?.data?.waConfigSaved?.id || '');
+      setSelectedWahaId(
+        createLinkUserApiResponse?.data?.waConfigSaved?.id || ''
+      );
     }
   }, [createLinkUserApiResponse]);
 
@@ -249,8 +252,20 @@ export const useSyncWhatsapp = () => {
       setTimeIntervalId(interval);
       setTimeout(() => {
         clearInterval(timeIntervalId);
+        setIsRefreshDisabled(false)
       }, 200000);
+    } else if (createLinkUserApiResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'ERROR',
+          description:
+            createLinkUserApiResponse?.data?.message ?? `Something went wrong`,
+          type: MultiToastType.ERROR,
+        })
+      );
     }
+
     return () => {
       setTimeIntervalId(timeIntervalId);
     };
@@ -393,25 +408,27 @@ export const useSyncWhatsapp = () => {
   };
 
   const getDescription = (updatedCount: number, createdCount: number) => {
-
     if (createdCount > 0 && updatedCount > 0) {
-      return  `${updatedCount === 1
-        ? `${updatedCount} customer updated`
-        : `${updatedCount} customers updated`} and ${ createdCount === 1
+      return `${
+        updatedCount === 1
+          ? `${updatedCount} customer updated`
+          : `${updatedCount} customers updated`
+      } and ${
+        createdCount === 1
           ? `${createdCount} customer created`
-          : `${createdCount} customers created`}`;
+          : `${createdCount} customers created`
+      }`;
     } else if (updatedCount > 0) {
       return updatedCount === 1
-      ? `${updatedCount} customer updated`
-      : `${updatedCount} customers updated`
+        ? `${updatedCount} customer updated`
+        : `${updatedCount} customers updated`;
     } else if (createdCount > 0) {
       return createdCount === 1
-      ? `${createdCount} customer created`
-      : `${createdCount} customers created`
+        ? `${createdCount} customer created`
+        : `${createdCount} customers created`;
     } else {
-      return 'customers created'
+      return 'customers created';
     }
-
   };
 
   useEffect(() => {
@@ -462,6 +479,15 @@ export const useSyncWhatsapp = () => {
       }
 
       // navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+    } else if (createBulkWAHACustomersResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'ERROR',
+          description: `Something went wrong`,
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createBulkWAHACustomersResponse]);
 
@@ -509,5 +535,6 @@ export const useSyncWhatsapp = () => {
     setPopup,
     nameMatch,
     setNameMatch,
+    isRefreshDisabled, 
   };
 };

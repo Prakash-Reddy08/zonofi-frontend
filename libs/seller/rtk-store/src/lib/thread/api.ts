@@ -27,6 +27,7 @@ import {
 } from '../channel';
 import { isWeb } from '@zonofi/common';
 import {
+  getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   SectionFilterKeys,
   updateMobileFiltersByScreen,
@@ -188,7 +189,7 @@ export const threadApi = Api.injectEndpoints({
           params: params,
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         const channelType = request?.body?.filter?.channelType;
         const filterScreen =
           channelType === ChannelTypeEnum.ISSUETHREAD
@@ -197,7 +198,14 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const filter = getThreadFilterItems(data, filterScreen);
+            const appliedFilters = getMobileAppliedFilterByScreen(filterScreen)(
+              getState() as any
+            );
+            const filter = getThreadFilterItems(
+              data,
+              filterScreen,
+              appliedFilters
+            );
             dispatch(
               updateMobileFiltersByScreen({
                 screen: filterScreen,

@@ -1,8 +1,8 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+
 import dayjs from 'dayjs';
 import './zo-date-picker.scss';
 
@@ -85,13 +85,9 @@ export const ZoDatePicker = (props: DatePickerProps) => {
     height = 42,
   } = props;
   const [open, setOpen] = useState(false);
-
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [isFocused, setIsFocused] = useState(false);
 
   const inputFeildStyleContainer = {
-    ...theme.fontConfig.regular,
     fontSize: '14px',
     color: `${value ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
@@ -113,13 +109,13 @@ export const ZoDatePicker = (props: DatePickerProps) => {
       }}
     >
       <div
+        className="primary-font-semibold"
         onClick={handleClearDate}
         style={{
-          color: theme.secondary,
+          color: '#4481B4',
           fontSize: 14,
           textAlign: 'center',
           textDecorationLine: 'underline',
-          ...theme.fontConfig.semiBold,
           cursor: 'pointer',
           lineHeight: '30px',
         }}
@@ -130,6 +126,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
       <div>
         <button
           onClick={onCancel}
+          className="primary-font-semibold"
           style={{
             marginRight: 12,
             width: 62,
@@ -138,7 +135,6 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             fontSize: 14,
             background: 'none',
             border: 'none',
-            ...theme.fontConfig.semiBold,
             cursor: 'pointer',
             color: '#82807f',
           }}
@@ -146,6 +142,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
           Cancel
         </button>
         <button
+          className="primary-font-semibold"
           onClick={onAccept}
           style={{
             background: '#32A7E8',
@@ -156,7 +153,6 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             width: 62,
             height: 32,
             borderRadius: 3,
-            ...theme.fontConfig.semiBold,
           }}
         >
           Done
@@ -207,7 +203,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             className={`datepicker_title ${
               error
                 ? 'datepicker_title__error'
-                : open 
+                : open
                 ? 'datepicker_title__active'
                 : ''
             }`}
@@ -216,7 +212,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             }}
           >
             {title}
-            {isRequired  && <span className="input_text__asterisk">*</span>}
+            {isRequired && <span className="input_text__asterisk">*</span>}
           </span>
         )}
 
@@ -261,13 +257,14 @@ export const ZoDatePicker = (props: DatePickerProps) => {
               disabled: disabled,
               required: isRequired,
               InputLabelProps: {
+                className: 'primary-font-regular',
                 style: {
-                  ...theme.fontConfig.regular,
                   color: `${value || open ? '#091E42' : '#BFC0C2'}`,
                   ...(value || open ? {} : { marginTop: -10 }),
                 },
               },
               inputProps: {
+                className: 'primary-font-regular',
                 sx: {
                   '&::placeholder': {
                     color: `${open ? '#091E42' : '#BFC0C2'}`,
@@ -287,7 +284,6 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                 sx: {
                   ...dateFeildStyleProps,
                 },
-              
               },
             },
           }}

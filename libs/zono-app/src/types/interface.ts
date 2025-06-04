@@ -142,7 +142,6 @@ export interface ConversationModalRef {
   onModifyTags: () => void;
 }
 
-
 export interface AssignSegmentsOrRoutesModalRef {
   onShowSegmentsOrRoutesModal: () => void;
 }
@@ -164,6 +163,8 @@ export interface HomeModalGroupRef {
   showClockinModal: (txt?: string) => void;
   showDatePickerModal: (val: boolean) => void;
   showActiveCheckinModal: () => void;
+  showWorkspaceModal: () => void;
+  closeWorkspaceModal: () => void;
 }
 
 export interface RouteDataType {
@@ -290,7 +291,12 @@ export interface DaybookScreenModalRef {
   onActivityDownload: () => void;
 }
 
-export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins' | 'dispatch';
+export type DaybookRoutes =
+  | 'orders'
+  | 'invoices'
+  | 'payments'
+  | 'checkins'
+  | 'dispatch';
 
 export interface SmartFilterRef {
   openFilterModal: () => void;

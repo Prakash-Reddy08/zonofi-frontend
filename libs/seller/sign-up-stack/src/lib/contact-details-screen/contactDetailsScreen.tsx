@@ -4,7 +4,12 @@ import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './contactDetailsScreen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import { SellerDetails } from '@zonofi/seller-rtk-store';
+import {
+  SellerDetails,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { CustomSvg, finService } from '@zonofi/shared';
 
 interface ContactDetailsScreenProps {
@@ -22,6 +27,8 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 }) => {
   const [contactNameError, setContactNameError] = useState('');
   const [emailIdError, setEmailIdError] = useState('');
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const validate = useCallback(() => {
     let isValid = true;
@@ -56,7 +63,12 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 
   const handleContinue = () => {
     if (validate()) {
-      finService.trackEvent('signup-firm-details-provided');
+      finService.trackEvent('signup-firm-details-provided', {
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        sellerWorkspaceId: workspaceId,
+      });
       console.log('Continue with contact details');
       setBusinessCategory();
     }
@@ -107,11 +119,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 }}
                 className="GstinIcon"
               />
-              <div
-                style={{
-                  width: '402px',
-                }}
-              >
+              <div className="input-field">
                 <ZoInputText
                   title="Contact Name"
                   required={true}
@@ -224,11 +232,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                     }}
                     className="GstinIcon"
                   />
-                  <div
-                    style={{
-                      width: '402px',
-                    }}
-                  >
+                  <div className="input-field">
                     <ZoInputText
                       title="Email Id"
                       required={true}

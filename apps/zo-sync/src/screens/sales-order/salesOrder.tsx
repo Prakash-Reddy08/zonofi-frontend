@@ -65,7 +65,12 @@ export const SalesOrder: React.FC = () => {
       setTimestamps(metaData);
 
       if (metaData.length > 0) {
-        setSelectedTimestamp(metaData[0]);
+        const latestTimestamp = [...metaData].sort(
+          (a, b) =>
+            parseCustomTimestamp(b).getTime() -
+            parseCustomTimestamp(a).getTime()
+        )[0];
+        setSelectedTimestamp(latestTimestamp);
       }
     };
 
@@ -113,6 +118,11 @@ export const SalesOrder: React.FC = () => {
     setOrders([]);
   };
 
+  const parseCustomTimestamp = (ts: string) => {
+    const [date, time] = ts.split('_');
+    const timeWithColons = time.replace(/-/g, ':');
+    return new Date(`${date}T${timeWithColons}`);
+  };
   return (
     <div className="salesorder-container">
       <div className="masters_top_sec">
@@ -189,11 +199,17 @@ export const SalesOrder: React.FC = () => {
               className="file-selector"
             >
               {timestamps.length > 0 ? (
-                timestamps.map((timestamp) => (
-                  <option key={timestamp} value={timestamp}>
-                    {timestamp}
-                  </option>
-                ))
+                [...timestamps]
+                  .sort(
+                    (a, b) =>
+                      parseCustomTimestamp(b).getTime() -
+                      parseCustomTimestamp(a).getTime()
+                  )
+                  .map((timestamp) => (
+                    <option key={timestamp} value={timestamp}>
+                      {timestamp}
+                    </option>
+                  ))
               ) : (
                 <option>No files found</option>
               )}

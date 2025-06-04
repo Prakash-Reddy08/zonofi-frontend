@@ -1,5 +1,5 @@
 import { TemplateComponent } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import { Image, ImageSourcePropType, View } from 'react-native';
 import { CampaignTemplateMessageBody } from './campaign-template-message';
 import { PNGS } from '../../assets';
@@ -30,7 +30,7 @@ export const CampaignHeaderSection: React.FC<CampaignHeaderSectionProps> = ({
           style={[
             globalStyles.p8,
             globalStyles.borderRd5,
-            { backgroundColor: '#DBFBBD' },
+            { backgroundColor: colors['lightTheme'].teaGreen },
           ]}
         >
           <CampaignTemplateMessageBody text={header.text} />

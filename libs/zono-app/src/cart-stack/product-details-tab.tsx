@@ -4,7 +4,6 @@ import Icon from 'react-native-easy-icon';
 import { HeaderWithInfo } from './header-with-info';
 import { Strings } from '../constants';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import { SalesTag } from './sales-tag';
 import { Divider } from 'react-native-paper';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
@@ -177,21 +176,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               headerFontStyle={globalStyles.ttHovesMedium12}
               subFontStyle={globalStyles.ttHovesMedium14}
             />
-            <View>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {Strings.COLL}
-              </Text>
-              <View style={[globalStyles.flexRowAlCenter]}>
-                {productDetails?.collections?.map((x) => (
-                  <SalesTag text={x} />
-                ))}
-              </View>
-            </View>
           </View>
           <View
             style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}

@@ -177,6 +177,13 @@ export const SecondarySidebar: Record<
       icon: 'SupplyTracker',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
+    {
+      key: 'dynamicSegments',
+      displayText: 'Dynamic Segments',
+      permissions: [],
+      icon: 'DynamicSegments',
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS,
+    },
   ],
   [SellerPrimarySidebarKeys.Settings]: [
     {
@@ -258,6 +265,14 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Bank',
       path: ALL_ROUTES.BANK_DETAILS.path,
+    },
+    {
+      key: 'fileManager',
+      section: 'section2',
+      displayText: 'File Manager',
+      permissions: [],
+      icon: 'FileManager',
+      path: ALL_ROUTES.FILE_MANAGER.path,
     },
     {
       key: 'gstPortal',

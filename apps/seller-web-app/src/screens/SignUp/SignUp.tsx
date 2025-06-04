@@ -29,6 +29,8 @@ import {
   useLazyGetWorkspaceQuery,
   useLazyValidateGSTDetailsQuery,
   useRegenerateTokenMutation,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
@@ -44,6 +46,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
+
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [step, setStep] = useState<SignUpStepEnum>(initialStep);
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
@@ -356,7 +361,12 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         });
       }
       setGstError('');
-      finService.trackEvent('signup-gstin-provided');
+      finService.trackEvent('signup-gstin-provided', {
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        sellerWorkspaceId: workspaceId,
+      });
       goToStep(SignUpStepEnum.COMPANY_DETAILS);
     } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
@@ -390,7 +400,12 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
       } else {
-        finService.trackEvent('signup-complete');
+        finService.trackEvent('signup-complete', {
+          user_id: userData?.id,
+          email: userData?.email,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          sellerWorkspaceId: workspaceId,
+        });
         goToStep(SignUpStepEnum.LAUNCH);
       }
     } else if (registerSellerAPIResponse.isError) {
@@ -435,19 +450,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         flex: 1,
       }}
     >
-      <img
-        src={SHARED_SVGS.SignUpBg}
-        alt=""
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          zIndex: -1,
-        }}
-      />
+      <img src={SHARED_SVGS.SignUpBg} alt="" className="sign-up-background" />
       {renderStep()}
     </div>
   );

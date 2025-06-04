@@ -9,6 +9,7 @@ import {
   Location,
   ColumnConfig,
   CreateSchemeInitialState,
+  CustomerSchemeSummary,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, TexWithTruncate, useReactTableCell } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -51,6 +52,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
       workspaceId: workspaceId,
       pageNo: 1,
       pageSize: 10,
+      includeDivisionData: true,
       ...(val && val?.length > 0 ? { searchKey: val } : {}),
     });
   };
@@ -66,8 +68,8 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
   };
 
   const getCustomerData = (
-    cfas: CustomerData[],
-    onRemove: (val: CustomerData) => any
+    cfas: CustomerSchemeSummary[],
+    onRemove: (val: CustomerSchemeSummary) => any
   ) => {
     return cfas?.map((item) => {
       const routeChips: ChipsListItem[] =

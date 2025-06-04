@@ -537,15 +537,12 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                       dispatch(updateShowChecklistCompletionModal(3));
                     }
                     
-                    finService.trackEvent('waba-signed-up'
-                      // ,
-                    //    {
-                    //   user_id: userData?.id,
-                    //   email: userData?.email,
-                    //   name: userData?.firstName + ' ' + userData?.lastName,
-                    //   sellerWorkspaceId: workspaceId,
-                    // }
-                  );
+                    finService.trackEvent('waba-signed-up', {
+                      user_id: userData?.id,
+                      email: userData?.email,
+                      name: userData?.firstName + ' ' + userData?.lastName,
+                      sellerWorkspaceId: workspaceId,
+                    });
                     break;
                     
                   case 'FAILED':

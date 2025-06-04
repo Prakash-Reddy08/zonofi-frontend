@@ -222,17 +222,14 @@ export const ProductsScreen: React.FC = () => {
             style={{
               ...(getProductStatus && getProductStatus.length > 0
                 ? {
-                    paddingBlock: '8px',
                     paddingInline: '12px',
                     boxSizing: 'border-box',
                   }
                 : {
                     paddingLeft: searchActive ? 12 : 0,
-                    paddingBlock: '8px',
                     paddingRight: '12px',
                     boxSizing: 'border-box',
                   }),
-              // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
           >
             <CustomHeader
@@ -301,7 +298,7 @@ export const ProductsScreen: React.FC = () => {
                   // ListInputItemOptions.cfaInventory,
                   // ListInputItemOptions.stockLevel,
                   ListInputItemOptions.cfa,
-                  ListInputItemOptions.schemeType,
+                  // ListInputItemOptions.schemeType,
                 ],
                 sales: salesView || cfaView,
               }}

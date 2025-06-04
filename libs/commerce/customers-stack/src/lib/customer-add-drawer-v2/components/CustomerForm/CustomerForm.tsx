@@ -41,7 +41,6 @@ interface CustomerFormProps {
   onSubmit: (formData: CompleteCustomerFormData) => void;
   onCancel: () => void;
   isLoading: boolean;
-  existingCustomer?: Customer;
   isLoadingCustomer: boolean;
   isEdit: boolean;
   isSwitchOn: boolean;
@@ -91,7 +90,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   onSubmit,
   onCancel,
   isLoading,
-  existingCustomer,
   isLoadingCustomer,
   isEdit,
   isSwitchOn,
@@ -108,24 +106,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const [customerDetailsValidation, setCustomerDetailsValidation] =
     useState<CustomerDetailsValidation>(customerDetailsValidationInitialState);
   const [isFocused, setIsFocused] = useState(false);
-  const [listCategoriesAPI, listCategoriesAPIResponse] =
-    useGetCategoriesMutation();
-  const [categories, setCategories] = useState<
-    Array<{ id: number; name: string }>
-  >([]);
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  useEffect(() => {
-    // Fetch categories when component mounts
-    listCategoriesAPI({
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-      toplevelOnly: false,
-      includeProductCount: true,
-    });
-  }, []);
 
   const workspaces = useAppSelector(getWorkspaces);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -146,17 +130,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       });
     }
   }, [selectedPrincipal?.sellerId]);
-
-  useEffect(() => {
-    if (listCategoriesAPIResponse?.data?.individualCategories) {
-      const formattedCategories =
-        listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
-          id: cat.id,
-          name: cat.name,
-        }));
-      setCategories(formattedCategories);
-    }
-  }, [listCategoriesAPIResponse]);
 
   const validationRules: Record<
     string,
@@ -290,7 +263,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 Auto Fill Data
               </div>
               {currentTourStepIndex === 8 && isTourActive && (
-                <CustomBeacon style={{ top: '50%', left: '-10%' }} />
+                <CustomBeacon style={{ top: 0, left: '-25%' }} />
               )}
             </div>
           ) : null}
@@ -302,7 +275,11 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 ? '#8C8C8C'
                 : '#000',
             }}
-            className="customer-add-drawer-close-button tour-customer-drawer-close-icon"
+            className={`customer-add-drawer-close-button ${
+              [4, 8, 9].includes(currentTourStepIndex) && isTourActive
+                ? 'customer-add-drawer-close-button-disabled'
+                : ''
+            } tour-customer-drawer-close-icon`}
             onClick={() => {
               ![4, 8, 9].includes(currentTourStepIndex) && onCancel();
             }}
@@ -626,12 +603,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={() => {
-              [8, 9].includes(currentTourStepIndex) && onCancel();
               if (isTourActive) {
                 if (currentTourStepIndex === 4) {
-                  dispatch(updateActiveTourTooltipIndex(7));
+                  dispatch(updateActiveTourTooltipIndex(6));
                 }
                 if ([8, 9].includes(currentTourStepIndex)) {
+                  onCancel();
                   dispatch(
                     updateActiveTourTooltipIndex(currentTourStepIndex + 2)
                   );
@@ -641,6 +618,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   (tour) => tour.order === activeChecklistItemIndex
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
+              } else {
+                onCancel();
               }
             }}
           />

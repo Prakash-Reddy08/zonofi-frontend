@@ -133,3 +133,5 @@ export * from './lib/custom-beacon/custom-beacon';
 export * from './lib/empty-section-view/empty-section-view';
 export * from './lib/finService/FinService';
 export * from './lib/finService/finEnums';
+export * from './lib/conditional-wrapper/conditional-wrapper';
+export * from './lib/details-section/details-section';

@@ -149,6 +149,7 @@ export interface InputTextProps {
   min?: number;
   max?: number;
   maxLength?: number;
+  containerStyles?:  CSSProperties;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -187,6 +188,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   min,
   max,
   maxLength,
+  containerStyles
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -296,6 +298,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
           setIsFocused(false);
           onBlur(e?.target?.value);
         }}
+        style={{...(containerStyles || {})}}
         required={required}
         disabled={disabled}
         className="input_text__textfield"

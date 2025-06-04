@@ -68,6 +68,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   return orderDetails?.lines?.map((item, index) => {
     let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
 
+    // TODO : Ask about MRP vs PTS value in Carts API for carts page.
+
     return (
       <div className="order-details-line-item-root" key={index}>
         <div className="order-details-line-item">
