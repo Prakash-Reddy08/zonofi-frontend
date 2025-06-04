@@ -163,7 +163,7 @@ export const SegmentDetailsScreen: React.FC = () => {
       />
       <div className="dynamic-segment-details-container">
         <div className="dynamic-segment-customer">
-          <div>
+          <div style={{ ...globalStyles.pL16, ...globalStyles.pR12 }}>
             <CustomHeader
               left={['heading']}
               right={['search', 'filter', 'break', 'pagination']}
@@ -179,9 +179,10 @@ export const SegmentDetailsScreen: React.FC = () => {
               }}
               heading={{
                 text: `${
-                  segmentFilterdCustomerData?.data
+                  segmentFilterdCustomerData?.data &&
+                  segmentFilterdCustomerData?.data?.length > 0
                     ? segmentFilterdCustomerData?.data?.length
-                    : 0
+                    : ''
                 } Customers`,
               }}
               filter={{
