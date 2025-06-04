@@ -495,10 +495,6 @@ export const useSegmentDetails = () => {
   const applyFilterButttonStatus = segmentDetailsState?.segmentRules?.every(
     (item) =>
       !_.isEmpty(item?.metricId) &&
-      (!_.isEmpty(item?.metricPeriod) ||
-        segmentDetailsState?.segmentRules?.find(
-          (x) => x?.sequence === item?.sequence
-        )?.metricName === 'Number of days since last order') &&
       (!_.isEmpty(item?.metricValue) ||
         (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
       !_.isEmpty(item?.operator)

@@ -98,8 +98,8 @@ export const SegmentDetailsScreen: React.FC = () => {
           textOverflowLimit: 40,
         },
         customerCode: item?.distributorCode,
-        routes: <Chips tags={routeChips} />,
-        segments: <Chips tags={segmentsChips} />,
+        routes: <Chips tags={routeChips} fontSize='14px' />,
+        segments: <Chips tags={segmentsChips}  fontSize='14px' />,
       };
     });
   };
@@ -142,7 +142,7 @@ export const SegmentDetailsScreen: React.FC = () => {
               id: item?.customerId,
               companyName: item?.customerFirmName,
               customerName: item?.customerName || 'N/A',
-              mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+              mobileNumber: item?.mobileNumber || '+91 XXXXX XXXXX',
               address: '',
               invitationNotSent: item?.status === 'N' ?? false,
               invitationSent: item?.status === 'P' ?? false,
