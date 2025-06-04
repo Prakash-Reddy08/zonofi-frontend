@@ -577,7 +577,7 @@ const Customers: React.FC = () => {
     }
   };
 
-  const getCustomerSearchList = (eventType) => {
+  const getCustomerSearchList = async (eventType) => {
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -588,7 +588,7 @@ const Customers: React.FC = () => {
       includeTeamCustomersMapping: true,
     };
     if (eventType === 'searchTerm') {
-      fetchCustomerSearchList(payloadObj);
+      await fetchCustomerSearchList(payloadObj);
     } else {
       const res = fetchCustomerSearchEnterList(payloadObj);
       res.then((x) => {
@@ -599,8 +599,11 @@ const Customers: React.FC = () => {
   };
 
   const getCustomerOutstanding = () => {
-    const customerIdList =
-      response?.data?.customers?.map((customer) => customer?.id) || [];
+    const customerIdList = !isSearchShow
+      ? response?.data?.customers?.map((customer) => customer?.id) || []
+      : customerSearchEnterListRes?.data?.customers?.map(
+          (customer) => customer?.id
+        ) || [];
     if (!_.isEmpty(customerIdList)) {
       console.log(
         'calling getCustomerOutstandingAPI with customerIdList',
@@ -1058,11 +1061,16 @@ const Customers: React.FC = () => {
   }, [currentTourStepIndex, isTourActive]);
 
   useEffect(() => {
-    if (response.isSuccess && response?.data?.customers) {
+    if (
+      (response?.isSuccess && response?.data?.customers) ||
+      (isSearchShow &&
+        customerSearchEnterListRes?.isSuccess &&
+        customerSearchEnterListRes?.data?.customers)
+    ) {
       console.log('calling getCustomerOutstanding');
       getCustomerOutstanding();
     }
-  }, [response]);
+  }, [response, customerSearchEnterListRes, isSearchShow]);
 
   useEffect(() => {
     console.log('customerOutstandingResponse', customerOutstandingResponse);
