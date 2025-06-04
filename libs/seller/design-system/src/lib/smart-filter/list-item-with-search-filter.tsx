@@ -41,7 +41,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
     []
   );
   useEffect(() => {
-    let timeout: NodeJS.Timeout | null = null;
+    let timeout: number | null = null;
     if (searchKey.length >= 3) {
       if (type === ListInputItemOptionsWithSearch.customers) {
         timeout = setTimeout(() => {

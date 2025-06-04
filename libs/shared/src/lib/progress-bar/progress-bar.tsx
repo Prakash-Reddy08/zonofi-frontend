@@ -9,7 +9,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({ isLoading }) => {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: number;
 
     if (isLoading) {
       setProgress(0);
