@@ -1,4 +1,4 @@
-import { CustomerData } from '../customers';
+import { CustomerData, CustomerSchemeSummary } from '../customers';
 import { ProductVariants } from '../products';
 import { Location } from '../cfa';
 
@@ -317,6 +317,6 @@ export interface CreateSchemeInitialState {
   applySchemeFor: string;
   isSpecific: boolean;
   cfas: Location[];
-  customers: CustomerData[];
+  customers: CustomerSchemeSummary[];
   stateCodes: any[];
 }

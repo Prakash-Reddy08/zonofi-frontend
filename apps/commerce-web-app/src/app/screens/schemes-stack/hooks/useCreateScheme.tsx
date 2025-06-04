@@ -329,25 +329,29 @@ export const useCreateScheme = () => {
     }
   };
 
-  // useEffect(() => {
-  //   if (fetchCustomerResponse?.isSuccess) {
-  //     setCreateSchemeData((prev) => {
-  //       return {
-  //         ...prev,
-  //         customers: fetchCustomerResponse?.data?.customers.map(
-  //           (eachCustomer) => {
-  //             return {
-  //               ...prev?.customers,
-  //               id: eachCustomer?.id,
-  //               senderUserId: eachCustomer?.senderUserId,
-
-  //             };
-  //           }
-  //         ),
-  //       };
-  //     });
-  //   }
-  // }, [fetchCustomerResponse]);
+  useEffect(() => {
+    if (fetchCustomerResponse?.isSuccess) {
+      setCreateSchemeData((prev) => {
+        return {
+          ...prev,
+          isSpecific: true,
+          applySchemeFor: 'customers',
+          customers: fetchCustomerResponse?.data?.customers.map(
+            (eachCustomer) => {
+              return {
+                routes: eachCustomer?.routes ?? [],
+                customer_segment: eachCustomer?.customer_segment ?? [],
+                companyName: eachCustomer?.companyName ?? '',
+                distributorCode: eachCustomer?.distributorCode,
+                phone: eachCustomer?.phone ?? '-',
+                id: eachCustomer?.id,
+              };
+            }
+          ),
+        };
+      });
+    }
+  }, [fetchCustomerResponse]);
 
   const fetchCustomerFn = (customersCodes) => {
     fetchCustomer({

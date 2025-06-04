@@ -442,6 +442,15 @@ export interface CustomerData {
   teamMemberCount?: number;
 }
 
+export interface CustomerSchemeSummary {
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
+  companyName: string;
+  distributorCode: string;
+  phone?: string;
+  id: string;
+}
+
 export interface Route {
   channelId: string;
   channelName: string;
@@ -769,6 +778,8 @@ export interface InvitedCustomerRecord {
   address: null;
   profilePic: null;
   wgstin: null;
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
 }
 export interface InvitedCustomer {
   customers: InvitedCustomerRecord[];
