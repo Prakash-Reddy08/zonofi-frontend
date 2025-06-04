@@ -98,8 +98,8 @@ export const SegmentDetailsScreen: React.FC = () => {
           textOverflowLimit: 40,
         },
         customerCode: item?.distributorCode,
-        routes: <Chips tags={routeChips} fontSize='14px' />,
-        segments: <Chips tags={segmentsChips}  fontSize='14px' />,
+        routes: <Chips tags={routeChips} fontSize="14px" />,
+        segments: <Chips tags={segmentsChips} fontSize="14px" />,
       };
     });
   };
@@ -455,9 +455,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   const filteredSegments =
                                     segmentDetailsState?.segmentRules?.map(
                                       (item, ind) => {
-                                        if (
-                                          index === ind
-                                        ) {
+                                        if (index === ind) {
                                           return {
                                             ...item,
                                             metricId:
@@ -505,9 +503,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
                                         (item, ind) => {
-                                          if (
-                                            index === ind
-                                          ) {
+                                          if (index === ind) {
                                             return {
                                               ...item,
                                               metricPeriod:
@@ -563,9 +559,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
                                         (item, ind) => {
-                                          if (
-                                            index === ind
-                                          ) {
+                                          if (index === ind) {
                                             return {
                                               ...item,
                                               operator:
@@ -620,9 +614,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                             const filteredSegments =
                                               segmentDetailsState?.segmentRules?.map(
                                                 (item, ind) => {
-                                                  if (
-                                                    index === ind
-                                                  ) {
+                                                  if (index === ind) {
                                                     return {
                                                       ...item,
                                                       valueFrom:
@@ -676,9 +668,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                             const filteredSegments =
                                               segmentDetailsState?.segmentRules?.map(
                                                 (item, ind) => {
-                                                  if (
-                                                    index === ind
-                                                  ) {
+                                                  if (index === ind) {
                                                     return {
                                                       ...item,
                                                       valueTo:
@@ -733,9 +723,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                           const filteredSegments =
                                             segmentDetailsState?.segmentRules?.map(
                                               (item, ind) => {
-                                                if (
-                                                  index === ind
-                                                ) {
+                                                if (index === ind) {
                                                   return {
                                                     ...item,
                                                     metricValue:
@@ -786,8 +774,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                 onClick={() => {
                                   const newSegmentRules =
                                     segmentDetailsState?.segmentRules?.filter(
-                                      (item, ind) =>
-                                        index !== ind
+                                      (item, ind) => index !== ind
                                     );
                                   onChange('segmentRules', newSegmentRules);
                                 }}
@@ -827,9 +814,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
                                         (item, ind) => {
-                                          if (
-                                            index === ind
-                                          ) {
+                                          if (index === ind) {
                                             return {
                                               ...item,
                                               groupOperator: selctedValue,
@@ -969,7 +954,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                           )?.label
                         } ${getMetricOperator(rules.operator)} ${
                           rules.metricValue
-                        } in Last ${rules.metricPeriod} days`}
+                        }${
+                          rules?.metricName ===
+                          'Number of days since last order'
+                            ? ''
+                            : `in Last ${rules.metricPeriod} days`
+                        }`}
                         fontSize="14px"
                         style={{
                           backgroundColor: '#F5F5F5',
