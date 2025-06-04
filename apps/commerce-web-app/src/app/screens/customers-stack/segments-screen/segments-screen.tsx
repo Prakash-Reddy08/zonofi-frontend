@@ -107,7 +107,10 @@ export const SegmentsScreen: React.FC = () => {
               fontSize={14}
             />
           ) : (
-            item?.description ?? '-'
+            <GetString
+            text={item?.description ?? '-'}
+            fontSize={'14px'} 
+            />
           )}
         </div>
       ),
