@@ -16,6 +16,7 @@ interface ProductTitleWithImageProps {
   filter?: any;
   customStyles?: any;
   schemeItem?: Scheme;
+  titleStyles?: React.CSSProperties;
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
@@ -25,6 +26,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   filter,
   customStyles,
   schemeItem,
+  titleStyles,
 }) => {
   const additionalOffers =
     (product && 'promotions' in product && product.promotions?.slice(2)) || [];
@@ -51,7 +53,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         />
       </div>
       <div className="product-title-with-image-info">
-        <div className="product-title-with-image-title">
+        <div className="product-title-with-image-title" style={titleStyles}>
           <span className="product-title-with-image-sku  primary-font-regular">
             <TexWithTruncate
               title={`SKU: ${
