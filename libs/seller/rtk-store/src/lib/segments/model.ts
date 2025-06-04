@@ -156,6 +156,9 @@ export interface GetSegmentFilterdCustomersResponse {
     customerName: string;
     customerCode: string;
     customerFirmName: string;
+    status: string;
+    isActive: number;
+    phone: string;
     routes: string;
     segments: string;
   }[];

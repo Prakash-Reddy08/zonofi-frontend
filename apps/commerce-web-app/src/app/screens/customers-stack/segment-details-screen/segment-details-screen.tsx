@@ -19,12 +19,14 @@ import {
 } from '@zonofi/shared';
 import {
   GetString,
+  ZoCustomerDetails,
   ZoInputText,
   ZoInputTextArea,
   ZoSelect,
 } from '@zonofi/zo-components';
-import { Button } from '@mui/material';
+import { Button, Tooltip } from '@mui/material';
 import _ from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 
 export const SegmentDetailsScreen: React.FC = () => {
   const {
@@ -134,15 +136,38 @@ export const SegmentDetailsScreen: React.FC = () => {
               },
             ];
       return {
-        customerName: {
-          customerName: item?.customerName || 'N/A',
-          companyName: item?.customerFirmName,
-          profilePic: undefined,
-          status: '',
-          onClick: () => {},
-          textOverflowLimit: 40,
-        },
-        customerCode: item?.customerCode,
+        customerName: (
+          <ZoCustomerDetails
+            customer={{
+              id: item?.customerId,
+              companyName: item?.customerFirmName,
+              customerName: item?.customerName || 'N/A',
+              mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+              address: '',
+              invitationNotSent: item?.status === 'N' ?? false,
+              invitationSent: item?.status === 'P' ?? false,
+              newEntry: false,
+              isLocked: item?.isActive === 0 ?? false,
+            }}
+            index={index}
+            onClick={() => {}}
+          />
+        ),
+        customerCode: (
+          <Tooltip
+            title={item?.customerCode}
+            componentsProps={{
+              tooltip: {
+                sx: {
+                  fontSize: '12px',
+                  padding: '5px 10px',
+                },
+              },
+            }}
+          >
+            <GetString text={titleTruncate(item?.customerCode, 24)} />
+          </Tooltip>
+        ),
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
       };
