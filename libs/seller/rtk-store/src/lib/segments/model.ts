@@ -169,7 +169,7 @@ export interface GetSegmentFilterdCustomersRequest {
     sourceColumn: string;
     operator: string;
     value: number[] | number;
-    period: number;
+    period?: number;
   }[];
   filters?: {
     routes?: string[];
@@ -194,7 +194,7 @@ export interface GetSegmentCustomersFiltersRequest {
     sourceColumn: string;
     operator: string;
     value: number[] | number;
-    period: number;
+    period?: number;
   }[];
 }
 
