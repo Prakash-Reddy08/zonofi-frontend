@@ -895,7 +895,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                         }}
                       >
                         <span className="primary-font-semibold">
-                          Apply Filter
+                          Preview
                         </span>
                       </Button>
                     </div>
