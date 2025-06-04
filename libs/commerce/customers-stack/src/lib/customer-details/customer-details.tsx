@@ -19,7 +19,7 @@ import {
   useAppSelector,
   useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
-import { DetailsSection } from '@zonofi/commerce-common';
+import { DetailsSection } from '@zonofi/shared';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { FormControl, Button } from '@mui/material';
 import './customer-details.scss';

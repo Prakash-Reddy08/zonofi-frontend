@@ -439,7 +439,7 @@ export type CfaOrdersColumnKey =
   | 'cfa';
 
 export type PrincipalSchemesColumnKey =
-  // | 'schemeName'
+  | 'schemeName'
   | 'schemeCode'
   | 'status'
   // | 'skuCode'
