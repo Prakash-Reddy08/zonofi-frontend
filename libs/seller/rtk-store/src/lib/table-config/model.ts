@@ -1215,6 +1215,10 @@ export type DynamicSegmentsReportColumnKey =
 export type CustomerSegmentColumnKey =
   | 'sNo'
   | 'customerNameWithAvatar'
+  | 'totalOrders'
+  | 'totalPayments'
+  | 'outstandingAmount'
+  | 'totalPaymentsValue'
   | 'totalOrderValue'
   | 'avgOrderValue'
   | 'avgItemsPerOrder'
