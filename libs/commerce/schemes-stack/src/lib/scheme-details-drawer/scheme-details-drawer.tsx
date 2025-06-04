@@ -17,6 +17,7 @@ import {
   GetScheme,
   useLazyGetCustomersByParamsQuery,
   ProductVariants,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
@@ -69,8 +70,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   };
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsListMutation();
-  const [fetchCustomer, fetchCustomerResponse] =
-    useLazyGetCustomersByParamsQuery();
+  const [fetchCustomerList, fetchCustomerResponse] =
+    useLazyGetCustomerListQuery();
   const currentTheme = useContext(ThemeContext);
   const [data, setData] = useState<GetScheme>(defaultScheme);
   const { theme } = currentTheme;
@@ -105,10 +106,13 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     // Fetch customer if 'All' is not the only code
     const validCustomerCodes = customerCodes ?? [];
     if (validCustomerCodes[0] !== 'ALL') {
-      fetchCustomer({
-        customerCodeRes: validCustomerCodes,
+      const payloadObj = {
         workspaceId: principalWorkspaceDetails.sellerId,
-      });
+        pageNo: 1,
+        pageSize: 10,
+        customersCodes: validCustomerCodes,
+      };
+      fetchCustomerList(payloadObj);
     }
   }, [response, principalWorkspaceDetails]);
 
@@ -181,7 +185,6 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             : scheme?.customerCodes?.[0] === 'ALL'
             ? 'AllCustomers'
             : 'SelectedCustomers',
-
       });
     }
   }, [response, responseXSKUs]);

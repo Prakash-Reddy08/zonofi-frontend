@@ -11,7 +11,7 @@ import {
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
   useGetProductsListMutation,
-  useLazyGetCustomersByParamsQuery,
+  useLazyGetCustomerListQuery,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
@@ -62,8 +62,9 @@ export const useCreateScheme = () => {
   const [selectedProductId, setSelectedProductId] = useState<number>();
   const schemeFormRef = useRef(null);
 
-  const [fetchCustomer, fetchCustomerResponse] =
-    useLazyGetCustomersByParamsQuery();
+  // const [fetchCustomer, fetchCustomerResponse] =
+  //   useLazyGetCustomersByParamsQuery();
+  const [fetchCustomerList, fetchCustomerResponse] = useLazyGetCustomerListQuery();
 
   const fromSchemes = _.isEmpty(productId);
 
@@ -354,10 +355,13 @@ export const useCreateScheme = () => {
   }, [fetchCustomerResponse]);
 
   const fetchCustomerFn = (customersCodes) => {
-    fetchCustomer({
-      customerCodeRes: customersCodes,
-      workspaceId: selectedPrincipal.sellerId || workspaceId,
-    });
+    const payloadObj = {
+      workspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 10,
+      customersCodes:customersCodes
+    };
+    fetchCustomerList(payloadObj)
   };
 
   useEffect(() => {
