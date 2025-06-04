@@ -454,9 +454,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                 onSelectValue={(selctedValue) => {
                                   const filteredSegments =
                                     segmentDetailsState?.segmentRules?.map(
-                                      (item) => {
+                                      (item, ind) => {
                                         if (
-                                          item?.sequence === rules?.sequence
+                                          index === ind
                                         ) {
                                           return {
                                             ...item,
@@ -504,9 +504,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onSelectValue={(selctedValue) => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
-                                        (item) => {
+                                        (item, ind) => {
                                           if (
-                                            item?.sequence === rules?.sequence
+                                            index === ind
                                           ) {
                                             return {
                                               ...item,
@@ -562,9 +562,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onSelectValue={(selctedValue) => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
-                                        (item) => {
+                                        (item, ind) => {
                                           if (
-                                            item?.sequence === rules?.sequence
+                                            index === ind
                                           ) {
                                             return {
                                               ...item,
@@ -619,10 +619,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                           onChange: (e) => {
                                             const filteredSegments =
                                               segmentDetailsState?.segmentRules?.map(
-                                                (item) => {
+                                                (item, ind) => {
                                                   if (
-                                                    item?.sequence ===
-                                                    rules?.sequence
+                                                    index === ind
                                                   ) {
                                                     return {
                                                       ...item,
@@ -676,10 +675,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                           onChange: (e) => {
                                             const filteredSegments =
                                               segmentDetailsState?.segmentRules?.map(
-                                                (item) => {
+                                                (item, ind) => {
                                                   if (
-                                                    item?.sequence ===
-                                                    rules?.sequence
+                                                    index === ind
                                                   ) {
                                                     return {
                                                       ...item,
@@ -734,10 +732,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         onChange: (e) => {
                                           const filteredSegments =
                                             segmentDetailsState?.segmentRules?.map(
-                                              (item) => {
+                                              (item, ind) => {
                                                 if (
-                                                  item?.sequence ===
-                                                  rules?.sequence
+                                                  index === ind
                                                 ) {
                                                   return {
                                                     ...item,
@@ -789,8 +786,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                 onClick={() => {
                                   const newSegmentRules =
                                     segmentDetailsState?.segmentRules?.filter(
-                                      (item) =>
-                                        item?.sequence !== rules?.sequence
+                                      (item, ind) =>
+                                        index !== ind
                                     );
                                   onChange('segmentRules', newSegmentRules);
                                 }}
@@ -829,9 +826,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onSelectValue={(selctedValue) => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
-                                        (item) => {
+                                        (item, ind) => {
                                           if (
-                                            item?.sequence === rules?.sequence
+                                            index === ind
                                           ) {
                                             return {
                                               ...item,
