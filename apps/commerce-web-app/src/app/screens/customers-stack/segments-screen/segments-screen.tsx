@@ -64,7 +64,7 @@ export const SegmentsScreen: React.FC = () => {
       {(hovered) => (
         <GetString
           text={titleTruncate(name, 35)}
-          fontSize={'16px'}
+          fontSize={'14px'}
           onClick={() => {
             navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
           }}
@@ -104,7 +104,7 @@ export const SegmentsScreen: React.FC = () => {
             <TexWithTruncate
               title={item?.description}
               truncateValue={55}
-              fontSize={16}
+              fontSize={14}
             />
           ) : (
             item?.description ?? '-'
