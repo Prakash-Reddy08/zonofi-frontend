@@ -844,6 +844,7 @@ export interface createDispatchNoteReq {
   destinationAddress?: string;
   termsOfDelivery?: string;
   deliveryDate?: string;
+  type?: string;
 }
 
 export interface DispatchListRequest {
