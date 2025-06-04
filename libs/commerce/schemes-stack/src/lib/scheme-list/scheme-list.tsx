@@ -26,6 +26,8 @@ import moment from 'moment';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
+import { ProductTitleWithImage } from '@zonofi/commerce-common';
+import { borderRadius, lineHeight } from '@mui/system';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -237,16 +239,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           },
         },
         status: getToolTipMap(item),
-        skuCode: isBuyXGetY ? item.skusX : isProductDiscount ? item.sku : '-',
-        schemeTitle: item?.title,
-        schemeType: {
-          title: isBuyXGetY ? 'FreeProduct' : 'Offer',
-          image: isBuyXGetY
-            ? getSvgComponent(SVGS.Free)
-            : isProductDiscount
-            ? getSvgComponent(SVGS.offer)
-            : null,
-        },
+        // skuCode: isBuyXGetY ? item.skusX : isProductDiscount ? item.sku : '-',
+        schemeTitle: (
+          <ProductTitleWithImage
+            onClick={() => {}}
+            filter={'grayscale(100%)'}
+            customStyles={{ padding: '0px', marginBlock: '12px' }}
+            schemeItem={item}
+          />
+        ),
         pts: item.pts ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
         minQty: item?.minimumQty,
         freeQty: isBuyXGetY ? item.qtyY : '-',
@@ -257,7 +258,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           : '-',
         addToCart: {
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
-          enabled: !moment(item.endsAt).isBefore(moment()) && loggedInUserType === 'distributor',
+          enabled:
+            !moment(item.endsAt).isBefore(moment()) &&
+            loggedInUserType === 'distributor',
           id: Number(
             JSON.parse(
               isBuyXGetY
@@ -432,6 +435,15 @@ export const getToolTipMap = (scheme: Scheme) => {
     : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
         'Do MMMM YYYY'
       )}`;
+  const className = 'primary-font-regular';
+
+  const styles = {
+    padding: '4px 8px',
+    fontSize: '12px',
+    lineHeight: '16px',
+    borderRadius: '4px',
+    width: 'fit-content',
+  };
 
   return {
     text,
@@ -439,6 +451,8 @@ export const getToolTipMap = (scheme: Scheme) => {
     image,
     bgColor,
     title,
+    className,
+    styles,
   };
 };
 

@@ -67,8 +67,13 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        width: '100%',
-        height: '100%',
+        flex: 1,
+        position: 'relative',
+        borderRadius: 6,
+        borderWidth: 1,
+        borderStyle: 'solid',
+        borderColor: '#D9D9D9',
+        overflow: 'hidden',
       }}
     >
       <CreditsMetrics

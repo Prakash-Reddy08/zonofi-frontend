@@ -3,14 +3,16 @@ import {
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
+import './credit-metrics.scss';
 import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
+import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { useState } from 'react';
 import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
+import LinearGradient from 'react-native-linear-gradient';
 interface ICreditsTableProps {
   billingSummary: GetBillingSummaryResponse;
   pageNo: number;
@@ -53,6 +55,10 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
 }) => {
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
 
+  const currentTheme = React.useContext(ThemeContext);
+
+  const { theme } = currentTheme;
+
   const columnConfig = useAppSelector(getConfigByTableKey('credits'));
   const columns = useReactTableCell(
     columnConfig,
@@ -75,6 +81,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     SPENT_ON_ORDER: 'Spent on Order',
     SPENT_ON_WHATSAPP: 'Spent On Whatsapp',
     PAID_FOR_SERVICE: 'Paid For Service',
+    PAID_FOR_PLATFORM: 'Paid For Platform',
   };
 
   const renderTableHeader = () => {
@@ -168,7 +175,10 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
       return {
         type: typeObject[item?.transactionType],
         count:
-          item?.additionalTransactionDetails?.total_conversation_count ?? '-',
+          item?.transactionType === 'SPENT_ON_WHATSAPP'
+            ? item?.additionalTransactionDetails?.total_conversation_count ??
+              '-'
+            : item?.additionalTransactionDetails?.ordersCount ?? '-',
         credit: (
           <div
             style={{ textAlign: 'right', color: '#2ABB7F' }}
@@ -206,10 +216,12 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     return (
       <div
         style={{
+          zIndex: -1,
+          flex: 1,
+          maxHeight: '91vh',
           display: 'flex',
           flexDirection: 'column',
-          flex: '1',
-          overflowY: 'scroll',
+          overflow: 'hidden',
         }}
       >
         {isLoading ? (
@@ -219,6 +231,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
             columns={columns}
             data={getRowCellDataMap(billingSummary) ?? []}
             overrideCellWidth={true}
+            wrapperClassName={'fixActionColumn credits-data-table'}
           />
         )}
       </div>
@@ -240,21 +253,29 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
   }, [billingSummary]);
 
   return (
-    <div
+    <LinearGradient
+      colors={[
+        theme.table.linearGradient.primary,
+        theme.table.linearGradient.secondary,
+      ]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
       style={{
-        backgroundColor: 'white',
-        width: '100%',
-        borderRadius: '8px',
-        boxSizing: 'border-box',
-        height: '100%',
         display: 'flex',
         flexDirection: 'column',
         flex: 1,
-        overflowY: 'hidden',
+        position: 'relative',
+        borderRadius: 6,
+        borderWidth: 1,
+        borderStyle: 'solid',
+        borderColor: '#D9D9D9',
+        overflow: 'hidden',
       }}
     >
-      {renderTableHeader()}
+      <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
+        {renderTableHeader()}
+      </div>
       {renderTable()}
-    </div>
+    </LinearGradient>
   );
 };
