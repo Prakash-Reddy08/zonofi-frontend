@@ -417,7 +417,8 @@ export const useCreateScheme = () => {
             ? 'cfas'
             : 'customers',
         isSpecific:
-          schemeDetailsAPIResponse?.data?.customerCodes?.[0] === 'ALL',
+          schemeDetailsAPIResponse?.data?.customerCodes?.[0] !== 'ALL' ||
+          schemeDetailsAPIResponse?.data?.cfaResponse?.length > 0,
         customers: [],
         cfas: schemeDetailsAPIResponse?.data?.cfaResponse.map((eachCfa) => {
           return {
