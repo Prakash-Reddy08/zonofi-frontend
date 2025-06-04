@@ -31,6 +31,7 @@ export enum ListInputItemOptions {
   paymentStatus = 'Payment Status',
   orderNumber = 'Order Number',
   cfaPrincipalCustomers = 'Customers  ',
+  segmentRoutes = 'Routes ',
   //  Bulk Import
   bulkImportTaskStatus = 'Task Status',
   bulkImportEntityType = 'Task Type',
@@ -80,6 +81,7 @@ export enum ListInputItemOptions {
   messageStatus = ' Status',
   customerSegments = 'Customer Segments',
   segment = 'segment',
+  segments = 'segments',
   promotionsbyStatus = 'By Status',
   promotionsbyMode = 'By Mode',
   promotionsbyType = 'By Type',
@@ -285,6 +287,8 @@ export enum SiftScreenEnum {
   ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
+  DYNAMIC_SEGMENTS_REPORTS = 'DYNAMIC_SEGMENTS_REPORTS',
+  DYNAMIC_SEGMENTS_REPORTS_DETAILS = 'DYNAMIC_SEGMENTS_REPORTS_DETAILS',
 }
 
 type SiftScreenValueType = {

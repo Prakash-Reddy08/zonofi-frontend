@@ -1,4 +1,4 @@
-export type SignUpStepEnum =
+export  type SignUpStepType =
   | 'PHONE'
   | 'OTP'
   | 'GST_DETAILS'
@@ -46,3 +46,31 @@ export type SellerDetailsIndustry =
   | 'SCENTS_AND_FRAGRANCES'
   | 'OTHERS'
   | 'DAIRY';
+
+  export enum ConfigModule {
+  CATALOGUE = 'Catalogue',
+  PROMOTIONS = 'Promotions',
+  ORDER = 'Order',
+  INVOICE = 'Invoice',
+  CUSTOMER = 'Customer',
+  TAX = 'Tax',
+  MFA = 'Mfa',
+  CREDIT_LIMIT = 'Credit Limit',
+  WBA = 'WBA',
+  PRICING = 'Pricing',
+  FIELD_AUTOMATION = 'Field Automation',
+}
+
+
+export enum Hierarchy {
+  WORKSPACE = 'Workspace',
+  DIVISION = 'Division',
+  CUSTOMER_GROUPS = 'CustomerGroup',
+  CUSTOMER = 'Customer',
+}
+
+export enum OrderSplitBy {
+  cfaDivision = 'cfa-division',
+  cfa = 'cfa',
+  cfaHeaderDivision = 'cfa-header-division',
+}

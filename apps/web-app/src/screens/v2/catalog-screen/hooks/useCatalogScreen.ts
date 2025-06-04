@@ -47,6 +47,8 @@ export const useCatalogScreen = () => {
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
   const hidePrice = searchParams.get('hp');
+  const queryPvIds = searchParams.get('pvIds');
+  const pvIds = queryPvIds?.split(',');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -307,6 +309,9 @@ export const useCatalogScreen = () => {
             }
           : {}),
         ...(inviteData?.isMember ? { customerId: customerId } : {}),
+        ...(searchKey?.length !== 0 && pvIds
+          ? { productVariantIds: pvIds?.map(Number) }
+          : {}),
       },
     });
   };

@@ -1,5 +1,5 @@
 {
-  "name": "svg-kit",
+  "name": "@zonofi/svg-kit",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/svg-kit/src",
   "projectType": "library",
@@ -10,22 +10,6 @@
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["libs/svg-kit/**/*.{ts,tsx,js,jsx}"]
-      }
-    },
-    "build": {
-      "executor": "@nx/vite:build",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
-      "options": {
-        "outputPath": "dist/libs/svg-kit"
-      },
-      "configurations": {
-        "development": {
-          "mode": "development"
-        },
-        "production": {
-          "mode": "production"
-        }
       }
     },
     "test": {

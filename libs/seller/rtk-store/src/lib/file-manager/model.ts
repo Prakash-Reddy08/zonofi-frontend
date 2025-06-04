@@ -62,12 +62,7 @@ export interface updateObj {
   suffix?: string;
   documentType: string;
   tags?: string[];
-  target?: string;
-}
-
-enum actions {
-  delete = 'delete',
-  download = 'download'
+  targetPath?: string;
 }
 
 export interface updateZoFileResponse {

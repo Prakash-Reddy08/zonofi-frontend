@@ -54,11 +54,10 @@ export const AudienceContainer: React.FC<AudienceContainerProps> = ({
               className="audience-action-button"
               size="small"
               startIcon={
-                <img
-                  src={SHARED_SVGS.AddCircleIconBlue}
+                <SHARED_SVGS.AddCircleUnfilled
+                  color="#33a7e8"
                   height={16}
                   width={16}
-                  alt=""
                 />
               }
             />

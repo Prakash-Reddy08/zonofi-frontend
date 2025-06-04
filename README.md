@@ -130,6 +130,38 @@ Run `nx dep-graph` to see a diagram of the dependencies of your projects.
 
 Visit the [Nx Documentation](https://nx.dev) to learn more.
 
+## 🔧 Patch Management
+
+This project uses [patch-package](https://github.com/ds300/patch-package) to apply fixes to node_modules. When patches exist, it's important to ensure versions match exactly to prevent CI failures.
+
+### Checking Patch Compatibility
+
+Run `yarn check-patches` to verify all patches match their corresponding package versions.
+
+### Common Issues
+
+- **Patch version mismatch**: If you see errors like "patch was made for version X but version Y is installed", pin the exact version in `package.json`
+- **Missing patches**: When updating dependencies, patches may need to be regenerated
+
+### Example Fix
+
+If `@shopify/flash-list` patch fails:
+```bash
+# Change in package.json:
+"@shopify/flash-list": "1.7.2"  // Remove ^ prefix for exact version
+```
+
+### Generating New Patches
+
+1. Make changes to files in `node_modules/package-name/`
+2. Run `npx patch-package package-name`
+3. Commit the new `.patch` file
+
+### CI Requirements
+
+- Node.js 20+ is required (some packages like `minimatch@10.0.1` have engine requirements)
+- Use `yarn install --frozen-lockfile` in CI to prevent version drift
+
 ## ☁ Nx Cloud
 
 ### Distributed Computation Caching & Distributed Task Execution
@@ -138,6 +170,6 @@ Visit the [Nx Documentation](https://nx.dev) to learn more.
 
 Nx Cloud pairs with Nx in order to enable you to build and test code more rapidly, by up to 10 times. Even teams that are new to Nx can connect to Nx Cloud and start saving time instantly.
 
-Teams using Nx gain the advantage of building full-stack applications with their preferred framework alongside Nx’s advanced code generation and project dependency graph, plus a unified experience for both frontend and backend developers.
+Teams using Nx gain the advantage of building full-stack applications with their preferred framework alongside Nx's advanced code generation and project dependency graph, plus a unified experience for both frontend and backend developers.
 
 Visit [Nx Cloud](https://nx.app/) to learn more.

@@ -15,12 +15,13 @@ export const segmentsConfig: Record<any, ColumnConfig> = {
   },
   totalCustomers: {
     name: 'Total Customers',
+    alignment: 'flex-end'
   },
   createdOn: {
     name: 'Created On',
   },
   action: {
-    name: '',
+    name: 'Actions',
     isComponent: true,
     alignment: 'flex-end',
   },

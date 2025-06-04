@@ -71,6 +71,7 @@ export interface SchemesRequest {
   sortBy?: string;
   sortDirection?: string;
   promotionType?: string;
+  includeProducts?: boolean;
   startDate?: string | Date;
   endDate?: string | Date;
   skuCode?: string;
@@ -150,6 +151,7 @@ export interface Scheme {
   qtyX?: string;
   qtyY?: string;
   minimumQty: number;
+  product?: ProductVariants;
   productVariantIds?: string;
   title: string;
   qtyXFrom?: string;
@@ -203,6 +205,11 @@ export interface CreateSchemeInputs {
   SkusY?: string[];
   promotionCode: string;
 }
+interface schemeCustomerDetails {
+  companyName: string;
+  customerCode: string;
+  mobileNo: string;
+}
 
 export interface GetScheme {
   productVariantId: number;
@@ -238,6 +245,8 @@ export interface GetScheme {
   schemeMaxQty: number;
   isExclusive: boolean;
   productImageLink?: string;
+  customersRes: schemeCustomerDetails[];
+  schemeappliedStatus: string;
   slabs: Slab[];
 }
 

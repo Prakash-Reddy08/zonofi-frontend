@@ -38,7 +38,8 @@
       "commerce": "EUR9UXV2GBCJK",
       "support": "E285SYSIMPOKUJ",
       "super-admin": "ELG6DEAVWAYLX",
-      "comms": "E35MSMOTWFOGVP"
+      "comms": "E35MSMOTWFOGVP",
+      "gandalf": "ECR09CFTHPGAD"
     },
     "prod": {
       "seller": "E23WDZQOXRBH78",
@@ -46,7 +47,8 @@
       "support": "E1O8U6GGZMZVDN",
       "super-admin": "E1ER0XIOE0VMH4",
       "comms": "E6BAAPXS6G24S",
-      "web": "E13R5WA1R0NV16"
+      "web": "E13R5WA1R0NV16",
+      "gandalf": "E13R5WA1R0NV16"
     }
   }
 }

@@ -123,10 +123,8 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
       </div>
       <span className="primary-font-regular seller-font-size-regular gst-text">
         We only use GSTIN to fetch your business info for a faster seller
-        account <br />
-        setup. Your data is protected with industry-standard encryption and will{' '}
-        <br />
-        never be shared or leaked.
+        account setup. Your data is protected with industry-standard encryption
+        and will never be shared or leaked.
       </span>
     </SignUpContainer>
   );

@@ -20,11 +20,13 @@ import { Toast, ToastType } from '@zonofi/seller-design-system';
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
   isBackShow: boolean;
+  onIdentifyPress: () => void;
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   onClose,
   isBackShow,
+  onIdentifyPress,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
@@ -160,7 +162,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
               isBackShow
             }
           />
-          <ThreadSummary />
+          <ThreadSummary onIdentifyPress={onIdentifyPress} />
         </>
       ) : (
         <>

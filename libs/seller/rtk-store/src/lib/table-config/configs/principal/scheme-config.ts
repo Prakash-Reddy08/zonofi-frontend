@@ -5,14 +5,14 @@ export const principalSchemeConfig: Record<
   ColumnConfig
 > = {
   schemeCode: { name: 'Scheme Code', isHyperlink: true },
-  schemeName: {
-    name: 'Scheme Name',
-  },
+  // schemeName: {
+  //   name: 'Scheme Name',
+  // },
   status: { name: 'Status', field: 'toolTip' },
-  schemeType: { name: 'Scheme Type', field: 'textWithImage' },
-  skuCode: { name: 'SKU Code' },
-  schemeTitle: { name: 'Title' },
- 
+  // schemeType: { name: 'Scheme Type', field: 'textWithImage' },
+  // skuCode: { name: 'SKU Code' },
+  schemeTitle: { name: 'Title', field: 'component' },
+
   pts: {
     name: 'PTS',
     sortField: 'ProductPrice',

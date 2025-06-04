@@ -440,12 +440,12 @@ export type CfaOrdersColumnKey =
   | 'cfa';
 
 export type PrincipalSchemesColumnKey =
-  | 'schemeName'
+  // | 'schemeName'
   | 'schemeCode'
   | 'status'
-  | 'skuCode'
+  // | 'skuCode'
   | 'schemeTitle'
-  | 'schemeType'
+  // | 'schemeType'
   | 'pts'
   | 'minQty'
   | 'freeQty'
@@ -517,7 +517,10 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'creditLimit'
+  | 'outstanding'
+  | 'city';
 // | 'priceList';
 // | 'gstNumber'
 
@@ -1203,6 +1206,26 @@ export type CustomFieldsDrawerTabelColumnKey =
   | 'type'
   | 'actions';
 
+export type DynamicSegmentsReportColumnKey =
+  | 'sNo'
+  | 'segmentsName'
+  | 'description'
+  | 'totalCustomers'
+  | 'actions';
+
+export type CustomerSegmentColumnKey =
+  | 'sNo'
+  | 'customerNameWithAvatar'
+  | 'totalOrderValue'
+  | 'avgOrderValue'
+  | 'avgItemsPerOrder'
+  | 'totalInvoiceValue'
+  | 'avgInvoiceValue'
+  | 'dueDate'
+  | 'noOfSkus'
+  | 'dispatchDocNumber'
+  | 'dispatchDate';
+
 export type TableKey =
   | 'priceProductListConfig'
   | 'priceProductListConfig2'
@@ -1327,6 +1350,8 @@ export type TableKey =
   | 'credits'
   | 'customFieldsDrawerTableConfig'
   | 'fileManagerConfig'
+  | 'dynamicSegmentsReportConfig'
+  | 'customerSegmentsReportConfig'
   | 'productCFATableKey';
 
 export type BankAccountColumnKey =

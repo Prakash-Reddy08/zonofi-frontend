@@ -1,8 +1,10 @@
 import React from 'react';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-// import { ZoButton, ZoInputText } from '@zonofi/zo-components';
+import {  ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button'; 
+
 import './sign-up-now.scss';
-// import { useSignUpNow } from './hooks/use-sign-up-now';
+import { useSignUpNow } from '@zonofi/gandalf-utilities';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';
@@ -23,28 +25,28 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   onOtpVerified,
 }) => {
   const navigator = useNavigate();
-  // const {
-  //   loginVal,
-  //   setLoginVal,
-  //   otpToLogin,
-  //   setOtpToLogin,
-  //   isEmail,
-  //   onGenerateOtp,
-  //   sendOtpAPIResponse,
-  //   setShowOtpInput,
-  //   showOtpInput,
-  //   onVerifyOtp,
-  //   verifyOtpAPIResponse,
-  //   timer,
-  //   formatTime,
-  //   resendEnabled,
-  //   errorMessage,
-  //   resendOTPInput,
-  //   setErrorMessage,
-  //   inputErrors,
-  //   setInputErrors,
-  //   validateInput,
-  // } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
+  const {
+    loginVal,
+    setLoginVal,
+    otpToLogin,
+    setOtpToLogin,
+    isEmail,
+    onGenerateOtp,
+    sendOtpAPIResponse,
+    setShowOtpInput,
+    showOtpInput,
+    onVerifyOtp,
+    verifyOtpAPIResponse,
+    timer,
+    formatTime,
+    resendEnabled,
+    errorMessage,
+    resendOTPInput,
+    setErrorMessage,
+    inputErrors,
+    setInputErrors,
+    validateInput,
+  } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
   const location = useLocation();
   const isLoginScreen = location.pathname === '/login';
   const navigate = useNavigate();
@@ -69,7 +71,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
         </div>
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
-            <div
+            // <></>
+            <ZoInputText
               title={'Mobile Number / Email Id'}
               name={'email'}
               required={true}
@@ -103,8 +106,10 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 maxLength: !isEmail ? 10 : undefined,
               }}
             />
+            
           )}
           {showOtpInput && (
+            
             <div className="sign-up-now-inputs-change">
               <span className="sign-up-now-inputs-change-heading primary-font-regular">
                 Mobile Number / Email Id<span>*</span>
@@ -133,10 +138,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   {errorMessage}
                 </span>
               )}
-              <div
+              <ZoButton
                 onClick={onGenerateOtp}
                 isLoading={sendOtpAPIResponse?.isLoading}
                 label={'Generate OTP'}
+                style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold'}}
                 className="sign-up-now-btn primary-font-semibold"
                 disabled={
                   isEmail
@@ -187,11 +193,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     style={{ color: '#DD360C' }}
                   >
                     <span className="input_text__helper-icon">
-                      {/* <img
+                      <img
                         style={{ transform: 'translateY(1px)' }}
-                        src={SHARED_SVGS.InputInfoError}
+                        // src={SHARED_SVGS.InputInfoError}
                         alt={'Error Icon'}
-                      /> */}
+                      />
                     </span>
 
                     {errorMessage}
@@ -211,7 +217,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     Resend OTP in 0:00
                   </span>
                 )}
-                <div
+                <ZoButton
                   onClick={resendOTPInput}
                   disabled={!resendEnabled}
                   label={'Resend OTP'}
@@ -219,12 +225,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   variant="secondary"
                 />
               </div>
-              {/* {errorMessage && (
+              {errorMessage && (
                 <span className="error-message primary-font-semibold">
                   {showOtpInput && errorMessage}
                 </span>
-              )} */}
-              <div
+              )}
+              <ZoButton
                 onClick={onVerifyOtp}
                 isLoading={
                   verifyOtpAPIResponse?.isLoading || isWorkspaceApiLoading
