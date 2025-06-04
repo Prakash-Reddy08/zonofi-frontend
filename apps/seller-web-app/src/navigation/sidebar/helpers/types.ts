@@ -52,7 +52,8 @@ type ReportKey =
   | 'orderItemsReport'
   | 'invoiceReport'
   | 'paymentReport'
-  | 'supplyTracker';
+  | 'supplyTracker'
+  | 'dynamicSegments';
 
 type SettingsMenuKey =
   | 'account'
@@ -65,6 +66,7 @@ type SettingsMenuKey =
   | 'appsAndConsent'
   | 'notification'
   | 'bankDetails'
+  | 'fileManager'
   | 'gstPortal'
   | 'configSettings';
 

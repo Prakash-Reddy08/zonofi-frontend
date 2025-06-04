@@ -232,6 +232,11 @@ export const ALL_ROUTES: any = {
     permissions: [],
     isSellerPath: true,
   },
+  FILE_MANAGER: {
+    path: '/admin/filemanager',
+    permissions: [],
+    isSellerPath: true,
+  },
 
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',
@@ -517,6 +522,12 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/orders`,
     permissions: ['order_read'],
+  },
+  SEGMENT_LIST: {
+    path: '/admin/principal/:principal/segements',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/segements`,
+    permissions: ['product_read']
   },
 
   ORDERS_VIEW_DETAILS: {

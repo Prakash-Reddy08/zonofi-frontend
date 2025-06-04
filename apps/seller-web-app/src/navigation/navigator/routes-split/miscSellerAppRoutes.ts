@@ -37,6 +37,11 @@ const miscSellerAppRoutes = [
     element: ChecklistComponentDemo,
     permissions: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.permissions,
   },
+  {
+    value: '/authenticate',
+    element: HomeLayout,
+    permissions: [],
+  },
   // {
   //   value: CFA_ROUTES.REPORTS_PAGE.path,
   //   element: ReportsLayout,

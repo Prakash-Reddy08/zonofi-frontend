@@ -1,14 +1,12 @@
 import { Api } from '../api/root-api';
 import {
-  UploadWorkspaceDocumentRequest,
+  DocumentRequest,
   Workspace,
   WorkspacePostRequest,
   DocumentResponse,
-  DocumentRequest,
   CreatePrincipalWorkspaceRequest,
   SignedUrlRequest,
   SignedUrlResponse,
-  Principal,
   CreatePrincipalWorkspaceResponse,
   BillingAndPlanDetailsRequest,
   BillingAndPlanDetailsResponse,
@@ -18,7 +16,6 @@ import {
   FlushChannelDataResponse,
 } from './model';
 import { addWorkspace } from './slice';
-import { updateUserProfile } from '../auth/slice';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -33,46 +30,7 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          const getProfilePic = async (principal: Principal) => {
-            try {
-              const res = await dispatch(
-                workspaceApi.endpoints.getDocuments.initiate({
-                  workspaceId: principal?.principalWorkspaceId,
-                  sequenceNo: '1',
-                  subType: 'passport_photo',
-                  entityId: principal?.principalWorkspaceId,
-                  documentType: 'customer',
-                })
-              );
-              const updatedPrincipal: Principal = {
-                ...principal,
-                profilePic: res.data?.[0]?.url || '',
-              };
-              return updatedPrincipal;
-            } catch (error) {
-              console.log(error);
-              return principal;
-            }
-          };
-
-          const updateWorkspace = async (workspace: Workspace) => {
-            if (workspace?.principal?.length) {
-              const updatedPrincipals = await Promise.all(
-                workspace.principal.map(getProfilePic)
-              );
-              return {
-                ...workspace,
-                isInZonoMoney: true,
-                isPaymentInvoicesAvailable: true,
-                principal: updatedPrincipals,
-              };
-            } else return workspace;
-          };
-
-          const updatedWorkspaces = await Promise.all(
-            data.map(updateWorkspace)
-          );
-          dispatch(addWorkspace(updatedWorkspaces));
+          dispatch(addWorkspace(data));
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
@@ -105,7 +63,7 @@ export const workspaceApi = Api.injectEndpoints({
     }),
     uploadWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },
-      UploadWorkspaceDocumentRequest
+      DocumentRequest
     >({
       query(arg) {
         const { workspaceId, ...body } = arg;
@@ -118,7 +76,7 @@ export const workspaceApi = Api.injectEndpoints({
     }),
     qrCodeWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },
-      UploadWorkspaceDocumentRequest
+      DocumentRequest
     >({
       query(arg) {
         const { workspaceId, ...body } = arg;
@@ -157,15 +115,6 @@ export const workspaceApi = Api.injectEndpoints({
           params: params,
         };
       },
-      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
-      //   queryFulfilled
-      //     .then(() => {
-      //       dispatch(updateUserProfile(''));
-      //     })
-      //     .catch((x) => {
-      //       console.error(x);
-      //     });
-      // },
     }),
     createPrincipalWorkspace: builder.mutation<
       CreatePrincipalWorkspaceResponse,

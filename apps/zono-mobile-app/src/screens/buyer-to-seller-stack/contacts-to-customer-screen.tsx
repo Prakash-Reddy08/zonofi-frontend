@@ -137,7 +137,7 @@ export const ContactsToCustomerScreen: React.FC<
       ]}
     >
       <HeaderWithSteps
-        headerText={Strings.SElECT_CUSTOMER}
+        headerText={Strings.SELECT_CUSTOMER}
         subHeaderText={Strings.CREATE_CAMPAIGN}
         currentStep={2}
         onGoBack={handleGoBack}

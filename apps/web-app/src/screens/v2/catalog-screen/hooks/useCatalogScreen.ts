@@ -8,7 +8,6 @@ import {
   CatalogListData,
   CatalogueOrderSummary,
   CatalogueView,
-  CategoryFilterItem,
   ConfigModule,
   LineInOrder,
   POLineData,
@@ -26,7 +25,7 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
 } from '@zonofi/zono-money-store';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -47,6 +46,8 @@ export const useCatalogScreen = () => {
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
   const hidePrice = searchParams.get('hp');
+  const queryPvIds = searchParams.get('pvIds');
+  const pvIds = queryPvIds?.split(',');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -275,6 +276,7 @@ export const useCatalogScreen = () => {
       }
     }
   };
+
   const getProductsList = (isPageChange?: boolean) => {
     setError({
       show: false,
@@ -289,6 +291,10 @@ export const useCatalogScreen = () => {
     ) {
       return;
     }
+    let pvIdsPayload = [];
+    if (searchKey?.length === 0) {
+      pvIdsPayload = pvIds?.map(Number);
+    }
     listProductsAPI({
       workspaceId,
       params: {
@@ -301,6 +307,7 @@ export const useCatalogScreen = () => {
         sortDirection: 'ASC',
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
+        productVariantIds: pvIdsPayload,
         ...(searchKey?.length === 0
           ? {
               categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
@@ -454,7 +461,9 @@ export const useCatalogScreen = () => {
             minOrderQty: product?.minOrderQty,
             pts: product?.price,
             ptr: product?.PTR,
+            mrp: product?.MRP,
             margin: product?.PTR - product?.price,
+            isActiveForOrderCfaIds: product?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -804,6 +813,8 @@ export const useCatalogScreen = () => {
             sku: pv?.sku,
             minOrderQty: pv?.minOrderQty,
             pts: pv?.price,
+            mrp: pv?.MRP,
+            isActiveForOrderCfaIds: pv?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -889,7 +900,9 @@ export const useCatalogScreen = () => {
             minOrderQty: item?.minOrderQty,
             pts: item?.price,
             ptr: item?.PTR,
+            mrp: item?.MRP,
             margin: item?.PTR - item?.price,
+            isActiveForOrderCfaIds: item?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -1103,8 +1116,6 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
-
-  console.log('products: ', productsList);
 
   return {
     showSearch,

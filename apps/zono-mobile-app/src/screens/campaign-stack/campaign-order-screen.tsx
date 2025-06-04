@@ -14,8 +14,8 @@ import {
   EmptyStateView,
   globalStyles,
   ListShimmerLoader,
+  ProductCard,
   ProductSearchWithImageModal,
-  ProductsInfoCard,
   ProductsScreenSearchFilterModal,
   ScreenWrapper,
   SelectedTabData,
@@ -203,7 +203,7 @@ export const CampaignOrderScreen: React.FC<
         <FlashList
           data={productList}
           renderItem={({ item, index }) => {
-            return <ProductsInfoCard item={item} key={index} />;
+            return <ProductCard key={item.productVariantId} item={item} />;
           }}
           keyExtractor={(item) => item.id?.toString()}
           onEndReached={handleEndReached}

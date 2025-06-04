@@ -4,7 +4,6 @@ import { PaymentMethodType } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../assets';
 import { colors, globalStyles } from '../../../styles';
 import { Divider, Text } from '../../../common';
-import { Image } from 'react-native';
 import { ACTUAL_WIDTH, Strings } from '../../../constants';
 import { upperCase } from 'lodash';
 

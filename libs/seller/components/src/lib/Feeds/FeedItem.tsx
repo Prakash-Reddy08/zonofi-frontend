@@ -143,7 +143,7 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
                         `Order #${
                           addInfo?.refOrderNumber ||
                           addInfo?.erpOrderNumber ||
-                          addInfo?.billingRefNumber || 
+                          addInfo?.billingRefNumber ||
                           ''
                         } - ${toTitleCase(
                           getOrderVariant(addInfo?.status || 'Billed')
@@ -562,8 +562,8 @@ const getOrderVariant = (type: string) => {
     case OrderStatus.CREATED:
     case OrderStatus.ARRANGING_PAYMENT:
     case OrderStatus.PAYMENT_AUTHORIZED:
-      return OrderVariants.ACTIVE
-    case OrderStatus.ADDING_ITEMS:      
+      return OrderVariants.ACTIVE;
+    case OrderStatus.ADDING_ITEMS:
       return OrderVariants.DRAFT;
     case OrderStatus.MODIFYING:
       return OrderVariants.MODIFIED;
@@ -646,20 +646,20 @@ const styles = StyleSheet.create({
   },
   datetimeText: {
     fontSize: 10,
-    fontFamily: 'Fira Sans',
+    fontFamily: 'Segoe-UI-VF',
     // color: Colors.zonoDarkGrey,
     lineHeight: 14,
   },
   nameText: {
     fontSize: 14,
-    fontFamily: 'Fira Sans',
+    fontFamily: 'Segoe-UI-VF',
     // color: Colors.zonoWhite,
     fontWeight: 'bold',
     lineHeight: 19,
   },
   paymentModeText: {
     fontSize: 10,
-    fontFamily: 'Fira Sans',
+    fontFamily: 'Segoe-UI-VF',
     // color: Colors.zonoDarkGrey,
     textAlign: 'right',
     lineHeight: 12,
@@ -671,7 +671,7 @@ const styles = StyleSheet.create({
   },
   amountText: {
     fontSize: 18,
-    fontFamily: 'Fira Sans',
+    fontFamily: 'Segoe-UI-VF',
     // color: Colors.zonoWhite,
     textAlign: 'right',
     lineHeight: 21,
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   tagText: {
-    fontFamily: 'Fira Sans',
+    fontFamily: 'Segoe-UI-VF',
     fontSize: 9,
     fontWeight: '600',
     // color: '#fff',

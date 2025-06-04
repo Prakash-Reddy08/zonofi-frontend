@@ -1,5 +1,5 @@
-import React from 'react';
-import { SafeAreaView, Animated as RNAnimated } from 'react-native';
+import React, { useCallback } from 'react';
+import { Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
   CustomerCFAsDivisionSelectionModal,
@@ -12,12 +12,16 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   useCustomerFirmDetails,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CustomerStackNavProps } from '@zonofi/zono-app';
+import {
+  dispatch,
+  updateSellerCustomerDetails,
+} from '@zonofi/seller-rtk-store';
+import { useFocusEffect } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -29,18 +33,25 @@ export const CustomerFirmDetailsScreen: React.FC<
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
-  //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
   const inviteId = route?.params?.inviteId || '';
 
   const { firmList, isUserAllowedToEditCustomer, handleSavePress } =
     useCustomerFirmDetails(inviteId);
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateSellerCustomerDetails(null));
+      };
+    }, [])
+  );
+
   const FirstRoute = () => {
     return (
       <CustomerFirmDetailsView
         onFirmSaveDetails={(firmDetails) => {
-          handleSavePress('details', firmDetails);
+          handleSavePress(firmDetails);
         }}
       />
     );
@@ -50,7 +61,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <CustomerFirmAddressView
         onAddressSaveDetails={(addressDetails) => {
-          handleSavePress('address', addressDetails);
+          handleSavePress(addressDetails);
         }}
       />
     );
@@ -61,10 +72,10 @@ export const CustomerFirmDetailsScreen: React.FC<
       <>
         <CustomerFirmCFAsDivisionView
           onCfasDivisionSave={(cfasDivisionSave) => {
-            handleSavePress('savecfa', cfasDivisionSave);
+            handleSavePress(cfasDivisionSave, 'savecfa');
           }}
           onCfasDivisionRemove={(onCfasDivisionRemove) => {
-            handleSavePress('removecfa', onCfasDivisionRemove);
+            handleSavePress(onCfasDivisionRemove, 'removecfa');
           }}
         />
         <CustomerCFAsDivisionSelectionModal

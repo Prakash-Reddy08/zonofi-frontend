@@ -54,9 +54,11 @@ const flowActionParameterSchema = z.object({
   flow_id: z.string(),
   flow_cta: z.string(),
   flow_action: z.string(),
-  flow_action_payload: z.object({
-    screen: z.string(),
-  }),
+  flow_action_payload: z
+    .object({
+      screen: z.string(),
+    })
+    .optional(),
 });
 
 const flowActionSchema = z.object({

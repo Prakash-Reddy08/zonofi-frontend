@@ -1,0 +1,523 @@
+import {
+  DynamicSegmentState,
+  getWorkspaceId,
+  useAppSelector,
+  useCreateSegmentMutation,
+  useLazyGetAllMetricsQuery,
+  useLazyGetSegmentByIdQuery,
+  useUpdateSegmentMutation,
+  getNavigateFunctions,
+  useGetSegmentCustomersMutation,
+  getSearchKey,
+  useGetSegmentFilterdCustomersMutation,
+  useGetSegmentCustomersFiltersMutation,
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { customersConfig } from '../../config/customers';
+
+const segmentDetailsInitialState = {
+  name: '',
+  description: '',
+  segmentRules: [],
+};
+
+interface MetricValueOptions {
+  metricDays: { value: string; label: string }[];
+  metricOperator: { value: string; label: string }[];
+}
+
+interface MetricOptions {
+  metricNames: { value: string; label: string }[];
+  metrics?: {
+    [key: string]: MetricValueOptions;
+  };
+}
+export const useSegmentDetails = () => {
+  const [getSegmentById, getSegmentByIdReponse] = useLazyGetSegmentByIdQuery();
+  const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
+  const [segmentDetailsState, setSegmentDetailsState] =
+    useState<DynamicSegmentState>(segmentDetailsInitialState);
+
+  const [createSegment, createSegmentResponse] = useCreateSegmentMutation();
+  const [updateSegment, updateSegmentResponse] = useUpdateSegmentMutation();
+  const [getSegmentCustomer, getSegmentCustomerResponse] =
+    useGetSegmentCustomersMutation();
+  const location = useLocation();
+  const segmentId = location?.pathname?.includes('segments/')
+    ? location?.pathname?.split('segments/')?.[1]
+    : location?.pathname?.includes('create')
+    ? ''
+    : location?.pathname?.split('segment/')?.[1];
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const [isEdit, setIsEdit] = useState(false);
+  const searchText = useAppSelector(getSearchKey);
+
+  const [totalCount, setTotalCount] = useState(0);
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
+
+  const [metricOptions, setMetricOptions] = useState<MetricOptions>({
+    metricNames: [],
+  });
+
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SEGMENTS_DETAILS_SCREEN)
+  );
+  const [getSegmentFilterdCustomers, getSegmentFilterdCustomersResponse] =
+    useGetSegmentFilterdCustomersMutation();
+  const [getSegmentCustomersFilter] = useGetSegmentCustomersFiltersMutation();
+
+  const fromSegmentCreation = _.isEmpty(segmentId);
+
+  const fetchSegmentCustomers = (searchKey?: string) => {
+    const segments = appliedSiftFilters?.segments;
+    const routes = appliedSiftFilters?.routes;
+    getSegmentCustomer({
+      filters: {
+        ...(routes ? { routes: routes } : {}),
+        ...(segments ? { segments: segments } : {}),
+      },
+      sellerWorkspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      segmentIds: [segmentId],
+      ...(searchKey ? { searchKey } : {}),
+    });
+  };
+
+  const fetchFilteredSegmentCustomers = (searchKey?: string) => {
+    const segments = appliedSiftFilters?.segments;
+    const routes = appliedSiftFilters?.routes;
+    getSegmentFilterdCustomers({
+      sellerWorkspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      filters: {
+        ...(routes ? { routes: [routes] } : {}),
+        ...(segments ? { segments: [segments] } : {}),
+      },
+      ...(searchKey ? { searchKey } : {}),
+      rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
+        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        sourceColumn: getAllMetricsReponse?.data?.find(
+          (x) => x?.id === item?.metricId
+        )?.sourceColumn,
+        operator: item?.operator,
+        value:
+          item?.operator === 'BETWEEN'
+            ? [Number(item?.valueFrom), Number(item?.valueTo)]
+            : Number(item?.metricValue),
+        period: Number(item?.metricPeriod),
+      })),
+    });
+  };
+
+  useEffect(() => {
+    if (!_.isEmpty(segmentId)) {
+      getSegmentById({
+        sellerWorkspaceId: workspaceId,
+        segmentId,
+      });
+      location?.pathname?.includes('segment/') && setIsEdit(true);
+    } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
+      onChange('segmentRules', [
+        {
+          metricId: '',
+          metricPeriod: '',
+          operator: '',
+          metricValue: '',
+          metricName: '',
+          valueFrom: '',
+          valueTo: '',
+          sequence: 1,
+          groupOperator: 'AND',
+        },
+      ]);
+    }
+
+    getAllMetrics({
+      sellerWorkspaceId: workspaceId,
+      active: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    // if (!_.isEmpty(segmentId)) {
+    //   fetchSegmentCustomers();
+    // } else {
+    fetchFilteredSegmentCustomers();
+    // }
+  }, [pageNo, pageSize, appliedSiftFilters]);
+
+  const onChange = (key: string, val: any) => {
+    setSegmentDetailsState((prevState) => {
+      return {
+        ...prevState,
+        [key]: val,
+      };
+    });
+  };
+
+  const goToSegmentList = () => {
+    setSegmentDetailsState(segmentDetailsInitialState);
+    navigateFunctions.navigateToSegments();
+  };
+
+  useEffect(() => {
+    if (createSegmentResponse?.isSuccess && createSegmentResponse?.data) {
+      setSegmentDetailsState(segmentDetailsInitialState);
+
+      goToSegmentList();
+    } else if (createSegmentResponse?.isError) {
+      goToSegmentList();
+      setSegmentDetailsState(segmentDetailsInitialState);
+    }
+  }, [createSegmentResponse]);
+
+  useEffect(() => {
+    if (updateSegmentResponse?.isSuccess && updateSegmentResponse?.data) {
+      setSegmentDetailsState(segmentDetailsInitialState);
+      goToSegmentList();
+    } else if (createSegmentResponse?.isError) {
+      goToSegmentList();
+      setSegmentDetailsState(segmentDetailsInitialState);
+    }
+  }, [updateSegmentResponse]);
+
+  const applyFilters = () => {
+    const segments = appliedSiftFilters?.segments;
+    const routes = appliedSiftFilters?.routes;
+    getSegmentFilterdCustomers({
+      sellerWorkspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      filters: {
+        ...(routes ? { routes: routes } : {}),
+        ...(segments ? { segments: segments } : {}),
+      },
+      rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
+        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        sourceColumn: getAllMetricsReponse?.data?.find(
+          (x) => x?.id === item?.metricId
+        )?.sourceColumn,
+        operator: item?.operator,
+        value:
+          item?.operator === 'BETWEEN'
+            ? [Number(item?.valueFrom), Number(item?.valueTo)]
+            : Number(item?.metricValue),
+        period: Number(item?.metricPeriod),
+      })),
+    });
+
+    getSegmentCustomersFilter({
+      sellerWorkspaceId: workspaceId,
+      rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
+        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        sourceColumn: getAllMetricsReponse?.data?.find(
+          (x) => x?.id === item?.metricId
+        )?.sourceColumn,
+        operator: item?.operator,
+        value:
+          item?.operator === 'BETWEEN'
+            ? [Number(item?.valueFrom), Number(item?.valueTo)]
+            : Number(item?.metricValue),
+        period: Number(item?.metricPeriod),
+      })),
+      filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
+    });
+  };
+
+  const getMetricOperator = (val) => {
+    switch (val) {
+      case 'EQUAL':
+        return 'Equal to (=)';
+      case 'GREATER':
+        return 'Greater Than (>)';
+      case 'LESS':
+        return 'Less Than (<)';
+      case 'GREATER_EQUAL':
+        return 'Greater Than or Equal to (>=)';
+      case 'LESS_EQUAL':
+        return 'Less Than or Equal to (<=)';
+      case 'BETWEEN':
+        return 'In Between (-)';
+      default:
+        return '';
+    }
+  };
+
+  useEffect(() => {
+    if (getAllMetricsReponse?.isSuccess && getAllMetricsReponse?.data) {
+      const metricNames = getAllMetricsReponse?.data?.map((x) => ({
+        value: x?.id,
+        label: x?.name,
+      }));
+
+      let metrics = {};
+      getAllMetricsReponse?.data?.map((item) => {
+        const metricDays = item?.availableTimePeriods?.map((x) => ({
+          label: `Last ${x} Days`,
+          value: x,
+        }));
+        const metricOperator = item?.validOperators?.map((x) => ({
+          label: getMetricOperator(x),
+          value: x,
+        }));
+        metrics = { ...metrics, [item?.id]: { metricDays, metricOperator } };
+      });
+      setMetricOptions({
+        metricNames,
+        metrics,
+      });
+    }
+  }, [getAllMetricsReponse]);
+
+  const onCreateSegment = () => {
+    createSegment({
+      sellerWorkspaceId: workspaceId,
+      body: {
+        name: segmentDetailsState?.name,
+        description: segmentDetailsState?.description,
+        workspaceId,
+        segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
+          id: item.id,
+          metricId: item.metricId,
+          ...(item?.metricName !== 'Number of days since last order'
+            ? { metricPeriod: item?.metricPeriod }
+            : {}),
+          operator: item.operator,
+          metricValue:
+            item?.metricValue && !_.isEmpty(item?.metricValue)
+              ? item?.metricValue
+              : `${item?.valueFrom},${item?.valueTo}`,
+          ...(item.operator === 'BETWEEN'
+            ? { valueFrom: item?.metricValue }
+            : { metricValue: item?.metricValue }),
+          sequence: item?.sequence,
+          groupOperator: item.groupOperator,
+        })),
+      },
+    });
+  };
+
+  const onUpdateSegment = () => {
+    updateSegment({
+      sellerWorkspaceId: workspaceId,
+      segmentId: segmentId,
+      body: {
+        id: segmentId,
+        // createdDate: '',
+        // updatedDate: '',
+        name: segmentDetailsState?.name,
+        description: segmentDetailsState?.description,
+        isActive: true,
+        workspaceId,
+        customerCount: 0,
+        segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
+          id: item?.id,
+          segmentId,
+          ...(item?.metricName !== 'Number of days since last order'
+            ? { metricPeriod: item?.metricPeriod }
+            : {}),
+          operator: item?.operator,
+          metricValue:
+            item?.metricValue && !_.isEmpty(item?.metricValue)
+              ? item?.metricValue
+              : `${item?.valueFrom},${item?.valueTo}`,
+          sequence: item?.sequence,
+          groupOperator: item?.groupOperator ?? 'AND',
+          metricId: item?.metricId,
+        })),
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (getSegmentByIdReponse?.data && getSegmentByIdReponse?.isSuccess) {
+      const segmentRules = getSegmentByIdReponse?.data?.segmentRules?.map(
+        (item) => ({
+          id: item?.id,
+          metricId: item?.metricId,
+          metricPeriod: item?.metricPeriod,
+          operator: item?.operator,
+          ...(item?.operator === 'BETWEEN'
+            ? {
+                valueFrom: item?.metricValue?.split(',')?.[0],
+                valueTo: item?.metricValue?.split(',')?.[1],
+              }
+            : { metricValue: item?.metricValue }),
+          metricValue: item?.metricValue,
+          metricName: metricOptions?.metricNames?.find(
+            (x) => x?.value === item?.metricId
+          )?.label,
+          sequence: item?.sequence,
+          groupOperator: item?.groupOperator ?? 'AND',
+        })
+      );
+
+      setSegmentDetailsState({
+        name: getSegmentByIdReponse?.data?.name,
+        description: getSegmentByIdReponse?.data?.description,
+        segmentRules: segmentRules,
+      });
+      getSegmentFilterdCustomers({
+        sellerWorkspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        rules: segmentRules?.map((item, index) => ({
+          ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+          sourceColumn: getAllMetricsReponse?.data?.find(
+            (x) => x?.id === item?.metricId
+          )?.sourceColumn,
+          operator: item?.operator,
+          value:
+            item?.operator === 'BETWEEN'
+              ? //@ts-ignore
+                [Number(item?.valueFrom), Number(item?.valueTo)]
+              : Number(item?.metricValue),
+          period: Number(item?.metricPeriod),
+        })),
+      });
+      getSegmentCustomersFilter({
+        sellerWorkspaceId: workspaceId,
+        rules: segmentRules?.map((item, index) => ({
+          ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+          sourceColumn: getAllMetricsReponse?.data?.find(
+            (x) => x?.id === item?.metricId
+          )?.sourceColumn,
+          operator: item?.operator,
+          value:
+            item?.operator === 'BETWEEN'
+              ? //@ts-ignore
+                [Number(item?.valueFrom), Number(item?.valueTo)]
+              : Number(item?.metricValue),
+          period: Number(item?.metricPeriod),
+        })),
+        filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
+      });
+    }
+  }, [getSegmentByIdReponse, metricOptions]);
+
+  useEffect(() => {
+    if (
+      getSegmentCustomerResponse?.data &&
+      getSegmentCustomerResponse?.isSuccess
+    ) {
+      setTotalCount(getSegmentCustomerResponse?.data?.totalRecords);
+      setStartRecord(getSegmentCustomerResponse?.data?.startRecord);
+      setEndRecord(getSegmentCustomerResponse?.data?.endRecord);
+    }
+  }, [getSegmentCustomerResponse]);
+
+  useEffect(() => {
+    if (
+      getSegmentFilterdCustomersResponse?.data &&
+      getSegmentFilterdCustomersResponse?.isSuccess
+    ) {
+      setTotalCount(getSegmentFilterdCustomersResponse?.data?.totalRecords);
+      setStartRecord(getSegmentFilterdCustomersResponse?.data?.startRecord);
+      setEndRecord(getSegmentFilterdCustomersResponse?.data?.endRecord);
+    }
+  }, [getSegmentFilterdCustomersResponse]);
+
+  const getPrimaryButtonStatus = () => {
+    return (
+      !_.isEmpty(segmentDetailsState?.name) &&
+      !_.isEmpty(segmentDetailsState?.description) &&
+      segmentDetailsState?.segmentRules?.every(
+        (item) =>
+          !_.isEmpty(item?.metricId) &&
+          !_.isEmpty(item?.metricPeriod) &&
+          (!_.isEmpty(item?.metricValue) ||
+            (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
+          !_.isEmpty(item?.operator)
+      )
+    );
+  };
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  const columns = useReactTableCell(
+    customersConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
+  const segmentCustomersData = {
+    data: getSegmentCustomerResponse?.data?.customers,
+    isLoading: getSegmentCustomerResponse?.isLoading,
+    isError: getSegmentCustomerResponse?.isError,
+  };
+
+  const segmentFilterdCustomerData = {
+    data: getSegmentFilterdCustomersResponse?.data?.customers,
+    isLoading: getSegmentFilterdCustomersResponse?.isLoading,
+    isError: getSegmentFilterdCustomersResponse?.isError,
+  };
+
+  const handleKeyEnter = () => {
+    if (searchText?.length > 0) {
+      fetchFilteredSegmentCustomers(searchText);
+      // fetchSegmentCustomers(searchText);
+    }
+  };
+
+  const onClearSearch = () => {
+    fetchFilteredSegmentCustomers();
+    // fetchSegmentCustomers();
+  };
+
+  const applyFilterButttonStatus = segmentDetailsState?.segmentRules?.every(
+    (item) =>
+      !_.isEmpty(item?.metricId) &&
+      (!_.isEmpty(item?.metricPeriod) ||
+        item?.metricName === 'Number of days since last order') &&
+      (!_.isEmpty(item?.metricValue) ||
+        (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
+      !_.isEmpty(item?.operator)
+  );
+
+  return {
+    fromSegmentCreation,
+    onChange,
+    segmentDetailsState,
+    onCreateSegment,
+    onUpdateSegment,
+    metricOptions,
+    goToSegmentList,
+    isEdit,
+    setIsEdit,
+    getPrimaryButtonStatus,
+    totalCount,
+    startRecord,
+    endRecord,
+    pageNo,
+    setPageNo,
+    pageSize,
+    onSelectPage,
+    columns,
+    segmentCustomersData,
+    handleKeyEnter,
+    onClearSearch,
+    isSearchEntered: searchText?.length > 0,
+    getMetricOperator,
+    applyFilters,
+    segmentFilterdCustomerData,
+    applyFilterButttonStatus,
+  };
+};

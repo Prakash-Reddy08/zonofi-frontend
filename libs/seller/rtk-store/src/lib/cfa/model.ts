@@ -73,6 +73,7 @@ export interface CfaRequest {
   stateId?: string[];
   pinCodes?: string[];
   isNoCache?: boolean;
+  includeDivisionData?: boolean;
   disablePagination?: boolean;
 }
 
@@ -87,13 +88,14 @@ export interface CfaResponse {
 }
 
 export interface Location {
+  supplierName: string;
+  fulfillmentLocationCode: string;
   divisions?: DivisionDaum[];
   name?: string;
   id: string;
-  supplierName: string;
-  fulfillmentLocationCode: string;
-  physicalAddress?: { address1: string };
   fulfillmentAddress: string;
+  physicalAddress?: { address1: string };
+ 
   GSTNumber?: string;
   PAN?: string;
   state?: string;

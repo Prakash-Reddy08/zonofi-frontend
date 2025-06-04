@@ -1,13 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  NewSwitchTabs,
-  NewSwitchTabsProps,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { NewSwitchTabs, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { BulkImports } from '../BulkImports';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
-import './index.scss';
 import { useLocation } from 'react-router-dom';
 import { AppsIntegration } from '../apps-integration/apps-integration';
 import {
@@ -20,6 +14,7 @@ import {
   availableIntegrationApps,
   IntegrationDetail,
 } from '@zonofi/seller-erp-stack';
+import './index.scss';
 
 const defaultTabs = [
   {
@@ -37,20 +32,14 @@ export const ImportSettingsLayout: React.FC = () => {
   const tab = location?.state;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(tab === 'erp' ? 0 : 2);
+  const [selectedTab, setSelectedTab] = useState(0);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
-  // useEffect(() => {
-  //   const value = location?.state;
-  //   if (value === 'erp') {
-  //     setSelectedTab(1);
-  //   } else {
-  //     setSelectedTab(0);
-  //   }
-  // }, []);
+
   const navigateToDataSyncTab = () => {
     setSelectedTab(0);
   };
+
   useEffect(() => {
     if (selectedTab === 2) {
       appsListAPI({
@@ -61,20 +50,12 @@ export const ImportSettingsLayout: React.FC = () => {
     }
   }, [selectedTab]);
 
-  //   useEffect(() => {
-  //     if (tabName) {
-  //       const tabIndex = tabs.findIndex((tab) => tab.tabName === tabName);
-  //       console.log(tabName, tabIndex, 'TabName');
-  //       if (tabIndex !== -1) {
-  //         setSelectedTab(tabIndex);
-  //       }
-  //     }
-  //   }, [tabName]);
   useEffect(() => {
     if (tab === 'erp') {
       setSelectedTab(0);
     }
   }, [tab]);
+
   useEffect(() => {
     if (appsListAPTResponse.isSuccess) {
       if (appsListAPTResponse.data.length > 0) {
@@ -105,6 +86,7 @@ export const ImportSettingsLayout: React.FC = () => {
       }
     }
   }, [appsListAPTResponse]);
+
   const refreshAppsList = () => {
     appsListAPI({
       params: {
@@ -112,9 +94,11 @@ export const ImportSettingsLayout: React.FC = () => {
       },
     });
   };
+
   const navigateToAppsTab = () => {
     setSelectedTab(2);
   };
+
   return (
     <div className="import-setting">
       <div

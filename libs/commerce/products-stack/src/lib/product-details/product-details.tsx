@@ -12,7 +12,7 @@ import {
   Environment,
   getTagItem,
 } from '@zonofi/shared';
-import { DetailsSection } from '@zonofi/commerce-common';
+import { DetailsSection } from '@zonofi/shared';
 import {
   ProductDetailsInputData,
   useGetLoggedInUserType,

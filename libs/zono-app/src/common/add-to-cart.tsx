@@ -226,7 +226,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         loaderStyle={[globalStyles.pH30]}
         loaderSize={EMPTY_CART_LOADER_SIZE}
         containerStyle={[
-          globalStyles.pH12,
+          globalStyles.pH10,
           styles(variant).addToCartButton,
           globalStyles.alignItemsCenter,
           {
@@ -399,10 +399,10 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
         />
       }
       containerStyle={[
-        globalStyles.padding7,
+        globalStyles.p4,
         globalStyles.borderRd3,
         globalStyles.alignItemsCenter,
-        globalStyles.pV3,
+        globalStyles.pV2,
         {
           borderWidth: 1,
           borderColor: colors['lightTheme'].transparent,
@@ -424,12 +424,12 @@ const styles = (variant: AddToCartVariant) =>
     addToCartButton:
       variant === AddToCartVariant.DETAILS
         ? {
-            ...globalStyles.pV8,
+            ...globalStyles.pV6,
             width: ACTUAL_WIDTH * 0.9,
             ...globalStyles.borderRd50,
           }
         : {
-            ...globalStyles.pV8,
+            ...globalStyles.pV6,
             ...globalStyles.borderRd16,
           },
     addToCartText:
@@ -442,7 +442,7 @@ const styles = (variant: AddToCartVariant) =>
         : globalStyles.flexRowAlCenter,
     linePrice: {
       color: colors['lightTheme'].primaryTextBlack,
-      ...globalStyles.ttHovesMedium12,
+      ...globalStyles.ttHovesDemiBold13,
       ...(variant !== AddToCartVariant.DETAILS
         ? { ...globalStyles.alignSelfFlexEnd, ...globalStyles.mR4 }
         : {}),
