@@ -61,9 +61,6 @@ export const useCreateScheme = () => {
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
   const [selectedProductId, setSelectedProductId] = useState<number>();
   const schemeFormRef = useRef(null);
-
-  // const [fetchCustomer, fetchCustomerResponse] =
-  //   useLazyGetCustomersByParamsQuery();
   const [fetchCustomerList, fetchCustomerResponse] = useLazyGetCustomerListQuery();
 
   const fromSchemes = _.isEmpty(productId);
