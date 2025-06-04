@@ -683,7 +683,19 @@ export const useZoFileManager = () => {
       const action =
         updateZoFileObjectsRes?.originalArgs.body.request[0].action;
       if (!updateZoFileObjectsRes?.data?.data) {
-        //do something
+        switch (action) {
+          case 'assign_tag':
+            toast.error('Tag Assigning failed');
+            break;
+          case 'delete':
+            toast.error('Deletion Failed');
+            break;
+          case 'move':
+            toast.error('Move Failed');
+            break;
+          default:
+            break;
+        }
       } else {
         const data = updateZoFileObjectsRes?.data?.data[0];
         switch (action) {
@@ -693,6 +705,7 @@ export const useZoFileManager = () => {
             break;
           case 'assign_tag':
             toast.success('Tag added successfully');
+            setAddTagsDrawerOpen(false);
             break;
           case 'delete':
             toast.success('Deleted Successfully');
