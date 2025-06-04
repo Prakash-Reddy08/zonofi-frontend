@@ -1132,7 +1132,7 @@ const Customers: React.FC = () => {
                 lineHeight: '22px',
               },
               tabButtonStyle: {
-                minWidth: '155px',
+                minWidth: '195px',
                 height: '58px',
               },
               tabHeight: 58,
