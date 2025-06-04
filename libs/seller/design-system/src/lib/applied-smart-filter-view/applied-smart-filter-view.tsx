@@ -51,6 +51,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   extraJSXElements,
 }) => {
   const filterInputs = useAppSelector(getAppliedFilters);
+  console.log('filterInputs', filterInputs);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
@@ -90,7 +91,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       dispatch(
         updateCalendarInputItem({
           value: '',
-          key: '',
+          key: key,
         })
       );
     } else {
@@ -105,6 +106,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const handleItemCancellation = (key: string, id?: string | number) => {
+    console.log('key in handleItemCancellation : ', key);
     const inputItem = filterInputs.listInputItem
       ? (filterInputs.listInputItem[key as ListInputItemOptions] as InputItem[])
       : [];
@@ -457,6 +459,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                               type="entypo"
                               name="cross"
                               onPress={() => {
+                                // key !== 'calendarInputItem' ? handleItemCancellation(key) : handleItemsCancellation(key, filterInputs.calendarInputItem);
                                 handleItemCancellation(key);
                               }}
                               size={18}
@@ -729,6 +732,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       | TreeInputItem
   ) => {
     if (filterInputs && isListInputItem(filterInputs)) {
+      console.log('Reached here for calendarInputItem as well');
       return getPopFilter(filterInputs);
     }
     return null;
@@ -779,7 +783,11 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           {filterInputs &&
             Object.keys(filterInputs)
               .filter((k) => k !== 'sortField')
-              .map((filter) => {
+              .map((filter, idx) => {
+                console.log('new fiter key : ', {
+                  [idx]: filter,
+                  [filter]: filterInputs[filter],
+                });
                 return FilterOptions(filterInputs[filter as never]);
               })}
           <TouchableOpacity
