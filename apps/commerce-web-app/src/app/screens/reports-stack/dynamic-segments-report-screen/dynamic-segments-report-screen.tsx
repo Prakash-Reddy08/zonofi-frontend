@@ -16,10 +16,12 @@ import { ZoButton } from '@zonofi/zo-components';
 export const DynamicSegmentsReportScreen: React.FC = () => {
   const {
     columns,
+    countdown,
     data,
     downloadSegmentClick,
     isDownloading,
     isLoading,
+    lastUpdatedAt,
     onSegmentNameClick,
     onSelectpage,
     pagination,
@@ -60,9 +62,22 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
   return (
     <div className="dynamic-segments-report primary-font-regular">
       <div className="dynamic-segments-report-header">
-        <span className="dynamic-segments-report-header-text primary-font-semibold">
-          Dynamic Segments Reports
-        </span>
+        <div className="dynamic-segments-report-header-left">
+          <span className="dynamic-segments-report-header-left-heading primary-font-semibold">
+            Dynamic Segments Reports
+          </span>
+          {!isEmpty(lastUpdatedAt) && (
+            <span className="dynamic-segments-report-header-left-subheading primary-font-regular">
+              The next refresh is scheduled in{' '}
+              {countdown.hours > 0
+                ? `${countdown.hours} hour${
+                    countdown.hours !== 1 ? 's' : ''
+                  } and `
+                : ''}
+              {countdown.minutes} minute{countdown.minutes !== 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
       </div>
       {isEmpty(data) ? (
         <div className="dynamic-segments-report-body">
