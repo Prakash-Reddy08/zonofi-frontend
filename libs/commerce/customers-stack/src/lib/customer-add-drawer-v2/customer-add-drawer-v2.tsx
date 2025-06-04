@@ -466,10 +466,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       newCustomer = cleanObject(newCustomer);
 
       if (isOpenDrawer?.type === 'edit') {
+        const inviteId = formData?.invited || customerDetailsResponse?.id || '';
         await updateCustomerAPI({
           workspaceId: workspaceId,
-          inviteId: formData?.invited || customerDetailsResponse?.id || '',
-          body: newCustomer,
+          inviteId,
+          body: { ...newCustomer, inviteId },
         })
           .unwrap()
           .then((res) => {
