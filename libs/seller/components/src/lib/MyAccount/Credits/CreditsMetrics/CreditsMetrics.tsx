@@ -163,7 +163,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
                 ></span>
               </span>
               <span className="each-metrics-container-amount">
-                {eachMetric?.amount}
+                ₹{eachMetric?.amount}
               </span>
               <span className="each-metrics-container-message">
                 {eachMetric?.title === 'Service Usage'
