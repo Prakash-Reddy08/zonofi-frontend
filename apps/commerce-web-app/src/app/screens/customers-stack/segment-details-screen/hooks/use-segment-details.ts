@@ -116,7 +116,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        period: Number(item?.metricPeriod),
+        ...(item?.metricName !== 'Number of days since last order'
+          ? { period: Number(item?.metricPeriod) }
+          : {}),
       })),
     });
   };
@@ -214,7 +216,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        period: Number(item?.metricPeriod),
+        ...(item?.metricName !== 'Number of days since last order'
+          ? { period: Number(item?.metricPeriod) }
+          : {}),
       })),
     });
 
@@ -230,7 +234,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        period: Number(item?.metricPeriod),
+        ...(item?.metricName !== 'Number of days since last order'
+          ? { period: Number(item?.metricPeriod) }
+          : {}),
       })),
       filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
     });
@@ -384,7 +390,9 @@ export const useSegmentDetails = () => {
               ? //@ts-ignore
                 [Number(item?.valueFrom), Number(item?.valueTo)]
               : Number(item?.metricValue),
-          period: Number(item?.metricPeriod),
+          ...(item?.metricName !== 'Number of days since last order'
+            ? { period: Number(item?.metricPeriod) }
+            : {}),
         })),
       });
       getSegmentCustomersFilter({
@@ -400,7 +408,9 @@ export const useSegmentDetails = () => {
               ? //@ts-ignore
                 [Number(item?.valueFrom), Number(item?.valueTo)]
               : Number(item?.metricValue),
-          period: Number(item?.metricPeriod),
+          ...(item?.metricName !== 'Number of days since last order'
+            ? { period: Number(item?.metricPeriod) }
+            : {}),
         })),
         filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
       });
