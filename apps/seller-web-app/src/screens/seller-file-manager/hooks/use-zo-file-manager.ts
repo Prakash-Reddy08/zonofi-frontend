@@ -756,6 +756,7 @@ export const useZoFileManager = () => {
     files,
     fileObjects,
     folderChain,
+    folderPath,
     selectedFiles,
     addTagsDrawerOpen,
     fileActions,
