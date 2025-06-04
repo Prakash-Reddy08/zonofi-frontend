@@ -1506,8 +1506,11 @@ export interface GetDynamicSegmentsDetailsRequest {
 export interface DynamicSegmentsCustomers {
   customerId: string;
   customerName: string;
+  customerFirmName: string;
   distributorCode: string;
   totalOrders: string;
+  totalPaymentsValue: string;
+  mobileNumber: string;
   totalOrderValue: string;
   totalPayments: string;
   totalInvoiceValue: string;

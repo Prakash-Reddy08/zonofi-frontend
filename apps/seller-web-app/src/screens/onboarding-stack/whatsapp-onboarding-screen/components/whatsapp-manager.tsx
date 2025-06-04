@@ -18,6 +18,7 @@ import {
   updateShowChecklistCompletionModal,
   useAppSelector,
   getUserData,
+  Api
 } from '@zonofi/seller-rtk-store';
 import { WabaSetupDrawer } from '@zonofi/seller-components';
 
@@ -525,6 +526,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                     console.log(`✅ [${connectionId}] FINISH event received${document.hidden ? ' (background)' : ''}`);
                     setWabaSetupDone(true);
                     finService.trackEvent('waba-signed-up');
+                    dispatch(Api.util.invalidateTags(['wabaUserData']));
+
                     
                     if (isTourActive) {
                       const checklistItemId = tourDataFromFirebase?.find(
@@ -547,6 +550,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   case 'CANCEL':
                     console.log(`❌ [${connectionId}] Error/Cancel event received${document.hidden ? ' (background)' : ''}:`, eventResponse?.eventType);
                     setWabaSetupFailed(true);
+                    dispatch(Api.util.invalidateTags(['wabaUserData']));
+
                     break;
                     
                   default:

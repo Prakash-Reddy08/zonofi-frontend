@@ -163,7 +163,7 @@ export const SegmentDetailsScreen: React.FC = () => {
       />
       <div className="dynamic-segment-details-container">
         <div className="dynamic-segment-customer">
-          <div>
+          <div style={{ ...globalStyles.pL16, ...globalStyles.pR12 }}>
             <CustomHeader
               left={['heading']}
               right={['search', 'filter', 'break', 'pagination']}
@@ -176,6 +176,14 @@ export const SegmentDetailsScreen: React.FC = () => {
                 lastPage: Math.ceil(totalCount / pageSize),
                 pageSize: pageSize,
                 setPageSize: onSelectPage,
+              }}
+              heading={{
+                text: `${
+                  segmentFilterdCustomerData?.data &&
+                  segmentFilterdCustomerData?.data?.length > 0
+                    ? segmentFilterdCustomerData?.data?.length
+                    : ''
+                } Customers`,
               }}
               filter={{
                 listInputItemOptions: [
@@ -257,8 +265,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                 customStyles={{
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
+                  backgroundColor: '#fff',
                 }}
-                wrapperClassName={'fixActionColumn'}
+                wrapperClassName={'fixActionColumn customer-data-table'}
               />
             )}
           </div>
@@ -445,55 +454,60 @@ export const SegmentDetailsScreen: React.FC = () => {
                                 }}
                                 required={true}
                               />
-                              <ZoSelect
-                                title=""
-                                value={
-                                  rules?.metricPeriod &&
-                                  !_.isEmpty(rules?.metricPeriod)
-                                    ? `Last ${rules?.metricPeriod} Days`
-                                    : ''
-                                }
-                                options={
-                                  metricOptions?.metrics?.[rules?.metricId]
-                                    ?.metricDays
-                                    ? metricOptions?.metrics?.[
-                                        rules?.metricId
-                                      ]?.metricDays?.map((x) => ({
-                                        label: x?.label,
-                                        value: x?.label,
-                                      }))
-                                    : []
-                                }
-                                placeholder="Select Days"
-                                onSelectValue={(selctedValue) => {
-                                  const filteredSegments =
-                                    segmentDetailsState?.segmentRules?.map(
-                                      (item) => {
-                                        if (
-                                          item?.sequence === rules?.sequence
-                                        ) {
-                                          return {
-                                            ...item,
-                                            metricPeriod:
-                                              metricOptions?.metrics?.[
-                                                rules?.metricId
-                                              ]?.metricDays?.find(
-                                                (x) => x?.label === selctedValue
-                                              )?.value,
-                                          };
-                                        } else {
-                                          return item;
+                              {rules?.metricName !==
+                                'Number of days since last order' && (
+                                <ZoSelect
+                                  title=""
+                                  value={
+                                    rules?.metricPeriod &&
+                                    !_.isEmpty(rules?.metricPeriod)
+                                      ? `Last ${rules?.metricPeriod} Days`
+                                      : ''
+                                  }
+                                  options={
+                                    metricOptions?.metrics?.[rules?.metricId]
+                                      ?.metricDays
+                                      ? metricOptions?.metrics?.[
+                                          rules?.metricId
+                                        ]?.metricDays?.map((x) => ({
+                                          label: x?.label,
+                                          value: x?.label,
+                                        }))
+                                      : []
+                                  }
+                                  placeholder="Select Days"
+                                  onSelectValue={(selctedValue) => {
+                                    const filteredSegments =
+                                      segmentDetailsState?.segmentRules?.map(
+                                        (item) => {
+                                          if (
+                                            item?.sequence === rules?.sequence
+                                          ) {
+                                            return {
+                                              ...item,
+                                              metricPeriod:
+                                                metricOptions?.metrics?.[
+                                                  rules?.metricId
+                                                ]?.metricDays?.find(
+                                                  (x) =>
+                                                    x?.label === selctedValue
+                                                )?.value,
+                                            };
+                                          } else {
+                                            return item;
+                                          }
                                         }
-                                      }
-                                    );
-                                  onChange('segmentRules', filteredSegments);
-                                }}
-                                customInputStyle={{
-                                  width: '100%',
-                                  backgroundColor: '#fff',
-                                }}
-                                required={true}
-                              />
+                                      );
+                                    onChange('segmentRules', filteredSegments);
+                                  }}
+                                  customInputStyle={{
+                                    width: '100%',
+                                    backgroundColor: '#fff',
+                                  }}
+                                  required={true}
+                                />
+                              )}
+
                               <div
                                 style={{
                                   ...globalStyles.displayFlex,

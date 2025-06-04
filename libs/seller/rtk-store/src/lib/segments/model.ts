@@ -14,7 +14,7 @@ export interface SegmentRules {
   createdDate?: string;
   updatedDate?: string;
   segmentId: string;
-  metricPeriod: string;
+  metricPeriod?: string;
   operator: string;
   metricValue: string;
   sequence: number;
@@ -32,7 +32,10 @@ export interface SegmentListItem {
   isActive: boolean;
   workspaceId: string;
   customerCount: number;
+  segmentLastRefreshedAt?: string;
   segmentRules: SegmentRules[];
+  
+
 }
 
 export interface GetSegmentListResponse {
@@ -57,7 +60,7 @@ export interface CreateSegmentRequest {
     workspaceId: string;
     segmentRules: {
       metricId: string;
-      metricPeriod: string;
+      metricPeriod?: string;
       operator: string;
       metricValue: string;
       sequence: number;
@@ -99,7 +102,7 @@ export interface DynamicSegmentState {
     id?: string;
     metricId: string;
     metricName: string;
-    metricPeriod: string;
+    metricPeriod?: string;
     valueFrom?: string;
     valueTo?: string;
     operator: string;

@@ -291,7 +291,9 @@ export const useSegmentDetails = () => {
         segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
           id: item.id,
           metricId: item.metricId,
-          metricPeriod: item.metricPeriod,
+          ...(item?.metricName !== 'Number of days since last order'
+            ? { metricPeriod: item?.metricPeriod }
+            : {}),
           operator: item.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -323,7 +325,9 @@ export const useSegmentDetails = () => {
         segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
           id: item?.id,
           segmentId,
-          metricPeriod: item?.metricPeriod,
+          ...(item?.metricName !== 'Number of days since last order'
+            ? { metricPeriod: item?.metricPeriod }
+            : {}),
           operator: item?.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -481,7 +485,8 @@ export const useSegmentDetails = () => {
   const applyFilterButttonStatus = segmentDetailsState?.segmentRules?.every(
     (item) =>
       !_.isEmpty(item?.metricId) &&
-      !_.isEmpty(item?.metricPeriod) &&
+      (!_.isEmpty(item?.metricPeriod) ||
+        item?.metricName === 'Number of days since last order') &&
       (!_.isEmpty(item?.metricValue) ||
         (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
       !_.isEmpty(item?.operator)

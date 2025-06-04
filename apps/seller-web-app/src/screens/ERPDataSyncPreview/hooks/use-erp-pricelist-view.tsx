@@ -416,7 +416,8 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     } else if (updateRecordAPIResponse?.isLoading) {
       return 'Please Wait...';
     } else if (isLastPage) {
-      return undefined;
+      if (erpBatchStatus === 'COMPLETED') return undefined;
+      return 'Done';
     } else {
       return 'Confirm & Continue';
     }
