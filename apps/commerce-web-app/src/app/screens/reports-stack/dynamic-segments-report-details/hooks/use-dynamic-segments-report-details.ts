@@ -16,7 +16,6 @@ import {
 import { ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import { useContext, useEffect } from 'react';
-import { useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 
 export const useDynamicSegmentsReportDetails = () => {
@@ -27,7 +26,7 @@ export const useDynamicSegmentsReportDetails = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS)
   );
-  const appliedFilters = useSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const searchText = useAppSelector(getSearchKey);
   const [searchParams] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
