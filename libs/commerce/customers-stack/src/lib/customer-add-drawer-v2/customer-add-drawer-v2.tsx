@@ -470,7 +470,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         await updateCustomerAPI({
           workspaceId: workspaceId,
           inviteId,
-          body: { ...newCustomer, inviteId },
+          body: {
+            ...newCustomer,
+            inviteId,
+            ...(customerDetailsResponse?.isArchive ? { isArchive: false } : {}),
+          },
         })
           .unwrap()
           .then((res) => {
