@@ -19,12 +19,14 @@ import {
 } from '@zonofi/shared';
 import {
   GetString,
+  ZoCustomerDetails,
   ZoInputText,
   ZoInputTextArea,
   ZoSelect,
 } from '@zonofi/zo-components';
-import { Button } from '@mui/material';
+import { Button, Tooltip } from '@mui/material';
 import _ from 'lodash';
+import { titleTruncate } from '@zonofi/common';
 
 export const SegmentDetailsScreen: React.FC = () => {
   const {
@@ -96,8 +98,8 @@ export const SegmentDetailsScreen: React.FC = () => {
           textOverflowLimit: 40,
         },
         customerCode: item?.distributorCode,
-        routes: <Chips tags={routeChips} />,
-        segments: <Chips tags={segmentsChips} />,
+        routes: <Chips tags={routeChips} fontSize="14px" />,
+        segments: <Chips tags={segmentsChips} fontSize="14px" />,
       };
     });
   };
@@ -134,15 +136,38 @@ export const SegmentDetailsScreen: React.FC = () => {
               },
             ];
       return {
-        customerName: {
-          customerName: item?.customerName || 'N/A',
-          companyName: item?.customerFirmName,
-          profilePic: undefined,
-          status: '',
-          onClick: () => {},
-          textOverflowLimit: 40,
-        },
-        customerCode: item?.customerCode,
+        customerName: (
+          <ZoCustomerDetails
+            customer={{
+              id: item?.customerId,
+              companyName: item?.customerFirmName,
+              customerName: item?.customerName || 'N/A',
+              mobileNumber: item?.mobileNumber || '+91 XXXXX XXXXX',
+              address: '',
+              invitationNotSent: item?.status === 'N' ?? false,
+              invitationSent: item?.status === 'P' ?? false,
+              newEntry: false,
+              isLocked: item?.isActive === 0 ?? false,
+            }}
+            index={index}
+            onClick={() => {}}
+          />
+        ),
+        customerCode: (
+          <Tooltip
+            title={item?.customerCode}
+            componentsProps={{
+              tooltip: {
+                sx: {
+                  fontSize: '12px',
+                  padding: '5px 10px',
+                },
+              },
+            }}
+          >
+            <GetString text={titleTruncate(item?.customerCode, 24)} />
+          </Tooltip>
+        ),
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
       };
@@ -429,10 +454,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                 onSelectValue={(selctedValue) => {
                                   const filteredSegments =
                                     segmentDetailsState?.segmentRules?.map(
-                                      (item) => {
-                                        if (
-                                          item?.sequence === rules?.sequence
-                                        ) {
+                                      (item, ind) => {
+                                        if (index === ind) {
                                           return {
                                             ...item,
                                             metricId:
@@ -479,10 +502,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onSelectValue={(selctedValue) => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
-                                        (item) => {
-                                          if (
-                                            item?.sequence === rules?.sequence
-                                          ) {
+                                        (item, ind) => {
+                                          if (index === ind) {
                                             return {
                                               ...item,
                                               metricPeriod:
@@ -537,10 +558,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onSelectValue={(selctedValue) => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
-                                        (item) => {
-                                          if (
-                                            item?.sequence === rules?.sequence
-                                          ) {
+                                        (item, ind) => {
+                                          if (index === ind) {
                                             return {
                                               ...item,
                                               operator:
@@ -594,11 +613,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                           onChange: (e) => {
                                             const filteredSegments =
                                               segmentDetailsState?.segmentRules?.map(
-                                                (item) => {
-                                                  if (
-                                                    item?.sequence ===
-                                                    rules?.sequence
-                                                  ) {
+                                                (item, ind) => {
+                                                  if (index === ind) {
                                                     return {
                                                       ...item,
                                                       valueFrom:
@@ -651,11 +667,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                           onChange: (e) => {
                                             const filteredSegments =
                                               segmentDetailsState?.segmentRules?.map(
-                                                (item) => {
-                                                  if (
-                                                    item?.sequence ===
-                                                    rules?.sequence
-                                                  ) {
+                                                (item, ind) => {
+                                                  if (index === ind) {
                                                     return {
                                                       ...item,
                                                       valueTo:
@@ -709,11 +722,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         onChange: (e) => {
                                           const filteredSegments =
                                             segmentDetailsState?.segmentRules?.map(
-                                              (item) => {
-                                                if (
-                                                  item?.sequence ===
-                                                  rules?.sequence
-                                                ) {
+                                              (item, ind) => {
+                                                if (index === ind) {
                                                   return {
                                                     ...item,
                                                     metricValue:
@@ -764,8 +774,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                 onClick={() => {
                                   const newSegmentRules =
                                     segmentDetailsState?.segmentRules?.filter(
-                                      (item) =>
-                                        item?.sequence !== rules?.sequence
+                                      (item, ind) => index !== ind
                                     );
                                   onChange('segmentRules', newSegmentRules);
                                 }}
@@ -804,10 +813,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   onSelectValue={(selctedValue) => {
                                     const filteredSegments =
                                       segmentDetailsState?.segmentRules?.map(
-                                        (item) => {
-                                          if (
-                                            item?.sequence === rules?.sequence
-                                          ) {
+                                        (item, ind) => {
+                                          if (index === ind) {
                                             return {
                                               ...item,
                                               groupOperator: selctedValue,
@@ -888,7 +895,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                         }}
                       >
                         <span className="primary-font-semibold">
-                          Apply Filter
+                          Preview
                         </span>
                       </Button>
                     </div>
@@ -947,7 +954,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                           )?.label
                         } ${getMetricOperator(rules.operator)} ${
                           rules.metricValue
-                        } in Last ${rules.metricPeriod} days`}
+                        }${
+                          rules?.metricName ===
+                          'Number of days since last order'
+                            ? ''
+                            : `in Last ${rules.metricPeriod} days`
+                        }`}
                         fontSize="14px"
                         style={{
                           backgroundColor: '#F5F5F5',

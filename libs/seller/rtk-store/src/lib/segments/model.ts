@@ -156,6 +156,9 @@ export interface GetSegmentFilterdCustomersResponse {
     customerName: string;
     customerCode: string;
     customerFirmName: string;
+    status: string;
+    isActive: number;
+    mobileNumber: string;
     routes: string;
     segments: string;
   }[];
@@ -169,7 +172,7 @@ export interface GetSegmentFilterdCustomersRequest {
     sourceColumn: string;
     operator: string;
     value: number[] | number;
-    period: number;
+    period?: number;
   }[];
   filters?: {
     routes?: string[];
@@ -194,7 +197,7 @@ export interface GetSegmentCustomersFiltersRequest {
     sourceColumn: string;
     operator: string;
     value: number[] | number;
-    period: number;
+    period?: number;
   }[];
 }
 
