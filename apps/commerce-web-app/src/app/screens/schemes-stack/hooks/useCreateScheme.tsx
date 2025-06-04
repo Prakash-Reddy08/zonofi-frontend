@@ -11,6 +11,7 @@ import {
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
   useGetProductsListMutation,
+  useLazyGetAllLocationsQuery,
   useLazyGetCustomerListQuery,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
@@ -59,9 +60,11 @@ export const useCreateScheme = () => {
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [cfaApi, cfaApiRes] = useLazyGetAllLocationsQuery();
   const [selectedProductId, setSelectedProductId] = useState<number>();
   const schemeFormRef = useRef(null);
-  const [fetchCustomerList, fetchCustomerResponse] = useLazyGetCustomerListQuery();
+  const [fetchCustomerList, fetchCustomerResponse] =
+    useLazyGetCustomerListQuery();
 
   const fromSchemes = _.isEmpty(productId);
 
@@ -328,6 +331,19 @@ export const useCreateScheme = () => {
   };
 
   useEffect(() => {
+    if (cfaApiRes?.isSuccess) {
+      setCreateSchemeData((prev) => {
+        return {
+          ...prev,
+          isSpecific: true,
+          applySchemeFor: 'cfas',
+          cfas: cfaApiRes?.data?.cfas,
+        };
+      });
+    }
+  }, [cfaApiRes]);
+
+  useEffect(() => {
     if (fetchCustomerResponse?.isSuccess) {
       setCreateSchemeData((prev) => {
         return {
@@ -351,14 +367,23 @@ export const useCreateScheme = () => {
     }
   }, [fetchCustomerResponse]);
 
+  const fetchCFAFn = (CFACodes) => {
+    const payload = {
+      workspaceId: workspaceId,
+      fulfillmentLocationCodes: CFACodes,
+      isNoCache: true,
+    };
+    cfaApi(payload);
+  };
+
   const fetchCustomerFn = (customersCodes) => {
     const payloadObj = {
       workspaceId: workspaceId,
       pageNo: 1,
       pageSize: 10,
-      customersCodes:customersCodes
+      customersCodes: customersCodes,
     };
-    fetchCustomerList(payloadObj)
+    fetchCustomerList(payloadObj);
   };
 
   useEffect(() => {
@@ -421,15 +446,7 @@ export const useCreateScheme = () => {
           schemeDetailsAPIResponse?.data?.customerCodes?.[0] !== 'ALL' ||
           schemeDetailsAPIResponse?.data?.cfaResponse?.length > 0,
         customers: [],
-        cfas: schemeDetailsAPIResponse?.data?.cfaResponse.map((eachCfa) => {
-          return {
-            id: eachCfa?.cfaId,
-            fulfillmentLocationCode: eachCfa?.cfaCode,
-            supplierName: eachCfa?.supplierName,
-            fulfillmentAddress: '',
-            postalCode: '',
-          };
-        }),
+        cfas: createSchemeData?.cfas ? createSchemeData?.cfas : [],
         stateCodes: [],
       };
       setCreateSchemeData(state);
@@ -438,6 +455,11 @@ export const useCreateScheme = () => {
         schemeDetailsAPIResponse?.data?.customerCodes?.[0] !== 'ALL'
       ) {
         fetchCustomerFn(schemeDetailsAPIResponse?.data?.customerCodes);
+      } else if (schemeDetailsAPIResponse?.data?.cfaResponse.length > 0) {
+        const cfaCodesRes = schemeDetailsAPIResponse?.data?.cfaResponse.map(
+          (each) => each?.cfaCode
+        );
+        fetchCFAFn(cfaCodesRes);
       }
     }
   }, [schemeDetailsAPIResponse]);
