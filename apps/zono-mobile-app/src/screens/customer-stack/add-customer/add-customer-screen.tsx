@@ -16,6 +16,8 @@ import {
   ScreenWrapper,
   SVGS,
   TouchableEvent,
+  ZONOAPPROUTES,
+  Divider,
 } from '@zonofi/zono-app';
 import {
   emailValidate,
@@ -52,13 +54,6 @@ export const AddCustomerScreen: React.FC<
         placeholder: Strings.ENTER_CUSTOMER_NAME,
       },
       {
-        key: 'email',
-        label: `${Strings.EMAIL_ID}`,
-        keyboardType: InputKeyboardType.EMAIL,
-        validationRules: [emailValidate],
-        placeholder: "Enter Email Id",
-      },
-      {
         key: 'mobile',
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
@@ -73,6 +68,13 @@ export const AddCustomerScreen: React.FC<
         keyboardType: InputKeyboardType.TEXT,
         placeholder: Strings.ENTER_CUSTOMER_CODE,
         validationRules: [valueRequired],
+      },
+      {
+        key: 'email',
+        label: `${Strings.EMAIL_ID}`,
+        keyboardType: InputKeyboardType.EMAIL,
+        validationRules: [emailValidate],
+        placeholder: "Enter Email Id",
       },
       {
         key: 'address',
@@ -118,6 +120,7 @@ export const AddCustomerScreen: React.FC<
         subHeaderText={subHeaderText}
         truncateText={false}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
       <View style={[globalStyles.flex1, globalStyles.p16]}>
         <Text
@@ -189,12 +192,13 @@ export const AddCustomerScreen: React.FC<
               multiline={item.multiline}
             />
           ))}
-          <TouchableEvent style={[globalStyles.flexRowAlCenter, globalStyles.mT8]}>
+          <TouchableEvent onPress={() => navigation.navigate(ZONOAPPROUTES.SELECT_LOCATION_SCREEN)}
+            style={[globalStyles.flexRowAlCenter, globalStyles.mT10]}>
             <SVGS.CurrentLocationMarker />
             <Text style={[
-              globalStyles.ttHovesDemiBold12,
+              globalStyles.ttHovesMedium12,
               globalStyles.mL4,
-              { color: colors['lightTheme'].black }
+              { color: colors['lightTheme'].brandiesBlue }
             ]}>{'Use my current Location'}</Text>
           </TouchableEvent>
         </View>
@@ -207,10 +211,10 @@ export const AddCustomerScreen: React.FC<
           ]}
         >
           <GradientButton
-            onPress={onAddCustomerPress}
-            // onPress={() => {
-            //   console.log('newCustomerInfo-=-=-=-=-=-=<>>>>', newCustomerInfo)
-            // }}
+            // onPress={onAddCustomerPress}
+            onPress={() => {
+              console.log('newCustomerInfo-=-=-=-=-=-=<>>>>', newCustomerInfo)
+            }}
             text={
               hasBothDefaultCfasAndDivision
                 ? Strings.ADD_CUSTOMER
