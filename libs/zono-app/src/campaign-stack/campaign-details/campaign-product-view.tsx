@@ -46,7 +46,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   isEdit = false,
   onRemovePress,
   onProductItemPress,
-  checkMode,
+  checkMode = 'default',
   toggleProductIds = [],
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
@@ -105,7 +105,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
                   isHideAddToCartOrOrder
                   showRemove={isEdit}
                   onRemovePress={onRemovePress}
-                  showCheckBox
+                  showCheckBox={isEdit}
                   checkMode={checkMode}
                   toggleProductIds={toggleProductIds}
                 />
