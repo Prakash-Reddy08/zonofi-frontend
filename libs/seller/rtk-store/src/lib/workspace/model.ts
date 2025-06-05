@@ -291,6 +291,7 @@ export interface PlanAndSubscriptionDetails {
   planId: string;
   name: string;
   email: string;
+  subscriptionStatus: string;
   subscription: Subscription;
   addons: BillingPlanAddon[];
   perOrderPrice: string;
