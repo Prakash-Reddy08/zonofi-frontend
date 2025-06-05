@@ -91,7 +91,7 @@ export const SelectLocationScreen: React.FC<
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper containerStyle={{ backgroundColor: 'transparent' }}>
       <TopHeader
         headerText={Strings.ADD_CUSTOMER}
         onCrossPress={handleGoBack}
@@ -133,11 +133,10 @@ export const SelectLocationScreen: React.FC<
           style={[
             globalStyles.pH16,
             globalStyles.pB16,
-            globalStyles.borderRd16,
-            {
-              backgroundColor: colors['lightTheme'].white,
-              overflow: 'hidden',
-            },
+            globalStyles.borderRdTop16,
+            globalStyles.shadowEffect,
+            globalStyles.overflowHidden,
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
           {locationState.loading ? (
