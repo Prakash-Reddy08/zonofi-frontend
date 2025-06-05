@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, ImageURISource, Image } from 'react-native';
+import { View, ImageURISource, Image, Alert } from 'react-native';
 import MapView, { Circle, Marker } from 'react-native-maps';
 import Geolocation from '@react-native-community/geolocation';
 import Geocoder from 'react-native-geocoding';
@@ -25,37 +25,50 @@ import { dispatch, updateCurrentAddress } from '@zonofi/seller-rtk-store';
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
+interface LocationState {
+  latitude: number;
+  longitude: number;
+  address: string;
+  loading: boolean;
+}
+
+const INITIAL_LOCATION_STATE: LocationState = {
+  latitude: 0,
+  longitude: 0,
+  address: '',
+  loading: true,
+};
+
 export const SelectLocationScreen: React.FC<
   CustomerStackNavProps<'SelectLocationScreen'>
 > = ({ navigation, route }) => {
+  const [locationState, setLocationState] = useState<LocationState>(
+    INITIAL_LOCATION_STATE
+  );
+
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
 
-  const [location, setLocation] = useState({
-    latitude: 0,
-    longitude: 0,
-  });
-
-  const [address, setAddress] = useState('');
-  const [loading, setLoading] = useState(false);
-
   useEffect(() => {
-    setLoading(true);
     Geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
-        setLocation({ latitude, longitude });
 
         try {
           const geoResponse = await Geocoder.from(latitude, longitude);
           const formattedAddress =
             geoResponse.results?.[0]?.formatted_address || '';
-          setAddress(formattedAddress);
+
+          setLocationState((prev) => ({
+            ...prev,
+            latitude,
+            longitude,
+            address: formattedAddress,
+            loading: false,
+          }));
         } catch (geoError) {
           console.error('Geocoding Error:', geoError);
-        } finally {
-          setLoading(false);
         }
       },
       (error) => {
@@ -70,6 +83,13 @@ export const SelectLocationScreen: React.FC<
     );
   }, []);
 
+  const handleConfirmLocation = () => {
+    if (locationState.address) {
+      dispatch(updateCurrentAddress(locationState.address));
+      navigation.goBack();
+    }
+  };
+
   return (
     <ScreenWrapper>
       <TopHeader
@@ -83,19 +103,25 @@ export const SelectLocationScreen: React.FC<
         <MapView
           style={globalStyles.flex1}
           region={{
-            latitude: location.latitude,
-            longitude: location.longitude,
+            latitude: locationState.latitude,
+            longitude: locationState.longitude,
             latitudeDelta: 0.015,
             longitudeDelta: 0.015,
           }}
         >
           <Marker
-            coordinate={location}
+            coordinate={{
+              latitude: locationState.latitude,
+              longitude: locationState.longitude,
+            }}
             icon={PNGS.CurrentLocation as ImageURISource}
             title={Strings.YOUR_LOCATION}
           />
           <Circle
-            center={location}
+            center={{
+              latitude: locationState.latitude,
+              longitude: locationState.longitude,
+            }}
             radius={500}
             strokeColor={colors['lightTheme'].checkGreen}
             fillColor={colors['lightTheme'].limeGreen12}
@@ -114,7 +140,7 @@ export const SelectLocationScreen: React.FC<
             },
           ]}
         >
-          {loading ? (
+          {locationState.loading ? (
             <ShimmerView
               height={ACTUAL_HEIGHT * 0.08}
               width={ACTUAL_WIDTH * 0.92}
@@ -149,26 +175,23 @@ export const SelectLocationScreen: React.FC<
                     { color: colors['lightTheme'].black },
                   ]}
                 >
-                  {address}
+                  {locationState.address}
                   {'\n'}
-                  {`${Strings.LAT_LONG}: ${location.latitude.toFixed(
+                  {`${Strings.LAT_LONG}: ${locationState.latitude.toFixed(
                     7
-                  )} & ${location.longitude.toFixed(7)}`}
+                  )} & ${locationState.longitude.toFixed(7)}`}
                 </Text>
               </View>
             </View>
           )}
 
           <GradientButton
-            onPress={() => {
-              dispatch(updateCurrentAddress(address));
-              navigation.goBack();
-            }}
+            onPress={handleConfirmLocation}
             text={Strings.CURRENT_LOCATION}
             gradientColor={Object.values(
               colors['lightTheme'].secondaryGradient
             )}
-            disabled={!loading && !address}
+            disabled={locationState.loading || !locationState.address}
             isLoading={false}
           />
         </View>
