@@ -226,7 +226,7 @@ export const CampaignProductScreen: React.FC<
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <HeaderWithSteps
-        headerText={Strings.CREATE_CAMPAIGN}
+        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
         currentStep={3}
         onGoBack={onGoBack}
         onSearchClick={!isSearchBarVisible && toggleSearchBar}

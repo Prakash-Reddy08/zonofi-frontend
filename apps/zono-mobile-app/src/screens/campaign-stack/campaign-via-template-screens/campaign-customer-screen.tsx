@@ -183,7 +183,7 @@ export const CampaignCustomerScreen: React.FC<
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
-        headerText={Strings.CREATE_CAMPAIGN}
+        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
         currentStep={4}
         onGoBack={onGoBack}
         onSearchClick={!isSearchBarVisible && toggleSearchBar}
