@@ -1,10 +1,10 @@
 module.exports = {
   name: 'seller-web-app',
   remotes: [
-    'comms-web-app',
-    'commerce-web-app',
-    'super-admin-web-app',
-    'support-web-app',
+    ['commerce-web-app', 'http://localhost:4201/remoteEntry.js'],
+    ['comms-web-app', 'http://localhost:4202/remoteEntry.js'],
+    ['super-admin-web-app', 'http://localhost:4203/remoteEntry.js'],
+    ['support-web-app', 'http://localhost:4204/remoteEntry.js'],
   ],
   shared: (libraryName, libraryConfig) => {
     return {
