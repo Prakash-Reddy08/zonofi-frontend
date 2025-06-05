@@ -1,11 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { GetString, ZoButton } from '@zonofi/zo-components';
 import './planYourBusiness.scss';
 import {
   getWorkspace,
-  Plan,
   PlanAndSubscriptionDetails,
-  UpgradePlanResponse,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
   useLazyGetBusinessPlanDetailsQuery,
@@ -14,24 +12,16 @@ import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 import { Slider } from '../../../slider/slider';
 import moment from 'moment';
-// import { ErrorToast } from '../components';
 
 interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
   updatePlanAPIResponse: any;
-  //   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
-  //   onError: () => void;
-  //   onUpdateValue: (key: string, value: string) => void;
-  //   errorObj: {
-  //     isError: boolean;
-  //     errorMsg: string;
-  //   };
-  //   closeErrorToast: () => void;
 }
 
 const plans = [
   {
     id: 'On_Demand',
+    planId: 'OND001',
     title: 'On Demand',
     titlePlan: '',
     price: '₹0',
@@ -50,6 +40,7 @@ const plans = [
   },
   {
     id: 'Prepaid_Basic',
+    planId: 'PreBase001',
     title: 'Basic - Prepaid',
     titlePlan: 'Popular',
     price: '₹20,000',
@@ -68,6 +59,7 @@ const plans = [
   },
   {
     id: 'Prepaid_Pro',
+    planId: 'PrePro001',
     title: 'Pro - Prepaid',
     price: '₹100,000',
     priceText: '/quarter',
@@ -85,6 +77,7 @@ const plans = [
   },
   {
     id: 'Custom_Pricing',
+    planId: 'EP001',
     title: 'Enterprise',
     price: 'Custom Pricing',
     content:
@@ -100,29 +93,25 @@ const plans = [
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
   updatePlanAPIResponse,
-  //   onError,
-  //   errorObj,
-  //   closeErrorToast,
 }) => {
+  // local states
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
   >(undefined);
-
   const [suggestedPlan, setSuggestedPlan] = useState<string>('On_Demand');
+  const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(800);
 
+  // rtk states
   const workspaceData = useAppSelector(getWorkspace);
 
+  // rtk apis
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
-
-  // TODO : Plan Details API integration
-  // const [plans, setPlans] = useState<Plan[]>([]);
-
-  const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(800);
 
   const [getBusinessPlanDetailsAPI, getBusinessPlanDetailsAPIResponse] =
     useLazyGetBusinessPlanDetailsQuery();
 
+  // functions
   const formatLabel = (value: number): string => {
     if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
     if (value > 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
@@ -132,17 +121,17 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
 
   const handleSuggestPlan = (ordersPerQuarter: number) => {
     if (ordersPerQuarter < 2_000) {
-      setselectedPlanBusiness('On_Demand');
-      setSuggestedPlan('On_Demand');
+      setselectedPlanBusiness('OND001');
+      setSuggestedPlan('OND001');
     } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
-      setselectedPlanBusiness('Prepaid_Basic');
-      setSuggestedPlan('Prepaid_Basic');
+      setselectedPlanBusiness('PreBase001');
+      setSuggestedPlan('PreBase001');
     } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
-      setselectedPlanBusiness('Prepaid_Pro');
-      setSuggestedPlan('Prepaid_Pro');
+      setselectedPlanBusiness('PrePro001');
+      setSuggestedPlan('PrePro001');
     } else {
-      setselectedPlanBusiness('Custom_Pricing');
-      setSuggestedPlan('Custom_Pricing');
+      setselectedPlanBusiness('EP001');
+      setSuggestedPlan('EP001');
     }
   };
 
@@ -152,6 +141,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
     });
   };
 
+  //useMemos
+  const planDetails: PlanAndSubscriptionDetails = useMemo(() => {
+    return getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails;
+  }, [getCreditAndBillilngAPIResponse]);
+
+  // useEffects
   useEffect(() => {
     getCreditAndBillilngAPICall();
   }, []);
@@ -166,11 +161,14 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
     }
   }, [ordersPerQuarter]);
 
-  // useEffect(() => {
-  //   if (getBusinessPlanDetailsAPIResponse?.isSuccess && getBusinessPlanDetailsAPIResponse?.data?.plans.length > 0) {
-  //     setPlans(getBusinessPlanDetailsAPIResponse?.data?.plans || []);
-  //   }
-  // }, [getBusinessPlanDetailsAPIResponse]);
+  useEffect(() => {
+    if (getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails) {
+      setselectedPlanBusiness(
+        getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+          ?.planId
+      );
+    }
+  }, [getCreditAndBillilngAPIResponse]);
 
   return (
     <div className="plan-your-business">
@@ -178,14 +176,14 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
         <div className="plan-details-section">
           <div className="plan-details-section-item">
             <span className="primary-font-regular plan-details-section-item-top">
-              Active plan - Free trial
+              Active plan
             </span>
             <div className="primary-font-semibold plan-details-section-item-bottom">
               <span className="plan-details-section-item-bottom-text">
-                On Demand
+                {planDetails?.planId}
               </span>
               <GetString
-                text="Active"
+                text={planDetails?.subscriptionStatus}
                 className="primary-font-regular plan-details-section-item-bottom-status-active"
               />
             </div>
@@ -195,12 +193,9 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               Plan Valid Till
             </span>
             <span className="primary-font-semibold plan-details-section-item-bottom">
-              {getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
-                ?.subscription?.currentTermEndsAt
+              {planDetails?.subscription?.currentTermEndsAt
                 ? moment(
-                    getCreditAndBillilngAPIResponse?.data
-                      ?.planAndSubscriptionDetails?.subscription
-                      ?.currentTermEndsAt || ''
+                    planDetails?.subscription?.currentTermEndsAt || ''
                   ).format('DD MMM YYYY')
                 : '-'}
             </span>
@@ -210,7 +205,8 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               Billing period
             </span>
             <span className="primary-font-semibold plan-details-section-item-bottom">
-              Quarterly
+              {planDetails?.subscription.interval}{' '}
+              {planDetails?.subscription.interval_unit}
             </span>
           </div>
           <div className="plan-details-section-item">
@@ -218,10 +214,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               Bill Amount
             </span>
             <span className="primary-font-semibold plan-details-section-item-bottom">
-              {
-                getCreditAndBillilngAPIResponse?.data
-                  ?.planAndSubscriptionDetails?.subscription?.amount
-              }
+              {planDetails?.subscription?.amount}
             </span>
           </div>
           <Button
@@ -267,9 +260,9 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                 <div
                   key={index}
                   className={`plan_card ${
-                    selectedPlanBusiness === plan.id ? 'active' : ''
+                    selectedPlanBusiness === plan?.planId ? 'active' : ''
                   }`}
-                  onClick={() => setselectedPlanBusiness(plan.id)}
+                  onClick={() => setselectedPlanBusiness(plan?.planId)}
                 >
                   <div className="planList">
                     <div className="planListHeader">
@@ -285,18 +278,20 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                           {plan.mrp && <p className="mrp">{plan.mrp}</p>}
                         </div>
                       </div>
-                      {index === 0 && (
+                      {planDetails?.planId === plan?.planId && (
                         <GetString
                           text="Current Plan"
                           className="currentPlan primary-font-semibold"
                         />
                       )}
-                      {index !== 0 && suggestedPlan === plan?.id && (
-                        <GetString
-                          text="Suggested Plan"
-                          className="suggestedPlan primary-font-semibold"
-                        />
-                      )}
+                      {index !== 0 &&
+                        suggestedPlan === plan?.planId &&
+                        planDetails?.planId !== plan?.planId && (
+                          <GetString
+                            text="Suggested Plan"
+                            className="suggestedPlan primary-font-semibold"
+                          />
+                        )}
                     </div>
                     <p className="desc">
                       {plan.contentBold && <strong>{plan.contentBold}</strong>}
@@ -305,23 +300,23 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                     {plan.zoButton && (
                       <ZoButton
                         label={
-                          selectedPlanBusiness === plan?.id
+                          selectedPlanBusiness === plan?.planId
                             ? 'Chosse This Plan'
                             : plan?.zoButton
                         }
-                        disabled={selectedPlanBusiness !== plan?.id}
+                        disabled={selectedPlanBusiness !== plan?.planId}
                         isLoading={
                           updatePlanAPIResponse?.isLoading &&
-                          selectedPlanBusiness === plan?.id
+                          selectedPlanBusiness === plan?.planId
                         }
                         onClick={async (e) => {
                           // onUpdateValue('selectedPlan', plan.title);
                           // localStorage.setItem('selectedPlan', plan.title);
                           let planCode =
                             getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-                              (item) => item?.name?.trim() === plan.id
+                              (item) => item?.name?.trim() === plan?.planId
                             )?.plan_code;
-                          if (plan.id === 'Custom_Pricing') {
+                          if (plan?.planId === 'EP001') {
                             planCode = 'Custom_Pricing';
                           }
                           if (planCode) {
@@ -335,7 +330,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                           }
                         }}
                         style={{
-                          ...(selectedPlanBusiness === plan?.id
+                          ...(selectedPlanBusiness === plan?.planId
                             ? {
                                 background:
                                   'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
