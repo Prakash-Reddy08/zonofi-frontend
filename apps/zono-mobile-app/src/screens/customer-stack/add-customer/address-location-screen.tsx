@@ -39,8 +39,8 @@ const INITIAL_LOCATION_STATE: LocationState = {
   loading: true,
 };
 
-export const SelectLocationScreen: React.FC<
-  CustomerStackNavProps<'SelectLocationScreen'>
+export const AddressLocationScreen: React.FC<
+  CustomerStackNavProps<'AddressLocationScreen'>
 > = ({ navigation, route }) => {
   const [locationState, setLocationState] = useState<LocationState>(
     INITIAL_LOCATION_STATE

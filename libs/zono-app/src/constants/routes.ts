@@ -98,7 +98,7 @@ export const ZONOAPPROUTES = {
   ROUTE_CUSTOMERS_SCREEN: 'RouteCustomersScreen',
   REVIEW_INVOICE: 'ReviewInvoice',
   ADD_CUSTOMER_SCREEN: 'AddCustomerScreen',
-  SELECT_LOCATION_SCREEN: 'SelectLocationScreen',
+  ADDRESS_LOCATION_SCREEN: 'AddressLocationScreen',
   ASSIGN_CFA_SCREEN: 'AssignCfaScreen',
   ASSIGN_DIVISION_SCREEN: 'AssignDivisionScreen',
   ASSIGN_TEAM_MEMBER_SCREEN: 'AssignTeamMemberScreen',
