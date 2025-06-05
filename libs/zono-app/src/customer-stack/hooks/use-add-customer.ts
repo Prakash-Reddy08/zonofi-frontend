@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   getCustomerHasDefaultCfas,
   getCustomerHasDefaultDivision,
@@ -8,27 +8,35 @@ import {
   dispatch,
   useGetLoggedInUserType,
   useCreateNewCustomerMutation,
+  getCurrentAddress,
+  updateCurrentAddress,
 } from '@zonofi/seller-rtk-store';
 import { handleCustomerCreation } from '../helper';
 import { ZONOAPPROUTES } from '../../constants';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ImportSourceEnum } from '../../types';
 
 export const useAddCustomer = () => {
   const navigation = useNavigation();
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => dispatch(updateCurrentAddress(''));
+    }, [])
+  );
+
   // State Management
   const [newCustomerInfo, setNewCustomerInfo] = useState({
-    firmName: '',
+    companyName: '',
     contactName: '',
     mobile: '',
     customerCode: '',
     address: '',
-    email: ''
+    email: '',
   });
 
   const [errors, setErrors] = useState({
-    firmName: true,
+    companyName: true,
     contactName: true,
     mobile: true,
     customerCode: true,
@@ -38,6 +46,7 @@ export const useAddCustomer = () => {
   const hasDefaultCfas = useAppSelector(getCustomerHasDefaultCfas);
   const hasDefaultDivision = useAppSelector(getCustomerHasDefaultDivision);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const currentAddress = useAppSelector(getCurrentAddress);
   const loggedInUserType = useGetLoggedInUserType();
 
   // API Hooks
@@ -49,6 +58,12 @@ export const useAddCustomer = () => {
     () => hasDefaultCfas && hasDefaultDivision,
     [hasDefaultCfas, hasDefaultDivision]
   );
+
+  useEffect(() => {
+    if (currentAddress) {
+      setNewCustomerInfo((prev) => ({ ...prev, address: currentAddress }));
+    }
+  }, [currentAddress]);
 
   // Handlers
   const onChangeText = (text: string, key: string) => {
@@ -66,13 +81,14 @@ export const useAddCustomer = () => {
         phone: '091' + (newCustomerInfo?.mobile || ''),
         customerDetails: {
           name: newCustomerInfo?.contactName,
-          companyName: newCustomerInfo?.firmName,
+          companyName: newCustomerInfo?.companyName,
           telephone: '091' + newCustomerInfo?.mobile,
           customerCode: newCustomerInfo?.customerCode,
           importSource: ImportSourceEnum.MANUAL,
-          ...(newCustomerInfo?.email ? {
-            email: newCustomerInfo?.email
-          } : {})
+          ...(newCustomerInfo?.email ? { email: newCustomerInfo?.email } : {}),
+          ...(newCustomerInfo?.address
+            ? { physicalAddress: { address1: newCustomerInfo?.address } }
+            : {}),
         },
       };
 

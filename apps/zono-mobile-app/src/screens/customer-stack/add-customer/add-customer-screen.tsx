@@ -29,7 +29,7 @@ import { upperCase } from 'lodash';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
 
@@ -40,11 +40,11 @@ export const AddCustomerScreen: React.FC<
   const inputs = useMemo(
     () => [
       {
-        key: 'firmName',
-        label: `${Strings.FIRM_NAME} *`,
+        key: 'companyName',
+        label: `${Strings.COMPANY_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
         validationRules: [valueRequired, nameLenValidation],
-        placeholder: Strings.ENTER_FIRM_NAME,
+        placeholder: Strings.ENTER_COMPANY_NAME,
       },
       {
         key: 'contactName',
@@ -74,13 +74,13 @@ export const AddCustomerScreen: React.FC<
         label: `${Strings.EMAIL_ID}`,
         keyboardType: InputKeyboardType.EMAIL,
         validationRules: [emailValidate],
-        placeholder: "Enter Email Id",
+        placeholder: 'Enter Email Id',
       },
       {
         key: 'address',
         label: `${Strings.ADDRESS}`,
         keyboardType: InputKeyboardType.TEXT,
-        placeholder: "Enter Address",
+        placeholder: 'Enter Address',
         requireCount: true,
         maxLength: 255,
         multiline: true,
@@ -100,12 +100,15 @@ export const AddCustomerScreen: React.FC<
   } = useAddCustomer();
 
   const validateCustomerForm = (): boolean => {
-    const { contactName, firmName, mobile, customerCode } = newCustomerInfo;
+    const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
 
     return (
-      !contactName || contactName.length < 3 ||
-      !firmName || firmName.length < 3 ||
-      !mobile || mobile.length < 10 ||
+      !contactName ||
+      contactName.length < 3 ||
+      !companyName ||
+      companyName.length < 3 ||
+      !mobile ||
+      mobile.length < 10 ||
       !customerCode
     );
   };
@@ -192,14 +195,22 @@ export const AddCustomerScreen: React.FC<
               multiline={item.multiline}
             />
           ))}
-          <TouchableEvent onPress={() => navigation.navigate(ZONOAPPROUTES.SELECT_LOCATION_SCREEN)}
-            style={[globalStyles.flexRowAlCenter, globalStyles.mT10]}>
+          <TouchableEvent
+            onPress={() =>
+              navigation.navigate(ZONOAPPROUTES.SELECT_LOCATION_SCREEN)
+            }
+            style={[globalStyles.flexRowAlCenter, globalStyles.mT10]}
+          >
             <SVGS.CurrentLocationMarker />
-            <Text style={[
-              globalStyles.ttHovesMedium12,
-              globalStyles.mL4,
-              { color: colors['lightTheme'].brandiesBlue }
-            ]}>{'Use my current Location'}</Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                globalStyles.mL4,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
+            >
+              {Strings.USE_MY_CURRENT_LOCATION}
+            </Text>
           </TouchableEvent>
         </View>
         <View
@@ -211,10 +222,7 @@ export const AddCustomerScreen: React.FC<
           ]}
         >
           <GradientButton
-            // onPress={onAddCustomerPress}
-            onPress={() => {
-              console.log('newCustomerInfo-=-=-=-=-=-=<>>>>', newCustomerInfo)
-            }}
+            onPress={onAddCustomerPress}
             text={
               hasBothDefaultCfasAndDivision
                 ? Strings.ADD_CUSTOMER
