@@ -38,14 +38,14 @@ export const AddCustomerScreen: React.FC<
         key: 'firmName',
         label: `${Strings.FIRM_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
-        validationRules: [nameLenValidation],
+        validationRules: [valueRequired],
         placeholder: Strings.ENTER_FIRM_NAME,
       },
       {
         key: 'contactName',
         label: `${Strings.CUSTOMER_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
-        validationRules: [nameLenValidation],
+        validationRules: [valueRequired],
         placeholder: Strings.ENTER_CUSTOMER_NAME,
       },
       {
@@ -53,7 +53,7 @@ export const AddCustomerScreen: React.FC<
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
         prefix: '+91',
-        validationRules: [mobileNumberValidate],
+        validationRules: [valueRequired],
         maxLength: 10,
         placeholder: Strings.ENTER_MOBILE_NUMBER,
       },
@@ -62,6 +62,16 @@ export const AddCustomerScreen: React.FC<
         label: `${Strings.CUSTOMER_CODE} *`,
         keyboardType: InputKeyboardType.TEXT,
         placeholder: Strings.ENTER_CUSTOMER_CODE,
+        validationRules: [valueRequired],
+      },
+      {
+        key: 'address',
+        label: `${Strings.ADDRESS}`,
+        keyboardType: InputKeyboardType.TEXT,
+        placeholder: "Enter Address",
+        requireCount: true,
+        maxLength: 255,
+        multiline: true,
       },
     ],
     []
@@ -79,7 +89,7 @@ export const AddCustomerScreen: React.FC<
 
   return (
     <ScreenWrapper
-      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
     >
       <TopHeader
         headerText={Strings.CUSTOMER_ADD}
@@ -150,11 +160,11 @@ export const AddCustomerScreen: React.FC<
               errorTextStyle={[
                 globalStyles.ttHovesMedium12,
                 globalStyles.textAlignLeft,
-                {
-                  color: colors['lightTheme'].danger,
-                },
+                { color: colors['lightTheme'].danger },
               ]}
               needErrorIcon
+              requireCount={item.requireCount}
+              multiline={item.multiline}
             />
           ))}
         </View>

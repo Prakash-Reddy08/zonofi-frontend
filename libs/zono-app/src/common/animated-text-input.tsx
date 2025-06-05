@@ -17,7 +17,7 @@ import {
   DimensionValue,
   TextInput,
   InputAccessoryView,
-  Platform
+  Platform,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -109,7 +109,6 @@ export const AnimatedTextInput = forwardRef(
 
     const animatedShared = useSharedValue(0);
     const [isFocused, setIsFocused] = useState(false);
-
     const [heights, setHeights] = useState({
       containerHeight: 0,
       labelHeight: 0,
@@ -117,6 +116,10 @@ export const AnimatedTextInput = forwardRef(
     const [text, setText] = useState(value);
     const { checkValue } = useInput();
     const [errors, setErrors] = useState('');
+    const [inputHeight, setInputHeight] = useState<number | undefined>(
+      typeof textInputheight === 'number' ? textInputheight : undefined
+    );
+
     const textRef = useRef<RNTextInput>(null);
     const inputAccessoryViewID = 'done-button-accessory';
 
@@ -129,9 +132,7 @@ export const AnimatedTextInput = forwardRef(
     };
 
     useEffect(() => {
-      if (autofocus) {
-        onFocus();
-      }
+      if (autofocus) onFocus();
     }, [autofocus]);
 
     useEffect(() => {
@@ -189,16 +190,12 @@ export const AnimatedTextInput = forwardRef(
       }),
     };
 
-    const getTextValue = () => {
-      return text;
-    };
+    const getTextValue = () => text;
 
     const onClear = () => {
       setText('');
       textRef.current?.clear();
-      if (onChangeText) {
-        onChangeText('');
-      }
+      onChangeText?.('');
     };
 
     return (
@@ -253,10 +250,8 @@ export const AnimatedTextInput = forwardRef(
               onSubmitEditing={onSubmitEditing}
               value={text}
               onChangeText={(text) => {
-                if (!isUndefined(onChangeText)) {
-                  onChangeText(text);
-                }
-                setInputText && setInputText?.(text);
+                onChangeText?.(text);
+                setInputText?.(text);
                 checkTheValue(text);
               }}
               style={[
@@ -265,17 +260,31 @@ export const AnimatedTextInput = forwardRef(
                 {
                   opacity: !editable ? 0.5 : 1,
                   color: colors['lightTheme'].textPrimary,
-                  height: textInputheight,
-                  textAlignVertical: multiline ? 'top' : 'center',
+                  minHeight: textInputheight,
+                  height: multiline ? inputHeight : textInputheight,
                 },
               ]}
+              multiline={multiline}
+              onContentSizeChange={(event) => {
+                if (multiline) {
+                  const contentHeight = event.nativeEvent.contentSize.height;
+                  const lineHeight = 20;
+                  const minLines = 1;
+                  const minHeight = lineHeight * minLines;
+
+                  const newHeight = Math.max(minHeight, contentHeight);
+                  if (newHeight !== inputHeight) {
+                    setInputHeight(newHeight);
+                  }
+                }
+              }}
+
               onFocus={onFocus}
               onBlur={onBlur}
               maxLength={maxLength}
               keyboardType={keyboardType}
               editable={editable}
               cursorColor={colors['lightTheme'].textPrimary}
-              multiline={multiline}
               autoFocus={autofocus}
               placeholder={isFocused ? ` ${placeholder}` : ''}
               placeholderTextColor={placeholderTextColor}
