@@ -38,14 +38,14 @@ export const AddCustomerScreen: React.FC<
         key: 'firmName',
         label: `${Strings.FIRM_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
-        validationRules: [valueRequired],
+        validationRules: [valueRequired, nameLenValidation],
         placeholder: Strings.ENTER_FIRM_NAME,
       },
       {
         key: 'contactName',
         label: `${Strings.CUSTOMER_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
-        validationRules: [valueRequired],
+        validationRules: [valueRequired, nameLenValidation],
         placeholder: Strings.ENTER_CUSTOMER_NAME,
       },
       {
@@ -53,7 +53,7 @@ export const AddCustomerScreen: React.FC<
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
         prefix: '+91',
-        validationRules: [valueRequired],
+        validationRules: [valueRequired, mobileNumberValidate],
         maxLength: 10,
         placeholder: Strings.ENTER_MOBILE_NUMBER,
       },
@@ -87,6 +87,17 @@ export const AddCustomerScreen: React.FC<
     isLoading,
   } = useAddCustomer();
 
+  const validateCustomerForm = (): boolean => {
+    const { contactName, firmName, mobile, customerCode } = newCustomerInfo;
+
+    return (
+      !contactName || contactName.length < 3 ||
+      !firmName || firmName.length < 3 ||
+      !mobile || mobile.length < 10 ||
+      !customerCode
+    );
+  };
+
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
@@ -113,7 +124,8 @@ export const AddCustomerScreen: React.FC<
         <View
           style={[
             globalStyles.pH12,
-            globalStyles.pV20,
+            globalStyles.pT20,
+            globalStyles.pB20,
             globalStyles.borderRd12,
             globalStyles.mB24,
             { backgroundColor: colors['lightTheme'].white },
@@ -140,7 +152,7 @@ export const AddCustomerScreen: React.FC<
               containerStyle={[
                 globalStyles.width100,
                 globalStyles.alignSelfCenter,
-                globalStyles.height55,
+                item.multiline ? null : globalStyles.height55,
                 globalStyles.pV0,
                 index !== inputs.length - 1 && globalStyles.mB24,
               ]}
@@ -186,12 +198,7 @@ export const AddCustomerScreen: React.FC<
             gradientColor={Object.values(
               colors['lightTheme'].secondaryGradient
             )}
-            disabled={
-              !newCustomerInfo.contactName ||
-              !newCustomerInfo.firmName ||
-              !newCustomerInfo.customerCode ||
-              !newCustomerInfo.mobile
-            }
+            disabled={validateCustomerForm()}
             isLoading={hasBothDefaultCfasAndDivision && isLoading}
           />
         </View>
