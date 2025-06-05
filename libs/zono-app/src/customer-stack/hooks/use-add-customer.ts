@@ -23,6 +23,8 @@ export const useAddCustomer = () => {
     contactName: '',
     mobile: '',
     customerCode: '',
+    address: '',
+    email: ''
   });
 
   const [errors, setErrors] = useState({
@@ -68,6 +70,9 @@ export const useAddCustomer = () => {
           telephone: '091' + newCustomerInfo?.mobile,
           customerCode: newCustomerInfo?.customerCode,
           importSource: ImportSourceEnum.MANUAL,
+          ...(newCustomerInfo?.email ? {
+            email: newCustomerInfo?.email
+          } : {})
         },
       };
 

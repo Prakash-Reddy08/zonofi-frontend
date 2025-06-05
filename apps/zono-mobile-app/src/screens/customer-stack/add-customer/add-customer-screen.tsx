@@ -14,8 +14,11 @@ import {
   GradientButton,
   useAddCustomer,
   ScreenWrapper,
+  SVGS,
+  TouchableEvent,
 } from '@zonofi/zono-app';
 import {
+  emailValidate,
   mobileNumberValidate,
   nameLenValidation,
   valueRequired,
@@ -47,6 +50,13 @@ export const AddCustomerScreen: React.FC<
         keyboardType: InputKeyboardType.TEXT,
         validationRules: [valueRequired, nameLenValidation],
         placeholder: Strings.ENTER_CUSTOMER_NAME,
+      },
+      {
+        key: 'email',
+        label: `${Strings.EMAIL_ID}`,
+        keyboardType: InputKeyboardType.EMAIL,
+        validationRules: [emailValidate],
+        placeholder: "Enter Email Id",
       },
       {
         key: 'mobile',
@@ -179,6 +189,14 @@ export const AddCustomerScreen: React.FC<
               multiline={item.multiline}
             />
           ))}
+          <TouchableEvent style={[globalStyles.flexRowAlCenter, globalStyles.mT8]}>
+            <SVGS.CurrentLocationMarker />
+            <Text style={[
+              globalStyles.ttHovesDemiBold12,
+              globalStyles.mL4,
+              { color: colors['lightTheme'].black }
+            ]}>{'Use my current Location'}</Text>
+          </TouchableEvent>
         </View>
         <View
           style={[
@@ -190,6 +208,9 @@ export const AddCustomerScreen: React.FC<
         >
           <GradientButton
             onPress={onAddCustomerPress}
+            // onPress={() => {
+            //   console.log('newCustomerInfo-=-=-=-=-=-=<>>>>', newCustomerInfo)
+            // }}
             text={
               hasBothDefaultCfasAndDivision
                 ? Strings.ADD_CUSTOMER
