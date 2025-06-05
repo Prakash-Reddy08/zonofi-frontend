@@ -63,9 +63,9 @@ module.exports = composePlugins(
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
 
-    config.experiments = { outputModule: true };
-    config.externalsType = 'import';
-    config.output.environment = { module: true, dynamicImport: true };
+    // config.experiments = { outputModule: true };
+    // config.externalsType = 'import';
+    // config.output.environment = { module: true, dynamicImport: true };
 
     config.module.rules.push(
       {
