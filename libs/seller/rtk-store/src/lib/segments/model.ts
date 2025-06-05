@@ -215,3 +215,9 @@ export interface GetSegmentCustomerFiltersRequest {
   segmentId: string;
   filterScreen: SiftScreenEnum;
 }
+
+
+export interface DeleteSegmentRequest {
+  sellerWorkspaceId: string;
+  segmentId: string;
+}

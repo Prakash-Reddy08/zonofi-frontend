@@ -814,7 +814,6 @@ const Customers: React.FC = () => {
     'search',
     'columns',
     'filter',
-    'download',
     'customComponent',
     'break',
     'other',
@@ -1189,34 +1188,6 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
-            customComponents={[
-              <Tooltip title="Custom Fields">
-                <div
-                  onClick={openCustomFieldsDrawer}
-                  onMouseEnter={() => setIsSettingsHover(true)}
-                  onMouseLeave={() => setIsSettingsHover(false)}
-                  style={{
-                    padding: '2px',
-                    margin: '0px 8px',
-                    transition: 'filter 0.2s ease',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderRadius: '2px',
-                    ...(isSettingsHover ? { backgroundColor: '#EBF6FD' } : {}),
-                  }}
-                >
-                  <CustomSvg
-                    svg={SHARED_SVGS.SettingsIconComponent}
-                    width={28}
-                    height={28}
-                    colors={{
-                      fill: isSettingsHover ? '#32a7e8' : '#000000',
-                    }}
-                  />
-                </div>
-              </Tooltip>,
-            ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
@@ -1231,6 +1202,7 @@ const Customers: React.FC = () => {
                       setIsOpenDrawer={setIsOpenDrawer}
                       setSelectedAction={setSelectedAction}
                       selectedAction={selectedAction}
+                      openCustomFieldsDrawer={openCustomFieldsDrawer}
                       goToUploadOrder={goToUploadOrder}
                       goToSyncCustomers={goToSyncCustomers}
                       goToUploadCustomersHistory={goToUploadCustomersHistory}
@@ -1239,6 +1211,9 @@ const Customers: React.FC = () => {
                       setBulkInvite={setBulkInvite}
                       setRemoveSegments={setRemoveSegments}
                       isOpenDrawer={isOpenDrawer}
+                      onClickDownloadHistory={() => {
+                        setIsOpenDownloads(true)
+                      }}
                     />,
                   ]
                 : isZonoDigital && loggedInUser !== 'distributor'
