@@ -1236,10 +1236,12 @@ interface PhysicalAddress {
 }
 
 export interface NewCustomerData {
-  firmName: string | null;
+  companyName: string | null;
   contactName: string | null;
   mobile: string | null;
   customerCode: string | null;
+  email: string | null;
+  address: string | null;
 }
 
 export interface NewCustomerDetails {
