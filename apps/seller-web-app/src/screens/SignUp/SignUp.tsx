@@ -389,14 +389,14 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   }, [regenerateTokenAPIResponse]);
 
   const regenerateTokenAPIFn = async () => {
-    console.log('regenerateToken222');
+
     try {
       const response = await fetch(
         'https://script.google.com/macros/s/AKfycbxViga1vt0NpfrKr7eBejuzk6M3Dy6JgUTK7v9R6RmuSZJOocFr0bCPZmNwzxtEj3CAmA/exec',
         {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
+           'Content-Type': 'text/plain',
           },
           body: JSON.stringify({
             keyCustomer: sellerDetails?.tradeName,
@@ -411,7 +411,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         }
       );
 
-      const text = await response.text();
+      const text = await response.json();
       console.log('Response from server:', text);
     } catch (error) {
       console.error('Error sending data:', error);
@@ -428,12 +428,16 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
 
   useEffect(() => {
     const handleResponse = async () => {
-      if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
+      if (
+        registerSellerAPIResponse.isSuccess &&
+        registerSellerAPIResponse.data
+      ) {
         // Await the token regeneration before continuing
         await regenerateTokenAPIFn();
-  
+
         if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
-          window.location.href = registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
+          window.location.href =
+            registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
         } else {
           finService.trackEvent('signup-complete', {
             user_id: userData?.id,
@@ -444,8 +448,11 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
           goToStep(SignUpStepEnum.LAUNCH);
         }
       } else if (registerSellerAPIResponse.isError) {
-        const fullMessage = (registerSellerAPIResponse?.error as any)?.data?.message;
-        const match = fullMessage?.match(/(?:Error while creating workspace:\s*)+(.*)/);
+        const fullMessage = (registerSellerAPIResponse?.error as any)?.data
+          ?.message;
+        const match = fullMessage?.match(
+          /(?:Error while creating workspace:\s*)+(.*)/
+        );
         const finalMessage = match ? match[1] : fullMessage;
         setErrorObj({
           isError: true,
@@ -454,10 +461,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         goToStep(SignUpStepEnum.YOUR_INDUSTRY);
       }
     };
-  
+
     handleResponse();
   }, [registerSellerAPIResponse]);
-  
 
   useEffect(() => {
     if (
