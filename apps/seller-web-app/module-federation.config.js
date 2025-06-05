@@ -1,10 +1,16 @@
 module.exports = {
   name: 'seller-web-app',
   remotes: [
-    ['commerce-web-app', 'http://localhost:4201/remoteEntry.js'],
-    ['comms-web-app', 'http://localhost:4202/remoteEntry.js'],
-    ['super-admin-web-app', 'http://localhost:4203/remoteEntry.js'],
-    ['support-web-app', 'http://localhost:4204/remoteEntry.js'],
+    [
+      'commerce-web-app',
+      'https://d1zdrwk5cl2yz4.cloudfront.net/remoteEntry.js',
+    ],
+    ['comms-web-app', 'https://d2cw6sl2ssxnsz.cloudfront.net/remoteEntry.js'],
+    [
+      'super-admin-web-app',
+      'https://dn7mvfq2zxejd.cloudfront.net/remoteEntry.js',
+    ],
+    ['support-web-app', 'https://d27auggpy3wbyi.cloudfront.net/remoteEntry.js'],
   ],
   shared: (libraryName, libraryConfig) => {
     return {
