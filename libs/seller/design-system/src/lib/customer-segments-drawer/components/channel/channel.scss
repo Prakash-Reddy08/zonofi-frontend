@@ -5,3 +5,70 @@
   min-height: 32px;
   font-size: 14px;
 }
+
+.channel.routes {
+  padding: 4px 8px;
+  margin: 0;
+
+  .channel-left {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .rightContent {
+      display: flex;
+      flex-direction: column;
+
+      .label {
+        text-transform: capitalize;
+        font-size: 14px;
+        color: #000;
+      }
+
+      .customerTeam {
+        font-size: 12px;
+        color: #8C8C8C;
+        display: flex;
+        gap: 6px;
+      }
+
+
+
+    }
+  }
+
+  .dots-menu {
+    position: relative;
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 24px;
+      background: white;
+      border-radius: 6px;
+      box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+      width: 160px;
+      left: inherit;
+      padding: 8px;
+
+      button {
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 14px;
+        width: 100%;
+        text-align: left;
+
+        &:hover {
+          background-color: #EBF6FD;
+        }
+      }
+    }
+  }
+
+}
+
+.channel.routes:hover {
+  background-color: #EBF6FD;
+}

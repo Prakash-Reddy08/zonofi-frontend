@@ -4,3 +4,13 @@
   justify-content: space-between;
   align-items: center;
 }
+
+.popup-options.routes {
+  box-shadow:
+    0px 2px 6px 2px #00000026,
+    0px 1px 2px 0px #0000004D;
+
+  .option-lebel:hover {
+    background-color: #EBF6FD;
+  }
+}

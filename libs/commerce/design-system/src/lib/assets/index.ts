@@ -62,6 +62,11 @@ import Checked from './svgs/Checked.svg';
 import Map from './svgs/MapIcon.svg';
 import { ReactComponent as DefaultCheckComponent } from './svgs/DefaultCheck.svg';
 import { ReactComponent as CheckedComponent } from './svgs/Checked.svg';
+import { ReactComponent as FolderIcon } from './svgs/folderIcon.svg';
+import { ReactComponent as CloseRedIcon } from './svgs/Close_Icon.svg';
+import { ReactComponent as CloseNewIcon } from './svgs/CloseNewIcon.svg';
+import { ReactComponent as DotsActiveMenu } from './svgs/dotActive_menu.svg';
+import { ReactComponent as TickIcon } from './svgs/CheckIcon.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -114,6 +119,7 @@ import { ReactComponent as ReOrder } from './svgs/reorder.svg';
 import { ReactComponent as UploadIcon } from './svgs/upload.svg';
 import { ReactComponent as BulkUploadIcon } from './svgs/BulkUploadIcon.svg';
 import { ReactComponent as AddCircleBlackIcon } from './svgs/AddCircleBlackIcon.svg';
+import { ReactComponent as RoutesIcon } from './svgs/routes_Icon.svg';
 import { ReactComponent as SearchLarge } from './svgs/searchLarge.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
@@ -296,6 +302,7 @@ export const SVGS = {
   UploadIcon: UploadIcon,
   BulkUploadIcon: BulkUploadIcon,
   AddCircleBlackIcon: AddCircleBlackIcon,
+  RoutesIcon: RoutesIcon,
   SearchLarge: SearchLarge,
   InfoIcon: InfoIcon,
   Tick: Tick,
@@ -342,6 +349,11 @@ export const SVGS = {
   CfaDivision,
   DefaultCheckComponent,
   CheckedComponent,
+  FolderIcon,
+  CloseRedIcon,
+  CloseNewIcon,
+  DotsActiveMenu,
+  TickIcon,
   DropdownDownArrow,
   DropdownUpArrow,
   UpArrowWhite,

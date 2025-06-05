@@ -366,6 +366,7 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  CreateRoutes = 'Routes',
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
   SyncFromWhatApp = 'Sync from WhatsApp',
@@ -1337,7 +1338,7 @@ export interface CreateAttributeRequest {
   };
 }
 
-export interface CreateAttributeResponse {}
+export interface CreateAttributeResponse { }
 
 export interface DeleteAttributeRequest {
   id: string;
@@ -1346,7 +1347,7 @@ export interface DeleteAttributeRequest {
   };
 }
 
-export interface DeleteAttributeResponse {}
+export interface DeleteAttributeResponse { }
 
 export enum DataTypeEnum {
   Text = 'text',

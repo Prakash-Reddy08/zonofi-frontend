@@ -7,32 +7,124 @@
   padding: 0 10.5px;
   column-gap: 8px;
   width: 100%;
+
   .add-input {
     width: 100%;
     border: none;
     color: #333;
     background-color: transparent;
+
     &::placeholder {
       color: #999;
     }
   }
+
   &:focus {
     outline: none;
     border-color: #66afe9;
     box-shadow: 0 0 5px rgba(102, 175, 233, 0.5);
   }
+
   .save {
     cursor: pointer;
     color: #32a7e8;
     font-size: 12px;
+
     &.disabled {
       color: #999;
       cursor: not-allowed;
     }
   }
+
   .cancel {
     cursor: pointer;
     color: #dd360c;
     font-size: 12px;
+  }
+}
+
+.add-input-container.routesSec {
+  border: 1px solid #32A7E8;
+  background-color: #EBF6FD;
+  padding: 8px;
+
+  .add-input {
+    background-color: #fff;
+    padding: 8px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+  }
+
+  .cancel {
+    background-color: #FCEBE7;
+    padding: 5px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+  }
+
+  .save {
+    background-color: #DAEEFB;
+    padding: 5px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+  }
+
+  .add-input-container.routesSec .save.disabled {
+    background-color: #ddd;
+  }
+}
+
+.add-route-custom-ui {
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .add-input {
+    background-color: #fff;
+    padding: 8px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .assigntoFolderSec {
+    padding: 0;
+    margin: 0;
+
+    .folder-select {
+      background-color: #fff;
+    }
+  }
+
+  .cancel-secondary-btn {
+    padding: 6px 12px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    color: #DD360C;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .save-primary-btn {
+    background-color: #32A7E8;
+    padding: 6px 12px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    height: 32px;
+  }
+
+  .save-primary-btn.disabled {
+    background-color: #ddd;
   }
 }

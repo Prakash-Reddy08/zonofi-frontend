@@ -25,7 +25,11 @@ interface CreateCustomerDropdownProps {
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   setFormEdited: React.Dispatch<React.SetStateAction<boolean>>;
   isOpenDrawer: { open: boolean; type: string };
+  isRouteOpenDrawer: { open: boolean; type: string };
   setIsOpenDrawer: React.Dispatch<
+    React.SetStateAction<{ open: boolean; type: string }>
+  >;
+  setIsRouteOpenDrawer: React.Dispatch<
     React.SetStateAction<{ open: boolean; type: string }>
   >;
   setSelectedAction: React.Dispatch<React.SetStateAction<string>>;
@@ -44,7 +48,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   setPopup,
   setFormEdited,
   isOpenDrawer,
+  isRouteOpenDrawer,
   setIsOpenDrawer,
+  setIsRouteOpenDrawer,
   setSelectedAction,
   selectedAction,
   goToUploadOrder,
@@ -277,6 +283,42 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             >
               Download Customers
             </Text>
+          </div>
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              setIsRouteOpenDrawer({ open: true, type: 'new' });
+              setSelectedAction(
+                selectedAction === CustomerActions.CreateRoutes
+                  ? ''
+                  : CustomerActions.CreateRoutes
+              );
+              setPopup(false);
+              setTimeout(() => {
+                isTourActive &&
+                  activeTourTooltipIndex === 7 &&
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
+              }, 300);
+            }}
+          >
+            <CustomSvg
+              svg={SVGS.RoutesIcon}
+              width={20}
+              height={20}
+              colors={{
+                fill: '#000',
+              }}
+            />
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
+              Routes & Beat Planning
+            </Text>
+            {activeTourTooltipIndex === 7 && isTourActive && (
+              <CustomBeacon style={{ top: '25%', left: '70%' }} />
+            )}
           </div>
           <div
             className="create-customer-pop-up-item"

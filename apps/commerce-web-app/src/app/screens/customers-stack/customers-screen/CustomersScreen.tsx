@@ -14,6 +14,7 @@ import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
   CustomerSegmentDrawer,
+  CustomerRouteDrawer,
   CustomHeader,
   HeaderFeatures,
   MultiToast,
@@ -201,6 +202,11 @@ const Customers: React.FC = () => {
     open: false,
     type: 'new',
   });
+  const [isRouteOpenDrawer, setIsRouteOpenDrawer] = useState<isOpenDrawerProps>({
+    open: false,
+    type: 'new',
+  });
+
   const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
     useState<boolean>(false);
 
@@ -867,10 +873,10 @@ const Customers: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
-            workspaceId +
-            '&userId=' +
-            userId,
+          'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+          workspaceId +
+          '&userId=' +
+          userId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -1016,7 +1022,7 @@ const Customers: React.FC = () => {
           margin: 8,
           marginTop:
             isCfaOrdersToManualOrderFlow ||
-            isCfaReturnsToManualOrUploadReturnFlow
+              isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
           position: 'relative',
@@ -1048,10 +1054,10 @@ const Customers: React.FC = () => {
                 (isCfaReturnsToManualOrUploadReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                  ? 'Find Customer & add to cart'
-                  : isLedgerFlow
-                  ? 'Select Customer & Go to Ledger'
-                  : 'Customers'),
+                    ? 'Find Customer & add to cart'
+                    : isLedgerFlow
+                      ? 'Select Customer & Go to Ledger'
+                      : 'Customers'),
             }}
             pagination={{
               startRecord: startRecord,
@@ -1124,29 +1130,31 @@ const Customers: React.FC = () => {
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
-              loggedInUser !== 'distributor' &&
-              !isLedgerFlow &&
-              isUserPermittedToCreateCustomers
+                loggedInUser !== 'distributor' &&
+                !isLedgerFlow &&
+                isUserPermittedToCreateCustomers
                 ? [
-                    <CreateCustomerDropdown
-                      popup={popup}
-                      setPopup={setPopup}
-                      setFormEdited={setFormEdited}
-                      setIsOpenDrawer={setIsOpenDrawer}
-                      setSelectedAction={setSelectedAction}
-                      selectedAction={selectedAction}
-                      goToUploadOrder={goToUploadOrder}
-                      goToSyncCustomers={goToSyncCustomers}
-                      goToUploadCustomersHistory={goToUploadCustomersHistory}
-                      downloadCustomerList={downloadCustomerList}
-                      setAssignSegments={setAssignSegments}
-                      setBulkInvite={setBulkInvite}
-                      setRemoveSegments={setRemoveSegments}
-                      isOpenDrawer={isOpenDrawer}
-                    />,
-                  ]
+                  <CreateCustomerDropdown
+                    popup={popup}
+                    setPopup={setPopup}
+                    setFormEdited={setFormEdited}
+                    setIsOpenDrawer={setIsOpenDrawer}
+                    setIsRouteOpenDrawer={setIsRouteOpenDrawer}
+                    setSelectedAction={setSelectedAction}
+                    selectedAction={selectedAction}
+                    goToUploadOrder={goToUploadOrder}
+                    goToSyncCustomers={goToSyncCustomers}
+                    goToUploadCustomersHistory={goToUploadCustomersHistory}
+                    downloadCustomerList={downloadCustomerList}
+                    setAssignSegments={setAssignSegments}
+                    setBulkInvite={setBulkInvite}
+                    setRemoveSegments={setRemoveSegments}
+                    isOpenDrawer={isOpenDrawer}
+                    isRouteOpenDrawer={isRouteOpenDrawer}
+                  />,
+                ]
                 : isZonoDigital && loggedInUser !== 'distributor'
-                ? [
+                  ? [
                     // <Hoverable>
                     //   {({ hovered }) => (
                     //     <TouchableOpacity onClick={goToBulkLedgerUpload}>
@@ -1192,7 +1200,7 @@ const Customers: React.FC = () => {
                     //   )}
                     // </Hoverable>,
                   ]
-                : []
+                  : []
             }
           />
           <AppliedSmartFilterView
@@ -1205,8 +1213,8 @@ const Customers: React.FC = () => {
           />
         </div>
         {response?.isUninitialized ||
-        response?.isFetching ||
-        response?.isLoading ? (
+          response?.isFetching ||
+          response?.isLoading ? (
           <View
             // @ts-ignore
             style={{ height: '83vh', zIndex: -1 }}
@@ -1229,10 +1237,10 @@ const Customers: React.FC = () => {
               }}
             />
           ) : !isEmpty(
-              Object.entries(appliedFilters).filter(
-                ([key]) => key !== 'sortField'
-              )
-            ) ? (
+            Object.entries(appliedFilters).filter(
+              ([key]) => key !== 'sortField'
+            )
+          ) ? (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoFilteredResults}
               heading={'No Filter Results Found'}
@@ -1358,6 +1366,16 @@ const Customers: React.FC = () => {
         type={segmentDrawerType}
         selectedCustomers={[{ id: selectedId }]}
       />
+      {isRouteOpenDrawer?.open && <CustomerRouteDrawer
+        isOpen={isRouteOpenDrawer !== null}
+        tab={tab}
+        onClose={() => {
+          setIsRouteOpenDrawer(null);
+          // setIsCustomerDetailsDrawerOpen(true);
+        }}
+        type={segmentDrawerType || "assign"}
+        selectedCustomers={[{ id: selectedId }]}
+      />}
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
@@ -1411,7 +1429,7 @@ const Customers: React.FC = () => {
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}
         selectedId={0}
-        setIsOpenDeatilsDrawer={function (val: boolean): void {}}
+        setIsOpenDeatilsDrawer={function (val: boolean): void { }}
         editOpenedFromList={false}
         eachCustomerCode={selectedCustomerCode}
         openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
