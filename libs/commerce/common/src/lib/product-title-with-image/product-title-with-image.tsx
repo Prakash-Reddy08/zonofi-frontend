@@ -71,7 +71,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           'promotions' in product &&
           product?.promotions?.length !== 0 ? (
             <>
-              <div className="dot" />
+              <div className="dot-separator primary-font-regular">•</div>
               {product?.promotions?.slice(0, 2)?.map((item) => {
                 return (
                   <OfferTooltip
