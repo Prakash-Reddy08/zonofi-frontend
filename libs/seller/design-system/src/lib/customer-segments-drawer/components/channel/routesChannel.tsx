@@ -4,6 +4,7 @@ import { Avatar, CustomSvg } from '@zonofi/shared';
 import './channel.scss';
 import { AddRoutes } from '../add-segment/add-routes';
 
+
 interface RoutesChannelProps {
   id: string;
   name: string;
@@ -14,6 +15,10 @@ interface RoutesChannelProps {
   editingRouteName?: string;
   setEditingRouteId?: (id: string | null) => void;
   setEditingRouteName?: (name: string) => void;
+  isCustomerTeamMemberDrawer?: boolean;
+  setIsCustomerTeamMemberDrawer?: React.Dispatch<
+    React.SetStateAction<boolean>
+  >;
 }
 export const RoutesChannel: React.FC<RoutesChannelProps> = ({
   id,
@@ -25,11 +30,14 @@ export const RoutesChannel: React.FC<RoutesChannelProps> = ({
   editingRouteName,
   setEditingRouteId,
   setEditingRouteName,
+  isCustomerTeamMemberDrawer,
+  setIsCustomerTeamMemberDrawer,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+
 
   const handleAction = (action: string) => {
     console.log(`Action "${action}" on Route ID: ${id}`);
@@ -96,7 +104,14 @@ export const RoutesChannel: React.FC<RoutesChannelProps> = ({
 
             {showMenu && (
               <div className="dropdown-menu">
-                <button onClick={() => handleAction('assign-view-member')}>Assign/View Member</button>
+                {/* <button onClick={() => handleAction('assign-view-member')}>Assign/View Member</button> */}
+                <button
+                  onClick={() => {
+                    setIsCustomerTeamMemberDrawer && setIsCustomerTeamMemberDrawer(true);
+
+                  }}
+                > Assign/View Member
+                </button>
                 <button onClick={() => handleAction('edit-route')}>Edit Route</button>
                 <button onClick={() => handleAction('move-route')}>Move Route</button>
                 <button onClick={() => handleAction('delete-route')}>Delete Route</button>

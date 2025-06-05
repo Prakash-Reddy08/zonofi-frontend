@@ -1,6 +1,6 @@
 import React from 'react';
-import { Members } from '../../channel-route/views/members/members';
 import { Footer } from '../../channel-route/views/footer';
+import { Members } from '@zonofi/seller-design-system';
 
 interface ChannelMembersViewProps {
   channelId: string;

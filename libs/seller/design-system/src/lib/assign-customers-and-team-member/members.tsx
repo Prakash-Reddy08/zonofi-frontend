@@ -1,12 +1,12 @@
 import React from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import './members.scss';
-import { useAssignMembers } from '../../hooks/useAssignMembers';
+import { useAssignMembers } from './hooks/useAssignMembers';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
+import CustomHeader from '../custom-header/custom-header';
 
 interface MembersProps {
   channelId: string;
@@ -62,17 +62,17 @@ export const Members: React.FC<MembersProps> = ({
               filter={
                 selectedTab === 0
                   ? {
-                      listInputItemOptions: [
-                        ListInputItemOptions.divisions,
-                        ListInputItemOptions.groups,
-                        ListInputItemOptions.customerStatus,
-                        ListInputItemOptions.onboardingStatus,
-                      ],
-                      stringInputItemOptions: [
-                        StringInputItemOptions.customerCode,
-                        StringInputItemOptions.mobileNumber,
-                      ],
-                    }
+                    listInputItemOptions: [
+                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.groups,
+                      ListInputItemOptions.customerStatus,
+                      ListInputItemOptions.onboardingStatus,
+                    ],
+                    stringInputItemOptions: [
+                      StringInputItemOptions.customerCode,
+                      StringInputItemOptions.mobileNumber,
+                    ],
+                  }
                   : undefined
               }
               search={{

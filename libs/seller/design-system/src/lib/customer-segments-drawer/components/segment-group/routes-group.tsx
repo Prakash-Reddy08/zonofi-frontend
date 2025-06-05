@@ -6,6 +6,7 @@ import { RoutesChannel } from '../channel/routesChannel';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CircularProgress } from '@mui/material';
 import { AddRoutes } from '../add-segment/add-routes';
+import { CustomerTeamMemberDrawer, ICustomerTeamMemberDrawerProps } from '../../views/assign-customer-and-team-member-drawer';
 
 interface RoutesGroupProps {
   folders?: Folder[];
@@ -17,6 +18,7 @@ interface RoutesGroupProps {
   editingRouteName?: string;
   setEditingRouteId?: (id: string | null) => void;
   setEditingRouteName?: (name: string) => void;
+
 }
 
 const getSelectedChannelsCount = (
@@ -40,6 +42,7 @@ const getSelectedChannelsCount = (
   return count;
 };
 
+
 export const RoutesGroup: React.FC<RoutesGroupProps> = ({
   folders,
   channels,
@@ -54,6 +57,19 @@ export const RoutesGroup: React.FC<RoutesGroupProps> = ({
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [editingRouteName, setEditingRouteName] = useState('');
   const [isRouteUpdating, setIsRouteUpdating] = useState(false);
+
+  // const [isCustomerTeamMemberDrawer, setIsCustomerTeamMemberDrawer] = useState<ICustomerTeamMemberDrawerProps>({
+  //   open: false,
+  //   type: 'new',
+  // });
+
+  const [isCustomerTeamMemberDrawer, setIsCustomerTeamMemberDrawer] = useState(false);
+
+  const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>([]);
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
+  const [selectedMemberType, setSelectedMemberType] = useState<'customer' | 'teamMember'>('customer');
+  const [refreshChannelData, setRefreshChannelData] = useState(false);
+  const [channelId, setChannelId] = useState<string>('');
 
   const handleMenuOpen = (id: string) => {
     setOpenMenuId(openMenuId === id ? null : id);
@@ -93,6 +109,8 @@ export const RoutesGroup: React.FC<RoutesGroupProps> = ({
         const [creatingRouteInFolderId, setCreatingRouteInFolderId] = useState<string | null>(null);
         const [routeName, setRouteName] = useState('');
         const [isRouteSaving, setIsRouteSaving] = useState(false);
+
+        const [isCustomerTeamMemberDrawer, setIsCustomerTeamMemberDrawer] = useState(false);
 
         const handleAddSubFolder = (parentId: string) => {
           setCreatingSubFolderId(parentId);
@@ -332,10 +350,36 @@ export const RoutesGroup: React.FC<RoutesGroupProps> = ({
             editingRouteName={editingRouteName}
             setEditingRouteId={setEditingRouteId}
             setEditingRouteName={setEditingRouteName}
+            isCustomerTeamMemberDrawer={isCustomerTeamMemberDrawer}
+            setIsCustomerTeamMemberDrawer={setIsCustomerTeamMemberDrawer}
             key={c.id + id}
           />
         );
       })}
+      <CustomerTeamMemberDrawer isOpen={isCustomerTeamMemberDrawer}
+        onClose={() => { setIsCustomerTeamMemberDrawer(false) }}
+        type={"assign"}
+        selectedCustomers={[]}
+        refreshCustomerScreen={() => { }}
+        channelId={channelId}
+        selectedCustomerIds={selectedCustomerIds}
+        setSelectedCustomerIds={setSelectedCustomerIds}
+        selectedMemberIds={selectedMemberIds}
+        setSelectedMemberIds={setSelectedMemberIds}
+        selectedMemberType={selectedMemberType}
+        setSelectedMemberType={setSelectedMemberType}
+        refreshChannelData={refreshChannelData}
+        setRefreshChannelData={setRefreshChannelData}
+        footerLabel="Assign"
+        handleFooterBtnClick={() => {
+          // logic to handle assign/save
+        }}
+        isLoading={false} // or some loading state
+        clearSelectedMembers={() => {
+          setSelectedCustomerIds([]);
+          setSelectedMemberIds([]);
+        }}
+      />
 
     </div>
   );
