@@ -5,8 +5,14 @@ import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './contact-details-screen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import { SellerDetails, getUserData, getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
+import { SellerDetails } from '@zonofi/zo-types';
+import {
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { isEmpty } from 'lodash';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
@@ -351,6 +357,11 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                   className="ArrowRight"
                 />
               </span>
+            }
+            disabled={
+              isEmpty(sellerDetails?.contactName) ||
+              isEmpty(sellerDetails?.emailId) ||
+              isEmpty(sellerDetails?.phoneNumber)
             }
             onClick={handleContinue}
             className="sign-up-now-btn"

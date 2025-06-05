@@ -2,7 +2,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
-import commonjsExternals from 'vite-plugin-commonjs-externals';
 import svgr from 'vite-plugin-svgr';
 
 export default defineConfig({
@@ -26,12 +25,6 @@ export default defineConfig({
     }),
     react(),
     nxViteTsPaths(),
-    commonjsExternals({
-      externals: ['use-sync-external-store/with-selector'],
-      namedExports: {
-        'react-is': ['isValidElementType', 'isContextConsumer']
-      }
-    }),
   ],
 
   // Uncomment this if you are using workers.
@@ -53,20 +46,7 @@ export default defineConfig({
     include: ['use-sync-external-store', 'use-sync-external-store/shim', 'react-redux',
       'use-sync-external-store/with-selector', 'hoist-non-react-statics'
     ],
-    exclude: ['react-native', 'node_modules'],
-  },
-
-  build: {
-    commonjsOptions: {
-      exclude: [
-        /node_modules/,
-      ],
-
-      include: [/hoist-non-react-statics/]
-    },
-    rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime'],
-    },
+    exclude: ['react-native'],
   },
 
   define: {

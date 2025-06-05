@@ -83,6 +83,11 @@ export const CreateSchemePreview: React.FC<CreateSchemePreviewProps> = ({
             onClick={() => {}}
             filter={'grayscale(100%)'}
             customStyles={{ padding: '0px' }}
+            titleStyles={{
+              overflow: 'auto',
+              whiteSpace: 'nowrap',
+              scrollbarWidth: 'none',
+            }}
           />
         )}
       </div>
@@ -128,9 +133,7 @@ export const CreateSchemePreview: React.FC<CreateSchemePreviewProps> = ({
             <GetString
               text={`Margin: ${
                 selectedProduct?.PTR
-                  ? getFormattedAmount(
-                      Number(selectedProduct?.PTR) / 100
-                    )
+                  ? getFormattedAmount(Number(selectedProduct?.PTR) / 100)
                   : '-'
               }`}
               fontColor="#8C8C8C"

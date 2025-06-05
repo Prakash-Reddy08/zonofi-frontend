@@ -280,37 +280,55 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
   }, [getOrdersPreviewAPIResponse]);
 
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getOrdersPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? isLastPage
-        ? 'Done'
-        : 'Next'
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : 'Skip';
+    ) {
+      if (isLastPage) {
+        return undefined;
+      } else {
+        return 'Next';
+      }
+    } else {
+      if (updateRecordAPIResponse?.isLoading) {
+        return 'Please Wait...';
+      } else {
+        return 'Skip';
+      }
+    }
   }, [
     getOrdersPreviewAPIResponse,
     erpBatchStatus,
     isLastPage,
     updateRecordAPIResponse,
+    isBatchEditable,
   ]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getOrdersPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? undefined
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : isLastPage
-      ? 'Done'
-      : 'Confirm & Continue';
+    ) {
+      return undefined;
+    } else {
+      if (updateRecordAPIResponse?.isLoading) {
+        return 'Please Wait...';
+      } else {
+        if (isLastPage) {
+          return 'Done';
+        } else {
+          return 'Confirm & Continue';
+        }
+      }
+    }
   }, [
     getOrdersPreviewAPIResponse,
     erpBatchStatus,
     updateRecordAPIResponse,
     isLastPage,
+    isBatchEditable,
   ]);
 
   const progressBar = useMemo(() => {

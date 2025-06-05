@@ -9,10 +9,22 @@ export const CustomerSegmentsReportConfig: Record<
   },
   customerNameWithAvatar: {
     name: 'Customer Name',
-    field: 'avatarNameStatus',
+    isComponent: true,
+  },
+  totalOrders: {
+    name: 'Total Orders',
+  },
+  totalPayments: {
+    name: 'Total Payments',
+  },
+  outstandingAmount: {
+    name: 'Outstanding Amount',
   },
   totalOrderValue: {
     name: 'Total Order Value',
+  },
+  totalPaymentsValue: {
+    name: 'Total Payments Value',
   },
   avgOrderValue: {
     name: 'Avg Order Value',
@@ -28,14 +40,17 @@ export const CustomerSegmentsReportConfig: Record<
   },
   dueDate: {
     name: 'Due Date',
+    isVisible: false,
   },
   noOfSkus: {
     name: "Number of SKU's",
   },
   dispatchDocNumber: {
     name: 'Dispatch Doc Number',
+    isVisible: false,
   },
   dispatchDate: {
     name: 'Dispatch Date',
+    isVisible: false,
   },
 };

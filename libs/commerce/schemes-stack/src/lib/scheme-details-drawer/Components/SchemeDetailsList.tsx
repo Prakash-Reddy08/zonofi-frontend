@@ -1,11 +1,10 @@
 import { GetScheme } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_LOTTIES } from '@zonofi/shared';
+import { Player } from '@lottiefiles/react-lottie-player';
 import React from 'react';
 import moment from 'moment';
 
-import {
-  BorderDotStyle,
-} from '@zonofi/seller-design-system';
+import { BorderDotStyle } from '@zonofi/seller-design-system';
 
 interface SchemeDetailsListProps {
   schemeDetails: GetScheme | undefined;
@@ -32,7 +31,20 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
         schemeDetails?.promotionType === 'buy_x_get_y_free'
           ? '#28a745'
           : '#f08943',
-      icon: <img src={SHARED_SVGS?.Free} alt="scheme-type" />,
+      icon: (
+        <div
+          style={{
+            height: 25,
+            width: 25,
+          }}
+        >
+          {schemeDetails?.promotionType === 'buy_x_get_y_free' ? (
+            <Player src={SHARED_LOTTIES.FreeBadgeLottie} loop autoplay />
+          ) : (
+            <Player src={SHARED_LOTTIES.OfferDiscountLottie} loop autoplay />
+          )}
+        </div>
+      ),
     },
     {
       label: 'Scheme Code',
@@ -92,8 +104,8 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
           className="scheme-details-container-value"
           style={{ color: '#262626' }}
         >
-          {moment(schemeDetails?.startsAt).format('DD/MM/YYYY h:mm A')} -
-          {moment(schemeDetails?.endsAt).format('DD/MM/YYYY h:mm A')}
+          {moment(schemeDetails?.startsAt).format('DD/MM/YYYY, h:mm A')} -
+          {moment(schemeDetails?.endsAt).format('DD/MM/YYYY, h:mm A')}
         </span>
       </div>
       <BorderDotStyle />

@@ -561,7 +561,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     }}
                   >
                     <div style={{ width: '18%' }}>
-                      <GetString text={'Start Date:'} fontSize="12px" />
+                      <GetString text={'Start Date:'} fontSize="14px" />
                     </div>
 
                     <div style={{ width: '30%', ...globalStyles.mR10 }}>
@@ -616,7 +616,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     }}
                   >
                     <div style={{ width: '18%' }}>
-                      <GetString text={'Repeat Every:'} fontSize="12px" />
+                      <GetString text={'Repeat Every:'} fontSize="14px" />
                     </div>
 
                     <div style={{ width: '30%', ...globalStyles.mR10 }}>
@@ -744,6 +744,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onChange={() => {
                               handleRecurringChange('isTriggerOnDay', true);
                               handleRecurringChange('weekDays', '');
+                              handleRecurringChange('triggerOnWeekDay', null);
                             }}
                             style={{
                               padding: '0px',
@@ -759,6 +760,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onClick={() => {
                               handleRecurringChange('isTriggerOnDay', true);
                               handleRecurringChange('weekDays', '');
+                              handleRecurringChange('triggerOnWeekDay', null);
                             }}
                           >
                             <GetString text="On Day" fontStyle="semibold" />
@@ -840,6 +842,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onClick={() => {
                               handleRecurringChange('isTriggerOnDay', false);
                               handleRecurringChange('weekDays', 'Monday');
+                              handleRecurringChange('triggerOnDay', '');
                             }}
                           >
                             <GetString text="On the" fontStyle="semibold" />
@@ -855,7 +858,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             placeholder=""
                             onSelectValue={(selctedValue) => {
                               handleRecurringChange(
-                                'triggerOnDay',
+                                'triggerOnWeekDay',
                                 selctedValue
                               );
                             }}
@@ -911,7 +914,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     }}
                   >
                     <div style={{ width: '18%' }}>
-                      <GetString text={'End Date:'} fontSize="12px" />
+                      <GetString text={'End Date:'} fontSize="14px" />
                     </div>
 
                     <div style={{ width: '30%', ...globalStyles.mR10 }}>

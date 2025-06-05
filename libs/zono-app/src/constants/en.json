@@ -273,7 +273,8 @@
   "CONFIRMATION": "Confirmation!",
   "WARNING": "Warning",
   "ARE_YOU_SURE_TO_DELETE": "Are you sure you want to delete this ",
-  "X_PRODUCTS": "X product",
+  "X_PRODUCTS": "X products",
+  "X_PRODUCT": "X product",
   "WILL_CHECKOUT": " will be check out.",
   "X_SUCCESS_CREATED": "X has been successfully created!",
   "X_ADDING_ITEMS": "X has items being added",
@@ -731,6 +732,7 @@
   "EDIT_PARSED_DATA": "Edit Parsed Data",
   "GO_TO_THREAD": "Go to Thread",
   "GO_TO_ORDERS": "Go to Orders",
+  "GO_TO_PAYMENT_LIST": "Go to Payment List",
   "PAYMENT_CONFIRM_REQUEST": "Payment Confirmation request sent!",
   "CONFIRM_PAYMENT": "Confirmation of payment",
   "SENT_SUCCESSFULLY": "has been sent successfully to",
@@ -1118,5 +1120,7 @@
   "SALESMEN": "Salesmen",
   "TOTAL_CUSTOMER_ORDERS": "Total Customer Orders",
   "PARSE": "Parse",
-  "QTY": "QTY"
+  "QTY": "QTY",
+  "ALL": "All",
+  "ACCEPTED": "Accepted"
 }

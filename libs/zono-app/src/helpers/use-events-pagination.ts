@@ -57,7 +57,10 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
   };
 
   React.useEffect(() => {
-    if (_.isArray(response.data) && _.isEmpty(response.data)) {
+    if (
+      (_.isArray(response.data) && _.isEmpty(response.data)) ||
+      response.error
+    ) {
       setStopFetching(true);
     }
   }, [response]);

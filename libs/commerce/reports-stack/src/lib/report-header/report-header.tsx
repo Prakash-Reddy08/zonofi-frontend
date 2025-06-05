@@ -24,6 +24,8 @@ interface ReportHeaderProps {
   pageSize?: number;
   isSalesMemberDetails?: boolean;
   totalRecords?: number;
+  isBackEnabled?: boolean;
+  isCalendarHidden?: boolean;
 }
 
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
@@ -36,6 +38,8 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   pageSize,
   isSalesMemberDetails,
   totalRecords,
+  isBackEnabled = false,
+  isCalendarHidden = false,
 }) => {
   const { theme } = useContext(ThemeContext);
   const location = useLocation();
@@ -72,9 +76,18 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           alignSelf: 'center',
           display: 'flex',
           lineHeight: 1,
-          gap: 5,
+          gap: isBackEnabled ? 8 : 5,
+          alignItems: 'center',
         }}
       >
+        {isBackEnabled && (
+          <img
+            src={SHARED_SVGS.LeftArrowIcon}
+            alt=""
+            onClick={() => navigate(-1)}
+            className="report-header-back-btn"
+          />
+        )}
         <span
           style={{
             ...theme.fontConfig.semiBold,
@@ -130,7 +143,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
                 )}`
               : ''}
           </div>
-          <ReportHeaderDateDropdown />
+          {!isCalendarHidden && <ReportHeaderDateDropdown />}
           <button
             className="download-button"
             onClick={() => {

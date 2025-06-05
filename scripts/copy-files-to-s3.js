@@ -22,7 +22,7 @@ if (appName === 'gandalf') {
   s3Bucket = s3Bucket + `/apps/signup`;
 } 
 
-if (appName !== 'seller') {
+if (appName !== 'seller' && appName !== 'gandalf') {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
 

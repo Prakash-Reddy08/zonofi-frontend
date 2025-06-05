@@ -10,10 +10,11 @@ import {
   updateCurrentChannel,
   updateChatActionDrawer,
   MultiToastType,
-  getCurrentChannelId,
   useLazyGetConnectedUsersDataApiQuery,
   getWorkspaceId,
   getAllConnectedWabaAccounts,
+  isOpenDrawerProps,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import { useSearchParams } from 'react-router-dom';
@@ -23,10 +24,12 @@ import { ChatActionType } from '@zonofi/common';
 import _ from 'lodash';
 import { ThreadsRight } from './threads-right';
 import { IdentificationConfirmationModal } from '@zonofi/comms-threads-stack/identify-customer';
+import { CustomerAddDrawerV2 } from '@zonofi/commerce-customers-stack';
 
 export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
-  const channel = useAppSelector(getCurrentChannelId);
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const listRef = useRef<HTMLDivElement | null>(null);
   const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
@@ -38,9 +41,18 @@ export const ThreadsListScreen: React.FC = () => {
   const paramChannelId = searchParams.get('channelId');
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
   const [identifyModal, setIdentifyModal] = useState(false);
+  const [addCustomerModal, setAddCustomerModal] = useState<isOpenDrawerProps>({
+    open: false,
+    type: 'edit',
+  });
 
   const onIdentifyPress = () => {
     setIdentifyModal(true);
+  };
+
+  const onAddCustomer = () => {
+    setIdentifyModal(false);
+    setAddCustomerModal({ open: true, type: 'edit' });
   };
 
   const setDetailsDrawer = (val: boolean) => {
@@ -77,7 +89,6 @@ export const ThreadsListScreen: React.FC = () => {
     const handleResize = () => {
       setViewportWidth(window.innerWidth);
     };
-
     window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('resize', handleResize);
@@ -86,10 +97,10 @@ export const ThreadsListScreen: React.FC = () => {
 
   return (
     <div className="threads-root">
-      {((viewportWidth <= 766 && _.isUndefined(channel)) ||
+      {((viewportWidth <= 766 && _.isUndefined(channelId)) ||
         viewportWidth > 766) && <ThreadsListLeftContainer />}
       {(viewportWidth > 766 ||
-        (!_.isEmpty(channel) &&
+        (!_.isEmpty(channelId) &&
           actionDrawer?.type === ChatActionType.NONE)) && (
         <div className={`threads-conversation-container`}>
           <ConversationView
@@ -128,7 +139,16 @@ export const ThreadsListScreen: React.FC = () => {
       <IdentificationConfirmationModal
         open={identifyModal}
         onClose={() => setIdentifyModal(false)}
-        onAddBusiness={() => setIdentifyModal(false)}
+        onAddCustomer={onAddCustomer}
+      />
+      <CustomerAddDrawerV2
+        getCustomers={() => {}}
+        isOpenDrawer={addCustomerModal}
+        setIsOpenDrawer={setAddCustomerModal}
+        customerDetailsResponse={channel?.customerInfo}
+        editOpenedFromList={false}
+        getCustomerDetailsIsLoading={false}
+        setIsOpenDeatilsDrawer={() => {}}
       />
     </div>
   );

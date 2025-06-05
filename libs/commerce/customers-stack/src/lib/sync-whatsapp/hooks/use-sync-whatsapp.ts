@@ -89,6 +89,7 @@ export const useSyncWhatsapp = () => {
   const [selectedGroup, setSelectedGroup] = useState<WahaGroups>();
 
   const actionToastData = useAppSelector(getActionToastData);
+  const [isRefreshDisabled, setIsRefreshDisabled] = useState(true)
 
   const navigate = useNavigate();
 
@@ -101,6 +102,7 @@ export const useSyncWhatsapp = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
+    setIsRefreshDisabled(true)
     const status = getConnectedUsersDataResponse?.data?.find((user) =>
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.status;
@@ -250,6 +252,7 @@ export const useSyncWhatsapp = () => {
       setTimeIntervalId(interval);
       setTimeout(() => {
         clearInterval(timeIntervalId);
+        setIsRefreshDisabled(false)
       }, 200000);
     } else if (createLinkUserApiResponse?.isError) {
       dispatch(
@@ -532,5 +535,6 @@ export const useSyncWhatsapp = () => {
     setPopup,
     nameMatch,
     setNameMatch,
+    isRefreshDisabled, 
   };
 };

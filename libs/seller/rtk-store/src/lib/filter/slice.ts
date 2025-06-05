@@ -387,11 +387,8 @@ export const filtersSlice = createSlice({
         state.filters.calendarInputItem[action.payload.key] =
           action.payload.value;
       }
-      state.filters = {
-        ...state.filters,
-        calendarInputItem: {
-          [action.payload.key]: action.payload.value,
-        },
+      state.filters.calendarInputItem = {
+        [action.payload.key]: action.payload.value,
       };
     },
     updateAppliedFilters(state) {

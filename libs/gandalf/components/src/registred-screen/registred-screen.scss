@@ -59,3 +59,10 @@
     padding: 4px 8px;
   }
 }
+
+@media screen and (max-width: 650px) {
+  .registredScreen {
+    width: unset;
+    max-width: unset;
+  }
+}

@@ -1476,6 +1476,7 @@ export interface DynamicSegments {
   segmentId: string;
   segmentName: string;
   totalCustomers: number;
+  segmentDescription: string;
 }
 
 export interface ListDynamicSegmentsResponse {
@@ -1485,6 +1486,7 @@ export interface ListDynamicSegmentsResponse {
   startRecord: number;
   endRecord: number;
   segments: DynamicSegments[];
+  updatedAt: string;
 }
 
 export interface GetDynamicSegmentsDetailsRequest {
@@ -1495,7 +1497,7 @@ export interface GetDynamicSegmentsDetailsRequest {
     sellerWorkspaceId: string;
     pageNo: number;
     pageSize: number;
-    segmentId: string;
+    segmentIds: string[];
     searchKey?: string;
     startDate?: string;
     endDate?: string;
@@ -1505,8 +1507,11 @@ export interface GetDynamicSegmentsDetailsRequest {
 export interface DynamicSegmentsCustomers {
   customerId: string;
   customerName: string;
+  customerFirmName: string;
   distributorCode: string;
   totalOrders: string;
+  totalPaymentsValue: string;
+  mobileNumber: string;
   totalOrderValue: string;
   totalPayments: string;
   totalInvoiceValue: string;

@@ -407,6 +407,7 @@ export interface CustomerData {
   sellerWorkspaceId: string;
   inviteId: string;
   city: string;
+  grossCreditLimit?: number;
   totalDebit: number;
   totalCredit: number;
   outStandingBalance: number;
@@ -439,6 +440,15 @@ export interface CustomerData {
   customer_segment?: CustomerSegment[];
   routes?: Route[];
   teamMemberCount?: number;
+}
+
+export interface CustomerSchemeSummary {
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
+  companyName: string;
+  distributorCode: string;
+  phone?: string;
+  id: string;
 }
 
 export interface Route {
@@ -768,6 +778,8 @@ export interface InvitedCustomerRecord {
   address: null;
   profilePic: null;
   wgstin: null;
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
 }
 export interface InvitedCustomer {
   customers: InvitedCustomerRecord[];
@@ -1390,4 +1402,22 @@ export interface OutputCfa {
   salesOrg: string;
   cfaCode: string;
   divisionCodes: { code: string }[];
+}
+
+export interface OutstandingCustomersResponse {
+  inviteid: string;
+  customername: string;
+  customerfirmname: string;
+  outstandingamount: string;
+  sellerworkspaceid: string;
+}
+
+export interface OutstandingCustomerRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerIds: string[];
+    sellerworkspaceid: string;
+  };
 }

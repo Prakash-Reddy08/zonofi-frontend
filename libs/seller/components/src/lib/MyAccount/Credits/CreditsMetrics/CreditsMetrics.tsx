@@ -6,6 +6,7 @@ import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ZoTooltip } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface ICreditsMetricsProps {
   billingSummary: GetBillingSummaryResponse;
@@ -49,23 +50,23 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
           billingSummary?.consumptionReport?.total_marketing_conversation_count,
       },
       {
-        title: 'Order Usage',
-        amount:
-          -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent),
-        color: '#FFAB00',
-        message: '20',
-        count: 0,
-      },
-      {
         title: 'Service Usage',
         amount: Number(
           billingSummary?.consumptionReport
             ?.total_service_conversation_charge ?? '0'
         ),
-        message: '4',
+        message: 'No Charge',
         color: '#0067FF',
         count:
           billingSummary?.consumptionReport?.total_marketing_conversation_count,
+      },
+      {
+        title: 'Order Usage',
+        amount:
+          -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent ?? 0),
+        color: '#FFAB00',
+        message: billingSummary?.perOrderPrice ?? '20',
+        count: 0,
       },
       {
         title: 'total',
@@ -162,10 +163,13 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
                 ></span>
               </span>
               <span className="each-metrics-container-amount">
-                {eachMetric?.amount}
+                ₹{eachMetric?.amount}
               </span>
               <span className="each-metrics-container-message">
-                ₹{eachMetric?.message}/message
+                {eachMetric?.title === 'Service Usage'
+                  ? eachMetric.message
+                  : getFormattedAmount(Number(eachMetric?.message))}
+                /message
               </span>
             </div>
           );

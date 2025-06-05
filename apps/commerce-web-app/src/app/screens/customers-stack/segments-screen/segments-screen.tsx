@@ -28,6 +28,7 @@ import { GetString, KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
+import _ from 'lodash';
 
 export const SegmentsScreen: React.FC = () => {
   const {
@@ -62,8 +63,8 @@ export const SegmentsScreen: React.FC = () => {
     <Hoverable>
       {(hovered) => (
         <GetString
-          text={titleTruncate(name, 25)}
-          fontSize={'16px'}
+          text={titleTruncate(name, 35)}
+          fontSize={'14px'}
           onClick={() => {
             navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
           }}
@@ -87,7 +88,7 @@ export const SegmentsScreen: React.FC = () => {
       sNo: startRecord + index,
       segmentName: (
         <div>
-          {item?.name?.length > 25 ? (
+          {item?.name?.length > 35 ? (
             <Tooltip title={item?.name} style={{ zIndex: 99999999999 }}>
               {getSegmentTitle(item?.name, item.id)}
             </Tooltip>
@@ -99,20 +100,35 @@ export const SegmentsScreen: React.FC = () => {
 
       description: (
         <div>
-          {item?.description?.length > 25 ? (
+          {item?.description?.length > 55 ? (
             <TexWithTruncate
               title={item?.description}
-              truncateValue={30}
-              fontSize={16}
+              truncateValue={55}
+              fontSize={14}
             />
           ) : (
-            item?.description ?? '-'
+            <GetString
+            text={item?.description ?? '-'}
+            fontSize={'14px'} 
+            />
           )}
         </div>
       ),
 
       totalCustomers: item?.customerCount ?? '-',
-      createdOn: moment(item?.createdDate).format('DD/MM/YYYY').toString(),
+      createdOn: item?.createdDate
+        ? moment(item?.createdDate).format('DD/MM/YYYY').toString()
+        : '-',
+      updatedOn:
+        item?.updatedDate && !_.isNull(item?.updatedDate)
+          ? moment(item?.updatedDate).format('DD/MM/YYYY').toString()
+          : '-',
+      refreshedOn:
+        item?.segmentLastRefreshedAt && !_.isNull(item?.segmentLastRefreshedAt)
+          ? moment(item?.segmentLastRefreshedAt)?.format(
+                'DD MMM, hh:mm A'
+              ).toString()
+          : '-',
       action: (
         <KebabMenu
           options={[
@@ -167,9 +183,10 @@ export const SegmentsScreen: React.FC = () => {
               lineHeight: '22px',
             },
             tabButtonStyle: {
-              minWidth: '155px',
+              minWidth: '195px',
               height: '58px',
             },
+            tabHeight: 58,
             changeHoverState: true,
           }}
           pagination={{
@@ -207,8 +224,7 @@ export const SegmentsScreen: React.FC = () => {
             showSearchCard: false,
             isLoading: false,
             showEnterIcon: true,
-            placeholderText:
-              'Search by Customer Name, Customer Code, Mobile Number',
+            placeholderText: 'Search by Segment Name',
           }}
           SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
           extraJSXElements={
@@ -240,7 +256,7 @@ export const SegmentsScreen: React.FC = () => {
               'We couldn’t find any segments matching your search. Try a different keyword.'
             }
             textContainerStyles={{
-              width: '320px',
+              width: '380px',
             }}
             button={null}
           />
@@ -252,7 +268,7 @@ export const SegmentsScreen: React.FC = () => {
               'Create your own segments using pre-filled filters to better understand your customers.'
             }
             textContainerStyles={{
-              width: '320px',
+              width: '380px',
             }}
             button={
               <div className="create-customer-button">
@@ -275,6 +291,7 @@ export const SegmentsScreen: React.FC = () => {
                     textTransform: 'none',
                     backgroundColor: '#32A7E8',
                     borderColor: 'transparent',
+                    padding: '12px 16px',
                     '&:hover': {
                       backgroundColor: '#32A7E8',
                       borderColor: 'transparent',
@@ -288,7 +305,7 @@ export const SegmentsScreen: React.FC = () => {
                     },
                   }}
                 >
-                  <span className="primary-font-semibold">Create</span>
+                  <GetString text="Create" fontSize='14px' fontStyle='semibold' fontColor='#fff' />
                 </Button>
               </div>
             }
@@ -298,12 +315,11 @@ export const SegmentsScreen: React.FC = () => {
             columns={columns}
             data={getColumnData() || []}
             overrideCellWidth={true}
-            headerPaddingLeft={28}
             customStyles={{
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',
             }}
-            wrapperClassName={'fixActionColumn'}
+            wrapperClassName={'fixActionColumn customer-data-table'}
           />
         )}
       </div>

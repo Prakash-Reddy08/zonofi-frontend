@@ -9,3 +9,11 @@
     width: 120px;
   }
 }
+
+
+@media screen and (max-width: 600px) {
+  .loading-container {
+    width: auto;
+    flex: 1;
+  }
+}

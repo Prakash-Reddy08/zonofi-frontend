@@ -7,9 +7,10 @@ import './without-gstin.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import {SellerDetails} from '@zonofi/zo-types';
+import { SellerDetails } from '@zonofi/zo-types';
 import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store/cfa/api';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { isEmpty } from 'lodash';
 
 interface WithoutGstinProps {
   goBack: () => void;
@@ -294,6 +295,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 />
               </span>
             }
+            disabled={isEmpty(sellerDetails?.companyName)}
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {
               if (validateFields()) {

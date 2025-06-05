@@ -86,19 +86,23 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
           </TouchableEvent>
         )}
       </View>
-      {hasAppliedFilter && (
-        <Icon
-          name="dot-single"
-          type="entypo"
-          color={colors['lightTheme'].red70Opacity}
-          size={43}
+      {hasAppliedFilter && onFilterPress && (
+        <TouchableEvent
+          onPress={() => onFilterPress?.()}
           style={[
             globalStyles.posAbsolute,
             globalStyles.posRight0,
             globalStyles.posTop0,
             { zIndex: 999 },
           ]}
-        />
+        >
+          <Icon
+            name="dot-single"
+            type="entypo"
+            color={colors['lightTheme'].red70Opacity}
+            size={43}
+          />
+        </TouchableEvent>
       )}
     </>
   );

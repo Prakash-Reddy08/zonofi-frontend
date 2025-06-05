@@ -1,28 +1,57 @@
 import React, { useState } from 'react';
-import { SignUpNow, SignUpGSTDetails, WithoutGstin, CompanyDetailsScreen, ContactDetailsScreen, BusinessCategory, YourIndustry, LoadingScreen, RegistredScreen, ErrorScreen, ContactUsScreen } from '@zonofi/gandalf-components';
+import {
+  SignUpNow,
+  SignUpGSTDetails,
+  WithoutGstin,
+  CompanyDetailsScreen,
+  ContactDetailsScreen,
+  BusinessCategory,
+  YourIndustry,
+  LoadingScreen,
+  RegistredScreen,
+  ErrorScreen,
+  ContactUsScreen,
+} from '@zonofi/gandalf-components';
 import { useLoginSignupScreen } from '@zonofi/gandalf-utilities';
-import './login-signup-screen.scss'
-
+import './login-signup-screen.scss';
 
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const { onUpdateValue, sellerDetails, goToStep, gstError, setGstError, validateGST, validateGSTAPIResponse, handleGoBackFromCompanyDetails, onRegister, isRegistering, errorObj, closeErrorToast, step, handleLaunchApp , isLaunching } = useLoginSignupScreen();
-  console.log('sellerDetails my precious', sellerDetails)
+  const {
+    onUpdateValue,
+    sellerDetails,
+    goToStep,
+    gstError,
+    setGstError,
+    validateGST,
+    isValidatingGST,
+    resetData,
+    handleGoBackFromCompanyDetails,
+    onRegister,
+    isRegistering,
+    errorObj,
+    closeErrorToast,
+    step,
+    handleLaunchApp,
+    isLaunching,
+  } = useLoginSignupScreen();
+  console.log('sellerDetails my precious', sellerDetails);
   const renderStep = () => {
-    console.log('i am rendering step')
+    console.log('i am rendering step');
     switch (step) {
       case 'PHONE':
       case 'OTP':
-            console.log('i am rendering otp step')
+        console.log('i am rendering otp step');
         return (
           <SignUpNow
             isWorkspaceApiLoading={false}
             onUpdateValue={onUpdateValue}
             sellerDetails={sellerDetails}
-            onOtpVerified={() => { 
-              console.log('i am rendering otp verified')
-              goToStep('GST_DETAILS')}}
+            onOtpVerified={() => {
+              console.log('i am rendering otp verified');
+              goToStep('GST_DETAILS');
+            }}
           />
         );
       case 'GST_DETAILS':
@@ -35,7 +64,7 @@ const LoginSignupScreen: React.FC = () => {
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
             validateGST={validateGST}
-            isValidatingGST={validateGSTAPIResponse?.isLoading}
+            isValidatingGST={isValidatingGST}
             gstErrorMessage={gstError}
           />
         );
@@ -43,9 +72,7 @@ const LoginSignupScreen: React.FC = () => {
         return (
           <WithoutGstin
             goBack={() => goToStep('GST_DETAILS')}
-            setShowContactDetails={() =>
-              goToStep('CONTACT_DETAILS')
-            }
+            setShowContactDetails={() => goToStep('CONTACT_DETAILS')}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
@@ -79,7 +106,7 @@ const LoginSignupScreen: React.FC = () => {
             onUpdateValue={onUpdateValue}
           />
         );
-          case 'BUSINESS_CATEGORY':
+      case 'BUSINESS_CATEGORY':
         return (
           <BusinessCategory
             goBack={() => goToStep('CONTACT_DETAILS')}
@@ -104,7 +131,7 @@ const LoginSignupScreen: React.FC = () => {
             closeErrorToast={closeErrorToast}
           />
         );
-      
+
       case 'LOADING':
         return <LoadingScreen />;
       case 'LAUNCH':
@@ -161,19 +188,10 @@ const LoginSignupScreen: React.FC = () => {
       <img
         src={`https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg`}
         alt=""
+        className="sign-up-background"
         onLoad={() => setImageLoaded(true)}
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          zIndex: -1,
-        }}
       />
       {renderStep()}
-       
     </div>
   );
 };

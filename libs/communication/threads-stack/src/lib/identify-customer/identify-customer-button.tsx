@@ -1,6 +1,7 @@
 import React from 'react';
 import './identify-customer.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface IdentifyCustomerButtonProps {
   onClick: () => void;
@@ -8,11 +9,14 @@ interface IdentifyCustomerButtonProps {
 
 export const IdentifyCustomerButton: React.FC<IdentifyCustomerButtonProps> = ({
   onClick,
-}) => (
-  <button className="identify-customer-btn" onClick={onClick}>
-    <span className="identify-customer-btn__icon">
-      <SHARED_SVGS.AddMember />
-    </span>
-    <span className="primary-font-semibold">Identify Customer</span>
-  </button>
-);
+}) => {
+  return (
+    <ZoButton
+      onClick={onClick}
+      label={'Identify Customer'}
+      size="small"
+      startIcon={<SHARED_SVGS.AddMember />}
+      className="identify-customer-btn primary-font-semibold"
+    />
+  );
+};
