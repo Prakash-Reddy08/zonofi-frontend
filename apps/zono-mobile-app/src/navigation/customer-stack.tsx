@@ -8,7 +8,7 @@ import {
   CustomerCFAsPreviewScreen,
   CustomerFirmDetailsScreen,
   SegmentsScreen,
-  SelectLocationScreen,
+  AddressLocationScreen,
   SellerCustomerDetailScreen,
 } from '../screens';
 import { CustomerStackParamList } from '@zonofi/zono-app';
@@ -60,8 +60,8 @@ export const CustomerStack: React.FC<CustomertackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.SELECT_LOCATION_SCREEN}
-        component={SelectLocationScreen}
+        name={ZONOAPPROUTES.ADDRESS_LOCATION_SCREEN}
+        component={AddressLocationScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

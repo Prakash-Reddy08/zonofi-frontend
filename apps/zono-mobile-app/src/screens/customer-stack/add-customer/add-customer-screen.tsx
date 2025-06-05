@@ -197,7 +197,7 @@ export const AddCustomerScreen: React.FC<
           ))}
           <TouchableEvent
             onPress={() =>
-              navigation.navigate(ZONOAPPROUTES.SELECT_LOCATION_SCREEN)
+              navigation.navigate(ZONOAPPROUTES.ADDRESS_LOCATION_SCREEN)
             }
             style={[globalStyles.flexRowAlCenter, globalStyles.mT10]}
           >
