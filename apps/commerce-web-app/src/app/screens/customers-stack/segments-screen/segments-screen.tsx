@@ -8,6 +8,7 @@ import {
   EpochScreenType,
   SiftScreenEnum,
   dispatch,
+  updateActionToastDataVisibility,
   updateEpochTimeWithScreen,
 } from '@zonofi/seller-rtk-store';
 import { CreateSegmentDropdown } from '@zonofi/commerce-customers-stack';
@@ -20,13 +21,15 @@ import {
   Hoverable,
   SHARED_PNGS,
   SHARED_SVGS,
+  SuccessModal,
   TableSkeleton,
   TexWithTruncate,
   Tooltip,
+  WarningModal,
 } from '@zonofi/shared';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
-import { titleTruncate } from '@zonofi/common';
+import { convertUTCtoISTISOString, titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
 import _ from 'lodash';
 
@@ -57,6 +60,10 @@ export const SegmentsScreen: React.FC = () => {
     dateSelectionRange,
     goToCreateSegment,
     navigate,
+    onDeleteSegment,
+    actionToastData,
+    warningModal,
+    setWarningModal,
   } = useSegments();
 
   const getSegmentTitle = (name: string, id: string) => (
@@ -107,27 +114,28 @@ export const SegmentsScreen: React.FC = () => {
               fontSize={14}
             />
           ) : (
-            <GetString
-            text={item?.description ?? '-'}
-            fontSize={'14px'} 
-            />
+            <GetString text={item?.description ?? '-'} fontSize={'14px'} />
           )}
         </div>
       ),
 
       totalCustomers: item?.customerCount ?? '-',
       createdOn: item?.createdDate
-        ? moment(item?.createdDate).format('DD/MM/YYYY').toString()
+        ? moment(convertUTCtoISTISOString(item?.createdDate))
+            .format('DD/MM/YYYY')
+            .toString()
         : '-',
       updatedOn:
         item?.updatedDate && !_.isNull(item?.updatedDate)
-          ? moment(item?.updatedDate).format('DD/MM/YYYY').toString()
+          ? moment(convertUTCtoISTISOString(item?.updatedDate))
+              .format('DD/MM/YYYY')
+              .toString()
           : '-',
       refreshedOn:
         item?.segmentLastRefreshedAt && !_.isNull(item?.segmentLastRefreshedAt)
-          ? moment(item?.segmentLastRefreshedAt)?.format(
-                'DD MMM, hh:mm A'
-              ).toString()
+          ? moment(convertUTCtoISTISOString(item?.segmentLastRefreshedAt))
+              ?.format('DD MMM, hh:mm A')
+              .toString()
           : '-',
       action: (
         <KebabMenu
@@ -137,6 +145,23 @@ export const SegmentsScreen: React.FC = () => {
               text: 'Edit',
               onClick: () => {
                 navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
+              },
+              fontColor: 'black',
+            },
+            {
+              icon: SHARED_SVGS.DeleteIconRed,
+              text: 'Delete',
+              onClick: () => {
+                setWarningModal({
+                  open: true,
+                  heading: `Delete Segment`,
+                  description: `Are you sure you want to proceed delete ${item?.name}?`,
+
+                  onClick: () => {
+                    onDeleteSegment(item?.id);
+                  },
+                  varient: 'delete',
+                });
               },
               fontColor: 'black',
             },
@@ -305,7 +330,12 @@ export const SegmentsScreen: React.FC = () => {
                     },
                   }}
                 >
-                  <GetString text="Create" fontSize='14px' fontStyle='semibold' fontColor='#fff' />
+                  <GetString
+                    text="Create"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    fontColor="#fff"
+                  />
                 </Button>
               </div>
             }
@@ -323,6 +353,40 @@ export const SegmentsScreen: React.FC = () => {
           />
         )}
       </div>
+
+      {actionToastData.visibility && (
+        <SuccessModal
+          open={actionToastData.visibility}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          heading={actionToastData.title}
+          content={actionToastData.description}
+          primaryButton={{
+            text: 'Done',
+            onPress: () => {
+              dispatch(updateActionToastDataVisibility(false));
+            },
+          }}
+        />
+      )}
+
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.Delete}
+      />
     </div>
   );
 };
