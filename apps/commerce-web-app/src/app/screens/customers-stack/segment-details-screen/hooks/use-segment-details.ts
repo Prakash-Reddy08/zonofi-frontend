@@ -13,6 +13,9 @@ import {
   useGetSegmentCustomersFiltersMutation,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/shared';
 import _ from 'lodash';
@@ -177,7 +180,14 @@ export const useSegmentDetails = () => {
   useEffect(() => {
     if (createSegmentResponse?.isSuccess && createSegmentResponse?.data) {
       setSegmentDetailsState(segmentDetailsInitialState);
-
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Segment Created!',
+          description: 'The segment has been successfully created',
+          type: MultiToastType.SUCCESS,
+        })
+      );
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       goToSegmentList();
@@ -188,6 +198,14 @@ export const useSegmentDetails = () => {
   useEffect(() => {
     if (updateSegmentResponse?.isSuccess && updateSegmentResponse?.data) {
       setSegmentDetailsState(segmentDetailsInitialState);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Segment Updated!',
+          description: 'The segment has been successfully updated',
+          type: MultiToastType.SUCCESS,
+        })
+      );
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       goToSegmentList();
