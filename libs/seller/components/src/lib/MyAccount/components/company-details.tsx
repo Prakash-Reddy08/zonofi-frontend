@@ -13,6 +13,7 @@ interface CompanyDetailsProps {
   referenceCode: string;
   onEdit: () => void;
   ellipsisEnabled?: boolean;
+  mobile: string;
 }
 
 const truncateText = (
@@ -36,6 +37,7 @@ const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   referenceCode,
   onEdit,
   ellipsisEnabled,
+  mobile,
 }) => {
   return (
     <div className="company-details-container">
@@ -108,6 +110,14 @@ const CompanyDetails: React.FC<CompanyDetailsProps> = ({
               Company Reference Code
             </span>
             <span className="value primary-font-regular">{referenceCode}</span>
+          </div>
+        </div>
+      </div>
+      <div className="company-details-content">
+        <div className="detail-row">
+          <div className="detail-item">
+            <span className="label primary-font-regular">Mobile</span>
+            <span className="value primary-font-regular">{mobile || '-'}</span>
           </div>
         </div>
       </div>
