@@ -156,7 +156,7 @@ export const HomeLayout: React.FC = () => {
   }, [USER_ID]);
 
   useEffect(() => {
-    if (userType === 'principal') {
+    if (['principal', 'cfa'].includes(userType)) {
       const fetchData = async () => {
         try {
           await initializeUserChecklist(userId);
