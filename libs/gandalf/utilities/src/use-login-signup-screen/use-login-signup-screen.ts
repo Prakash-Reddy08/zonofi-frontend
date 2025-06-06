@@ -9,11 +9,15 @@ import {
   getRefreshToken,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const useLoginSignupScreen = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const path = location.pathname; // e.g., "/signup/OTP"
+
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
     phoneNumber: '',
     gstin: '',
@@ -54,6 +58,8 @@ export const useLoginSignupScreen = () => {
   const [regenerateTokenAPI, regenerateTokenAPIResponse] =
     useRegenerateTokenMutation();
 
+  const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
+
   const onUpdateValue = (key: string, value: string | boolean) => {
     const temp = { ...sellerDetails };
     temp[key] = value;
@@ -81,7 +87,7 @@ export const useLoginSignupScreen = () => {
   }, [sellerDetails?.gstin]);
 
   const handleGoBackFromCompanyDetails = () => {
-    goToStep(SignUpStepEnum.GST_DETAILS);
+    navigate(-1);
     setSellerDetails((prev) => {
       return {
         ...prev,
@@ -154,7 +160,7 @@ export const useLoginSignupScreen = () => {
         //   name: userData?.firstName + ' ' + userData?.lastName,
         //   sellerWorkspaceId: workspaceId,
         // });
-        goToStep(SignUpStepEnum.LAUNCH);
+        navigate('/launch');
       }
     } else if (registerSellerAPIResponse.isError) {
       const error = registerSellerAPIResponse?.error as {
@@ -169,7 +175,7 @@ export const useLoginSignupScreen = () => {
         isError: true,
         errorMsg: finalMessage,
       });
-      goToStep(SignUpStepEnum.YOUR_INDUSTRY);
+      navigate(-1);
     }
   }, [registerSellerAPIResponse]);
 
@@ -222,13 +228,15 @@ export const useLoginSignupScreen = () => {
         });
       }
       setGstError('');
-      goToStep(SignUpStepEnum.COMPANY_DETAILS);
+      navigate('/companyDetails');
     } else if (validateGSTAPIResponse?.isError) {
       setGstError((validateGSTAPIResponse.error as any)?.data?.message);
     }
   }, [validateGSTAPIResponse]);
 
   return {
+    navigate,
+    stepFromPath,
     onUpdateValue,
     sellerDetails,
     goToStep,
