@@ -88,7 +88,7 @@ export const HomeLayout: React.FC = () => {
       }
     }
     return false;
-  }, [workspaces, workspace, USER_ID]);
+  }, [workspace, workspaces, USER_ID, allStepsCompleted, isAuthenticated]);
 
   const updateToken = async () => {
     const clientToken = await getClientToken(
@@ -132,31 +132,7 @@ export const HomeLayout: React.FC = () => {
   }, [selectedPrincipal]);
 
   useEffect(() => {
-    if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
-      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-      console.log('triggered');
-      console.log(
-        'USER_ID, NX_ENV, token : ',
-        USER_ID,
-        process.env.NX_APP_ENV,
-        process.env.NX_USERTOUR_ENV_TOKEN_QA
-      );
-    } else {
-      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
-      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
-      console.log('triggered prod');
-      console.log(
-        'USER_ID, NX_ENV, token : ',
-        USER_ID,
-        process.env.NX_APP_ENV,
-        process.env.NX_USERTOUR_ENV_TOKEN_PROD
-      );
-    }
-  }, [USER_ID]);
-
-  useEffect(() => {
-    if (userType === 'principal') {
+    if (['principal', 'cfa'].includes(userType)) {
       const fetchData = async () => {
         try {
           await initializeUserChecklist(userId);
