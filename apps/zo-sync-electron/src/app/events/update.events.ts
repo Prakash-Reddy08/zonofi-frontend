@@ -33,6 +33,7 @@ export default class UpdateEvents {
         height: 200,
         frame: false,
         resizable: false,
+        movable: false,
         show: false,
         modal: true,
         parent: mainWindow,
@@ -116,6 +117,12 @@ export default class UpdateEvents {
   }
 
   private static showProgressDialog(percent: number): void {
+    const mainWindow = App.mainWindow;
+    if (!mainWindow) {
+      log.error('Main window not found when trying to show progress dialog');
+      return;
+    }
+
     if (this.progressWindow) {
       this.progressWindow.webContents.send('update-progress', percent);
       return;
@@ -126,24 +133,46 @@ export default class UpdateEvents {
       height: 200,
       frame: false,
       resizable: false,
-      show: false,
-      skipTaskbar: true,
+      movable: false,
+      modal: true,
+      parent: mainWindow,
+      skipTaskbar: false,
       webPreferences: {
         nodeIntegration: true,
         contextIsolation: false,
+        preload: path.join(__dirname, '..', 'preload.js'),
       },
       icon: path.join(__dirname, '..', 'assets', 'icon.png'),
       title: 'ZoSync',
     });
+
+    // Apply additional window restrictions AFTER creation
+    this.progressWindow.setMinimizable(false);
+    this.progressWindow.setMaximizable(false);
+    this.progressWindow.setFullScreenable(false);
 
     this.progressWindow.loadFile(
       path.join(__dirname, 'assets', 'update-progress.html')
     );
 
     this.progressWindow.once('ready-to-show', () => {
-      if (this.progressWindow) {
+      if (this.progressWindow && mainWindow) {
+        const parentBounds = mainWindow.getBounds();
+        const dialogBounds = this.progressWindow.getBounds();
+        this.progressWindow.setPosition(
+          parentBounds.x + (parentBounds.width - dialogBounds.width) / 2,
+          parentBounds.y + (parentBounds.height - dialogBounds.height) / 2
+        );
         this.progressWindow.show();
       }
+    });
+
+    this.progressWindow.webContents.on('did-finish-load', () => {
+      this.progressWindow?.webContents.send('update-progress', percent);
+    });
+
+    this.progressWindow.on('closed', () => {
+      this.progressWindow = null;
     });
   }
 
@@ -199,9 +228,8 @@ export default class UpdateEvents {
     }
   }
 
-  static async initAutoUpdateService() {
+  static async initAutoUpdateService(triggerNow = false) {
     try {
-      // Configure auto updater
       autoUpdater.autoDownload = false;
       autoUpdater.autoInstallOnAppQuit = true;
       autoUpdater.allowDowngrade = true;
@@ -209,26 +237,44 @@ export default class UpdateEvents {
       autoUpdater.logger = log;
       log.transports.file.level = 'debug';
 
-      // Log current version and update URL
       const currentVersion = app.getVersion();
       log.info('Current app version:', currentVersion);
       log.info('Update URL:', autoUpdater.getFeedURL());
 
-      // Check for updates when the app starts
-      log.info('Starting update check...');
-      try {
-        await autoUpdater.checkForUpdates().catch((err) => {
-          log.error('Error checking for updates:', err);
-          dialog.showErrorBox(
-            'Update Error',
-            `Failed to check for updates: ${err.message}`
+      if (triggerNow) {
+        log.info('Triggering update check immediately after app is shown');
+
+        const updateCheckResult = await autoUpdater.checkForUpdates();
+
+        if (
+          updateCheckResult?.updateInfo &&
+          updateCheckResult.updateInfo.version !== currentVersion
+        ) {
+          log.info(
+            'Update available (manual trigger):',
+            updateCheckResult.updateInfo
           );
-        });
-      } catch (error) {
-        log.error('Error in checkForUpdates:', error);
+
+          const shouldDownload = await this.showUpdateDialog();
+
+          if (shouldDownload) {
+            log.info('User chose to download update');
+            await this.clearPendingUpdateCacheIfPresent();
+            autoUpdater.downloadUpdate();
+          } else {
+            log.info('User cancelled update');
+            App.mainWindow?.show();
+          }
+        } else {
+          log.info('No updates available (manual trigger).');
+        }
       }
     } catch (error) {
       log.error('Error in initAutoUpdateService:', error);
+      dialog.showErrorBox(
+        'Update Error',
+        `Failed to check for updates: ${error.message}`
+      );
     }
   }
 
@@ -244,7 +290,7 @@ export default class UpdateEvents {
         log.info('Update available:', info);
 
         // Add a delay to ensure app is fully loaded
-        await new Promise((resolve) => setTimeout(resolve, 5000));
+        // await new Promise((resolve) => setTimeout(resolve, 5000));
 
         const shouldDownload = await this.showUpdateDialog();
 
