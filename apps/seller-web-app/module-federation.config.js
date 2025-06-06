@@ -9,7 +9,6 @@ module.exports = {
     return {
       ...libraryConfig,
       singleton: false,
-      eager: true,
     };
   },
 };
