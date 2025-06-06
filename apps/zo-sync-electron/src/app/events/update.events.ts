@@ -21,7 +21,6 @@ export default class UpdateEvents {
 
   private static showUpdateDialog(): Promise<boolean> {
     return new Promise((resolve) => {
-      // Get main window from App instance
       const mainWindow = App.mainWindow;
       if (!mainWindow) {
         log.error('Main window not found when trying to show update dialog');
@@ -35,9 +34,13 @@ export default class UpdateEvents {
         frame: false,
         resizable: false,
         show: false,
+        modal: true,
+        parent: mainWindow,
+        skipTaskbar: false,
         webPreferences: {
           nodeIntegration: true,
           contextIsolation: false,
+          preload: path.join(__dirname, '..', 'preload.js'),
         },
         icon: path.join(__dirname, '..', 'assets', 'icon.png'),
         title: 'Update Available',
@@ -47,9 +50,8 @@ export default class UpdateEvents {
         path.join(__dirname, 'assets', 'update-dialog.html')
       );
 
-      // Handle minimize button
+      // Handle minimize
       const minimizeHandler = () => {
-        // Minimize both windows
         if (this.updateDialog) {
           this.updateDialog.minimize();
         }
@@ -58,20 +60,18 @@ export default class UpdateEvents {
         }
       };
 
-      // Handle close button
+      // Handle close
       const closeHandler = () => {
-        // Destroy both windows
         if (this.updateDialog) {
           this.updateDialog.destroy();
         }
         if (mainWindow) {
           mainWindow.destroy();
         }
-        // Quit the app completely
         app.exit(0);
       };
 
-      // Handle download button
+      // Handle download
       const downloadHandler = () => {
         if (this.updateDialog) {
           this.updateDialog.close();
@@ -79,54 +79,34 @@ export default class UpdateEvents {
         resolve(true);
       };
 
-      // Set up IPC listeners
+      // IPC listeners
       ipcMain.on('minimize-update-dialog', minimizeHandler);
       ipcMain.on('close-update-dialog', closeHandler);
       ipcMain.on('start-download', downloadHandler);
 
-      // Make dialog stay on top
-      this.updateDialog.setAlwaysOnTop(true);
-
-      // Handle window restore events
+      // Restore syncing
       this.updateDialog.on('restore', () => {
-        if (mainWindow) {
-          mainWindow.restore();
-          // Ensure dialog stays on top after restore
-          this.updateDialog?.setAlwaysOnTop(true);
-        }
+        mainWindow?.restore();
       });
 
       mainWindow.on('restore', () => {
-        if (this.updateDialog) {
-          this.updateDialog.restore();
-          // Ensure dialog stays on top after restore
-          this.updateDialog.setAlwaysOnTop(true);
-        }
-      });
-
-      // Prevent closing when clicking outside
-      this.updateDialog.on('blur', (event) => {
-        event.preventDefault();
-        if (this.updateDialog) {
-          this.updateDialog.focus();
-        }
+        this.updateDialog?.restore();
       });
 
       this.updateDialog.once('ready-to-show', () => {
         if (this.updateDialog) {
-          this.updateDialog.show();
-          // Center the dialog relative to the main window
+          // Center dialog relative to main window
           const bounds = mainWindow.getBounds();
           const dialogBounds = this.updateDialog.getBounds();
           this.updateDialog.setPosition(
             bounds.x + (bounds.width - dialogBounds.width) / 2,
             bounds.y + (bounds.height - dialogBounds.height) / 2
           );
+          this.updateDialog.show();
         }
       });
 
       this.updateDialog.on('closed', () => {
-        // Clean up IPC listeners when dialog is closed
         ipcMain.removeListener('minimize-update-dialog', minimizeHandler);
         ipcMain.removeListener('close-update-dialog', closeHandler);
         ipcMain.removeListener('start-download', downloadHandler);
@@ -222,11 +202,10 @@ export default class UpdateEvents {
   static async initAutoUpdateService() {
     try {
       // Configure auto updater
-      autoUpdater.autoDownload = false; // We'll handle download manually
+      autoUpdater.autoDownload = false;
       autoUpdater.autoInstallOnAppQuit = true;
       autoUpdater.allowDowngrade = true;
       autoUpdater.allowPrerelease = false;
-      autoUpdater.forceDevUpdateConfig = true; // Force update in development
       autoUpdater.logger = log;
       log.transports.file.level = 'debug';
 
@@ -251,38 +230,6 @@ export default class UpdateEvents {
     } catch (error) {
       log.error('Error in initAutoUpdateService:', error);
     }
-  }
-
-  private static showSuccessDialog(): Promise<void> {
-    return new Promise((resolve) => {
-      const successWindow = new BrowserWindow({
-        width: 400,
-        height: 200,
-        frame: false,
-        resizable: false,
-        show: false,
-        webPreferences: {
-          nodeIntegration: true,
-          contextIsolation: false,
-        },
-        icon: path.join(__dirname, '..', 'assets', 'icon.png'),
-        title: 'Update Success',
-      });
-
-      successWindow.loadFile(
-        path.join(__dirname, 'assets', 'update-success.html')
-      );
-
-      successWindow.once('ready-to-show', () => {
-        successWindow.show();
-        // Center the window
-        successWindow.center();
-      });
-
-      // Don't close the window automatically
-      // It will be closed when the app restarts
-      resolve();
-    });
   }
 
   static initUpdateEvents() {

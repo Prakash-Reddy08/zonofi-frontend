@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './list.scss';
 import {
   InputText,
@@ -19,6 +19,7 @@ import {
   useLazyPincodeQuery,
   PriceListState,
   useLazySegementQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
@@ -67,7 +68,11 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   const [validatePriceListReq, validatePriceListRes] =
     useLazyValidatePriceListQuery();
-
+  const loggedInUserType = useGetLoggedInUserType();
+  const isCfaUser = useMemo(
+    () => loggedInUserType === 'cfa',
+    [loggedInUserType]
+  );
   useEffect(() => {
     if (priceListData?.code !== '' && !updatePriceList) {
       validatePriceListReq({
@@ -102,15 +107,17 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   // Api call for the CFA and Customer
   useEffect(() => {
     cfaRequest({ workspaceId: selectedPrincipal });
-    getSegementReq({ workspaceId: selectedPrincipal });
+    if (!isCfaUser) {
+      getSegementReq({ workspaceId: selectedPrincipal });
+    }
 
     if (getUpdatePriceListValue() === 'true') {
       onChange('dateSelected', 'activateEndStart');
     }
-  }, []);
+  }, [isCfaUser]);
   const cfaIds = priceListData?.cfaValue.map((cfa) => cfa.id);
   const segment = priceListData?.segmentValue?.map((segment) => segment.name);
-
+  console.log('cfaIds', cfaIds);
   // Api call for the customer based on the pincode
   useEffect(() => {
     cfaRequest({ workspaceId: selectedPrincipal, pinCodes: segment });
@@ -127,18 +134,24 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
 
   // seeting the option list for CFA
   useEffect(() => {
-    if (cfaResponse.isSuccess) {
-      setCfaOptions(
-        cfaResponse?.data?.cfas.map((cfa) => {
-          return {
-            name: cfa?.supplierName,
-            id: cfa?.id,
-          };
-        })
-      );
+    if (!cfaResponse.isFetching && cfaResponse.isSuccess) {
+      const options = cfaResponse?.data?.cfas.map((cfa) => {
+        return {
+          name: cfa?.supplierName,
+          id: cfa?.id,
+        };
+      });
+      setCfaOptions(options);
+      if (isCfaUser) {
+        onChange('cfaValue', options);
+        onChange('cfaIds', options?.map((item) => item?.id) || []);
+        onChange(
+          'cfaName',
+          options.map((cfa) => cfa.name)
+        );
+      }
     }
-  }, [cfaResponse]);
-
+  }, [cfaResponse, isCfaUser]);
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (searchValue.length > 0) {
@@ -162,9 +175,8 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   }, [searchValue]);
   useEffect(() => {
     if (segementRes.isSuccess) {
-      
       setSegmentOptions(
-        segementRes?.data?.map((segment: { channelName: any; id: any; }) => {
+        segementRes?.data?.map((segment: { channelName: any; id: any }) => {
           return {
             name: segment?.channelName,
             id: segment?.id,
@@ -332,34 +344,40 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
           options={cfaOptions}
         />
 
-        <span className="price-list-or-text">OR</span>
-
-        <MultiInputDropDwon
-          title="Segments"
-          placeholder={
-            _.isEmpty(priceListData?.segmentValue) ? 'Search Segment' : ''
-          }
-          disabled={
-            !_.isEmpty(priceListData?.customerValue) ||
-            !_.isEmpty(priceListData?.cfaValue)
-              ? true
-              : false
-          }
-          value={priceListData?.segmentValue ?? []}
-          onSelectValue={(val) => {
-            onChange('segmentValue', val);
-            onChange('segmentIds', val?.map((item: Option) => item?.id) || []);
-          }}
-          options={segmentOptions ?? []}
-          setAvatar={
-            <img
-              alt="location"
-              src={SHARED_SVGS.LocationIcon}
-              width={'24px'}
-              height={'24px'}
+        {!isCfaUser && (
+          <>
+            <span className="price-list-or-text">OR</span>
+            <MultiInputDropDwon
+              title="Segments"
+              placeholder={
+                _.isEmpty(priceListData?.segmentValue) ? 'Search Segment' : ''
+              }
+              disabled={
+                !_.isEmpty(priceListData?.customerValue) ||
+                !_.isEmpty(priceListData?.cfaValue)
+                  ? true
+                  : false
+              }
+              value={priceListData?.segmentValue ?? []}
+              onSelectValue={(val) => {
+                onChange('segmentValue', val);
+                onChange(
+                  'segmentIds',
+                  val?.map((item: Option) => item?.id) || []
+                );
+              }}
+              options={segmentOptions ?? []}
+              setAvatar={
+                <img
+                  alt="location"
+                  src={SHARED_SVGS.LocationIcon}
+                  width={'24px'}
+                  height={'24px'}
+                />
+              }
             />
-          }
-        />
+          </>
+        )}
         <span className="price-list-or-text">OR</span>
         <MultiInputDropDwon
           title="Customers Selection"
