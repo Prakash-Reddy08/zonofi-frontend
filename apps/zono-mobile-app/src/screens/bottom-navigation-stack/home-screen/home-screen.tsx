@@ -206,6 +206,7 @@ export const HomeScreen: React.FC<
               name={showAllWorkspaces ? 'chevron-up' : 'chevron-down'}
               size={20}
               style={globalStyles.mL4}
+              color={colors['lightTheme'].black}
             />
           )
         }
