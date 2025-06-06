@@ -1,21 +1,28 @@
 import './app.scss';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { LoginSignupScreen } from './screens';
+import {
+  AgentSetupScreen,
+  BuildKnowledgeScreen,
+  LoginSignupScreen,
+} from './screens';
 import { store } from '@zonofi/seller-rtk-store/root/store';
 import { Provider as ReduxProvider } from 'react-redux';
 import './fonts.css';
+import { WabaSetupScreen } from './screens/waba-setup-screen/waba-setup-screen';
 
 export default function App() {
   return (
-            <ReduxProvider store={store}>
-
-    <div className="app-container">
-    <Routes>
-      <Route path="/signup" element={<LoginSignupScreen />} />
-      <Route path="/login" element={<LoginSignupScreen />} />
-      <Route path="*" element={<Navigate to="/signup" replace />} />
-    </Routes>
-    </div>
+    <ReduxProvider store={store}>
+      <div className="app-container">
+        <Routes>
+          <Route path="/signup" element={<LoginSignupScreen />} />
+          <Route path="/login" element={<LoginSignupScreen />} />
+          <Route path="/agentSetup" element={<AgentSetupScreen />} />
+          <Route path="/buildKnowledge" element={<BuildKnowledgeScreen />} />
+          <Route path="/wabaSetup" element={<WabaSetupScreen />} />
+          <Route path="*" element={<Navigate to="/signup" replace />} />
+        </Routes>
+      </div>
     </ReduxProvider>
   );
 }

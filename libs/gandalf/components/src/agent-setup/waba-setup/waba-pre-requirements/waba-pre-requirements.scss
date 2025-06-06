@@ -1,0 +1,41 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.waba-pre-requirements {
+  @include flexGap(column, 0px);
+  flex: 1;
+
+  &-container {
+    @include flexGap(column, 32px);
+    padding: 24px;
+    padding-bottom: 8px;
+    background-color: #ffffff;
+    flex: 1;
+
+    &-header {
+      @include flexGap(column, 16px);
+
+      &-icon {
+        width: 150px;
+        height: 45px;
+      }
+
+      &-text {
+        @include flexGap(column, 2px);
+
+        &-heading {
+          font-size: 18px;
+          color: #262626;
+        }
+
+        &-description {
+          font-size: 14px;
+          color: #454545;
+        }
+      }
+    }
+  }
+}

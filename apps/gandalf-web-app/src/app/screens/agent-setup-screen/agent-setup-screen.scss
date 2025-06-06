@@ -1,0 +1,89 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.agent-setup-screen {
+  @include flexGap(column, 24px);
+  padding: 20px 16px;
+  overflow-y: scroll;
+  flex: 1;
+  background-color: #ecf0f5;
+
+  &-header {
+    @include flexGap(row, 12px);
+
+    &-image {
+      width: 38px;
+      height: 38px;
+    }
+
+    &-right {
+      @include flexGap(column, 0px);
+
+      &-text {
+        color: #262626;
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      &-heading {
+        color: #262626;
+        font-size: 16px;
+        line-height: 22px;
+      }
+    }
+  }
+
+  &-container {
+    @include flexGap(column, 0px);
+    border-radius: 8px;
+    background-color: #ffffff;
+
+    &-strip {
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        #8c3cff -0.88%,
+        #32a7e8 24.28%,
+        #2abb7f 49.35%,
+        #0067ff 74.08%,
+        #262626 99.16%
+      );
+      height: 8px;
+      border-radius: 8px 8px 0px 0px;
+    }
+
+    &-body {
+      @include flexGap(column, 32px);
+      padding: 16px;
+
+      &-context {
+        @include flexGap(column, 4px);
+
+        &-text {
+          color: #595959;
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        &-heading {
+          color: #262626;
+          font-size: 20px;
+          line-height: 28px;
+        }
+
+        &-description {
+          color: #595959;
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+
+      &-steps {
+        @include flexGap(column, 16px);
+      }
+    }
+  }
+}
