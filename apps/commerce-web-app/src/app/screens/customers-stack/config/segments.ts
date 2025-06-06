@@ -23,7 +23,7 @@ export const segmentsConfig: Record<any, ColumnConfig> = {
     name: 'Updated On',
   },
   refreshedOn: {
-    name: 'Refreshed On'
+    name: 'Refreshed On',
   },
   action: {
     name: 'Actions',
