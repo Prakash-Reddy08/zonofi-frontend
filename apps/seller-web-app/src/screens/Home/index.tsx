@@ -88,7 +88,7 @@ export const HomeLayout: React.FC = () => {
       }
     }
     return false;
-  }, [workspaces, workspace, USER_ID]);
+  }, [workspace, workspaces, USER_ID, allStepsCompleted, isAuthenticated]);
 
   const updateToken = async () => {
     const clientToken = await getClientToken(
