@@ -69,3 +69,10 @@
   min-width: 450px;
   // min-height: 450px;
 }
+
+.segment-analysis-card-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  align-items: center;
+}

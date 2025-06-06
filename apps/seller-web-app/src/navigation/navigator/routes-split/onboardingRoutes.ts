@@ -1,3 +1,4 @@
+import { SignUpNow } from '@zonofi/seller-sign-up-stack';
 import {
   AddAuthChannelScreen,
   AddMobileScreen,
@@ -32,7 +33,7 @@ const onboardingRoutes = [
   },
   {
     value: '/login',
-    element: LoginScreen,
+    element: SignUp,
     permissions: [],
   },
   {

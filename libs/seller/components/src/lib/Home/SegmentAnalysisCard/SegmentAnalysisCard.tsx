@@ -7,10 +7,16 @@ import {
 import React, { useContext, useEffect } from 'react';
 import { useSegmentAnalysisCard } from './hooks/useSegmentAnalysisCard';
 import './SegmentAnalysisCard.scss';
-import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  ChartSkeleton,
+  EmptyViewNew,
+  SHARED_PNGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { HorizantalBarGraph } from '../HorizantalBarGraph/HorizantalBarGraph';
 import ReactECharts from 'echarts-for-react';
 import { HorizontalBarGraph } from '../HorizantalBarGraph/HorizontalBarGraph1';
+import { AppliedDrilldownDataByLevel } from '../SegmentAnalysis/hooks/useSegmentAnalysis';
 
 interface SegmentAnalysisCardProps {
   appliedFiltersData: DashboardAppliedFilter[];
@@ -33,6 +39,7 @@ interface SegmentAnalysisCardProps {
   metric: any;
   compare: boolean;
   setDefaultDrillDown?: (value: boolean) => void;
+  appliedDrilldownDataByLevel?: AppliedDrilldownDataByLevel;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -47,13 +54,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   compare,
   setDefaultDrillDown,
   initialData,
+  appliedDrilldownDataByLevel,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
     pieChartData,
     hoveredLabel,
-    setDrillDown,
-    drilldown,
+    setDrillDownLevel,
+    drilldownLevel,
     headerText,
     subHeaderText,
     selectedDrilldownObj,
@@ -70,13 +78,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     metric,
     defaultDrillDown,
     initialData,
+    appliedDrilldownDataByLevel,
   });
 
   useEffect(() => {
-    setDrillDown(false);
+    setDrillDownLevel(0);
     setDefaultDrillDown?.(false);
-    drilldownRef.current = false;
-  }, [selectedDate, metric, appliedFiltersData]);
+    drilldownRef.current = 0;
+  }, [selectedDate, compare, metric, appliedFiltersData]);
 
   if (isLoading) {
     return (
@@ -86,72 +95,99 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     );
   }
 
+  const renderEmptyView = () => {
+    switch (segmentDimention) {
+      case SegmentDimension.CATEGORY:
+        return (
+          <div className="segment-analysis-card-empty">
+            <span className="segment-analysis-card-empty-heading primary-font-semibold">
+              Product Dimensions
+            </span>
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoProductDimensions}
+              heading="No Product Dimensions"
+              text="View product-wise sales performance once order and catalog data is available. Analyze trends by SKU, category, or pack size"
+              textContainerStyles={{
+                width: '300px',
+              }}
+            />
+          </div>
+        );
+      case SegmentDimension.STATE:
+        return (
+          <div className="segment-analysis-card-empty">
+            <span className="segment-analysis-card-empty-heading primary-font-semibold">
+              Location Dimensions
+            </span>
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoLocationDimensions}
+              heading="No Location Dimensions"
+              text="Track business performance by region once customer and order data are mapped to locations. Helps identify high-performing states or districts"
+              textContainerStyles={{
+                width: '300px',
+              }}
+            />
+          </div>
+        );
+      case SegmentDimension.CUSTOMER:
+        return (
+          <div className="segment-analysis-card-empty">
+            <span className="segment-analysis-card-empty-heading primary-font-semibold">
+              Customer Dimensions
+            </span>
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoChannelDimensions}
+              heading="No Customer Dimensions"
+              text="Understand which channels—like General Trade, Modern Trade, or Online—drive the most revenue. Insights appear once transactional data is available"
+              textContainerStyles={{
+                width: '300px',
+              }}
+            />
+          </div>
+        );
+    }
+  };
+
   return (
     <div className="segment-analysis-card-root">
-      <div
-        className="segment-analysis-card-header-container"
-        style={{ minHeight: '41px' }}
-      >
+      {pieChartData?.length === 0 && drilldownLevel === 0 ? null : (
         <div
-          className="segment-analysis-card-header seller-font-size-sub-heading"
-          style={theme.fontConfig.semiBold}
+          className="segment-analysis-card-header-container"
+          style={{ minHeight: '41px' }}
         >
-          {headerText}
-        </div>
-        {drilldown && (
           <div
-            className="segment-analysis-card-sub-header seller-font-size-medium"
+            className="segment-analysis-card-header seller-font-size-sub-heading"
             style={theme.fontConfig.semiBold}
-            onClick={() => {
-              drilldownRef.current = false;
-              setDrillDown(false);
-              updateChartToDefaultData();
-            }}
           >
-            <span className="sub-header-span">
-              {selectedDrilldownObj?.name}
-            </span>
-            {subHeaderText}
+            {headerText}
           </div>
-        )}
-      </div>
-
-      <ReactECharts
-        option={chartOptions}
-        className="segment-analysis-card-pie-chart"
-        onEvents={{
-          click: handlePieChartClick,
-        }}
-      />
-      {pieChartData?.length <= 0 && (
-        <div
-          style={{
-            textAlign: 'center',
-            marginTop: -64,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-          }}
-        >
-          <span
-            style={{
-              ...theme.fontConfig.regular,
-              fontSize: 16,
-              fontWeight: 600,
-            }}
-          >
-            No Data Found
-          </span>
-          <span
-            style={{
-              ...theme.fontConfig.regular,
-              fontSize: 16,
-              fontWeight: 400,
-            }}
-          >
-            You don't have any data at the moment
-          </span>
+          {drilldownLevel > 0 && (
+            <div
+              className="segment-analysis-card-sub-header seller-font-size-medium"
+              style={theme.fontConfig.semiBold}
+              onClick={() => {
+                updateChartToDefaultData();
+              }}
+            >
+              <span className="sub-header-span">
+                {selectedDrilldownObj?.[drilldownLevel]?.name}
+              </span>
+              {subHeaderText}
+            </div>
+          )}
         </div>
+      )}
+
+      {pieChartData?.length <= 0 && drilldownLevel === 0 ? (
+        renderEmptyView()
+      ) : (
+        <ReactECharts
+          option={chartOptions}
+          className="segment-analysis-card-pie-chart"
+          onEvents={{
+            click: handlePieChartClick,
+          }}
+        />
       )}
       {/* <HorizantalBarGraph data={pieChartData} /> */}
       {compare && <HorizontalBarGraph data={pieChartData} />}

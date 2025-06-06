@@ -1,10 +1,9 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import dayjs, { Dayjs } from 'dayjs';
-import './zo-time-picker.scss'
+import './zo-time-picker.scss';
 
 interface TimePickerProps {
   /**
@@ -53,6 +52,8 @@ interface TimePickerProps {
    * Additional HTML attributes to be spread onto the input element.
    */
   inputFieldProps?: React.CSSProperties;
+
+  enableAllMinutes?: boolean;
 }
 
 export const ZoTimePicker = (props: TimePickerProps) => {
@@ -68,14 +69,12 @@ export const ZoTimePicker = (props: TimePickerProps) => {
     endAdornment,
     timeFieldStyleProps,
     inputFieldProps,
+    enableAllMinutes,
   } = props;
 
   const [open, setOpen] = useState(false);
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
 
   const inputFieldStyleContainer = {
-    ...theme.fontConfig.regular,
     fontSize: '14px',
     color: `${value ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
@@ -108,14 +107,14 @@ export const ZoTimePicker = (props: TimePickerProps) => {
     >
       <div
         onClick={handleClearTime}
+        className="primary-font-semibold"
         style={{
-          color: theme.secondary,
+          color: '#4481B4',
           fontSize: 14,
           textAlign: 'center',
           textDecorationLine: 'underline',
-          ...theme.fontConfig.semiBold,
           cursor: 'pointer',
-          lineHeight: '32px'
+          lineHeight: '32px',
         }}
       >
         Clear
@@ -124,6 +123,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
       <div>
         <button
           onClick={onAccept}
+          className="primary-font-semibold"
           style={{
             background: '#32A7E8',
             border: 'none',
@@ -133,7 +133,6 @@ export const ZoTimePicker = (props: TimePickerProps) => {
             width: 62,
             height: 32,
             borderRadius: 3,
-            ...theme.fontConfig.semiBold,
           }}
         >
           Done
@@ -145,6 +144,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <TimePicker
+        timeSteps={{ minutes: enableAllMinutes ? 1 : 5 }}
         label={label}
         disabled={disabled}
         open={!disabled && open}
@@ -166,7 +166,9 @@ export const ZoTimePicker = (props: TimePickerProps) => {
             },
           },
         }}
-        shouldDisableTime={(val, view) => !filterAvailableTime(val, view)}
+        shouldDisableTime={(val, view) =>
+          enableAllMinutes ? false : !filterAvailableTime(val, view)
+        }
         slots={{
           actionBar: CustomActionBar,
         }}
@@ -177,13 +179,14 @@ export const ZoTimePicker = (props: TimePickerProps) => {
             disabled: disabled,
             required: isRequired,
             InputLabelProps: {
+              className: 'primary-font-regular',
               style: {
-                ...theme.fontConfig.regular,
                 color: `${value || open ? '#091E42' : '#BFC0C2'}`,
-                ...((value || open) ? {} : {marginTop: -10})
+                ...(value || open ? {} : { marginTop: -10 }),
               },
             },
             inputProps: {
+              className: 'primary-font-regular',
               sx: {
                 '&::placeholder': {
                   color: `${open ? '#091E42' : '#BFC0C2'}`,

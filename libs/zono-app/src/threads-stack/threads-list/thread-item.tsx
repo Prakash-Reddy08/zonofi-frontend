@@ -69,7 +69,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
   const isIssueThread = type === ChannelTypeEnum.ISSUETHREAD;
-  const channelTitle = channelName || description;
+  const channelTitle = channelName || description || channelId;
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
   const [isTagsExpanded, setIsTagsExpanded] = React.useState<boolean>(false);
   const activeCheckinCustomer = useAppSelector(getActiveVisitCustomer);
@@ -141,7 +141,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
         ) : (
           <Avatar
             id={channelId}
-            title={channelTitle}
+            title={channelTitle || '#'}
             profileUrl={profilePic}
             styles={[globalStyles.mL16, globalStyles.alignSelfCenter]}
           />
@@ -161,9 +161,13 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
-                  {titleTruncate(channelTitle, 20)}
+                  {titleTruncate(channelTitle || '-', 20)}
                 </Text>
-                {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
+                {optedOut && (
+                  <ChatSVGS.Unsubscribe
+                    color={colors['lightTheme'].red70Opacity}
+                  />
+                )}
               </View>
               {isIssueThread && !!companyName && (
                 <Text
@@ -199,9 +203,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
               style={[
                 globalStyles.ttHovesRegular14,
                 globalStyles.lineHeight24,
+                globalStyles.overflowHidden,
                 {
                   color: colors['lightTheme'].darkGrey,
-                  overflow: 'hidden',
                   maxWidth: ACTUAL_WIDTH * 0.5,
                 },
               ]}

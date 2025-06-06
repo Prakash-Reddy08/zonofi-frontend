@@ -518,7 +518,10 @@ export const DivisionScreen: React.FC = () => {
             flex: 1,
           }}
         >
-          {listDivisionAPIResponse?.isLoading ||
+          {listDivisionAPIResponse?.isFetching ||
+          listDivisionAPIResponse?.isLoading ||
+          listDivisionAPIResponse?.isUninitialized ||
+          listHeadDivisionAPIResponse?.isFetching ||
           listHeadDivisionAPIResponse?.isLoading ? (
             <View
               // @ts-ignore

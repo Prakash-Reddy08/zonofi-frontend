@@ -1,18 +1,13 @@
+import React, { Ref, forwardRef, useMemo } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import React, { Ref, forwardRef, useMemo } from 'react';
-import { ImportSourceEnum } from '../types';
+import { Strings } from '../constants';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text } from '../common';
 import {
   getActivePoOrderFiles,
-  getCurrentPOFile,
-  getSelectedPos,
-  getSelectedOrders,
-  getTabsCurrentIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -28,11 +23,6 @@ interface CheckoutModalProps {
   isLoading?: boolean;
   deleteLinesCount?: number;
 }
-const orderType = {
-  [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
-  [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
-  [ImportSourceEnum.WHATSAPP]: Strings.WHATSAPP_ORDER,
-};
 
 export const CheckoutModal = forwardRef(
   (props: CheckoutModalProps, ref: Ref<BottomSheetModal>) => {
@@ -74,14 +64,6 @@ export const CheckoutModal = forwardRef(
   }
 );
 
-const styles = StyleSheet.create({
-  gradient: {
-    height: 90,
-    width: 90,
-    borderRadius: 45,
-  },
-});
-
 interface CheckoutModalBottomSheetViewProps {
   handleContentLayout: ({
     nativeEvent: {
@@ -121,16 +103,6 @@ const CheckoutModalBottomSheetView: React.FC<
     colors['lightTheme'].jasperOrange,
   ];
 
-  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
-
-  const selectedPos = useAppSelector(getSelectedPos);
-  const currPoFile = useAppSelector(getCurrentPOFile);
-  const selectedOrders = useAppSelector(getSelectedOrders);
-
-  const importSource = Object.keys(orderType)[currentTabIndex];
-
   const skuCount = useMemo(
     () =>
       cartData
@@ -144,36 +116,14 @@ const CheckoutModalBottomSheetView: React.FC<
       return [
         {
           highlight: false,
-          text: `${skuCount > 1 ? 'Total ' : ''}${Strings.X_PRODUCTS.replace(
-            'X',
-            skuCount?.toString()
-          )}${skuCount > 1 ? 's' : ''} ${Strings.WILL_CHECKOUT}`,
-        },
-      ];
-    } else {
-      return [
-        {
-          highlight: false,
-          text: Strings.ARE_YOU_SURE_TO_DELETE,
-        },
-        { highlight: true, text: orderType[importSource] },
-        {
-          highlight: false,
-          text: deleteLinesCount > 0 ? `containing` : '',
-        },
-        {
-          highlight: true,
-          text:
-            deleteLinesCount > 0
-              ? `${(deleteLinesCount <= 1
-                  ? Strings.X_SKUS.slice(0, 5)
-                  : Strings.X_SKUS
-                ).replace('X', deleteLinesCount?.toString())}?`
-              : '',
+          text: `${skuCount > 1 ? `${Strings.TOTAL} ` : ''}${Strings[
+            skuCount > 1 ? 'X_PRODUCTS' : 'X_PRODUCT'
+          ]?.replace('X', skuCount?.toString())} ${Strings.WILL_CHECKOUT}`,
         },
       ];
     }
-  }, [variant, importSource, selectedPos, skuCount, deleteLinesCount]);
+  }, [variant, skuCount]);
+
   return (
     <BottomSheetView
       onLayout={handleContentLayout}
@@ -224,7 +174,7 @@ const CheckoutModalBottomSheetView: React.FC<
               { color: colors['lightTheme'].grey },
             ]}
           >
-            {subTexts.map((val) => {
+            {subTexts?.map((val) => {
               if (val.highlight) {
                 return (
                   <Text
@@ -258,7 +208,7 @@ const CheckoutModalBottomSheetView: React.FC<
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            Cancel
+            {Strings.CANCEL}
           </Text>
         </TouchableOpacity>
         <Divider style={[globalStyles.verticalDivider]} />
@@ -289,7 +239,7 @@ const CheckoutModalBottomSheetView: React.FC<
                 },
               ]}
             >
-              {variant === 'success' ? 'Check Out' : 'Delete'}
+              {variant === 'success' ? Strings.CHECK_OUT : Strings.DELETE}
             </Text>
           )}
         </TouchableOpacity>
@@ -297,3 +247,11 @@ const CheckoutModalBottomSheetView: React.FC<
     </BottomSheetView>
   );
 };
+
+const styles = StyleSheet.create({
+  gradient: {
+    height: 90,
+    width: 90,
+    borderRadius: 45,
+  },
+});

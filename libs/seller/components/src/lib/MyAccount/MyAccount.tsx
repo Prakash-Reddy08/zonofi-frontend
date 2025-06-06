@@ -34,6 +34,7 @@ import { TopUpModalDetails } from './components/topUpModalDetails';
 import { getFormattedAmount } from '@zonofi/common';
 import { ManageAccount } from '../ManageAccount/manage-account';
 import { Credits } from './Credits/Credits';
+import { ManagePlans } from './components/manage-plans';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -353,13 +354,11 @@ export const MyAccount: React.FC = () => {
       isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
     });
   };
-  const { accountBalance } = useMemo(() => {
+  const accountBalance = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
-    return {
-      ...data,
-    };
-  }, [getCreditAndBillilngAPIResponse.data]);
+    return data?.accountBalance?.balance || 0;
+  }, [getCreditAndBillilngAPIResponse]);
 
   useEffect(() => {
     if (
@@ -412,9 +411,6 @@ export const MyAccount: React.FC = () => {
       );
     }
   }, [updateUserResponse]);
-
-
-
 
   useEffect(() => {
     console.log('paymentProcessing: ', paymentProcessing);
@@ -483,7 +479,9 @@ export const MyAccount: React.FC = () => {
                 tradeName={workspaceData?.businessDetails?.legalName}
                 gstin={workspaceData?.businessDetails?.gstin}
                 validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={workspaceData?.businessDetails?.physicalAddress?.formatted}
+                address={
+                  workspaceData?.businessDetails?.physicalAddress?.formatted
+                }
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
@@ -578,7 +576,6 @@ export const MyAccount: React.FC = () => {
               isSaving={updateWorkspaceDetailsResponse?.isLoading}
             />
           ) : null)}
-
         <TopUpModalDetails
           isOpen={isTopUpModalOpen}
           onClose={() => setIsTopUpModalOpen(false)}
@@ -589,19 +586,15 @@ export const MyAccount: React.FC = () => {
           }}
           amount={topUpAmount}
           setAmount={setTopUpAmount}
-          availableMessageCredits={getFormattedAmount(
-            accountBalance?.find((x) => x?.balanceType === 'consumptions')
-              ?.amount
-          )}
-          availableOrderCredits={getFormattedAmount(
-            accountBalance?.find((x) => x?.balanceType === 'transactions')
-              ?.amount
-          )}
           selectedOrderAmount={selectedOrderAmount}
           setSelectedOrderAmount={setSelectedOrderAmount}
-          selectedMessageAmount={selectedMessageAmount}
-          setSelectedMessageAmount={setSelectedMessageAmount}
-        />spaceName
+          totalAvaialbleCredits={accountBalance}
+          perOrderPrice={
+            getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+              ?.perOrderPrice || '20'
+          }
+        />
+        spaceName
         {paymentProcessing && <TopUpPaymentLoader />}
         {paymentStatusModal && (
           <TopUpStatusModal
@@ -624,7 +617,6 @@ export const MyAccount: React.FC = () => {
     );
   };
 
- 
   return (
     <div className="account-page">
       <div className="tabs-wrapper">
@@ -658,7 +650,7 @@ export const MyAccount: React.FC = () => {
                   gstin={workspaceData?.businessDetails?.gstin}
                   validTill={workspaceData?.gstValidityEndDate ?? '-'}
                   address={
-                    workspaceData?.businessDetails?.physicalAddress?.formatted
+                    workspaceData?.businessDetails?.physicalAddress?.address1
                   }
                   email={workspaceData?.businessDetails.companyEmail || '-'}
                   referenceCode={workspaceData?.code || '-'}
@@ -744,18 +736,13 @@ export const MyAccount: React.FC = () => {
             }}
             amount={topUpAmount}
             setAmount={setTopUpAmount}
-            availableMessageCredits={getFormattedAmount(
-              accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                ?.amount
-            )}
-            availableOrderCredits={getFormattedAmount(
-              accountBalance?.find((x) => x?.balanceType === 'transactions')
-                ?.amount
-            )}
+            totalAvaialbleCredits={accountBalance}
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
-            selectedMessageAmount={selectedMessageAmount}
-            setSelectedMessageAmount={setSelectedMessageAmount}
+            perOrderPrice={
+              getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+                ?.perOrderPrice || '20'
+            }
           />
           {paymentProcessing && <TopUpPaymentLoader />}
           {paymentStatusModal && (
@@ -777,9 +764,11 @@ export const MyAccount: React.FC = () => {
           )}
         </div>
       ) : selectedTab === 1 ? (
-        <div>
-        <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
-        <TopUpModalDetails
+        <ManagePlans />
+      ) : selectedTab === 2 ? (
+        <>
+          <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
+          <TopUpModalDetails
             isOpen={isTopUpModalOpen}
             onClose={() => setIsTopUpModalOpen(false)}
             onConfirm={(amount) => {
@@ -787,22 +776,17 @@ export const MyAccount: React.FC = () => {
               setIsTopUpModalOpen(false);
               // handle actual top-up logic
             }}
+            totalAvaialbleCredits={accountBalance}
             amount={topUpAmount}
             setAmount={setTopUpAmount}
-            availableMessageCredits={getFormattedAmount(
-              accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                ?.amount
-            )}
-            availableOrderCredits={getFormattedAmount(
-              accountBalance?.find((x) => x?.balanceType === 'transactions')
-                ?.amount
-            )}
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
-            selectedMessageAmount={selectedMessageAmount}
-            setSelectedMessageAmount={setSelectedMessageAmount}
+            perOrderPrice={
+              getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+                ?.perOrderPrice || '20'
+            }
           />
-        </div>
+        </>
       ) : (
         <ManageAccount />
       )}

@@ -2,10 +2,11 @@ import {
   CampaignMessage,
   getWorkspace,
   useAppSelector,
+  CampaignDataProps
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
-import { CampaignDataProps } from '../CreateCampaigns';
+
 import _ from 'lodash';
 import { fileData } from '../hooks/useCreateCampaign';
 import {
@@ -174,7 +175,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             style={{
               width: '100%',
               height: '100%',
-              borderRadius: 16,
+              borderRadius: 8,
             }}
           />
         </div>

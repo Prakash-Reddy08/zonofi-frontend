@@ -23,12 +23,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
+import { MasterEnum } from '../../integration-detail/integration-detail';
 
 interface MappingProps {
   onMappingComplete: () => any;
+  defaultSelectedMaster?: MasterEnum;
 }
 
-export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
+export const Mapping: React.FC<MappingProps> = ({
+  onMappingComplete,
+  defaultSelectedMaster,
+}) => {
   const location = useLocation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -62,6 +67,7 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       let temp = { ...tempArr?.[selectedIndex] };
       temp = {
         ...temp,
+        error: false,
         selectedFileColumn: selectedValue,
       };
       tempArr[selectedIndex] = temp;
@@ -90,7 +96,13 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
     //   });
     // }
   };
+  const filteredOptions = useMemo(() => {
+    const selectedValues = listData
+      .map((d) => d.selectedFileColumn?.value)
+      .filter((value) => value && value.trim() !== '');
 
+    return options.filter((option) => !selectedValues.includes(option.value));
+  }, [options, listData]);
   const getData = () => {
     return listData?.map((item, index) => {
       const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
@@ -106,13 +118,16 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
           // item?.selectedFileColumn?.value !== '+ Add Custom' ? (
           <div className="erp-mapping-input-container">
             <ColumnMappingDropDown
-              options={options}
+              options={filteredOptions}
               value={item?.selectedFileColumn}
               onChange={(e, selectedValue) => {
                 onSelectValue(index, selectedValue);
               }}
               itemIndex={index}
               error={item?.error}
+              errorMessage={
+                item?.error ? 'This is a required column' : undefined
+              }
             />
           </div>
         ),
@@ -227,6 +242,29 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
     });
   }, [selectedMaster]);
 
+  useEffect(() => {
+    if (defaultSelectedMaster) {
+      const master = () => {
+        switch (defaultSelectedMaster) {
+          case MasterEnum.CUSTOMER_MASTER:
+            return 'Customer Master';
+          case MasterEnum.PRODUCT_MASTER:
+            return 'Product Master';
+          case MasterEnum.INVOICE_INBOUND:
+            return 'Invoice Master';
+          case MasterEnum.LEDGER_DETAILS:
+            return 'Ledger Master';
+          case MasterEnum.PRICE_LIST:
+            return 'Price List';
+          case MasterEnum.CART_INBOUND:
+            return 'Order Master';
+          default:
+            return 'Customer Master';
+        }
+      };
+      setSelectedMaster(master());
+    }
+  }, [defaultSelectedMaster]);
   useEffect(() => {
     if (!getErpColumnMappingResponse) return;
 

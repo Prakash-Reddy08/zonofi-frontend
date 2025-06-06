@@ -15,7 +15,7 @@ export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.ZOTOKAPIS,
     title: "Zötok API's",
-    subtitle: 'Last generated on 31 Mar 2025',
+    subtitle: 'Zötok',
     description:
       'Securely connect your applications to Zötok with comprehensive API access for smooth data exchange.',
     logoSrc: SHARED_SVGS.ZotokAppsLogo,
@@ -26,7 +26,7 @@ export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.ZOSYNC,
     title: 'ZoSync',
-    subtitle: 'Supported for Windows 10',
+    subtitle: 'ZoSync',
     description:
       'Download the ZoSync tool for seamless custom sync between your local files and the Zötok platform.',
     logoSrc: SHARED_SVGS.ZotokAppsLogo,
@@ -37,7 +37,7 @@ export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.TALLY,
     title: 'Tally',
-    subtitle: 'Supported for Windows 10',
+    subtitle: 'Supported for Windows 7 & above',
     description:
       'Integrate your Tally ERP data with Zötok for real-time sync of invoices, ledgers, and reports.',
     logoSrc: SHARED_SVGS.TallyLogo,

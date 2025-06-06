@@ -212,6 +212,7 @@ export const useSalesTeamCheckinReport = () => {
     isSearchLoading: salesTeamCheckinReportSearchResponse?.isLoading,
     isEnterLoading: salesTeamCheckinReportEnterResponse?.isLoading,
     isDataLoading: salesTeamCheckinReportResponse?.isLoading,
+    isApiUnintialised: salesTeamCheckinReportResponse?.isUninitialized,
   };
 
   const footerData = {

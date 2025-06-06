@@ -69,7 +69,7 @@ export const AboutScreen: React.FC<
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            {Strings.ZOTOK_ABOUT_SECTION_TEXT}
+            {Strings.ABOUT_SECTION_TEXT}
           </Text>
         </View>
 

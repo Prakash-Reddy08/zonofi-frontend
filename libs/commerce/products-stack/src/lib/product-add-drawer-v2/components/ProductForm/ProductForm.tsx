@@ -1,27 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
-import { TextInput } from './TextInput';
 
-import {
-  ZoInputText,
-  ZoInputTextArea,
-  ZoButton,
-  MultiSelect,
-} from '@zonofi/zo-components';
-import { TextArea } from './TextArea';
+import { ZoInputText, ZoInputTextArea, ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
-  getChecklistSidebarCompletionStatus,
+  getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
-  getShowChecklistSidebar,
+  getTourDataFromFirbase,
   getUserId,
   getWorkspaceId,
+  getWorkspaces,
   Product,
-  updateActiveChecklistTaskItem,
-  updateChecklistItemCompleted,
+  updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -30,13 +24,21 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, SHARED_SVGS, Tooltip, globalStyles } from '@zonofi/shared';
-import CircularProgress from '@mui/material/CircularProgress';
-import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
+import {
+  CustomBeacon,
+  CustomSvg,
+  SHARED_SVGS,
+  Tooltip,
+  globalStyles,
+} from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Spinner } from '@zonofi/seller-design-system';
-import { Hoverable } from 'react-native-web-hover';
+import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { validate } from 'uuid';
+import { getFormattedAmount } from '@zonofi/common';
+import { Spinner } from '@zonofi/commerce-common';
+import _ from 'lodash';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -49,6 +51,12 @@ interface ProductFormProps {
   isEdit: boolean;
 }
 
+const initialErrors = {
+  productTitle: '',
+  price: '',
+  skuCode: '',
+  priceWithMargin: '',
+};
 export const ProductForm: React.FC<ProductFormProps> = ({
   formData,
   setFormData,
@@ -59,7 +67,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   isLoadingProduct,
   isEdit,
 }) => {
-  const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
@@ -83,11 +90,51 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistSidebarStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
+
+  const workspaces = useAppSelector(getWorkspaces);
+
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
+  const [errors, setErrors] = useState(initialErrors);
+  const isHulkFlow =
+    workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
+
+  const formatCurrency = (value: string | number): string => {
+    if (!value) return '';
+    const number = parseFloat(value.toString().replace(/,/g, ''));
+    if (isNaN(number)) return '';
+    return new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(number);
+  };
+
+  const isValidDecimal = (value: string): boolean => {
+    // This regex allows for:
+    // - Optional digits before decimal point
+    // - Optional decimal point followed by up to 2 digits
+    // - Accounts for commas being removed before testing
+    const cleanValue = value.replace(/,/g, '');
+    return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
+  };
+
+  const [displayPrice, setDisplayPrice] = useState(
+    formatCurrency(formData.price || '')
+  );
+  const [displayPTR, setDisplayPTR] = useState(
+    formatCurrency(formData.ptr || '')
   );
 
+  useEffect(() => {
+    if (!displayPTR) {
+      setDisplayPTR(formatCurrency(formData.ptr || ''));
+    }
+    if (!displayPrice) {
+      setDisplayPrice(formatCurrency(formData.price || ''));
+    }
+  }, [formData.price, formData.ptr]);
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
       listHeadDivisionAPI(selectedPrincipal.sellerId);
@@ -116,6 +163,33 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       [name]: value,
     });
   };
+  const validateForm = () => {
+    let isFormValid = true;
+    const errors: any = {};
+    if (!formData.title) {
+      errors.productTitle = 'Product title is required';
+      isFormValid = false;
+    }
+    if (!formData.price) {
+      errors.price = 'Price is required';
+      isFormValid = false;
+    }
+    if (!formData.sku) {
+      errors.skuCode = 'Sku code is required';
+      isFormValid = false;
+    }
+    if (
+      formData.ptr &&
+      parseFloat(formData.ptr || '0') < parseFloat(formData.price || '0')
+    ) {
+      errors.priceWithMargin =
+        'Price with Margin should be greater than or equal to Price';
+      isFormValid = false;
+    }
+
+    setErrors(errors);
+    return isFormValid;
+  };
 
   // const handleCategoryChange = (categories: string[]) => {
   //   setFormData({
@@ -134,7 +208,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   );
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
-  if (isLoading) {
+  console.log('formData', formData);
+
+  if (isLoading || isLoadingProduct) {
     return (
       <div
         style={{
@@ -158,48 +234,105 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         display: 'flex',
         flexDirection: 'column',
       }}
+      className="tour-product-add-drawer tour-product-edit-drawer"
     >
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
         <div
+          className="product-form-header-right"
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
           }}
         >
-          {!isEdit ? (
+          {!isEdit && isHulkFlow ? (
             <Tooltip title="Auto Fill Data" arrow>
-              <Hoverable>
-                {({ hovered }) => (
-                  <div
-                    className="create-product-auto-fill-data semi-bold-14"
-                    style={{
-                      cursor: 'pointer',
-                      color: '#32A7E8',
-                      ...globalStyles.mR10,
-                      background: hovered
-                        ? 'var(--primary-cyan-prim-c1);'
-                        : 'transparent',
-                    }}
-                  >
-                    Auto Fill Data
-                  </div>
+              <div style={{ position: 'relative' }}>
+                <div
+                  className="create-product-auto-fill-data primary-font-semibold"
+                  style={{
+                    cursor: 'pointer',
+                    color:
+                      isTourActive && currentTourStepIndex !== 10
+                        ? '#32A7E8'
+                        : '#8C8C8C',
+                    ...globalStyles.mR10,
+                    background: 'var(--primary-cyan-prim-c1);',
+                  }}
+                  onClick={() => {
+                    if (isTourActive && currentTourStepIndex !== 10) {
+                      setFormData({
+                        ...formData,
+                        title: 'Zot Test',
+                        sku: 'ZOT-P001',
+                        price: '499.99',
+                        categories: categories
+                          ?.find(
+                            (category) =>
+                              category.name === 'Trial' ||
+                              category.name === 'Trail'
+                          )
+                          ?.id?.toString()
+                          ? [
+                              categories
+                                ?.find(
+                                  (category) =>
+                                    category.name === 'Trial' ||
+                                    category.name === 'Trail'
+                                )
+                                ?.id?.toString() ?? '',
+                            ]
+                          : [],
+                      });
+                      if (isTourActive && currentTourStepIndex === 9) {
+                        dispatch(
+                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                        );
+                      }
+                    }
+                  }}
+                >
+                  Auto Fill Data
+                </div>
+                {currentTourStepIndex === 9 && isTourActive && (
+                  <CustomBeacon style={{ top: 0, left: '-25%' }} />
                 )}
-              </Hoverable>
+              </div>
             </Tooltip>
           ) : null}
           <Tooltip title="Close" arrow>
-            {/* <img
-                        src={SHARED_SVGS.CloseIconNew}
-                        alt=""
-                        onClick={onClose}
-                        className="product-details-header-close-icon"
-                      /> */}
             <div
-              className="product-details-header-right-close-icon"
-              onClick={onCancel}
+              className={`product-form-header-right-close-button${
+                [4, 9, 10].includes(currentTourStepIndex) ? '-disabled' : ''
+              } tour-product-drawer-close-icon`}
+              onClick={() => {
+                if (isTourActive) {
+                  if (![4, 9, 10].includes(currentTourStepIndex)) {
+                    onCancel();
+                    if (currentTourStepIndex === 6) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (tour) => tour.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                    }
+                  }
+                } else {
+                  onCancel();
+                }
+              }}
             >
-              <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
+              <CustomSvg
+                svg={SHARED_SVGS.CloseIconNewComp}
+                colors={{
+                  fill:
+                    isTourActive && [4, 6, 9, 10].includes(currentTourStepIndex)
+                      ? '#8C8C8C'
+                      : 'black',
+                }}
+              />
             </div>
           </Tooltip>
         </div>
@@ -252,11 +385,24 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 placeholder="Enter Product Title"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
+                error={!!errors.productTitle}
+                helperText={errors.productTitle}
+                showIcon
                 inputFieldProps={{
                   name: 'title',
                   value: formData.title,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('title', e.target.value),
+                  onChange: (e: { target: { value: string } }) => {
+                    const input = e.target.value;
+                    const formatted = input
+                      .split(' ')
+                      .map(
+                        (word) =>
+                          word.charAt(0).toUpperCase() +
+                          word.slice(1).toLowerCase()
+                      )
+                      .join(' ');
+                    handleInputChange('title', formatted);
+                  },
                 }}
                 name={''}
               />
@@ -296,9 +442,18 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
                 //   throw new Error('Function not implemented.');
                 // }}
-                onChange={(e) =>
-                  handleInputChange('description', e.target.value)
-                }
+                onChange={(e) => {
+                  const input = e.target.value;
+                  const formatted = input
+                    .split(' ')
+                    .map(
+                      (word) =>
+                        word.charAt(0).toUpperCase() +
+                        word.slice(1).toLowerCase()
+                    )
+                    .join(' ');
+                  handleInputChange('description', formatted);
+                }}
                 inputFieldProps={{
                   name: 'description',
                   value: formData.description,
@@ -320,31 +475,54 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 placeholder="Enter Price"
                 inputFieldProps={{
                   name: 'price',
-                  value: formData.price,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('price', e.target.value),
-                  type: 'number',
+                  value: displayPrice,
+                  onChange: (e: { target: { value: string } }) => {
+                    const raw = e.target.value;
+                    if (isValidDecimal(raw)) {
+                      setDisplayPrice(raw); // No formatting while typing
+                      handleInputChange('price', raw); // Keep raw numeric string in formData
+                    }
+                  },
                 }}
+                onBlur={() => {
+                  const formatted = formatCurrency(displayPrice);
+                  setDisplayPrice(formatted);
+                }}
+                error={!!errors.price}
+                helperText={errors.price}
+                showIcon
                 required={true}
                 startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                // onBlur={() => setIsFocused(false)}
                 name="price"
               />
+
               <ZoInputText
                 title="Price with Margin"
                 placeholder="Enter Price with Margin"
                 inputFieldProps={{
                   name: 'ptr',
-                  value: formData.ptr,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('ptr', e.target.value),
-                  type: 'number',
+                  value: displayPTR,
+                  onChange: (e: { target: { value: string } }) => {
+                    const raw = e.target.value;
+                    if (isValidDecimal(raw)) {
+                      setDisplayPTR(raw);
+                      handleInputChange('ptr', raw);
+                    }
+                  },
+                }}
+                error={!!errors.priceWithMargin}
+                showIcon
+                helperText={errors?.priceWithMargin}
+                onBlur={() => {
+                  const formatted = formatCurrency(displayPTR);
+                  setDisplayPTR(formatted);
                 }}
                 required={false}
                 startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                // onBlur={() => setIsFocused(false)}
                 name="ptr"
               />
 
@@ -360,6 +538,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   maxLength: 12,
                 }}
                 required={true}
+                error={!!errors.skuCode}
+                helperText={errors.skuCode}
+                showIcon
                 endAdornment={
                   <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
                     {formData.sku?.length || 0}/12
@@ -467,23 +648,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             padding: '1rem',
             paddingLeft: '24px',
             paddingRight: '24px',
-            backgroundColor: 'white',
             borderTop: '1px solid #e5e7eb',
             display: 'flex',
             justifyContent: 'space-around',
-            zIndex: 10,
+            zIndex: 99,
+            margin: 0,
+            width: '100%',
+            boxSizing: 'border-box',
+            backgroundColor: '#132c45',
           }}
         >
-          {/* <button
-            style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
-            type="button"
-            className="cancel-button"
-            onClick={onCancel}
-          >
-            <X size={18} color="#DD360C" />
-            Cancel
-          </button> */}
-
           <ZoButton
             className="font-semiBold add-product-cancel-button"
             style={{ width: '40%', marginLeft: 24 }}
@@ -493,64 +667,55 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             shape="squared"
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
-            onClick={onCancel}
-          />
-
-          {/* <button
-            style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
-            type="submit"
-            className="submit-button"
-            disabled={isLoading}
-          >
-            <Check size={18} />
-            {isLoading
-              ? 'Adding...'
-              : isEdit
-                ? 'Update Product'
-                : 'Add Product'}
-          </button> */}
-          <ZoButton
-            className="font-semiBold add-product-submit-button"
-            style={{ width: '40%', marginRight: 24 }}
-            label={
-              isLoading
-                ? 'Adding...'
-                : isEdit
-                ? 'Update Product'
-                : 'Add Product'
-            }
-            variant="primary"
-            size="medium"
-            shape="squared"
-            startIcon={isLoading ? null : <Check size={20} />}
-            isLoading={isLoading}
-            // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-              isChecklistSidebarRendering &&
-                !isLoading &&
-                !isEdit &&
-                (() => {
-                  !updatedChecklistSidebarStatus?.[userId]?.find(
-                    (item) => item?.title === 'Add Product'
-                  )?.isCompleted &&
-                    (() => {
-                      dispatch(updateChecklistItemCompleted('Add Product'));
-                      // dispatch(updateActiveChecklistTaskItem('Generate WABA Link'));
-                    })();
-                  dispatch(updateActiveChecklistTaskItem('Generate WABA Link'));
-                })();
-
-              onSubmit(formData);
-
-              isChecklistSidebarRendering &&
-                !isLoading &&
-                !isEdit &&
-                !updatedChecklistSidebarStatus?.[userId]?.find(
-                  (item) => item?.title === 'Add Product'
-                )?.isCompleted &&
-                navigate(ALL_ROUTES.HOME_PAGE.path);
+              if (isTourActive) {
+                if (currentTourStepIndex === 4) {
+                  dispatch(updateActiveTourTooltipIndex(7));
+                }
+                if ([9, 10].includes(currentTourStepIndex)) {
+                  onCancel();
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 2)
+                  );
+                  dispatch(updateShowChecklistCompletionModal(2));
+                }
+                if ([4, 9, 10].includes(currentTourStepIndex)) {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                }
+              } else {
+                onCancel();
+              }
             }}
           />
+          <div style={{ position: 'relative', flex: 1 }}>
+            <ZoButton
+              className="font-semiBold add-product-submit-button tour-product-add-button"
+              label={
+                isLoading
+                  ? 'Adding...'
+                  : isEdit
+                  ? 'Update Product'
+                  : 'Add Product'
+              }
+              variant="primary"
+              size="medium"
+              shape="squared"
+              startIcon={isLoading ? null : <Check size={20} />}
+              isLoading={isLoading}
+              // disabled={isLoading || isLoadingProduct}
+              onClick={() => {
+                if (validateForm()) {
+                  onSubmit(formData);
+                }
+              }}
+            />
+            {[4, 10].includes(currentTourStepIndex) && isTourActive && (
+              <CustomBeacon style={{ top: '10%', left: '50%' }} />
+            )}
+          </div>
         </div>
       </form>
     </div>
@@ -563,7 +728,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       listDivisionAPIResponse={listDivisionAPIResponse}
       onBack={() => setIsOtherDetailsOpen(false)}
       onContinue={() => {
-        setIsOtherDetailsOpen(false);
+        if (validateForm()) {
+          onSubmit(formData);
+        } else {
+          setIsOtherDetailsOpen(false);
+        }
       }}
     />
   );

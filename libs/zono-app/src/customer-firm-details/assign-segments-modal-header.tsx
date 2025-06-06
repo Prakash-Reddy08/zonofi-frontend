@@ -6,7 +6,6 @@ import { Text } from '../common/text';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 
-
 interface Props {
   onClose: () => void;
   headerText: string;
@@ -73,19 +72,14 @@ export const AssignSegmentsModalHeader: React.FC<Props> = ({
         </TouchableOpacity>
 
         <View
-          style={[
-            globalStyles.alCentJcCenter,
-            {
-              pointerEvents: 'none', // allows clicks to pass through
-            },
-          ]}
+          style={[globalStyles.alCentJcCenter, globalStyles.pointerEventNone]}
         >
           <Text
             style={[
               globalStyles.ttHovesDemiBold18,
+              globalStyles.textAlignCenter,
               {
                 color: colors['lightTheme'].primaryTextBlack,
-                textAlign: 'center',
               },
               headerStyle,
             ]}
@@ -95,9 +89,9 @@ export const AssignSegmentsModalHeader: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesRegular14,
+              globalStyles.textAlignCenter,
               {
                 color: colors['lightTheme'].primaryTextBlack,
-                textAlign: 'center',
               },
               headerStyle,
             ]}
@@ -165,7 +159,7 @@ const styles = StyleSheet.create({
     ...globalStyles.ttHovesRegular16,
     marginTop: 2,
     color: colors['lightTheme'].black,
-    ...globalStyles.pV0
+    ...globalStyles.pV0,
   },
   cancel: {
     ...globalStyles.ttHovesMedium16,

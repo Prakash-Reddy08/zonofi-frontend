@@ -21,6 +21,8 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   PRODUCT_PERFORMACE_REPORTS: '/admin/product-performance-reports',
   INVOICE_REPORTS: '/admin/invoice-reports',
   SALES_TEAM_CHECKIN_REPORTS: '/admin/sales-team-checkin-reports',
+  DYNAMIC_SEGMENTS_REPORTS: '/admin/dynamic-segments-reports',
+  DYNAMIC_SEGMENTS_REPORTS_DETAILS: '/admin/dynamic-segment-reports-details',
   PAYMENT_SCREEN: '/admin/payments',
   CFA_LIST: '/admin/cfa',
   DIVISIONS_LIST: '/admin/divisions',

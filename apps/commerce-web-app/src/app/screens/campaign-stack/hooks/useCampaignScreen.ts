@@ -5,7 +5,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS, finService } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import {
   ListInputItemOptions,
@@ -50,7 +50,7 @@ export const useCampaingScreen = () => {
   );
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
-  const [publishNow, setPublishNow] = useState(false)
+  const [publishNow, setPublishNow] = useState(false);
   const [overAllCampaignReport, overAllCampaignReportResponse] =
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
@@ -111,8 +111,8 @@ export const useCampaingScreen = () => {
 
   const getBaseUrl = () => {
     return getConfigValue('APP_ENV') === 'PROD'
-      ? 'https://app.zono.money'
-      : 'https://stage.app.zono.money';
+      ? 'https://mobile.zotok.ai'
+      : 'https://mobile-qa.zotok.ai';
   };
 
   const shareUrll = (campaignId: string, name: string) => {
@@ -168,6 +168,10 @@ export const useCampaingScreen = () => {
       getConnectedWabaWahaAccounts({ sellerWorkspaceId: workspaceId });
     }
   }, []);
+
+  // useEffect(() => {
+  //   finService.trackEvent('campaign-list-view');
+  // }.[])
 
   const kebabMenuOptions = (customersCount: number): KebabMenuCampaignProps => {
     return {
@@ -454,7 +458,7 @@ export const useCampaingScreen = () => {
     getAllCampaignList,
     setPageNo,
     setPageSize,
-    openCreateCampaign, 
+    openCreateCampaign,
     setOpenCreateCampaign,
     getColor,
     isUserPermittedToCreateCampaign,
@@ -466,7 +470,9 @@ export const useCampaingScreen = () => {
     revenueReportData,
     revenueBreakdownData,
     campaignDayWiseReport,
-    publishNow, 
-    setPublishNow
+    publishNow,
+    setPublishNow,
+    searchKey,
+    setCampaignId
   };
 };

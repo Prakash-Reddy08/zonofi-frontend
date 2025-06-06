@@ -42,7 +42,6 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
         {selectionTabs.map((item) => (
           <TouchableEvent
             key={item.id}
-            activeOpacity={0.7}
             eventType={item.eventType}
             onPress={() => onSelectedTabPress(item)}
             style={[

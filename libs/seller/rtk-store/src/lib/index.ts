@@ -55,3 +55,6 @@ export * from './buyer-to-seller';
 export * from './waha';
 export * from './trip';
 export * from './survey';
+export * from './tour';
+export * from './segments';
+export * from './file-manager';

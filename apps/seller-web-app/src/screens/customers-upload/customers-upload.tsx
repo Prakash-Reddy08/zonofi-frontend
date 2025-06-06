@@ -5,7 +5,7 @@ import {
   ERPCustomersPreview,
   ColumnMappingWarningModal,
 } from '@zonofi/seller-erp-stack';
-import { UploadOrder } from '@zonofi/seller-design-system';
+import { UploadFile, UploadOrder } from '@zonofi/seller-design-system';
 import { useCustomersUpload } from './use-customers-upload';
 import './customers-upload.scss';
 
@@ -49,7 +49,8 @@ export const CustomersUpload: React.FC = () => {
       <div className="upload-customers-flow-content">
         {activeStep === 'Upload File' ? (
           <div className="upload-customers-file">
-            <UploadOrder
+            <UploadFile
+              heading="Upload Customer Bulk file"
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
             />

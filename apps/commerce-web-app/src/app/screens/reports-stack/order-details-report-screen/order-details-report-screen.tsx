@@ -150,10 +150,12 @@ export const OrderDetailsReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.ORDER_DETAILS_REPORT}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSiftFilterView />
+        {/* <AppliedSmartFilterView /> */}
         <div className="order-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="order-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>

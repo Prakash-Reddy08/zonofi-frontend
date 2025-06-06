@@ -195,7 +195,9 @@ export interface WahaGroupMembers {
     | boolean
     | {
         inviteId: string;
-      };
+        name: string;
+        phone: string;
+      }[];
 
   exists: boolean;
 }
@@ -205,7 +207,40 @@ export interface GetWahaGroupMembersResponse {
   members: WahaGroupMembers[];
 }
 
-export interface CreateBulkWAHACustomersResponse {}
+export interface CreateBulkWAHACustomersResponse {
+  customersCreatedCount: number;
+  customersUpdatedCount: number;
+  statusCode: number;
+  message: string;
+  errorCount: number;
+  errors: {
+    customer: any;
+    status: string;
+    statusCode: number;
+    subCode: string;
+    message: string;
+    entity: any;
+  }[];
+  createdCustomers: {
+    priceListCriteria: string;
+    phone: string;
+    customerDetails: {
+      customerCode: string;
+      companyName: string;
+      languageCode: string;
+    };
+    senderWorkspaceId: string;
+    senderUserId: string;
+    cfaWithId: {
+      divisionId: string;
+      fulfillmentLocationId: string;
+      isActive: boolean;
+    }[];
+    distributorCode: string;
+    inviteId: string;
+    updatedCustomers: any[];
+  }[];
+}
 
 export interface CreateBulkWAHACustomersRequest {
   sellerWorkspaceId: string;

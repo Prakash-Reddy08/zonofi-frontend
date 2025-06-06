@@ -137,10 +137,12 @@ export const CFACustomerWiseProductReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.ORDER_LINE_SCREEN}
           />
         </div>
-        <AppliedSmartFilterView />
+        <AppliedSiftFilterView />
+        {/* <AppliedSmartFilterView /> */}
         <div className="cfa-customer-wise-product-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="cfa-customer-wise-product-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>

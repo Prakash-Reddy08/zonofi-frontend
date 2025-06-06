@@ -18,6 +18,15 @@ interface SegmentAnalysisHookProps {
   compare: boolean;
 }
 
+export type AppliedDrilldownDataByLevel = {
+  [key in SegmentDimension]?: {
+    [level: number]: {
+      id: string;
+      name: string;
+      value: string;
+    };
+  };
+};
 export const useSegmentAnalysis = ({
   selectedDate,
   compare,
@@ -88,6 +97,30 @@ export const useSegmentAnalysis = ({
         break;
     }
   };
+  const [appliedDrilldownDataByLevel, setAppliedDrilldownDataByLevel] =
+    useState<AppliedDrilldownDataByLevel>({
+      [SegmentDimension.CATEGORY]: {
+        0: {
+          id: SegmentDimension.CATEGORY,
+          name: SegmentDimension.CATEGORY,
+          value: '0',
+        },
+      },
+      [SegmentDimension.CUSTOMER]: {
+        0: {
+          id: SegmentDimension.CUSTOMER,
+          name: SegmentDimension.CUSTOMER,
+          value: '0',
+        },
+      },
+      [SegmentDimension.STATE]: {
+        0: {
+          id: SegmentDimension.STATE,
+          name: SegmentDimension.STATE,
+          value: '0',
+        },
+      },
+    });
   const fetchProducts = (id?: string) => {
     let filteredData = {};
     appliedFiltersData
@@ -246,12 +279,14 @@ export const useSegmentAnalysis = ({
       isError: productCategoryLinesResponse?.isError,
       defaultDrillDown,
       setDefaultDrillDown,
+      appliedDrilldownDataByLevel,
     },
     {
       segmentDimention: SegmentDimension.STATE,
       data:
         !stateDistrictResponse?.data?.length ||
-        stateDistrictResponse?.data?.length > 1
+        stateDistrictResponse?.data?.length > 1 ||
+        appliedFiltersData?.length > 0
           ? stateDistrictResponse?.data
           : fetchDistrictLinesResponse?.data,
       isLoading:
@@ -261,12 +296,14 @@ export const useSegmentAnalysis = ({
       defaultDrillDown: districtLineDrillDown,
       setDefaultDrillDown: setDistrictLineDrillDown,
       initialData: stateDistrictResponse?.data,
+      appliedDrilldownDataByLevel,
     },
     {
       segmentDimention: SegmentDimension.CUSTOMER,
       data:
         !customerCategoryResponse?.data?.length ||
-        customerCategoryResponse?.data?.length > 1
+        customerCategoryResponse?.data?.length > 1 ||
+        appliedFiltersData?.length > 0
           ? customerCategoryResponse?.data
           : fetchCustomerLinesResponse?.data,
       isLoading:
@@ -276,6 +313,7 @@ export const useSegmentAnalysis = ({
       defaultDrillDown: customerLineDrillDown,
       setDefaultDrillDown: setCustomerLineDrillDown,
       initialData: customerCategoryResponse?.data,
+      appliedDrilldownDataByLevel,
     },
   ];
   useEffect(() => {
@@ -285,28 +323,89 @@ export const useSegmentAnalysis = ({
     ) {
       if (productCategoryLinesResponse?.data?.length === 0) {
         fetchProducts();
-      } else if (productCategoryLinesResponse?.data?.length === 1) {
+        setAppliedDrilldownDataByLevel((prev) => {
+          return {
+            ...prev,
+            [SegmentDimension.CATEGORY]: {
+              ...prev[SegmentDimension.CATEGORY],
+              1: {
+                id: SegmentDimension.CATEGORY,
+                name: SegmentDimension.CATEGORY,
+                value: '0',
+              },
+            },
+          };
+        });
+      } else if (
+        productCategoryLinesResponse?.data?.length === 1 &&
+        appliedFiltersData?.length === 0
+      ) {
         fetchProducts(productCategoryLinesResponse?.data[0]?.id);
+        setAppliedDrilldownDataByLevel((prev) => {
+          return {
+            ...prev,
+            [SegmentDimension.CATEGORY]: {
+              ...prev[SegmentDimension.CATEGORY],
+              1: {
+                id: productCategoryLinesResponse?.data[0]?.id,
+                name: productCategoryLinesResponse?.data[0]?.name,
+                value: productCategoryLinesResponse?.data[0]?.currPercent,
+              },
+            },
+          };
+        });
       }
     }
-  }, [productCategoryLinesResponse]);
+  }, [productCategoryLinesResponse, appliedFiltersData]);
   useEffect(() => {
     if (!stateDistrictResponse?.isLoading && stateDistrictResponse?.isSuccess) {
-      if (stateDistrictResponse?.data?.length === 1) {
+      if (
+        stateDistrictResponse?.data?.length === 1 &&
+        appliedFiltersData?.length === 0
+      ) {
         fetchDistrict(stateDistrictResponse?.data[0]?.id);
+        setAppliedDrilldownDataByLevel((prev) => {
+          return {
+            ...prev,
+            [SegmentDimension.STATE]: {
+              ...prev[SegmentDimension.STATE],
+              1: {
+                id: stateDistrictResponse?.data[0]?.id,
+                name: stateDistrictResponse?.data[0]?.name,
+                value: stateDistrictResponse?.data[0]?.currPercent,
+              },
+            },
+          };
+        });
       }
     }
-  }, [stateDistrictResponse]);
+  }, [stateDistrictResponse, appliedFiltersData]);
   useEffect(() => {
     if (
       !customerCategoryResponse?.isLoading &&
       customerCategoryResponse?.isSuccess
     ) {
-      if (customerCategoryResponse?.data?.length === 1) {
+      if (
+        customerCategoryResponse?.data?.length === 1 &&
+        appliedFiltersData?.length === 0
+      ) {
         fetchCustomer(customerCategoryResponse?.data[0]?.id);
+        setAppliedDrilldownDataByLevel((prev) => {
+          return {
+            ...prev,
+            [SegmentDimension.CATEGORY]: {
+              ...prev[SegmentDimension.CATEGORY],
+              1: {
+                id: customerCategoryResponse?.data[0]?.id,
+                name: customerCategoryResponse?.data[0]?.name,
+                value: customerCategoryResponse?.data[0]?.currPercent,
+              },
+            },
+          };
+        });
       }
     }
-  }, [customerCategoryResponse]);
+  }, [customerCategoryResponse, appliedFiltersData]);
   return {
     fetchSegmentAnalysis,
     segmentAnalysisData,
@@ -323,5 +422,6 @@ export const useSegmentAnalysis = ({
     setAppliedFiltersData,
     isFilterOptionsLoading: isListLoading,
     setDefaultDrillDown,
+    appliedDrilldownDataByLevel,
   };
 };

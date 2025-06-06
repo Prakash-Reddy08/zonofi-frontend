@@ -34,6 +34,12 @@ export interface WabaAccountDetails {
   email: string;
 }
 
+export interface NameMatch {
+  inviteId?: string;
+  id: string;
+  createNew: boolean;
+}
+
 export const useSyncWhatsapp = () => {
   const [getConnectedUsersData, getConnectedUsersDataResponse] =
     useLazyGetConnectedUsersDataApiQuery();
@@ -42,6 +48,9 @@ export const useSyncWhatsapp = () => {
     useCreateLinkUserApiMutation();
 
   const [getConnectedUsersById, getConnectedUsersByIdResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
+
+  const [getExistedUsersById, existedUsersByIdResponse] =
     useLazyGetConnectedUsersDataApiQuery();
 
   const [updateWahaQrCode, updateWahaQrCodeResponse] =
@@ -65,6 +74,11 @@ export const useSyncWhatsapp = () => {
     profilePic: '',
     phone: '',
   });
+  const [popup, setPopup] = useState({
+    open: false,
+    id: '',
+  });
+  const [nameMatch, setNameMatch] = useState<NameMatch[]>([]);
 
   const [getWahaGroups, wahaGroupsResponse] = useLazyGetWahaGroupsQuery();
   const [getWahaGroupMembers, wahaGroupMembersResponse] =
@@ -75,6 +89,7 @@ export const useSyncWhatsapp = () => {
   const [selectedGroup, setSelectedGroup] = useState<WahaGroups>();
 
   const actionToastData = useAppSelector(getActionToastData);
+  const [isRefreshDisabled, setIsRefreshDisabled] = useState(true)
 
   const navigate = useNavigate();
 
@@ -87,6 +102,7 @@ export const useSyncWhatsapp = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
+    setIsRefreshDisabled(true)
     const status = getConnectedUsersDataResponse?.data?.find((user) =>
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.status;
@@ -97,22 +113,12 @@ export const useSyncWhatsapp = () => {
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.id;
 
-    // switch (status) {
-    //   case ConnectedUsersStatusEnum.FAILED:
-    //     return 'Failed';
-    //   case ConnectedUsersStatusEnum.SCAN_QR_CODE:
-    //     return 'Scan';
-    //   case ConnectedUsersStatusEnum.STARTING:
-    //     return 'Starting';
-    //   case ConnectedUsersStatusEnum.STOPPED:
-    //     return 'Failed';
-    //   case ConnectedUsersStatusEnum.active:
-    //   case ConnectedUsersStatusEnum.WORKING:
-    //     return 'Active Now';
-    //   default:
-    //     return status;
     if (status === ConnectedUsersStatusEnum.WORKING) {
-      fetchContectedUserById(exisitUserId ?? '');
+      getExistedUsersById({
+        id: exisitUserId,
+        sellerWorkspaceId: workspaceId,
+      });
+
       setSelectedWahaId(exisitUserId ?? '');
       dispatch(
         updateActionToastData({
@@ -171,6 +177,9 @@ export const useSyncWhatsapp = () => {
   useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
       fetchConnectedUsersData();
+      setSelectedWahaId(
+        createLinkUserApiResponse?.data?.waConfigSaved?.id || ''
+      );
     }
   }, [createLinkUserApiResponse]);
 
@@ -243,8 +252,20 @@ export const useSyncWhatsapp = () => {
       setTimeIntervalId(interval);
       setTimeout(() => {
         clearInterval(timeIntervalId);
+        setIsRefreshDisabled(false)
       }, 200000);
+    } else if (createLinkUserApiResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'ERROR',
+          description:
+            createLinkUserApiResponse?.data?.message ?? `Something went wrong`,
+          type: MultiToastType.ERROR,
+        })
+      );
     }
+
     return () => {
       setTimeIntervalId(timeIntervalId);
     };
@@ -288,7 +309,7 @@ export const useSyncWhatsapp = () => {
             sellerWorkspaceId: workspaceId,
             id: connection?.id,
           });
-        }, 50000);
+        }, 8000);
       } else if (
         connection?.status === ConnectedUsersStatusEnum.FAILED ||
         connection?.status === ConnectedUsersStatusEnum.STOPPED
@@ -304,6 +325,19 @@ export const useSyncWhatsapp = () => {
     }
   }, [getConnectedUsersByIdResponse]);
 
+  useEffect(() => {
+    if (existedUsersByIdResponse?.data && existedUsersByIdResponse?.isSuccess) {
+      const connection = existedUsersByIdResponse?.data?.[0];
+      seIsQrConnectfetched({
+        fetched: true,
+        success: true,
+        name: connection?.displayName,
+        phone: connection?.whatsappPhoneNo,
+        profilePic: connection?.profilePic ?? '',
+      });
+    }
+  }, [existedUsersByIdResponse]);
+
   const onClickBack = () => {
     navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
   };
@@ -314,21 +348,11 @@ export const useSyncWhatsapp = () => {
       wahaGroupsResponse?.data?.groups?.length > 0
     ) {
       setSelectedGroup(wahaGroupsResponse?.data?.groups?.[0]);
-      const groupIds = wahaGroupsResponse?.data?.groups?.[0]?.id
-        ? [wahaGroupsResponse?.data?.groups?.[0]?.id]
-        : [];
-      getWahaGroupMembers({
-        sellerWorkspaceId: workspaceId,
-        body: {
-          groupIds: groupIds,
-          id: selectedWahaId,
-        },
-      });
     }
   }, [wahaGroupsResponse]);
 
   useEffect(() => {
-    if (selectedGroup) {
+    if (selectedGroup && selectedWahaId) {
       getWahaGroupMembers({
         sellerWorkspaceId: workspaceId,
         body: {
@@ -338,7 +362,7 @@ export const useSyncWhatsapp = () => {
       });
       setSelectedIds([]);
     }
-  }, [selectedGroup]);
+  }, [selectedGroup, selectedWahaId]);
 
   const onCreateBulkCustomers = () => {
     const selectedData =
@@ -347,7 +371,13 @@ export const useSyncWhatsapp = () => {
       ) ?? [];
     const customers = selectedData?.map((item) => ({
       //@ts-ignore
-      ...(item?.name_match ? { inviteId: item?.name_match?.inviteId } : {}),
+      ...(item?.name_match &&
+      !nameMatch?.find((x) => x?.id === item?.id)?.createNew
+        ? {
+            inviteId:
+              nameMatch?.find((x) => x?.id === item?.id)?.inviteId ?? '',
+          }
+        : {}),
       phone: item?.phone,
       customerName: item?.name,
       groups: [
@@ -357,9 +387,13 @@ export const useSyncWhatsapp = () => {
         },
       ],
       customerDetails: {
-        ...(item?.name_match
+        ...(item?.name_match &&
+        !nameMatch?.find((x) => x?.id === item?.id)?.createNew
           ? //@ts-ignore
-            { inviteId: item?.name_match?.inviteId }
+            {
+              inviteId:
+                nameMatch?.find((x) => x?.id === item?.id)?.inviteId ?? '',
+            }
           : { customerCode: uuidv4() }),
         companyName: item?.name,
       },
@@ -373,14 +407,99 @@ export const useSyncWhatsapp = () => {
     });
   };
 
+  const getDescription = (updatedCount: number, createdCount: number) => {
+    if (createdCount > 0 && updatedCount > 0) {
+      return `${
+        updatedCount === 1
+          ? `${updatedCount} customer updated`
+          : `${updatedCount} customers updated`
+      } and ${
+        createdCount === 1
+          ? `${createdCount} customer created`
+          : `${createdCount} customers created`
+      }`;
+    } else if (updatedCount > 0) {
+      return updatedCount === 1
+        ? `${updatedCount} customer updated`
+        : `${updatedCount} customers updated`;
+    } else if (createdCount > 0) {
+      return createdCount === 1
+        ? `${createdCount} customer created`
+        : `${createdCount} customers created`;
+    } else {
+      return 'customers created';
+    }
+  };
+
   useEffect(() => {
     if (
       createBulkWAHACustomersResponse?.data &&
       createBulkWAHACustomersResponse?.isSuccess
     ) {
+      if (
+        createBulkWAHACustomersResponse?.data &&
+        Object.keys(createBulkWAHACustomersResponse?.data)?.includes(
+          'errors'
+        ) &&
+        Object.keys(createBulkWAHACustomersResponse?.data?.errors)?.length > 0
+      ) {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'ERROR',
+            description: `${
+              createBulkWAHACustomersResponse?.data?.errors?.[0]?.message ??
+              'customer creation is Failed'
+            }`,
+            type: MultiToastType.ERROR,
+          })
+        );
+      } else {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Success',
+            description: `${getDescription(
+              createBulkWAHACustomersResponse?.data?.customersUpdatedCount,
+              createBulkWAHACustomersResponse?.data?.customersCreatedCount
+            )} Successfully`,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+        if (selectedGroup?.id) {
+          getWahaGroupMembers({
+            sellerWorkspaceId: workspaceId,
+            body: {
+              groupIds: [selectedGroup?.id],
+              id: selectedWahaId,
+            },
+          });
+          setSelectedIds([]);
+        }
+      }
+
       // navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+    } else if (createBulkWAHACustomersResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'ERROR',
+          description: `Something went wrong`,
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createBulkWAHACustomersResponse]);
+
+  const filteredGroup =
+    searchKey?.length > 0
+      ? wahaGroupsResponse?.data?.groups?.filter((x) =>
+          x?.name
+            ?.toLowerCase()
+            ?.replace(/\s/g, '')
+            ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, ''))
+        )
+      : wahaGroupsResponse?.data?.groups;
 
   return {
     mobileNumber: phoneNumber,
@@ -407,10 +526,15 @@ export const useSyncWhatsapp = () => {
     setSelectedIds,
     selectedGroup,
     setSelectedGroup,
-    groups: wahaGroupsResponse?.data?.groups,
+    groups: filteredGroup,
     isWahaGroupMembersLoading: wahaGroupMembersResponse?.isLoading,
-    wahaGroupMembers: wahaGroupMembersResponse?.data?.members,
+    wahaGroupMembers: wahaGroupMembersResponse?.data?.members ?? [],
     onCreateBulkCustomers,
-    selectedWahaId
+    selectedWahaId,
+    popup,
+    setPopup,
+    nameMatch,
+    setNameMatch,
+    isRefreshDisabled, 
   };
 };

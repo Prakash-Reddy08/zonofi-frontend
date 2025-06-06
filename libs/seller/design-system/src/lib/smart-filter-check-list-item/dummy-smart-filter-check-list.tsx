@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import {
   TouchableOpacity,
   Text,
@@ -28,7 +28,9 @@ export const DummySmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
   const [select, setSelect] = React.useState(listItem?.selected);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  useEffect(() => {
+    setSelect(listItem?.selected);
+  }, [listItem]);
   const renderIcon = (select, eitherOr) => {
     if (select) {
       return eitherOr ? (
@@ -39,10 +41,22 @@ export const DummySmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
         //   size={eitherOr ? 16.5 : 20}
         //   style={{ paddingRight: 8 }}
         // />
-        <img src={SHARED_SVGS?.CheckBoxBlueSVG} width={16} height={16} sizes='16' alt="CheckBoxBlueSVG" />
+        <img
+          src={SHARED_SVGS?.CheckBoxBlueSVG}
+          width={16}
+          height={16}
+          sizes="16"
+          alt="CheckBoxBlueSVG"
+        />
       ) : (
         // <img src={SHARED_SVGS?.CheckBoxBlueSVG} alt="checkBoxSelect" />
-        <img src={SHARED_SVGS?.CheckBoxBlueSVG} width={16} height={16} sizes='16' alt="CheckBoxBlueSVG" />
+        <img
+          src={SHARED_SVGS?.CheckBoxBlueSVG}
+          width={16}
+          height={16}
+          sizes="16"
+          alt="CheckBoxBlueSVG"
+        />
       );
     }
 
@@ -54,10 +68,22 @@ export const DummySmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
       //   size={eitherOr ? 16.5 : 20}
       //   style={{ paddingRight: 8 }}
       // />
-      <img src={SHARED_SVGS?.CheckBoxDefault} width={16} height={16} sizes='16' alt="CheckBoxDefault" />
+      <img
+        src={SHARED_SVGS?.CheckBoxDefault}
+        width={16}
+        height={16}
+        sizes="16"
+        alt="CheckBoxDefault"
+      />
     ) : (
       // <img src={SHARED_SVGS?.CheckBoxDefault} alt="checkBoxSelect" />
-      <img src={SHARED_SVGS?.CheckBoxDefault} width={16} height={16} sizes='16' alt="CheckBoxDefault" />
+      <img
+        src={SHARED_SVGS?.CheckBoxDefault}
+        width={16}
+        height={16}
+        sizes="16"
+        alt="CheckBoxDefault"
+      />
     );
   };
   return (

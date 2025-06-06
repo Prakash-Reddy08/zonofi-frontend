@@ -993,7 +993,7 @@ export default class App {
 
     ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
       const savedPreferences = loadPreferences();
-      const companyName = savedPreferences?.settings?.companyName;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
       const processFilesInFolder = async (finalFolderPath) => {
         if (!fs.existsSync(finalFolderPath)) {
@@ -1069,17 +1069,17 @@ export default class App {
       };
 
       if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
-        if (!companyName) {
+        if (!companyGuidPrev) {
           return {
             success: false,
-            message: 'Company GUID not found',
+            message: 'No files found',
             files: null,
           };
         }
 
         let finalFolderPath = folderPath;
-        if (!folderPath.includes(companyName)) {
-          finalFolderPath = path.join(folderPath, companyName);
+        if (!folderPath.includes(companyGuidPrev)) {
+          finalFolderPath = path.join(folderPath, companyGuidPrev);
         }
 
         console.log('Final folderPath (TALLY): ', finalFolderPath);
@@ -1311,21 +1311,21 @@ export default class App {
     ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
       try {
         const savedPreferences = loadPreferences();
-        const companyName = savedPreferences?.settings?.companyName;
+        const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
         const erpSystemCode = savedPreferences?.userData?.selectedErpType;
 
         let finalFolderPath = folderPath;
 
         if (erpSystemCode === 'TALLY') {
-          if (!companyName) {
+          if (!companyGuidPrev) {
             return {
               success: false,
-              message: 'companyName not found in settings.',
+              message: '',
             };
           }
 
-          if (!folderPath.includes(companyName)) {
-            finalFolderPath = path.join(folderPath, companyName);
+          if (!folderPath.includes(companyGuidPrev)) {
+            finalFolderPath = path.join(folderPath, companyGuidPrev);
           }
         }
 

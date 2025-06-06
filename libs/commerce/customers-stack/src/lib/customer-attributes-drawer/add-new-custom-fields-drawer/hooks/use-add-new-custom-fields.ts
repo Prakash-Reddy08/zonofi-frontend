@@ -325,6 +325,18 @@ export const useAddNewCustomFields = ({
       }
     }
 
+    if (
+      customFieldsFormData.fieldProps?.inputType === InputTypeEnum.TEXTBOX &&
+      !customFieldsFormData.fieldProps?.pattern?.trim()
+    ) {
+      fieldPropsErrors['pattern'] = {
+        isError: true,
+        errorMsg: 'Pattern is required',
+      };
+    } else {
+      delete fieldPropsErrors['pattern'];
+    }
+
     if (Object.keys(fieldPropsErrors).length > 0) {
       errors.fieldProps = fieldPropsErrors;
     }
@@ -440,6 +452,7 @@ export const useAddNewCustomFields = ({
             description: customFieldsFormData.description,
             isRequired: customFieldsFormData.fieldProps.isRequired ?? false,
             workspaceId: workspaceId,
+            attributeKey: customFieldsFormData.displayName.replace(' ', '_'),
             dataType:
               fieldTypeToDataTypeMap[customFieldsFormData.fieldType.value],
             validationRules: validationRules,
@@ -461,6 +474,10 @@ export const useAddNewCustomFields = ({
         handleAddCheckboxOption();
       }
     }
+    setCustomFieldsFormErrors((prev) => ({
+      ...prev,
+      fieldProps: {},
+    }));
   }, [customFieldsFormData.fieldType]);
 
   useEffect(() => {
@@ -517,9 +534,18 @@ export const useAddNewCustomFields = ({
       const data = fetchSingleAttributeRes?.data;
       let fieldProps = {};
       if (data.dataType === FieldTypeEnum.TEXT) {
+        const isValidEnumPattern =
+          data?.validationRules?.pattern === InputTypeEnum.ALPHABETIC ||
+          data?.validationRules?.pattern === InputTypeEnum.ALPHANUMERIC;
+
         fieldProps = {
           isRequired: data?.isRequired,
-          inputType: data?.validationRules?.pattern,
+          inputType: isValidEnumPattern
+            ? data?.validationRules?.pattern
+            : InputTypeEnum.TEXTBOX,
+          pattern: !isValidEnumPattern
+            ? data?.validationRules?.pattern
+            : undefined,
           isCharacterLimit:
             data?.validationRules?.maxLength ||
             data?.validationRules?.minLength,
@@ -557,11 +583,13 @@ export const useAddNewCustomFields = ({
       } else if (data.dataType === FieldTypeEnum.DATE) {
         fieldProps = {
           isRequired: data?.isRequired,
-          ...(data?.validationRules?.min && {
-            startDate: dayjs(data?.validationRules?.min).format('DD-MM-YYYY'),
+          ...(data?.validationRules?.minDate && {
+            startDate: dayjs(data?.validationRules?.minDate).format(
+              'DD-MM-YYYY'
+            ),
           }),
-          ...(data?.validationRules?.max && {
-            endDate: dayjs(data?.validationRules?.max).format('DD-MM-YYYY'),
+          ...(data?.validationRules?.maxDate && {
+            endDate: dayjs(data?.validationRules?.maxDate).format('DD-MM-YYYY'),
           }),
         };
       } else if (data.dataType === FieldTypeEnum.TIME) {

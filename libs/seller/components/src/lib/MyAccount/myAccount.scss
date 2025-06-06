@@ -1,7 +1,7 @@
 .account-page {
   padding: 0;
   width: 98.6%;
-  margin: 10px 0 0 10px;
+  margin: 10px 0 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -16,6 +16,12 @@
   .my-account-section {
     display: flex;
     overflow: scroll;
+  }
+
+  .credits-section {
+    display: flex;
+    overflow-y: hidden;
+    flex: 1;
   }
 
   .cards-container {

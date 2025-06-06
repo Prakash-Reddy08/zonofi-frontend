@@ -98,6 +98,11 @@ import {
   CampaignCustomersReportResponse,
   CampaignCustomersReportRequest,
   salesmenReportDownloadRequest,
+  ListDynamicSegmentsResponse,
+  ListDynamicSegmentsRequest,
+  GetDynamicSegmentsDetailsRequest,
+  GetDynamicSegmentsDetailsResponse,
+  DownloadDynamicSegmentsDetailsRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -402,15 +407,15 @@ export const reportsApi = Api.injectEndpoints({
                 key: ListInputItemOptionsWithSearch.customers,
               })
             );
-            // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       customer: customerInputItems,
-            //       cfa: fulfillmentsInputItems,
-            //     },
-            //   })
-            // );
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: [],
+                  cfa: fulfillmentsInputItems,
+                },
+              })
+            );
           });
         }
       },
@@ -566,35 +571,35 @@ export const reportsApi = Api.injectEndpoints({
               (x: any) => x.value
             );
 
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: [],
+                  cfa: fulfillmentsInputItems,
+                  salesmen: salesManInputItems,
+                  // tags: tagsItems,
+                },
+              })
+            );
             // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       customer: customerInputItems,
-            //       cfa: fulfillmentsInputItems,
-            //       salesmen: salesManInputItems,
-            //       // tags: tagsItems,
-            //     },
+            //   addListInputItems({
+            //     inputItems: fulfillmentsInputItems,
+            //     key: ListInputItemOptions.cfa,
             //   })
             // );
-            dispatch(
-              addListInputItems({
-                inputItems: fulfillmentsInputItems,
-                key: ListInputItemOptions.cfa,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: salesManInputItems,
-                key: ListInputItemOptions.salesmen,
-              })
-            );
-            dispatch(
-              addListInputItemsWithSearch({
-                inputItems: [],
-                key: ListInputItemOptionsWithSearch.customers,
-              })
-            );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: salesManInputItems,
+            //     key: ListInputItemOptions.salesmen,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },
@@ -772,59 +777,59 @@ export const reportsApi = Api.injectEndpoints({
                 ListInputItemOptions.dispatchDate
               )?.filter((x: any) => x.value);
 
-            // const customerData = response?.data?.customerName?.map((x) => ({
-            //   customerId: x?.customerId,
-            //   customerName: x?.customerName,
-            // }));
-            // const customerInputItems = mapDataToInputItemsFromAppliedFilter(
-            //   customerData,
-            //   'customerId',
-            //   'customerName',
-            //   ListInputItemOptions.customers
-            // )?.filter((x: any) => x.value);
+            const customerData = response?.data?.customerName?.map((x) => ({
+              customerId: x?.customerId,
+              customerName: x?.customerName,
+            }));
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              customerData,
+              'customerId',
+              'customerName',
+              ListInputItemOptions.customers
+            )?.filter((x: any) => x.value);
 
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  invoiceStatus: invoioceStatusInputItems,
+                  refOrderNumber: orderNumberDataInputItems,
+                  dueDate: dueDateDataInputItems,
+                  dispatchDate: dispatchDateDataInputItems,
+                  customer: [],
+                },
+              })
+            );
             // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       invoiceStatus: invoioceStatusInputItems,
-            //       refOrderNumber: orderNumberDataInputItems,
-            //       dueDate: dueDateDataInputItems,
-            //       dispatchDate: dispatchDateDataInputItems,
-            //       customer: customerInputItems,
-            //     },
+            //   addListInputItems({
+            //     inputItems: dispatchDateDataInputItems,
+            //     key: ListInputItemOptions.dispatchDate,
             //   })
             // );
-            dispatch(
-              addListInputItems({
-                inputItems: dispatchDateDataInputItems,
-                key: ListInputItemOptions.dispatchDate,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: orderNumberDataInputItems,
-                key: ListInputItemOptions.orderNumber,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: dueDateDataInputItems,
-                key: ListInputItemOptions.dueDate,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: invoioceStatusInputItems,
-                key: ListInputItemOptions.invoiceStatus,
-              })
-            );
-            dispatch(
-              addListInputItemsWithSearch({
-                inputItems: [],
-                key: ListInputItemOptionsWithSearch.customers,
-              })
-            );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: orderNumberDataInputItems,
+            //     key: ListInputItemOptions.orderNumber,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: dueDateDataInputItems,
+            //     key: ListInputItemOptions.dueDate,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: invoioceStatusInputItems,
+            //     key: ListInputItemOptions.invoiceStatus,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },
@@ -928,33 +933,34 @@ export const reportsApi = Api.injectEndpoints({
               ListInputItemOptions.divisions
             )?.filter((x: any) => x.value);
 
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  category: categoriesInputItems,
+                  division: divisionInputItems,
+                  customer: [],
+                },
+              })
+            );
             // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       category: categoriesInputItems,
-            //       division: divisionInputItems,
-            //     },
+            //   addListInputItems({
+            //     inputItems: categoriesInputItems,
+            //     key: ListInputItemOptions.categories,
             //   })
             // );
-            dispatch(
-              addListInputItems({
-                inputItems: categoriesInputItems,
-                key: ListInputItemOptions.categories,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: divisionInputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
-            dispatch(
-              addListInputItemsWithSearch({
-                inputItems: [],
-                key: ListInputItemOptionsWithSearch.customers,
-              })
-            );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: divisionInputItems,
+            //     key: ListInputItemOptions.divisions,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },
@@ -997,40 +1003,41 @@ export const reportsApi = Api.injectEndpoints({
               ''
             )?.filter((x: any) => x.value);
 
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  district: districtInputItems,
+                  state: stateInputItems,
+                  pincode: pincodeInputItems,
+                  customer: [],
+                },
+              })
+            );
             // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       district: districtInputItems,
-            //       state: stateInputItems,
-            //       pincode: pincodeInputItems,
-            //     },
+            //   addListInputItems({
+            //     inputItems: districtInputItems,
+            //     key: ListInputItemOptions.district,
             //   })
             // );
-            dispatch(
-              addListInputItems({
-                inputItems: districtInputItems,
-                key: ListInputItemOptions.district,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: stateInputItems,
-                key: ListInputItemOptions.states,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: pincodeInputItems,
-                key: ListInputItemOptions.pinCode,
-              })
-            );
-            dispatch(
-              addListInputItemsWithSearch({
-                inputItems: [],
-                key: ListInputItemOptionsWithSearch.customers,
-              })
-            );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: stateInputItems,
+            //     key: ListInputItemOptions.states,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: pincodeInputItems,
+            //     key: ListInputItemOptions.pinCode,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
           });
         }
       },
@@ -1068,38 +1075,38 @@ export const reportsApi = Api.injectEndpoints({
               }
             );
 
-            // const orderNumberInputItems = response?.data?.orderNumber?.map(
-            //   (val) => {
-            //     return {
-            //       id: val,
-            //       value: val,
-            //       selected: false,
-            //     };
-            //   }
-            // );
+            const orderNumberInputItems = response?.data?.orderNumber?.map(
+              (val) => {
+                return {
+                  id: val,
+                  value: val,
+                  selected: false,
+                };
+              }
+            );
 
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: [],
+                  paymentStatus: paymentStatusInputItems,
+                  // orderNumber: orderNumberInputItems,
+                },
+              })
+            );
             // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       customer: customerInputItems,
-            //       paymentStatus: paymentStatusInputItems,
-            //       // orderNumber: orderNumberInputItems,
-            //     },
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
             //   })
             // );
-            dispatch(
-              addListInputItemsWithSearch({
-                inputItems: [],
-                key: ListInputItemOptionsWithSearch.customers,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: paymentStatusInputItems,
-                key: ListInputItemOptions.paymentStatus,
-              })
-            );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: paymentStatusInputItems,
+            //     key: ListInputItemOptions.paymentStatus,
+            //   })
+            // );
           });
         }
       },
@@ -1140,33 +1147,34 @@ export const reportsApi = Api.injectEndpoints({
               (x: any) => x.value
             );
 
-            dispatch(
-              addListInputItems({
-                inputItems: tagsItems,
-                key: ListInputItemOptions.tags,
-              })
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: fulfillmentsInputItems,
-                key: ListInputItemOptions.fulfillments,
-              })
-            );
-            dispatch(
-              addListInputItemsWithSearch({
-                inputItems: [],
-                key: ListInputItemOptionsWithSearch.customers,
-              })
-            );
             // dispatch(
-            //   updateSiftByScreen({
-            //     screen: request?.filterScreen,
-            //     filters: {
-            //       fulfillments: fulfillmentsInputItems,
-            //       tags: tagsItems,
-            //     },
+            //   addListInputItems({
+            //     inputItems: tagsItems,
+            //     key: ListInputItemOptions.tags,
             //   })
             // );
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: fulfillmentsInputItems,
+            //     key: ListInputItemOptions.fulfillments,
+            //   })
+            // );
+            // dispatch(
+            //   addListInputItemsWithSearch({
+            //     inputItems: [],
+            //     key: ListInputItemOptionsWithSearch.customers,
+            //   })
+            // );
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  fulfillments: fulfillmentsInputItems,
+                  tags: tagsItems,
+                  customer: [],
+                },
+              })
+            );
           });
         }
       },
@@ -1297,6 +1305,45 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    listDynamicSegments: builder.mutation<
+      ListDynamicSegmentsResponse,
+      ListDynamicSegmentsRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v2/segment-membership`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
+    getDynamicSegmentsDetails: builder.mutation<
+      GetDynamicSegmentsDetailsResponse,
+      GetDynamicSegmentsDetailsRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v2/segment-membership/details`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
+    downloadDynamicSegmentsDetails: builder.mutation<
+      string,
+      DownloadDynamicSegmentsDetailsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/reports/api/v2/segment-membership/download`,
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
   }),
 });
 
@@ -1353,4 +1400,7 @@ export const {
   useCfaCustomerWiseProductReportFilterMutation,
   useCampaignCustomersReportMutation,
   useDownloadSalesmenReportMutation,
+  useListDynamicSegmentsMutation,
+  useGetDynamicSegmentsDetailsMutation,
+  useDownloadDynamicSegmentsDetailsMutation,
 } = reportsApi;

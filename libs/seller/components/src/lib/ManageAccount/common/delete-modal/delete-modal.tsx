@@ -30,6 +30,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
     ALLPRODUCTS: 'All Products',
     TRAILPRODUCTS: 'Trial Products',
     ALLDATA: 'All Data',
+    CHANNELDATA: 'Threads Conversations',
   };
   return (
     <div className="delete-modal-wrapper primary-font-regular">
@@ -60,6 +61,9 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
               onChange: (e) => {
                 const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
                 setInputVal(value);
+              },
+              style: {
+                textAlign: 'center',
               },
             }}
             error={inputError.isError}

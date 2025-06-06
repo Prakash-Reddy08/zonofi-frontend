@@ -10,6 +10,7 @@ import {
   updateActionToastData,
   dispatch,
   MultiToastType,
+  CampaignDataProps
 } from '@zonofi/seller-rtk-store';
 import {
   Strings,
@@ -19,7 +20,6 @@ import {
 } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { CampaignDataProps } from '../CreateCampaigns';
 import _ from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 

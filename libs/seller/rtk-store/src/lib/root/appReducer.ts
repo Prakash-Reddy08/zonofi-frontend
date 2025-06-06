@@ -42,9 +42,11 @@ import { buyerToSellerSlice } from '../buyer-to-seller';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
 import { wahaSlice } from '../waha';
+import { tourSlice } from '../tour/slice';
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
+  [tourSlice.name]: tourSlice.reducer,
   [userSlice.name]: userSlice.reducer,
   [toastSlice.name]: toastSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,

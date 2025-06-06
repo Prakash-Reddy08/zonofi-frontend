@@ -9,7 +9,7 @@
 .sync-whatsapp-group-profile-section {
     box-sizing: border-box;
     display: flex;
-    padding: 16px;
+    padding: 17.5px;
     align-items: center;
     justify-content: space-between;
     padding: 14px;
@@ -46,10 +46,11 @@
     display: flex;
     align-items: center;
     flex: 1;
-    padding: 8px;
+    padding: 14px 8px;
     border-radius: 4px;
     cursor: pointer;
     background-color: #fff;
     z-index: 99999999999999;
     margin-bottom: 12px;
+    border-bottom: solid 1px #ddd;
   }

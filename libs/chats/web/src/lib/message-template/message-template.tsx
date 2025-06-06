@@ -77,12 +77,14 @@ const MessageTemplateView = forwardRef(
       subTagValue,
       channelId,
       msgType,
+      generateFileUrlPayload,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
       template,
       bannerData,
-      TemplateComponents(variant)
+      TemplateComponents(variant),
+      generateFileUrlPayload
     );
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
@@ -465,15 +467,7 @@ const TemplateComponents = (
     </div>
   ),
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div
-      onClick={() => {
-        console.log(
-          `templateType: <image>, fileinfo: ${file?.map(
-            ({ link, filename, caption }, index) => [link, filename, caption]
-          )}`
-        );
-      }}
-    >
+    <div>
       {text.length > 0 && (
         <div
           className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -496,15 +490,7 @@ const TemplateComponents = (
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div
-      onClick={() => {
-        console.log(
-          `templateType: <document>, fileinfo: ${file?.map(
-            ({ link, filename, caption }, index) => [link, filename, caption]
-          )}`
-        );
-      }}
-    >
+    <div>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
@@ -513,11 +499,11 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename }, index) => (
+      {file?.map(({ filename, generateLinkParams }, index) => (
         <DocumentView
           key={index}
-          link={link}
           filename={filename || templateName}
+          generateLinkParams={generateLinkParams}
         />
       ))}
     </div>

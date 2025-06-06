@@ -7,7 +7,9 @@ import {
 import {
   EpochScreenType,
   SiftScreenEnum,
+  clearAppliedFiltersByScreen,
   dispatch,
+  getAppliedFiltersByScreen,
   getEpochRangeWithScreen,
   updateSearchKey,
   useAppSelector,
@@ -34,6 +36,8 @@ import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { isEmpty } from 'lodash';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface SalesTeamCheckinReportScreenProps {}
 
@@ -43,6 +47,10 @@ export const SalesTeamCheckinReportScreen: React.FC<
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
+  );
+
   const {
     searchText,
     lastUpdatedAt,
@@ -170,7 +178,8 @@ export const SalesTeamCheckinReportScreen: React.FC<
         />
         <div className="sales-team-checkin-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUnintialised ? (
             <div className="sales-team-checkin-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>

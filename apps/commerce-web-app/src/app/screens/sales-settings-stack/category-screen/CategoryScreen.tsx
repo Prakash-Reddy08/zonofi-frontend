@@ -715,19 +715,33 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           flex: 1,
         }}
       >
-        {categoriesResponse?.isLoading ? (
+        {categoriesResponse?.isLoading ||
+        categoriesResponse?.isUninitialized ? (
           <View style={{ height: '83%' }}>
             <TableSkeleton columnCount={5} />
           </View>
         ) : isListEmpty() ? (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoCategoryImage}
-            text={'No categories added yet, would you like to add now?'}
-            button={createCategoryPopup({
-              popup: popupEmpty,
-              setPopup: setPopupEmpty,
-            })}
-          />
+          searchTerm ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any categories matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoCategoryImage}
+              text={'No categories added yet, would you like to add now?'}
+              button={createCategoryPopup({
+                popup: popupEmpty,
+                setPopup: setPopupEmpty,
+              })}
+            />
+          )
         ) : (
           <CategoryList
             data={

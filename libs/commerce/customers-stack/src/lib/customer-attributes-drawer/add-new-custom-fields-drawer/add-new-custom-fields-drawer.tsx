@@ -18,6 +18,7 @@ import {
 } from './common';
 import { useAddNewCustomFields } from './hooks/use-add-new-custom-fields';
 import { Toast } from '@zonofi/seller-design-system';
+import { isEmpty } from 'lodash';
 
 interface AddNewCustomFieldsDrawerProps {
   onCloseAddNew: () => void;
@@ -173,9 +174,19 @@ export const AddNewCustomFieldsDrawer: React.FC<
             onBlur={() => {}}
             required={true}
             value={customFieldsFormData.displayName}
-            error={customFieldsFormErrors.displayName?.isError}
-            showIcon={customFieldsFormErrors.displayName?.isError}
-            helperText={customFieldsFormErrors.displayName?.errorMsg}
+            error={
+              isEmpty(customFieldsFormData.displayName.trim()) &&
+              customFieldsFormErrors.displayName?.isError
+            }
+            showIcon={
+              isEmpty(customFieldsFormData.displayName.trim()) &&
+              customFieldsFormErrors.displayName?.isError
+            }
+            helperText={
+              isEmpty(customFieldsFormData.displayName.trim())
+                ? customFieldsFormErrors.displayName?.errorMsg
+                : ''
+            }
             extraTitle={
               <ZoTooltip
                 title={'This will appear as a field label'}

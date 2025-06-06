@@ -1,6 +1,8 @@
 @import '../variables.scss';
 
 .zoTooltip {
+  display: flex;
+  align-items: center;
   .zo-tooltip__button {
     border-radius: 50px;
     background: var(--text-black-p-white);

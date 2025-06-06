@@ -125,7 +125,9 @@ export const CustomerHeaderComponent: React.FC<
               globalStyles.alCentJcCenter,
               globalStyles.mL10,
               {
-                backgroundColor: formattedPhone ? '#B3B9C4' : '#E0E0E0',
+                backgroundColor: formattedPhone
+                  ? colors['lightTheme'].midGrey
+                  : colors['lightTheme'].chineseWhite,
                 opacity: formattedPhone ? 1 : 0.5,
               },
             ]}

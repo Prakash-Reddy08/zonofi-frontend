@@ -56,11 +56,11 @@ import HoverActive from './svgs/HoverActive.svg';
 import Default from './svgs/Default.svg';
 import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
-import ExtendedIcon from './svgs/extended';
 import CommsSearchIcon from './svgs/commsSearchIcon.svg';
 import IssuesTabIcon from './svgs/issuesTabIcon.svg';
 import GroupsTabIcon from './svgs/groupsTabIcon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
+import { ReactComponent as CustomersTabIconComponent } from './svgs/customersTabIcon.svg';
 import FacebookGreyIcon from './svgs/facebook-grey.svg';
 import FormGreyIcon from './svgs/form-icon-grey.svg';
 import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
@@ -106,7 +106,7 @@ import Order from './svgs/order.svg';
 import Payment from './svgs/payment.svg';
 import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
-import AddMember from './svgs/add-member.svg';
+import { ReactComponent as AddMember } from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
 import { ReactComponent as InfoIconButton } from './svgs/info.svg';
 import InputInfo from './svgs/InputInfo.svg';
@@ -134,10 +134,10 @@ import { ReactComponent as WarningIconComponent } from './svgs/warning-icon.svg'
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
 import { ReactComponent as AddCircleComp } from './svgs/add-circle.svg';
-import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
-import { ReactComponent as AddCircleBlueIconComp } from './svgs/add_circel_blue.svg';
+
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
+import CheckBoxDisable from './svgs/check-box-disable.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import { ReactComponent as CalendarRoundCorners } from './svgs/calendar.svg';
 import TrashIcon from './svgs/trash_can.svg';
@@ -216,7 +216,7 @@ import { ReactComponent as otherInfoBlue } from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
 import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
-import PhoneIcon from './svgs/phone-icon.svg';
+import { ReactComponent as PhoneIcon } from './svgs/phone-icon.svg';
 import UserIcon from './svgs/user-icon.svg';
 import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
@@ -230,6 +230,7 @@ import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
 import ScheduleIcon from './svgs/schedule.svg';
 import { ReactComponent as SchedulerIcon } from './svgs/scheduler.svg';
+import { ReactComponent as DownloadHistoryIcon } from './svgs/download-history-icon.svg';
 import Assets from './svgs/assets.svg';
 import Weight from './svgs/weight.svg';
 import Truck from './svgs/truck.svg';
@@ -264,6 +265,7 @@ import EditPencilIcon from './svgs/edit.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
 import EditPencilBlack from './svgs/edit-pencil-black.svg';
+import { ReactComponent as EditPencilBlackComp } from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
@@ -293,7 +295,6 @@ import { ReactComponent as ComboView } from './svgs/combo_view.svg';
 import { ReactComponent as ChartIcon } from './svgs/chart-icon.svg';
 import ConfigSetting from './svgs/config-setting.svg';
 import ErrorIcon from './svgs/error.svg';
-import AddCircleIcon from './svgs/add-circle-icon.svg';
 import Click from './svgs/click-icon.svg';
 import OrderIcon_ from './svgs/order-icon.svg';
 import RightBlack from './svgs/right-black.svg';
@@ -330,7 +331,6 @@ import CloseRed from './svgs/closeRed.svg';
 import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import ArrowDownBlue from './svgs/arrowDownBlue.svg';
-import AddCircleIconBlue from './svgs/AddCircleIconBlue.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video.png';
@@ -338,6 +338,7 @@ import CampaignDefaultTemplateVideoDefault from './pngs/campaign-default-templat
 import CampaignDefaultTemplateDoc from './svgs/campaign-default-template-doc.svg';
 import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-location.svg';
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
+import { ReactComponent as EditPencilIconWhiteComp } from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import SearchIconNew from './svgs/search_Icon_New.svg';
@@ -371,7 +372,7 @@ import connect from './svgs/connect.svg';
 import upgradeIcon from './svgs/upgrade.svg';
 import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
-import CloseBlack from './svgs/closeBlack.svg';
+import { ReactComponent as CloseFilled } from './svgs/close-filled.svg';
 import BankIcon from './svgs/bank.svg';
 import BankEmptyStateImage from './pngs/bank-empty-state.png';
 import UpiEmptyStateImage from './pngs/upi-empty-state.png';
@@ -405,6 +406,7 @@ import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
 import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
+import AddCircleIcon from './svgs/add_circle.svg';
 import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
@@ -477,7 +479,7 @@ import NoReturnsImage from './pngs/no-returns-image.png';
 import NoSchemesImage from './pngs/no-schemes-image.png';
 import NoLedgersImage from './pngs/no-ledgers-image.png';
 import NoProductsImage from './pngs/no-product-image.png';
-import NoCategoryImage from './pngs/no-category-image.png';
+import NoCategoryImage from './pngs/no-categories-image.png';
 import NoOrdersImage from './pngs/no-order-image.png';
 import NoDispatchImage from './pngs/no-dispatch-image.png';
 import NoSearchResultsImage from './pngs/no-search-results.png';
@@ -505,6 +507,15 @@ import NoGroupThreads from './pngs/no-group-threads.png';
 import NoCampaignsImage from './pngs/no-campaigns-image.png';
 import NoCampaignRevenue from './pngs/no-campaign-revenue.png';
 import NoRevenueBreakdown from './pngs/no-revenue-breakdown.png';
+import NoLocationDimensions from './pngs/no-location-dimensions.png';
+import NoChannelDimensions from './pngs/no-channel-dimensions.png';
+import NoProductDimensions from './pngs/no-product-dimensions.png';
+import AssignTeamMemberEmpty from './pngs/assign-team-members.png';
+import NoDownloadsImage from './pngs/no-downloads-image.png';
+import NoUnreadMessages from './pngs/no-unread-messages.png';
+import NoFeedsImage from './pngs/no-feeds-image.png';
+import customersPng from './pngs/customers.png';
+import locationPng from './pngs/location.png';
 import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
@@ -541,10 +552,35 @@ import ZohoIcon from './svgs/zoho-icon.svg';
 import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
+import { ReactComponent as plusIconComponent } from './svgs/plus.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
+import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
+import { ReactComponent as ChecklistCompletion } from './svgs/checklist-completion.svg';
 import MetaIcon from './pngs/meta-logo.png';
 import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
+import FailedImage from './pngs/failed-image.png';
+import ExternalLinkWhite from './svgs/external-link-white.svg';
+import ZoaiAnalysis from './pngs/zoai-analysis.png';
+import GenerateKey from './svgs/key-icon.svg';
+import ConnectIcon from './svgs/connect.svg';
+import CloseIconSmall from './svgs/close-small.svg';
+import ToggleOff from './svgs/toggle-off.svg';
+import ViewEye from './svgs/view-eye.svg';
+import NoDynamicSegements from './pngs/no-dynamic-segments.png';
+import { ReactComponent as dynamicSegment } from './svgs/dynamic-segment.svg';
+import FilterIconLarge from './pngs/filter-icon.png';
+import GroupIcon from './svgs/group-icon.svg';
+import CloseIconSmallGrey from './svgs/close-small-grey.svg';
+import Filter from './svgs/filter.svg';
+import CustomersIconNew from './svgs/customers-icon.svg';
+import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
+import AllCfa from './svgs/all-cfa.svg';
+import AllCustomers from './svgs/all-customer.svg';
+import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
+import BusinessContact from './pngs/business-contact.png';
+import PersonalContact from './pngs/personal-contact.png';
+import TickDoneCheckGreen from './svgs/tick-done-check-green.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -625,6 +661,21 @@ export const SHARED_PNGS = {
   NoCampaignsImage,
   NoCampaignRevenue,
   NoRevenueBreakdown,
+  NoDownloadsImage,
+  NoDynamicSegements,
+  AssignTeamMemberEmpty,
+  FailedImage,
+  ZoaiAnalysis,
+  NoLocationDimensions,
+  NoChannelDimensions,
+  NoProductDimensions,
+  NoUnreadMessages,
+  NoFeedsImage,
+  FilterIconLarge,
+  customersPng,
+  locationPng,
+  BusinessContact,
+  PersonalContact,
 };
 
 export const SHARED_SVGS = {
@@ -640,6 +691,7 @@ export const SHARED_SVGS = {
   Free,
   Offer,
   DoubleTick,
+  GroupIcon,
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
@@ -648,11 +700,13 @@ export const SHARED_SVGS = {
   SharedGrey: SharedGrey,
   DownArrowBlue: DownArrowBlue,
   AddCircleUnfilled: AddCircleUnfilled,
+  AddCircleIcon,
   DateIcon,
   DownloadHistory,
   ListView: ListView,
   offerIcon,
   TemplatePreviewBottom: TemplatePreviewBottom,
+  ThreeDotIconComp: ThreeDotIconComp,
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
@@ -663,11 +717,14 @@ export const SHARED_SVGS = {
   Task_Done,
   CheckComp,
   BuildCustomerListComp,
+  CustomersTabIconComponent,
   ChecklistDrawerBackground,
   ChecklistCloseComp,
   RightArrowComp,
   PlaceholderComp,
   ChecklistCompletedComp,
+  ChecklistCompletion: ChecklistCompletion,
+  plusIconComponent,
   SearchNew: SearchNew,
   NoTemplates,
   NotificationThreadIcon,
@@ -689,9 +746,12 @@ export const SHARED_SVGS = {
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
+  DownloadHistoryIcon,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  EditPencilIconWhiteComp: EditPencilIconWhiteComp,
   EditPencilBlack,
+  EditPencilBlackComp,
   ArrowLeftFC: ArrowLeftFC,
   DotmenuIcon,
   DotmenuActiveIcon,
@@ -704,6 +764,7 @@ export const SHARED_SVGS = {
   ConnectSuccess,
   ConnectError,
   ConnectLoading,
+  dynamicSegment,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   KebabMenuComp,
@@ -761,9 +822,9 @@ export const SHARED_SVGS = {
   CalendarRoundCorners: CalendarRoundCorners,
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
-  AddCircle: AddCircle,
-  AddCircleComp: AddCircleComp,
-  AddCircleBlueIconComp: AddCircleBlueIconComp,
+  CheckBoxDisable: CheckBoxDisable,
+  AddCircle,
+  AddCircleComp,
   Warning: Warning,
   External_Link: External_Link,
   link_url: link_url,
@@ -829,7 +890,6 @@ export const SHARED_SVGS = {
   Default,
   DetailsGreen: DetailsGreen,
   Details: Details,
-  ExtendedIcon,
   CommsSearchIcon,
   IssuesTabIcon,
   GroupsTabIcon,
@@ -920,7 +980,6 @@ export const SHARED_SVGS = {
   SelectArrowDown,
   SelectArrowUp,
   ZotokCircle,
-  AddCircleBlueIcon,
   ZotokLogo,
   DiscountIcon,
   PlusIcon,
@@ -973,7 +1032,6 @@ export const SHARED_SVGS = {
   ChartIcon,
   ConfigSetting,
   ErrorIcon,
-  AddCircleIcon,
   Click,
   OrderIcon_,
   RightBlack,
@@ -1008,7 +1066,6 @@ export const SHARED_SVGS = {
   CloseRed,
   ArrowDownDark,
   ArrowDownBlue,
-  AddCircleIconBlue,
   CampaignDefaultTemplate,
   CampaignDefaultTemplateDoc,
   CampaignDefaultTemplateLocation,
@@ -1036,7 +1093,7 @@ export const SHARED_SVGS = {
   SendArrowComponent: SendArrowComponent,
   upgradeIcon,
   compairIcon,
-  CloseBlack,
+  CloseFilled,
   BankIcon,
   DropdownClose,
   DropdownOpen,
@@ -1101,6 +1158,20 @@ export const SHARED_SVGS = {
   OoduIcon,
   RefreshIconNew,
   ArrowDownWhite,
+  ExternalLinkWhite,
+  GenerateKey,
+  ConnectIcon,
+  CloseIconSmall,
+  ToggleOff,
+  ViewEye,
+  CloseIconSmallGrey,
+  Filter,
+  CustomersIconNew,
+  RefreshIconBlue,
+  AllCfa,
+  AllCustomers,
+  FolderClosed,
+  TickDoneCheckGreen,
 };
 
 export * from './svgs/sidebar-icons';

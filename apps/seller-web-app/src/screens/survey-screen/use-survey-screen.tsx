@@ -77,7 +77,7 @@ export const useSurveyScreen = () => {
         },
         type: ListSurveyFormType[item?.formType],
         totalResponses: item?.totalAnswers ?? 0,
-        lastSubmitted: moment(item?.updatedAt).format('DD MM YYYY, hh:mm A'),
+        lastSubmitted: moment(item?.updatedAt).format('DD/MM/YYYY, hh:mm A'),
         createdBy: item?.createdBy,
         status: getSurveyScreenStatusTag(item?.isActive),
         action: (
@@ -123,6 +123,7 @@ export const useSurveyScreen = () => {
     return (
       listSurveyFormsAPIResponse?.isFetching ||
       listSurveyFormsAPIResponse?.isLoading ||
+      listSurveyFormsAPIResponse?.isUninitialized ||
       updateSurveyFormAPIResponse?.isLoading
     );
   }, [listSurveyFormsAPIResponse, updateSurveyFormAPIResponse]);

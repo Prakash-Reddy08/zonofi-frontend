@@ -1048,7 +1048,7 @@ export const BulkImports: React.FC = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        {importsResponse?.isFetching ? (
+        {importsResponse?.isUninitialized || importsResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
         ) : editableData?.length === 0 ? (
           searchKey ? (

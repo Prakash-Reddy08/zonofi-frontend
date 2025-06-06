@@ -39,6 +39,7 @@ export interface TopHeaderProps {
   headerText?: string;
   subHeaderText?: string | React.JSX.Element;
   headerTextStyle?: StyleProp<ViewStyle>;
+  extraHeaderTextStyle?: StyleProp<ViewStyle>;
   showActions?: boolean;
 
   // Menu and actions
@@ -61,6 +62,7 @@ export interface TopHeaderProps {
   onShowLoader?: boolean;
   onPlusIconPress?: (() => void) | false;
   onCrossPress?: (() => void) | false;
+  onHeaderTextPress?: () => void;
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
@@ -69,7 +71,9 @@ export interface TopHeaderProps {
   subHeaderTextWidth?: number;
   truncateText?: boolean;
   extraAction?: boolean | JSX.Element;
+  extraHeaderTextAction?: boolean | JSX.Element;
   filterScreen?: MobileSiftScreen;
+  isHeaderDisable?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -78,6 +82,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   headerText,
   subHeaderText,
   headerTextStyle,
+  extraHeaderTextStyle,
   onOpenMenuDrawer,
   onWhatsAppClick,
   onEditClick,
@@ -104,7 +109,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   subHeaderTextWidth,
   truncateText = true,
   extraAction = false,
+  extraHeaderTextAction = false,
   filterScreen,
+  isHeaderDisable = true,
+  onHeaderTextPress,
 }) => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
@@ -192,21 +200,29 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           )}
 
           <View style={[headerTextStyle]}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                {
-                  color: colors['lightTheme'].textPrimary,
-                  maxWidth: headerTextWidth
-                    ? headerTextWidth
-                    : ACTUAL_WIDTH * 0.5,
-                },
-              ]}
+            <TouchableEvent
+              style={[extraHeaderTextStyle]}
+              onPress={() => onHeaderTextPress?.()}
+              disabled={isHeaderDisable}
+              hitSlop={globalStyles.hitSlopStyle}
             >
-              {truncateText
-                ? titleTruncate(getFormattedName(String(headerText)), 18)
-                : headerText}
-            </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  {
+                    color: colors['lightTheme'].textPrimary,
+                    maxWidth: headerTextWidth
+                      ? headerTextWidth
+                      : ACTUAL_WIDTH * 0.5,
+                  },
+                ]}
+              >
+                {truncateText
+                  ? titleTruncate(getFormattedName(String(headerText)), 18)
+                  : headerText}
+              </Text>
+              {extraHeaderTextAction && extraHeaderTextAction}
+            </TouchableEvent>
             {getSubHeaderText()}
           </View>
         </View>
@@ -276,7 +292,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             )}
             {onSearchClick && (
               <TouchableEvent
-                activeOpacity={0.7}
                 eventType={TrackEventType.SEARCH}
                 onPress={() => onSearchClick?.()}
               >
@@ -320,7 +335,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   <Icon
                     name="dot-single"
                     type="entypo"
-                    color="red"
+                    color={colors['lightTheme'].red}
                     size={40}
                     style={[
                       globalStyles.posAbsolute,
@@ -333,7 +348,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             )}
             {onCalendarClick && (
               <TouchableEvent
-                activeOpacity={0.7}
                 onPress={() => onCalendarClick?.()}
                 eventType={TrackEventType.CLICK_CALENDAR}
               >

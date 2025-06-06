@@ -799,7 +799,10 @@ export const OrderScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
-            response?.isLoading || ordersEnterlistResponse?.isLoading ? (
+            response?.isUninitialized ||
+            response?.isLoading ||
+            ordersEnterlistResponse?.isUninitialized ||
+            ordersEnterlistResponse?.isLoading ? (
               <View
                 // @ts-ignore
                 style={{ height: '72vh' }}

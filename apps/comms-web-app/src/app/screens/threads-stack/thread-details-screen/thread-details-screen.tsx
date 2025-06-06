@@ -13,18 +13,20 @@ import {
   ThreadSummary,
   TabContent,
 } from '@zonofi/comms-threads-stack';
-import { globalStyles, SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
+import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import './styles.scss';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
   isBackShow: boolean;
+  onIdentifyPress: () => void;
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   onClose,
   isBackShow,
+  onIdentifyPress,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
@@ -91,7 +93,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           inviteId: channel?.customerId,
           employeeName: channel?.channelName,
           isActive: channel?.isActive,
-          role: channel?.channelRole?? 'Admin',
+          role: channel?.channelRole ?? 'Admin',
         });
       }
     } else {
@@ -99,7 +101,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
         inviteId: channel?.customerId,
         employeeName: channel?.channelName,
         isActive: channel?.isActive,
-        role: channel?.channelRole?? 'Admin',
+        role: channel?.channelRole ?? 'Admin',
       });
     }
   }, [channel?.id]);
@@ -138,27 +140,36 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
           <ThreadHeader
             onClose={onClose}
             headerText={'Thread Details'}
-            showTabs={!(selectedTab === SelectedTabEnum.MEDIA_LINKS_DOCS ||
-              selectedTab === SelectedTabEnum.ORDERS ||
-              selectedTab === SelectedTabEnum.INVOICES ||
-              selectedTab === SelectedTabEnum.PAYMENTS)}
+            showTabs={
+              !(
+                selectedTab === SelectedTabEnum.MEDIA_LINKS_DOCS ||
+                selectedTab === SelectedTabEnum.ORDERS ||
+                selectedTab === SelectedTabEnum.INVOICES ||
+                selectedTab === SelectedTabEnum.PAYMENTS
+              )
+            }
             tabsData={{
               tabs,
               setSelectedTab: setTab,
               selectedTab: tab,
             }}
-            goBack={goBack} 
-            isBackShow={selectedTab === SelectedTabEnum.MEDIA_LINKS_DOCS ||
+            goBack={goBack}
+            isBackShow={
+              selectedTab === SelectedTabEnum.MEDIA_LINKS_DOCS ||
               selectedTab === SelectedTabEnum.ORDERS ||
               selectedTab === SelectedTabEnum.INVOICES ||
               selectedTab === SelectedTabEnum.PAYMENTS ||
-              isBackShow}
+              isBackShow
+            }
           />
-          <ThreadSummary />
+          <ThreadSummary onIdentifyPress={onIdentifyPress} />
         </>
       ) : (
         <>
-          <TabContent selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
+          <TabContent
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
           {selectedTab === SelectedTabEnum.DETAILS && (
             <>
               <ThreadHeader
@@ -170,15 +181,13 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                   setSelectedTab: setTab,
                   selectedTab: tab,
                 }}
-                goBack={goBack}  
+                goBack={goBack}
                 isBackShow={isBackShow}
               />
-               <div className="scrollable-container">
+              <div className="scrollable-container">
                 <ThreadListItem
                   userType={
-                    !_.isUndefined(selectedCustomer)
-                      ? 'customer'
-                      : 'teamMember'
+                    !_.isUndefined(selectedCustomer) ? 'customer' : 'teamMember'
                   }
                   teamMember={selectedTeamMember}
                   setSelectedTeamMember={setSelectedTeamMember}

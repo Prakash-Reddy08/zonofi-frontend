@@ -1,7 +1,9 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
+  EmptyViewNew,
   SelectedDateRange,
+  SHARED_PNGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -175,12 +177,16 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
         </div>
       ) : fetchRecentOrdersResponse?.isError ||
         fetchRecentOrdersResponse?.data?.length === 0 ? (
-        <span
-          className="recent-latest-no-data-table"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          No data found
-        </span>
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoOrdersImage}
+          heading={'No Orders Found'}
+          text={
+            'No customer orders recorded for the selected period. Order trends, volume, and buyer activity will appear here once available'
+          }
+          textContainerStyles={{
+            width: '400px',
+          }}
+        />
       ) : (
         <AllInclusiveTable
           columns={columns}

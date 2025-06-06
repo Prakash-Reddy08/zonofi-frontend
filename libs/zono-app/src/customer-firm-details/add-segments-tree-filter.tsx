@@ -5,15 +5,12 @@ import {
   TouchableOpacity,
   FlatList,
   ListRenderItemInfo,
-  StyleSheet,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Channel, Folder } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import { FiltersLoader } from '../smart-filter/filter-loader';
-import { ActivityIndicator } from 'react-native-paper';
 
 interface SegmentGroupProps {
   folders?: Folder[];
@@ -22,8 +19,8 @@ interface SegmentGroupProps {
   alreadySelectedChannelIds: string[];
   toggleChecked: (id: string, value: boolean) => void;
   title: string;
-  loading: Boolean;
-  isRoot: Boolean
+  loading: boolean;
+  isRoot: boolean;
 }
 
 export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
@@ -124,9 +121,9 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
           <Text
             style={[
               globalStyles.ttHovesRegular16,
+              globalStyles.textAlignCenter,
               {
                 color: colors['lightTheme'].primaryTextBlack,
-                textAlign: 'center',
               },
             ]}
           >
@@ -158,7 +155,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
         />
       ) : (
         <View style={[globalStyles.alCentJcCenter, globalStyles.mB100]}>
-          {title === 'Routes' ? <SVGS.NoRoutes /> : <SVGS.NoSegments />}
+          {title === Strings.ROUTES ? <SVGS.NoRoutes /> : <SVGS.NoSegments />}
           <Text
             style={[
               globalStyles.ttHovesRegular16,
@@ -166,7 +163,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {title === 'Routes'
+            {title === Strings.ROUTES
               ? Strings.NO_ROUTES_FOUND
               : Strings.NO_SEGMENTS_FOUND}
           </Text>

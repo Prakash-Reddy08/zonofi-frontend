@@ -4,6 +4,7 @@ import {
   AppListCodes,
   dispatch,
   ErrorVariants,
+  GetAppsListResponse,
   getWorkspace,
   getWorkspaceId,
   showToast,
@@ -20,6 +21,8 @@ import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import { MasterEnum } from './integration-detail';
+import { capitalize } from 'lodash';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
     IntegrationCardProps,
@@ -30,6 +33,8 @@ interface UseIntegrationDetailProps {
   appId?: string;
   isInstallView?: boolean;
   navigateToDataSyncTab?: () => void;
+  navigateToAppsTab?: () => void;
+  appListData?: GetAppsListResponse[];
 }
 
 export const useIntegrationDetail = ({
@@ -39,6 +44,8 @@ export const useIntegrationDetail = ({
   appId,
   isInstallView,
   navigateToDataSyncTab,
+  navigateToAppsTab,
+  appListData,
 }: UseIntegrationDetailProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -58,6 +65,7 @@ export const useIntegrationDetail = ({
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
   const [openConfigSettings, setOpenConfigSettings] = useState(false);
+  const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
   const integration = availableIntegrations.find((item) => item.id === id);
 
   const metadata = useMemo(() => {
@@ -102,12 +110,15 @@ export const useIntegrationDetail = ({
     }
   }, [id]);
 
-  const onFileUpload = (uploadedFile: File, option?: string) => {
+  const onFileUpload = (uploadedFile: File, option?: MasterEnum) => {
     const formData = new FormData();
     if (id === AppListCodes.TALLY) {
       formData.append('files', uploadedFile);
     } else {
       formData.append('files', uploadedFile, `${option}-${uploadedFile?.name}`);
+    }
+    if (option) {
+      setSelectedMaster(option);
     }
     erpFileUploadAPI({
       workspaceId,
@@ -115,7 +126,6 @@ export const useIntegrationDetail = ({
         syncType: 'Manual',
         erpSystemCode: id === AppListCodes.TALLY ? 'TALLY' : 'CUSTOM',
         companyCode: workspaceCode,
-        isBulkUpload: id === AppListCodes.TALLY ? false : true,
       },
       body: formData,
     });
@@ -143,6 +153,13 @@ export const useIntegrationDetail = ({
     setIsInstallModalOpen(false);
   };
 
+  const onDownloadZosync = () => {
+    const url = appListData?.find((app) => app?.code === AppListCodes.CUSTOM)
+      ?.attributes?.download?.[0]?.link;
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
   const handleSuccessDone = () => {
     setIsSuccessModalOpen(false);
     handleBack();
@@ -300,14 +317,14 @@ export const useIntegrationDetail = ({
                 item.isActive ? 'active' : 'inactive'
               }`}
             >
-              {item.isActive ? 'Active' : 'Inactive'}
+              {item.isActive ? 'Active' : 'Deactivated'}
             </div>
           ),
           createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
           createdBy: (
             <div className="apps-integration-customer-detail primary-font-regular">
-              <ZoAvatar title={item.teamMember.employeeName || 'Unknown'} />
-              {item.teamMember.employeeName || 'Unknown'}
+              <ZoAvatar title={item?.teamMember?.employeeName || 'Unknown'} />
+              {item?.teamMember?.employeeName || 'Unknown'}
             </div>
           ),
           actions: (
@@ -340,18 +357,27 @@ export const useIntegrationDetail = ({
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
       setIsSuccessModalOpen(true);
-      setInstalled(true);
     }
   }, [installAppAPIResponse]);
-  useEffect(() => {
-    if (unInstallAppAPIResponse?.isSuccess) {
-      setInstalled(false);
-    }
-  }, [unInstallAppAPIResponse]);
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
-      navigateToDataSyncTab?.();
+      if (selectedMaster) {
+        const isColumnMappingNotDone =
+          erpFileUploadAPIResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping.includes(
+            selectedMaster
+          );
+        if (isColumnMappingNotDone) {
+          const master = capitalize(selectedMaster?.split('_')?.[0] || '');
+          navigate(
+            `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}/?masters=${master}&erpSyncBatchId=${erpFileUploadAPIResponse?.data?.id}`
+          );
+        } else {
+          navigateToDataSyncTab?.();
+        }
+      } else {
+        navigateToDataSyncTab?.();
+      }
     }
   }, [erpFileUploadAPIResponse]);
   useEffect(() => {
@@ -381,6 +407,11 @@ export const useIntegrationDetail = ({
     deleteApiKeyResponse,
     changeApiKeyStatusResponse,
   ]);
+  useEffect(() => {
+    if (unInstallAppAPIResponse.isSuccess) {
+      navigateToAppsTab?.();
+    }
+  }, [unInstallAppAPIResponse]);
   return {
     integration,
     metadata,
@@ -407,5 +438,7 @@ export const useIntegrationDetail = ({
     generateCredentialsResponse,
     openConfigSettings,
     setOpenConfigSettings,
+    onDownloadZosync,
+    selectedMaster,
   };
 };

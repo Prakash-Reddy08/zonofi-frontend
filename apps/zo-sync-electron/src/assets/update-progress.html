@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ZoSync Update</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #ffffff;
+            -webkit-app-region: drag;
+            overflow: hidden;
+        }
+
+        .taskbar {
+            height: 32px;
+            background: #f0f0f0;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            -webkit-app-region: drag;
+        }
+
+        .taskbar img {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+        }
+
+        .taskbar span {
+            font-size: 12px;
+            color: #333;
+        }
+
+        .container {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .status-text {
+            font-size: 12px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 8px;
+            background: #4CAF50;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+        .progress-text, .time-text {
+            flex: 1;
+        }
+        .time-text {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="taskbar">
+        <img src="icon.png" alt="ZoSync" />
+        <span>ZoSync</span>
+    </div>
+    <div class="container">
+        <div class="status-text">
+            New update is being downloaded to give you the best experience.<br>
+            App will restart automatically once it's ready.
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="progress-info">
+            <div class="progress-text">Download Progress: <span id="progress-text">0%</span></div>
+            <div class="time-text">Estimated Time: <span id="time-remaining">Calculating...</span></div>
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const timeRemaining = document.getElementById('time-remaining');
+        let startTime = Date.now();
+        let lastProgress = 0;
+
+        ipcRenderer.on('update-progress', (event, percent) => {
+            const currentTime = Date.now();
+            const elapsedTime = (currentTime - startTime) / 1000;
+            const progress = Math.round(percent);
+            
+            // Calculate estimated time remaining
+            if (progress > lastProgress) {
+                const progressDiff = progress - lastProgress;
+                const timePerPercent = elapsedTime / progressDiff;
+                const remainingPercent = 100 - progress;
+                const estimatedSeconds = Math.round(timePerPercent * remainingPercent);
+                
+                // Format time remaining
+                if (estimatedSeconds < 60) {
+                    timeRemaining.textContent = `${estimatedSeconds} seconds`;
+                } else {
+                    const minutes = Math.floor(estimatedSeconds / 60);
+                    const seconds = estimatedSeconds % 60;
+                    timeRemaining.textContent = `${minutes} min${minutes !== 1 ? 's' : ''} ${seconds} sec${seconds !== 1 ? 's' : ''}`;
+                }
+                
+                lastProgress = progress;
+            }
+
+            progressBar.style.width = `${percent}%`;
+            progressText.textContent = `${progress}%`;
+        });
+    </script>
+</body>
+</html> 

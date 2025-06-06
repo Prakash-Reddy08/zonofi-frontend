@@ -113,23 +113,23 @@ export enum InvoiceSelectedType {
 
 export const taxOptions = [
   {
-    label: 'GST-28',
+    label: 'GST 28%',
     value: 'GST-28',
   },
   {
-    label: 'GST-12',
+    label: 'GST 12%',
     value: 'GST-12',
   },
   {
-    label: 'GST-5',
+    label: 'GST 5%',
     value: 'GST-5',
   },
   {
-    label: 'GST-18',
+    label: 'GST 18%',
     value: 'GST-18',
   },
   {
-    label: 'GST-0',
+    label: 'GST 0%',
     value: 'GST-0',
   },
 ];

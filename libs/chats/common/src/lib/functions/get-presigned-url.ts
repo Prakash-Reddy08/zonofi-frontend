@@ -4,7 +4,12 @@ import { dispatch, getUserId, mediaApi, store } from '@zonofi/seller-rtk-store';
 export const getPresignedUrl = async (
   channelId: string,
   messageId: string,
-  media: Media,
+  media:
+    | Media
+    | {
+        name: string;
+        cntType: string;
+      },
   method: 'get' | 'put'
 ) => {
   const userId = getUserId(store.getState());

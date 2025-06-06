@@ -8,6 +8,7 @@ interface CFA {
 }
 
 export interface CompleteCustomerFormData {
+  inviteId?: string;
   // Basic details
   firmName: string;
   name: string;
@@ -15,7 +16,7 @@ export interface CompleteCustomerFormData {
   mobile2: string;
   email: string;
   code: string;
-
+  invited?: string;
   // Segments/Routes
   segments: any;
   routes: any;

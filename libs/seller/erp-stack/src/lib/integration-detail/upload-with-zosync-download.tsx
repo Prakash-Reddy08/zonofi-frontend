@@ -3,10 +3,11 @@ import { ZoButton } from '@zonofi/zo-components';
 import { getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import './upload-with-zosync-download.scss';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
+import { MasterEnum } from './integration-detail';
 
 interface DropdownOption {
   label: string;
-  value: string;
+  value: MasterEnum;
 }
 
 interface UploadOptionConfig {
@@ -22,7 +23,7 @@ interface UploadOptionConfig {
 interface UploadWithZosyncDownloadProps {
   header?: string;
   uploadConfig: UploadOptionConfig;
-  onFileUpload: (file: File, selectedOption?: string) => void;
+  onFileUpload: (file: File, selectedOption?: MasterEnum) => void;
   onZoSyncDownload: () => void;
   isUploadLoading?: boolean;
   zoSyncVersion?: string;
@@ -39,12 +40,14 @@ export const UploadWithZosyncDownload: React.FC<
 }) => {
   const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
-  const [selectedDropdownOption, setSelectedDropdownOption] = useState<string>(
+  const [selectedDropdownOption, setSelectedDropdownOption] = useState<
+    MasterEnum | undefined
+  >(
     uploadConfig.showDropdown &&
       uploadConfig.dropdownOptions &&
       uploadConfig.dropdownOptions.length > 0
       ? uploadConfig.dropdownOptions[0].value
-      : ''
+      : undefined
   );
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const openFileSelector = () => {
@@ -66,6 +69,7 @@ export const UploadWithZosyncDownload: React.FC<
     }
 
     setUploadedFile(file);
+    setIsDropdownOpen(false);
   };
   const showErrorToast = (msg: string) => {
     dispatch(
@@ -89,7 +93,7 @@ export const UploadWithZosyncDownload: React.FC<
 
     handleFileResult({ output: [{ file }] });
   };
-  const handleDropdownSelect = (value: string) => {
+  const handleDropdownSelect = (value: MasterEnum) => {
     console.log(value);
     setSelectedDropdownOption(value);
     setIsDropdownOpen(false);

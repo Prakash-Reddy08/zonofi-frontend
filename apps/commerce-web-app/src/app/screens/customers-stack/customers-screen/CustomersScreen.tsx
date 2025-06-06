@@ -1,4 +1,5 @@
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -6,8 +7,9 @@ import {
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
+  CreateCustomerDropdown,
 } from '@zonofi/commerce-customers-stack';
-import { StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
@@ -17,12 +19,7 @@ import {
   MultiToast,
   Toast,
 } from '@zonofi/seller-design-system';
-import {
-  EmptyView,
-  PNGS,
-  SVGS,
-  ToastType,
-} from '@zonofi/commerce-design-system';
+import { ToastType } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   clearAppliedFilter,
@@ -56,25 +53,21 @@ import {
   DownloadCustomerListRequest,
   DownloadGeneratedCustomerListResponse,
   ColumnConfig,
-  CustomerActions,
   getUserId,
   SiftScreenEnum,
   getActionToastData,
   updateActionToastDataVisibility,
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
-  updateIsSidebarStateChanged,
-  updateChecklistItemCompleted,
-  updateChecklistSidebarCompletionStatus,
-  getShowChecklistSidebar,
-  updateActiveChecklistTaskItem,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
+  updateColumnToggleState,
+  useGetCustomerOutstandingMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES,
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
-  CustomPopUp,
   CustomSvg,
   EmptyViewNew,
   Environment,
@@ -84,23 +77,18 @@ import {
   TableSkeleton,
   ThemeContext,
   Tooltip,
-  colors,
-  Hoverable,
+  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
-import { get, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
-import Icon from 'react-native-easy-icon';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { Button } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import usertour from 'usertour.js';
 import { ZoButton } from '@zonofi/zo-components';
 
 interface SortBy {
@@ -129,7 +117,6 @@ const Customers: React.FC = () => {
 
   const location = useLocation();
 
-  const locationStates = location.state as any;
   const parentPath = location.state && location.state.parentPath;
   const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
     useState(false);
@@ -150,6 +137,7 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
+  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [formEdited, setFormEdited] = useState(false);
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -171,7 +159,6 @@ const Customers: React.FC = () => {
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
   const [updatedColumnConfig, setUpdatedColumnConfig] =
@@ -194,7 +181,8 @@ const Customers: React.FC = () => {
   );
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -218,10 +206,23 @@ const Customers: React.FC = () => {
   const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
     useState<boolean>(false);
 
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [listData, setListData] = useState<any[]>([]);
+
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
   /* ... assigned team members to customer related props   START ...*/
   const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
+
+  const [getCustomerOutstandingAPI, customerOutstandingResponse] =
+    useGetCustomerOutstandingMutation();
+
+  const additionalColumns = Object.keys(updatedColumnConfig || columnConfig)
+    .filter((key) => (updatedColumnConfig || columnConfig)[key].isAdditional)
+    .map((filteredKey) => ({
+      ...(updatedColumnConfig || columnConfig)[filteredKey],
+      key: filteredKey,
+    }));
 
   const [assignedTeamMembers, setAssignedTeamMembers] =
     useState<AssignedTeamMember>({
@@ -251,7 +252,7 @@ const Customers: React.FC = () => {
   };
 
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
-  const [popup, setPopup] = useState(false);
+  const [popup, setPopup] = useState<boolean>(false);
   const [createCustomerPopup, setCreateCustomerPopup] = useState(false);
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -264,57 +265,6 @@ const Customers: React.FC = () => {
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
 
-  // useEffect(() => {
-  //   let changedChecklistItems = {};
-  //   const reviewCustomerListChecklistData = JSON.parse(
-  //     localStorage.getItem('cachedChecklistItemsSidebar')
-  //   )?.[userId]?.map((item) => {
-  //     changedChecklistItems =
-  //       item?.name === 'Review Customer List'
-  //         ? { ...changedChecklistItems, ...item }
-  //         : {};
-  //     return item?.name === 'Review Customer List'
-  //       ? { ...item, isCompleted: true }
-  //       : item;
-  //   });
-
-  //   console.log(
-  //     'review customer list checklist data : ',
-  //     reviewCustomerListChecklistData
-  //   );
-  //   if (reviewCustomerListChecklistData) {
-  //     console.log('Setting review customer list task as completed : ');
-  //     localStorage.setItem(
-  //       'cachedChecklistItemsSidebar',
-  //       JSON.stringify({ [userId]: reviewCustomerListChecklistData })
-  //     );
-  //     dispatch(updateIsSidebarStateChanged(true));
-  //     dispatch(updateChecklistItemCompleted(changedChecklistItems));
-  //   }
-  // }, []);
-
-  useEffect(() => {
-    isChecklistSidebarRendering &&
-      (() => {
-        dispatch(updateChecklistItemCompleted('Review Customer List'));
-        // setTimeout(
-        //   () =>
-        //     dispatch(updateActiveChecklistTaskItem('View and Edit Customers')),
-        //   5000
-        // );
-      })();
-  }, [location]);
-
-  const navigateBackToHome = () => {
-    isChecklistSidebarRendering && navigate(ALL_ROUTES.HOME_PAGE.path);
-  };
-
-  useEffect(() => {
-    (window as any).setIsCustomerDetailsDrawerOpen =
-      setIsCustomerDetailsDrawerOpen;
-    (window as any).navigateBackToHome = navigateBackToHome;
-  }, []);
-
   useEffect(() => {
     if (location.state) {
       setShowBulkUploadSuccessModal(
@@ -322,6 +272,12 @@ const Customers: React.FC = () => {
       );
     }
   }, [location.state]);
+
+  useEffect(() => {
+    if (selectedTab === 1) {
+      goToSegments();
+    }
+  }, [selectedTab]);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -621,7 +577,7 @@ const Customers: React.FC = () => {
     }
   };
 
-  const getCustomerSearchList = (eventType) => {
+  const getCustomerSearchList = async (eventType) => {
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -632,7 +588,7 @@ const Customers: React.FC = () => {
       includeTeamCustomersMapping: true,
     };
     if (eventType === 'searchTerm') {
-      fetchCustomerSearchList(payloadObj);
+      await fetchCustomerSearchList(payloadObj);
     } else {
       const res = fetchCustomerSearchEnterList(payloadObj);
       res.then((x) => {
@@ -640,6 +596,26 @@ const Customers: React.FC = () => {
       });
     }
     setIsLoading(false);
+  };
+
+  const getCustomerOutstanding = () => {
+    const customerIdList = !isSearchShow
+      ? response?.data?.customers?.map((customer) => customer?.id) || []
+      : customerSearchEnterListRes?.data?.customers?.map(
+          (customer) => customer?.id
+        ) || [];
+    if (!_.isEmpty(customerIdList)) {
+      console.log(
+        'calling getCustomerOutstandingAPI with customerIdList',
+        customerIdList
+      );
+      const payload = {
+        params: { sellerWorkspaceId: workspaceId },
+        body: { customerIds: customerIdList, sellerworkspaceid: workspaceId },
+      };
+      console.log('payload : ', payload);
+      getCustomerOutstandingAPI(payload);
+    }
   };
 
   const handleKeyEnter = () => {
@@ -678,19 +654,39 @@ const Customers: React.FC = () => {
   };
 
   const trimMobileNum = (customerData) =>
-    customerData.map((customer) => ({
+    customerData?.map((customer) => ({
       ...customer,
-      phone: '+91 ' + customer.phone?.slice(3, customer.phone.length),
+      phone: '+91 ' + customer?.phone?.slice(3, customer.phone.length),
     }));
-  let listData = [];
-  if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
-    listData = trimMobileNum(customerSearchEnterListRes?.data?.customers);
-  } else if (response.isSuccess) {
-    listData = trimMobileNum(response?.data?.customers);
-  }
+
+  useEffect(() => {
+    if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
+      setListData(
+        trimMobileNum(
+          customerSearchEnterListRes?.data?.customers?.map((x) => ({
+            ...x,
+            inviteId: x?.id,
+            city: x?.cityName,
+          }))
+        )
+      );
+    } else if (response.isSuccess) {
+      setListData(
+        trimMobileNum(
+          response?.data?.customers?.map((x) => ({
+            ...x,
+            inviteId: x?.id,
+            city: x?.cityName,
+          }))
+        )
+      );
+    }
+  }, [response, customerSearchEnterListRes, isSearchShow]);
+
   const selectedCustomerCode = useMemo(() => {
     return listData?.find((x) => x?.id === selectedId)?.distributorCode;
   }, [listData, selectedId]);
+
   const customersColumnConfig = useMemo(() => {
     if (isZonoDigital) {
       const { customerName, ...rest } = columnConfig;
@@ -699,7 +695,7 @@ const Customers: React.FC = () => {
       const { customerSelection, ...rest } = columnConfig;
       return rest;
     }
-  }, [isZonoDigital]);
+  }, [columnConfig, isZonoDigital]);
 
   let selectedConfig = customersColumnConfig;
   if (
@@ -765,870 +761,18 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToUploadCustomersHistory();
   };
 
-  // useEffect(() => {
-  //   const currentChecklistSidebarStatusLocal = localStorage.getItem(
-  //     'cachedChecklistItemsSidebar'
-  //   );
-  //   try {
-  //     const currentChecklistSidebarStatus = currentChecklistSidebarStatusLocal
-  //       ? JSON.parse(currentChecklistSidebarStatusLocal)
-  //       : {};
-  //     if (!_.isEmpty(currentChecklistSidebarStatus)) {
-  //       const updatedCurrentChecklistSidebarStatus =
-  //         currentChecklistSidebarStatus[userId]?.map((item) => {
-  //           return item?.name === 'Review Customer List'
-  //             ? { ...item, isCompleted: true }
-  //             : item;
-  //         });
-  //       console.log(
-  //         'Updating sidebar review customer list status : ',
-  //         updatedCurrentChecklistSidebarStatus
-  //       );
-  //       localStorage.setItem(
-  //         'cachedChecklistItemsSidebar',
-  //         JSON.stringify({ [userId]: updatedCurrentChecklistSidebarStatus })
-  //       );
-  //       dispatch(
-  //         updateChecklistSidebarCompletionStatus({
-  //           [userId]: updatedCurrentChecklistSidebarStatus,
-  //         })
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('Error setting the local state: ', e);
-  //   }
-  // }, []);
-
   const goToSyncCustomers = () => {
     return navigateFunctions.navigateToSyncCustomers();
   };
-  const CreateCustomerDropdown = () => {
-    return (
-      <Hoverable>
-        {(hovered) => (
-          <CustomPopUp
-            open={popup}
-            disabled={assignSegments || removeSegments}
-            onOpen={() => {
-              setPopup(true);
-              setFormEdited(false);
-            }}
-            onClose={() => {
-              setFormEdited(true);
 
-              setPopup(false);
-            }}
-            icon={
-              <Button
-                variant="outlined"
-                startIcon={
-                  <img
-                    src={SHARED_SVGS.AddCircleIconBlue}
-                    width={18}
-                    height={18}
-                    alt=""
-                  />
-                }
-                endIcon={
-                  <img
-                    src={SHARED_SVGS.ArrowDownBlue}
-                    alt=""
-                    style={{
-                      transition: 'transform 0.3s ease',
-                      transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-                    }}
-                  />
-                }
-                sx={{
-                  // borderColor: '#78c4ef',
-                  color: '#33A7E8',
-                  textTransform: 'none',
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                  '&:hover': {
-                    backgroundColor: '#e0f2fe',
-                    borderColor: '#33A7E8',
-                  },
-                  fontSize: {
-                    xs: 14, // Default for extra small screens
-                    sm: 14, // Small screens
-                    md: 14, // Medium screens
-                    lg: 14, // Large screens (up to 1440px)
-                    xl: 16, // Extra large screens (1441px and above)
-                  },
-                }}
-                className="usertour-qa-test-selector"
-              >
-                <span>Add Customer</span>
-              </Button>
-            }
-            iconStyles={{
-              padding: 4,
-              // marginHorizontal: 2,
-              // marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom right', 'bottom right']}
-            content={
-              <View
-                style={{
-                  backgroundColor: theme.dropDown.background,
-                  borderWidth: 1,
-                  borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
-                  borderStyle: 'solid',
-                  paddingTop: 8,
-                  paddingBottom: 8,
-                }}
-              >
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        setIsOpenDrawer({ open: true, type: 'new' });
-                        setPopup(false);
-                        setSelectedAction(
-                          selectedAction === CustomerActions.AddCustomer
-                            ? ''
-                            : CustomerActions.AddCustomer
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.AddCustomer ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                        borderColor:
-                          selectedAction === CustomerActions.AddCustomer ||
-                          hovered
-                            ? '#78c4ef'
-                            : 'transparent',
-                      }}
-                    >
-                      <div
-                        style={{ ...styles.listItem, padding: '10px 16px' }}
-                        className="customer-list-add-customer-button-text"
-                      >
-                        {/* <Icon
-                          type={'feather'}
-                          name={'plus-circle'}
-                          size={18}
-                          color={
-                            selectedAction === CustomerActions.AddCustomer ||
-                              hovered
-                              ? '#3E3C3C'
-                              : '#3E3C3C'
-                          }
-                          style={{
-                            marginTop: 2,
-                            fontWeight: 'bold',
-                          }}
-                        /> */}
-                        <CustomSvg
-                          svg={SVGS.AddCircleBlackIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.AddCustomer ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.AddCustomer || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.AddCustomer}
-                        </Text>
-                      </div>
-                    </div>
-                  )}
-                </Hoverable>
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        setSelectedAction(
-                          selectedAction === CustomerActions.SyncFromWhatApp
-                            ? ''
-                            : CustomerActions.SyncFromWhatApp
-                        );
-                        goToSyncCustomers();
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.SyncFromWhatApp ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SHARED_SVGS.WhatsAppIconComponent}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction ===
-                                CustomerActions.SyncFromWhatApp || hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.SyncFromWhatApp || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.SyncFromWhatApp}
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        goToUploadOrder();
-                        setSelectedAction(
-                          selectedAction === CustomerActions.BulkUpload
-                            ? ''
-                            : CustomerActions.BulkUpload
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.BulkUpload ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.BulkUploadIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.BulkUpload ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction === CustomerActions.BulkUpload ||
-                                hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.BulkUpload}
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        goToUploadCustomersHistory();
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction ===
-                            CustomerActions.DownloadCustomers || hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.UploadHistory}
-                          height={18.5}
-                          width={18.5}
-                          colors={{
-                            fill:
-                              selectedAction ===
-                                CustomerActions.DownloadCustomers || hovered
-                                ? '#3E3C3C'
-                                : '#3E3C3C',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.DownloadCustomers || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          Bulk Upload History
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-                {/* <Hoverable>
-                  {({ hovered }) => (
-                    <div
-                      onClick={() => {
-                        setSelectedAction(
-                          selectedAction === CustomerActions.BulkInvite
-                            ? ''
-                            : CustomerActions.BulkInvite
-                        );
-                        setBulkInvite(
-                          selectedAction === CustomerActions.BulkInvite
-                            ? false
-                            : true
-                        );
-                        setAssignSegments(false);
-                        setRemoveSegments(false);
-                        setPopup(false);
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.BulkInvite ||
-                            hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <View style={{ marginLeft: -3.8 }}>
-                          <CustomSvg
-                            svg={SHARED_SVGS.AssignTeamMember_}
-                            colors={{
-                              fill:
-                                selectedAction === CustomerActions.BulkInvite ||
-                                  hovered
-                                  ? '#33A7E8'
-                                  : '#3E3C3C',
-                            }}
-                          />
-                        </View>
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction === CustomerActions.BulkInvite ||
-                                  hovered
-                                  ? '#33A7E8'
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 5.9,
-                            },
-                          ]}
-                        >
-                          Bulk Invite
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable> */}
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        setSelectedAction(
-                          selectedAction === CustomerActions.DownloadCustomers
-                            ? ''
-                            : CustomerActions.DownloadCustomers
-                        );
-                        downloadCustomerList();
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction ===
-                            CustomerActions.DownloadCustomers || hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.Download}
-                          height={18}
-                          width={18}
-                          colors={{
-                            fill:
-                              selectedAction ===
-                                CustomerActions.DownloadCustomers || hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.DownloadCustomers || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          Download Customers
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        setSelectedAction(
-                          selectedAction === CustomerActions.AssignSegments
-                            ? ''
-                            : CustomerActions.AssignSegments
-                        );
-                        setAssignSegments(
-                          selectedAction === CustomerActions.AssignSegments
-                            ? false
-                            : true
-                        );
-                        setBulkInvite(false);
-                        setRemoveSegments(false);
-                        setPopup(false);
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.AssignSegments ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <View>
-                          {/* <SVGS.Pencil /> */}
-                          {/* <img src={SVGS.EditPencilIcon} /> */}
-                          <CustomSvg
-                            svg={SVGS.EditPencilBlackIcon}
-                            width={18}
-                            height={18}
-                            colors={{
-                              fill:
-                                selectedAction ===
-                                  CustomerActions.AssignSegments || hovered
-                                  ? '#000'
-                                  : '#000',
-                            }}
-                          />
-                        </View>
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.AssignSegments || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          Assign Segments/Routes
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-                <div
-                  style={{
-                    height: '1px',
-                    width: '100%',
-                    marginBlock: '4px',
-                    backgroundColor: 'rgb(240, 240, 240)',
-                  }}
-                ></div>
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        setSelectedAction(
-                          selectedAction === CustomerActions.RemoveSegments
-                            ? ''
-                            : CustomerActions.RemoveSegments
-                        );
-                        setRemoveSegments(
-                          selectedAction === CustomerActions.RemoveSegments
-                            ? false
-                            : true
-                        );
-                        setBulkInvite(false);
-                        setAssignSegments(false);
-                        setPopup(false);
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.RemoveSegments ||
-                          hovered
-                            ? '#fcebe7'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <View>
-                          <Icon
-                            name="minuscircleo"
-                            type="antdesign"
-                            size={16}
-                            color="#DD360C"
-                          />
-                        </View>
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color: '#DD360C',
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          Remove Segments/Routes
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-              </View>
-            }
-          />
-        )}
-      </Hoverable>
-    );
+  const goToSegments = () => {
+    return navigateFunctions.navigateToSegments();
   };
 
-  const EmptyViewCreateCustomerDropdown = () => {
-    return (
-      <Hoverable>
-        {(hovered) => (
-          <CustomPopUp
-            open={createCustomerPopup}
-            onOpen={() => {
-              setCreateCustomerPopup(true);
-              setFormEdited(false);
-            }}
-            onClose={() => {
-              setFormEdited(true);
-
-              setCreateCustomerPopup(false);
-            }}
-            icon={
-              <Button
-                variant="outlined"
-                startIcon={
-                  <img
-                    src={SHARED_SVGS.AddCircleIconBlue}
-                    width={18}
-                    height={18}
-                    alt=""
-                  />
-                }
-                endIcon={
-                  <img
-                    src={SHARED_SVGS.ArrowDownBlue}
-                    alt=""
-                    style={{
-                      transition: 'transform 0.3s ease',
-                      transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-                    }}
-                  />
-                }
-                sx={{
-                  // borderColor: '#78c4ef',
-                  color: '#33A7E8',
-                  textTransform: 'none',
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                  '&:hover': {
-                    backgroundColor: '#e0f2fe',
-                    borderColor: '#33A7E8',
-                  },
-                  fontSize: {
-                    xs: 14, // Default for extra small screens
-                    sm: 14, // Small screens
-                    md: 14, // Medium screens
-                    lg: 14, // Large screens (up to 1440px)
-                    xl: 16, // Extra large screens (1441px and above)
-                  },
-                }}
-                className="usertour-qa-test-selector"
-              >
-                <span>Add Customer</span>
-              </Button>
-            }
-            iconStyles={{
-              padding: 4,
-              // marginHorizontal: 2,
-              // marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom right', 'bottom right']}
-            content={
-              <View
-                style={{
-                  backgroundColor: theme.dropDown.background,
-                  borderWidth: 1,
-                  borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
-                  borderStyle: 'solid',
-                  paddingTop: 8,
-                  paddingBottom: 8,
-                }}
-              >
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        setIsOpenDrawer({ open: true, type: 'new' });
-                        setCreateCustomerPopup(false);
-                        setSelectedAction(
-                          selectedAction === CustomerActions.AddCustomer
-                            ? ''
-                            : CustomerActions.AddCustomer
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.AddCustomer ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                        borderColor:
-                          selectedAction === CustomerActions.AddCustomer ||
-                          hovered
-                            ? '#78c4ef'
-                            : 'transparent',
-                      }}
-                    >
-                      <div
-                        style={{ ...styles.listItem, padding: '10px 16px' }}
-                        className="customer-list-add-customer-button-text"
-                      >
-                        {/* <Icon
-                          type={'feather'}
-                          name={'plus-circle'}
-                          size={18}
-                          color={
-                            selectedAction === CustomerActions.AddCustomer ||
-                              hovered
-                              ? '#3E3C3C'
-                              : '#3E3C3C'
-                          }
-                          style={{
-                            marginTop: 2,
-                            fontWeight: 'bold',
-                          }}
-                        /> */}
-                        <CustomSvg
-                          svg={SVGS.AddCircleBlackIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.AddCustomer ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.AddCustomer || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.AddCustomer}
-                        </Text>
-                      </div>
-                    </div>
-                  )}
-                </Hoverable>
-
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        goToUploadOrder();
-                        setSelectedAction(
-                          selectedAction === CustomerActions.BulkUpload
-                            ? ''
-                            : CustomerActions.BulkUpload
-                        );
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction === CustomerActions.BulkUpload ||
-                          hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.BulkUploadIcon}
-                          width={18}
-                          height={18}
-                          colors={{
-                            fill:
-                              selectedAction === CustomerActions.BulkUpload ||
-                              hovered
-                                ? '#000'
-                                : '#000',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction === CustomerActions.BulkUpload ||
-                                hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                              paddingLeft: 8,
-                            },
-                          ]}
-                        >
-                          {CustomerActions.BulkUpload}
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-                <Hoverable>
-                  {(hovered) => (
-                    <div
-                      onClick={() => {
-                        goToUploadCustomersHistory();
-                      }}
-                      style={{
-                        backgroundColor:
-                          selectedAction ===
-                            CustomerActions.DownloadCustomers || hovered
-                            ? '#e8f4fb'
-                            : 'transparent',
-                      }}
-                    >
-                      <View style={[styles.listItem]}>
-                        <CustomSvg
-                          svg={SVGS.UploadHistory}
-                          height={18.5}
-                          width={18.5}
-                          colors={{
-                            fill:
-                              selectedAction ===
-                                CustomerActions.DownloadCustomers || hovered
-                                ? '#3E3C3C'
-                                : '#3E3C3C',
-                          }}
-                        />
-                        <Text
-                          style={[
-                            styles.listText,
-                            {
-                              color:
-                                selectedAction ===
-                                  CustomerActions.DownloadCustomers || hovered
-                                  ? theme.text.primary
-                                  : theme.text.primary,
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            },
-                          ]}
-                        >
-                          Bulk Upload History
-                        </Text>
-                      </View>
-                    </div>
-                  )}
-                </Hoverable>
-              </View>
-            }
-          />
-        )}
-      </Hoverable>
-    );
-  };
+  const tabs = [
+    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
+    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+  ];
 
   const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
@@ -1641,6 +785,7 @@ const Customers: React.FC = () => {
       customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,
+      includeAttributes: true,
     });
     setSelectedId(selectedCustomerId?.toString());
   };
@@ -1675,8 +820,8 @@ const Customers: React.FC = () => {
 
   let customHeaderRightOptions: HeaderFeatures[] = [
     'search',
+    'columns',
     'filter',
-    'download',
     'customComponent',
     'break',
     'other',
@@ -1904,38 +1049,39 @@ const Customers: React.FC = () => {
   }, [downloadCustomerListAPIResponse]);
 
   useEffect(() => {
-    console.log('selectedId: ', selectedId);
-    console.log(
-      'selectedId isCustomerDetailsDrawerOpen: ',
-      isCustomerDetailsDrawerOpen
-    );
-  }, [selectedId, isCustomerDetailsDrawerOpen]);
+    if (isTourActive) {
+      if (![2, 3, 5]?.includes(currentTourStepIndex)) {
+        setIsCustomerDetailsDrawerOpen(false);
+      }
+      if (![4, 5, 8, 9, 10]?.includes(currentTourStepIndex)) {
+        setIsOpenDrawer({ open: false, type: 'new' });
+      }
+    }
+  }, [currentTourStepIndex, isTourActive]);
 
   useEffect(() => {
     if (
-      locationStates &&
-      locationStates?.openDrawer &&
-      locationStates?.openDrawer === 'add'
+      (response?.isSuccess && response?.data?.customers) ||
+      (isSearchShow &&
+        customerSearchEnterListRes?.isSuccess &&
+        customerSearchEnterListRes?.data?.customers)
     ) {
-      setIsOpenDrawer({ open: true, type: 'new' });
-      setSelectedAction(
-        selectedAction === CustomerActions.AddCustomer
-          ? ''
-          : CustomerActions.AddCustomer
-      );
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST, {
-        state: {
-          ...locationStates,
-          openDrawer: null,
-        },
-        replace: true,
-      });
+      console.log('calling getCustomerOutstanding');
+      getCustomerOutstanding();
     }
-  }, [location]);
+  }, [response, customerSearchEnterListRes, isSearchShow]);
 
   useEffect(() => {
-    console.log('isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
-  }, [isCustomerDetailsDrawerOpen]);
+    console.log('customerOutstandingResponse', customerOutstandingResponse);
+  }, [customerOutstandingResponse]);
+
+  const leftContent: HeaderFeatures[] =
+    selectedAction ||
+    isCfaReturnsToManualOrUploadReturnFlow ||
+    isCfaOrdersToManualOrderFlow ||
+    isLedgerFlow
+      ? ['heading']
+      : ['newTabs'];
 
   return (
     <>
@@ -1965,28 +1111,17 @@ const Customers: React.FC = () => {
             isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
+          position: 'relative',
           borderRadius: 6,
           borderWidth: 1,
           borderStyle: 'solid',
           borderColor: '#D9D9D9',
         }}
       >
-        <div
-          style={{ padding: '3px 12px 3px 18px', boxSizing: 'border-box' }}
-          className="customers-screen-header-component"
-        >
+        <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
           <CustomHeader
-            left={['heading']}
+            left={leftContent}
             right={customHeaderRightOptions}
-            // heading={{
-            //   text: isCfaReturnsToManualOrUploadReturnFlow
-            //     ? 'Find customer & create return'
-            //     : isCfaOrdersToManualOrderFlow
-            //     ? 'Find Customer & add to cart'
-            //     : isLedgerFlow
-            //     ? 'Select Customer & Go to Ledger'
-            //     : 'Customers',
-            // }}
             heading={{
               text:
                 selectedAction ||
@@ -1996,7 +1131,29 @@ const Customers: React.FC = () => {
                   ? 'Find Customer & add to cart'
                   : isLedgerFlow
                   ? 'Select Customer & Go to Ledger'
-                  : 'Customers'),
+                  : ''),
+            }}
+            tabs={{
+              setSelectedTab: (e) => {
+                setSelectedTab(e);
+              },
+              selectedTab: selectedTab,
+              tabContent: tabs,
+              tabButtonContainerStyles: {
+                paddingLeft: 0,
+                marginLeft: 0,
+                paddingBottom: 0,
+              },
+              tabTextStyle: {
+                fontSize: '16px',
+                lineHeight: '22px',
+              },
+              tabButtonStyle: {
+                minWidth: '195px',
+                height: '58px',
+              },
+              tabHeight: 58,
+              changeHoverState: true,
             }}
             pagination={{
               startRecord: startRecord,
@@ -2025,6 +1182,17 @@ const Customers: React.FC = () => {
               ],
               sales: editIcon,
             }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'customers',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
             search={{
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: () => null,
@@ -2038,41 +1206,34 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
-            customComponents={[
-              <Tooltip title="Custom Fields">
-                <div
-                  onClick={openCustomFieldsDrawer}
-                  onMouseEnter={() => setIsSettingsHover(true)}
-                  onMouseLeave={() => setIsSettingsHover(false)}
-                  style={{
-                    padding: '2px',
-                    margin: '0px 8px',
-                    transition: 'filter 0.2s ease',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderRadius: '2px',
-                    ...(isSettingsHover ? { backgroundColor: '#EBF6FD' } : {}),
-                  }}
-                >
-                  <CustomSvg
-                    svg={SHARED_SVGS.SettingsIconComponent}
-                    width={28}
-                    height={28}
-                    colors={{
-                      fill: isSettingsHover ? '#32a7e8' : '#000000',
-                    }}
-                  />
-                </div>
-              </Tooltip>,
-            ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
               loggedInUser !== 'distributor' &&
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
-                ? [<CreateCustomerDropdown />]
+                ? [
+                    <CreateCustomerDropdown
+                      popup={popup}
+                      setPopup={setPopup}
+                      setFormEdited={setFormEdited}
+                      setIsOpenDrawer={setIsOpenDrawer}
+                      setSelectedAction={setSelectedAction}
+                      selectedAction={selectedAction}
+                      openCustomFieldsDrawer={openCustomFieldsDrawer}
+                      goToUploadOrder={goToUploadOrder}
+                      goToSyncCustomers={goToSyncCustomers}
+                      goToUploadCustomersHistory={goToUploadCustomersHistory}
+                      downloadCustomerList={downloadCustomerList}
+                      setAssignSegments={setAssignSegments}
+                      setBulkInvite={setBulkInvite}
+                      setRemoveSegments={setRemoveSegments}
+                      isOpenDrawer={isOpenDrawer}
+                      onClickDownloadHistory={() => {
+                        setIsOpenDownloads(true)
+                      }}
+                    />,
+                  ]
                 : isZonoDigital && loggedInUser !== 'distributor'
                 ? [
                     // <Hoverable>
@@ -2132,10 +1293,12 @@ const Customers: React.FC = () => {
             }}
           />
         </div>
-        {response?.isFetching || response?.isLoading ? (
+        {response?.isUninitialized ||
+        response?.isFetching ||
+        response?.isLoading ? (
           <View
             // @ts-ignore
-            style={{ height: '83vh' }}
+            style={{ height: '83vh', zIndex: -1 }}
           >
             <TableSkeleton
               // columnCount={Object?.keys(columnConfig)?.length}
@@ -2153,6 +1316,25 @@ const Customers: React.FC = () => {
               textContainerStyles={{
                 width: '320px',
               }}
+            />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant customers.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
             />
           ) : (
             <EmptyViewNew
@@ -2186,6 +1368,7 @@ const Customers: React.FC = () => {
               flexDirection: 'column',
             }}
             className="customer-screen-list-view"
+            id="tour-customer-step-1"
           >
             <CustomersData
               customersList={listData}
@@ -2197,6 +1380,7 @@ const Customers: React.FC = () => {
               setSortDirection={setSortDirection}
               //@ts-ignore
               columnConfig={updatedColumnConfig}
+              customerOutstandingResponse={customerOutstandingResponse?.data}
               navigate={navigate}
               bulkInvite={bulkInvite}
               setBulkInvite={setBulkInvite}
@@ -2313,12 +1497,10 @@ const Customers: React.FC = () => {
         setFormEdited={setFormEdited}
         setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
+        customerDetailsError={getCustomerDetailsResponse?.isError}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-        customerDetailsDivisionSummary={undefined}
-        selectedId={0}
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
-        eachCustomerCode={selectedCustomerCode}
         openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
       />
 

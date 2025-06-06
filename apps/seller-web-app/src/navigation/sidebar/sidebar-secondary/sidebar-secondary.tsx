@@ -4,7 +4,7 @@ import {
   SecondarySidebarItem,
   SellerPrimarySidebarKeys,
 } from '../helpers/types';
-import { SHARED_SVGS, SidebarIcons } from '@zonofi/shared';
+import { SHARED_SVGS, SidebarIcons, finService } from '@zonofi/shared';
 import {
   clearAllMessageData,
   clearAppliedFilter,
@@ -16,6 +16,8 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetLoggedInUserType,
+  getWorkspaceId,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { isString } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -47,7 +49,8 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   const location = useLocation();
   const loggedInUserType = useGetLoggedInUserType();
   const currentPath = location.pathname;
-
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
@@ -60,13 +63,22 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
     return groupBySection(items);
   }, [loggedInUserType, selectedKey]);
 
-  const onItemPress = ({ path }: SecondarySidebarItem) => {
+  const onItemPress = ({ path, trackFinEvent }: SecondarySidebarItem) => {
     dispatch(clearAppliedFilter());
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateCurrentChannel(''));
     dispatch(clearAllMessageData());
     dispatch(closeChatActionDrawer());
+
+    if (trackFinEvent) {
+      finService.trackEvent(trackFinEvent, {
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        sellerWorkspaceId: workspaceId,
+       } );
+    }
 
     if (isString(path)) {
       navigate(path);

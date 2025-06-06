@@ -7,6 +7,7 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useContext, useEffect, useState } from 'react';
@@ -36,6 +37,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const target = searchParams.get('target');
   const esLinkId = searchParams.get('esLinkID');
   const firmName = searchParams.get('firmName');
+  const pvIds = searchParams.get('pvIds');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -46,7 +48,7 @@ export const InviteLoadingScreen: React.FC = () => {
     code: null,
     details: null,
   });
-
+  const [recordEngagement] = useRecordEngagementMutation();
   useEffect(() => {
     console.log('1st console log');
     if (token) {
@@ -123,6 +125,12 @@ export const InviteLoadingScreen: React.FC = () => {
           else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
           } else if (campaignId) {
+            recordEngagement({
+              campaignId: campaignId,
+              customerId: inviteId,
+              sellerWorkspaceId: sellerWorkspaceId,
+              workspaceId: sellerWorkspaceId,
+            });
             navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
           } else if (pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
@@ -130,7 +138,11 @@ export const InviteLoadingScreen: React.FC = () => {
             navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
           } else if (target) {
             if (target === 'catalog') {
-              navigate(`${WEBROUTES.CATALOGUE}`);
+              if (pvIds) {
+                navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
+              } else {
+                navigate(`${WEBROUTES.CATALOGUE}`);
+              }
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {

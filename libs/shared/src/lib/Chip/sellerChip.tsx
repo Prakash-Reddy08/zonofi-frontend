@@ -34,7 +34,10 @@ const ChipTag: React.FC<ChipsListItem> = ({
   );
 };
 
-const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
+const MoreChips: React.FC<{ tags: ChipsListItem[]; fontSize?: string }> = ({
+  tags = [],
+  fontSize,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   if (tags.length === 0) return null;
@@ -45,7 +48,7 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
           className="seller-more-chip-tags-count"
           style={{
             ...theme.fontConfig.regular,
-            fontSize: '10px',
+            ...(fontSize ? { fontSize } : { fontSize: '10px' }),
             display: 'flex',
             alignItems: 'center',
             marginRight: '4px',
@@ -68,7 +71,10 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
     </Popup>
   );
 };
-export const Chips: React.FC<{ tags: ChipsListItem[] }> = ({ tags }) => {
+export const Chips: React.FC<{ tags: ChipsListItem[]; fontSize?: string }> = ({
+  tags,
+  fontSize,
+}) => {
   const moreTags = useMemo(() => (tags || [])?.slice(4), [tags]);
 
   return (
@@ -76,7 +82,9 @@ export const Chips: React.FC<{ tags: ChipsListItem[] }> = ({ tags }) => {
       {(tags || []).slice(0, 4).map((item, index) => (
         <ChipTag {...item} key={index} />
       ))}
-      {moreTags?.length > 0 && <MoreChips tags={moreTags} />}
+      {moreTags?.length > 0 && (
+        <MoreChips tags={moreTags} fontSize={fontSize} />
+      )}
     </div>
   );
 };

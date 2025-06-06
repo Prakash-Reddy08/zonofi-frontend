@@ -5,8 +5,6 @@ import {
   LinearGradientCard,
   TostMsg,
   ToastType,
-  EmptyViewNew,
-  SHARED_PNGS,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -26,7 +24,6 @@ import {
 } from '@zonofi/seller-utilities';
 import { CustomHeader, Toast } from '@zonofi/seller-design-system';
 import { debounce } from 'lodash';
-import { ZoButton } from '@zonofi/zo-components';
 interface TeamInvitesProps {}
 
 export const TeamInvites: React.FC<TeamInvitesProps> = () => {
@@ -34,6 +31,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const searchKey = useAppSelector(getSearchKey);
+  const [openAddActionModal, setOpenAddActionModal] = useState(false);
   const columnConfig = UseTableConfigSelector('TeamInvites');
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
@@ -140,7 +138,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   );
 
   useEffect(() => {
-    if (searchKey !== '') {
+    if (searchKey !== '' && !openAddActionModal) {
       debounceSearch(searchKey);
     }
 
@@ -192,13 +190,14 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             onCancelSearch: () => {
               dispatch(updateSearchKey(''));
             },
+           
           }}
           extraJSXElements={
             isUserAllowedToUpdateTeamMember ? [getAddNewMemberButton()] : null
           }
         />
       </div>
-      {teamMembersResponse?.isFetching || teamMembersResponse?.isLoading ? (
+      {teamMembersResponse?.isLoading ? (
         <View
           // @ts-ignore
           style={{ flex: 1, height: '100vh' }}
@@ -214,27 +213,23 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             }}
           />
         </View>
-      ) : searchKey.length !== 0 && teamsList.length === 0 ? (
-        <EmptyViewNew
-          imageUrl={SHARED_PNGS.NoSearchResultsImage}
-          heading={'No Search Results Found'}
-          text={
-            'We couldn’t find any team members matching your search. Try a different keyword.'
-          }
-          textContainerStyles={{
-            width: '320px',
+      ) : isSearchEnter && filteredTeamMember?.length === 0 ? (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
           }}
-        />
-      ) : teamsList?.length === 0 ? (
-        <EmptyViewNew
-          imageUrl={SHARED_PNGS.NoTeamMembers}
-          heading="No Team Members Available"
-          text="No team members have been added yet. Build your internal team to manage customers, orders, and field responsibilities"
-          button={<ZoButton onClick={() => {}} />}
-          textContainerStyles={{
-            width: '570px',
-          }}
-        />
+        >
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            }}
+          >
+            No Search Results Found.
+          </Text>
+        </View>
       ) : (
         <TeamInvitesList
           teamInvitesList={teamsList ?? []}
@@ -242,6 +237,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           fetchTeams={fetchTeams}
           setToastMsg={setToastMsg}
           toastMsg={toastMsg}
+          openAddActionModal={openAddActionModal}
+          setOpenAddActionModal={setOpenAddActionModal}
         />
       )}
     </LinearGradientCard>

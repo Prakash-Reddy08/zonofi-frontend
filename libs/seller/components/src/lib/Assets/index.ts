@@ -197,6 +197,7 @@ import GSTDoc from './svgs/gst-doc.svg';
 import CustomersBlack from './svgs/customers-black.svg';
 import ProductsBlack from './svgs/products-black.svg';
 import Transactions from './svgs/transactions.svg';
+import ThreadsIcon from './svgs/threads-icon.svg';
 import UserBlack from './svgs/user-black.svg';
 import ArrowDown from './svgs/arrow-down.svg';
 import ArrowUp from './svgs/arrow-up.svg';
@@ -207,7 +208,7 @@ import TrashCan from './pngs/trash-can.png';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
 import { ReactComponent as ManageAccount } from './svgs/manage-account.svg';
 import { ReactComponent as WalletIconComponent } from './svgs/WalletIcon.svg';
-
+import { ReactComponent as TouchIcon } from './svgs/touch.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -409,6 +410,7 @@ export const SVGS = {
   CustomersBlack,
   ProductsBlack,
   Transactions,
+  ThreadsIcon,
   UserBlack,
   ArrowDown,
   ArrowUp,
@@ -417,4 +419,5 @@ export const SVGS = {
   SelectedRadio,
   RightArrowBlack,
   ManageAccount,
+  TouchIcon,
 };

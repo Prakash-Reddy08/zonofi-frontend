@@ -11,7 +11,13 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { EmptyViewNew, SHARED_PNGS, SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -141,10 +147,12 @@ export const OrderByCFAReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.SUPPLY_TRACKER}
           />
         </div>
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
+        <AppliedSiftFilterView />
         <div className="order-by-cfa-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="order-by-cfa-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>

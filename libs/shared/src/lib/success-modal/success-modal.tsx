@@ -137,17 +137,18 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               <div
                 style={{
                   width: cancelButton ? 140 : '100%',
+                  minWidth: '98px',
                   ...globalStyles.pT12,
                   ...globalStyles.pB12,
                   ...globalStyles.borderRd6,
                   cursor: 'pointer',
-                  background: gradientColor,
+                  backgroundColor: '#32A7E8',
                 }}
                 onClick={primaryButton?.onPress}
               >
                 <div
                   style={{
-                    ...theme.fontConfig.bold,
+                    ...theme.fontConfig.semiBold,
                     fontSize: 16,
                     color: theme.primary,
                   }}

@@ -1,17 +1,13 @@
 import React from 'react';
-import { Spinner } from '@zonofi/commerce-common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './waba-add-new-account-drawer.scss';
 import {
-  dispatch,
-  getPrincipalWorkspaceDetails,
+  getActiveChecklistItemIndex,
   getShowChecklistSidebar,
   getUserData,
   getWorkspace,
   getWorkspaceId,
-  updateActiveChecklistTaskItem,
-  updateChecklistItemCompleted,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
@@ -27,12 +23,10 @@ export const WabaAddNewAccountDrawer: React.FC<
 > = ({ isOpen, onClose }) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const userData = useAppSelector(getUserData);
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
-
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-
   const renderEntityIsAvailable = (
     entityValue: string,
     entityLabel: string
@@ -217,6 +211,7 @@ export const WabaAddNewAccountDrawer: React.FC<
             <div>
               {embeddedSignupLink && (
                 <div
+                  className="tour-waba-embedded-signup-card"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -250,17 +245,11 @@ export const WabaAddNewAccountDrawer: React.FC<
               <ZoButton
                 variant="primary"
                 label="Generate Link"
+                className="tour-waba-embedded-signup-card"
                 onClick={() => {
                   generateEmbeddedSignupLink({
                     sellerWorkspaceId: sellerWorkspaceId,
                   });
-                  isChecklistSidebarRendering &&
-                    (() => {
-                      dispatch(
-                        updateChecklistItemCompleted('Generate WABA Link')
-                      );
-                      dispatch(updateActiveChecklistTaskItem('WABA Sign Up'));
-                    })();
                 }}
                 type="button"
               />

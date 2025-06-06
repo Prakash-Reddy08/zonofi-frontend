@@ -609,6 +609,29 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </Tooltip>
       ),
     },
+    // {
+    //   id: 'download',
+    //   content: (
+    //     <Tooltip title="Download History">
+    //       <div
+    //         onClick={download?.onClick}
+    //         style={{
+    //           display: 'flex',
+    //           padding: 8,
+    //           alignItems: 'center',
+    //           justifyContent: 'center',
+    //         }}
+    //       >
+    //         <CustomSvg
+    //           svg={Z_SVGS.DownloadHistoryIcon}
+    //           colors={{}}
+    //           height={24}
+    //           width={24}
+    //         />
+    //       </div>
+    //     </Tooltip>
+    //   ),
+    // },
     {
       id: 'download',
       content: (
@@ -655,7 +678,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   borderRadius: 4,
                 }}
               >
-                <img src={SHARED_SVGS.Download} style={{ width: 24, height: 24 }} alt="download" />
+                <img
+                  src={SHARED_SVGS.Download}
+                  style={{ width: 24, height: 24 }}
+                  alt="download"
+                />
                 {/* <CustomSvg
                   svg={SHARED_SVGS.DownloadIcon}
                   colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
@@ -948,6 +975,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     // @ts-ignore
     cursor: 'pointer',
+    marginLeft: 12,
   },
   margin: {
     marginHorizontal: 6,

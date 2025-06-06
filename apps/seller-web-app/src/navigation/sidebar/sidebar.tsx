@@ -9,14 +9,13 @@ import {
   SellerPrimarySidebar,
 } from './helpers/seller-primary';
 import {
-  getShowChecklistSidebar,
+  getIsTourActive,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
 import { ChecklistDrawer } from './checklist-drawer/checklist-drawer';
-import { useChecklistDrawer } from './helpers/use-checklist-drawer';
 import { useLocation } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
 
@@ -24,13 +23,6 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const location = useLocation();
-  const {
-    checklistItem,
-    cachedChecklistItemsSidebar,
-    stepStates,
-    getCompletionPercentage,
-    CHECKLIST_NAV_MAP,
-  } = useChecklistDrawer();
 
   const sidebarItems = useMemo(() => {
     if (loggedInUserType === 'distributor') return BuyerSidebar;
@@ -39,9 +31,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   }, [loggedInUserType]);
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
-  const shouldChecklistSidebarBeRendered =
-    useAppSelector(getShowChecklistSidebar) &&
-    location.pathname !== ALL_ROUTES.HOME_PAGE.path;
+  const isTourActive = useAppSelector(getIsTourActive);
 
   if (['super-admin', 'support'].includes(loggedInUserType))
     return <AdminSidebar {...props} />;
@@ -50,7 +40,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
     <div
       className="sidebar-root"
       style={
-        shouldChecklistSidebarBeRendered
+        isTourActive
           ? {
               margin: 0,
               borderRadius: 0,
@@ -58,14 +48,8 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           : {}
       }
     >
-      {shouldChecklistSidebarBeRendered ? (
-        <ChecklistDrawer
-          checklistItem={checklistItem}
-          cachedChecklistItems={cachedChecklistItemsSidebar}
-          stepStates={stepStates}
-          getCompletionPercentage={getCompletionPercentage}
-          CHECKLIST_NAV_MAP={CHECKLIST_NAV_MAP}
-        />
+      {isTourActive ? (
+        <ChecklistDrawer />
       ) : (
         <SidebarPrimary
           {...props}
@@ -73,7 +57,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           selectedKey={selectedKey}
         />
       )}
-      {selectedKey !== 'home' && !shouldChecklistSidebarBeRendered && (
+      {selectedKey !== 'home' && !isTourActive && (
         <SidebarSecondary selectedKey={selectedKey} />
       )}
     </div>

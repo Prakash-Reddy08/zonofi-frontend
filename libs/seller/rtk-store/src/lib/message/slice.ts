@@ -103,7 +103,9 @@ export const msgSlice = createSlice({
       const { channel, message: messagePayload, timetoken } = message;
 
       if (!(channel.includes('_inbound_v1') && !messagePayload?.isZoey)) {
-        const existingChannel = [...(state.messages[channel] || [])];
+        const existingChannel = JSON.parse(
+          JSON.stringify(state.messages[channel] || [])
+        ) as MessageEnvelope[];
 
         if (timetoken) {
           // Update existing message

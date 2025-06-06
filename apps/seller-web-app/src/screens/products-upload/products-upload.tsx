@@ -50,6 +50,7 @@ export const ProductsUpload: React.FC = () => {
         {activeStep === 'Upload File' ? (
           <div className="upload-products-file">
             <UploadOrder
+              heading="Upload Product Bulk file"
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
             />

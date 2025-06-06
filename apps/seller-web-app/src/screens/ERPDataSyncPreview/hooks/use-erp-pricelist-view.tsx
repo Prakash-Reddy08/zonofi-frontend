@@ -199,26 +199,29 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
         upload_status: item?.upload_status,
         mdmerror: item?.mdmerror,
       });
-
-      JSON.parse(item?.priceListItems)?.forEach((product) => {
-        tableList?.push({
-          id: '',
-          rowType: 'child',
-          code: '',
-          name: '',
-          productSku: product?.skuCode || '-',
-          productTitle: product?.productName || '-',
-          productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-          productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
-          priceListItems: '',
-          toBeProcessed: false,
-          sNo: '',
-          customers: item?.customers,
-          mapping_status: null,
-          upload_status: item?.upload_status,
-          mdmerror: item?.mdmerror,
+      try {
+        JSON.parse(item?.priceListItems || '[]')?.forEach((product) => {
+          tableList?.push({
+            id: '',
+            rowType: 'child',
+            code: '',
+            name: '',
+            productSku: product?.skuCode || '-',
+            productTitle: product?.productName || '-',
+            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
+            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
+            priceListItems: '',
+            toBeProcessed: false,
+            sNo: '',
+            customers: item?.customers,
+            mapping_status: null,
+            upload_status: item?.upload_status,
+            mdmerror: item?.mdmerror,
+          });
         });
-      });
+      } catch (error) {
+        console.log(error);
+      }
     });
 
     console.log('tableList: ', tableList);
@@ -381,15 +384,21 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   }, [getPriceListsPreviewAPIResponse]);
 
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getPriceListsPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? isLastPage
-        ? 'Done'
-        : 'Next'
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : 'Skip';
+    ) {
+      if (isLastPage) {
+        return undefined;
+      } else {
+        return 'Next';
+      }
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else {
+      return 'Skip';
+    }
   }, [
     getPriceListsPreviewAPIResponse,
     erpBatchStatus,
@@ -398,15 +407,20 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   ]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getPriceListsPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? undefined
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : isLastPage
-      ? 'Done'
-      : 'Confirm & Continue';
+    ) {
+      return undefined;
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else if (isLastPage) {
+      if (erpBatchStatus === 'COMPLETED') return undefined;
+      return 'Done';
+    } else {
+      return 'Confirm & Continue';
+    }
   }, [
     getPriceListsPreviewAPIResponse,
     erpBatchStatus,
