@@ -7,15 +7,23 @@ import './fonts.css';
 
 export default function App() {
   return (
-            <ReduxProvider store={store}>
-
-    <div className="app-container">
-    <Routes>
-      <Route path="/signup" element={<LoginSignupScreen />} />
-      <Route path="/login" element={<LoginSignupScreen />} />
-      <Route path="*" element={<Navigate to="/signup" replace />} />
-    </Routes>
-    </div>
+    <ReduxProvider store={store}>
+      <div className="app-container">
+        <Routes>
+          <Route path="/signup" element={<LoginSignupScreen />} />
+          <Route path="/login" element={<LoginSignupScreen />} />
+          <Route path="/otp" element={<LoginSignupScreen />} />
+          <Route path="/gstDetails" element={<LoginSignupScreen />} />
+          <Route path="/withoutGstin" element={<LoginSignupScreen />} />
+          <Route path="/companyDetails" element={<LoginSignupScreen />} />
+          <Route path="/contactDetails" element={<LoginSignupScreen />} />
+          <Route path="/businessCategory" element={<LoginSignupScreen />} />
+          <Route path="/yourIndustry" element={<LoginSignupScreen />} />
+          <Route path="/loading" element={<LoginSignupScreen />} />
+          <Route path="/launch" element={<LoginSignupScreen />} />
+          <Route path="*" element={<Navigate to="/signup" replace />} />
+        </Routes>
+      </div>
     </ReduxProvider>
   );
 }
