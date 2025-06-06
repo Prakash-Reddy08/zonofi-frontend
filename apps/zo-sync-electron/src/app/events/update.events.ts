@@ -186,7 +186,6 @@ export default class UpdateEvents {
   static async clearPendingUpdateCacheIfPresent() {
     try {
       const appDataLocalPath = path.join(app.getPath('appData'), '..', 'Local');
-
       const localUpdaterDir = path.join(appDataLocalPath, 'zonofi-updater');
       const localPendingCacheDir = path.join(localUpdaterDir, 'pending');
 
@@ -196,32 +195,26 @@ export default class UpdateEvents {
         localPendingCacheDir
       );
 
-      if (fs.existsSync(localPendingCacheDir)) {
-        log.info(
-          'Clearing local pending update cache at:',
-          localPendingCacheDir
-        );
-        await fs.promises.rm(localPendingCacheDir, {
-          recursive: true,
-          force: true,
-        });
-        log.info('Successfully cleared local pending update cache.');
-      } else {
-        log.info(
-          'Local pending update cache directory does not exist:',
-          localPendingCacheDir
-        );
+      // Create directories if they don't exist
+      if (!fs.existsSync(localUpdaterDir)) {
+        fs.mkdirSync(localUpdaterDir, { recursive: true });
+      }
+      if (!fs.existsSync(localPendingCacheDir)) {
+        fs.mkdirSync(localPendingCacheDir, { recursive: true });
       }
 
-      if (fs.existsSync(localUpdaterDir)) {
-        log.info('Clearing main local update cache at:', localUpdaterDir);
-        await fs.promises.rm(localUpdaterDir, { recursive: true, force: true });
-        log.info('Successfully cleared main local update cache.');
-      } else {
-        log.info(
-          'Main local update cache directory does not exist:',
-          localUpdaterDir
-        );
+      // Clear existing files in pending directory
+      if (fs.existsSync(localPendingCacheDir)) {
+        const files = fs.readdirSync(localPendingCacheDir);
+        for (const file of files) {
+          const filePath = path.join(localPendingCacheDir, file);
+          try {
+            fs.unlinkSync(filePath);
+          } catch (err) {
+            log.error(`Error deleting file ${filePath}:`, err);
+          }
+        }
+        log.info('Successfully cleared local pending update cache.');
       }
     } catch (error) {
       log.error('Failed to clear update cache:', error);
@@ -230,6 +223,9 @@ export default class UpdateEvents {
 
   static async initAutoUpdateService(triggerNow = false) {
     try {
+      // Clear and prepare cache directories
+      await this.clearPendingUpdateCacheIfPresent();
+
       autoUpdater.autoDownload = false;
       autoUpdater.autoInstallOnAppQuit = true;
       autoUpdater.allowDowngrade = true;
@@ -260,7 +256,15 @@ export default class UpdateEvents {
           if (shouldDownload) {
             log.info('User chose to download update');
             await this.clearPendingUpdateCacheIfPresent();
-            autoUpdater.downloadUpdate();
+            try {
+              await autoUpdater.downloadUpdate();
+            } catch (error) {
+              log.error('Error downloading update:', error);
+              dialog.showErrorBox(
+                'Download Error',
+                'Failed to download update. Please try again.'
+              );
+            }
           } else {
             log.info('User cancelled update');
             App.mainWindow?.show();
