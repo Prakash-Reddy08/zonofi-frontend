@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import {SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from './get-string';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -163,7 +163,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                 className="kebab-menu-option seller-font-regular"
                 text={option.text}
                 fontColor={option.fontColor}
-                icon={option.icon}
+                Icon={option.icon}
                 size={option.size || 20}
               />
             </MenuItem>

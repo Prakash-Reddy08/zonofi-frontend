@@ -49,7 +49,11 @@ import {
   ProductsUploadHistory,
   CustomersUploadHistory,
   CreateSchemeScreen,
-  SyncCustomersFromWhatsapp
+  SyncCustomersFromWhatsapp,
+  DynamicSegmentsReportScreen,
+  DynamicSegmentsReportDetails,
+  SegmentsScreen,
+  SegmentDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -213,6 +217,28 @@ export const AppNavigator = () => {
         )
       )}
       {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              DynamicSegmentsReportScreen
+            ),
+          })
+        )
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS_DETAILS].map(
+          (path) => ({
+            path,
+            element: permissionWrapper(
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+              DynamicSegmentsReportDetails
+            ),
+          })
+        )
+      )}
+      {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
@@ -225,6 +251,34 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            SegmentsScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS,
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_EDIT
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            SegmentDetailsScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
@@ -560,7 +614,6 @@ export const AppNavigator = () => {
           element: permissionWrapper([], SyncCustomersFromWhatsapp),
         }))
       )}
-
 
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.LEDGER_BULK_FILE_UPLOAD].map((path) => ({

@@ -23,14 +23,12 @@ export const ZoFileManager: React.FC = () => {
   const {
     files,
     folderChain,
+    folderPath,
     fileActions,
     handleFileAction,
     addTagsDrawerOpen,
     setAddTagsDrawerOpen,
-    AddTagsAction,
-    UploadFileAction,
-    UploadFolderAction,
-    CreateFolderAction,
+    documentType,
     loading,
     selectedTags,
     setSelectedTags,
@@ -54,6 +52,7 @@ export const ZoFileManager: React.FC = () => {
           onFileAction={handleFileAction}
           disableDefaultFileActions={true}
           fileActions={fileActions}
+          disableDragAndDrop={folderPath.documentType === 'drive'}
         >
           <FileNavbar />
           <div className="seller-file-manager-body-toolbar">
@@ -73,6 +72,7 @@ export const ZoFileManager: React.FC = () => {
         setSelectedTags={setSelectedTags}
         onSave={handleAddTags}
         isLoading={areTagsBeingAdded}
+        documentType={documentType}
       />
       <ZoToast
         displayToast={toastObj.displayToast}

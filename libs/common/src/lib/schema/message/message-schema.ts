@@ -181,6 +181,7 @@ export const messagePayload = z.union([
     type: z.union([
       z.literal(MessageType.CAMPAIGN),
       z.literal(MessageType.TYPEBOT),
+      z.literal(MessageType.WHATSAPP_TEMPLATE),
     ]),
     intent: z.literal(MessageType.CAMPAIGN).optional(),
   }),

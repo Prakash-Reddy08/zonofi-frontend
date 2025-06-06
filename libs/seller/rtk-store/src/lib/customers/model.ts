@@ -371,6 +371,10 @@ export enum CustomerActions {
   SyncFromWhatApp = 'Sync from WhatsApp',
 }
 
+export enum DynamicSegmentActions {
+  CreateSegment = 'Create Segment',
+}
+
 export interface CustomerData {
   invitedWorkspaceId?: string;
   teamMemberId?: string;
@@ -403,6 +407,7 @@ export interface CustomerData {
   sellerWorkspaceId: string;
   inviteId: string;
   city: string;
+  grossCreditLimit?: number;
   totalDebit: number;
   totalCredit: number;
   outStandingBalance: number;
@@ -435,6 +440,15 @@ export interface CustomerData {
   customer_segment?: CustomerSegment[];
   routes?: Route[];
   teamMemberCount?: number;
+}
+
+export interface CustomerSchemeSummary {
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
+  companyName: string;
+  distributorCode: string;
+  phone?: string;
+  id: string;
 }
 
 export interface Route {
@@ -764,6 +778,8 @@ export interface InvitedCustomerRecord {
   address: null;
   profilePic: null;
   wgstin: null;
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
 }
 export interface InvitedCustomer {
   customers: InvitedCustomerRecord[];
@@ -777,6 +793,10 @@ export type CustomerByIdResponse = InvitedCustomer;
 export interface CustomerByIdRequest {
   inviteId: string;
   workspaceId: string;
+}
+export interface customersByCode {
+  workspaceId: string;
+  customerCodeRes: string[];
 }
 
 export type MessageHistoryRequest = CustomerByIdRequest;
@@ -1043,6 +1063,7 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
+  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {
@@ -1215,10 +1236,12 @@ interface PhysicalAddress {
 }
 
 export interface NewCustomerData {
-  firmName: string | null;
+  companyName: string | null;
   contactName: string | null;
   mobile: string | null;
   customerCode: string | null;
+  email: string | null;
+  address: string | null;
 }
 
 export interface NewCustomerDetails {
@@ -1381,4 +1404,22 @@ export interface OutputCfa {
   salesOrg: string;
   cfaCode: string;
   divisionCodes: { code: string }[];
+}
+
+export interface OutstandingCustomersResponse {
+  inviteid: string;
+  customername: string;
+  customerfirmname: string;
+  outstandingamount: string;
+  sellerworkspaceid: string;
+}
+
+export interface OutstandingCustomerRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerIds: string[];
+    sellerworkspaceid: string;
+  };
 }

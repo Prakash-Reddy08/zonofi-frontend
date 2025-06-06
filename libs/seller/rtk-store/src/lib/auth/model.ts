@@ -1,4 +1,4 @@
-import { Permission } from '../sent-team-invites';
+import { Permission } from '../sent-team-invites/model';
 
 export enum AppName {
   SELLER = 'SELLER',

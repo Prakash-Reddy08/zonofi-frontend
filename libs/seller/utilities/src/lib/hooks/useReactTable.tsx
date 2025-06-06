@@ -292,7 +292,7 @@ export const useReactTableCell = (
                 style={{
                   height: checkboxData?.checkboxHeight || 16,
                   width: checkboxData?.checkboxWidth || 16,
-                  marginRight: '12px'
+                  marginRight: '12px',
                 }}
               />
             </TouchableOpacity>
@@ -450,6 +450,7 @@ export const useReactTableCell = (
         return (
           <Tooltip title={value.title} placement="bottom" arrow={true}>
             <div
+              className={(value?.className && value?.className) || ''}
               style={{
                 backgroundColor: value.bgColor,
                 display: 'flex',
@@ -462,6 +463,7 @@ export const useReactTableCell = (
                 paddingTop: 2,
                 paddingBottom: 2,
                 width: value.width ?? '5vw',
+                ...(value.styles || {}),
               }}
             >
               {value.showImage && (

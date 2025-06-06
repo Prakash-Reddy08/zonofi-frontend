@@ -86,7 +86,7 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
       onClose={onCloseDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '75%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '40%', overflowX: 'hidden', zIndex: 999999 },
       }}
       style={{
         backdropFilter: 'blur(8px)',

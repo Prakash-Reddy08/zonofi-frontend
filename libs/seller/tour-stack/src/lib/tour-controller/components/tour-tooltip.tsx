@@ -24,6 +24,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
           !step?.data?.showBorder && step?.data?.tooltip && 'tooltip'
         }`}
         {...tooltipProps}
+        style={{ maxWidth: step?.data?.maxWidth || '306px' }}
       >
         {!(step?.data?.tooltip && !step?.data?.showBorder) && (
           <div className="tour-guide-popup-container-border" />

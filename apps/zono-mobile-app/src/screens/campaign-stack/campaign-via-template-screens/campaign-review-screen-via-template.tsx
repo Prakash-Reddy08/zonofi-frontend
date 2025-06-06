@@ -285,7 +285,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
-        headerText={Strings.CREATE_CAMPAIGN}
+        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
         currentStep={channelName ? 4 : 5}
         onGoBack={onGoBack}
         subHeaderText={

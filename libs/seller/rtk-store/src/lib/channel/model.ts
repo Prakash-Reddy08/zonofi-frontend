@@ -574,9 +574,13 @@ export interface ScheduleOptions {
   occurrence: 'one-off' | 'recurring';
   startDate: string;
   endDate: string;
-  rateUnit: RateUnit;
-  rateValue: number;
-  recurringType: 'rate' | 'cron';
+  recurringType?: 'rate' | 'cron';
+  repeatFrequency?: number;
+  repeatType?: RateUnit;
+  date?: string;
+  time?: string;
+  weekDays?: string;
+  triggerOnDay?: string;
 }
 export interface ListMessageBotsResponse {
   data: ListMessageBotsData[];
@@ -722,20 +726,22 @@ export interface UpdateMessageBotSettingRequest {
     scheduleOptions?: {
       occurrence: 'one-off' | 'recurring';
       recurringType?: 'rate' | 'cron';
-      rateValue?: number;
-      rateUnit?: RateUnit;
+      repeatFrequency?: number;
+      repeatType?: RateUnit;
       startDate?: string;
       endDate?: string;
       date?: string;
       time?: string;
+      weekDays?: string;
+      triggerOnDay?: string;
     };
   };
 }
 
 export enum RateUnit {
-  MINUTE = 'minute',
-  HOUR = 'hour',
-  DAY = 'day',
+  DAY = 'Day',
+  WEEK = 'Week',
+  MONTH = 'Month',
 }
 export interface BotSettingsOptionInfo {
   id: string;
@@ -782,28 +788,50 @@ export interface GetDynamicSegmentsRequest {
   params: {
     sellerWorkspaceId: string;
     searchKey?: string;
+    pageSize?: number;
+    pageNo?: number;
+    startDate?: string;
+    endDate?: string;
   };
 }
 
 export interface GetDynamicSegmentsResponse {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  name: string;
-  description: string;
-  isActive: boolean;
-  workspaceId: string;
-  segmentRules: Array<{
+  segments: {
     id: string;
     createdDate: string;
     updatedDate: string;
-    segmentId: string;
-    metricPeriod: string;
-    operator: string;
-    metricValue: string;
-    sequence: number;
-    groupOperator: string;
-    metricId: string;
-    query?: string;
-  }>;
+    name: string;
+    description: string;
+    isActive: boolean;
+    workspaceId: string;
+    customerCount: string;
+    segmentLastRefreshedAt: string;
+  }[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
 }
+
+export const WeekDayTriggerOn = [
+  {
+    label: 'First',
+    value: '1',
+  },
+  {
+    label: 'Second',
+    value: '2',
+  },
+  {
+    label: 'Third',
+    value: '3',
+  },
+  {
+    label: 'Fourth',
+    value: '4',
+  },
+  {
+    label: 'Last',
+    value: '4',
+  },
+];

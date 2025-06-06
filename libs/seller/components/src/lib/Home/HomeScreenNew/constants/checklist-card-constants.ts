@@ -52,7 +52,7 @@ export const RedirectChecklistRoutes = {
     route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     action: false,
   },
-  'Set Up WABA': {
+  'Setup WABA': {
     route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     action: false,
   },

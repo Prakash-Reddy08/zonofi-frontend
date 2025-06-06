@@ -27,3 +27,15 @@
   background-color: #32a7e8;
   border-radius: 6px;
 }
+
+.report-header-back-btn {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 2px;
+
+  &:hover {
+    background-color: #ebf6fd;
+  }
+}

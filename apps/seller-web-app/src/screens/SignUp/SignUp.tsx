@@ -29,6 +29,8 @@ import {
   useLazyGetWorkspaceQuery,
   useLazyValidateGSTDetailsQuery,
   useRegenerateTokenMutation,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
@@ -44,6 +46,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
+
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [step, setStep] = useState<SignUpStepEnum>(initialStep);
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
@@ -356,7 +361,12 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         });
       }
       setGstError('');
-      finService.trackEvent('signup-gstin-provided');
+      finService.trackEvent('signup-gstin-provided', {
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        sellerWorkspaceId: workspaceId,
+      });
       goToStep(SignUpStepEnum.COMPANY_DETAILS);
     } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
@@ -378,6 +388,38 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     }
   }, [regenerateTokenAPIResponse]);
 
+  const regenerateTokenAPIFn = async () => {
+
+    try {
+      const response = await fetch(
+        'https://script.google.com/macros/s/AKfycbxViga1vt0NpfrKr7eBejuzk6M3Dy6JgUTK7v9R6RmuSZJOocFr0bCPZmNwzxtEj3CAmA/exec',
+        {
+          method: 'POST',
+          headers: {
+           'Content-Type': 'text/plain',
+          },
+          body: JSON.stringify({
+            keyCustomer: sellerDetails?.tradeName,
+            firmName: sellerDetails?.companyName,
+            vertical: 'Brand',
+            city: sellerDetails?.city,
+            phoneNumber: sellerDetails?.phoneNumber,
+            emailAddress: sellerDetails?.emailId,
+            stage: 'S3',
+            sequence: '1',
+          }),
+        }
+      );
+
+      const text = await response.json();
+      console.log('Response from server:', text);
+    } catch (error) {
+      console.error('Error sending data:', error);
+    }
+    // console.log('regenerateToken333');
+    // handleAppRedirection();
+  };
+
   useEffect(() => {
     if (getUserPermissionsAPIResponse?.isSuccess) {
       fetchWorkspacesAPI();
@@ -385,27 +427,42 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   }, [getUserPermissionsAPIResponse]);
 
   useEffect(() => {
-    if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
-      if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
-        window.location.href =
-          registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
-      } else {
-        finService.trackEvent('signup-complete');
-        goToStep(SignUpStepEnum.LAUNCH);
+    const handleResponse = async () => {
+      if (
+        registerSellerAPIResponse.isSuccess &&
+        registerSellerAPIResponse.data
+      ) {
+        // Await the token regeneration before continuing
+        await regenerateTokenAPIFn();
+
+        if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
+          window.location.href =
+            registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
+        } else {
+          finService.trackEvent('signup-complete', {
+            user_id: userData?.id,
+            email: userData?.email,
+            name: userData?.firstName + ' ' + userData?.lastName,
+            sellerWorkspaceId: workspaceId,
+          });
+          goToStep(SignUpStepEnum.LAUNCH);
+        }
+      } else if (registerSellerAPIResponse.isError) {
+        const fullMessage = (registerSellerAPIResponse?.error as any)?.data
+          ?.message;
+        const match = fullMessage?.match(
+          /(?:Error while creating workspace:\s*)+(.*)/
+        );
+        const finalMessage = match ? match[1] : fullMessage;
+        setErrorObj({
+          isError: true,
+          errorMsg: finalMessage,
+        });
+        goToStep(SignUpStepEnum.YOUR_INDUSTRY);
       }
-    } else if (registerSellerAPIResponse.isError) {
-      const fullMessage = (registerSellerAPIResponse?.error as any)?.data
-        ?.message;
-      const match = fullMessage?.match(
-        /(?:Error while creating workspace:\s*)+(.*)/
-      );
-      const finalMessage = match ? match[1] : fullMessage;
-      setErrorObj({
-        isError: true,
-        errorMsg: finalMessage,
-      });
-      goToStep(SignUpStepEnum.YOUR_INDUSTRY);
-    }
+    };
+
+    handleResponse();
   }, [registerSellerAPIResponse]);
 
   useEffect(() => {
@@ -435,19 +492,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         flex: 1,
       }}
     >
-      <img
-        src={SHARED_SVGS.SignUpBg}
-        alt=""
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          zIndex: -1,
-        }}
-      />
+      <img src={SHARED_SVGS.SignUpBg} alt="" className="sign-up-background" />
       {renderStep()}
     </div>
   );

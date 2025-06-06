@@ -975,6 +975,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     // @ts-ignore
     cursor: 'pointer',
+    marginLeft: 12,
   },
   margin: {
     marginHorizontal: 6,

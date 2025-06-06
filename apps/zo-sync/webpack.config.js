@@ -15,6 +15,13 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
     'victory-native': 'victory',
   };
 
+  // Add polyfill fallbacks
+  config.resolve.fallback = {
+    ...config.resolve.fallback,
+    stream: require.resolve('stream-browserify'),
+    timers: require.resolve('timers-browserify'),
+  };
+
   config.resolve.extensions.unshift('.web.js');
   config.resolve.extensions.unshift('.ts');
   config.resolve.extensions.unshift('.tsx');

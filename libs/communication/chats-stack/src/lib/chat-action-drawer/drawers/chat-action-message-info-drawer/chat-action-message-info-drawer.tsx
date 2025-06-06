@@ -7,7 +7,7 @@ import { useChatActionMessageInfoDrawer } from './hooks/useChatActionMessageInfo
 import { MessageInsightDetails } from './components/message-insight-details';
 import { MessageTemplate } from '@zonofi/chats-web';
 import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
-import { handleCopy, MessageEnvelope } from '@zonofi/common';
+import {  MessageEnvelope } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../assets';
 
 export const ChatActionMessageInfoDrawer: React.FC = () => {
@@ -46,7 +46,8 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
               <COMMS_SVGS.CopyIcon
                 className="copy-icon"
                 onClick={() =>
-                  handleCopy(actionDrawer?.msgEnvolope?.message?._id || '')
+                {}
+                  // handleCopy(actionDrawer?.msgEnvolope?.message?._id || '')
                 }
               />
             </div>

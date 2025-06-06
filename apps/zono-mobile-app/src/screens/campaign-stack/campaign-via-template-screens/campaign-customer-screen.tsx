@@ -11,7 +11,9 @@ import {
   useRemoveCustomerFromCampaignMutation,
   getWorkspaceId,
   AllContactsData,
+  getBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   SVGS,
   colors,
@@ -31,28 +33,32 @@ import {
   CampaignCustomerView,
   AddCampaignCustomerModal,
   useNewCreateCampaignApi,
-  GradientButton,
   ScreenWrapper,
 } from '@zonofi/zono-app';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { isIos } from '@zonofi/common';
 
 export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>
 > = ({ navigation, route }) => {
+  // Constants and Refs
   const { campaignId = '', isEdit = false } = route?.params ?? {};
   const addCustomerModalRef = useRef<BottomSheetModal>(null);
+
+  // Selectors and Hooks
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const onGoBack = () => {
-    navigation.goBack();
-  };
-  const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
-  const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>([]);
+  const customerSelectedIds = useAppSelector(getBuyerSelectedIds);
 
-  const { createCampaignViaTemplate, isLoading: addCustomerLaoding } =
+  // State
+  const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
+  const [localSelectedCustomerIds, setLocalSelectedCustomerIds] = useState<
+    string[]
+  >([]);
+
+  // API Hooks
+  const { createCampaignViaTemplate, isLoading: addCustomerLoading } =
     useNewCreateCampaignApi();
   const { customerList, loading, paginatedLoading, handleEndReached } =
     useAllPaginatedCustomerList(isEdit);
@@ -63,13 +69,18 @@ export const CampaignCustomerScreen: React.FC<
     config: customerConfig,
     fetchCampaignCustomerApiCall,
     resetPageNo,
-  } = useCampaignCustomer({
-    campaignId,
-    selectedHeaderOptionId: 0,
-  });
-
+  } = useCampaignCustomer({ campaignId, selectedHeaderOptionId: 0 });
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
+
+  // Handlers
+  const onGoBack = () => navigation.goBack();
+  const toggleSearchBar = () => setIsSearchBarVisible((prev) => !prev);
+
+  const onAddPress = () => {
+    setLocalSelectedCustomerIds([]);
+    addCustomerModalRef.current?.present();
+  };
 
   const onContinuePress = () => {
     //@ts-ignore
@@ -79,44 +90,70 @@ export const CampaignCustomerScreen: React.FC<
     });
   };
 
-  const toggleSearchBar = () => {
-    setIsSearchBarVisible((prev) => !prev);
+  const handleCustomerSelection = (id: string | string[]) => {
+    setLocalSelectedCustomerIds((prev) => {
+      const ids = Array.isArray(id) ? id : [id];
+      return ids.reduce(
+        (acc, customerId) =>
+          prev.includes(customerId)
+            ? acc.filter((cId) => cId !== customerId)
+            : [...acc, customerId],
+        [...prev]
+      );
+    });
   };
 
-  const onAddPress = () => {
-    setSelectedCustomerIds([]);
-    addCustomerModalRef.current?.present();
+  const handleCustomerRemoval = async (id: string | string[]) => {
+    const customerIds = Array.isArray(id) ? id : [id];
+
+    try {
+      const { message } = await removeCustomerFromCampaign({
+        campaignId,
+        sellerWorkspaceId: workspaceId,
+        customerIds,
+      }).unwrap();
+
+      resetPageNo();
+      fetchCampaignCustomerApiCall(campaignId);
+      dispatch(updatedBuyerSelectedIds({ id }));
+      handleCustomerSelection(id);
+
+      showSuccessToast(message);
+    } catch {
+      showErrorToast();
+    }
   };
 
-  const onAddCampaignCustomerPress = (ids: string[]) => {
-    const payload = {
-      sendNow: false,
-      customerIds: ids,
-      campaignId,
-    };
+  const handleAddCustomers = (ids: string[]) => {
     createCampaignViaTemplate(
-      payload,
-      (response) => onSuccess(ids),
-      (error) => onError()
+      {
+        sendNow: false,
+        customerIds: ids,
+        campaignId,
+      },
+      () => {
+        resetPageNo();
+        addCustomerModalRef.current?.close();
+        fetchCampaignCustomerApiCall(campaignId);
+        setLocalSelectedCustomerIds([]);
+        showSuccessToast(`${getMetricValue(ids.length)} Customers Added`);
+      },
+      showErrorToast
     );
   };
 
-  const onSuccess = (ids: string[]) => {
-    resetPageNo();
-    addCustomerModalRef.current?.close();
-    fetchCampaignCustomerApiCall(campaignId);
-    setSelectedCustomerIds([]);
+  const showSuccessToast = (message: string) => {
     dispatch(
       showToast({
         type: ErrorVariants.SUCCESS,
-        message: `${getMetricValue(ids.length)} Customers Added`,
+        message,
         canDisplay: true,
         responseStatus: 'Success',
       })
     );
   };
 
-  const onError = () => {
+  const showErrorToast = () => {
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
@@ -127,56 +164,39 @@ export const CampaignCustomerScreen: React.FC<
     );
   };
 
-  const onCustomerPressFromModal = (id: string | string[]) => {
-    if (Array.isArray(id)) {
-      setSelectedCustomerIds((prevSelectedIds) => {
-        const newSelectedIds = [...prevSelectedIds];
-        id.forEach((customerId) => {
-          if (newSelectedIds.includes(customerId)) {
-            newSelectedIds.splice(newSelectedIds.indexOf(customerId), 1);
-          } else {
-            newSelectedIds.push(customerId);
+  // Render Helpers
+  const renderFooterButton = () => {
+    const selectedIds =
+      localSelectedCustomerIds?.length > 0
+        ? localSelectedCustomerIds
+        : customerSelectedIds;
+
+    const count = selectedIds.length;
+    const isMultiple = count > 1;
+    const text = `${getMetricValue(count)} ${
+      isMultiple ? Strings.CUSTOMERS_SELECTED : Strings.CUSTOMER_SELECTED
+    }`;
+
+    return (
+      <View style={[globalStyles.pB16]}>
+        <NextActionButton
+          rightActionText={
+            localSelectedCustomerIds?.length > 0 ? Strings.DELETE : Strings.NEXT
           }
-        });
-        return newSelectedIds;
-      });
-    } else {
-      setSelectedCustomerIds((prevSelectedIds) => {
-        if (prevSelectedIds.includes(id)) {
-          return prevSelectedIds.filter((customerId) => customerId !== id);
-        } else {
-          return [...prevSelectedIds, id];
-        }
-      });
-    }
-  };
-
-  const onRemovePress = (id: string | string[]) => {
-    const customerIds = Array.isArray(id) ? id : [id];
-
-    removeCustomerFromCampaign({
-      campaignId,
-      sellerWorkspaceId: workspaceId,
-      customerIds: customerIds,
-    })
-      .unwrap()
-      .then(({ message }) => {
-        resetPageNo();
-        fetchCampaignCustomerApiCall(campaignId);
-        dispatch(updatedBuyerSelectedIds({ id }));
-        onCustomerPressFromModal(id);
-        dispatch(
-          showToast({
-            type: ErrorVariants.SUCCESS,
-            message: message,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
-      })
-      .catch(() => {
-        onError();
-      });
+          leftText={text}
+          onNextActionPress={
+            localSelectedCustomerIds?.length > 0
+              ? () => handleCustomerRemoval(localSelectedCustomerIds)
+              : onContinuePress
+          }
+          showLoader={
+            localSelectedCustomerIds?.length > 0
+              ? removeCustomerFromCampaignResponse.isLoading
+              : false
+          }
+        />
+      </View>
+    );
   };
 
   return (
@@ -184,7 +204,7 @@ export const CampaignCustomerScreen: React.FC<
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
-        headerText={Strings.CREATE_CAMPAIGN}
+        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
         currentStep={4}
         onGoBack={onGoBack}
         onSearchClick={!isSearchBarVisible && toggleSearchBar}
@@ -209,12 +229,12 @@ export const CampaignCustomerScreen: React.FC<
             needSearchIcon={false}
             onAddPress={onAddPress}
             isEdit={isEdit}
-            onRemovePress={onRemovePress}
+            onRemovePress={handleCustomerRemoval}
             removeLoader={removeCustomerFromCampaignResponse.isLoading}
             checkMode="both"
             showSelection={true}
-            onCustomerEditPress={(id) => onCustomerPressFromModal(id)}
-            selectedCustomerIds={selectedCustomerIds}
+            onCustomerEditPress={(id) => handleCustomerSelection(id)}
+            selectedCustomerIds={localSelectedCustomerIds}
           />
         ) : (
           <View style={[globalStyles.mH16, globalStyles.mT14]}>
@@ -263,48 +283,20 @@ export const CampaignCustomerScreen: React.FC<
           </View>
         )}
       </View>
-      {selectedCustomerIds?.length > 0 ? (
-        <View style={[globalStyles.pB16]}>
-          <NextActionButton
-            rightActionText={Strings.DELETE}
-            leftText={`${getMetricValue(selectedCustomerIds?.length)} ${
-              selectedCustomerIds?.length > 1
-                ? 'Customers Selected'
-                : 'Customer Selected'
-            }`}
-            onNextActionPress={() => onRemovePress(selectedCustomerIds)}
-            showLoader={removeCustomerFromCampaignResponse.isLoading}
-          />
-        </View>
-      ) : (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
-          ]}
-        >
-          <GradientButton
-            onPress={onContinuePress}
-            text={Strings.NEXT}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={false}
-            isLoading={false}
-          />
-        </View>
-      )}
+
+      {renderFooterButton()}
+
       <AddCampaignCustomerModal
         ref={addCustomerModalRef}
         closeModal={() => {
-          setSelectedCustomerIds([]);
+          setLocalSelectedCustomerIds([]);
           addCustomerModalRef.current?.close();
         }}
-        onAddCampaignCustomer={(ids) => onAddCampaignCustomerPress(ids)}
-        showLoader={addCustomerLaoding}
-        selectedCustomerIds={selectedCustomerIds}
-        onCustomerPress={(item) => onCustomerPressFromModal(item?.id)}
-        onClearAllPress={() => setSelectedCustomerIds([])}
+        onAddCampaignCustomer={handleAddCustomers}
+        showLoader={addCustomerLoading}
+        selectedCustomerIds={localSelectedCustomerIds}
+        onCustomerPress={(item) => handleCustomerSelection(item?.id)}
+        onClearAllPress={() => setLocalSelectedCustomerIds([])}
       />
     </ScreenWrapper>
   );
