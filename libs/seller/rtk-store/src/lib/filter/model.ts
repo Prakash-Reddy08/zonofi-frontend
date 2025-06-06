@@ -31,6 +31,7 @@ export enum ListInputItemOptions {
   paymentStatus = 'Payment Status',
   orderNumber = 'Order Number',
   cfaPrincipalCustomers = 'Customers  ',
+  segmentRoutes = 'Routes ',
   //  Bulk Import
   bulkImportTaskStatus = 'Task Status',
   bulkImportEntityType = 'Task Type',
@@ -80,6 +81,7 @@ export enum ListInputItemOptions {
   messageStatus = ' Status',
   customerSegments = 'Customer Segments',
   segment = 'segment',
+  segments = 'segments',
   promotionsbyStatus = 'By Status',
   promotionsbyMode = 'By Mode',
   promotionsbyType = 'By Type',

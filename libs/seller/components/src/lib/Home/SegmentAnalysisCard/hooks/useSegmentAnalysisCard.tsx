@@ -73,7 +73,7 @@ export const useSegmentAnalysisCard = ({
   );
   const pieChartDrillDownColorVariants2 =
     theme?.pieChartDrillDownColorVariants2;
-
+  const customerIdRef = useRef<string>('');
   const renderHeaderText = () => {
     switch (segmentDimention) {
       case SegmentDimension.CATEGORY:
@@ -244,9 +244,10 @@ export const useSegmentAnalysisCard = ({
   const fetchSegmentAnalysis = useCallback(
     async (
       type: SegmentAnalysisEnum,
-      drilldownBy?: { type: SegmentAnalysisEnum; id: string }
+      drilldownBy?: { type: SegmentAnalysisEnum; id: string },
+      filters?: any
     ) => {
-      let filteredData = {};
+      let filteredData = { ...(filters || []) };
       appliedFiltersData
         ?.filter((x) => x?.options?.length > 0)
         ?.forEach((y) => {
@@ -296,10 +297,24 @@ export const useSegmentAnalysisCard = ({
         return;
       if (drilldownRef.current === 2) return;
       const drillDownProps = getDrillDownProps();
-      fetchSegmentAnalysis(drillDownProps[drilldownRef.current + 1], {
-        type: drillDownProps[drilldownRef.current],
-        id: event?.data?.itemId,
-      })
+      if (
+        segmentDimention === SegmentDimension.CUSTOMER &&
+        drilldownRef.current === 0
+      ) {
+        customerIdRef.current = event?.data?.itemId;
+      }
+      fetchSegmentAnalysis(
+        drillDownProps[drilldownRef.current + 1],
+        {
+          type: drillDownProps[drilldownRef.current],
+          id: event?.data?.itemId,
+        },
+        drilldownRef.current === 1 &&
+          segmentDimention === SegmentDimension.CUSTOMER &&
+          customerIdRef.current
+          ? { customer: [customerIdRef.current] }
+          : undefined
+      )
         .then((data) => {
           if ('data' in data) {
             const subData =

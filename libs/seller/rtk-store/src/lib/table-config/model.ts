@@ -442,9 +442,9 @@ export type PrincipalSchemesColumnKey =
   | 'schemeName'
   | 'schemeCode'
   | 'status'
-  | 'skuCode'
+  // | 'skuCode'
   | 'schemeTitle'
-  | 'schemeType'
+  // | 'schemeType'
   | 'pts'
   | 'minQty'
   | 'freeQty'
@@ -516,7 +516,10 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'creditLimit'
+  | 'outstanding'
+  | 'city';
 // | 'priceList';
 // | 'gstNumber'
 
@@ -1212,6 +1215,10 @@ export type DynamicSegmentsReportColumnKey =
 export type CustomerSegmentColumnKey =
   | 'sNo'
   | 'customerNameWithAvatar'
+  | 'totalOrders'
+  | 'totalPayments'
+  | 'outstandingAmount'
+  | 'totalPaymentsValue'
   | 'totalOrderValue'
   | 'avgOrderValue'
   | 'avgItemsPerOrder'

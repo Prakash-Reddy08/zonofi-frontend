@@ -71,12 +71,15 @@ export const UploadedMediaDrawerBody: React.FC<
         if (file?.url && file?.url?.trim()) {
           const urlObj = new URL(file?.url);
           const pathname = urlObj.pathname;
-          const fileName = pathname.substring(pathname.lastIndexOf('/') + 1);
+          const fileName = pathname.split('/').pop();
           const fileType = fileName?.includes('.')
             ? fileName?.split('.')?.pop()?.toLowerCase()
             : 'unknown';
 
-          if (fileType && imageExtensions.includes(fileType)) {
+          const isImageType = imageExtensions.some((type) =>
+            fileType?.includes(type)
+          );
+          if (fileType && isImageType) {
             images.push({ ...file, fileType });
           } else {
             others.push({ ...file, fileType });

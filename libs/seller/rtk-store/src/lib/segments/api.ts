@@ -1,4 +1,10 @@
 import { Api } from '../api';
+import {
+  ListInputItemOptions,
+  SiftScreenEnum,
+  mapDataToInputItemsFromAppliedFilter,
+  updateSiftByScreen,
+} from '../filter';
 
 import {
   GetSegmentListRequest,
@@ -15,6 +21,9 @@ import {
   GetSegmentFilterdCustomersRequest,
   GetSegmentCustomersFiltersResponse,
   GetSegmentCustomersFiltersRequest,
+  GetSegmentCustomerFiltersResponse,
+  GetSegmentCustomerFiltersRequest,
+  DeleteSegmentRequest
 } from './model';
 
 export const segmentsApi = Api.injectEndpoints({
@@ -67,6 +76,17 @@ export const segmentsApi = Api.injectEndpoints({
       },
     }),
 
+    deleteSegment: builder.mutation<any, DeleteSegmentRequest>({
+      query(arg) {
+        const { segmentId, sellerWorkspaceId } = arg;
+        return {
+          url: `/hub/orgs/api/segment/${segmentId}`,
+          method: 'DELETE',
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
+
     getAllMetrics: builder.query<MetricsData[], GetAllMetricsRequest>({
       query(arg) {
         return {
@@ -87,6 +107,48 @@ export const segmentsApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
+      },
+    }),
+
+    getSegmentCustomerFilters: builder.mutation<
+      GetSegmentCustomerFiltersResponse,
+      GetSegmentCustomerFiltersRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/segment-membership/details/filter`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const routes = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.routes,
+              'name',
+              'name',
+              ListInputItemOptions.segmentRoutes
+            )?.filter((x: any) => x.value);
+
+            const segments = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.segments,
+              'name',
+              'name',
+              ListInputItemOptions.segments
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  routes: routes ?? [],
+                  segments: segments ?? [],
+                },
+              })
+            );
+          });
+        }
       },
     }),
 
@@ -114,7 +176,40 @@ export const segmentsApi = Api.injectEndpoints({
           body: arg,
         };
       },
+
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const routes = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.routes,
+              'name',
+              'name',
+              ListInputItemOptions.segmentRoutes
+            )?.filter((x: any) => x.value);
+
+            const segments = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.segments,
+              'name',
+              'name',
+              ListInputItemOptions.segments
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  routes: routes ?? [],
+                  segments: segments ?? [],
+                },
+              })
+            );
+          });
+        }
+      },
     }),
+    // /orgs/api/segment/
+
+
   }),
 });
 
@@ -127,4 +222,6 @@ export const {
   useGetSegmentCustomersMutation,
   useGetSegmentFilterdCustomersMutation,
   useGetSegmentCustomersFiltersMutation,
+  useGetSegmentCustomerFiltersMutation,
+  useDeleteSegmentMutation
 } = segmentsApi;

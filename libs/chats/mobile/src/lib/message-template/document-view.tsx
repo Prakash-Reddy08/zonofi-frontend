@@ -24,7 +24,6 @@ interface DocumentViewParams extends FileParams {
 }
 
 export const DocumentView: React.FC<DocumentViewParams> = ({
-  link = '',
   filename = '',
   onLongPress = () => {},
   generateLinkParams,
@@ -33,30 +32,32 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [fileUrl, setFileUrl] = useState(link);
 
   const [fetchDoc] = useLazyGetDocumentsQuery();
 
-  const getDocLink = async () => {
+  const getDocLink = async (action: 'open' | 'download') => {
     if (generateLinkParams)
       await fetchDoc({ workspaceId, ...generateLinkParams })
         .unwrap()
         .then((response) => {
           const url = response[0]?.url;
-          setFileUrl(url);
+          if (action === 'open') {
+            Linking.openURL(url);
+          }
+          if (action === 'download') {
+            downloadFile(url, filename);
+          }
         });
   };
 
   const openFile = async () => {
     console.log('generateLinkParams', generateLinkParams);
-    await getDocLink();
-    Linking.openURL(fileUrl);
+    await getDocLink('open');
   };
 
   const download = async (event: GestureResponderEvent) => {
     event.stopPropagation();
-    await getDocLink();
-    downloadFile(fileUrl, filename);
+    await getDocLink('download');
   };
 
   return (

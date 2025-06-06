@@ -1,12 +1,15 @@
 import {
   CustomPopUp,
+  CustomSvg,
   DetailsItem,
   LoadingSpinner,
+  SHARED_LOTTIES,
   Tag,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
+import { Player } from '@lottiefiles/react-lottie-player';
 import { View, Image, Text } from 'react-native';
 import { Z_SVGS } from '../assets';
 import {
@@ -24,7 +27,6 @@ import moment from 'moment';
 import './offer-tooltip.scss';
 import { getToolTip } from '../tool-tip/tool-tip';
 import { BorderDotStyle } from '../border-dot-styles';
-
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
@@ -108,10 +110,20 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           : schemeData?.promotionType
           ? '#f08943'
           : '',
-      icon: schemeData?.promotionType ? (
-        <img src={SVGS?.Free} alt="scheme-type" />
-      ) : (
-        ''
+      icon: (
+        <div
+          style={{
+            display: 'flex',
+            height: 24,
+            width: 24,
+          }}
+        >
+          {schemeData?.promotionType === 'buy_x_get_y_free' ? (
+            <Player src={SHARED_LOTTIES.FreeBadgeLottie} loop autoplay />
+          ) : (
+            <Player src={SHARED_LOTTIES.OfferDiscountLottie} loop autoplay />
+          )}
+        </div>
       ),
     },
     {
@@ -148,12 +160,12 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   };
 
   const icon = offerApplied
-    ? Z_SVGS.DoubleTick
+    ? Z_SVGS.DoubleTickComp
     : offerMissed
-    ? Z_SVGS.Danger
+    ? Z_SVGS.DangerComp
     : variant === 'Free Product'
-    ? Z_SVGS.Free
-    : Z_SVGS.Offer;
+    ? Z_SVGS.FreeProduct
+    : Z_SVGS.DiscountOffer;
 
   useEffect(() => {
     if (highlight && promotionId !== 0) {
@@ -299,36 +311,53 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       icon={
         <View style={{ marginLeft: -4 }}>
           <Tag
-            style={tagStyle}
+            style={{
+              ...tagStyle,
+              ...(['Free Product', 'Offer', 'Discount'].includes(variant) && {
+                backgroundColor: 'transparent',
+                border: 'none',
+                text: variant === 'Free Product' ? '#249F6C' : '#B57900',
+                fontSize: '12px',
+                lineHeight: '16px',
+              }),
+            }}
             label={text ? text : variant}
-            iconRight={
+            iconLeft={
               offerApplied || offerMissed ? (
-                <Image
-                  source={{
-                    uri: icon,
-                  }}
-                  style={{ height: 12, width: 12 }}
+                <CustomSvg
+                  svg={icon}
+                  width={12}
+                  height={12}
+                  colors={{ fill: '' }}
                 />
               ) : undefined
             }
-            iconLeft={
+            iconRight={
               offerApplied || offerMissed ? undefined : (
-                <Image
-                  source={{
-                    uri: icon,
-                  }}
-                  style={{ height: 15, width: 15 }}
+                <CustomSvg
+                  svg={icon}
+                  width={12}
+                  height={12}
+                  colors={{ fill: variant === 'Free Product' ? '#249F6C' : '' }}
                 />
               )
             }
-            fontSize={10}
+            fontSize={
+              ['Free Product', 'Offer', 'Discount'].includes(variant) ? 12 : 10
+            }
             variant="small"
           />
         </View>
       }
       event="hover"
       arrow={true}
-      color={theme.primary}
+      color={
+        ['Free Product', 'Offer', 'Discount'].includes(variant)
+          ? variant === 'Free Product'
+            ? '#249F6C'
+            : '#B57900'
+          : theme.primary
+      }
       onOpen={() => setHighlight(true)}
       onClose={() => setHighlight(false)}
       content={contents()}

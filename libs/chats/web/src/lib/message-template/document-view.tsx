@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { chatStyles, FileParams } from '@zonofi/chats-common';
 import Icon from 'react-native-easy-icon';
 import { theme } from '@zonofi/common';
@@ -11,39 +11,41 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 export const DocumentView: React.FC<FileParams> = ({
-  link = '',
   filename = '',
   generateLinkParams,
 }) => {
   const { downloadFile, loading } = useFileDownloader();
   const workspaceId = useAppSelector(getWorkspaceId);
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
-  const [fileUrl, setFileUrl] = useState(link);
 
   const [fetchDoc] = useLazyGetDocumentsQuery();
 
-  const getDocLink = async () => {
+  const getDocLink = async (action: 'open' | 'download') => {
     if (generateLinkParams)
       await fetchDoc({ workspaceId, ...generateLinkParams })
         .unwrap()
         .then((response) => {
           const url = response[0]?.url;
-          setFileUrl(url);
+          if (url) {
+            if (action === 'open') {
+              window.open(url, '_blank');
+            }
+            if (action === 'download') {
+              downloadFile(url, filename);
+            }
+          }
         });
   };
 
   const openFile = async () => {
-    console.log('generateLinkParams', generateLinkParams);
-    await getDocLink();
-    window.open(fileUrl, '_blank');
+    await getDocLink('open');
   };
 
   const download = async (
     event: React.MouseEvent<HTMLDivElement, MouseEvent>
   ) => {
     event.stopPropagation();
-    await getDocLink();
-    downloadFile(fileUrl, filename);
+    await getDocLink('download');
   };
 
   return (

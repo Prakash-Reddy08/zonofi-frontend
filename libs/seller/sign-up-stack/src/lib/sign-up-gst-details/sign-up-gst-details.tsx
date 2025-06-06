@@ -111,12 +111,6 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
               <span className="primary-font-regular text-btn">
                 I don't have GSTIN
               </span>
-              <img
-                src={SVGS.RightArrow}
-                width={16}
-                height={16}
-                className="rightarrow"
-              />
             </Button>
           </span>
         </div>

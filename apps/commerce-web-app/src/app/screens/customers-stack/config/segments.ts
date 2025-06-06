@@ -1,7 +1,6 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const segmentsConfig: Record<any, ColumnConfig> = {
-  
   sNo: {
     name: 'S.no',
   },
@@ -19,6 +18,12 @@ export const segmentsConfig: Record<any, ColumnConfig> = {
   },
   createdOn: {
     name: 'Created On',
+  },
+  updatedOn: {
+    name: 'Updated On',
+  },
+  refreshedOn: {
+    name: 'Refreshed On',
   },
   action: {
     name: 'Actions',

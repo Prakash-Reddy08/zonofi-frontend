@@ -137,7 +137,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               <ZoButton
                 onClick={onGenerateOtp}
                 isLoading={sendOtpAPIResponse?.isLoading}
-                label={'Generate OTP'}
+                label={'Continue'}
                 className="sign-up-now-btn primary-font-semibold"
                 disabled={
                   isEmail

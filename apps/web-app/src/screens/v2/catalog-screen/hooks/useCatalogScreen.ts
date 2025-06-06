@@ -8,7 +8,6 @@ import {
   CatalogListData,
   CatalogueOrderSummary,
   CatalogueView,
-  CategoryFilterItem,
   ConfigModule,
   LineInOrder,
   POLineData,
@@ -26,7 +25,7 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
 } from '@zonofi/zono-money-store';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -277,6 +276,7 @@ export const useCatalogScreen = () => {
       }
     }
   };
+
   const getProductsList = (isPageChange?: boolean) => {
     setError({
       show: false,
@@ -291,6 +291,10 @@ export const useCatalogScreen = () => {
     ) {
       return;
     }
+    let pvIdsPayload = [];
+    if (searchKey?.length === 0) {
+      pvIdsPayload = pvIds?.map(Number);
+    }
     listProductsAPI({
       workspaceId,
       params: {
@@ -303,15 +307,13 @@ export const useCatalogScreen = () => {
         sortDirection: 'ASC',
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
+        productVariantIds: pvIdsPayload,
         ...(searchKey?.length === 0
           ? {
               categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
             }
           : {}),
         ...(inviteData?.isMember ? { customerId: customerId } : {}),
-        ...(searchKey?.length !== 0 && pvIds
-          ? { productVariantIds: pvIds?.map(Number) }
-          : {}),
       },
     });
   };
@@ -1114,8 +1116,6 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
-
-  console.log('products: ', productsList);
 
   return {
     showSearch,

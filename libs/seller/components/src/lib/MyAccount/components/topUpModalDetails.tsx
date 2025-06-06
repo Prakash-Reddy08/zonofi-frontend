@@ -18,6 +18,7 @@ interface TopUpModalDetailsProps {
   selectedOrderAmount: string;
   setSelectedOrderAmount: (val: string) => void;
   totalAvaialbleCredits: number;
+  perOrderPrice: string;
 }
 
 const orderamountOptions = ['2000', '4000', '6000', '8000', '10000', '15000'];
@@ -26,6 +27,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   isOpen,
   onClose,
   onConfirm,
+  perOrderPrice,
   amount,
   setAmount,
   selectedOrderAmount,
@@ -100,10 +102,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
           <div className="top_sec">
             <span className="left">
               <span className="title primary-font-semibold">
-                Top up order credits
+                Top up credits
               </span>
               <span className="desc primary-font-regular">
-                As per your plan ₹20/order is the rate
+                Top up with the desired amount
               </span>
             </span>
             <span className="right">
@@ -111,7 +113,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 {getFormattedAmount(Number(totalAvaialbleCredits))}
               </span>
               <span className="desc primary-font-regular">
-                Available Order Credits
+                Available Credits
               </span>
             </span>
           </div>
