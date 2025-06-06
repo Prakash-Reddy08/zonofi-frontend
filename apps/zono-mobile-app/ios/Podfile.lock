@@ -1,6 +1,6 @@
 PODS:
   - boost (1.76.0)
-  - BugsnagReactNative (8.3.0):
+  - BugsnagReactNative (8.3.1):
     - React-Core
   - BVLinearGradient (2.8.3):
     - React-Core
@@ -41,7 +41,7 @@ PODS:
     - GoogleUtilities/UserDefaults (~> 7.8)
     - nanopb (< 2.30910.0, >= 2.30908.0)
   - fmt (6.2.1)
-  - freerasp-react-native (3.9.2):
+  - freerasp-react-native (3.14.1):
     - React-Core
   - glog (0.3.5)
   - GoogleDataTransport (9.4.1):
@@ -86,8 +86,8 @@ PODS:
     - nanopb/encode (= 2.30909.1)
   - nanopb/decode (2.30909.1)
   - nanopb/encode (2.30909.1)
-  - newrelic-react-native-agent (1.5.1):
-    - NewRelicAgent (~> 7.5.3)
+  - newrelic-react-native-agent (1.5.5):
+    - NewRelicAgent (~> 7.5.5)
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - NewRelicAgent (7.5.5)
@@ -399,7 +399,7 @@ PODS:
   - react-native-blur (4.4.1):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
-  - react-native-cameraroll (7.8.3):
+  - react-native-cameraroll (7.10.0):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - react-native-contacts (8.0.4):
@@ -542,9 +542,9 @@ PODS:
     - React-Core
   - RNCAsyncStorage (1.19.8):
     - React-Core
-  - RNCClipboard (1.14.2):
+  - RNCClipboard (1.16.2):
     - React-Core
-  - RNCPicker (2.8.1):
+  - RNCPicker (2.11.0):
     - React-Core
   - RNDeviceInfo (10.14.0):
     - React-Core
@@ -608,8 +608,7 @@ PODS:
     - React-RCTText
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNScreens (3.34.0):
-    - RCT-Folly (= 2021.07.22.00)
+  - RNScreens (3.24.0):
     - React-Core
     - React-RCTImage
   - RNShare (10.2.1):
@@ -873,7 +872,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   boost: 64032b9e9b938fda23325e68a3771f0fabf414dc
-  BugsnagReactNative: 99075268e263b0dffd630a560156d3b1f4a2df56
+  BugsnagReactNative: 72af66afc89b2598cf59f6a0ebdff566647d5a23
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
   DoubleConversion: 5189b271737e1565bdce30deb4a08d647e3f5f54
   FBLazyVector: 748c0ef74f2bf4b36cfcccf37916806940a64c32
@@ -885,7 +884,7 @@ SPEC CHECKSUMS:
   FirebaseInstallations: 913cf60d0400ebd5d6b63a28b290372ab44590dd
   FirebaseMessaging: d322bd030a0e97398bf134746e087b88e6ba0074
   fmt: ff9d55029c625d3757ed641535fd4a75fedc7ce9
-  freerasp-react-native: 6e2b4a40ccceb9d3aef2044dcc9ab186ba609a6e
+  freerasp-react-native: 555aa282f3a52c747d8b879c8b5fd06154fd4222
   glog: 04b94705f318337d7ead9e6d17c019bd9b1f6b1b
   GoogleDataTransport: 6c09b596d841063d76d4288cc2d2f42cc36e1e2a
   GoogleUtilities: ea963c370a38a8069cc5f7ba4ca849a60b6d7d15
@@ -894,7 +893,7 @@ SPEC CHECKSUMS:
   lottie-ios: e047b1d2e6239b787cc5e9755b988869cf190494
   lottie-react-native: b9b043670db02c7ae76d3c3a9cc43e44bf711537
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
-  newrelic-react-native-agent: 739710d60bd18c0ab09c138df37aa83d328f438d
+  newrelic-react-native-agent: 9655b62b3c9bce367f7923c3ccbcfb9960a133b9
   NewRelicAgent: 73d38d76e46dab1517ad4d41c9f6178ad13a5ba9
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RCT-Folly: 8dc08ca5a393b48b1c523ab6220dfdcc0fe000ad
@@ -915,7 +914,7 @@ SPEC CHECKSUMS:
   react-native-background-timer: 4638ae3bee00320753647900b21260b10587b6f7
   react-native-blob-util: f7234c91ad0e3faeee51b3edee80b61553f74993
   react-native-blur: 1d87a4b8feafb857d78a918e3b069e5b68d9d6e4
-  react-native-cameraroll: 2fa20e29a05737b4d968656252619ae78b16bddc
+  react-native-cameraroll: 7f093be46d09af80148abbcd812f2709f9aad301
   react-native-contacts: 9f23a0a9576903468ad885f99d6d19a16bce266b
   react-native-document-picker: f44fee3ea76683f6e79464b39e631a15263c35db
   react-native-flipper-performance-plugin: 89b34a4e97751839d38968c26286670b5b5c1bbf
@@ -945,8 +944,8 @@ SPEC CHECKSUMS:
   ReactCommon: 71ca4c5f9217a6f423bc24ed4ab1255ae8381ead
   ReactNativeLocalization: 79b100588f6d7a68852b982ccbe57e329e8bb5a7
   RNCAsyncStorage: 24e389fea98b1231212f8e5de4e7d306c92f1b53
-  RNCClipboard: 47593431a9e763a71950798683b28f691f16b98d
-  RNCPicker: f89d06ded677f77224839bccc1ca18611948e54c
+  RNCClipboard: e1d17c9d093d8129ef50b39b63a17a0e8ccd0ade
+  RNCPicker: 124b4fb5859ba1a3fd53a91e16d1e7a0fc016e59
   RNDeviceInfo: 98bb51ba1519cd3f19f14e7236b5bb1c312c780f
   RNExitApp: 4432b9b7cc5ccec9f91c94e507849891282befd4
   RNFBApp: d2d07dce819b09f17926db738e167feefcc4914f
@@ -957,7 +956,7 @@ SPEC CHECKSUMS:
   RNNotifee: 271cfeb505183d2cd1b858c14c3968b6ca30a642
   RNPermissions: d604b009e9d97ae84d006c255cc6b646c7fdbdf1
   RNReanimated: e49c7c6712a7896bc33b0fb9ebb5661913c93329
-  RNScreens: b54f42b7f589b91fa245c598d2e0b84338c8f227
+  RNScreens: 3139e3291595a8f61e09f1348b8c1f89ed3fdfd2
   RNShare: 694e19d7f74ac4c04de3a8af0649e9ccc03bd8b1
   RNSVG: 67c430ac7a54043cac37f6bd7bc94f8e22d8a64a
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
