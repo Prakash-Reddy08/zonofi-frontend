@@ -14,6 +14,7 @@ import {
   TreeFilterKeys,
   updateMobileFiltersByScreen,
   clearMobileAppliedFiltersByScreen,
+  getSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -54,6 +55,7 @@ export const CampaignProductScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId);
+  const productSelectedIds = useAppSelector(getSelectedIds);
   const { channelName } = channel || {};
   const { createCampaignViaTemplate, isLoading: addProductLoading } =
     useNewCreateCampaignApi();
@@ -331,20 +333,16 @@ export const CampaignProductScreen: React.FC<
           />
         </View>
       ) : (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-            globalStyles.posBottom12,
-          ]}
-        >
-          <GradientButton
-            onPress={onContinuePress}
-            text={Strings.NEXT}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={false}
-            isLoading={false}
+        <View style={[globalStyles.pB16]}>
+          <NextActionButton
+            rightActionText={Strings.NEXT}
+            leftText={`${getMetricValue(productSelectedIds?.length)} ${
+              productSelectedIds?.length > 1
+                ? Strings.PRODUCTS_SELECTED
+                : Strings.PRODUCT_SELECTED
+            }`}
+            onNextActionPress={onContinuePress}
+            showLoader={false}
           />
         </View>
       )}

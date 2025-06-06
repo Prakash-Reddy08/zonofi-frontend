@@ -11,6 +11,7 @@ import {
   useRemoveCustomerFromCampaignMutation,
   getWorkspaceId,
   AllContactsData,
+  getBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -45,11 +46,15 @@ export const CampaignCustomerScreen: React.FC<
   const { channelName } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId);
+  const customerSelectedIds = useAppSelector(getBuyerSelectedIds);
+
   const onGoBack = () => {
     navigation.goBack();
   };
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
-  const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>([]);
+  const [localSelectedCustomerIds, setLocalSelectedCustomerIds] = useState<
+    string[]
+  >([]);
 
   const { createCampaignViaTemplate, isLoading: addCustomerLaoding } =
     useNewCreateCampaignApi();
@@ -83,7 +88,7 @@ export const CampaignCustomerScreen: React.FC<
   };
 
   const onAddPress = () => {
-    setSelectedCustomerIds([]);
+    setLocalSelectedCustomerIds([]);
     addCustomerModalRef.current?.present();
   };
 
@@ -104,7 +109,7 @@ export const CampaignCustomerScreen: React.FC<
     resetPageNo();
     addCustomerModalRef.current?.close();
     fetchCampaignCustomerApiCall(campaignId);
-    setSelectedCustomerIds([]);
+    setLocalSelectedCustomerIds([]);
     dispatch(
       showToast({
         type: ErrorVariants.SUCCESS,
@@ -128,7 +133,7 @@ export const CampaignCustomerScreen: React.FC<
 
   const onCustomerPressFromModal = (id: string | string[]) => {
     if (Array.isArray(id)) {
-      setSelectedCustomerIds((prevSelectedIds) => {
+      setLocalSelectedCustomerIds((prevSelectedIds) => {
         const newSelectedIds = [...prevSelectedIds];
         id.forEach((customerId) => {
           if (newSelectedIds.includes(customerId)) {
@@ -140,7 +145,7 @@ export const CampaignCustomerScreen: React.FC<
         return newSelectedIds;
       });
     } else {
-      setSelectedCustomerIds((prevSelectedIds) => {
+      setLocalSelectedCustomerIds((prevSelectedIds) => {
         if (prevSelectedIds.includes(id)) {
           return prevSelectedIds.filter((customerId) => customerId !== id);
         } else {
@@ -213,7 +218,7 @@ export const CampaignCustomerScreen: React.FC<
             checkMode="both"
             showSelection={true}
             onCustomerEditPress={(id) => onCustomerPressFromModal(id)}
-            selectedCustomerIds={selectedCustomerIds}
+            selectedCustomerIds={localSelectedCustomerIds}
           />
         ) : (
           <View style={[globalStyles.mH16, globalStyles.mT14]}>
@@ -262,48 +267,44 @@ export const CampaignCustomerScreen: React.FC<
           </View>
         )}
       </View>
-      {selectedCustomerIds?.length > 0 ? (
+      {localSelectedCustomerIds?.length > 0 ? (
         <View style={[globalStyles.pB16]}>
           <NextActionButton
             rightActionText={Strings.DELETE}
-            leftText={`${getMetricValue(selectedCustomerIds?.length)} ${
-              selectedCustomerIds?.length > 1
-                ? 'Customers Selected'
-                : 'Customer Selected'
+            leftText={`${getMetricValue(localSelectedCustomerIds?.length)} ${
+              localSelectedCustomerIds?.length > 1
+                ? Strings.CUSTOMERS_SELECTED
+                : Strings.CUSTOMER_SELECTED
             }`}
-            onNextActionPress={() => onRemovePress(selectedCustomerIds)}
+            onNextActionPress={() => onRemovePress(localSelectedCustomerIds)}
             showLoader={removeCustomerFromCampaignResponse.isLoading}
           />
         </View>
       ) : (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-            globalStyles.posBottom12,
-          ]}
-        >
-          <GradientButton
-            onPress={onContinuePress}
-            text={Strings.NEXT}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={false}
-            isLoading={false}
+        <View style={[globalStyles.pB16]}>
+          <NextActionButton
+            rightActionText={Strings.NEXT}
+            leftText={`${getMetricValue(customerSelectedIds?.length)} ${
+              customerSelectedIds?.length > 1
+                ? Strings.CUSTOMERS_SELECTED
+                : Strings.CUSTOMER_SELECTED
+            }`}
+            onNextActionPress={onContinuePress}
+            showLoader={false}
           />
         </View>
       )}
       <AddCampaignCustomerModal
         ref={addCustomerModalRef}
         closeModal={() => {
-          setSelectedCustomerIds([]);
+          setLocalSelectedCustomerIds([]);
           addCustomerModalRef.current?.close();
         }}
         onAddCampaignCustomer={(ids) => onAddCampaignCustomerPress(ids)}
         showLoader={addCustomerLaoding}
-        selectedCustomerIds={selectedCustomerIds}
+        selectedCustomerIds={localSelectedCustomerIds}
         onCustomerPress={(item) => onCustomerPressFromModal(item?.id)}
-        onClearAllPress={() => setSelectedCustomerIds([])}
+        onClearAllPress={() => setLocalSelectedCustomerIds([])}
       />
     </ScreenWrapper>
   );

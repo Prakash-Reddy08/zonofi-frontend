@@ -1127,5 +1127,7 @@
   "ACCEPTED": "Accepted",
   "CURRENT_LOCATION": "Use Current Location",
   "COMPANY_NAME": "Company Name",
-  "USE_MY_CURRENT_LOCATION": "Use my current Location"
+  "USE_MY_CURRENT_LOCATION": "Use my current Location",
+  "CUSTOMERS_SELECTED": "Customers Selected",
+  "CUSTOMER_SELECTED": "Customer Selected"
 }
