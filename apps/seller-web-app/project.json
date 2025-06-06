@@ -51,7 +51,13 @@
       "executor": "@nx/react:module-federation-dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "port": 4200
+        "port": 4200,
+        "devRemotes": ["commerce-web-app"],
+        "skipRemotes": [
+          "comms-web-app",
+          "super-admin-web-app",
+          "support-web-app"
+        ]
       },
       "configurations": {
         "production": {
@@ -99,6 +105,5 @@
       }
     }
   },
-  "tags": [],
-  "implicitDependencies": []
+  "tags": []
 }

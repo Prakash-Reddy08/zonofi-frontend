@@ -6,8 +6,6 @@ import { loadRemoteComponent } from '../../../utils/load-remote-component';
 const RemoteApp = React.lazy(() =>
   loadRemoteComponent({
     remoteName: 'comms-web-app',
-    remoteEntry: 'https://d2cw6sl2ssxnsz.cloudfront.net/remoteEntry.js',
-    exposedModule: './Module',
   })
 );
 

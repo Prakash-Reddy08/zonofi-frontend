@@ -7,8 +7,6 @@ import { loadRemoteComponent } from '../../../utils/load-remote-component';
 const RemoteApp = React.lazy(() =>
   loadRemoteComponent({
     remoteName: 'commerce-web-app',
-    remoteEntry: 'https://d1zdrwk5cl2yz4.cloudfront.net/remoteEntry.js',
-    exposedModule: './Module',
   })
 );
 

@@ -1,14 +1,13 @@
 import { loadRemoteEntry } from './load-remote-entry';
+import remotes from '../../remotes-map.json';
 
 export async function loadRemoteComponent<T = any>({
   remoteName,
-  remoteEntry,
-  exposedModule,
 }: {
   remoteName: string;
-  remoteEntry: string;
-  exposedModule: string;
 }): Promise<{ default: T }> {
+  const exposedModule = './Module';
+  const remoteEntry = remotes[remoteName];
   // 1. Dynamically load remote entry script
   await loadRemoteEntry(remoteEntry, remoteName);
 
