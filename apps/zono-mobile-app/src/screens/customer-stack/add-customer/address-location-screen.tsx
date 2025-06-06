@@ -114,7 +114,7 @@ export const AddressLocationScreen: React.FC<
               latitude: locationState.latitude,
               longitude: locationState.longitude,
             }}
-            icon={PNGS.CurrentLocation as ImageURISource}
+            image={PNGS.CurrentLocation as ImageURISource}
             title={Strings.YOUR_LOCATION}
           />
           <Circle

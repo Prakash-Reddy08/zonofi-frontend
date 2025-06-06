@@ -16,12 +16,15 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  DynamicSegmentRule
 } from '@zonofi/seller-rtk-store';
+import { v4 as uuidv4 } from 'uuid';
 import { useReactTableCell } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { customersConfig } from '../../config/customers';
+import { DropResult } from 'react-beautiful-dnd';
 
 const segmentDetailsInitialState = {
   name: '',
@@ -136,6 +139,7 @@ export const useSegmentDetails = () => {
     } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
       onChange('segmentRules', [
         {
+          id: uuidv4(),
           metricId: '',
           metricPeriod: '',
           operator: '',
@@ -521,6 +525,24 @@ export const useSegmentDetails = () => {
       !_.isEmpty(item?.operator)
   );
 
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+
+    const reorderedRules = Array.from(segmentDetailsState?.segmentRules);
+
+    const groupOperators = reorderedRules.map((rule) => rule.groupOperator);
+  
+    const [removed] = reorderedRules.splice(result.source.index, 1);
+    reorderedRules.splice(result.destination.index, 0, removed);
+  
+    const updatedRules = reorderedRules.map((rule, index) => ({
+      ...rule,
+      groupOperator: groupOperators[index],
+    }));
+    onChange('segmentRules', updatedRules);
+  };
+
+
   return {
     fromSegmentCreation,
     onChange,
@@ -548,5 +570,6 @@ export const useSegmentDetails = () => {
     applyFilters,
     segmentFilterdCustomerData,
     applyFilterButttonStatus,
+    handleDragEnd
   };
 };

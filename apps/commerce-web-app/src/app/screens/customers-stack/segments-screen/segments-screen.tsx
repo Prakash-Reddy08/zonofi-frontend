@@ -26,6 +26,7 @@ import {
   TexWithTruncate,
   Tooltip,
   WarningModal,
+  globalStyles,
 } from '@zonofi/shared';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
@@ -181,7 +182,13 @@ export const SegmentsScreen: React.FC = () => {
 
   return (
     <div className="dynamic-segments-screen">
-      <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
+      <div
+        style={{
+          ...globalStyles.pR12,
+          ...globalStyles.pL12,
+          boxSizing: 'border-box',
+        }}
+      >
         <CustomHeader
           left={['newTabs']}
           right={[

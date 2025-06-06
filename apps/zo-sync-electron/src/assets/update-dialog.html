@@ -13,7 +13,7 @@
 
         .taskbar {
             height: 32px;
-            background-color: #f0f0f0;
+            background-color: #bfbfbf;
             border-bottom: 1px solid #e0e0e0;
             display: flex;
             align-items: center;
@@ -62,7 +62,7 @@
 
         .taskbar-button.close:hover {
             background-color: #e81123;
-            color: white;
+            color: #161515;
         }
 
         .content {
@@ -95,6 +95,13 @@
         .download-button:hover {
             background-color: #4CAF50;
         }
+
+        .dialog-container {
+            position: relative;
+            z-index: 2;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
     </style>
 </head>
 <body>
@@ -104,7 +111,6 @@
             <span class="taskbar-title">ZoSync</span>
         </div>
         <div class="taskbar-buttons">
-            <button class="taskbar-button minimize" onclick="minimizeWindow()">&#x2212;</button>
             <button class="taskbar-button close" onclick="closeWindow()">&#x2715;</button>
         </div>
     </div>
@@ -116,6 +122,27 @@
 
     <script>
         const { ipcRenderer } = require('electron');
+
+        // Create audio element for pop sound
+        const popSound = new Audio();
+        popSound.src = '../assets/pop.mp3';
+
+        const frozenOverlay = document.getElementById('frozenOverlay');
+        const dialogContent = document.getElementById('dialogContent');
+
+        // Only play sound when clicking the overlay
+        frozenOverlay.addEventListener('click', (e) => {
+            // Prevent event from bubbling to dialog
+            e.stopPropagation();
+            
+            // Play pop sound
+            popSound.play().catch(err => console.log('Error playing sound:', err));
+        });
+
+        // Prevent sound when clicking the dialog itself
+        dialogContent.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
 
         function minimizeWindow() {
             ipcRenderer.send('minimize-update-dialog');
