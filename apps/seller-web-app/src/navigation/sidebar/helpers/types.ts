@@ -31,6 +31,7 @@ export interface SecondarySidebarItem {
 type SalesItemsKeys =
   | 'threads'
   | 'campaigns'
+  | 'ai-agent'
   | 'customers'
   | 'products'
   | 'orders'
@@ -59,7 +60,6 @@ type SettingsMenuKey =
   | 'account'
   | 'myTeam'
   | 'whatsApp'
-  | 'bots'
   | 'import'
   | 'cfa'
   | 'divisions'
