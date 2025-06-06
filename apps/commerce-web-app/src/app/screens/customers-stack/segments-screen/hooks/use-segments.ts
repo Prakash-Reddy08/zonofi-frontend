@@ -7,15 +7,20 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
+  useDeleteSegmentMutation,
+  getActionToastData,
+  updateActionToastData,
+  dispatch,
+  MultiToastType
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
-import {
-  useLazyGetAllSegmentsQuery,
-} from '@zonofi/seller-rtk-store';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useLazyGetAllSegmentsQuery } from '@zonofi/seller-rtk-store';
 import { segmentsConfig } from '../../config/segments';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import _ from 'lodash';
+import { convertUTCtoISTISOString } from '@zonofi/common';
 
 interface SegmentsHookProps {}
 
@@ -40,11 +45,20 @@ export const useSegments = () => {
   const navigate = useNavigate();
 
   const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllSegmentsQuery();
+  const [deleteSegment, deleteSegmentResponse] = useDeleteSegmentMutation();
+  const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const actionToastData = useAppSelector(getActionToastData);
 
   const dateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.SEGMENT_LIST)
   );
-
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -76,20 +90,17 @@ export const useSegments = () => {
     fetchSegmentList();
   }, [dateSelectionRange, pageNo, pageSize]);
 
-
   const onClearSearch = () => {
     fetchSegmentList();
-  }
+  };
 
   const goToCustomers = () => {
-     navigateFunctions.navigateToCustomers();
+    navigateFunctions.navigateToCustomers();
   };
 
   const goToCreateSegment = () => {
     navigateFunctions.navigateToCreateSegment();
   };
-
-
 
   useEffect(() => {
     if (getAllSegmentsResponse?.isSuccess && getAllSegmentsResponse?.data) {
@@ -100,14 +111,59 @@ export const useSegments = () => {
   }, [getAllSegmentsResponse]);
 
 
+  useEffect(() => {
+    if (deleteSegmentResponse?.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Segment Deleted!',
+          description: 'The segment has been successfully deleted',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      fetchSegmentList()
+    }
+  },[deleteSegmentResponse])
+
   const segementsData = {
     data: getAllSegmentsResponse?.data?.segments,
-    isLoading: getAllSegmentsResponse?.isFetching || getAllSegmentsResponse?.isLoading,
-    isError: getAllSegmentsResponse?.isError
+    isLoading:
+      getAllSegmentsResponse?.isFetching || getAllSegmentsResponse?.isLoading,
+    isError: getAllSegmentsResponse?.isError,
   };
+  const timeLeftforRefresh = useMemo(() => {
+    const LastRefreshedAt = getAllSegmentsResponse?.data?.segments?.filter(
+      (x) => !_.isNull(x?.segmentLastRefreshedAt)
+    )[0]?.segmentLastRefreshedAt;
+    const currentDatewithTime = new Date();
+    const lastRefreshedDate = new Date(convertUTCtoISTISOString(LastRefreshedAt));
+    const nextRefreshedAt = new Date(
+      lastRefreshedDate.getTime() + 12 * 60 * 60 * 1000
+    );
+    const timeLeftForRefresh =
+      nextRefreshedAt.getTime() - currentDatewithTime.getTime();
+    if (timeLeftForRefresh <= 0) {
+      return 'The next refresh is scheduled soon.';
+    } else {
+      const hours = Math.floor(timeLeftForRefresh / (1000 * 60 * 60));
+      const minutes = Math.floor(
+        (timeLeftForRefresh % (1000 * 60 * 60)) / (1000 * 60)
+      );
+      return `The next refresh is scheduled in ${hours} hours and ${minutes} minutes.`;
+    }
+  }, [getAllSegmentsResponse]);
 
+  const updatedConfig = segmentsConfig;
+  updatedConfig.refreshedOn = {
+    ...updatedConfig.refreshedOn,
+    headerExtra: {
+      type: 'info',
+      details: timeLeftforRefresh,
+      title: '',
+    },
+  };
   const columns = useReactTableCell(
-    segmentsConfig,
+    updatedConfig,
     () => {},
     '',
     () => {},
@@ -115,13 +171,18 @@ export const useSegments = () => {
     () => {}
   );
 
-
+  const onDeleteSegment = (segmentId: string) => {
+    deleteSegment({
+      sellerWorkspaceId: workspaceId,
+      segmentId: segmentId
+    })
+  }
+ 
   useEffect(() => {
     if (selectedTab === 0) {
-      goToCustomers()
+      goToCustomers();
     }
-  },[selectedTab])
-
+  }, [selectedTab]);
 
   return {
     tabs,
@@ -143,11 +204,17 @@ export const useSegments = () => {
     segementsData,
     onClearSearch,
     columns,
-    openCalender, 
+    openCalender,
     setOpenCalender,
     dateSelectionRange,
     goToCreateSegment,
     isSearchEntered: searchText?.length > 0,
-    navigate
+    navigate,
+    onDeleteSegment,
+    showSuccessModal, 
+    setShowSuccessModal,
+    actionToastData,
+    warningModal, 
+    setWarningModal
   };
 };

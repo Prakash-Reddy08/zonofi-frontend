@@ -1,11 +1,159 @@
 import { autoUpdater } from 'electron-updater';
-import { app, dialog } from 'electron';
+import { app, dialog, BrowserWindow, ipcMain } from 'electron';
 import { environment } from '../../environments/environment';
 import log from 'electron-log';
 import * as path from 'path';
 import * as fs from 'fs';
+import App from '../../app/app';
 
 export default class UpdateEvents {
+  private static progressWindow: BrowserWindow | null = null;
+  private static updateDialog: BrowserWindow | null = null;
+
+  static setMainWindow(window: BrowserWindow) {
+    log.info('Setting main window in UpdateEvents');
+    App.mainWindow = window;
+    log.info(
+      'Main window set:',
+      App.mainWindow ? 'Window exists' : 'Window is null'
+    );
+  }
+
+  private static showUpdateDialog(): Promise<boolean> {
+    return new Promise((resolve) => {
+      const mainWindow = App.mainWindow;
+      if (!mainWindow) {
+        log.error('Main window not found when trying to show update dialog');
+        resolve(false);
+        return;
+      }
+
+      this.updateDialog = new BrowserWindow({
+        width: 400,
+        height: 200,
+        frame: false,
+        resizable: false,
+        show: false,
+        modal: true,
+        parent: mainWindow,
+        skipTaskbar: false,
+        webPreferences: {
+          nodeIntegration: true,
+          contextIsolation: false,
+          preload: path.join(__dirname, '..', 'preload.js'),
+        },
+        icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+        title: 'Update Available',
+      });
+
+      this.updateDialog.loadFile(
+        path.join(__dirname, 'assets', 'update-dialog.html')
+      );
+
+      // Handle minimize
+      const minimizeHandler = () => {
+        if (this.updateDialog) {
+          this.updateDialog.minimize();
+        }
+        if (mainWindow) {
+          mainWindow.minimize();
+        }
+      };
+
+      // Handle close
+      const closeHandler = () => {
+        if (this.updateDialog) {
+          this.updateDialog.destroy();
+        }
+        if (mainWindow) {
+          mainWindow.destroy();
+        }
+        app.exit(0);
+      };
+
+      // Handle download
+      const downloadHandler = () => {
+        if (this.updateDialog) {
+          this.updateDialog.close();
+        }
+        resolve(true);
+      };
+
+      // IPC listeners
+      ipcMain.on('minimize-update-dialog', minimizeHandler);
+      ipcMain.on('close-update-dialog', closeHandler);
+      ipcMain.on('start-download', downloadHandler);
+
+      // Restore syncing
+      this.updateDialog.on('restore', () => {
+        mainWindow?.restore();
+      });
+
+      mainWindow.on('restore', () => {
+        this.updateDialog?.restore();
+      });
+
+      this.updateDialog.once('ready-to-show', () => {
+        if (this.updateDialog) {
+          // Center dialog relative to main window
+          const bounds = mainWindow.getBounds();
+          const dialogBounds = this.updateDialog.getBounds();
+          this.updateDialog.setPosition(
+            bounds.x + (bounds.width - dialogBounds.width) / 2,
+            bounds.y + (bounds.height - dialogBounds.height) / 2
+          );
+          this.updateDialog.show();
+        }
+      });
+
+      this.updateDialog.on('closed', () => {
+        ipcMain.removeListener('minimize-update-dialog', minimizeHandler);
+        ipcMain.removeListener('close-update-dialog', closeHandler);
+        ipcMain.removeListener('start-download', downloadHandler);
+        this.updateDialog = null;
+      });
+    });
+  }
+
+  private static showProgressDialog(percent: number): void {
+    if (this.progressWindow) {
+      this.progressWindow.webContents.send('update-progress', percent);
+      return;
+    }
+
+    this.progressWindow = new BrowserWindow({
+      width: 400,
+      height: 200,
+      frame: false,
+      resizable: false,
+      show: false,
+      skipTaskbar: true,
+      webPreferences: {
+        nodeIntegration: true,
+        contextIsolation: false,
+      },
+      icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+      title: 'ZoSync',
+    });
+
+    this.progressWindow.loadFile(
+      path.join(__dirname, 'assets', 'update-progress.html')
+    );
+
+    this.progressWindow.once('ready-to-show', () => {
+      if (this.progressWindow) {
+        this.progressWindow.show();
+      }
+    });
+  }
+
+  private static closeProgressWindow(): void {
+    if (this.progressWindow) {
+      this.progressWindow.close();
+      this.progressWindow = null;
+    }
+  }
+
   static async clearPendingUpdateCacheIfPresent() {
     try {
       const appDataLocalPath = path.join(app.getPath('appData'), '..', 'Local');
@@ -53,39 +201,23 @@ export default class UpdateEvents {
 
   static async initAutoUpdateService() {
     try {
-      console.log('inside the autoUpdate');
-
-      // Clear update cache if exists and wait for it to complete
-      await this.clearPendingUpdateCacheIfPresent();
-
       // Configure auto updater
       autoUpdater.autoDownload = false;
       autoUpdater.autoInstallOnAppQuit = true;
       autoUpdater.allowDowngrade = true;
       autoUpdater.allowPrerelease = false;
-
-      // Set logging to true for debugging
       autoUpdater.logger = log;
       log.transports.file.level = 'debug';
 
       // Log current version and update URL
       const currentVersion = app.getVersion();
-      console.log('currentVersion', currentVersion);
       log.info('Current app version:', currentVersion);
       log.info('Update URL:', autoUpdater.getFeedURL());
 
       // Check for updates when the app starts
       log.info('Starting update check...');
       try {
-        log.info('Starting update check...');
-        console.log('checking for updates');
-        const feedURL = autoUpdater.getFeedURL();
-        console.log('feedURL', feedURL);
-        log.info('Checking updates from:', feedURL);
-        console.log('checking updates from:', feedURL);
-
         await autoUpdater.checkForUpdates().catch((err) => {
-          console.log('inside the update check error');
           log.error('Error checking for updates:', err);
           dialog.showErrorBox(
             'Update Error',
@@ -101,70 +233,119 @@ export default class UpdateEvents {
   }
 
   static initUpdateEvents() {
-    console.log('');
     try {
+      log.info('Initializing update events');
+
       autoUpdater.on('checking-for-update', () => {
         log.info('Checking for updates...');
       });
-      console.log('Inside the dialog');
 
-      autoUpdater.on('update-available', (info) => {
+      autoUpdater.on('update-available', async (info) => {
         log.info('Update available:', info);
-        dialog
-          .showMessageBox({
-            type: 'info',
-            title: 'Update Available',
-            message: 'A new version of ZoSync is available.',
-            detail: `Version ${info.version} is ready to download. Would you like to download it now?`,
-            buttons: ['Download', 'Later'],
-            defaultId: 0,
-            cancelId: 1,
-          })
-          .then((result) => {
-            if (result.response === 0) {
-              log.info('User chose to download update');
-              autoUpdater.downloadUpdate();
-            } else {
-              log.info('User chose to download later');
-            }
-          });
+
+        // Add a delay to ensure app is fully loaded
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+
+        const shouldDownload = await this.showUpdateDialog();
+
+        if (shouldDownload) {
+          log.info('User chose to download update');
+          await this.clearPendingUpdateCacheIfPresent();
+          // Clear any pending update cache before starting download
+          autoUpdater.downloadUpdate();
+        } else {
+          log.info('User cancelled update');
+          // Show main window if update was cancelled
+          if (App.mainWindow) {
+            App.mainWindow.show();
+          }
+        }
       });
 
       autoUpdater.on('update-not-available', (info) => {
         log.info('No updates available:', info);
-        console.log('No updates available:');
       });
 
       autoUpdater.on('download-progress', (progressObj) => {
         log.info(`Download progress: ${progressObj.percent}%`);
-        console.log('Download in progress:');
+        this.showProgressDialog(progressObj.percent);
       });
 
-      autoUpdater.on('update-downloaded', (info) => {
+      autoUpdater.on('update-downloaded', async (info) => {
         log.info('Update downloaded:', info);
-        dialog
-          .showMessageBox({
-            type: 'info',
-            title: 'Update Ready',
-            message:
-              'A new version has been downloaded. Click Restart to install the update.',
-            detail: `New version: ${info.version}`,
-            buttons: ['Restart'],
-            defaultId: 0,
-            cancelId: 0,
-          })
-          .then(() => {
-            log.info('User clicked Restart to install update');
-            autoUpdater.quitAndInstall(true, true);
+        this.closeProgressWindow();
+
+        // Add a small delay before installation
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        // Close all windows before installation
+        if (this.updateDialog) {
+          this.updateDialog.destroy();
+        }
+        if (this.progressWindow) {
+          this.progressWindow.destroy();
+        }
+
+        // Don't destroy main window, just hide it
+        if (App.mainWindow) {
+          App.mainWindow.hide();
+        }
+
+        // Create and show success dialog
+        const successWindow = new BrowserWindow({
+          width: 400,
+          height: 200,
+          frame: false,
+          resizable: false,
+          show: false,
+          webPreferences: {
+            nodeIntegration: true,
+            contextIsolation: false,
+          },
+          icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+          title: 'Update Success',
+        });
+
+        // Wait for the window to be ready
+        await new Promise<void>((resolve) => {
+          successWindow.loadFile(
+            path.join(__dirname, 'assets', 'update-success.html')
+          );
+
+          successWindow.once('ready-to-show', () => {
+            successWindow.show();
+            successWindow.center();
+            // Add a small delay to ensure the window is visible
+            setTimeout(resolve, 500);
           });
+        });
+
+        // Automatically quit and install
+        log.info('Installing update...');
+        try {
+          // Use quitAndInstall with silent=true and force=true
+          autoUpdater.quitAndInstall(true, true);
+        } catch (error) {
+          log.error('Error during installation:', error);
+          dialog.showErrorBox(
+            'Installation Error',
+            'Failed to install update. Please try running the installer again.'
+          );
+          app.exit(1);
+        }
       });
 
       autoUpdater.on('error', (err) => {
         log.error('Error in auto-updater:', err);
+        this.closeProgressWindow();
         dialog.showErrorBox(
           'Update Error',
           `An error occurred while checking for updates: ${err.message}`
         );
+        // Show main window if update fails
+        if (App.mainWindow) {
+          App.mainWindow.show();
+        }
       });
     } catch (error) {
       log.error('Error in initUpdateEvents:', error);

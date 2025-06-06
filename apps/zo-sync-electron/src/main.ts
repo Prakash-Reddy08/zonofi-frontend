@@ -75,7 +75,7 @@ export default class Main {
   static setupTray() {
     if (this.tray && !this.tray.isDestroyed()) return;
 
-    const trayIconPath = path.join(__dirname, 'assets', 'favicon.png');
+    const trayIconPath = path.join(__dirname, 'assets', 'favicon.ico');
     console.log('iconpath', trayIconPath);
     console.log('Setting up tray');
 

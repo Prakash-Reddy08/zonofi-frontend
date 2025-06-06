@@ -15,6 +15,7 @@ import {
   GradientButton,
   useDivisionData,
   ScreenWrapper,
+  Divider,
 } from '@zonofi/zono-app';
 
 export const AssignDivisionScreen: React.FC<
@@ -45,6 +46,7 @@ export const AssignDivisionScreen: React.FC<
         onGoBack={onGoBack}
         subHeaderText={subHeaderText}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
       <View style={[globalStyles.flex1, globalStyles.p16]}>
         <Text

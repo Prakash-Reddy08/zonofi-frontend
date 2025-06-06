@@ -230,6 +230,7 @@ import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
 import ScheduleIcon from './svgs/schedule.svg';
 import { ReactComponent as SchedulerIcon } from './svgs/scheduler.svg';
+import { ReactComponent as DownloadHistoryIcon } from './svgs/download-history-icon.svg';
 import Assets from './svgs/assets.svg';
 import Weight from './svgs/weight.svg';
 import Truck from './svgs/truck.svg';
@@ -580,6 +581,7 @@ import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
 import BusinessContact from './pngs/business-contact.png';
 import PersonalContact from './pngs/personal-contact.png';
 import TickDoneCheckGreen from './svgs/tick-done-check-green.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -744,6 +746,7 @@ export const SHARED_SVGS = {
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
+  DownloadHistoryIcon,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
   EditPencilIconWhiteComp: EditPencilIconWhiteComp,
