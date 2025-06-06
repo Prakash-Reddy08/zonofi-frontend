@@ -95,21 +95,23 @@ export interface MetricsData {
   availableTimePeriods: string[];
 }
 
+export interface DynamicSegmentRule {
+  id?: string;
+  metricId: string;
+  metricName: string;
+  metricPeriod?: string;
+  valueFrom?: string;
+  valueTo?: string;
+  operator: string;
+  metricValue: string;
+  sequence: number;
+  groupOperator: string;
+}
+
 export interface DynamicSegmentState {
   name: string;
   description: string;
-  segmentRules: {
-    id?: string;
-    metricId: string;
-    metricName: string;
-    metricPeriod?: string;
-    valueFrom?: string;
-    valueTo?: string;
-    operator: string;
-    metricValue: string;
-    sequence: number;
-    groupOperator: string;
-  }[];
+  segmentRules: DynamicSegmentRule[];
 }
 
 export interface GetSegmentCustomersRequest {

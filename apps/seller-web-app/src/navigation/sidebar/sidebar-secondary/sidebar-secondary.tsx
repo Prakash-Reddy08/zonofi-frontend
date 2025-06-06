@@ -77,7 +77,7 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
         email: userData?.email,
         name: userData?.firstName + ' ' + userData?.lastName,
         sellerWorkspaceId: workspaceId,
-       } );
+      });
     }
 
     if (isString(path)) {
@@ -114,9 +114,7 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
                   </div>
                 );
               })}
-              {index !== sidebarItems.length - 1 && (
-                <div className="items-divider" />
-              )}
+              {index !== items.length - 1 && <div className="items-divider" />}
             </React.Fragment>
           );
         })}
