@@ -156,7 +156,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             {actionButtonOptions.options.map((option) => (
               <GetString
                 text={option.text}
-                icon={option.icon}
+                Icon={option.icon}
                 onClick={() => {
                   option.onClick();
                   setOpenAction(false);

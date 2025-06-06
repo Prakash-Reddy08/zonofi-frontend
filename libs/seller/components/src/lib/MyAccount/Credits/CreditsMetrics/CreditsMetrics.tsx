@@ -6,6 +6,7 @@ import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ZoTooltip } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface ICreditsMetricsProps {
   billingSummary: GetBillingSummaryResponse;
@@ -23,56 +24,60 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
   props
 ) => {
   const { billingSummary, setIsTopUpModalOpen } = props;
-  const [metricsList, setMetricsList] = React.useState<Metric[]>([
-    {
-      title: 'Utiltiy Usage',
-      amount: Number(
-        billingSummary?.consumptionReport?.total_utility_conversation_charge ??
-          '0'
-      ),
-      message: '0.12',
-      color: '#8C3CFF',
-      count:
-        billingSummary?.consumptionReport?.total_utility_conversation_count,
-    },
-    {
-      title: 'Marketing Usage',
-      amount: Number(
-        billingSummary?.consumptionReport
-          ?.total_marketing_conversation_charge ?? '0'
-      ),
-      message: '0.88',
-      color: '#2ABB7F',
+  const metricsList = React.useMemo<Metric[]>(
+    () => [
+      {
+        title: 'Utiltiy Usage',
+        amount: Number(
+          billingSummary?.consumptionReport
+            ?.total_utility_conversation_charge ?? '0'
+        ),
+        message: '0.12',
+        color: '#8C3CFF',
+        count:
+          billingSummary?.consumptionReport?.total_utility_conversation_count,
+      },
+      {
+        title: 'Marketing Usage',
+        amount: Number(
+          billingSummary?.consumptionReport
+            ?.total_marketing_conversation_charge ?? '0'
+        ),
+        message: '0.88',
+        color: '#2ABB7F',
 
-      count:
-        billingSummary?.consumptionReport?.total_marketing_conversation_count,
-    },
-    {
-      title: 'Order Usage',
-      amount: '-',
-      color: '#FFAB00',
-      message: '',
-      count: 0,
-    },
-    {
-      title: 'Service Usage',
-      amount: Number(
-        billingSummary?.consumptionReport?.total_service_conversation_charge ??
-          '0'
-      ),
-      message: '0.12',
-      color: '#0067FF',
-      count:
-        billingSummary?.consumptionReport?.total_marketing_conversation_count,
-    },
-    {
-      title: 'total',
-      amount: Number(billingSummary?.Balance?.balance ?? '0'),
-      color: '#D9D9D9',
-      count: 0,
-      message: '',
-    },
-  ]);
+        count:
+          billingSummary?.consumptionReport?.total_marketing_conversation_count,
+      },
+      {
+        title: 'Service Usage',
+        amount: Number(
+          billingSummary?.consumptionReport
+            ?.total_service_conversation_charge ?? '0'
+        ),
+        message: 'No Charge',
+        color: '#0067FF',
+        count:
+          billingSummary?.consumptionReport?.total_marketing_conversation_count,
+      },
+      {
+        title: 'Order Usage',
+        amount:
+          -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent ?? 0),
+        color: '#FFAB00',
+        message: billingSummary?.perOrderPrice ?? '20',
+        count: 0,
+      },
+      {
+        title: 'total',
+        amount: Number(billingSummary?.consumptionReport?.total_charge ?? '0'),
+        color: '#D9D9D9',
+        count: 0,
+        message: '',
+      },
+    ],
+    [billingSummary]
+  );
   const [total, setTotal] = React.useState<number>(0);
 
   const getTotalAmount = React.useMemo(() => {
@@ -80,13 +85,15 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       ?.map((item) => Number(item?.amount))
       .filter((value) => !isNaN(value))
       .reduce((sum, value) => sum + value, 0);
-  }, [metricsList]);
+  }, [billingSummary]);
 
   React.useEffect(() => {
     let total = getTotalAmount;
     if (billingSummary?.Balance?.balance > 0) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      total += Number(billingSummary?.Balance?.balance);
+      total +=
+        Number(billingSummary?.Balance?.balance) +
+        Number(billingSummary?.consumptionReport?.total_charge);
     }
     setTotal(total);
   }, [billingSummary]);
@@ -120,7 +127,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
             </ZoTooltip>
           </span>
           <span className="credit-metrics-headers-balance">
-            ₹{billingSummary?.Balance?.balance}
+            {getFormattedAmount(Number(billingSummary?.Balance?.balance))}
           </span>
 
           <Button
@@ -156,10 +163,13 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
                 ></span>
               </span>
               <span className="each-metrics-container-amount">
-                {eachMetric?.amount}
+                ₹{eachMetric?.amount}
               </span>
               <span className="each-metrics-container-message">
-                ₹{eachMetric?.message}/message
+                {eachMetric?.title === 'Service Usage'
+                  ? eachMetric.message
+                  : getFormattedAmount(Number(eachMetric?.message))}
+                /{eachMetric?.title === 'Order Usage' ? 'order' : 'message'}
               </span>
             </div>
           );
@@ -168,54 +178,6 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
     );
   };
 
-  //   return (
-  //     <div
-  //       style={{
-  //         display: 'flex',
-  //         width: '100%',
-  //         justifyContent: 'space-between',
-  //         alignItems: 'center',
-  //       }}
-  //     >
-  //       <div
-  //         style={{
-  //           display: 'flex',
-  //           flexDirection: 'column',
-  //           flex: 1,
-  //           justifyContent: 'space-between',
-  //           alignItems: 'center',
-  //           borderRadius: '8px',
-  //           border: '1px solid #D9D9D9',
-  //           marginRight: '12px',
-  //           padding: '16px',
-  //           boxSizing: 'border-box',
-  //           gap: '24px',
-  //         }}
-  //       >
-  //         {renderMessageMetricHeaders()}
-  //         {renderMessageMetricProgress()}
-  //       </div>
-  //       {/* <div
-  //         style={{
-  //           display: 'flex',
-  //           flexDirection: 'column',
-  //           flex: 1,
-  //           justifyContent: 'space-between',
-  //           alignItems: 'center',
-  //           borderRadius: '8px',
-  //           border: '1px solid #D9D9D9',
-  //           marginRight: '12px',
-  //           padding: '16px',
-  //           boxSizing: 'border-box',
-  //           gap: '24px',
-  //         }}
-  //       >
-  //         {renderOrderMetricHeaders()}
-  //         {renderOrderMetricProgress()}
-  //       </div> */}
-  //     </div>
-  //   );
-  // };
   return (
     <div
       style={{

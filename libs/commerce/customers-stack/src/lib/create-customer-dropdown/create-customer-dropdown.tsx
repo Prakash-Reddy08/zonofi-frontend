@@ -37,6 +37,8 @@ interface CreateCustomerDropdownProps {
   setAssignSegments: React.Dispatch<React.SetStateAction<boolean>>;
   setBulkInvite: React.Dispatch<React.SetStateAction<boolean>>;
   setRemoveSegments: React.Dispatch<React.SetStateAction<boolean>>;
+  openCustomFieldsDrawer: () => void;
+  onClickDownloadHistory: () => void;
 }
 
 export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
@@ -54,6 +56,8 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   setAssignSegments,
   setBulkInvite,
   setRemoveSegments,
+  openCustomFieldsDrawer,
+  onClickDownloadHistory,
 }) => {
   const dropdownRef = useRef(null);
 
@@ -92,11 +96,10 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         <Button
           variant="outlined"
           startIcon={
-            <img
-              src={SHARED_SVGS.AddCircleIconBlue}
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               width={18}
               height={18}
-              alt=""
             />
           }
           endIcon={
@@ -278,6 +281,49 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               Download Customers
             </Text>
           </div>
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              onClickDownloadHistory();
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.DownloadHistoryIcon}
+              colors={{ fill: '#000' }}
+              height={22}
+              width={22}
+              style={{marginLeft: -2}}
+            />
+
+            <div
+              style={{ paddingLeft: 5, fontSize: 16, fontFamily: 'inherit' }}
+            >
+              Download History
+            </div>
+          </div>
+
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              openCustomFieldsDrawer();
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.SettingsIconComponent}
+              width={24}
+              height={24}
+              colors={{
+                fill: '#000000',
+              }}
+              style={{marginLeft: -4}}
+            />
+            <div
+              style={{ paddingLeft: 5, fontSize: 16, fontFamily: 'inherit' }}
+            >
+              Create Custom Fields
+            </div>
+          </div>
+
           <div
             className="create-customer-pop-up-item"
             onClick={() => {

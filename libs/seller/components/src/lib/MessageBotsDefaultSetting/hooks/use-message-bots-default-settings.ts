@@ -52,7 +52,7 @@ export const useMessageBotsDefaultSettings = () => {
   >([]);
   const [enableSettings, setEnableSettings] = useState(false);
   const [logicalOperator, setLogicalOperator] =
-    useState<DefaultBotOperatorEnum | null>(null);
+    useState<DefaultBotOperatorEnum | null>(DefaultBotOperatorEnum.AND);
   const [botName, setBotName] = useState('');
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
@@ -79,7 +79,10 @@ export const useMessageBotsDefaultSettings = () => {
     startDate: null,
     startTime: null,
   });
-
+  const [addedAudienceToastState, setAddedAudienceToastState] = useState({
+    displayToast: false,
+    toastMessage: '',
+  });
   const [recurringData, setRecurringData] = useState<RecurringData>({
     startDate: null,
     startTime: null,
@@ -238,15 +241,19 @@ export const useMessageBotsDefaultSettings = () => {
         recurringData.startDate,
         recurringData.startTime
       );
-      scheduleOptions.recurringType = 'rate';
+      scheduleOptions.recurringType = 'cron';
       scheduleOptions.repeatFrequency = recurringData.repeatEvery;
       if (recurringData.repeatType) {
         scheduleOptions.repeatType = recurringData.repeatType;
       }
       const endDate = formatDateTime(recurringData.endDate, 'YYYY-MM-DD');
-      scheduleOptions.endDate = `${endDate}T00:00:00+05:30`;
-      scheduleOptions.weekDays = recurringData.weekDays;
-      scheduleOptions.triggerOnDay = recurringData.triggerOnDay;
+      scheduleOptions.endDate = endDate ? `${endDate}T00:00:00+05:30` : '';
+      if (recurringData.repeatType !== RateUnit.DAY) {
+        scheduleOptions.weekDays = recurringData.weekDays;
+        scheduleOptions.triggerOnDay = !recurringData.isTriggerOnDay
+          ? recurringData.triggerOnWeekDay
+          : recurringData.triggerOnDay;
+      }
     }
 
     updateBotDetailsAPI({
@@ -319,6 +326,11 @@ export const useMessageBotsDefaultSettings = () => {
       return prev.filter((item) => item.id !== id);
     });
   };
+  const handleRemoveDynamicSegment = (id: string) => {
+    setSelectedDynamicSegments((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
   const handleRemoveCustomer = (id: string) => {
     setSelectedCustomers((prev) => {
       return prev.filter((item) => item.id !== id);
@@ -334,6 +346,16 @@ export const useMessageBotsDefaultSettings = () => {
   }, [botId]);
 
   useEffect(() => {
+    if (!addedAudienceToastState.displayToast) return () => {};
+    const timeout = setTimeout(() => {
+      setAddedAudienceToastState({
+        toastMessage: '',
+        displayToast: false,
+      });
+    }, 2000);
+    return () => clearTimeout(timeout);
+  }, [addedAudienceToastState]);
+  useEffect(() => {
     if (
       !fetchBotDetailsAPIResponse.isFetching &&
       fetchBotDetailsAPIResponse.isSuccess
@@ -348,7 +370,7 @@ export const useMessageBotsDefaultSettings = () => {
       );
       setLogicalOperator(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
-          ?.startCondition?.logicalOperator || null
+          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotName(fetchBotDetailsAPIResponse.data?.data?.[0]?.name);
       if (fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions) {
@@ -479,5 +501,8 @@ export const useMessageBotsDefaultSettings = () => {
     selectedCustomers,
     setSelectedCustomers,
     handleRemoveCustomer,
+    handleRemoveDynamicSegment,
+    addedAudienceToastState,
+    setAddedAudienceToastState,
   };
 };

@@ -1,4 +1,15 @@
 {
-  "typescript.tsdk": "node_modules/typescript/lib",
-  "nxConsole.nxWorkspacePath": ""
+  // "typescript.tsdk": "node_modules/typescript/lib",
+  "nxConsole.nxWorkspacePath": "",
+
+  
+    "editor.quickSuggestions": {
+      "other": true,
+      "comments": false,
+      "strings": true
+    },
+    "editor.suggestOnTriggerCharacters": true,
+    "editor.acceptSuggestionOnEnter": "on",
+    "editor.snippetSuggestions": "inline"
+  
 }

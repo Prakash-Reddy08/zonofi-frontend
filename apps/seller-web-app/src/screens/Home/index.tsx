@@ -24,8 +24,6 @@ import {
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
-// import usertour from 'usertour.js';
-// import usertour from 'usertour.js';
 import { useHome } from './useHome';
 import {
   getTourProgress,

@@ -14,9 +14,13 @@ import { customersSlice } from '../customers';
 import { divisionSlice } from '../division/slice';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
+import { store as signupStore} from './signupStore';
 import autoMergeLevel2 from 'redux-persist/lib/stateReconciler/autoMergeLevel2';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const createDebugger = require('redux-flipper').default;
+// import createDebugger from 'redux-flipper';
+
+
+
 
 const persistConfig = {
   key: 'root',
@@ -33,7 +37,7 @@ const persistConfig = {
     tripSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
-  stateReconciler: autoMergeLevel2, // Merge new state with persisted state
+  // stateReconciler: autoMergeLevel2, // Merge new state with persisted state
   timeout: 10000, // for example, 10 seconds
 };
 
@@ -60,7 +64,7 @@ const pReducer = persistReducer(persistConfig, rootReducer);
 
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 if (__DEV__) {
-  middlewares.push(createDebugger());
+  // middlewares.push(createDebugger());
 }
 
 const reduxStore = configureStore({
@@ -73,7 +77,7 @@ const reduxStore = configureStore({
 });
 
 export const store = reduxStore;
-export type RootState = ReturnType<typeof store.getState>;
+export type RootState = ReturnType<typeof store.getState | typeof signupStore.getState>;
 export const persistor = persistStore(reduxStore);
 export const dispatch = reduxStore?.dispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

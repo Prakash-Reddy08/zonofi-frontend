@@ -148,6 +148,8 @@ const initialState: FiltersState = {
         { id: 'Failed', value: 'Failed', selected: false, eitherOr: true },
       ],
     },
+    [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS]: undefined,
+    [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
@@ -385,11 +387,8 @@ export const filtersSlice = createSlice({
         state.filters.calendarInputItem[action.payload.key] =
           action.payload.value;
       }
-      state.filters = {
-        ...state.filters,
-        calendarInputItem: {
-          [action.payload.key]: action.payload.value,
-        },
+      state.filters.calendarInputItem = {
+        [action.payload.key]: action.payload.value,
       };
     },
     updateAppliedFilters(state) {

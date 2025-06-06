@@ -7,6 +7,7 @@ import {
   matchRoutes,
   useNavigate,
   Location,
+  useSearchParams,
 } from 'react-router-dom';
 import {
   SupportWebApp,
@@ -27,6 +28,11 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   LoggedInUserType,
+  useLazyGetWorkspaceQuery,
+  useLazyGetUserPermissionsQuery,
+  authenticate,
+  onAuthSuccess,
+  getToken,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -50,13 +56,18 @@ import { Layout } from '../layout';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
+  const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const encodedData = searchParams.get('data');
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const token = useAppSelector(getToken);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+  const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
+  const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
 
   useUpdateNavigateMethodsInStore();
   usePubnubListener();
@@ -136,6 +147,12 @@ const AppNavigator: React.FC = () => {
     navigate(ALL_ROUTES.HOME_PAGE.path);
   }
 
+  const callBaseApis = () => {
+    fetchWorkspacesReq();
+    getUserPermissionsReq();
+    navigate(ALL_ROUTES.HOME_PAGE.path);
+  };
+
   useEffect(() => {
     const isOnboardingPath = onboardingRoutes
       .map((route) => route.value)
@@ -153,6 +170,31 @@ const AppNavigator: React.FC = () => {
       });
     }
   }, []);
+
+  useEffect(() => {
+    if (encodedData) {
+      const decodedString = atob(encodedData);
+      const parsedData = JSON.parse(decodedString);
+
+      dispatch(onAuthSuccess(parsedData));
+      dispatch(authenticate());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (fetchWorkspacesRes.isSuccess && fetchWorkspacesRes.data) {
+      if (!_.isEmpty(fetchWorkspacesRes.data)) {
+        dispatch(authenticate());
+        navigate(ALL_ROUTES.HOME_PAGE.path);
+      }
+    }
+  }, [fetchWorkspacesRes]);
+
+  useEffect(() => {
+    if (token && encodedData) {
+      callBaseApis();
+    }
+  }, [token]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);

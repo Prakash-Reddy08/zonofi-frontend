@@ -8,6 +8,7 @@ import {
   EpochScreenType,
   SiftScreenEnum,
   dispatch,
+  updateActionToastDataVisibility,
   updateEpochTimeWithScreen,
 } from '@zonofi/seller-rtk-store';
 import { CreateSegmentDropdown } from '@zonofi/commerce-customers-stack';
@@ -15,16 +16,22 @@ import './segments-screen.scss';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  CustomSvg,
   EmptyViewNew,
+  Hoverable,
   SHARED_PNGS,
   SHARED_SVGS,
+  SuccessModal,
   TableSkeleton,
   TexWithTruncate,
   Tooltip,
+  WarningModal,
 } from '@zonofi/shared';
-import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
+import { GetString, KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
-import { titleTruncate } from '@zonofi/common';
+import { convertUTCtoISTISOString, titleTruncate } from '@zonofi/common';
+import { Button } from '@mui/material';
+import _ from 'lodash';
 
 export const SegmentsScreen: React.FC = () => {
   const {
@@ -53,33 +60,83 @@ export const SegmentsScreen: React.FC = () => {
     dateSelectionRange,
     goToCreateSegment,
     navigate,
+    onDeleteSegment,
+    actionToastData,
+    warningModal,
+    setWarningModal,
   } = useSegments();
+
+  const getSegmentTitle = (name: string, id: string) => (
+    <Hoverable>
+      {(hovered) => (
+        <GetString
+          text={titleTruncate(name, 35)}
+          fontSize={'14px'}
+          onClick={() => {
+            navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
+          }}
+          style={{
+            cursor: 'pointer',
+            ...(hovered
+              ? {
+                  color: '#32A7E8',
+                  textDecoration: 'underline',
+                  textDecorationColor: '#32A7E8',
+                }
+              : {}),
+          }}
+        />
+      )}
+    </Hoverable>
+  );
 
   const getColumnData = () => {
     return segementsData?.data?.map((item, index) => ({
       sNo: startRecord + index,
-      segmentName:
-        item?.name?.length > 17 ? (
-          <Tooltip title={item?.name}>
-            <GetString text={titleTruncate(item?.name, 17)} fontSize={'14px'} />
-          </Tooltip>
-        ) : (
-          item?.name ?? '-'
-        ),
-      description:
-        item?.description?.length > 19 ? (
-          <Tooltip title={item?.description}>
-            <GetString
-              text={titleTruncate(item?.description, 19)}
-              fontSize={'14px'}
-            />
-          </Tooltip>
-        ) : (
-          item?.description ?? '-'
-        ),
-      totalCustomers: item?.customerCount ?? '-',
-      createdOn: moment(item?.createdDate).format('DD/MM/YYYY').toString(),
+      segmentName: (
+        <div>
+          {item?.name?.length > 35 ? (
+            <Tooltip title={item?.name} style={{ zIndex: 99999999999 }}>
+              {getSegmentTitle(item?.name, item.id)}
+            </Tooltip>
+          ) : (
+            getSegmentTitle(item?.name, item.id)
+          )}
+        </div>
+      ),
 
+      description: (
+        <div>
+          {item?.description?.length > 55 ? (
+            <TexWithTruncate
+              title={item?.description}
+              truncateValue={55}
+              fontSize={14}
+            />
+          ) : (
+            <GetString text={item?.description ?? '-'} fontSize={'14px'} />
+          )}
+        </div>
+      ),
+
+      totalCustomers: item?.customerCount ?? '-',
+      createdOn: item?.createdDate
+        ? moment(convertUTCtoISTISOString(item?.createdDate))
+            .format('DD/MM/YYYY')
+            .toString()
+        : '-',
+      updatedOn:
+        item?.updatedDate && !_.isNull(item?.updatedDate)
+          ? moment(convertUTCtoISTISOString(item?.updatedDate))
+              .format('DD/MM/YYYY')
+              .toString()
+          : '-',
+      refreshedOn:
+        item?.segmentLastRefreshedAt && !_.isNull(item?.segmentLastRefreshedAt)
+          ? moment(convertUTCtoISTISOString(item?.segmentLastRefreshedAt))
+              ?.format('DD MMM, hh:mm A')
+              .toString()
+          : '-',
       action: (
         <KebabMenu
           options={[
@@ -87,9 +144,24 @@ export const SegmentsScreen: React.FC = () => {
               icon: SHARED_SVGS.EditPencilBlack,
               text: 'Edit',
               onClick: () => {
-                navigate(
-                  CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(item?.id)
-                );
+                navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
+              },
+              fontColor: 'black',
+            },
+            {
+              icon: SHARED_SVGS.DeleteIconRed,
+              text: 'Delete',
+              onClick: () => {
+                setWarningModal({
+                  open: true,
+                  heading: `Delete Segment`,
+                  description: `Are you sure you want to proceed delete ${item?.name}?`,
+
+                  onClick: () => {
+                    onDeleteSegment(item?.id);
+                  },
+                  varient: 'delete',
+                });
               },
               fontColor: 'black',
             },
@@ -112,7 +184,14 @@ export const SegmentsScreen: React.FC = () => {
       <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
         <CustomHeader
           left={['newTabs']}
-          right={['search', 'calendar', 'break', 'other', 'break', 'pagination']}
+          right={[
+            'search',
+            'calendar',
+            'break',
+            'other',
+            'break',
+            'pagination',
+          ]}
           tabs={{
             setSelectedTab: (e) => {
               setSelectedTab(e);
@@ -129,9 +208,10 @@ export const SegmentsScreen: React.FC = () => {
               lineHeight: '22px',
             },
             tabButtonStyle: {
-              minWidth: '155px',
-              height: '58px'
+              minWidth: '195px',
+              height: '58px',
             },
+            tabHeight: 58,
             changeHoverState: true,
           }}
           pagination={{
@@ -169,8 +249,7 @@ export const SegmentsScreen: React.FC = () => {
             showSearchCard: false,
             isLoading: false,
             showEnterIcon: true,
-            placeholderText:
-              'Search by Customer Name, Customer Code, Mobile Number',
+            placeholderText: 'Search by Segment Name',
           }}
           SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
           extraJSXElements={
@@ -202,7 +281,7 @@ export const SegmentsScreen: React.FC = () => {
               'We couldn’t find any segments matching your search. Try a different keyword.'
             }
             textContainerStyles={{
-              width: '320px',
+              width: '380px',
             }}
             button={null}
           />
@@ -214,16 +293,51 @@ export const SegmentsScreen: React.FC = () => {
               'Create your own segments using pre-filled filters to better understand your customers.'
             }
             textContainerStyles={{
-              width: '320px',
+              width: '380px',
             }}
             button={
-              <ZoButton
-                startIcon={SHARED_SVGS.PlusIcon}
-                onClick={() => {}}
-                type='button'
-                label={'Create'}
-                className="primary-font-semibold"
-              />
+              <div className="create-customer-button">
+                <Button
+                  startIcon={
+                    <CustomSvg
+                      svg={SHARED_SVGS.plusIconComponent}
+                      height={14}
+                      width={14}
+                      colors={{
+                        fill: '#fff',
+                      }}
+                    />
+                  }
+                  onClick={() => {
+                    goToCreateSegment();
+                  }}
+                  sx={{
+                    color: '#fff',
+                    textTransform: 'none',
+                    backgroundColor: '#32A7E8',
+                    borderColor: 'transparent',
+                    padding: '12px 16px',
+                    '&:hover': {
+                      backgroundColor: '#32A7E8',
+                      borderColor: 'transparent',
+                    },
+                    fontSize: {
+                      xs: 14,
+                      sm: 14,
+                      md: 14,
+                      lg: 14,
+                      xl: 16,
+                    },
+                  }}
+                >
+                  <GetString
+                    text="Create"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    fontColor="#fff"
+                  />
+                </Button>
+              </div>
             }
           />
         ) : (
@@ -231,15 +345,48 @@ export const SegmentsScreen: React.FC = () => {
             columns={columns}
             data={getColumnData() || []}
             overrideCellWidth={true}
-            headerPaddingLeft={28}
             customStyles={{
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',
             }}
-            wrapperClassName={'fixActionColumn'}
+            wrapperClassName={'fixActionColumn customer-data-table'}
           />
         )}
       </div>
+
+      {actionToastData.visibility && (
+        <SuccessModal
+          open={actionToastData.visibility}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          heading={actionToastData.title}
+          content={actionToastData.description}
+          primaryButton={{
+            text: 'Done',
+            onPress: () => {
+              dispatch(updateActionToastDataVisibility(false));
+            },
+          }}
+        />
+      )}
+
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.Delete}
+      />
     </div>
   );
 };

@@ -43,8 +43,7 @@ export const useSellerHomeData = (
 ) => {
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
-    useAppSelector(getUserData);
+  const { inviteId: teamMemberId } = useAppSelector(getUserData);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [data, setData] = useState<SellerHomeData>({
@@ -75,7 +74,7 @@ export const useSellerHomeData = (
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       teamMemberId: String(teamMemberId),
-      sellerWorkspaceId: String(sellerWorkspaceId),
+      sellerWorkspaceId: String(workspaceId),
     };
 
     try {

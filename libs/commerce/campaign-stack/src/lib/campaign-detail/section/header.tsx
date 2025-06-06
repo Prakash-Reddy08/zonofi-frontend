@@ -129,7 +129,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
               <GetString
                 key={index}
                 text={option.text}
-                icon={option.icon}
+                Icon={option.icon}
                 onClick={() => {
                   option.onClick();
                   setOpenAction(false);

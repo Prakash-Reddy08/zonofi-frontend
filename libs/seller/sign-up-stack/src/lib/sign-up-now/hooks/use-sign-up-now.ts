@@ -26,6 +26,8 @@ import {
   useLazyGetAllAssignedCustomersQuery,
   getUserData,
   getWorkspaceId,
+  useLazyGetTeamInviteQuery,
+  TeamInvite
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -63,6 +65,7 @@ export const useSignUpNow = ({
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
   const loggedInUserType = useGetLoggedInUserType();
+   const navigateToFunction = useNavigate();
 
   const mobileOtpFromStore = useAppSelector(getOtp);
 
@@ -331,21 +334,39 @@ export const useSignUpNow = ({
     }
   }, [verifyOtpAPIResponse]);
 
-  // const getInvites = () => {
-  //   fetchTeamInvites()
-  //     .unwrap()
-  //     .then((response) => {
-  //       if (response && !_.isEmpty(response)) {
-  //         navigateToTeamInviteAccept &&
-  //           navigateToTeamInviteAccept(response?.[0]);
-  //       } else {
-  //         getPrincipalInvites();
-  //       }
-  //     })
-  //     .catch(() => {
-  //       getPrincipalInvites();
-  //     });
-  // };
+  const navigateWithAnimation = (url, state = {}) => {
+    sessionStorage.removeItem('pageVisited');
+    // setAnimationClass('fade-out-left');
+    setTimeout(() => {
+      navigateToFunction(url, state);
+    }, 400);
+  };
+
+
+  const navigateToTeamInviteAccept = (inviteDetails: TeamInvite) => {
+    navigateWithAnimation('/team-member-accept-invite', {
+      state: { inviteDetails: inviteDetails },
+    });
+  };
+
+  const [fetchTeamInvites] = useLazyGetTeamInviteQuery();
+
+
+  const getInvites = () => {
+    fetchTeamInvites()
+      .unwrap()
+      .then((response) => {
+        if (response && !_.isEmpty(response)) {
+          navigateToTeamInviteAccept &&
+            navigateToTeamInviteAccept(response?.[0]);
+        } else {
+          // getPrincipalInvites();
+        }
+      })
+      .catch(() => {
+        // getPrincipalInvites();
+      });
+  };
 
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
@@ -372,7 +393,9 @@ export const useSignUpNow = ({
         //   }
         // }
       } else {
-        // getInvites();
+        getInvites();
+
+        // navigate('/team-member-accept-invite');
       }
     }
   }, [workspacesResponse]);

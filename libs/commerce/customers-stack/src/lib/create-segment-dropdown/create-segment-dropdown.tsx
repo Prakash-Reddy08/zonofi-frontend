@@ -1,9 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  DynamicSegmentActions,
-} from '@zonofi/seller-rtk-store';
-import { CustomSvg, SHARED_SVGS,  } from '@zonofi/shared';
+import { DynamicSegmentActions } from '@zonofi/seller-rtk-store';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 
 interface CreateSegmentDropdownProps {
@@ -11,7 +9,7 @@ interface CreateSegmentDropdownProps {
   setPopup: React.Dispatch<React.SetStateAction<boolean>>;
   setSelectedAction: React.Dispatch<React.SetStateAction<string>>;
   selectedAction: string;
-  goToCreateSegment: () => void
+  goToCreateSegment: () => void;
 }
 
 export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
@@ -19,11 +17,9 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
   setPopup,
   setSelectedAction,
   selectedAction,
-  goToCreateSegment
+  goToCreateSegment,
 }) => {
   const dropdownRef = useRef(null);
-
-
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -41,29 +37,23 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
       <div
         className="create-customer-button"
         onClick={() => {
-          setPopup(!popup);
+          // setPopup(!popup);
+          goToCreateSegment()
         }}
       >
         <Button
           variant="outlined"
           startIcon={
-            <img
-              src={SHARED_SVGS.AddCircleIconBlue}
-              width={18}
-              height={18}
-              alt=""
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
+              width={20}
+              height={20}
             />
           }
           endIcon={
-            <img
-              src={SHARED_SVGS.ArrowDownBlue}
-              alt=""
-              style={{
-                transition: 'transform 0.3s ease',
-                transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-              }}
-            />
+            null
           }
+
           sx={{
             color: '#33A7E8',
             textTransform: 'none',
@@ -76,7 +66,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
             fontSize: {
               xs: 14,
               sm: 14,
-              md: 14, 
+              md: 14,
               lg: 14,
               xl: 16,
             },
@@ -85,7 +75,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
           <span className="primary-font-semibold">Create Segments</span>
         </Button>
       </div>
-      {popup && (
+      {/* {popup && (
         <div className="primary-font-regular create-customer-pop-up">
           <div
             className="create-customer-pop-up-item customer-list-add-customer-button-text"
@@ -95,9 +85,8 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
                   ? ''
                   : DynamicSegmentActions.CreateSegment
               );
-              goToCreateSegment()
+              goToCreateSegment();
               setPopup(false);
-     
             }}
           >
             <CustomSvg
@@ -115,7 +104,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
             </div>
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 };

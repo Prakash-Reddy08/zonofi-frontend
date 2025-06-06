@@ -4,7 +4,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Icon from 'react-native-easy-icon';
 import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select.scss';
-import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
 import { Theme } from '@mui/system';
@@ -194,7 +194,7 @@ export function ZoSelect(props: SingleSelectProps) {
     titleClassName,
     fontSize,
   } = props;
-  const { theme } = useContext(ThemeContext);
+ 
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);

@@ -4,7 +4,12 @@ import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './contactDetailsScreen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import { SellerDetails, getUserData, getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  SellerDetails,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { CustomSvg, finService } from '@zonofi/shared';
 
 interface ContactDetailsScreenProps {
@@ -114,11 +119,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 }}
                 className="GstinIcon"
               />
-              <div
-                style={{
-                  width: '402px',
-                }}
-              >
+              <div className="input-field">
                 <ZoInputText
                   title="Contact Name"
                   required={true}
@@ -231,11 +232,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                     }}
                     className="GstinIcon"
                   />
-                  <div
-                    style={{
-                      width: '402px',
-                    }}
-                  >
+                  <div className="input-field">
                     <ZoInputText
                       title="Email Id"
                       required={true}

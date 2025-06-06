@@ -26,6 +26,7 @@ export interface ProductsRequestBody {
   sortDirection?: string;
   sortBy?: string;
   customerId?: string;
+  productVariantIds?: number[];
 }
 
 export interface CategoryFilterItem {

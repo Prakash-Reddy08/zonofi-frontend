@@ -442,9 +442,9 @@ export type PrincipalSchemesColumnKey =
   | 'schemeName'
   | 'schemeCode'
   | 'status'
-  | 'skuCode'
+  // | 'skuCode'
   | 'schemeTitle'
-  | 'schemeType'
+  // | 'schemeType'
   | 'pts'
   | 'minQty'
   | 'freeQty'
@@ -516,7 +516,10 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'creditLimit'
+  | 'outstanding'
+  | 'city';
 // | 'priceList';
 // | 'gstNumber'
 
@@ -1202,6 +1205,30 @@ export type CustomFieldsDrawerTabelColumnKey =
   | 'type'
   | 'actions';
 
+export type DynamicSegmentsReportColumnKey =
+  | 'sNo'
+  | 'segmentsName'
+  | 'description'
+  | 'totalCustomers'
+  | 'actions';
+
+export type CustomerSegmentColumnKey =
+  | 'sNo'
+  | 'customerNameWithAvatar'
+  | 'totalOrders'
+  | 'totalPayments'
+  | 'outstandingAmount'
+  | 'totalPaymentsValue'
+  | 'totalOrderValue'
+  | 'avgOrderValue'
+  | 'avgItemsPerOrder'
+  | 'totalInvoiceValue'
+  | 'avgInvoiceValue'
+  | 'dueDate'
+  | 'noOfSkus'
+  | 'dispatchDocNumber'
+  | 'dispatchDate';
+
 export type TableKey =
   | 'priceProductListConfig'
   | 'priceProductListConfig2'
@@ -1325,6 +1352,8 @@ export type TableKey =
   | 'productCFATableKey'
   | 'credits'
   | 'customFieldsDrawerTableConfig'
+  | 'dynamicSegmentsReportConfig'
+  | 'customerSegmentsReportConfig'
   | 'productCFATableKey';
 
 export type BankAccountColumnKey =
@@ -1335,13 +1364,13 @@ export type BankAccountColumnKey =
   | 'alias'
   | 'settings';
 
-export type CreditsColumnKey = 
-| 'date'
-| 'type'
-| 'count'
-| 'credit'
-| 'debit'
-| 'balance'
+export type CreditsColumnKey =
+  | 'date'
+  | 'type'
+  | 'count'
+  | 'credit'
+  | 'debit'
+  | 'balance';
 
 export type UPIIdColumnKey =
   | 'UPIId'
@@ -1453,7 +1482,7 @@ export interface ColumnConfig {
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
     onClick?: any;
     disabled?: boolean;
-    iconTextArray?:any[]
+    iconTextArray?: any[];
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;

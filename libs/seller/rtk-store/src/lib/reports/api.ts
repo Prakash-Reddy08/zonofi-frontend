@@ -98,6 +98,11 @@ import {
   CampaignCustomersReportResponse,
   CampaignCustomersReportRequest,
   salesmenReportDownloadRequest,
+  ListDynamicSegmentsResponse,
+  ListDynamicSegmentsRequest,
+  GetDynamicSegmentsDetailsRequest,
+  GetDynamicSegmentsDetailsResponse,
+  DownloadDynamicSegmentsDetailsRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -1300,6 +1305,45 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    listDynamicSegments: builder.mutation<
+      ListDynamicSegmentsResponse,
+      ListDynamicSegmentsRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v2/segment-membership`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
+    getDynamicSegmentsDetails: builder.mutation<
+      GetDynamicSegmentsDetailsResponse,
+      GetDynamicSegmentsDetailsRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v2/segment-membership/details`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
+    downloadDynamicSegmentsDetails: builder.mutation<
+      string,
+      DownloadDynamicSegmentsDetailsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/reports/api/v2/segment-membership/download`,
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
   }),
 });
 
@@ -1356,4 +1400,7 @@ export const {
   useCfaCustomerWiseProductReportFilterMutation,
   useCampaignCustomersReportMutation,
   useDownloadSalesmenReportMutation,
+  useListDynamicSegmentsMutation,
+  useGetDynamicSegmentsDetailsMutation,
+  useDownloadDynamicSegmentsDetailsMutation,
 } = reportsApi;

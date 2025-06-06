@@ -1,4 +1,4 @@
-import { User } from '../auth';
+import { User } from '../auth/model';
 
 export interface Workspace {
   id: string;
@@ -291,9 +291,10 @@ export interface PlanAndSubscriptionDetails {
   planId: string;
   name: string;
   email: string;
+  subscriptionStatus: string;
   subscription: Subscription;
   addons: BillingPlanAddon[];
-  perOrderPrice: any;
+  perOrderPrice: string;
 }
 
 export interface Subscription {
@@ -319,13 +320,11 @@ export interface BillingPlanAddon {
 }
 
 export interface AccountBalance {
-  id: string;
   createdDate: string;
   updatedDate: string;
   workspaceId: string;
-  balanceType: string;
-  amount: number;
-  totalCredit: number;
+  balance: number;
+  version: number;
 }
 
 export interface MessageConsumption {
@@ -343,6 +342,7 @@ export interface MessageConsumption {
 
 export interface OrderConsumption {
   sellerWorkspaceId: string;
+  amountSpent: string;
   totalOrderCount: string;
 }
 
