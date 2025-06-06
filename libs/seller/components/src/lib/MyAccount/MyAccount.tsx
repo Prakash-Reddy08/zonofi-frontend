@@ -121,6 +121,7 @@ export const MyAccount: React.FC = () => {
       pinCode: '',
     },
     language: '',
+    mobile: '',
   });
   const [userDetails, setUserDetails] = useState({
     username: user?.firstName,
@@ -170,6 +171,7 @@ export const MyAccount: React.FC = () => {
         pinCode: physicalAddress?.pincode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
+      mobile: workspaceData?.businessDetails?.mobile?.substring(2) ?? '',
     });
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
@@ -329,6 +331,7 @@ export const MyAccount: React.FC = () => {
         // routeHierarchy: hierarchy.routeHierarchy,
         ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
+        mobile: firmDetails.mobile ? `091${firmDetails.mobile}` : '',
         // ...(firmDetails?.language
         //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
         //   : {}),
@@ -485,6 +488,14 @@ export const MyAccount: React.FC = () => {
                 email={workspaceData?.businessDetails.companyEmail || '-'}
                 referenceCode={workspaceData?.code || '-'}
                 onEdit={openCompanyEdit}
+                mobile={
+                  workspaceData?.businessDetails?.mobile
+                    ? `+${workspaceData?.businessDetails?.mobile?.slice(
+                        1,
+                        workspaceData?.businessDetails?.mobile?.length - 10
+                      )} ${workspaceData?.businessDetails?.mobile?.slice(3)}`
+                    : ''
+                }
               />
             </div>
             <div className="contactDetails_sec">
@@ -655,6 +666,14 @@ export const MyAccount: React.FC = () => {
                   email={workspaceData?.businessDetails.companyEmail || '-'}
                   referenceCode={workspaceData?.code || '-'}
                   onEdit={openCompanyEdit}
+                  mobile={
+                    workspaceData?.businessDetails?.mobile
+                      ? `+${workspaceData?.businessDetails?.mobile?.slice(
+                          1,
+                          workspaceData?.businessDetails?.mobile?.length - 10
+                        )} ${workspaceData?.businessDetails?.mobile?.slice(3)}`
+                      : ''
+                  }
                 />
               </div>
               <div className="contactDetails_sec">
