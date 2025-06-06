@@ -122,16 +122,12 @@ export const CustomerCFAsPreviewScreen: React.FC<
           code: division.code,
         })),
     }));
-    console.log('newCfaData-=-=-=-=-=-=-<>>>>>1', newCfaData);
-    console.log('getCustomer-=-=-=-=-=-=-<>>>>>1', getCustomer);
 
     const existingCfaCodes = getCustomer?.cfa?.map((cfa) => cfa?.cfaCode);
-    console.log('existingCfaCodes-=-=-=-=-=-=-<>>>>>2', existingCfaCodes);
 
     const hasNewCfa = newCfaData?.some(
       (cfa) => !existingCfaCodes?.includes(cfa?.cfaCode)
     );
-    console.log('hasNewCfa-=-=-=-=-=-=-<>>>>>3', hasNewCfa);
 
     if (hasNewCfa) {
       const newCustomer: CreateCustomerRequest = {
