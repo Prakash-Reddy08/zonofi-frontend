@@ -5,24 +5,45 @@ export const useEventTracking = () => {
   const token = useAppSelector(getToken)
   const baseUrl = getConfigValue('API_ENDPOINT');
   const userData = useAppSelector(getUserData);
-  const userDataForMixpanel = {
+
+  // Helper function to remove empty string values and null values from objects
+  const removeEmptyStrings = (obj: Record<string, unknown>) => {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value !== '' && value != null)
+    );
+  };
+
+  const userDataForMixpanel = removeEmptyStrings({
     user_id: userData?.id,
     email: userData?.email,
-    name: userData?.firstName + ' ' + userData?.lastName,
+    name: userData?.firstName,
+    fullName: userData?.firstName && userData?.lastName ? userData?.firstName + ' ' + userData?.lastName : '',
     sellerWorkspaceId: userData?.workspaceId,
     phoneNumber: userData?.mobile
-  }
+  });
 
   
-    const trackEvent = (event:   JTBDEventType, data: any) => {
+    const trackEvent = (event: JTBDEventType, data: Record<string, unknown> = {}) => {
+        const filteredData = removeEmptyStrings(data || {});
+        const combinedData = removeEmptyStrings({...filteredData, ...userDataForMixpanel});
+
         fetch(`${baseUrl}track`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ eventType: event, event: {...data, ...userDataForMixpanel} }),
+            body: JSON.stringify({ eventType: event, event: combinedData }),
 
+        })
+        
+        fetch(`${baseUrl}trackUser`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(combinedData)
         })
     }
 
