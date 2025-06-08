@@ -26,6 +26,10 @@ export const useEventTracking = () => {
     const trackEvent = (event: JTBDEventType, data: Record<string, unknown> = {}) => {
         const filteredData = removeEmptyStrings(data || {});
         const combinedData = removeEmptyStrings({...filteredData, ...userDataForMixpanel});
+        
+        // Remove gstValidTill key from combinedData
+        const finalData = { ...combinedData };
+        delete finalData['gstValidTill'];
 
         fetch(`${baseUrl}track`, {
             method: 'POST',
@@ -33,7 +37,7 @@ export const useEventTracking = () => {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ eventType: event, event: combinedData }),
+            body: JSON.stringify({ eventType: event, event: finalData }),
 
         })
         
@@ -43,7 +47,7 @@ export const useEventTracking = () => {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify(combinedData)
+            body: JSON.stringify(finalData)
         })
     }
 
