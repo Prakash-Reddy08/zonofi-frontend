@@ -28,6 +28,7 @@ import {
   // Workspace
   useLazyGetWorkspaceQuery,
   getWorkspaceId,
+  JTBDEventType,
 } from '@zonofi/seller-rtk-store';
 
 import { SellerDetails } from '@zonofi/zo-types';
@@ -43,6 +44,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import moment from 'moment';
 import _ from 'lodash';
+import { useEventTracking } from '../use-track-event/use-track-event';
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -228,6 +230,8 @@ export const useSignUpNow = ({
     }
   }, [sendOtpAPIResponse]);
 
+  const { trackEvent } = useEventTracking();
+
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
@@ -240,6 +244,13 @@ export const useSignUpNow = ({
         }
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.setItem('encodedData', encodedData);
+        trackEvent(JTBDEventType.SIGNUP_VERIFY_OTP, {
+          user_id: userData?.id,
+          email: userData?.email,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          sellerWorkspaceId: workspaceId,
+          phoneNumber: userData?.mobile
+        });
         onOtpVerified();
       } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect
