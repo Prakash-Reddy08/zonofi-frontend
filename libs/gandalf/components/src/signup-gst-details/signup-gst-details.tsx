@@ -6,6 +6,8 @@ import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import './signup-gst-details.scss';
 import { SellerDetails } from '@zonofi/zo-types';
+import { JTBDEventType } from '@zonofi/seller-rtk-store';
+import { useEventTracking } from '@zonofi/gandalf-utilities';
 
 interface SignUpGSTDetailsProps {
   setShowWithoutGstin: () => void;
@@ -24,6 +26,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
   isValidatingGST,
   gstErrorMessage,
 }) => {
+  const { trackEvent } = useEventTracking();
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Enter') {
@@ -107,6 +110,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
               onClick={() => {
                 onUpdateValue('gstin', '');
                 setShowWithoutGstin();
+                trackEvent(JTBDEventType.SIGNUP_GSTIN_NOT_PROVIDED, { ...sellerDetails});
               }}
             >
               <span className="primary-font-regular text-btn">

@@ -1,6 +1,11 @@
 // src/services/FinService.js
 import { FIN_EVENTS } from './finEnums';
 import mixpanel from 'mixpanel-browser';
+import { getConfigValue } from '@zonofi/common';
+import { getToken, useAppSelector } from '@zonofi/seller-rtk-store';
+
+const baseUrl = getConfigValue('API_ENDPOINT');
+
 class FinService {
   constructor() {
     this.isInitialized = false;
@@ -96,11 +101,20 @@ class FinService {
     // if (currentPath !== this.userJourney.currentPage) {
     //   // Add current page to path history before updating
     //   this.userJourney.path.push(this.userJourney.currentPage);
-
+    let token = useAppSelector(getToken)
     trackEvent(event: FIN_EVENTS = '', data = {}) {
+      
       if (!this.isInitialized || !event) return;
       window.Intercom('trackEvent', event);
-      mixpanel.track( event, { user_id: data.user_id, email: data.email, name: data.name, sellerWorkspaceId: data.sellerWorkspaceId});
+      fetch(`${baseUrl}/track`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ eventType: TrackEventType.WAPP_INVITE_CLICKED }),
+      });
+      // mixpanel.track( event, { user_id: data.user_id, email: data.email, name: data.name, sellerWorkspaceId: data.sellerWorkspaceId});
     }
 
 
