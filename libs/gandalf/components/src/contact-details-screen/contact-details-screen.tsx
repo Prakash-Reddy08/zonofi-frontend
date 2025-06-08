@@ -8,6 +8,7 @@ import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
 import { getUserData, getWorkspaceId, JTBDEventType, useAppSelector } from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { useEventTracking } from '@zonofi/gandalf-utilities';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
