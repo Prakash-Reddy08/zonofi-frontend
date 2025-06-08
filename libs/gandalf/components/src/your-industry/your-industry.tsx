@@ -7,6 +7,8 @@ import TextField from '@mui/material/TextField';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
 import { ErrorToast } from '../components';
+import { JTBDEventType } from '@zonofi/seller-rtk-store';
+import { useEventTracking } from '@zonofi/gandalf-utilities';
 
 interface YourIndustryProps {
   goBack: () => void;
@@ -81,6 +83,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
   //     return <RegistredScreen goBack={() => setRegistred(false)} />;
   // }
   const [showWarning, setShowWarning] = useState<boolean>(false);
+  const { trackEvent } = useEventTracking();
 
   return (
     <>
@@ -164,6 +167,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                 if (sellerDetails?.industry) {
                   onRegister();
                   setShowWarning(false);
+                  trackEvent(JTBDEventType.SIGNUP_INDUSTRY_SELECTED, { ...sellerDetails});
                 } else {
                   setShowWarning(true);
                 }

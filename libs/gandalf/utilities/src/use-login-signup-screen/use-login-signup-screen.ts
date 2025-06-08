@@ -8,8 +8,10 @@ import {
   getToken,
   getRefreshToken,
   useAppSelector,
+  JTBDEventType,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
@@ -53,6 +55,8 @@ export const useLoginSignupScreen = () => {
     useCreateSellerMutation();
   const [regenerateTokenAPI, regenerateTokenAPIResponse] =
     useRegenerateTokenMutation();
+
+  const { trackEvent } = useEventTracking();
 
   const onUpdateValue = (key: string, value: string | boolean) => {
     const temp = { ...sellerDetails };
@@ -154,6 +158,7 @@ export const useLoginSignupScreen = () => {
         //   name: userData?.firstName + ' ' + userData?.lastName,
         //   sellerWorkspaceId: workspaceId,
         // });
+        trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails});
         goToStep(SignUpStepEnum.LAUNCH);
       }
     } else if (registerSellerAPIResponse.isError) {
@@ -223,6 +228,14 @@ export const useLoginSignupScreen = () => {
       }
       setGstError('');
       goToStep(SignUpStepEnum.COMPANY_DETAILS);
+      trackEvent(JTBDEventType.SIGNUP_GSTIN_PROVIDED, {  companyName: validateGSTAPIResponse?.data?.firm_name,
+        gstValidTill: validateGSTAPIResponse?.data?.valid_till,
+        gstin: validateGSTAPIResponse?.data?.gstin_number,
+        address: validateGSTAPIResponse?.data?.address?.st,
+        city: validateGSTAPIResponse?.data?.address?.dst,
+        state: validateGSTAPIResponse?.data?.address?.stcd,
+        pinCode: validateGSTAPIResponse?.data?.address?.pncd,
+        tradeName: validateGSTAPIResponse?.data?.address?.bnm,} );
     } else if (validateGSTAPIResponse?.isError) {
       setGstError((validateGSTAPIResponse.error as any)?.data?.message);
     }
