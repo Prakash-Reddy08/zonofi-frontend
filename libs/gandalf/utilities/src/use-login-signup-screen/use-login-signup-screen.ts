@@ -10,7 +10,7 @@ import {
   useAppSelector,
   JTBDEventType,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams, useLocation, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';

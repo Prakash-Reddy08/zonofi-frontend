@@ -433,7 +433,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         registerSellerAPIResponse.data
       ) {
         // Await the token regeneration before continuing
-        await regenerateTokenAPIFn();
+        // await regenerateTokenAPIFn();
 
         if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
           window.location.href =
@@ -458,7 +458,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
           isError: true,
           errorMsg: finalMessage,
         });
-        goToStep(SignUpStepEnum.LAUNCH);
+        goToStep(SignUpStepEnum.YOUR_INDUSTRY);
       }
     };
 

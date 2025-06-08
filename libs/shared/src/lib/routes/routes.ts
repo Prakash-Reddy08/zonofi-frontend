@@ -79,12 +79,6 @@ export type permissions =
   | 'po_write'
   | '';
 
-interface routesType {
-  path: string;
-  permissions?: permissions[];
-  isSellerRoute?: boolean;
-  method?: (principalName: string) => string;
-}
 export const ALL_ROUTES: any = {
   BASE_ROUTE: { path: '/checklist-demo', permissions: [] },
   CHECKLIST_ROUTE: { path: '/checklist-component', permissions: [] },
@@ -435,6 +429,7 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/template/template-manager', // Relative to parent route
     permissions: [],
   },
+  AI_AGENT: { path: '/admin/ai-agent', permissions: [] },
   MESSAGE_BOTS: {
     path: '/admin/bots',
     permissions: [],
@@ -527,7 +522,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/segements',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/segements`,
-    permissions: ['product_read']
+    permissions: ['product_read'],
   },
 
   ORDERS_VIEW_DETAILS: {

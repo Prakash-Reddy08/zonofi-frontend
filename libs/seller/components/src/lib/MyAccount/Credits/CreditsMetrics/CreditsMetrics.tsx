@@ -169,7 +169,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
                 {eachMetric?.title === 'Service Usage'
                   ? eachMetric.message
                   : getFormattedAmount(Number(eachMetric?.message))}
-                /message
+                /{eachMetric?.title === 'Order Usage' ? 'order' : 'message'}
               </span>
             </div>
           );
