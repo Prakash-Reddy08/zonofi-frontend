@@ -203,7 +203,7 @@ export const CreateCampaignViaTemplate: React.FC<
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
-        headerText={Strings.CREATE_CAMPAIGN}
+        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
         currentStep={2}
         onGoBack={onGoBack}
         subHeaderText={
@@ -222,7 +222,7 @@ export const CreateCampaignViaTemplate: React.FC<
           style={[
             globalStyles.pH16,
             globalStyles.pT14,
-            !states.isKeyboardShow && globalStyles.pB80,
+            !states.isKeyboardShow && globalStyles.pB100
           ]}
         >
           {/* Campaign Name */}

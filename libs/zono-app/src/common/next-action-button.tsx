@@ -56,7 +56,7 @@ export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
             name={'chevron-right'}
             size={32}
             color={colors['lightTheme'].white}
-            style={{ marginTop: -4 }}
+            style={{ marginTop: -5 }}
           />
         </View>
       )}

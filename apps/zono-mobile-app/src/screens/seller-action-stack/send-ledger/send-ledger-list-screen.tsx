@@ -41,8 +41,8 @@ export const SendLedgerScreen: React.FC<
     startDate: string;
     endDate: string;
   }>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
+    startDate: moment().subtract(30, 'days').startOf('day').toDate().toString(),
+    endDate: moment().endOf('day').toDate().toString(),
   });
   const [loader, setLoader] = useState(false);
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);

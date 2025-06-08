@@ -16,6 +16,7 @@ import { ProductCard } from '../../quick-links-stack';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 import { ChipFilter } from '../../smart-filter';
+import { SVGS } from '../../assets';
 
 interface CampaignProductsViewProps {
   productVariantsData: ProductVariants[];
@@ -46,7 +47,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   isEdit = false,
   onRemovePress,
   onProductItemPress,
-  checkMode,
+  checkMode = 'default',
   toggleProductIds = [],
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
@@ -56,7 +57,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
 
   return (
     <View style={[globalStyles.flex1, globalStyles.pB50]}>
-      {!isEdit && (
+      {!isEdit && productVariantsData.length > 0 && (
         <ChipFilter
           screen={MobileSiftScreen.CAMPAIGN_PRODUCTS}
           filterKey={ListFilterKeys.CampaignProductCategories}
@@ -105,7 +106,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
                   isHideAddToCartOrOrder
                   showRemove={isEdit}
                   onRemovePress={onRemovePress}
-                  showCheckBox
+                  showCheckBox={isEdit}
                   checkMode={checkMode}
                   toggleProductIds={toggleProductIds}
                 />
@@ -117,8 +118,8 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             contentContainerStyle={[globalStyles.pB100]}
             ListEmptyComponent={() => (
               <CampaignEmptyView
+                icon={<SVGS.NoProductColored />}
                 title={Strings.NO_PRODUCT}
-                emptyViewHeight={ACTUAL_HEIGHT * 0.65}
               />
             )}
             showsVerticalScrollIndicator={false}
