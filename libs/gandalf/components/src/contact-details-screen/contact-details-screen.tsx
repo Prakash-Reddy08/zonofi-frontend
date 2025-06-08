@@ -6,7 +6,7 @@ import { SVGS } from '../assets';
 import './contact-details-screen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import { getUserData, getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getUserData, getWorkspaceId, JTBDEventType, useAppSelector } from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 
 interface ContactDetailsScreenProps {
@@ -26,6 +26,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
   const [emailIdError, setEmailIdError] = useState('');
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const { trackEvent } = useEventTracking();
 
   const validate = useCallback(() => {
     let isValid = true;
@@ -60,12 +61,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 
   const handleContinue = () => {
     if (validate()) {
-      // finService.trackEvent('signup-firm-details-provided', {
-      //   user_id: userData?.id,
-      //   email: userData?.email,
-      //   name: userData?.firstName + ' ' + userData?.lastName,
-      //   sellerWorkspaceId: workspaceId,
-      // });
+      trackEvent(JTBDEventType.SIGNUP_CONTACT_DETAILS_PROVIDED, { ...sellerDetails});
       console.log('Continue with contact details');
       setBusinessCategory();
     }
