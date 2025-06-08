@@ -17,6 +17,8 @@ import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 // import { CustomSvg, Tooltip } from '@zonofi/shared';
 import _ from 'lodash';
 import { ZoSelect } from '../zo-select-temp/zo-select-temp';
+import { JTBDEventType } from '@zonofi/seller-rtk-store';
+import { useEventTracking } from '@zonofi/gandalf-utilities';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;
@@ -37,6 +39,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
   const [errors, setErrors] = useState<{
     pinCode?: string;
   }>({});
+  const { trackEvent } = useEventTracking();
   const validateFields = () => {
     const newErrors: { companyName?: string; pinCode?: string } = {};
 
@@ -366,6 +369,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {
               if (validateFields()) {
+                trackEvent(JTBDEventType.SIGNUP_COMPANY_DETAILS_PROVIDED, { ...sellerDetails});
                 setShowContactDetails();
               }
             }}
