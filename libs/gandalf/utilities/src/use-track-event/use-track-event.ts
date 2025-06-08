@@ -15,7 +15,7 @@ export const useEventTracking = () => {
 
   
     const trackEvent = (event:   JTBDEventType, data: any) => {
-        fetch(`${baseUrl}/track`, {
+        fetch(`${baseUrl}track`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
