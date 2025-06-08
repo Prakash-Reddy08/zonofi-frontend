@@ -36,6 +36,12 @@
   display: flex;
   align-items: center;
   gap: 5px;
+
+  .dot-separator {
+    color: #595959;
+    font-size: 12px;
+    line-height: 16px;
+  }
 }
 
 .product-title-with-image-sku {

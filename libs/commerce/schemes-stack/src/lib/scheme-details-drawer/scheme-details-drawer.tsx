@@ -110,7 +110,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         workspaceId: principalWorkspaceDetails.sellerId,
         pageNo: 1,
         pageSize: 10,
-        customersCodes: validCustomerCodes,
+        customerCodes: validCustomerCodes,
       };
       fetchCustomerList(payloadObj);
     }

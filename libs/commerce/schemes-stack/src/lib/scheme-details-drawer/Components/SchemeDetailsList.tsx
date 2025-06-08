@@ -104,8 +104,8 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
           className="scheme-details-container-value"
           style={{ color: '#262626' }}
         >
-          {moment(schemeDetails?.startsAt).format('DD/MM/YYYY h:mm A')} -
-          {moment(schemeDetails?.endsAt).format('DD/MM/YYYY h:mm A')}
+          {moment(schemeDetails?.startsAt).format('DD/MM/YYYY, h:mm A')} -
+          {moment(schemeDetails?.endsAt).format('DD/MM/YYYY, h:mm A')}
         </span>
       </div>
       <BorderDotStyle />
