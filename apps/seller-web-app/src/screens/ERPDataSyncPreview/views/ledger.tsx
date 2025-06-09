@@ -123,7 +123,9 @@ export const Ledger: React.FC<LedgerProps> = ({
                     : updateRecordAPIResponse?.isLoading
                     ? 'Please Wait...'
                     : isLastPage
-                    ? 'Done'
+                    ? ['COMPLETED'].includes(erpBatchStatus)
+                      ? undefined
+                      : 'Done'
                     : 'Confirm & Continue'
                 }
                 onClickSecondButton={onConfirm}
