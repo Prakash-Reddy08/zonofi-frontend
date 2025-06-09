@@ -30,7 +30,7 @@ export type TagGroup = {
 };
 
 export const SegmentsScreen: React.FC<
-  CustomerStackNavProps<'SegementsScreen'>
+  CustomerStackNavProps<'SegmentsScreen'>
 > = ({ navigation, route }) => {
   const [backdrop, setBackdrop] = useState(false);
   const [title, setTitle] = useState<string>('');
@@ -65,7 +65,7 @@ export const SegmentsScreen: React.FC<
     setLoading(true);
     const response = await getCustomerDetails({
       workspaceId: workspaceId,
-      inviteId: customerId?.toString(),
+      inviteId: customerId ?? '',
       customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,

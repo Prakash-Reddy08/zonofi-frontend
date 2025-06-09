@@ -24,7 +24,7 @@ export const useOrderTag = ({ orderTags = [], orderIds }) => {
   // update and new tag create
   const [createTag, createTagRes] = useCreateTagMutation();
 
-  const [applyTag, applyTagRes] = useApplyTagMutation();
+  const [applyTag] = useApplyTagMutation();
 
   // state variables
   const searchKey = useAppSelector(getSearchKey);

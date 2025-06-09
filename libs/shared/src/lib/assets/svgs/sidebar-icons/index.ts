@@ -21,7 +21,6 @@ import { ReactComponent as OrderItem } from './order-item.svg';
 import { ReactComponent as SupplyTracker } from './supply-tracker.svg';
 import { ReactComponent as Team } from './team.svg';
 import { ReactComponent as Whatsapp } from './whatsapp.svg';
-import { ReactComponent as Bots } from './bots.svg';
 import { ReactComponent as Import } from './import.svg';
 import { ReactComponent as Cfa } from './cfa.svg';
 import { ReactComponent as Divisions } from './divisions.svg';
@@ -35,6 +34,8 @@ import { ReactComponent as SupportUser } from './support-user.svg';
 import { ReactComponent as WabaUser } from './waba-user.svg';
 import { ReactComponent as Surveys } from './survey-icon.svg';
 import { ReactComponent as FileManager } from './file-manager.svg';
+import { ReactComponent as DynamicSegments } from './dynamic-segments.svg';
+import { ReactComponent as AiAgent } from './ai-agent.svg';
 
 export const SidebarIcons = {
   Home,
@@ -60,7 +61,6 @@ export const SidebarIcons = {
   Returns,
   Team,
   Whatsapp,
-  Bots,
   Import,
   Cfa,
   Divisions,
@@ -74,4 +74,6 @@ export const SidebarIcons = {
   WabaUser,
   Surveys,
   FileManager,
+  DynamicSegments,
+  AiAgent,
 };

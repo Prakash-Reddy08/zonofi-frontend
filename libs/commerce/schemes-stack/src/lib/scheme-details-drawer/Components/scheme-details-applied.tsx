@@ -1,8 +1,14 @@
-import { Avatar, SHARED_PNGS } from '@zonofi/shared';
+import { GetScheme } from '@zonofi/seller-rtk-store';
+import { Avatar, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
-export const SchemeDetailsApplied: React.FC<any> = () => {
-  const type = 'AllCfa';
+interface schemeDetailsApplied {
+  schemeDetails: GetScheme | undefined;
+}
+
+export const SchemeDetailsApplied: React.FC<schemeDetailsApplied> = ({
+  schemeDetails,
+}) => {
   const getAllDetails = (img: string, text: string, number: number) => {
     return (
       <div className="scheme-details-all-cfa-consumer">
@@ -13,38 +19,36 @@ export const SchemeDetailsApplied: React.FC<any> = () => {
       </div>
     );
   };
-  const listCfa = [
-    { name: 'Ramesh', code: '2221', number: '8019456164' },
-    { name: 'Suresh', code: '2222', number: '8019456165' },
-    { name: 'Mahesh', code: '2223', number: '8019456166' },
-    { name: 'Rajesh', code: '2224', number: '8019456167' },
-    { name: 'Mukesh', code: '2225', number: '8019456168' },
-    { name: 'Naresh', code: '2226', number: '8019456169' },
-    { name: 'Kiran', code: '2227', number: '8019456170' },
-    { name: 'Vikram', code: '2228', number: '8019456171' },
-    { name: 'Ajay', code: '2229', number: '8019456172' },
-    { name: 'Vijay', code: '2230', number: '8019456173' },
-  ];
 
   const getEachDetails = (type: string, listCfa: any) => {
-    return listCfa.map((item, index) => (
+    return listCfa?.map((item, index) => (
       <div className="each-scheme-cfa-customer-details" key={index}>
         <div className="each-scheme-cfa-customer-details-avatar">
-          <Avatar title={item?.name ?? 'NA'} cfa={true} size={25} />
+          <Avatar
+            title={(item?.supplierName || item?.companyName) ?? 'NA'}
+            cfa={true}
+            size={25}
+          />
         </div>
         <div className="each-scheme-cfa-customer-details-list">
           <span className="each-scheme-cfa-customer-details-list-name">
-            {item?.name}
+            {item?.supplierName || item?.companyName}
           </span>
           <div className="each-scheme-cfa-customer-details-extra">
-            <span className="each-scheme-cfa-customer-details-extra-code">
-              Code: {item?.code}
-            </span>
-            {type !== 'cfa' && (
+            <span className="each-scheme-cfa-customer-details-extra-pair">
               <span className="each-scheme-cfa-customer-details-extra-code">
-                . +91- {item?.number}
+                Code: {item?.cfaCode || item?.customerCode}
               </span>
-            )}
+
+              {type !== 'cfa' && (
+                <span style={{ gap: 2}}>
+                  <span className="each-scheme-cfa-customer-details-extra-code"> • </span>
+                  <span className="each-scheme-cfa-customer-details-extra-code">
+                    {item?.mobileNo}
+                  </span>
+                </span>
+              )}
+            </span>
           </div>
         </div>
       </div>
@@ -52,15 +56,63 @@ export const SchemeDetailsApplied: React.FC<any> = () => {
   };
 
   const renderContent = () => {
-    switch (type as string) {
+    switch (schemeDetails?.schemeappliedStatus as string) {
       case 'AllCfa':
         return getAllDetails(SHARED_PNGS?.locationPng, 'All CFAs', 200);
-      case 'image':
+      case 'AllCustomers':
         return getAllDetails(SHARED_PNGS?.customersPng, 'All Customers', 200);
-      case 'video':
-        return getEachDetails('cfa', listCfa);
+      case 'SelectedCfa':
+        return getEachDetails('cfa', schemeDetails?.cfaDetails);
+      case 'SelectedCustomers':
+        return getEachDetails('customers', schemeDetails?.customersRes);
       default:
-        return getEachDetails('cfa', listCfa);
+        return;
+    }
+  };
+
+  const renderHeaderRightContainer = (
+    img: string,
+    text: string,
+    length: number = 0
+  ) => {
+    return (
+      <span className="scheme-details-header-image-container">
+        <span>
+          <img src={img} alt="allcfa" />
+        </span>
+        <span className="scheme-details-header-image-container-text">
+          {length > 0 && length} {text}
+        </span>
+      </span>
+    );
+  };
+
+  const renderHeaderRight = () => {
+    const selectedCfaLength = schemeDetails?.cfaDetails?.length;
+    const selectedCustomerLength = schemeDetails?.customersRes?.length;
+    switch (schemeDetails?.schemeappliedStatus as string) {
+      case 'AllCfa':
+        return renderHeaderRightContainer(SHARED_SVGS?.AllCfa, "All CFA's");
+      case 'AllCustomers':
+        return renderHeaderRightContainer(
+          SHARED_SVGS?.AllCustomers,
+          'All Customers'
+        );
+      case 'SelectedCfa':
+        return renderHeaderRightContainer(
+          SHARED_SVGS?.AllCfa,
+          "CFA's",
+          selectedCfaLength
+        );
+
+      case 'SelectedCustomers':
+        return renderHeaderRightContainer(
+          SHARED_SVGS?.AllCustomers,
+          'Customers',
+          selectedCustomerLength
+        );
+      default:
+        return;
     }
   };
   return (
@@ -69,7 +121,9 @@ export const SchemeDetailsApplied: React.FC<any> = () => {
         <span className="scheme-details-container-title">
           Scheme Audience to
         </span>
-        <span className="scheme-details-container-text">All CFA's</span>
+        <span className="scheme-details-container-text">
+          {renderHeaderRight()}
+        </span>
       </div>
       <div>{renderContent()}</div>
     </div>

@@ -124,6 +124,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
     }));
 
     const existingCfaCodes = getCustomer?.cfa?.map((cfa) => cfa?.cfaCode);
+
     const hasNewCfa = newCfaData?.some(
       (cfa) => !existingCfaCodes?.includes(cfa?.cfaCode)
     );
@@ -139,7 +140,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
         customerDetails: {
           shippingAddress: {
             countryCode: 'IN',
-          }, 
+          },
         },
         cfa: newCfaData,
       };

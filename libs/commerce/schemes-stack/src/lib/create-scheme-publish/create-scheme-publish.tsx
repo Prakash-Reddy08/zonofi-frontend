@@ -533,6 +533,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                         createSchemeData?.customers || [],
                         (item: any) =>
                           onChange('customers', [
+                            // eslint-disable-next-line no-unsafe-optional-chaining
                             ...createSchemeData?.customers?.filter(
                               (customer) => customer?.id !== item?.id
                             ),

@@ -4,7 +4,6 @@ import { theme } from '@zonofi/common';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import PhoneList from './phone-list';
 import RadiatingDot from './radiating-dot';
-import { SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
   getAllConnectedWabaAccounts,
@@ -12,7 +11,6 @@ import {
   getWorkspaceId,
   updateWaConfigId,
   useAppSelector,
-  useLazyGetConnectedUsersDataApiQuery,
 } from '@zonofi/seller-rtk-store';
 import { Popover } from '@mui/material';
 
@@ -61,8 +59,10 @@ export const ConnectedAccountsDisplay: React.FC<
 
   React.useEffect(() => {
     if (phones?.length > 0) {
-      if(phones.find((phone) => phone?.isDefault)) {
-        dispatch(updateWaConfigId(phones.find((phone) => phone?.isDefault)?.id));
+      if (phones.find((phone) => phone?.isDefault)) {
+        dispatch(
+          updateWaConfigId(phones.find((phone) => phone?.isDefault)?.id)
+        );
       } else {
         dispatch(updateWaConfigId(phones[0]?.id));
       }
@@ -167,22 +167,6 @@ export const ConnectedAccountsDisplay: React.FC<
         }}
       >
         <div className="connection-details">
-          {/* <div className="action-buttons">
-            <button className="manage-phones" onClick={onManagePhones}>
-              <img
-                width={16}
-                height={16}
-                src={SHARED_SVGS.PhoneIcon}
-                alt="Phone Icon"
-              />
-              Manage Phones
-            </button>
-            <button className="sync-whatsapp" onClick={onSyncWhatsApp}>
-            <img width={16} height={16} src={SHARED_SVGS.WhatsAppIcon} alt="WhatsApp Icon" />
-            Sync with WhatsApp
-          </button>
-          </div> */}
-
           <span className="section-title">Status of Connected Phones</span>
           <PhoneList
             phones={phones || []}

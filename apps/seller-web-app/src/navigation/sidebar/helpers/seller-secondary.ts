@@ -31,6 +31,14 @@ export const SecondarySidebar: Record<
       trackFinEvent: 'campaign-list-view',
     },
     {
+      key: 'ai-agent',
+      path: ALL_ROUTES.AI_AGENT.path,
+      permissions: [],
+      displayText: 'AI Agent',
+      icon: 'AiAgent',
+      section: 'section1',
+    },
+    {
       key: 'customers',
       path: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
       permissions: PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
@@ -177,6 +185,13 @@ export const SecondarySidebar: Record<
       icon: 'SupplyTracker',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
+    {
+      key: 'dynamicSegments',
+      displayText: 'Dynamic Segments',
+      permissions: [],
+      icon: 'DynamicSegments',
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS,
+    },
   ],
   [SellerPrimarySidebarKeys.Settings]: [
     {
@@ -202,14 +217,6 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Whatsapp',
       path: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
-    },
-    {
-      key: 'bots',
-      section: 'section1',
-      displayText: 'Bots',
-      permissions: [],
-      icon: 'Bots',
-      path: ALL_ROUTES.MESSAGE_BOTS.path,
     },
     {
       key: 'import',

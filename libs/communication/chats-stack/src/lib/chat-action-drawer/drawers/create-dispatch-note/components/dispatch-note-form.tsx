@@ -33,9 +33,15 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
 
   const getSkeleton = () => {
     return <Skeleton animation="wave" height={'44px'} />;
-  };
+
+
+  }
+
+  
   const totalBoxWeightButton =
     dispatchNoteData?.totalBox === '' && dispatchNoteData?.totalWeight === '';
+
+    
 
   useEffect(() => {
     setButtonDisabled(
@@ -97,6 +103,8 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
   };
+  
+  
 
   useEffect(() => {
     if (createDispatchNoteRes.isSuccess) {
@@ -126,6 +134,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
               workspaceId: workspaceId,
               dispatchDocNumber: createDispatchNoteRes?.data.dispatchDocNumber,
               dispatchDate: dispatchNoteData.dispatchDate,
+              type: getDispatchNoteEnum(),
               docs: {
                 [getDispatchNoteEnum()]: presignedUrl,
               },

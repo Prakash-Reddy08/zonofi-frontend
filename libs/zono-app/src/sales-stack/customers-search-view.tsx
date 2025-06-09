@@ -5,6 +5,7 @@ import {
   RecentSearchTypes,
   getSearchKey,
   getUserData,
+  getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
@@ -26,7 +27,8 @@ export const CustomersSearchView: React.FC<CustomersSearchViewProps> = ({
   navigationScreen,
 }) => {
   const searchTerm = useAppSelector(getSearchKey);
-  const { workspaceId, inviteId } = useAppSelector(getUserData);
+  const { inviteId } = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 

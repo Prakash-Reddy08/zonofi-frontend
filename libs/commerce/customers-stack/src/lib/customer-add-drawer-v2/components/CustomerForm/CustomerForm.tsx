@@ -41,7 +41,6 @@ interface CustomerFormProps {
   onSubmit: (formData: CompleteCustomerFormData) => void;
   onCancel: () => void;
   isLoading: boolean;
-  existingCustomer?: Customer;
   isLoadingCustomer: boolean;
   isEdit: boolean;
   isSwitchOn: boolean;
@@ -91,7 +90,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   onSubmit,
   onCancel,
   isLoading,
-  existingCustomer,
   isLoadingCustomer,
   isEdit,
   isSwitchOn,
@@ -108,24 +106,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const [customerDetailsValidation, setCustomerDetailsValidation] =
     useState<CustomerDetailsValidation>(customerDetailsValidationInitialState);
   const [isFocused, setIsFocused] = useState(false);
-  const [listCategoriesAPI, listCategoriesAPIResponse] =
-    useGetCategoriesMutation();
-  const [categories, setCategories] = useState<
-    Array<{ id: number; name: string }>
-  >([]);
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  useEffect(() => {
-    // Fetch categories when component mounts
-    listCategoriesAPI({
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-      toplevelOnly: false,
-      includeProductCount: true,
-    });
-  }, []);
 
   const workspaces = useAppSelector(getWorkspaces);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -146,17 +130,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       });
     }
   }, [selectedPrincipal?.sellerId]);
-
-  useEffect(() => {
-    if (listCategoriesAPIResponse?.data?.individualCategories) {
-      const formattedCategories =
-        listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
-          id: cat.id,
-          name: cat.name,
-        }));
-      setCategories(formattedCategories);
-    }
-  }, [listCategoriesAPIResponse]);
 
   const validationRules: Record<
     string,

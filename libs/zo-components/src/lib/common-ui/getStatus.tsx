@@ -1,5 +1,4 @@
 import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
 
 interface getStatusProps {
   text: string;
@@ -12,12 +11,9 @@ interface getStatusProps {
 export const GetStatus = (props: getStatusProps) => {
   const { text, bgColor, fontColor, icon } = props;
 
-  const { theme } = useContext(ThemeContext);
-
   return (
     <div
       style={{
-        ...theme.fontConfig.semiBold,
         width: 'fit-content',
         whiteSpace: 'nowrap',
         backgroundColor: `${bgColor}`,
@@ -30,6 +26,7 @@ export const GetStatus = (props: getStatusProps) => {
         gap: '4px',
         ...(props?.customStyles ? props?.customStyles : {})
       }}
+      className='primary-font-regular'
     >
       {icon && icon}
       {text}

@@ -31,6 +31,7 @@ export interface SecondarySidebarItem {
 type SalesItemsKeys =
   | 'threads'
   | 'campaigns'
+  | 'ai-agent'
   | 'customers'
   | 'products'
   | 'orders'
@@ -52,13 +53,13 @@ type ReportKey =
   | 'orderItemsReport'
   | 'invoiceReport'
   | 'paymentReport'
-  | 'supplyTracker';
+  | 'supplyTracker'
+  | 'dynamicSegments';
 
 type SettingsMenuKey =
   | 'account'
   | 'myTeam'
   | 'whatsApp'
-  | 'bots'
   | 'import'
   | 'cfa'
   | 'divisions'

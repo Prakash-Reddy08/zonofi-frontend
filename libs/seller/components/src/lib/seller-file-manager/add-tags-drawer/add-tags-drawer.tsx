@@ -66,6 +66,8 @@ export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
       { label: 'Private', id: 'private' },
     ],
   };
+  console.log('documentType: ', documentType);
+  console.log('documentTypeTags: ', documentTypeTags[documentType]);
   return (
     <Drawer
       open={open}
@@ -96,7 +98,7 @@ export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
         <div className="add-tags-drawer-body primary-font-regular">
           <div className="add-tags-drawer-body-content">
             {documentType &&
-              documentTypeTags[documentType].map((item) => {
+              documentTypeTags[documentType]?.map((item) => {
                 const isSelected = selectedTags.includes(item?.id);
                 return (
                   <div className="add-tags-drawer-body-content-item">

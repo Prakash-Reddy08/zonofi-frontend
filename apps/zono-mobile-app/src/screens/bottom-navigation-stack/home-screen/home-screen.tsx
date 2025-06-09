@@ -50,7 +50,7 @@ const SellerHome = React.lazy(() => import('./seller-home'));
 const SalesHome = React.lazy(() => import('./sales-home'));
 
 const INITIAL_DATERANGE: DateRangeInDate = {
-  startDate: moment().subtract(7, 'days').toDate(),
+  startDate: moment().subtract(7, 'days').startOf('day').toDate(),
   endDate: moment().endOf('day').toDate(),
 };
 
@@ -206,6 +206,7 @@ export const HomeScreen: React.FC<
               name={showAllWorkspaces ? 'chevron-up' : 'chevron-down'}
               size={20}
               style={globalStyles.mL4}
+              color={colors['lightTheme'].black}
             />
           )
         }

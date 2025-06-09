@@ -234,11 +234,13 @@ export const CampaignDetail = () => {
                         onClick={() => {
                           setSelectedTab(tab.tabName);
 
-                          dispatch(
-                            updateActiveTourTooltipIndex(
-                              activeTourTooltipIndex + 1
-                            )
-                          );
+                          isTourActive &&
+                            [3, 5].includes(activeTourTooltipIndex) &&
+                            dispatch(
+                              updateActiveTourTooltipIndex(
+                                activeTourTooltipIndex + 1
+                              )
+                            );
                         }}
                       >
                         <CustomSvg
@@ -356,10 +358,7 @@ export const CampaignDetail = () => {
                       onClick={handleCustomersObj}
                       className="custom-footer-assign-button"
                     >
-                      <img
-                        src={SHARED_SVGS?.AddCircleBlueIcon}
-                        alt="addCircle"
-                      />
+                      <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
                       <span
                         className="custom-footer-button-text"
                         style={{ fontFamily: ' Segoe-UI-VF' }}

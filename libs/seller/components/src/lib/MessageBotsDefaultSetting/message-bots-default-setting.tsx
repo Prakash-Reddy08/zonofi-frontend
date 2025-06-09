@@ -31,6 +31,7 @@ import {
   TriggerOnWeekDay,
   updateSearchActive,
   updateSearchKey,
+  WeekDayTriggerOn,
 } from '@zonofi/seller-rtk-store';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -45,7 +46,6 @@ import { AudienceContainer } from './audience-container';
 import { AssignSegmentsAndRoutes } from '@zonofi/seller-design-system';
 import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
-import { capitalize } from 'lodash';
 import { Radio } from '@mui/material';
 
 const DraggableMenuItem = ({
@@ -180,6 +180,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     selectedCustomers,
     setSelectedCustomers,
     handleRemoveCustomer,
+    handleRemoveDynamicSegment,
+    addedAudienceToastState,
+    setAddedAudienceToastState,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -282,7 +285,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   onClick={handleAddCondition}
                   label={'Add Condition'}
                   variant="secondary"
-                  startIcon={<img src={SHARED_SVGS.AddCircleBlueIcon} alt="" />}
+                  startIcon={<SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />}
                   className="message-bots-default-setting-body-add-condition-btn"
                 />
               </div>
@@ -385,7 +388,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             <img
                               src={SHARED_SVGS.CloseIconSmallGrey}
                               alt=""
-                              onClick={() => handleRemoveSegment(item.id)}
+                              onClick={() =>
+                                handleRemoveDynamicSegment(item.id)
+                              }
                             />
                           </div>
                         ))}
@@ -556,7 +561,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     }}
                   >
                     <div style={{ width: '18%' }}>
-                      <GetString text={'Start Date:'} fontSize="12px" />
+                      <GetString text={'Start Date:'} fontSize="14px" />
                     </div>
 
                     <div style={{ width: '30%', ...globalStyles.mR10 }}>
@@ -587,6 +592,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         }}
                         endAdornment={<img src={SHARED_SVGS.TimeIcon} alt="" />}
                         error={false}
+                        enableAllMinutes
                       />
                     </div>
                   </div>
@@ -610,7 +616,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     }}
                   >
                     <div style={{ width: '18%' }}>
-                      <GetString text={'Repeat Every:'} fontSize="12px" />
+                      <GetString text={'Repeat Every:'} fontSize="14px" />
                     </div>
 
                     <div style={{ width: '30%', ...globalStyles.mR10 }}>
@@ -738,6 +744,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onChange={() => {
                               handleRecurringChange('isTriggerOnDay', true);
                               handleRecurringChange('weekDays', '');
+                              handleRecurringChange('triggerOnWeekDay', null);
                             }}
                             style={{
                               padding: '0px',
@@ -753,6 +760,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onClick={() => {
                               handleRecurringChange('isTriggerOnDay', true);
                               handleRecurringChange('weekDays', '');
+                              handleRecurringChange('triggerOnWeekDay', null);
                             }}
                           >
                             <GetString text="On Day" fontStyle="semibold" />
@@ -818,6 +826,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onChange={() => {
                               handleRecurringChange('isTriggerOnDay', false);
                               handleRecurringChange('weekDays', 'Monday');
+                              handleRecurringChange('triggerOnDay', '');
                             }}
                             style={{
                               padding: '0px',
@@ -833,6 +842,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             onClick={() => {
                               handleRecurringChange('isTriggerOnDay', false);
                               handleRecurringChange('weekDays', 'Monday');
+                              handleRecurringChange('triggerOnDay', '');
                             }}
                           >
                             <GetString text="On the" fontStyle="semibold" />
@@ -844,12 +854,25 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             title=""
                             value={recurringData.triggerOnWeekDay}
                             disabled={recurringData.isTriggerOnDay}
-                            options={TriggerOnWeekDay}
+                            options={WeekDayTriggerOn}
                             placeholder=""
                             onSelectValue={(selctedValue) => {
                               handleRecurringChange(
                                 'triggerOnWeekDay',
                                 selctedValue
+                              );
+                            }}
+                            renderValue={(selectedValue) => {
+                              const selectedDay = WeekDayTriggerOn.find(
+                                (day) => day.value === selectedValue
+                              )?.label;
+                              return (
+                                <div
+                                  className="primary-font-regular"
+                                  style={{ fontSize: '16px' }}
+                                >
+                                  {selectedDay ?? selectedValue}
+                                </div>
                               );
                             }}
                             required={true}
@@ -891,7 +914,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     }}
                   >
                     <div style={{ width: '18%' }}>
-                      <GetString text={'End Date:'} fontSize="12px" />
+                      <GetString text={'End Date:'} fontSize="14px" />
                     </div>
 
                     <div style={{ width: '30%', ...globalStyles.mR10 }}>
@@ -941,6 +964,12 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             type={'assign'}
             tab={0}
             onSave={({ selectedSegments, selectedRoutes }) => {
+              setAddedAudienceToastState({
+                displayToast: true,
+                toastMessage: `${
+                  [...selectedSegments, ...selectedRoutes].length
+                } Segments added successfully`,
+              });
               setSelectedSegments(
                 [...selectedSegments, ...selectedRoutes].map((item) => ({
                   id: item.id,
@@ -971,6 +1000,13 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
             selectedDynamicSegments={selectedDynamicSegments}
             setSelectedDynamicSegments={setSelectedDynamicSegments}
+            onAddCustomer={(num) => {
+              if (num <= 0) return;
+              setAddedAudienceToastState({
+                displayToast: true,
+                toastMessage: `${num} Dynamic Segments added successfully`,
+              });
+            }}
           />
         </DrawerWrapperNew>
       )}
@@ -998,8 +1034,24 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
             selectedCustomers={selectedCustomers}
             setSelectedCustomers={setSelectedCustomers}
+            onAddCustomer={(num) => {
+              if (num <= 0) return;
+              setAddedAudienceToastState({
+                displayToast: true,
+                toastMessage: `${num} Customers added successfully`,
+              });
+            }}
           />
         </DrawerWrapperNew>
+      )}
+
+      {addedAudienceToastState.displayToast && (
+        <div className="message-bot-custom-setting-toast">
+          <img src={SHARED_SVGS.TickDoneCheckGreen} alt="" />
+          <span className="primary-font-regular">
+            {addedAudienceToastState.toastMessage}
+          </span>
+        </div>
       )}
     </>
   );

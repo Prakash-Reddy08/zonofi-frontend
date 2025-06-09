@@ -89,6 +89,7 @@ export const useSyncWhatsapp = () => {
   const [selectedGroup, setSelectedGroup] = useState<WahaGroups>();
 
   const actionToastData = useAppSelector(getActionToastData);
+  const [isRefreshDisabled, setIsRefreshDisabled] = useState(true)
 
   const navigate = useNavigate();
 
@@ -101,6 +102,7 @@ export const useSyncWhatsapp = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
+    setIsRefreshDisabled(true)
     const status = getConnectedUsersDataResponse?.data?.find((user) =>
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.status;
@@ -111,7 +113,12 @@ export const useSyncWhatsapp = () => {
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.id;
 
-    if (status === ConnectedUsersStatusEnum.WORKING) {
+    const provider = getConnectedUsersDataResponse?.data?.find((user) =>
+      user?.whatsappPhoneNo?.includes(phoneNumber)
+    )?.provider;
+
+
+    if (status === ConnectedUsersStatusEnum.WORKING && provider === 'WAHA') {
       getExistedUsersById({
         id: exisitUserId,
         sellerWorkspaceId: workspaceId,
@@ -130,7 +137,7 @@ export const useSyncWhatsapp = () => {
         sellerWorkspaceId: workspaceId,
         id: exisitUserId ?? '',
       });
-    } else if (isUserExist) {
+    } else if (isUserExist && provider === 'WAHA') {
       setSelectedWahaId(exisitUserId ?? '');
       updateWahaQrCode({
         id: exisitUserId || '',
@@ -250,6 +257,7 @@ export const useSyncWhatsapp = () => {
       setTimeIntervalId(interval);
       setTimeout(() => {
         clearInterval(timeIntervalId);
+        setIsRefreshDisabled(false)
       }, 200000);
     } else if (createLinkUserApiResponse?.isError) {
       dispatch(
@@ -309,7 +317,7 @@ export const useSyncWhatsapp = () => {
         }, 8000);
       } else if (
         connection?.status === ConnectedUsersStatusEnum.FAILED ||
-        connection?.status === ConnectedUsersStatusEnum.STOPPED
+        connection?.status === ConnectedUsersStatusEnum.STOPPED 
       ) {
         seIsQrConnectfetched({
           fetched: true,
@@ -532,5 +540,6 @@ export const useSyncWhatsapp = () => {
     setPopup,
     nameMatch,
     setNameMatch,
+    isRefreshDisabled, 
   };
 };
