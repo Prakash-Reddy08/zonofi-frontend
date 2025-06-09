@@ -168,7 +168,7 @@ export const MyAccount: React.FC = () => {
           (physicalAddress?.formatted || workspaceData?.address?.address1) ??
           '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
-        pinCode: physicalAddress?.pincode ?? '',
+        pinCode: physicalAddress?.pinCode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
       mobile: workspaceData?.businessDetails?.mobile?.substring(3) ?? '',
