@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AddressErrorMsg, FirmDetails_ } from '../FirmAddress';
 import { Modal } from './modal';
-import {
-  ZoDatePicker,
-  ZoInputText,
-  ZoSelect,
-} from '@zonofi/zo-components';
+import { ZoDatePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import {
   getUserData,
   useAppSelector,
@@ -211,7 +207,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                               }`}
                             >
                               {validateGSTAPIResponse?.isLoading ? (
-                                <CircularProgress size={16}/>
+                                <CircularProgress size={16} />
                               ) : (
                                 'Verify'
                               )}
@@ -253,6 +249,43 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
               }}
             />
           </div>
+          <ZoInputText
+            name="companyEmail"
+            title="Email"
+            value={firmDetails?.firmEmail}
+            disabled={isDisabled}
+            onBlur={() => {}}
+            inputFieldProps={{
+              onChange: (e) => {
+                const newValue = e.target.value;
+                setFirmDetails({
+                  ...firmDetails,
+                  firmEmail: newValue,
+                });
+                setIsSaveActive(true);
+              },
+            }}
+          />
+          <ZoInputText
+            name="companyMobile"
+            title="Mobile"
+            value={firmDetails?.mobile}
+            disabled={isDisabled}
+            onBlur={() => {}}
+            startAdornment={<div className="primary-font-regular">+91</div>}
+            inputFieldProps={{
+              maxLength: 10,
+              onChange: (e) => {
+                const newValue = e.target.value;
+                setFirmDetails({
+                  ...firmDetails,
+                  mobile: newValue,
+                });
+                setIsSaveActive(true);
+              },
+            }}
+          />
+
           <ZoDatePicker
             label={''}
             title="Valid Till"

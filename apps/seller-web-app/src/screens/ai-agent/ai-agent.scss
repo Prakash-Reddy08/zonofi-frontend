@@ -1,0 +1,12 @@
+.ai-agent {
+  padding: 8px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .agent-tab-bar {
+    background-color: #ffffff;
+    border-radius: 8px;
+  }
+}
