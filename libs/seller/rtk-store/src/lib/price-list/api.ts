@@ -173,7 +173,7 @@ export const priceListApi = Api.injectEndpoints({
             })
           );
 
-          const criteria = response.data.criteria.map((item) => ({
+          const criteria = response?.data?.criteria?.map((item) => ({
             id: item,
             name: item,
           }));
@@ -190,7 +190,7 @@ export const priceListApi = Api.injectEndpoints({
             })
           );
 
-          const status = response.data.status.map((item) => ({
+          const status = response?.data?.status?.map((item) => ({
             id: item,
             name: item,
           }));
