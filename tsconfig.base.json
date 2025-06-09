@@ -76,7 +76,7 @@
         "libs/commerce/schemes-stack/src/index.ts"
       ],
       "@zonofi/common": ["libs/common/src/index.ts"],
-       "@zonofi/common/*": ["libs/common/src/lib/*"],
+      "@zonofi/common/*": ["libs/common/src/lib/*"],
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
@@ -122,7 +122,7 @@
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
-            "@zonofi/zo-components/*": ["libs/zo-components/src/lib/*"],
+      "@zonofi/zo-components/*": ["libs/zo-components/src/lib/*"],
 
       "@zonofi/zo-types": ["libs/zo-types/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
@@ -133,8 +133,7 @@
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ],
-      "my-remote-1/Module": ["apps/my-remote-1/src/remote-entry.ts"]
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]
