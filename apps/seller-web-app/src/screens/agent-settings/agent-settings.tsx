@@ -21,7 +21,7 @@ export const AgentSettings: React.FC = () => {
 
   useEffect(() => {
     if (settingsResponse?.isSuccess && settingsResponse?.data) {
-      setDisableAllSwitch(settingsResponse?.data?.isBotEnabled);
+      setDisableAllSwitch(!settingsResponse?.data?.isBotEnabled);
     }
   }, [settingsResponse]);
 
@@ -29,11 +29,11 @@ export const AgentSettings: React.FC = () => {
     setDisableAllSwitch(!disableAllSwitch);
     updateSettings({
       sellerWorkspaceId: workspaceId,
-      isBotEnabled: !disableAllSwitch,
+      isBotEnabled: disableAllSwitch,
     })
       .unwrap()
       .then((response) => {
-        setDisableAllSwitch(response?.isBotEnabled);
+        setDisableAllSwitch(!response?.isBotEnabled);
       });
   };
 
