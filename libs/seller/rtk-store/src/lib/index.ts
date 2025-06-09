@@ -58,3 +58,4 @@ export * from './survey';
 export * from './tour';
 export * from './segments';
 export * from './file-manager';
+export * from './agent';

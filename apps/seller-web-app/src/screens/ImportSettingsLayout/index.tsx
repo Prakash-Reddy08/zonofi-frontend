@@ -11,6 +11,7 @@ import {
   useLazyGetAppsListQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  AvailableApps,
   availableIntegrationApps,
   IntegrationDetail,
 } from '@zonofi/seller-erp-stack';
@@ -35,7 +36,9 @@ export const ImportSettingsLayout: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
-
+  const [integrations, setIntegrations] = useState<AvailableApps[]>(
+    availableIntegrationApps
+  );
   const navigateToDataSyncTab = () => {
     setSelectedTab(0);
   };
@@ -83,6 +86,26 @@ export const ImportSettingsLayout: React.FC = () => {
         setTabs(() => {
           return [...defaultTabs, ...newTabs];
         });
+
+        const hasCustomApp = appsListAPTResponse?.data?.some(
+          (app) => app.code === AppListCodes.CUSTOM
+        );
+        const integrations = availableIntegrationApps.map((integration) => {
+          const code =
+            integration.id === AppListCodes.ZOSYNC && hasCustomApp
+              ? AppListCodes.CUSTOM
+              : integration.id;
+          const apiData = appsListAPTResponse?.data?.find((app) => {
+            return app.code === code;
+          });
+          return {
+            ...integration,
+            version: apiData?.attributes?.version || '-',
+            isInstalled: apiData?.isSubscribed || false,
+            isVisible: Boolean(apiData),
+          };
+        });
+        setIntegrations(integrations);
       }
     }
   }, [appsListAPTResponse]);
@@ -121,12 +144,13 @@ export const ImportSettingsLayout: React.FC = () => {
           refreshAppsList={refreshAppsList}
           appListData={appsListAPTResponse.data}
           tabs={tabs}
+          integrations={integrations}
           setSelectedTab={setSelectedTab}
         />
       ) : (
         <div className="integrated-app">
           <IntegrationDetail
-            availableIntegrations={availableIntegrationApps}
+            availableIntegrations={integrations}
             id={tabs[selectedTab]?.code}
             appId={tabs[selectedTab]?.id}
             key={tabs[selectedTab]?.id}
