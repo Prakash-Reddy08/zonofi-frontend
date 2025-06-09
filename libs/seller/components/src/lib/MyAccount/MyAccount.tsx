@@ -171,7 +171,7 @@ export const MyAccount: React.FC = () => {
         pinCode: physicalAddress?.pincode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
-      mobile: workspaceData?.businessDetails?.mobile?.substring(2) ?? '',
+      mobile: workspaceData?.businessDetails?.mobile?.substring(3) ?? '',
     });
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
