@@ -36,7 +36,7 @@ export const UploadWithZosyncDownload: React.FC<
   onFileUpload,
   onZoSyncDownload,
   isUploadLoading = false,
-  zoSyncVersion = 'v1.20',
+  zoSyncVersion = '1.20',
 }) => {
   const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
@@ -222,7 +222,7 @@ export const UploadWithZosyncDownload: React.FC<
                   ZoSync.exe
                 </div>
                 <div className="download-option-version primary-font-regular">
-                  {zoSyncVersion}
+                  v{zoSyncVersion}
                 </div>
               </div>
             </div>

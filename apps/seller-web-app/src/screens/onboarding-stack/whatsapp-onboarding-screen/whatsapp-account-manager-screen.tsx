@@ -4,7 +4,10 @@ import CssBaseline from '@mui/material/CssBaseline';
 import WhatsAppManager from './components/whatsapp-manager';
 import './whatsapp-account-manager.scss';
 import { UserList, useWhatsappManager } from './hooks/use-whatsapp-manager';
-import { GetConnectedUsersApiResponse } from '@zonofi/seller-rtk-store';
+import {
+  DeleteWabaAccountRequest,
+  GetConnectedUsersApiResponse,
+} from '@zonofi/seller-rtk-store';
 export interface WhatsAppAccountManagerProps {
   isWabaOpen: boolean;
   isLinkWhatsappOpen: boolean;
@@ -28,6 +31,8 @@ export interface WhatsAppAccountManagerProps {
       varient: string;
     }>
   >;
+  deleteWabaAccountApi?: (payload: DeleteWabaAccountRequest) => void;
+  deleteWabaAccountApiResponse?: any;
 }
 
 const theme = createTheme({
@@ -55,6 +60,8 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
   disconnectWahaUser,
   updateWahaQrCodeApi,
   setWarningModal,
+  deleteWabaAccountApi,
+  deleteWabaAccountApiResponse,
 }) => {
   const { isConnectedUsersListLoading } = useWhatsappManager();
   return (
@@ -75,6 +82,8 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
         disconnectWahaUser={disconnectWahaUser}
         updateWahaQrCodeApi={updateWahaQrCodeApi}
         setWarningModal={setWarningModal}
+        deleteWabaAccountApi={deleteWabaAccountApi}
+        deleteWabaAccountApiResponse={deleteWabaAccountApiResponse}
       />
     </ThemeProvider>
   );

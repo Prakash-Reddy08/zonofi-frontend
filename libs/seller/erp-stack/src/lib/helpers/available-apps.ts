@@ -10,6 +10,7 @@ export interface AvailableApps {
   isInstalled: boolean;
   isVisible?: boolean;
   isAvailable?: boolean;
+  version?: string;
 }
 export const availableIntegrationApps: AvailableApps[] = [
   {
