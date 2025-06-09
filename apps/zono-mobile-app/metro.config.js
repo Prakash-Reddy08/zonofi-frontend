@@ -21,6 +21,15 @@ const customConfig = {
     blockList: exclusionList([/^(?!.*node_modules).*\/dist\/.*/]),
     unstable_enableSymlinks: true,
     unstable_enablePackageExports: true,
+    extraNodeModules: {
+      ...defaultConfig.resolver.extraNodeModules,
+      http: require.resolve('stream-http'),
+      https: require.resolve('https-browserify'),
+      crypto: require.resolve('react-native-crypto'),
+      zlib: require.resolve('browserify-zlib'),
+      stream: require.resolve('readable-stream'),
+      path: require.resolve('path-browserify'),
+    },
   },
 };
 
