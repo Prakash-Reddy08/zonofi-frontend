@@ -2,7 +2,7 @@ import {
   CustomerAssignedDetail,
   dispatch,
   getSelectedPrincipalAccount,
-  getUserData,
+  getWorkspaceId,
   store,
   updateSelectedPrincipal,
   updateSellerCustomerDetails,
@@ -45,7 +45,7 @@ export const CustomerCard: React.FC<Props> = ({
   navigationScreen,
   isLast = false,
 }) => {
-  const { workspaceId, inviteId = '' } = getUserData(store.getState());
+  const workspaceId = getWorkspaceId(store.getState());
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
   const [getCustomerDetails] = useLazySearchCustomerQuery();
@@ -165,7 +165,7 @@ export const CustomerCard: React.FC<Props> = ({
             title={isPrincipalOrIsCfa ? data?.companyName : data?.name}
             styles={[globalStyles.mR12]}
           />
-          {!Boolean(data?.isActive) && (
+          {!data?.isActive && (
             <View
               style={[
                 globalStyles.flexColAlCenterJcCenter,

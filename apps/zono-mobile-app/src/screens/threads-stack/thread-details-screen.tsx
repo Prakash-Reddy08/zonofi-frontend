@@ -4,6 +4,7 @@ import {
   GroupDetailsComponent,
   IssueDetailsComponent,
   ScreenWrapper,
+  colors,
   useChannelDetails,
 } from '@zonofi/zono-app';
 import {
@@ -24,7 +25,7 @@ export const ThreadDetails: React.FC<
     loggedInUser !== 'distributor'
   ) {
     return (
-      <ScreenWrapper>
+      <ScreenWrapper statusColor={colors['lightTheme'].grayishblue}>
         <CustomerDetailsComponent />
       </ScreenWrapper>
     );

@@ -44,13 +44,14 @@ import moment from 'moment';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
+import { isAndroid } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 
 const SellerHome = React.lazy(() => import('./seller-home'));
 const SalesHome = React.lazy(() => import('./sales-home'));
 
 const INITIAL_DATERANGE: DateRangeInDate = {
-  startDate: moment().subtract(7, 'days').toDate(),
+  startDate: moment().subtract(7, 'days').startOf('day').toDate(),
   endDate: moment().endOf('day').toDate(),
 };
 
@@ -206,6 +207,7 @@ export const HomeScreen: React.FC<
               name={showAllWorkspaces ? 'chevron-up' : 'chevron-down'}
               size={20}
               style={globalStyles.mL4}
+              color={colors['lightTheme'].black}
             />
           )
         }
@@ -221,7 +223,7 @@ export const HomeScreen: React.FC<
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
-          globalStyles.pV16,
+          isAndroid() && globalStyles.pV16,
           globalStyles.gap16,
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}

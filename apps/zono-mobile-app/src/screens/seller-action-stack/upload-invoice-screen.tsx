@@ -268,14 +268,14 @@ export const UploadInvoiceScreen: React.FC<
 
   const uploadFilesToS3 = async (invoiceId: string) => {
     let errorOccured = false;
-    let presignedUrls: string[] = [];
+    const presignedUrls: string[] = [];
     const uploadPromises = uploadedFiles.map(async (item, index) => {
       const response = await uploadDocument({
         workspaceId: workspaceId,
         documentType: 'invoice',
         entityId: invoiceId,
         mimeType: item?.type,
-        subType: 'invoice_copy',
+        subType: 'official',
         sequenceNo: (index + 1).toString(),
       })
         .unwrap()

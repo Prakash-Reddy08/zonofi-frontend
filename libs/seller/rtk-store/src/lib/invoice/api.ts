@@ -177,12 +177,19 @@ export const invoiceApi = Api.injectEndpoints({
                   },
                 ];
                 const listFilter = createListFiltersData(data, mapping) || {};
-                const invoiceStatues = data.summary.invoiceStatus;
+                let invoiceStatues = data.summary.invoiceStatus;
+                if (request.filterPending) {
+                  invoiceStatues = invoiceStatues?.filter(
+                    (status) => status !== 'PD'
+                  );
+                }
+
                 const invoiceStatus = getStatusFilters(invoiceStatues);
                 listFilter[ListFilterKeys.InvoiceStatus] = {
                   multiSelect: false,
                   value: invoiceStatus,
                 };
+
                 dispatch(
                   updateMobileFiltersByScreen({
                     screen: MobileSiftScreen.INVOICES,
