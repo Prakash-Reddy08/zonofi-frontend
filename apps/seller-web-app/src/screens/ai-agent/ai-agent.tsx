@@ -3,6 +3,7 @@ import { Backdrop } from '@zonofi/zo-components/backdrop';
 import React, { useState } from 'react';
 import './ai-agent.scss';
 import { MessageBots } from '../MessageBots/message-bots';
+import { AgentSettings } from '../agent-settings/agent-settings';
 
 const Tabs = [
   { tabName: 'Workflows', Component: <MessageBots /> },
@@ -10,7 +11,7 @@ const Tabs = [
   { tabName: 'Knowledge', disabled: true, Component: null },
   { tabName: 'Guidance', disabled: true, Component: null },
   { tabName: 'Audience', disabled: true, Component: null },
-  { tabName: 'Settings', Component: <div>Settings</div> },
+  { tabName: 'Settings', Component: <AgentSettings /> },
 ];
 
 export const AiAgentScreen: React.FC = () => {
