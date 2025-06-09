@@ -10,14 +10,13 @@ export const useIntegrations = ({
   appListData,
   tabs,
   setSelectedTab,
+  integrations,
 }: {
   appListData: GetAppsListResponse[];
   tabs: NewSwitchTabsProps['tabs'];
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
+  integrations: Omit<IntegrationCardProps, 'onInstall' | 'onViewDetails'>[];
 }) => {
-  const [integrations, setIntegrations] = useState<
-    Omit<IntegrationCardProps, 'onInstall' | 'onViewDetails'>[]
-  >(availableIntegrationApps);
   const [selectedIntegrationId, setSelectedIntegrationId] =
     useState<AppListCodes | null>(null);
   const [appId, setAppId] = useState<string | null>(null);
@@ -51,27 +50,6 @@ export const useIntegrations = ({
       setSelectedTab(tabIndex);
     }
   };
-  useEffect(() => {
-    //consider CUSTOM as ZOSYNC
-    const hasCustomApp = appListData?.some(
-      (app) => app.code === AppListCodes.CUSTOM
-    );
-    const integrations = availableIntegrationApps.map((integration) => {
-      const code =
-        integration.id === AppListCodes.ZOSYNC && hasCustomApp
-          ? AppListCodes.CUSTOM
-          : integration.id;
-      const apiData = appListData?.find((app) => {
-        return app.code === code;
-      });
-      return {
-        ...integration,
-        isInstalled: apiData?.isSubscribed || false,
-        isVisible: Boolean(apiData),
-      };
-    });
-    setIntegrations(integrations);
-  }, [appListData]);
 
   return {
     availableIntegrations,

@@ -189,6 +189,13 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                 'Upload the Tally XML configuration file to set up the connection manually',
               hint: 'Upload XML file to process it.',
             }}
+            zoSyncVersion={
+              availableIntegrations.find(
+                (item) =>
+                  item.id === AppListCodes.ZOSYNC ||
+                  item.id === AppListCodes.CUSTOM
+              )?.version
+            }
             isUploadLoading={erpFileUploadAPIResponse?.isLoading}
           />
         )}
@@ -197,6 +204,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             onFileUpload={onFileUpload}
             onZoSyncDownload={onDownloadZosync}
             header={'Choose how you want to sync your data.'}
+            zoSyncVersion={integration?.version}
             uploadConfig={{
               acceptedFileTypes: [
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
