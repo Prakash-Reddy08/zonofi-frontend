@@ -1239,6 +1239,7 @@ const Customers: React.FC = () => {
                       setIsOpenDownloads(true)
                     }}
                     isRouteOpenDrawer={isRouteOpenDrawer}
+                    setIsRouteOpenDrawer={setIsRouteOpenDrawer}
                   />,
                 ]
                 : isZonoDigital && loggedInUser !== 'distributor'
