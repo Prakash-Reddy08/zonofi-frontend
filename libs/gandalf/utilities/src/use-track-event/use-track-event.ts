@@ -46,7 +46,7 @@ export const useEventTracking = () => {
       typeof window !== 'undefined' &&
       (window as WindowWithDataLayer).dataLayer
     ) {
-      (window as WindowWithDataLayer).dataLayer!.push({
+      ((window as WindowWithDataLayer).dataLayer || [])!.push({
         event,
         data: {
           ...data,
