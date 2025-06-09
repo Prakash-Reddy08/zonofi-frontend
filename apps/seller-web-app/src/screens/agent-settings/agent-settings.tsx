@@ -1,9 +1,42 @@
 import { ZoSwitch } from '@zonofi/zo-components';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './agent-settings.scss';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetAgentSettingsQuery,
+  useUpdateAgentSettingsMutation,
+} from '@zonofi/seller-rtk-store';
 
 export const AgentSettings: React.FC = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchSettings, settingsResponse] = useLazyGetAgentSettingsQuery();
+  const [updateSettings] = useUpdateAgentSettingsMutation();
+
   const [disableAllSwitch, setDisableAllSwitch] = useState(false);
+
+  useEffect(() => {
+    fetchSettings({ sellerWorkspaceId: workspaceId });
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (settingsResponse?.isSuccess && settingsResponse?.data) {
+      setDisableAllSwitch(settingsResponse?.data?.isBotEnabled);
+    }
+  }, [settingsResponse]);
+
+  const toogleSetting = () => {
+    setDisableAllSwitch(!disableAllSwitch);
+    updateSettings({
+      sellerWorkspaceId: workspaceId,
+      isBotEnabled: !disableAllSwitch,
+    })
+      .unwrap()
+      .then((response) => {
+        setDisableAllSwitch(response?.isBotEnabled);
+      });
+  };
+
   return (
     <div className="agent-settings">
       <div className="agent-settings-item">
@@ -19,7 +52,7 @@ export const AgentSettings: React.FC = () => {
         </div>
         <ZoSwitch
           checked={disableAllSwitch}
-          onClick={() => setDisableAllSwitch(!disableAllSwitch)}
+          onClick={toogleSetting}
           color="#2ABB7F"
         />
       </div>
