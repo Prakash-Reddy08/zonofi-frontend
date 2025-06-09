@@ -262,3 +262,10 @@ export interface CreateBulkWAHACustomersRequest {
     }[];
   };
 }
+
+export interface DeleteWabaAccountRequest {
+  params: {
+    id: string;
+    sellerWorkspaceId: string;
+  };
+}
