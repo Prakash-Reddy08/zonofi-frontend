@@ -12,7 +12,6 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { getConfigValue } from '@zonofi/common';
 import { ZoButton } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
 
