@@ -19,7 +19,7 @@ import {
   PrincipalHomeScreen,
   CustomerSelectionScreen,
 } from '../screens';
-import { Header, Strings, TopHeader, ZONOAPPROUTES } from '@zonofi/zono-app';
+import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<QuickLinksStackParamList>();
 type QuickLinkStackProps = {};
@@ -41,17 +41,7 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.HELP_SCREEN}
           component={HelpScreen}
-          options={{
-            header: (props) => (
-              <Header
-                title={Strings.HELP}
-                onPress={() => {
-                  const nav = props.navigation;
-                  nav.canGoBack() && nav.goBack();
-                }}
-              />
-            ),
-          }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.LEDGER_SCREEN}
@@ -61,24 +51,12 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN}
           component={ProductDetailsScreen}
-          options={{
-            headerShown: false,
-          }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.SCHEME_DETAILS_SCREEN}
           component={SchemeDetailsScreen}
-          options={{
-            header: (props) => (
-              <TopHeader
-                headerText={Strings.SCHEME_DETAILS}
-                onGoBack={() => {
-                  const nav = props.navigation;
-                  nav.canGoBack() && nav.goBack();
-                }}
-              />
-            ),
-          }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.PRODUCTS_SCREEN}

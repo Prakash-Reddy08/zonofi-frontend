@@ -44,6 +44,7 @@ import moment from 'moment';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
+import { isAndroid } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 
 const SellerHome = React.lazy(() => import('./seller-home'));
@@ -222,7 +223,7 @@ export const HomeScreen: React.FC<
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
-          globalStyles.pV16,
+          isAndroid() && globalStyles.pV16,
           globalStyles.gap16,
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}

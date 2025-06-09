@@ -1,11 +1,3 @@
-import { getCalculatedAmount } from '@zonofi/common';
-import {
-  OrderData,
-  OrderImportSourceEnum,
-  TrackEventType,
-} from '@zonofi/seller-rtk-store';
-import { camelCase, isEmpty, startCase } from 'lodash';
-import moment from 'moment';
 import React from 'react';
 import {
   StyleProp,
@@ -14,6 +6,14 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { getCalculatedAmount } from '@zonofi/common';
+import {
+  OrderData,
+  OrderImportSourceEnum,
+  TrackEventType,
+} from '@zonofi/seller-rtk-store';
+import { camelCase, isEmpty, startCase } from 'lodash';
+import moment from 'moment';
 import { SVGS } from '../assets';
 import { Divider, getOrderSvg, ListShimmerLoader, Text } from '../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
@@ -253,7 +253,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 alignContents="flex-start"
               />
             </View>
-            {!!orderItem?.tags.length && (
+            {orderItem?.tags.length > 0 && (
               <View
                 style={[
                   globalStyles.flexRow,

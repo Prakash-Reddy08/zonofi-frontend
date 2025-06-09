@@ -15,7 +15,7 @@ import { EmptyStateView, ListShimmerLoader } from '../../common';
 import { useGetPayment } from '../../hooks';
 import { PaymentCard } from './payment-card';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { Strings, ZONOAPPROUTES, ACTUAL_HEIGHT } from '../../constants';
 
 interface PaymentViewProps {
   requireSelection?: boolean;
@@ -81,7 +81,7 @@ export const PaymentView: React.FC<PaymentViewProps> = (props) => {
   };
 
   return isLoading ? (
-    <ListShimmerLoader />
+    <ListShimmerLoader height={ACTUAL_HEIGHT * 0.18} />
   ) : (
     <FlashList
       data={data}

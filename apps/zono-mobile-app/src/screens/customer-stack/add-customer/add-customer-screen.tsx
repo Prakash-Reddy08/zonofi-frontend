@@ -20,6 +20,7 @@ import {
   Divider,
 } from '@zonofi/zono-app';
 import {
+  isIos,
   emailValidate,
   mobileNumberValidate,
   nameLenValidation,
@@ -163,7 +164,7 @@ export const AddCustomerScreen: React.FC<
               }}
               placeholder={item?.placeholder}
               placeholderTextColor={colors['lightTheme'].ashGray}
-              textInputheight={50}
+              textInputheight={isIos() ? 28 : 50}
               maxLength={item?.maxLength}
               containerStyle={[
                 globalStyles.width100,
@@ -216,7 +217,7 @@ export const AddCustomerScreen: React.FC<
         <View
           style={[
             globalStyles.posAbsolute,
-            globalStyles.posBottom12,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom20,
             globalStyles.posLeft16,
             globalStyles.posRight16,
           ]}

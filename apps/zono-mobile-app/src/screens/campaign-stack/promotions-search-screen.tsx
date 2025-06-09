@@ -1,3 +1,4 @@
+import { isIos } from '@zonofi/common';
 import {
   RecentSearchTypes,
   dispatch,
@@ -23,7 +24,7 @@ export const PromotionsSearchScreen: React.FC<
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper statusColor={colors['lightTheme'].background}>
       <Animated.View
         entering={SlideInRight.duration(300)}
         exiting={SlideOutLeft.duration(300)}
@@ -31,7 +32,7 @@ export const PromotionsSearchScreen: React.FC<
           globalStyles.flex1,
           {
             backgroundColor: colors['lightTheme'].background,
-            marginTop: insets.top,
+            marginTop: isIos() ? 0 : insets.top,
           },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,

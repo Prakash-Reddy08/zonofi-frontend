@@ -381,6 +381,7 @@ export interface InvoiceRequest {
   searchKey?: string;
   dispatchFilter?: boolean;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
+  filterPending?: boolean;
 }
 interface CustomerData {
   customerId: string;

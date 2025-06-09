@@ -35,6 +35,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { CustomerStackNavProps } from '@zonofi/zono-app';
+import { isIos } from '@zonofi/common';
 
 export const CustomerCFAsPreviewScreen: React.FC<
   CustomerStackNavProps<'CustomerCFAsPreviewScreen'>
@@ -242,7 +243,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom10,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}

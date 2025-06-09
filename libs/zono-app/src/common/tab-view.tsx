@@ -1,8 +1,8 @@
+import React from 'react';
 import { StyleProp, TextStyle, View, ViewStyle, Linking } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
-import React from 'react';
 import {
   DateRangeInString,
   FilterSelectionItemOptions,
@@ -32,6 +32,7 @@ import {
 import { TopHeader, TopHeaderProps } from './top-header';
 import { SearchFilterHeader } from '..';
 import { isUndefined } from 'lodash';
+import { isAndroid } from '@zonofi/common';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -197,7 +198,7 @@ export const TabView: React.FC<TabViewProps> = ({
         globalStyles.flex1,
         {
           backgroundColor: viewBackgroundColor,
-          marginBottom: bottomInsets,
+          marginBottom: isAndroid() ? bottomInsets : 0,
         },
       ]}
     >

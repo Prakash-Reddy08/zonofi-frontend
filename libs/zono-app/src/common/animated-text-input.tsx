@@ -31,7 +31,7 @@ import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
-import { ValidationRule, useInput } from '@zonofi/common';
+import { ValidationRule, isAndroid, isIos, useInput } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 
@@ -213,7 +213,7 @@ export const AnimatedTextInput = forwardRef(
             style={[
               globalStyles.flexRowAlCenter,
               globalStyles.width100,
-              Platform.OS === 'android' ? globalStyles.pH12 : globalStyles.p12,
+              isAndroid() ? globalStyles.pH12 : globalStyles.p12,
               globalStyles.borderSolid,
               globalStyles.borderRd8,
               {
@@ -241,9 +241,9 @@ export const AnimatedTextInput = forwardRef(
             <TextInput
               ref={textRef}
               inputAccessoryViewID={
-                Platform.OS === 'ios' &&
-                  (keyboardType === InputKeyboardType.NUMBER ||
-                    keyboardType === InputKeyboardType.PHONE)
+                isIos() &&
+                (keyboardType === InputKeyboardType.NUMBER ||
+                  keyboardType === InputKeyboardType.PHONE)
                   ? inputAccessoryViewID
                   : undefined
               }
@@ -278,7 +278,6 @@ export const AnimatedTextInput = forwardRef(
                   }
                 }
               }}
-
               onFocus={onFocus}
               onBlur={onBlur}
               maxLength={maxLength}
@@ -350,7 +349,7 @@ export const AnimatedTextInput = forwardRef(
           </Pressable>
         </View>
 
-        {Platform.OS === 'ios' &&
+        {isIos() &&
           (keyboardType === InputKeyboardType.NUMBER ||
             keyboardType === InputKeyboardType.PHONE) && (
             <InputAccessoryView nativeID={inputAccessoryViewID}>
