@@ -5,7 +5,7 @@ export * from './customer-cfas-selection-modal';
 export * from './cfa-preview-render-item';
 export * from './cfa-divisions-list-item';
 export * from './division-item-view';
-export * from './cfa-item-view'
-export * from './segments-tag-group'
-export * from './assign-segments-or-routes-modal'
-export * from './add-segments-tree-filter'
+export * from './cfa-item-view';
+export * from './segments-tag-group';
+export * from './assign-segments-or-routes-modal';
+export * from './add-segments-tree-filter';

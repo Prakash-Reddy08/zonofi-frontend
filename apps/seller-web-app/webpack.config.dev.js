@@ -47,7 +47,7 @@ module.exports = composePlugins(
     );
 
     // Add HTML replacement plugin for GTM container ID
-    const gtmContainerId = process.env.GTM_CONTAINER_ID 
+    const gtmContainerId = process.env.GTM_CONTAINER_ID;
     config.plugins.push(
       new HtmlReplacementPlugin({
         gtmContainerId: gtmContainerId,

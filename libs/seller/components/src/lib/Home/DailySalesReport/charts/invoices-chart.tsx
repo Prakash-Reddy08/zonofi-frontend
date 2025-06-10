@@ -77,10 +77,13 @@ export const InvoicesChart: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Invoices" headerBtnText="View Full Report"
-    onClickTitleBtn={() => {
-      navigate('/admin/invoice-reports');
-    }}>
+    <HomeCard
+      title="Invoices"
+      headerBtnText="View Full Report"
+      onClickTitleBtn={() => {
+        navigate('/admin/invoice-reports');
+      }}
+    >
       {fetchDailyInvoicesResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />

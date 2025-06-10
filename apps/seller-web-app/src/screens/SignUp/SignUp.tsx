@@ -392,7 +392,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
   const googleScriptId = getConfigValue('GOOGLE_SCRIPT_ID');
   const regenerateTokenAPIFn = async () => {
-    
     try {
       const response = await fetch(
         `https://script.google.com/macros/s/${googleScriptId}/exec`,

@@ -4,7 +4,7 @@ import { DateSelectionRange, Location } from '@zonofi/seller-rtk-store';
 
 interface AllCfaListProps {
   cfaList: Location[];
-  dateSelectionRange: DateSelectionRange 
+  dateSelectionRange: DateSelectionRange;
   onApplyClick: (options: string[]) => void;
 }
 const AllCfaList = (props: AllCfaListProps) => {

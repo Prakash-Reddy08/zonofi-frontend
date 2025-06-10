@@ -15,24 +15,22 @@ export const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  
+
   return (
     <ScrollView
       style={{
         flex: 1,
         flexDirection: 'column',
         width: '100%',
-        backgroundColor: theme.enableEdit
-          ? 'rgb(52, 53, 62)'
-          : theme.primary,
+        backgroundColor: theme.enableEdit ? 'rgb(52, 53, 62)' : theme.primary,
         padding: 12,
         borderWidth: 1,
         borderColor: theme.enableEdit ? 'none' : '#C9CCD680',
         borderStyle: 'solid',
         shadowColor: '#0000000A',
-        shadowOffset: {width: 0, height: 0},
+        shadowOffset: { width: 0, height: 0 },
         shadowRadius: 20,
-        borderRadius: 10
+        borderRadius: 10,
       }}
     >
       {/* <Text

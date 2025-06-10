@@ -7,13 +7,18 @@ export default {
     nodeResolve({
       preferBuiltins: false,
       browser: true,
-      exportConditions: ['default', 'module', 'import']
+      exportConditions: ['default', 'module', 'import'],
     }),
     commonjs({
       include: ['node_modules/**'],
       namedExports: {
-        'react-is': ['isValidElementType', 'isContextConsumer', 'isElement', 'isFragment']
-      }
-    })
-  ]
-}
+        'react-is': [
+          'isValidElementType',
+          'isContextConsumer',
+          'isElement',
+          'isFragment',
+        ],
+      },
+    }),
+  ],
+};

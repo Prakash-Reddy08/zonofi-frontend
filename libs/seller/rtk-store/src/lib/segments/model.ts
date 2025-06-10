@@ -1,4 +1,4 @@
-import { SiftScreenEnum } from "../filter";
+import { SiftScreenEnum } from '../filter';
 
 export interface GetSegmentListRequest {
   sellerWorkspaceId: string;
@@ -34,8 +34,6 @@ export interface SegmentListItem {
   customerCount: number;
   segmentLastRefreshedAt?: string;
   segmentRules: SegmentRules[];
-  
-
 }
 
 export interface GetSegmentListResponse {
@@ -217,7 +215,6 @@ export interface GetSegmentCustomerFiltersRequest {
   segmentId: string;
   filterScreen: SiftScreenEnum;
 }
-
 
 export interface DeleteSegmentRequest {
   sellerWorkspaceId: string;

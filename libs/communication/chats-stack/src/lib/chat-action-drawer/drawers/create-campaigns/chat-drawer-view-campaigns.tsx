@@ -268,7 +268,10 @@ export const ChatDrawerForViewCampaign: React.FC<
           {titleTruncate(item?.name ?? '<Not-Available>', 60)}
         </div>
         <div
-          style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+          }}
         >
           <div
             style={{

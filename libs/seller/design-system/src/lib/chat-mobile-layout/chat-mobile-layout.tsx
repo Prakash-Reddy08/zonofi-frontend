@@ -42,7 +42,7 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
           />
         </div>
         <div className="chat-mobile-layout-user-header-title primary-font-semibold">
-         ZöTok{' '}
+          ZöTok{' '}
           <img
             src={Z_SVGS.GreenSuccessTick}
             alt="GreenSuccessTick"

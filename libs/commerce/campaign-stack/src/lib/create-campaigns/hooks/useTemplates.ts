@@ -10,7 +10,6 @@ import {
   updateSearchActive,
   updateSearchKey,
   dispatch,
-
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';

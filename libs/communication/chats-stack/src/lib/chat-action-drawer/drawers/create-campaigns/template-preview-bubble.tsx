@@ -128,9 +128,7 @@ export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
                   url: 'https://mobile-qa.zotok.ai/{{1}}',
                   text: 'Book Order',
                   type: 'URL',
-                  example: [
-                    'https://mobile-qa.zotok.ai/invite/sendpricelist',
-                  ],
+                  example: ['https://mobile-qa.zotok.ai/invite/sendpricelist'],
                 },
               ],
               type: 'BUTTONS',

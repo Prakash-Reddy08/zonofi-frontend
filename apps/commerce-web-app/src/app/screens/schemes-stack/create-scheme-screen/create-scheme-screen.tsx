@@ -25,7 +25,7 @@ export const CreateSchemeScreen: React.FC = () => {
     selectedProductId,
     fromSchemeEdit,
     schemeFormRef,
-    handleNextClick
+    handleNextClick,
   } = useCreateScheme();
 
   return (

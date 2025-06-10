@@ -110,13 +110,13 @@ export const usePaymentReminder = ({
     });
   };
   useEffect(() => {
- if (open){
-  setToast({
-    toastMessage: '',
-    displayToast: false,
-  })
- }
-  },[open]);
+    if (open) {
+      setToast({
+        toastMessage: '',
+        displayToast: false,
+      });
+    }
+  }, [open]);
 
   const convertToTimeString = (hour: number, meridian: string): string => {
     const time = moment(`${hour} ${meridian}`, 'h A');

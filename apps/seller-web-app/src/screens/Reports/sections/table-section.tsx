@@ -19,15 +19,14 @@ interface TableSectionProps {
   reportsData: CustomerCfaReport[];
   setSortBy: React.Dispatch<React.SetStateAction<string>>;
   sortDirection: string;
-  setSortDirection: React.Dispatch<React.SetStateAction<string>>
-
+  setSortDirection: React.Dispatch<React.SetStateAction<string>>;
 }
 
 const TableSection: React.FC<TableSectionProps> = ({
   reportsData,
   setSortBy,
   sortDirection,
-  setSortDirection
+  setSortDirection,
 }) => {
   const { theme } = useContext(ThemeContext);
   const columnConfig = UseTableConfigSelector('Reports');

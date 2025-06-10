@@ -16,7 +16,9 @@ export interface InvoiceDetailsSearchCardProps {
   invoiceAmount: number;
 }
 
-export const InvoiceDetailsSearchCard: React.FC<InvoiceDetailsSearchCardProps> = ({
+export const InvoiceDetailsSearchCard: React.FC<
+  InvoiceDetailsSearchCardProps
+> = ({
   customerName,
   InvoiceDate,
   docNumber,

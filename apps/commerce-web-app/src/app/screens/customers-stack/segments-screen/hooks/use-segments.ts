@@ -11,7 +11,7 @@ import {
   getActionToastData,
   updateActionToastData,
   dispatch,
-  MultiToastType
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -46,7 +46,7 @@ export const useSegments = () => {
 
   const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllSegmentsQuery();
   const [deleteSegment, deleteSegmentResponse] = useDeleteSegmentMutation();
-  const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const actionToastData = useAppSelector(getActionToastData);
 
   const dateSelectionRange = useAppSelector(
@@ -110,7 +110,6 @@ export const useSegments = () => {
     }
   }, [getAllSegmentsResponse]);
 
-
   useEffect(() => {
     if (deleteSegmentResponse?.isSuccess) {
       dispatch(
@@ -121,9 +120,9 @@ export const useSegments = () => {
           type: MultiToastType.SUCCESS,
         })
       );
-      fetchSegmentList()
+      fetchSegmentList();
     }
-  },[deleteSegmentResponse])
+  }, [deleteSegmentResponse]);
 
   const segementsData = {
     data: getAllSegmentsResponse?.data?.segments,
@@ -136,7 +135,9 @@ export const useSegments = () => {
       (x) => !_.isNull(x?.segmentLastRefreshedAt)
     )[0]?.segmentLastRefreshedAt;
     const currentDatewithTime = new Date();
-    const lastRefreshedDate = new Date(convertUTCtoISTISOString(LastRefreshedAt));
+    const lastRefreshedDate = new Date(
+      convertUTCtoISTISOString(LastRefreshedAt)
+    );
     const nextRefreshedAt = new Date(
       lastRefreshedDate.getTime() + 12 * 60 * 60 * 1000
     );
@@ -174,10 +175,10 @@ export const useSegments = () => {
   const onDeleteSegment = (segmentId: string) => {
     deleteSegment({
       sellerWorkspaceId: workspaceId,
-      segmentId: segmentId
-    })
-  }
- 
+      segmentId: segmentId,
+    });
+  };
+
   useEffect(() => {
     if (selectedTab === 0) {
       goToCustomers();
@@ -211,10 +212,10 @@ export const useSegments = () => {
     isSearchEntered: searchText?.length > 0,
     navigate,
     onDeleteSegment,
-    showSuccessModal, 
+    showSuccessModal,
     setShowSuccessModal,
     actionToastData,
-    warningModal, 
-    setWarningModal
+    warningModal,
+    setWarningModal,
   };
 };

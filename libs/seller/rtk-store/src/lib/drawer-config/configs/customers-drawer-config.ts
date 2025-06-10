@@ -1,6 +1,9 @@
 import { CustomerDrawerKey, DrawerConfigValues } from '../model';
 
-export const CustomersDrawerConfig: Record<CustomerDrawerKey, DrawerConfigValues> = {
+export const CustomersDrawerConfig: Record<
+  CustomerDrawerKey,
+  DrawerConfigValues
+> = {
   details: {
     tabName: 'Basic Details',
     sections: [
@@ -77,7 +80,6 @@ export const CustomersDrawerConfig: Record<CustomerDrawerKey, DrawerConfigValues
               },
             ],
           },
-         
         ],
       },
       {

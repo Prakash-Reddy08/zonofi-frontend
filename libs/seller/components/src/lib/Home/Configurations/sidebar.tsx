@@ -7,16 +7,16 @@ import { useNavigate } from 'react-router-dom';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import { Hoverable } from 'react-native-web-hover';
 export enum ConfigurationConstants {
-  INSTALL_APPS = 'Install Apps'
+  INSTALL_APPS = 'Install Apps',
 }
 interface SideBarProps {
-    setActiveTab : React.Dispatch<React.SetStateAction<ConfigurationConstants>>,
-    activeTab: ConfigurationConstants
+  setActiveTab: React.Dispatch<React.SetStateAction<ConfigurationConstants>>;
+  activeTab: ConfigurationConstants;
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
-    activeTab,
-    setActiveTab
+  activeTab,
+  setActiveTab,
 }) => {
   const theme2 = useTheme() as any;
   const { fonts } = theme2;
@@ -51,11 +51,11 @@ export const SideBar: React.FC<SideBarProps> = ({
                 marginTop: 15,
               },
             ]}
-              onPress={() => {
-                setActiveTab(ConfigurationConstants.INSTALL_APPS);
-                navigate(ALL_ROUTES.CONFIGURATIONS);
-              }}
-            >
+            onPress={() => {
+              setActiveTab(ConfigurationConstants.INSTALL_APPS);
+              navigate(ALL_ROUTES.CONFIGURATIONS);
+            }}
+          >
             <View
               style={{
                 width: '100%',

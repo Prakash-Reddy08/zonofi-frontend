@@ -49,7 +49,11 @@ const GroupSegmentation = (props) => {
           }}
           style={styles.editButton}
         >
-          <Text style={[styles.editButtonText, {color: theme.text.secondary}]}>EDIT</Text>
+          <Text
+            style={[styles.editButtonText, { color: theme.text.secondary }]}
+          >
+            EDIT
+          </Text>
         </TouchableOpacity>
         {openEditModal && (
           <RenameHierarchyModal
@@ -116,7 +120,7 @@ const GroupSegmentation = (props) => {
               fonts.semiBold,
               fontSize.p0,
               {
-                color: theme.text.primary,  
+                color: theme.text.primary,
                 textTransform: 'uppercase',
                 letterSpacing: 1.2,
               },
@@ -146,7 +150,12 @@ const GroupSegmentation = (props) => {
                 ) {
                   return (
                     <View key={index} style={styles.lastNodeContainer}>
-                      <Text style={[styles.textStyle, { color: theme.text.primary }]}>
+                      <Text
+                        style={[
+                          styles.textStyle,
+                          { color: theme.text.primary },
+                        ]}
+                      >
                         {groupsData.get(`${item}`).name}
                       </Text>
                       {renderEditButton(item)}

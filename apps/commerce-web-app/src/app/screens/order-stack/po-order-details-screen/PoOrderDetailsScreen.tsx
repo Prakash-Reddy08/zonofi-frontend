@@ -1204,7 +1204,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
       type: type,
       downloadtype: downloadtype,
-      poFileId: response?.data?.pofileId
+      poFileId: response?.data?.pofileId,
     });
   };
 

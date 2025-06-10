@@ -5,7 +5,7 @@ export const customersConfig: Record<any, ColumnConfig> = {
     name: 'Customer Name',
     isComponent: true,
   },
-  customerCode: { name: 'Customer Code'},
+  customerCode: { name: 'Customer Code' },
   routes: {
     name: 'Routes',
     field: 'component',

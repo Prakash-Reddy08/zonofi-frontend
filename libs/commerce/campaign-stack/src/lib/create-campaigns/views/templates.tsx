@@ -58,7 +58,7 @@ export const Templates: React.FC<TemplatesProps> = ({
   setShowTemplateSelectWarning,
   handleKeyEnter,
   isNoRecords,
-  fromThreads = false
+  fromThreads = false,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -98,7 +98,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         <img
           src={SHARED_SVGS.NoResults}
           alt="No Search Results"
-          style={{width: '60%'}}
+          style={{ width: '60%' }}
           className="campaign-template-empty-state-image"
         />
         <div
@@ -414,7 +414,13 @@ export const Templates: React.FC<TemplatesProps> = ({
         noSearchResultsView()
       ) : (
         <div className="campaign-template-list-container">
-          <div className={ fromThreads ? "campaign-template-drawer-list" : "campaign-template-list"} >
+          <div
+            className={
+              fromThreads
+                ? 'campaign-template-drawer-list'
+                : 'campaign-template-list'
+            }
+          >
             {templateData?.map((template: any) => renderTemplate(template))}
           </div>
         </div>

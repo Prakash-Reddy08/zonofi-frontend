@@ -69,8 +69,9 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
       </div>
       <div className="right">
         <button
-          className={`select-segments-btn btn ${(selectedSegments === 0 || isLoading) && 'btn-disable'
-            }`}
+          className={`select-segments-btn btn ${
+            (selectedSegments === 0 || isLoading) && 'btn-disable'
+          }`}
           onClick={primaryBtnAction}
           disabled={selectedSegments === 0 || isLoading}
           style={primaryBtnStyles}
@@ -84,16 +85,33 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
           />
         </button>
         {!hideCloseButton && (
-          <Tooltip arrow
+          <Tooltip
+            arrow
             placement="top-end"
             title={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px', paddingLeft: '8px', paddingRight: '8px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '4px',
+                  paddingLeft: '8px',
+                  paddingRight: '8px',
+                }}
+              >
                 <img src={SVGS.EscIcon} />
-                <span className='secondary-font-regular' style={{ fontSize: '12px' }}><span style={{ fontWeight: '600' }}>Esc</span> to Close</span>
+                <span
+                  className="secondary-font-regular"
+                  style={{ fontSize: '12px' }}
+                >
+                  <span style={{ fontWeight: '600' }}>Esc</span> to Close
+                </span>
               </div>
             }
           >
-            <button className="close-btn btn" onClick={() => onClose?.()}
+            <button
+              className="close-btn btn"
+              onClick={() => onClose?.()}
               onMouseEnter={() => setIsHovered(true)}
               onMouseLeave={() => setIsHovered(false)}
             >
@@ -103,7 +121,7 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
                 name="close"
                 type="antdesign"
                 size={30}
-                color={isHovered ? "#32A7E8" : "#fff"}
+                color={isHovered ? '#32A7E8' : '#fff'}
               />
             </button>
           </Tooltip>

@@ -7,7 +7,6 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  
 }
 
 .tabs-header {
@@ -109,9 +108,15 @@
       color: white;
       font-weight: 500;
 
-      &.blue { background: #3b82f6; }
-      &.green { background: #10b981; }
-      &.orange { background: #f59e0b; }
+      &.blue {
+        background: #3b82f6;
+      }
+      &.green {
+        background: #10b981;
+      }
+      &.orange {
+        background: #f59e0b;
+      }
     }
   }
 }
