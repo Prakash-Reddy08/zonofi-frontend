@@ -222,8 +222,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         isArray(media) &&
         media.some(
           (x) =>
-            x.cntType.includes('image') ||
-            x.cntType.includes('pdf') ||
+            x.cntType?.includes('image') ||
+            x.cntType?.includes('pdf') ||
             ImageFileExtentions.includes(x.cntType)
         ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
