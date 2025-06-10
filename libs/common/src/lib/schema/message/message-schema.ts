@@ -72,6 +72,7 @@ export const mediaSchema = z.object({
   text: z.string().optional(),
   caption: z.string().optional(),
   provider: z.string().optional(),
+  waConfigId: z.string().optional(),
 });
 
 export const textSchema = z.string();

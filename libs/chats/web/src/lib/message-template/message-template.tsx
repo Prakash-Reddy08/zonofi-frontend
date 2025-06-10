@@ -77,6 +77,7 @@ const MessageTemplateView = forwardRef(
       subTagValue,
       channelId,
       msgType,
+      timetoken,
       generateFileUrlPayload,
     } = useGetMessageData(envelope);
 
@@ -86,6 +87,9 @@ const MessageTemplateView = forwardRef(
       TemplateComponents(variant),
       generateFileUrlPayload
     );
+
+    console.log(timetoken, template);
+
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
     const [selectedTag, setSelectedTag] = useState<MessageTagData | null>(
@@ -476,13 +480,14 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename, caption }, index) => (
+      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
         <ImageView
           key={index}
           link={link}
           filename={filename}
           templateName={templateName}
           caption={caption}
+          generateLinkParams={generateLinkParams}
         />
       ))}
     </div>
