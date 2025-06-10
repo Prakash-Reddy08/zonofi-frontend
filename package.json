@@ -12,10 +12,10 @@
     "test": "nx test",
     "check-patches": "node scripts/check-patches.js",
     "clean:android": "./gradlew clean",
-    "start-gandalf-web-app:qa": "npx env-cmd -f .env.gandalf.qa nx serve gandalf",
-    "build-gandalf-web-app:qa": "npx env-cmd -f .env.gandalf.qa nx build gandalf",
-    "start-gandalf-web-app:prod": "npx env-cmd -f .env.gandalf.prod nx serve gandalf",
-    "build-gandalf-web-app:prod": "npx env-cmd -f .env.gandalf.prod nx build gandalf",
+    "start-gandalf-web-app:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve gandalf",
+    "build-gandalf-web-app:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build gandalf",
+    "start-gandalf-web-app:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve gandalf",
+    "build-gandalf-web-app:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build gandalf",
     "publish-gandalf-web-app-zono-digital:qa": "nx run gandalf:compress-before-publish && node scripts/copy-files-to-s3.js qa gandalf zono-digital",
     "publish-gandalf-web-app-zono-digital:prod": "nx run gandalf:compress-before-publish && node scripts/copy-files-to-s3.js prod gandalf zono-digital",
     "start-web:dev": "npx env-cmd -f .env.development nx serve web-app",
@@ -155,7 +155,7 @@
     "build-zo-sync-ui:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zo-sync --configuration=development",
     "start-zo-sync-electron:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve zo-sync-electron --configuration=development",
     "build-zo-sync-electron:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zo-sync-electron --configuration=development",
-    "run-seller-web-app": "node scripts/server-seller.js"
+    "run-seller-web-app": "node scripts/update-and-serve-seller.js"
   },
   "private": true,
   "dependencies": {

@@ -15,6 +15,7 @@ import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
+import { TouchableEvent } from '../touchable-event';
 
 export const ImageView: React.FC<ImageViewProps> = ({
   link = '',
@@ -22,7 +23,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   templateName,
   onLongPress = () => {},
 }) => {
-  const { downloadFile, loading } = useFileDownloader();
+  const { downloadFile, loading, fileExists } = useFileDownloader();
 
   if (isEmpty(link)) return null;
 
@@ -41,7 +42,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
       />
 
       {filename.length > 0 && (
-        <TouchableOpacity
+        <TouchableEvent
           style={[styles.download]}
           onPress={(e) => {
             e.stopPropagation();
@@ -50,15 +51,15 @@ export const ImageView: React.FC<ImageViewProps> = ({
         >
           {loading ? (
             <ActivityIndicator size={20} color={theme.text.secondary} />
-          ) : (
+          ) : !fileExists ? (
             <Icon
               name="download"
               type="material-community"
               size={20}
               color={theme.text.secondary}
             />
-          )}
-        </TouchableOpacity>
+          ) : null}
+        </TouchableEvent>
       )}
     </TouchableOpacity>
   );

@@ -101,7 +101,6 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   const { checkFileExists, downloadFile, isFileExists, isLoading } =
     useDownloadFile({
       downloadFormat: 'csv',
-      saveFilePath: ReactNativeBlobUtil.fs.dirs.DownloadDir,
       onClose: () => {},
       onSuccess: () => {},
     });
