@@ -24,7 +24,6 @@ import {
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
-import { useHome } from './useHome';
 import {
   getTourProgress,
   initializeUserChecklist,
@@ -38,8 +37,6 @@ declare global {
 }
 
 export const HomeLayout: React.FC = () => {
-  const { userID } = useHome();
-
   const userType = useGetLoggedInUserType();
   const USER_ID = useAppSelector(getUserId);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
