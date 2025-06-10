@@ -33,13 +33,17 @@ const REQUEST_PERMISSION_NOTIFICATION = {
 const requestPermission = async () => {
   try {
     if (isAndroid()) {
-      await PermissionsAndroid.request(
+      const writeGranted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
         REQUEST_PERMISSION_NOTIFICATION
       );
-      await PermissionsAndroid.request(
+      const readGranted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
         REQUEST_PERMISSION_NOTIFICATION
+      );
+      return (
+        writeGranted === PermissionsAndroid.RESULTS.GRANTED &&
+        readGranted === PermissionsAndroid.RESULTS.GRANTED
       );
     }
     return true;
@@ -69,7 +73,9 @@ export interface DownloadFileUrlData {
 
 export const useDownloadFile = (props: DownloadFileProps) => {
   const {
-    saveFilePath = ReactNativeBlobUtil.fs.dirs.DownloadDir,
+    saveFilePath = isAndroid()
+      ? ReactNativeBlobUtil.fs.dirs.DownloadDir
+      : ReactNativeBlobUtil.fs.dirs.DocumentDir,
     downloadFormat,
     onClose,
     onSuccess,
@@ -99,12 +105,20 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     return fileExists;
   };
 
+  const viewFile = async (filePath: string) => {
+    if (isAndroid()) {
+      await ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
+    } else {
+      await ReactNativeBlobUtil.ios.openDocument(filePath);
+    }
+  };
+
   const downloadFile = async (props: DownloadFileUrlData) => {
     const { filename, method, url, body, isShare, shareTitle } = props;
     const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
 
     if (!isShare && !skipFileCheck && isFileExists) {
-      ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
+      await viewFile(filePath);
       return;
     }
 
@@ -141,7 +155,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
         fileCache: true,
         path: filePath,
         appendExt: fileExtention,
-        ...(!requestBody
+        ...(isAndroid() && !requestBody
           ? {
               addAndroidDownloads: {
                 useDownloadManager: true,
@@ -162,8 +176,8 @@ export const useDownloadFile = (props: DownloadFileProps) => {
       if (isShare) {
         const options = {
           title: shareTitle,
-          url: `file://${filePath}`, // You need to prefix file paths with "file://"
-          type: mimeType, // MIME type for PDFs
+          url: `file://${filePath}`,
+          type: mimeType,
           failOnCancel: false,
         };
 
