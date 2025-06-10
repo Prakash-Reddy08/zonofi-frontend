@@ -835,3 +835,9 @@ export const WeekDayTriggerOn = [
     value: '4',
   },
 ];
+
+export interface RedingtonMediaRequest {
+  id: string;
+  waConfigId: string;
+  workspaceId: string;
+}
