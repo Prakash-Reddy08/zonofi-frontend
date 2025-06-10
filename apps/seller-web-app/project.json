@@ -3,7 +3,6 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/seller-web-app/src",
   "projectType": "application",
-  "tags": [],
   "implicitDependencies": [],
   "targets": {
     "build": {
@@ -90,5 +89,6 @@
         }
       }
     }
-  }
+  },
+  "tags": []
 }
