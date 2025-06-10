@@ -32,6 +32,7 @@ import {
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
@@ -388,15 +389,20 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     }
   }, [regenerateTokenAPIResponse]);
 
+  const isProduction = getConfigValue('APP_ENV') === 'PROD';
   const regenerateTokenAPIFn = async () => {
-
+    
     try {
       const response = await fetch(
-        'https://script.google.com/macros/s/AKfycbxViga1vt0NpfrKr7eBejuzk6M3Dy6JgUTK7v9R6RmuSZJOocFr0bCPZmNwzxtEj3CAmA/exec',
+        'https://script.google.com/macros/s/AKfycbzltqq3dzNZGZbmg0UEfilxrMjqgBDKtCYEacYnL9Ouh_HKNmOZG7w0CbLLJDUYdpX7vw/exec',
         {
           method: 'POST',
+          mode: 'no-cors',
           headers: {
-           'Content-Type': 'text/plain',
+            'Content-Type': 'text/plain',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type',
           },
           body: JSON.stringify({
             keyCustomer: sellerDetails?.tradeName,
@@ -433,7 +439,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         registerSellerAPIResponse.data
       ) {
         // Await the token regeneration before continuing
-        // await regenerateTokenAPIFn();
+        if (isProduction) {
+          await regenerateTokenAPIFn();
+        }
 
         if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
           window.location.href =
