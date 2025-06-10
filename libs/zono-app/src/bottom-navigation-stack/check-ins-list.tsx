@@ -98,7 +98,6 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
         globalStyles.mV8,
         globalStyles.borderRd8,
         globalStyles.flexColumn,
-        globalStyles.mV4,
         globalStyles.pH12,
         globalStyles.pV16,
         {

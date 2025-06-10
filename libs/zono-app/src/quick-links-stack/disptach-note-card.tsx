@@ -11,7 +11,7 @@ import {
 } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { Divider, Text } from '../common';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import {  Strings } from '../constants';
 import moment from 'moment';
 import { SVGS } from '../assets';
 import { getDispatchStatus, getMetricValue } from '../helpers';
@@ -42,9 +42,13 @@ export const DispatchNoteCard: React.FC<Props> = ({
       containerStyles={[globalStyles.gap20, containerStyle]}
       onPress={() => onPress?.(item)}
       firstSection={
-        <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <View
-            style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.gap12]}
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap12,
+              globalStyles.flex1,
+            ]}
           >
             {requiredSelection ? (
               isSelected ? (
@@ -60,11 +64,10 @@ export const DispatchNoteCard: React.FC<Props> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
-                  {
-                    color: colors['lightTheme'].primaryTextBlack,
-                    maxWidth: ACTUAL_WIDTH * 0.4,
-                  },
+                  globalStyles.flexShrink1,
+                  { color: colors['lightTheme'].primaryTextBlack },
                 ]}
+                numberOfLines={2}
               >
                 {item?.dispatchDocNumber}
               </Text>
