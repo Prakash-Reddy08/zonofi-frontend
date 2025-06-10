@@ -1,4 +1,3 @@
-import { WorkspacesOutlined } from '@mui/icons-material';
 import {
   getWorkspaceId,
   useAppSelector,
