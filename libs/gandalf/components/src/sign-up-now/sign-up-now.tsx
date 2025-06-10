@@ -1,7 +1,7 @@
 import React from 'react';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import {  ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
-import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button'; 
+import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 
 import './sign-up-now.scss';
 import { useSignUpNow } from '@zonofi/gandalf-utilities';
@@ -9,7 +9,7 @@ import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/zo-types';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -46,9 +46,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     inputErrors,
     setInputErrors,
     validateInput,
+    isLoginScreen,
+    setIsLoginScreen,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
-  const location = useLocation();
-  const isLoginScreen = location.pathname === '/login';
   const navigate = useNavigate();
 
   return (
@@ -106,10 +106,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 maxLength: !isEmail ? 10 : undefined,
               }}
             />
-            
           )}
           {showOtpInput && (
-            
             <div className="sign-up-now-inputs-change">
               <span className="sign-up-now-inputs-change-heading primary-font-regular">
                 Mobile Number / Email Id<span>*</span>
@@ -142,7 +140,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 onClick={onGenerateOtp}
                 isLoading={sendOtpAPIResponse?.isLoading}
                 label={'Continue'}
-                style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold'}}
+                style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold' }}
                 className="sign-up-now-btn primary-font-semibold"
                 disabled={
                   isEmail
@@ -275,6 +273,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 errorMsg: '',
               });
               navigate('/login');
+              setIsLoginScreen(true);
             }}
             className="sign-up-container-terms seller-font-size-regular"
           >

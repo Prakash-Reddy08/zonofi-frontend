@@ -1,5 +1,5 @@
 import { ReactNode, Ref, forwardRef, useMemo } from 'react';
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -12,11 +12,12 @@ import { colors, globalStyles } from '../styles';
 interface MemberBottomSheetModalProps {
   onBackdropPress: () => void;
   content: ReactNode;
+  containerStyle?: ViewStyle;
 }
 
 export const MemberBottomSheetModal = forwardRef(
   (props: MemberBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onBackdropPress, content } = props;
+    const { onBackdropPress, content, containerStyle } = props;
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
 
@@ -53,6 +54,7 @@ export const MemberBottomSheetModal = forwardRef(
               globalStyles.flex1,
               globalStyles.pH20,
               { backgroundColor: colors['lightTheme'].cloudedPearl },
+              containerStyle,
             ]}
           >
             {content}

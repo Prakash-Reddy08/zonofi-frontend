@@ -12,7 +12,7 @@ export default function App() {
         <Routes>
           <Route path="/signup" element={<LoginSignupScreen />} />
           <Route path="/login" element={<LoginSignupScreen />} />
-          <Route path="/otp" element={<LoginSignupScreen />} />
+          <Route path="/verifyOtp" element={<LoginSignupScreen />} />
           <Route path="/gstDetails" element={<LoginSignupScreen />} />
           <Route path="/withoutGstin" element={<LoginSignupScreen />} />
           <Route path="/companyDetails" element={<LoginSignupScreen />} />

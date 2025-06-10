@@ -8,6 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		00E356F31AD99517003FC87E /* ZoTokTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* ZoTokTests.m */; };
+		54AC15412DC0CDDB0035A0B5 /* TTHoves-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 54AC15402DC0CDDB0035A0B5 /* TTHoves-Bold.ttf */; };
+		54AC15432DC0CDE70035A0B5 /* TTHoves-DemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 54AC15422DC0CDE70035A0B5 /* TTHoves-DemiBold.ttf */; };
+		54AC15452DC0CDF30035A0B5 /* TTHoves-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 54AC15442DC0CDF30035A0B5 /* TTHoves-ExtraBold.ttf */; };
+		54AC15472DC0CE010035A0B5 /* TTHoves-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 54AC15462DC0CE010035A0B5 /* TTHoves-Medium.ttf */; };
+		54AC15492DC0CE0E0035A0B5 /* TTHoves-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 54AC15482DC0CE0E0035A0B5 /* TTHoves-Regular.ttf */; };
 		7039F9192B46928500403CCB /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7039F9182B46928500403CCB /* GoogleService-Info.plist */; };
 		705AFC5F2A7B6F6E00F2F906 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
 		705AFC6F2A7B6F9600F2F906 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
@@ -50,6 +55,11 @@
 		00E356F21AD99517003FC87E /* ZoTokTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ZoTokTests.m; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* ZoTok.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZoTok.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3720AC71899C4A86C48500C8 /* Pods-ZoTok.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok.debug.xcconfig"; path = "Target Support Files/Pods-ZoTok/Pods-ZoTok.debug.xcconfig"; sourceTree = "<group>"; };
+		54AC15402DC0CDDB0035A0B5 /* TTHoves-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "TTHoves-Bold.ttf"; sourceTree = "<group>"; };
+		54AC15422DC0CDE70035A0B5 /* TTHoves-DemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "TTHoves-DemiBold.ttf"; sourceTree = "<group>"; };
+		54AC15442DC0CDF30035A0B5 /* TTHoves-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "TTHoves-ExtraBold.ttf"; sourceTree = "<group>"; };
+		54AC15462DC0CE010035A0B5 /* TTHoves-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "TTHoves-Medium.ttf"; sourceTree = "<group>"; };
+		54AC15482DC0CE0E0035A0B5 /* TTHoves-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "TTHoves-Regular.ttf"; sourceTree = "<group>"; };
 		7039F9182B46928500403CCB /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = AntDesign.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/AntDesign.ttf"; sourceTree = "<group>"; };
 		705AFC602A7B6F9500F2F906 /* Feather.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Feather.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/Feather.ttf"; sourceTree = "<group>"; };
@@ -138,6 +148,11 @@
 		705AFC5D2A7B6F3400F2F906 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
+				54AC15482DC0CE0E0035A0B5 /* TTHoves-Regular.ttf */,
+				54AC15462DC0CE010035A0B5 /* TTHoves-Medium.ttf */,
+				54AC15442DC0CDF30035A0B5 /* TTHoves-ExtraBold.ttf */,
+				54AC15422DC0CDE70035A0B5 /* TTHoves-DemiBold.ttf */,
+				54AC15402DC0CDDB0035A0B5 /* TTHoves-Bold.ttf */,
 				705AFC652A7B6F9600F2F906 /* Entypo.ttf */,
 				705AFC612A7B6F9500F2F906 /* EvilIcons.ttf */,
 				705AFC602A7B6F9500F2F906 /* Feather.ttf */,
@@ -326,12 +341,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				705AFC732A7B6F9600F2F906 /* Ionicons.ttf in Resources */,
+				54AC15472DC0CE010035A0B5 /* TTHoves-Medium.ttf in Resources */,
 				705AFC7C2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf in Resources */,
+				54AC15492DC0CE0E0035A0B5 /* TTHoves-Regular.ttf in Resources */,
 				705AFC702A7B6F9600F2F906 /* EvilIcons.ttf in Resources */,
 				705AFC762A7B6F9600F2F906 /* FontAwesome.ttf in Resources */,
 				705AFC792A7B6F9600F2F906 /* Zocial.ttf in Resources */,
 				705AFC7D2A7B6F9600F2F906 /* Octicons.ttf in Resources */,
 				705AFC772A7B6F9600F2F906 /* FontAwesome5_Brands.ttf in Resources */,
+				54AC15412DC0CDDB0035A0B5 /* TTHoves-Bold.ttf in Resources */,
 				705AFC722A7B6F9600F2F906 /* Fontisto.ttf in Resources */,
 				705AFC5F2A7B6F6E00F2F906 /* AntDesign.ttf in Resources */,
 				705AFC7A2A7B6F9600F2F906 /* MaterialIcons.ttf in Resources */,
@@ -342,8 +360,10 @@
 				705AFC782A7B6F9600F2F906 /* SimpleLineIcons.ttf in Resources */,
 				94198E342BBA7A5A0077B901 /* Images.xcassets in Resources */,
 				94198E302BBA7A440077B901 /* LaunchScreen.storyboard in Resources */,
+				54AC15452DC0CDF30035A0B5 /* TTHoves-ExtraBold.ttf in Resources */,
 				705AFC7B2A7B6F9600F2F906 /* Foundation.ttf in Resources */,
 				705AFC742A7B6F9600F2F906 /* Entypo.ttf in Resources */,
+				54AC15432DC0CDE70035A0B5 /* TTHoves-DemiBold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -44,7 +44,7 @@ const LoginSignupScreen: React.FC = () => {
     switch (stepFromPath) {
       case 'signup':
       case 'login':
-      case 'otp':
+      case 'verifyOtp':
         console.log('i am rendering otp step');
         return (
           <SignUpNow
@@ -53,7 +53,7 @@ const LoginSignupScreen: React.FC = () => {
             sellerDetails={sellerDetails}
             onOtpVerified={() => {
               console.log('i am rendering otp verified');
-              navigate('/gstDetails');
+              navigate('/gstDetails', { replace: true });
             }}
           />
         );

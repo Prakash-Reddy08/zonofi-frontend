@@ -10,6 +10,8 @@
             background: #ffffff;
             -webkit-app-region: drag;
             overflow: hidden;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
 
         .taskbar {
@@ -105,36 +107,58 @@
         const progressBar = document.getElementById('progress-bar');
         const progressText = document.getElementById('progress-text');
         const timeRemaining = document.getElementById('time-remaining');
-        let startTime = Date.now();
-        let lastProgress = 0;
-
+    
+        const progressHistory = [];
+        const MAX_HISTORY_SECONDS = 10;
+    
         ipcRenderer.on('update-progress', (event, percent) => {
-            const currentTime = Date.now();
-            const elapsedTime = (currentTime - startTime) / 1000;
+            const now = Date.now();
             const progress = Math.round(percent);
-            
-            // Calculate estimated time remaining
-            if (progress > lastProgress) {
-                const progressDiff = progress - lastProgress;
-                const timePerPercent = elapsedTime / progressDiff;
-                const remainingPercent = 100 - progress;
-                const estimatedSeconds = Math.round(timePerPercent * remainingPercent);
-                
-                // Format time remaining
-                if (estimatedSeconds < 60) {
-                    timeRemaining.textContent = `${estimatedSeconds} seconds`;
-                } else {
-                    const minutes = Math.floor(estimatedSeconds / 60);
-                    const seconds = estimatedSeconds % 60;
-                    timeRemaining.textContent = `${minutes} min${minutes !== 1 ? 's' : ''} ${seconds} sec${seconds !== 1 ? 's' : ''}`;
-                }
-                
-                lastProgress = progress;
+    
+            // Store current sample in history
+            progressHistory.push({ time: now, percent: progress });
+    
+            // Remove old samples
+            const cutoff = now - MAX_HISTORY_SECONDS * 1000;
+            while (progressHistory.length > 1 && progressHistory[0].time < cutoff) {
+                progressHistory.shift();
             }
+    
+            // Calculate speed based on first and last samples
+            if (progressHistory.length >= 2) {
+                const first = progressHistory[0];
+                const last = progressHistory[progressHistory.length - 1];
+                const timeDiffSec = (last.time - first.time) / 1000;
+                const progressDiff = last.percent - first.percent;
+    
+                if (timeDiffSec > 0 && progressDiff > 0) {
+                    const speed = progressDiff / timeDiffSec;
+                    const remainingPercent = 100 - progress;
+                    const estimatedSeconds = Math.round(remainingPercent / speed);
+    
 
-            progressBar.style.width = `${percent}%`;
+                    if (estimatedSeconds < 60) {
+                        timeRemaining.textContent = `${estimatedSeconds} second${estimatedSeconds !== 1 ? 's' : ''}`;
+                    } else if (estimatedSeconds < 3600) {
+                        const minutes = Math.floor(estimatedSeconds / 60);
+                        const seconds = estimatedSeconds % 60;
+                        timeRemaining.textContent = `${minutes} min${minutes !== 1 ? 's' : ''} ${seconds} sec${seconds !== 1 ? 's' : ''}`;
+                    } else {
+                        const hours = Math.floor(estimatedSeconds / 3600);
+                        const minutes = Math.floor((estimatedSeconds % 3600) / 60);
+                        timeRemaining.textContent = `${hours} hour${hours !== 1 ? 's' : ''} ${minutes} min${minutes !== 1 ? 's' : ''}`;
+                    }
+                }
+            }
+    
+            if (progress === 100) {
+                timeRemaining.textContent = 'Completed';
+            }
+    
+            progressBar.style.width = `${progress}%`;
             progressText.textContent = `${progress}%`;
         });
     </script>
+    
 </body>
 </html> 

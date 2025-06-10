@@ -274,12 +274,18 @@ export const useMessageBotsDefaultSettings = () => {
               logicalOperator,
               comparisons: settingsOptions,
             },
-            audience: {
-              segments: enableAudience ? selectedDynamicSegments : [],
-              channels: enableAudience ? selectedSegments : [],
-              customers: enableAudience ? selectedCustomers : [],
-              operator: audienceOperator,
-            },
+            ...(selectedDynamicSegments.length ||
+            selectedSegments.length ||
+            selectedCustomers.length
+              ? {
+                  audience: {
+                    segments: enableAudience ? selectedDynamicSegments : [],
+                    channels: enableAudience ? selectedSegments : [],
+                    customers: enableAudience ? selectedCustomers : [],
+                    operator: audienceOperator,
+                  },
+                }
+              : {}),
           },
         },
         ...(enableScheduling || enableRecurrence ? { scheduleOptions } : {}),

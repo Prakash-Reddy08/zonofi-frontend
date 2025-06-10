@@ -686,7 +686,7 @@ export interface UpdateMessageBotSettingRequest {
           logicalOperator: string;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
-        audience: {
+        audience?: {
           operator: DefaultBotOperatorEnum;
           segments: { id: string; name: string }[];
           channels: { id: string; name: string }[];

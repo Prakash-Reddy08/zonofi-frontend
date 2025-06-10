@@ -100,9 +100,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
             globalStyles.flexRowAlCenterJcSpaceAr,
             globalStyles.width100,
             globalStyles.borderRdTop12,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            { backgroundColor: colors['lightTheme'].white },
           ]}
           startColor={colors['lightTheme'].lightGray}
           distance={20}
