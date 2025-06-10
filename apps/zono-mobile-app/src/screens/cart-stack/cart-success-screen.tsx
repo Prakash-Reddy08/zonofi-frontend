@@ -101,14 +101,19 @@ export const CartSuccessScreen: React.FC<
       return () => backHandler.remove(); // Clean up the back handler on component unmount
     }, [navigation])
   );
+
   return (
     <ScreenWrapper
       containerStyle={[
         globalStyles.flexColAlCenterJcCenter,
-        {
-          backgroundColor: 'green',
-        },
+        { backgroundColor: colors['lightTheme'].classicGreen },
       ]}
+      statusColor={showMessage ? undefined : colors['lightTheme'].classicGreen}
+      backgroundColor={
+        showMessage
+          ? colors['lightTheme'].white
+          : colors['lightTheme'].classicGreen
+      }
     >
       {!showMessage && (
         <LottieView

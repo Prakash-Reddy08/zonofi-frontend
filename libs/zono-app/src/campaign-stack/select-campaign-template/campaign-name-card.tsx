@@ -72,7 +72,7 @@ export const CampaignNameCard: React.FC<CampaignNameCardProps> = ({
                 globalStyles.pV0,
                 globalStyles.borderRd6,
                 globalStyles.borderWidth1,
-                globalStyles.height50,
+                globalStyles.height47,
                 {
                   color: colors['lightTheme'].primaryTextBlack,
                   borderColor: colors['lightTheme'].textSecondaryGRey,

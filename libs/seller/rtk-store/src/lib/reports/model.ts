@@ -1486,6 +1486,7 @@ export interface ListDynamicSegmentsResponse {
   startRecord: number;
   endRecord: number;
   segments: DynamicSegments[];
+  updatedAt: string;
 }
 
 export interface GetDynamicSegmentsDetailsRequest {

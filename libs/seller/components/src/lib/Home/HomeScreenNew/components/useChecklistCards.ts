@@ -42,7 +42,7 @@ export const useChecklistCards = () => {
       const setupWABACompleted = tourDataFromFirebase
         .slice(6, 8)
         .every((item) => item?.status === 'completed');
-      newStatus['Set Up WABA'] = setupWABACompleted;
+      newStatus['Setup WABA'] = setupWABACompleted;
 
       // Check Publish Campaign (next 3 items)
       const publishCampaignCompleted = tourDataFromFirebase

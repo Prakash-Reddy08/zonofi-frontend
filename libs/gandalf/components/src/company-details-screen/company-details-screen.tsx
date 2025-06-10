@@ -5,19 +5,20 @@ import {
   // ZoTooltip,
 } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
+import { ZoTooltip } from '../zo-tooltip-temp/zo-tooltip-temp';
 import './company-details-screen.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import {
-  useLazyGetAllStatesQuery,
-} from '@zonofi/seller-rtk-store';
+import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 // import { Tooltip } from '@zonofi/shared/tooltip/tooltip';
 // import { CustomSvg, Tooltip } from '@zonofi/shared';
 import _ from 'lodash';
 import { ZoSelect } from '../zo-select-temp/zo-select-temp';
+import { JTBDEventType } from '@zonofi/seller-rtk-store';
+import { useEventTracking } from '@zonofi/gandalf-utilities';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;
@@ -38,6 +39,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
   const [errors, setErrors] = useState<{
     pinCode?: string;
   }>({});
+  const { trackEvent } = useEventTracking();
   const validateFields = () => {
     const newErrors: { companyName?: string; pinCode?: string } = {};
 
@@ -189,17 +191,14 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 }}
                 name={''}
                 extraTitle={
-                  <>
-                  hi
-                  {/* // <div
-                  //   title={
-                  //     'Example: Registered name is "abc" but the brand name can be "xyz."'
-                  //   }
-                  //   arrowDirection="right"
-                  // >
-                  //   <img src={SVGS.InfoGreyFillIcon} />
-                  // </div> */}
-                  </>
+                  <ZoTooltip
+                    title={
+                      'Example: Registered name is "abc" but the brand name can be "xyz."'
+                    }
+                    arrowDirection="right"
+                  >
+                    <img src={SVGS.InfoGreyFillIcon} />
+                  </ZoTooltip>
                 }
               />
             </div>
@@ -370,6 +369,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {
               if (validateFields()) {
+                trackEvent(JTBDEventType.SIGNUP_COMPANY_DETAILS_PROVIDED, { ...sellerDetails});
                 setShowContactDetails();
               }
             }}

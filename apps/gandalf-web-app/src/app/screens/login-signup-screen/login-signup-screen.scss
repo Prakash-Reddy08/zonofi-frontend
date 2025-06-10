@@ -27,9 +27,12 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
-  
 
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
+  .sign-up {
+    width: 100%;
+  }
+
   .sign-up-background {
    display: none;
   }

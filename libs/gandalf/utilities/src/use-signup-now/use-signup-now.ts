@@ -28,6 +28,7 @@ import {
   // Workspace
   useLazyGetWorkspaceQuery,
   getWorkspaceId,
+  JTBDEventType,
 } from '@zonofi/seller-rtk-store';
 
 import { SellerDetails } from '@zonofi/zo-types';
@@ -43,6 +44,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import moment from 'moment';
 import _ from 'lodash';
+import { useEventTracking } from '../use-track-event/use-track-event';
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -60,7 +62,9 @@ export const useSignUpNow = ({
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const location = useLocation();
-  const isLoginScreen = location.pathname === '/login';
+  const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
+    location.pathname === '/login'
+  );
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
@@ -199,6 +203,7 @@ export const useSignUpNow = ({
     if (sendOtpAPIResponse.isSuccess) {
       if (sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
+          navigate('/verifyOtp');
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
@@ -209,6 +214,7 @@ export const useSignUpNow = ({
         }
       } else if (!sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
+          navigate('/verifyOtp');
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
@@ -220,13 +226,11 @@ export const useSignUpNow = ({
             errorMsg: sendOtpAPIResponse?.data?.message,
           });
         }
-      } else {
-        navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
-          replace: false,
-        });
       }
     }
   }, [sendOtpAPIResponse]);
+
+  const { trackEvent } = useEventTracking();
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
@@ -240,6 +244,13 @@ export const useSignUpNow = ({
         }
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.setItem('encodedData', encodedData);
+        trackEvent(JTBDEventType.SIGNUP_VERIFY_OTP, {
+          user_id: userData?.id,
+          email: userData?.email,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          sellerWorkspaceId: workspaceId,
+          phoneNumber: userData?.mobile
+        });
         onOtpVerified();
       } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect
@@ -253,9 +264,9 @@ export const useSignUpNow = ({
         let baseUrl = getConfigValue('APP_ENDPOINT');
         if (baseUrl.endsWith('/')) {
           baseUrl = baseUrl.slice(0, -1);
-        }      
+        }
         console.log('baseUrl: ', baseUrl);
-          window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
+        window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
         // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
@@ -421,5 +432,7 @@ export const useSignUpNow = ({
     inputErrors,
     validateInput,
     setInputErrors,
+    isLoginScreen,
+    setIsLoginScreen,
   };
 };

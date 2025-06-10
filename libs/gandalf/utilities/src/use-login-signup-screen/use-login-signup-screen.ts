@@ -8,12 +8,18 @@ import {
   getToken,
   getRefreshToken,
   useAppSelector,
+  JTBDEventType,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
+import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const useLoginSignupScreen = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const path = location.pathname; // e.g., "/signup/OTP"
+
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
     phoneNumber: '',
     gstin: '',
@@ -54,6 +60,9 @@ export const useLoginSignupScreen = () => {
   const [regenerateTokenAPI, regenerateTokenAPIResponse] =
     useRegenerateTokenMutation();
 
+  const { trackEvent } = useEventTracking();
+  const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
+
   const onUpdateValue = (key: string, value: string | boolean) => {
     const temp = { ...sellerDetails };
     temp[key] = value;
@@ -81,7 +90,7 @@ export const useLoginSignupScreen = () => {
   }, [sellerDetails?.gstin]);
 
   const handleGoBackFromCompanyDetails = () => {
-    goToStep(SignUpStepEnum.GST_DETAILS);
+    navigate(-1);
     setSellerDetails((prev) => {
       return {
         ...prev,
@@ -124,7 +133,7 @@ export const useLoginSignupScreen = () => {
       businessCategory: sellerDetails?.category,
       mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
-      // planCode: planCode,
+      planCode: 'OND001',
     });
     // if (planCode === 'custom') {
     //   goToStep(SignUpStepEnum.CONTACT_US);
@@ -154,7 +163,9 @@ export const useLoginSignupScreen = () => {
         //   name: userData?.firstName + ' ' + userData?.lastName,
         //   sellerWorkspaceId: workspaceId,
         // });
-        goToStep(SignUpStepEnum.LAUNCH);
+        trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails});
+        // goToStep(SignUpStepEnum.LAUNCH);
+        navigate('/launch');
       }
     } else if (registerSellerAPIResponse.isError) {
       const error = registerSellerAPIResponse?.error as {
@@ -169,7 +180,7 @@ export const useLoginSignupScreen = () => {
         isError: true,
         errorMsg: finalMessage,
       });
-      goToStep(SignUpStepEnum.YOUR_INDUSTRY);
+      navigate(-1);
     }
   }, [registerSellerAPIResponse]);
 
@@ -222,13 +233,24 @@ export const useLoginSignupScreen = () => {
         });
       }
       setGstError('');
-      goToStep(SignUpStepEnum.COMPANY_DETAILS);
+      // goToStep(SignUpStepEnum.COMPANY_DETAILS);
+      trackEvent(JTBDEventType.SIGNUP_GSTIN_PROVIDED, {  companyName: validateGSTAPIResponse?.data?.firm_name,
+        gstValidTill: validateGSTAPIResponse?.data?.valid_till,
+        gstin: validateGSTAPIResponse?.data?.gstin_number,
+        address: validateGSTAPIResponse?.data?.address?.st,
+        city: validateGSTAPIResponse?.data?.address?.dst,
+        state: validateGSTAPIResponse?.data?.address?.stcd,
+        pinCode: validateGSTAPIResponse?.data?.address?.pncd,
+        tradeName: validateGSTAPIResponse?.data?.address?.bnm,} );
+      navigate('/companyDetails');
     } else if (validateGSTAPIResponse?.isError) {
       setGstError((validateGSTAPIResponse.error as any)?.data?.message);
     }
   }, [validateGSTAPIResponse]);
 
   return {
+    navigate,
+    stepFromPath,
     onUpdateValue,
     sellerDetails,
     goToStep,

@@ -13,12 +13,18 @@ import {
   useGetSegmentCustomersFiltersMutation,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
+  DynamicSegmentRule
 } from '@zonofi/seller-rtk-store';
+import { v4 as uuidv4 } from 'uuid';
 import { useReactTableCell } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { customersConfig } from '../../config/customers';
+import { DropResult } from 'react-beautiful-dnd';
 
 const segmentDetailsInitialState = {
   name: '',
@@ -116,7 +122,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        period: Number(item?.metricPeriod),
+        ...(item?.metricName !== 'Number of days since last order'
+          ? { period: Number(item?.metricPeriod) }
+          : { period: null }),
       })),
     });
   };
@@ -131,6 +139,7 @@ export const useSegmentDetails = () => {
     } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
       onChange('segmentRules', [
         {
+          id: uuidv4(),
           metricId: '',
           metricPeriod: '',
           operator: '',
@@ -175,7 +184,14 @@ export const useSegmentDetails = () => {
   useEffect(() => {
     if (createSegmentResponse?.isSuccess && createSegmentResponse?.data) {
       setSegmentDetailsState(segmentDetailsInitialState);
-
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Segment Created!',
+          description: 'The segment has been successfully created',
+          type: MultiToastType.SUCCESS,
+        })
+      );
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       goToSegmentList();
@@ -186,6 +202,14 @@ export const useSegmentDetails = () => {
   useEffect(() => {
     if (updateSegmentResponse?.isSuccess && updateSegmentResponse?.data) {
       setSegmentDetailsState(segmentDetailsInitialState);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Segment Updated!',
+          description: 'The segment has been successfully updated',
+          type: MultiToastType.SUCCESS,
+        })
+      );
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       goToSegmentList();
@@ -214,7 +238,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        period: Number(item?.metricPeriod),
+        ...(item?.metricName !== 'Number of days since last order'
+          ? { period: Number(item?.metricPeriod) }
+          : { period: null }),
       })),
     });
 
@@ -230,7 +256,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        period: Number(item?.metricPeriod),
+        ...(item?.metricName !== 'Number of days since last order'
+          ? { period: Number(item?.metricPeriod) }
+          : {}),
       })),
       filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
     });
@@ -293,7 +321,7 @@ export const useSegmentDetails = () => {
           metricId: item.metricId,
           ...(item?.metricName !== 'Number of days since last order'
             ? { metricPeriod: item?.metricPeriod }
-            : {}),
+            : { period: null }),
           operator: item.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -327,7 +355,7 @@ export const useSegmentDetails = () => {
           segmentId,
           ...(item?.metricName !== 'Number of days since last order'
             ? { metricPeriod: item?.metricPeriod }
-            : {}),
+            : { period: null }),
           operator: item?.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -384,7 +412,9 @@ export const useSegmentDetails = () => {
               ? //@ts-ignore
                 [Number(item?.valueFrom), Number(item?.valueTo)]
               : Number(item?.metricValue),
-          period: Number(item?.metricPeriod),
+          ...(item?.metricName !== 'Number of days since last order'
+            ? { period: Number(item?.metricPeriod) }
+            : { period: null }),
         })),
       });
       getSegmentCustomersFilter({
@@ -400,7 +430,9 @@ export const useSegmentDetails = () => {
               ? //@ts-ignore
                 [Number(item?.valueFrom), Number(item?.valueTo)]
               : Number(item?.metricValue),
-          period: Number(item?.metricPeriod),
+          ...(item?.metricName !== 'Number of days since last order'
+            ? { period: Number(item?.metricPeriod) }
+            : { period: null }),
         })),
         filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
       });
@@ -436,7 +468,8 @@ export const useSegmentDetails = () => {
       segmentDetailsState?.segmentRules?.every(
         (item) =>
           !_.isEmpty(item?.metricId) &&
-          !_.isEmpty(item?.metricPeriod) &&
+          (!_.isEmpty(item?.metricPeriod) ||
+            item?.metricName === 'Number of days since last order') &&
           (!_.isEmpty(item?.metricValue) ||
             (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
           !_.isEmpty(item?.operator)
@@ -492,6 +525,24 @@ export const useSegmentDetails = () => {
       !_.isEmpty(item?.operator)
   );
 
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+
+    const reorderedRules = Array.from(segmentDetailsState?.segmentRules);
+
+    const groupOperators = reorderedRules.map((rule) => rule.groupOperator);
+  
+    const [removed] = reorderedRules.splice(result.source.index, 1);
+    reorderedRules.splice(result.destination.index, 0, removed);
+  
+    const updatedRules = reorderedRules.map((rule, index) => ({
+      ...rule,
+      groupOperator: groupOperators[index],
+    }));
+    onChange('segmentRules', updatedRules);
+  };
+
+
   return {
     fromSegmentCreation,
     onChange,
@@ -519,5 +570,6 @@ export const useSegmentDetails = () => {
     applyFilters,
     segmentFilterdCustomerData,
     applyFilterButttonStatus,
+    handleDragEnd
   };
 };

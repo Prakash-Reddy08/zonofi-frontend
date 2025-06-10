@@ -77,7 +77,7 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
         email: userData?.email,
         name: userData?.firstName + ' ' + userData?.lastName,
         sellerWorkspaceId: workspaceId,
-       } );
+      });
     }
 
     if (isString(path)) {

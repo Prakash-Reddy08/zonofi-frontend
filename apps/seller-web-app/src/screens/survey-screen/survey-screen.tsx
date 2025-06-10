@@ -16,7 +16,7 @@ import './survey-screen.scss';
 import { useSurveyScreen } from './use-survey-screen';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Button } from '@mui/material';
-import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import {
   clearAppliedFilter,
   dispatch,

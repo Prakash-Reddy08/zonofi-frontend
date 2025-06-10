@@ -36,8 +36,7 @@ interface AssignSegmentsOrRoutesModalProps {
 
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
-    const { backdrop, onBackDropClick, customerId, title, addedChannelData } =
-      props;
+    const { onBackDropClick, customerId, title, addedChannelData } = props;
     const { inviteId, id } = useAppSelector(getUserData);
     const workspaceId = useAppSelector(getWorkspaceId);
     const snapPoints = useMemo(() => ['90%'], []);

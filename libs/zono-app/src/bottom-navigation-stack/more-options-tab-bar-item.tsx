@@ -3,6 +3,7 @@ import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../assets';
 import { Text } from '../common';
+import { isIos } from '@zonofi/common';
 
 interface MoreOptionsTabBarItemProps {
   onPress?: () => void;
@@ -21,14 +22,12 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
       style={[
         globalStyles.flexColumnAlCenter,
         globalStyles.flex1,
-        { marginTop: -27 },
+        { marginTop: isIos() ? -36 : -27 },
       ]}
     >
       <View
         style={[
-          {
-            backgroundColor: colors['lightTheme'].secondary,
-          },
+          { backgroundColor: colors['lightTheme'].secondary },
           globalStyles.alignItemsCenter,
           globalStyles.justifyContentCenter,
           styles.container,

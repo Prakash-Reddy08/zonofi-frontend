@@ -13,6 +13,8 @@ import {
   clearAppliedFilter,
   updateCalendarInputItem,
   updateShowChecklistCompletionModal,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -31,6 +33,8 @@ export const useCampaignDetail = ({
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
+  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
@@ -101,7 +105,9 @@ export const useCampaignDetail = ({
         setIsDetailsUpdated(false);
       }
       setSuccessModal(true);
-      dispatch(updateShowChecklistCompletionModal(4));
+      isTourActive &&
+        currentTourStepIndex === 11 &&
+        dispatch(updateShowChecklistCompletionModal(4));
       getCampaignDetails();
     }
   }, [publishCampaignResponse, removalSuccess]);

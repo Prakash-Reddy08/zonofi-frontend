@@ -72,7 +72,7 @@ class FinService {
     //   });
     // Intercom({
 
-    //   app_id: 'orq3qg0n',
+    //   app_id: 'j0l85hdq',
 
     //   user_id: userData?.id, // IMPORTANT: Replace "user.id" with the variable you use to capture the user's ID
 
@@ -87,41 +87,41 @@ class FinService {
     console.log('FinService initialized');
   }
 
-
   // Track page navigation (call this from router)
-  trackNavigation({ location }) {
+  trackNavigation({ location }) {}
+
+  // Only update if page actually changed
+  // if (currentPath !== this.userJourney.currentPage) {
+  //   // Add current page to path history before updating
+  //   this.userJourney.path.push(this.userJourney.currentPage);
+
+  trackEvent(event: FIN_EVENTS = '', data = {}) {
+    if (!this.isInitialized || !event) return;
+    window.Intercom('trackEvent', event);
+    mixpanel.track(event, {
+      user_id: data.user_id,
+      email: data.email,
+      name: data.name,
+      sellerWorkspaceId: data.sellerWorkspaceId,
+    });
   }
 
-    // Only update if page actually changed
-    // if (currentPath !== this.userJourney.currentPage) {
-    //   // Add current page to path history before updating
-    //   this.userJourney.path.push(this.userJourney.currentPage);
+  // Track page navigation (call this from router)
+  // trackNavigation({ location }) {
+  //   if (!this.isInitialized) return;
 
-    trackEvent(event: FIN_EVENTS = '', data = {}) {
-      if (!this.isInitialized || !event) return;
-      window.Intercom('trackEvent', event);
-      mixpanel.track( event, { user_id: data.user_id, email: data.email, name: data.name, sellerWorkspaceId: data.sellerWorkspaceId});
-    }
+  //   const currentPath = location.pathname;
 
+  //   // Update current page
+  //   this.userJourney.currentPage = currentPath;
+  //   this.userJourney.lastUpdated = new Date();
 
-  
-    // Track page navigation (call this from router)
-    // trackNavigation({ location }) {
-    //   if (!this.isInitialized) return;
-      
-    //   const currentPath = location.pathname;
-
-    //   // Update current page
-    //   this.userJourney.currentPage = currentPath;
-    //   this.userJourney.lastUpdated = new Date();
-
-    //   // Update Fin with new navigation info
-    //   this.updateFinContext({
-    //     pathChanged: true,
-    //     newPath: currentPath
-    //   });
-    // }
-  
+  //   // Update Fin with new navigation info
+  //   this.updateFinContext({
+  //     pathChanged: true,
+  //     newPath: currentPath
+  //   });
+  // }
 
   // Track user actions (call this from components)
   trackAction(actionName, details = {}) {

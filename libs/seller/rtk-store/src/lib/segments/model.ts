@@ -95,21 +95,23 @@ export interface MetricsData {
   availableTimePeriods: string[];
 }
 
+export interface DynamicSegmentRule {
+  id?: string;
+  metricId: string;
+  metricName: string;
+  metricPeriod?: string;
+  valueFrom?: string;
+  valueTo?: string;
+  operator: string;
+  metricValue: string;
+  sequence: number;
+  groupOperator: string;
+}
+
 export interface DynamicSegmentState {
   name: string;
   description: string;
-  segmentRules: {
-    id?: string;
-    metricId: string;
-    metricName: string;
-    metricPeriod?: string;
-    valueFrom?: string;
-    valueTo?: string;
-    operator: string;
-    metricValue: string;
-    sequence: number;
-    groupOperator: string;
-  }[];
+  segmentRules: DynamicSegmentRule[];
 }
 
 export interface GetSegmentCustomersRequest {
@@ -156,6 +158,9 @@ export interface GetSegmentFilterdCustomersResponse {
     customerName: string;
     customerCode: string;
     customerFirmName: string;
+    status: string;
+    isActive: number;
+    mobileNumber: string;
     routes: string;
     segments: string;
   }[];
@@ -169,7 +174,7 @@ export interface GetSegmentFilterdCustomersRequest {
     sourceColumn: string;
     operator: string;
     value: number[] | number;
-    period: number;
+    period?: number;
   }[];
   filters?: {
     routes?: string[];
@@ -194,7 +199,7 @@ export interface GetSegmentCustomersFiltersRequest {
     sourceColumn: string;
     operator: string;
     value: number[] | number;
-    period: number;
+    period?: number;
   }[];
 }
 
@@ -211,4 +216,10 @@ export interface GetSegmentCustomerFiltersRequest {
   sellerWorkspaceId: string;
   segmentId: string;
   filterScreen: SiftScreenEnum;
+}
+
+
+export interface DeleteSegmentRequest {
+  sellerWorkspaceId: string;
+  segmentId: string;
 }

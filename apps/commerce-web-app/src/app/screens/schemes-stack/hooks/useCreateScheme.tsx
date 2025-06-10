@@ -381,7 +381,7 @@ export const useCreateScheme = () => {
       workspaceId: workspaceId,
       pageNo: 1,
       pageSize: 10,
-      customersCodes: customersCodes,
+      customerCodes: customersCodes,
     };
     fetchCustomerList(payloadObj);
   };

@@ -26,6 +26,7 @@ import {
   Divider,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
+import { isIos } from '@zonofi/common';
 
 export const AssignCfaScreen: React.FC<
   CustomerStackNavProps<'AssignCfaScreen'>
@@ -136,7 +137,7 @@ export const AssignCfaScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom12,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom20,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}
