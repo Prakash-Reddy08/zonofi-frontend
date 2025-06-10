@@ -255,41 +255,46 @@ export const useMessageBotsDefaultSettings = () => {
           : recurringData.triggerOnDay;
       }
     }
-
+    const areAudienceSettingsEnabled =
+      selectedDynamicSegments.length > 0 ||
+      selectedSegments.length > 0 ||
+      selectedCustomers.length > 0;
+    const body: UpdateMessageBotSettingRequest['body'] = {
+      name: botName,
+      settings: {
+        whatsApp: {
+          ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??
+            {}),
+          isEnabled: enableSettings,
+          startCondition: {
+            ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp
+              ?.startCondition ?? {}),
+            logicalOperator,
+            comparisons: settingsOptions,
+          },
+          ...(areAudienceSettingsEnabled
+            ? {
+                audience: {
+                  segments: enableAudience ? selectedDynamicSegments : [],
+                  channels: enableAudience ? selectedSegments : [],
+                  customers: enableAudience ? selectedCustomers : [],
+                  operator: audienceOperator,
+                },
+              }
+            : {}),
+        },
+      },
+      ...(enableScheduling || enableRecurrence ? { scheduleOptions } : {}),
+    };
+    if (!areAudienceSettingsEnabled) {
+      delete body.settings.whatsApp.audience;
+    }
     updateBotDetailsAPI({
       id: botId,
       params: {
         sellerWorkspaceId: workspaceId,
       },
-      body: {
-        name: botName,
-        settings: {
-          whatsApp: {
-            ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings
-              ?.whatsApp ?? {}),
-            isEnabled: enableSettings,
-            startCondition: {
-              ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings
-                ?.whatsApp?.startCondition ?? {}),
-              logicalOperator,
-              comparisons: settingsOptions,
-            },
-            ...(selectedDynamicSegments.length ||
-            selectedSegments.length ||
-            selectedCustomers.length
-              ? {
-                  audience: {
-                    segments: enableAudience ? selectedDynamicSegments : [],
-                    channels: enableAudience ? selectedSegments : [],
-                    customers: enableAudience ? selectedCustomers : [],
-                    operator: audienceOperator,
-                  },
-                }
-              : {}),
-          },
-        },
-        ...(enableScheduling || enableRecurrence ? { scheduleOptions } : {}),
-      },
+      body,
     });
   };
 
