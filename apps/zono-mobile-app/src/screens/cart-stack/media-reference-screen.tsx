@@ -147,7 +147,8 @@ export const MediaReferenceScreen: React.FC<
     >
       <View
         style={[
-          globalStyles.p16,
+          globalStyles.pH16,
+          isIos() ?  globalStyles.pB14 : globalStyles.pV16,
           globalStyles.flexRowAlCenter,
           globalStyles.bottomBorderR16,
           { backgroundColor: colors['lightTheme'].white },
