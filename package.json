@@ -381,11 +381,7 @@
     "uuid": "^9.0.0",
     "victory": "^36.6.8",
     "victory-native": "^36.6.8",
-<<<<<<< HEAD
-    "vite-plugin-svgr": "^4.3.0",
-=======
     "vite-plugin-commonjs-externals": "^0.1.4",
->>>>>>> 1320b7469c10ecf1ee9696050be89f7d8154b1cf
     "webpack-obfuscator": "^3.5.1",
     "xlsx": "^0.18.5",
     "xml2js": "^0.6.2",
@@ -422,13 +418,8 @@
     "@nx/react-native": "17.1.3",
     "@nx/rollup": "^21.1.2",
     "@nx/storybook": "17.1.3",
-<<<<<<< HEAD
-    "@nx/vite": "17.3.2",
-    "@nx/web": "17.3.2",
-=======
     "@nx/vite": "17.1.3",
     "@nx/web": "17.1.3",
->>>>>>> 1320b7469c10ecf1ee9696050be89f7d8154b1cf
     "@nx/webpack": "17.1.3",
     "@nx/workspace": "17.1.3",
     "@originjs/vite-plugin-federation": "^1.4.1",
@@ -471,13 +462,8 @@
     "@types/xml2js": "^0.4.14",
     "@typescript-eslint/eslint-plugin": "6.21.0",
     "@typescript-eslint/parser": "6.21.0",
-<<<<<<< HEAD
-    "@vitejs/plugin-react": "^4.4.1",
-    "@vitest/ui": "^3.0.0",
-=======
     "@vitejs/plugin-react": "~4.0.0",
     "@vitest/ui": "~0.34.6",
->>>>>>> 1320b7469c10ecf1ee9696050be89f7d8154b1cf
     "babel-jest": "29.4.3",
     "babel-loader": "^9.1.0",
     "babel-plugin-module-resolver": "^4.1.0",
@@ -505,10 +491,7 @@
     "jest-environment-node": "^29.4.1",
     "jest-jasmine2": "29.4.3",
     "jest-react-native": "18.0.0",
-<<<<<<< HEAD
     "jiti": "2.4.2",
-=======
->>>>>>> 1320b7469c10ecf1ee9696050be89f7d8154b1cf
     "jsdom": "~22.1.0",
     "metro": "0.80.9",
     "metro-babel-register": "0.80.9",
@@ -531,11 +514,8 @@
     "react-test-renderer": "18.2.0",
     "sass": "^1.55.0",
     "speed-measure-webpack-plugin": "^1.5.0",
-<<<<<<< HEAD
     "terser": "^5.39.0",
-=======
     "stream-browserify": "^3.0.0",
->>>>>>> 1320b7469c10ecf1ee9696050be89f7d8154b1cf
     "terser-webpack-plugin": "^5.3.9",
     "thread-loader": "^4.0.2",
     "timers-browserify": "^2.0.12",
@@ -546,17 +526,12 @@
     "typescript": "5.2.2",
     "uri-scheme": "^1.3.2",
     "url-loader": "^4.1.1",
-<<<<<<< HEAD
-    "vite": "^6.3.5",
-    "vite-plugin-static-copy": "^2.3.1",
-    "vitest": "^3.0.0",
-=======
     "verdaccio": "^5.0.4",
     "vite": "~4.3.9",
     "vite-plugin-dts": "~2.3.0",
     "vite-plugin-svgr": "^4.3.0",
+    "vite-plugin-static-copy": "^2.3.1",
     "vitest": "~0.34.6",
->>>>>>> 1320b7469c10ecf1ee9696050be89f7d8154b1cf
     "webpack": "5.75.0",
     "webpack-bundle-analyzer": "^4.9.1"
   },
