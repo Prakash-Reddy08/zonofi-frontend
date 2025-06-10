@@ -118,7 +118,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
 
   const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
   const contentType = media[0]?.cntType
-    ? media[0]?.cntType.includes('/')
+    ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
       ? 'application/pdf'
