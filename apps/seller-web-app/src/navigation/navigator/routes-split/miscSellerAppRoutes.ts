@@ -8,7 +8,6 @@ import {
   PrincipalSelectionLayout,
   ReportsLayout,
   AppsSubscriptionLayout,
-  ChecklistComponentDemo,
 } from '../../../screens';
 
 const miscSellerAppRoutes = [
@@ -30,11 +29,6 @@ const miscSellerAppRoutes = [
   {
     value: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.path,
     element: PrincipalSelectionLayout,
-    permissions: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.permissions,
-  },
-  {
-    value: ALL_ROUTES.CHECKLIST_ROUTE.path,
-    element: ChecklistComponentDemo,
     permissions: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.permissions,
   },
   {
