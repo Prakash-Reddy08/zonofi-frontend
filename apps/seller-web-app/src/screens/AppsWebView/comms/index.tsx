@@ -12,23 +12,23 @@ const RemoteApp = React.lazy(() =>
 export const CommsWebAppScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [RemoteApp, setRemoteApp] = useState<React.ComponentType | null>(null);
+  // const [RemoteApp, setRemoteApp] = useState<React.ComponentType | null>(null);
   const [error, setError] = useState<boolean>(false);
 
-  useEffect(() => {
-    const loadRemoteModule = async () => {
-      try {
-        // Try to import the remote module
-        const module = await import('comms-web-app/Module');
-        setRemoteApp(() => module.default);
-      } catch (err) {
-        console.error('Failed to load comms-web-app:', err);
-        setError(true);
-      }
-    };
+  // useEffect(() => {
+  //   const loadRemoteModule = async () => {
+  //     try {
+  //       // Try to import the remote module
+  //       const module = await import('comms-web-app/Module');
+  //       setRemoteApp(() => module.default);
+  //     } catch (err) {
+  //       console.error('Failed to load comms-web-app:', err);
+  //       setError(true);
+  //     }
+  //   };
 
-    loadRemoteModule();
-  }, []);
+  //   loadRemoteModule();
+  // }, []);
 
   const FallbackContent = () => (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>

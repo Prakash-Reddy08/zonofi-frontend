@@ -13,23 +13,23 @@ const RemoteApp = React.lazy(() =>
 const CommerceWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [RemoteApp, setRemoteApp] = useState<React.ComponentType | null>(null);
+  // const [RemoteApp, setRemoteApp] = useState<React.ComponentType | null>(null);
   const [error, setError] = useState<boolean>(false);
 
-  useEffect(() => {
-    const loadRemoteModule = async () => {
-      try {
-        // Try to import the remote module
-        const module = await import('commerce-web-app/Module');
-        setRemoteApp(() => module.default);
-      } catch (err) {
-        console.error('Failed to load commerce-web-app:', err);
-        setError(true);
-      }
-    };
+  // useEffect(() => {
+  //   const loadRemoteModule = async () => {
+  //     try {
+  //       // Try to import the remote module
+  //       const module = await import('commerce-web-app/Module');
+  //       setRemoteApp(() => module.default);
+  //     } catch (err) {
+  //       console.error('Failed to load commerce-web-app:', err);
+  //       setError(true);
+  //     }
+  //   };
 
-    loadRemoteModule();
-  }, []);
+  //   loadRemoteModule();
+  // }, []);
 
   const FallbackContent = () => (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>

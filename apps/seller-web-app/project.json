@@ -7,7 +7,9 @@
   "targets": {
     "build": {
       "executor": "@nx/vite:build",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/seller-web-app"
@@ -25,7 +27,14 @@
       "executor": "@nx/vite:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "seller-web-app:build"
+        "buildTarget": "seller-web-app:build",
+        "devRemotes": [],
+        "skipRemotes": [
+          "commerce-web-app",
+          "comms-web-app",
+          "super-admin-web-app",
+          "support-web-app"
+        ]
       },
       "configurations": {
         "development": {
@@ -40,14 +49,20 @@
     },
     "lint": {
       "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
+      "outputs": [
+        "{options.outputFile}"
+      ],
       "options": {
-        "lintFilePatterns": ["apps/seller-web-app/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": [
+          "apps/seller-web-app/**/*.{ts,tsx,js,jsx}"
+        ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/seller-web-app"],
+      "outputs": [
+        "{workspaceRoot}/coverage/apps/seller-web-app"
+      ],
       "options": {
         "jestConfig": "apps/seller-web-app/jest.config.ts"
       }
@@ -74,7 +89,9 @@
       }
     },
     "preview": {
-      "dependsOn": ["build"],
+      "dependsOn": [
+        "build"
+      ],
       "executor": "@nx/vite:preview-server",
       "defaultConfiguration": "development",
       "options": {

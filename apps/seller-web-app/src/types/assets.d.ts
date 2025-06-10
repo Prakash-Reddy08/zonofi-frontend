@@ -53,4 +53,9 @@ declare module '*.mp4' {
 declare module '*.webm' {
   const content: string;
   export default content;
+}
+
+declare module '*.json' {
+  const value: Record<string, string>;
+  export default value;
 } 
