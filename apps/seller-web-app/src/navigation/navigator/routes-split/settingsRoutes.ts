@@ -7,7 +7,6 @@ import {
   WhatsappTemplateScreen,
   BankDetailsScreen,
   WhatsappTemplateManagerScreen,
-  MessageBots,
   MessageBotsSetting,
   ZoFileManager,
   AiAgentScreen,
@@ -59,11 +58,6 @@ const settingsRoutes = [
     value: ALL_ROUTES.AI_AGENT.path,
     element: AiAgentScreen,
     permissions: ALL_ROUTES.AI_AGENT.permissions,
-  },
-  {
-    value: ALL_ROUTES.MESSAGE_BOTS.path,
-    element: MessageBots,
-    permissions: ALL_ROUTES.MESSAGE_BOTS.permissions,
   },
   {
     value: ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
