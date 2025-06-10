@@ -23,7 +23,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           {`Hello, ${newSellerName}.`}
         </span>
         <span className="home-screen-new-header-subheading">
-          Welcome to Zotok
+          Welcome to Zotok !!!!
         </span>
       </div>
 

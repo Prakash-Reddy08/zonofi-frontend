@@ -5,11 +5,12 @@ import federation from '@originjs/vite-plugin-federation';
 import svgr from 'vite-plugin-svgr';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
+import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/seller-web-app',
-  
+
   assetsInclude: ['**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.gif'],
 
   define: {
@@ -35,6 +36,12 @@ export default defineConfig({
   plugins: [
     nxViteTsPaths(),
     viteCommonjs(),
+    tsconfigPaths({
+      configNames: [
+        'tsconfig.base.json, tsconfig.app.json, tsconfig.spec.json',
+      ],
+      projects: ['../../tsconfig.native.json'],
+    }),
     // Custom plugin to handle problematic imports
     {
       name: 'vite-plugin-handle-problematic-imports',
@@ -168,7 +175,9 @@ export default defineConfig({
     react({
       include: /\.(jsx|js|tsx|ts)$/,
       babel: {
-        plugins: [['@babel/plugin-transform-react-jsx', { runtime: 'automatic' }]],
+        plugins: [
+          ['@babel/plugin-transform-react-jsx', { runtime: 'automatic' }],
+        ],
       },
       jsxRuntime: 'automatic',
     }),
@@ -223,164 +232,6 @@ export default defineConfig({
 
   resolve: {
     alias: [
-      // Map all @zonofi/* imports to their actual paths
-      // Shared library
-      {
-        find: /^@zonofi\/shared$/,
-        replacement: resolve(__dirname, '../../libs/shared/src/index.ts'),
-      },
-      {
-        find: /^@zonofi\/shared\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/shared/src/$1'),
-      },
-      {
-        find: /^@zonofi\/shared\/constants$/,
-        replacement: resolve(__dirname, '../../libs/shared/src/constants.ts'),
-      },
-
-      // Seller RTK Store
-      {
-        find: /^@zonofi\/seller-rtk-store$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/seller/rtk-store/src/index.ts'
-        ),
-      },
-      {
-        find: /^@zonofi\/seller-rtk-store\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/seller/rtk-store/src/$1'),
-      },
-
-      // Seller Design System
-      {
-        find: /^@zonofi\/seller-design-system$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/seller/design-system/src/index.ts'
-        ),
-      },
-      {
-        find: /^@zonofi\/seller-design-system\/(.*)$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/seller/design-system/src/$1'
-        ),
-      },
-
-      // Seller ERP Stack
-      {
-        find: /^@zonofi\/seller-erp-stack$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/seller/erp-stack/src/index.ts'
-        ),
-      },
-      {
-        find: /^@zonofi\/seller-erp-stack\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/seller/erp-stack/src/$1'),
-      },
-
-      // Seller Sign-up Stack
-      {
-        find: /^@zonofi\/seller-sign-up-stack$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/seller/sign-up-stack/src/index.ts'
-        ),
-      },
-      {
-        find: /^@zonofi\/seller-sign-up-stack\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/seller/sign-up-stack/src/$1'),
-      },
-
-      // Seller Components
-      {
-        find: /^@zonofi\/seller-components$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/seller/components/src/index.ts'
-        ),
-      },
-      {
-        find: /^@zonofi\/seller-components\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/seller/components/src/$1'),
-      },
-
-      // Zo Components
-      {
-        find: /^@zonofi\/zo-components$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/zo-components/src/index.ts'
-        ),
-      },
-      {
-        find: /^@zonofi\/zo-components\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/zo-components/src/$1'),
-      },
-
-      // Common
-      {
-        find: /^@zonofi\/common$/,
-        replacement: resolve(__dirname, '../../libs/common/src/index.ts'),
-      },
-      {
-        find: /^@zonofi\/common\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/common/src/$1'),
-      },
-
-      // Zono App
-      {
-        find: /^@zonofi\/zono-app$/,
-        replacement: resolve(__dirname, '../../libs/zono-app/src/index.ts'),
-      },
-      {
-        find: /^@zonofi\/zono-app\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/zono-app/src/$1'),
-      },
-
-      // Zono Money Store
-      {
-        find: /^@zonofi\/zono-money-store$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/zono-money-store/src/index.ts'
-        ),
-      },
-      {
-        find: /^@zonofi\/zono-money-store\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/zono-money-store/src/$1'),
-      },
-
-      // Zono Money Helpers
-      {
-        find: /^@zonofi\/zono-money-helpers$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/zono-money-helpers/src/index.ts'
-        ),
-      },
-      {
-        find: /^@zonofi\/zono-money-helpers\/(.*)$/,
-        replacement: resolve(__dirname, '../../libs/zono-money-helpers/src/$1'),
-      },
-
-      // SVG specific aliases
-      {
-        find: /^svgs\/(.*)$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/seller/components/src/lib/Assets/svgs/$1'
-        ),
-      },
-      {
-        find: /@id\/svgs\/(.*)$/,
-        replacement: resolve(
-          __dirname,
-          '../../libs/seller/components/src/lib/Assets/svgs/$1'
-        ),
-      },
-
       // React Native related aliases
       { find: 'react-native', replacement: 'react-native-web' },
       {
@@ -551,7 +402,7 @@ export default defineConfig({
 
   ssr: {
     noExternal: [
-      'react-native-web', 
+      'react-native-web',
       'react-native-shimmer-placeholder',
       '@mui/material',
       '@mui/system',
