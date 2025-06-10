@@ -1,5 +1,6 @@
 module.exports = {
   name: 'comms-web-app',
+  library: { type: 'global', name: 'comms-web-app' },
   exposes: {
     './Module': './src/remote-entry.ts',
   },

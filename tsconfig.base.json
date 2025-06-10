@@ -123,7 +123,6 @@
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
       "@zonofi/zo-components/*": ["libs/zo-components/src/lib/*"],
-
       "@zonofi/zo-types": ["libs/zo-types/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money-design-system": [
