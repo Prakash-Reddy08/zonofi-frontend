@@ -155,7 +155,8 @@
     "build-zo-sync-ui:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zo-sync --configuration=development",
     "start-zo-sync-electron:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve zo-sync-electron --configuration=development",
     "build-zo-sync-electron:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zo-sync-electron --configuration=development",
-    "run-seller-web-app": "node scripts/update-and-serve-seller.js"
+    "run-seller-web-app": "node scripts/update-and-serve-seller.js",
+    "prepare": "husky"
   },
   "private": true,
   "dependencies": {
@@ -482,6 +483,7 @@
     "eslint-plugin-storybook": "^0.6.13",
     "ffmpeg-static": "^5.2.0",
     "html-webpack-plugin": "^5.6.3",
+    "husky": "^9.1.7",
     "javascript-obfuscator": "^4.1.0",
     "jest": "29.4.3",
     "jest-circus": "^29.4.1",
@@ -490,6 +492,7 @@
     "jest-jasmine2": "29.4.3",
     "jest-react-native": "18.0.0",
     "jsdom": "~22.1.0",
+    "lint-staged": "^16.1.0",
     "metro": "0.80.9",
     "metro-babel-register": "0.80.9",
     "metro-config": "0.80.9",
