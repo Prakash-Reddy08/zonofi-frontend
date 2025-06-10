@@ -251,7 +251,7 @@ const getMediaTemplateFromObject = (
           }
         : {
             type: 'document',
-            document: { link: path || cUrl, filename: name },
+            document: { link: path || cUrl || fileUrl, filename: name },
           },
     ],
   })) as TemplateParams;
