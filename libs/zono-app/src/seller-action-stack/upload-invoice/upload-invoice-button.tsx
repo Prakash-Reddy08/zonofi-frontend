@@ -28,7 +28,7 @@ export const UploadInvoiceButton: React.FC<UploadInvoiceButtonProps> = ({
         globalStyles.borderRd12,
         {
           backgroundColor: isDisable
-            ? colors['lightTheme'].ashGray
+            ? colors['lightTheme'].grey
             : colors['lightTheme'].black,
         },
       ]}
