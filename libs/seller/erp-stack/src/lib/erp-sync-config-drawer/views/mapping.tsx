@@ -67,6 +67,7 @@ export const Mapping: React.FC<MappingProps> = ({
       let temp = { ...tempArr?.[selectedIndex] };
       temp = {
         ...temp,
+        error: false,
         selectedFileColumn: selectedValue,
       };
       tempArr[selectedIndex] = temp;
@@ -95,7 +96,13 @@ export const Mapping: React.FC<MappingProps> = ({
     //   });
     // }
   };
+  const filteredOptions = useMemo(() => {
+    const selectedValues = listData
+      .map((d) => d.selectedFileColumn?.value)
+      .filter((value) => value && value.trim() !== '');
 
+    return options.filter((option) => !selectedValues.includes(option.value));
+  }, [options, listData]);
   const getData = () => {
     return listData?.map((item, index) => {
       const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
@@ -111,13 +118,16 @@ export const Mapping: React.FC<MappingProps> = ({
           // item?.selectedFileColumn?.value !== '+ Add Custom' ? (
           <div className="erp-mapping-input-container">
             <ColumnMappingDropDown
-              options={options}
+              options={filteredOptions}
               value={item?.selectedFileColumn}
               onChange={(e, selectedValue) => {
                 onSelectValue(index, selectedValue);
               }}
               itemIndex={index}
               error={item?.error}
+              errorMessage={
+                item?.error ? 'This is a required column' : undefined
+              }
             />
           </div>
         ),

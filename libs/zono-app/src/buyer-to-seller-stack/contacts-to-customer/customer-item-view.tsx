@@ -248,11 +248,13 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
       </TouchableOpacity>
       {index !== datalength - 1 && (
         <Divider
-          style={{
-            width: ACTUAL_WIDTH * 0.76,
-            alignSelf: 'flex-end',
-            backgroundColor: colors['lightTheme'].snowColor,
-          }}
+          style={[
+            {
+              width: ACTUAL_WIDTH * 0.76,
+              backgroundColor: colors['lightTheme'].snowColor,
+            },
+            globalStyles.alignSelfFlexEnd,
+          ]}
         />
       )}
     </View>

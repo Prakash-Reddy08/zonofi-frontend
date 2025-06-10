@@ -221,20 +221,10 @@ export const ConversationScreen: React.FC<
           params: { id: entityId },
         });
         break;
-      case ChatActionType.SEND_PRICE_LIST:
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
-        });
-        break;
       case ChatActionType.SEND_INVOICES:
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
           screen: ZONOAPPROUTES.LIST_SCREEN,
-          params: {
-            screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
-            type: Strings.INVOICE,
-          },
         });
         break;
       case ChatActionType.SEND_PAYMENT_REQUEST:
@@ -445,6 +435,7 @@ export const ConversationScreen: React.FC<
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+      backgroundColor={colors['lightTheme'].white}
     >
       <Conversation
         onGoBack={onGoBack}

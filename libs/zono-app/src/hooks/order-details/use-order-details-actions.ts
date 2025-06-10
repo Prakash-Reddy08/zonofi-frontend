@@ -18,6 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isNull, isUndefined } from 'lodash';
 import { OrderDiscountLevel, OrderEditActionType } from '../../types';
+import { Strings } from '../../constants';
 
 interface OrderDetailsActionsParams {
   sellerWorkspaceId: string;
@@ -156,7 +157,7 @@ export const useOrderDetailsActions = ({
         dispatch(
           showToast({
             type: ErrorVariants.DANGER,
-            message: 'Error! Please try again',
+            message: Strings.ERROR_TRY_AGAIN,
             canDisplay: true,
             responseStatus: '',
           })
@@ -195,7 +196,7 @@ export const useOrderDetailsActions = ({
         dispatch(
           showToast({
             type: ErrorVariants.SUCCESS,
-            message: 'Product Remapped Successfully!',
+            message: Strings.PRODUCT_REMAPPED_SUCCESS,
             canDisplay: true,
             responseStatus: '',
           })
@@ -247,7 +248,7 @@ export const useOrderDetailsActions = ({
         dispatch(
           showToast({
             type: ErrorVariants.DANGER,
-            message: 'Error! Please try again',
+            message: Strings.ERROR_TRY_AGAIN,
             canDisplay: true,
             responseStatus: '',
           })
@@ -286,7 +287,7 @@ export const useOrderDetailsActions = ({
         dispatch(
           showToast({
             type: ErrorVariants.DANGER,
-            message: 'Error! Please try again',
+            message: Strings.ERROR_TRY_AGAIN,
             canDisplay: true,
             responseStatus: '',
           })
@@ -318,7 +319,7 @@ export const useOrderDetailsActions = ({
         dispatch(
           showToast({
             type: ErrorVariants.SUCCESS,
-            message: 'Product deleted successfully!',
+            message: Strings.PRODUCT_DELETED_SUCCESS,
             canDisplay: true,
             responseStatus: '',
           })

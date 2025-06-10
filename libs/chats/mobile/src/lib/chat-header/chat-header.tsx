@@ -1,10 +1,12 @@
+import React from 'react';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import {
   ChatHeaderProps,
   chatStyles,
   ChatSVGS,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
-import { colors, theme, titleTruncate } from '@zonofi/common';
+import { colors, isIos, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   getActiveVisitCustomer,
@@ -14,8 +16,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
-import React from 'react';
-import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { Text } from '../text';
 import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
@@ -78,9 +78,9 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
       >
         <StatusBar translucent backgroundColor={'transparent'} />
         <View style={[conversationStyles.flexRowAlCenter, styles.leftSection]}>
-          <TouchableOpacity onPress={onGoBack}>
+          <TouchableEvent onPress={onGoBack}>
             <ChatSVGS.BackIcon />
-          </TouchableOpacity>
+          </TouchableEvent>
           <View>
             <View style={[conversationStyles.flexRowAlCenter, styles.titleGap]}>
               <Text
@@ -118,14 +118,14 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           {!isIssueThread &&
             type === ChannelTypeEnum.CUSTOMERTHREAD &&
             onCheckInOrOut && (
-              <TouchableOpacity onPress={() => onCheckInOrOut(false, true)}>
+              <TouchableEvent onPress={() => onCheckInOrOut(false, true)}>
                 {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
                 {!isAreadyCheckedIn && (
                   <View ref={checkinRef} onLayout={onCheckInLayout}>
                     <ChatSVGS.CheckIn />
                   </View>
                 )}
-              </TouchableOpacity>
+              </TouchableEvent>
             )}
           {!!rightSection.length &&
             rightSection?.map((section, index) => (
@@ -176,7 +176,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 40,
+    paddingTop: isIos() ? 0 : 40,
     paddingHorizontal: 16,
     paddingBottom: 16,
     backgroundColor: theme.chat.header,

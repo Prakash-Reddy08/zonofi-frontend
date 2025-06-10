@@ -38,6 +38,8 @@ import {
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
   DeleteMessageBotRequest,
+  GetDynamicSegmentsResponse,
+  GetDynamicSegmentsRequest,
 } from './model';
 import {
   commsSlice,
@@ -693,6 +695,18 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getDynamicSegments: builder.query<
+      GetDynamicSegmentsResponse,
+      GetDynamicSegmentsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/segment`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -730,4 +744,5 @@ export const {
   useLazyListMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
+  useLazyGetDynamicSegmentsQuery,
 } = communicationApi;

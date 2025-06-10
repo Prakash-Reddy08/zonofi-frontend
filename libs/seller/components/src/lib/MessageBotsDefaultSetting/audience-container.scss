@@ -1,0 +1,56 @@
+// SegmentsContainer.scss
+
+.audience-container {
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background-color: #ffffff;
+  overflow: hidden;
+
+  .audience-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-bottom: 1px solid #d9d9d9;
+    background-color: #fcfcfc;
+
+    .audience-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .audience-icon {
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 16px;
+        color: #374151;
+        line-height: 1.5;
+      }
+    }
+
+    .audience-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      .audience-action-button {
+        border: none;
+      }
+    }
+  }
+
+  .audience-content {
+    padding: 12px 8px;
+    min-height: 48px;
+    display: flex;
+  }
+}
+
+.audience-action-divider {
+  width: 1px;
+  height: 16px;
+  background-color: #d9d9d9;
+}

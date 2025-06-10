@@ -45,9 +45,7 @@ export const useCompanies = () => {
   }, []);
 
   useEffect(() => {
-    if (config?.port && !loading && !Refreshing) {
-      fetchCompaniesData();
-    }
+    fetchCompaniesData();
   }, [config?.port]);
 
   const fetchCompaniesData = async () => {

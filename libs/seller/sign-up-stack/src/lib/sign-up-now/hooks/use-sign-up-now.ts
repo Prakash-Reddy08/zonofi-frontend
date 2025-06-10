@@ -24,16 +24,22 @@ import {
   useLazyGetWorkspaceQuery,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
+  getUserData,
+  getWorkspaceId,
+  useLazyGetTeamInviteQuery,
+  TeamInvite
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
+  finService,
 } from '@zonofi/shared';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
+
 type SendOTPRequest =
   | { authChannel: 'email'; email: string }
   | { authChannel: 'mobile'; mobile: string };
@@ -59,6 +65,7 @@ export const useSignUpNow = ({
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
   const loggedInUserType = useGetLoggedInUserType();
+   const navigateToFunction = useNavigate();
 
   const mobileOtpFromStore = useAppSelector(getOtp);
 
@@ -82,6 +89,8 @@ export const useSignUpNow = ({
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [getAllAssignedCustomers, getAllAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [timer, setTimer] = useState<number>(120);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
@@ -134,6 +143,12 @@ export const useSignUpNow = ({
       };
     }
     if (isValid) {
+      finService.trackEvent( isLoginScreen ? 'login-get-otp' : 'signup-get-otp', {
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        sellerWorkspaceId: workspaceId,
+      });
       sendOtpAPI({ ...payload });
     }
   }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
@@ -154,6 +169,12 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
+    finService.trackEvent( isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp', {
+      user_id: userData?.id,
+      email: userData?.email,
+      name: userData?.firstName + ' ' + userData?.lastName,
+      sellerWorkspaceId: workspaceId,
+    });
   }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
     !sellerDetails.isEmail
@@ -313,21 +334,39 @@ export const useSignUpNow = ({
     }
   }, [verifyOtpAPIResponse]);
 
-  // const getInvites = () => {
-  //   fetchTeamInvites()
-  //     .unwrap()
-  //     .then((response) => {
-  //       if (response && !_.isEmpty(response)) {
-  //         navigateToTeamInviteAccept &&
-  //           navigateToTeamInviteAccept(response?.[0]);
-  //       } else {
-  //         getPrincipalInvites();
-  //       }
-  //     })
-  //     .catch(() => {
-  //       getPrincipalInvites();
-  //     });
-  // };
+  const navigateWithAnimation = (url, state = {}) => {
+    sessionStorage.removeItem('pageVisited');
+    // setAnimationClass('fade-out-left');
+    setTimeout(() => {
+      navigateToFunction(url, state);
+    }, 400);
+  };
+
+
+  const navigateToTeamInviteAccept = (inviteDetails: TeamInvite) => {
+    navigateWithAnimation('/team-member-accept-invite', {
+      state: { inviteDetails: inviteDetails },
+    });
+  };
+
+  const [fetchTeamInvites] = useLazyGetTeamInviteQuery();
+
+
+  const getInvites = () => {
+    fetchTeamInvites()
+      .unwrap()
+      .then((response) => {
+        if (response && !_.isEmpty(response)) {
+          navigateToTeamInviteAccept &&
+            navigateToTeamInviteAccept(response?.[0]);
+        } else {
+          // getPrincipalInvites();
+        }
+      })
+      .catch(() => {
+        // getPrincipalInvites();
+      });
+  };
 
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
@@ -354,7 +393,9 @@ export const useSignUpNow = ({
         //   }
         // }
       } else {
-        // getInvites();
+        getInvites();
+
+        // navigate('/team-member-accept-invite');
       }
     }
   }, [workspacesResponse]);

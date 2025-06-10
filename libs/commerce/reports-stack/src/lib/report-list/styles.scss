@@ -1,0 +1,25 @@
+.customer-details-cell {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+
+  &-data {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    &-heading {
+      font-size: 14px;
+      line-height: 20px;
+      color: #000000;
+    }
+
+    &-subheading {
+      font-size: 12px;
+      line-height: 16px;
+      color: #8c8c8c;
+      display: flex;
+      gap: 4px;
+    }
+  }
+}

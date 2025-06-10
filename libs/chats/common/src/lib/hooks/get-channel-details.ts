@@ -52,7 +52,8 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
         .unwrap()
         .then((data) => {
           const isCustomerThread =
-            data.type === 'C' || data.type === ChannelTypeEnum.CUSTOMERTHREAD;
+            data.channelType === 'C' ||
+            data.type === ChannelTypeEnum.CUSTOMERTHREAD;
           if (currentChannelId !== channelId)
             updateLastVisit({ channelId: currentChannelId, isCustomerThread });
           updateLastVisit({ channelId, isCustomerThread });
@@ -109,7 +110,6 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       const customer = customerResponse?.data;
       const isLockedCustomer = customer?.isActive === 0;
 
-      // if (currentChannel?.customerId === customer?.id) {
       dispatch(
         upsertChannel({
           [channelId]: {
@@ -118,7 +118,6 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
           },
         })
       );
-      // }
     }
     dispatch(
       upsertChannel({

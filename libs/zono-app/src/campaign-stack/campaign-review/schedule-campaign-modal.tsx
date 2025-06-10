@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useScheduleDateTime } from '../campiagn-hooks';
 import { ScheduleDateTimePicker } from './schedule-date-time-picker';
 import { DateTimeModal } from './date-time-modal';
+import { isIos } from '@zonofi/common';
 
 interface ScheduleCampaignModalProps {
   onClose: () => void;
@@ -143,7 +144,11 @@ export const ScheduleCampaignModal = forwardRef(
               />
             </View>
             <View
-              style={[globalStyles.pH16, globalStyles.pT24, globalStyles.pB10]}
+              style={[
+                globalStyles.pH16,
+                globalStyles.pT24,
+                isIos() ? globalStyles.pB30 : globalStyles.pB10,
+              ]}
             >
               <GradientButton
                 onPress={() => onSchedulePress(schedule)}

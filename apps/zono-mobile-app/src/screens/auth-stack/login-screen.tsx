@@ -2,6 +2,7 @@ import {
   AuthErrorStateRefObject,
   LoginScreenView,
   ScreenWrapper,
+  colors,
   useBackPressExitApp,
 } from '@zonofi/zono-app';
 import React from 'react';
@@ -14,7 +15,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = () => {
   useBackPressExitApp();
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper backgroundColor={colors['lightTheme'].white}>
       <LoginScreenView errorRef={errorRef} />
     </ScreenWrapper>
   );

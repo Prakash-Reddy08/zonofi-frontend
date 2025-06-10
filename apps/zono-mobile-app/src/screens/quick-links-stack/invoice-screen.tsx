@@ -53,14 +53,14 @@ export const InvoiceScreen: React.FC<
       <View style={[globalStyles.mV6]}>
         <InvoiceSummary />
       </View>
-      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
+      <View style={[globalStyles.mB10, globalStyles.pH12]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.Transactions}
+          {Strings.TRANSACTIONS}
         </Text>
       </View>
       <SearchFilterHeader
@@ -69,7 +69,7 @@ export const InvoiceScreen: React.FC<
         screen={MobileSiftScreen.INVOICES}
         chipfilterKey={ListFilterKeys.InvoiceStatus}
       />
-      <InvoiceView />
+      <InvoiceView fromPendingView={route?.params?.isPending || false} />
       <InvoiceScreenModalGroup ref={ref} />
     </ScreenWrapper>
   );

@@ -66,6 +66,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     tagValue,
     subTagValue,
     channelId,
+    generateFileUrlPayload,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -84,7 +85,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
   const renderedComponents = useRenderComponent(
     template,
     bannerData,
-    TemplateComponents(variant, onLongPress)
+    TemplateComponents(variant, onLongPress),
+    generateFileUrlPayload
   );
 
   return (
@@ -345,12 +347,12 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link, filename }, index) => (
+      {file?.map(({ filename, generateLinkParams }, index) => (
         <DocumentView
           key={index}
-          link={link}
           filename={filename || templateName}
           onLongPress={onLongPress}
+          generateLinkParams={generateLinkParams}
         />
       ))}
     </View>

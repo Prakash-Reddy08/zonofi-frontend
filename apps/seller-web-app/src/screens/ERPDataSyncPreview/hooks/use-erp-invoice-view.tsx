@@ -282,15 +282,22 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   }, [getInvoicesPreviewAPIResponse]);
 
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getInvoicesPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? isLastPage
-        ? 'Done'
-        : 'Next'
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : 'Skip';
+    ) {
+      if (isLastPage) {
+        if (erpBatchStatus === 'COMPLETED') return undefined;
+        return 'Done';
+      } else {
+        return 'Next';
+      }
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else {
+      return 'Skip';
+    }
   }, [
     getInvoicesPreviewAPIResponse,
     erpBatchStatus,
@@ -299,15 +306,20 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
   ]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getInvoicesPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? undefined
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : isLastPage
-      ? 'Done'
-      : 'Confirm & Continue';
+    ) {
+      return undefined;
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else if (isLastPage) {
+      if (erpBatchStatus === 'COMPLETED') return undefined;
+      return 'Done';
+    } else {
+      return 'Confirm & Continue';
+    }
   }, [
     getInvoicesPreviewAPIResponse,
     erpBatchStatus,

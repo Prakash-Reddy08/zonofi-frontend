@@ -1,46 +1,32 @@
-import { View, ViewStyle } from 'react-native';
+import { ReactElement } from 'react';
+import { View } from 'react-native';
 import { Text } from '../../common';
-import { ACTUAL_HEIGHT } from '../../constants';
 import { colors, globalStyles } from '../../styles';
+import { ACTUAL_HEIGHT } from '../../constants';
 
 interface CampaignEmptyViewProps {
+  icon: ReactElement;
   title: string;
-  containerStyle?: ViewStyle;
-  emptyViewHeight?: number;
-  needBottomRadius?: boolean;
-  needTopRadius?: boolean;
+  textTop?: number;
 }
 export const CampaignEmptyView: React.FC<CampaignEmptyViewProps> = ({
+  icon,
   title,
-  containerStyle = {},
-  emptyViewHeight = ACTUAL_HEIGHT * 0.7,
-  needBottomRadius = true,
-  needTopRadius = true,
+  textTop = 0,
 }) => {
   return (
     <View
-      style={[
-        containerStyle,
-        needBottomRadius && globalStyles.borderRdBottom12,
-        needTopRadius && globalStyles.borderRdTop12,
-        globalStyles.alCentJcCenter,
-        {
-          backgroundColor: colors['lightTheme'].white,
-          height: emptyViewHeight,
-          elevation: 2,
-        },
-      ]}
+      style={[globalStyles.alCentJcCenter, { minHeight: ACTUAL_HEIGHT / 1.6 }]}
     >
-      <View style={[globalStyles.p16]}>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium14,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {title}
-        </Text>
-      </View>
+      {icon}
+      <Text
+        style={[
+          globalStyles.ttHovesMedium16,
+          { color: colors['lightTheme'].black, marginTop: textTop },
+        ]}
+      >
+        {title}
+      </Text>
     </View>
   );
 };

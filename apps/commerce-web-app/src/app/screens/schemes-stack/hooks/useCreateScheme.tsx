@@ -1,13 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CreateSchemeInitialState,
   DivisionDaum,
+  MultiToastType,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   useCreateBuyXGetYMutation,
   useCreateProductDiscountMutation,
   useGetProductsListMutation,
+  useLazyGetAllLocationsQuery,
+  useLazyGetCustomerListQuery,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
@@ -55,7 +60,11 @@ export const useCreateScheme = () => {
   const [createSchemeDiscount, createSchemeDiscountResponse] =
     useCreateProductDiscountMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [cfaApi, cfaApiRes] = useLazyGetAllLocationsQuery();
   const [selectedProductId, setSelectedProductId] = useState<number>();
+  const schemeFormRef = useRef(null);
+  const [fetchCustomerList, fetchCustomerResponse] =
+    useLazyGetCustomerListQuery();
 
   const fromSchemes = _.isEmpty(productId);
 
@@ -219,6 +228,29 @@ export const useCreateScheme = () => {
 
   useEffect(() => {
     if (createSchemeFreeProductResponse?.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: fromSchemeEdit
+            ? 'Scheme updated Successfully'
+            : 'Scheme Created Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      setCreateSchemeData(schemeInitialState);
+      onClose();
+    } else if (createSchemeFreeProductResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: fromSchemeEdit
+            ? 'Failed to update Scheme'
+            : 'Failed to create Scheme',
+          type: MultiToastType.ERROR,
+        })
+      );
       setCreateSchemeData(schemeInitialState);
       onClose();
     }
@@ -228,6 +260,29 @@ export const useCreateScheme = () => {
     if (createSchemeDiscountResponse?.isSuccess) {
       setCreateSchemeData(schemeInitialState);
       onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Success',
+          description: fromSchemeEdit
+            ? 'Scheme updated Successfully'
+            : 'Scheme Created Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createSchemeDiscountResponse?.isError) {
+      setCreateSchemeData(schemeInitialState);
+      onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: fromSchemeEdit
+            ? 'Failed to update Scheme'
+            : 'Failed to create Scheme',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createSchemeDiscountResponse]);
 
@@ -267,6 +322,68 @@ export const useCreateScheme = () => {
           !_.isEmpty(createSchemeData?.stateCodes))
       );
     }
+  };
+
+  const handleNextClick = () => {
+    if (schemeFormRef.current) {
+      schemeFormRef.current.scrollTop = 0;
+    }
+  };
+
+  useEffect(() => {
+    if (cfaApiRes?.isSuccess) {
+      setCreateSchemeData((prev) => {
+        return {
+          ...prev,
+          isSpecific: true,
+          applySchemeFor: 'cfas',
+          cfas: cfaApiRes?.data?.cfas,
+        };
+      });
+    }
+  }, [cfaApiRes]);
+
+  useEffect(() => {
+    if (fetchCustomerResponse?.isSuccess) {
+      setCreateSchemeData((prev) => {
+        return {
+          ...prev,
+          isSpecific: true,
+          applySchemeFor: 'customers',
+          customers: fetchCustomerResponse?.data?.customers.map(
+            (eachCustomer) => {
+              return {
+                routes: eachCustomer?.routes ?? [],
+                customer_segment: eachCustomer?.customer_segment ?? [],
+                companyName: eachCustomer?.companyName ?? '',
+                distributorCode: eachCustomer?.distributorCode,
+                phone: eachCustomer?.phone ?? '-',
+                id: eachCustomer?.id,
+              };
+            }
+          ),
+        };
+      });
+    }
+  }, [fetchCustomerResponse]);
+
+  const fetchCFAFn = (CFACodes) => {
+    const payload = {
+      workspaceId: workspaceId,
+      fulfillmentLocationCodes: CFACodes,
+      isNoCache: true,
+    };
+    cfaApi(payload);
+  };
+
+  const fetchCustomerFn = (customersCodes) => {
+    const payloadObj = {
+      workspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 10,
+      customerCodes: customersCodes,
+    };
+    fetchCustomerList(payloadObj);
   };
 
   useEffect(() => {
@@ -321,13 +438,29 @@ export const useCreateScheme = () => {
           ? dayjs(schemeDetailsAPIResponse?.data?.endsAt)?.subtract(1, 'day')
           : '',
         endTime: '',
-        applySchemeFor: 'customers',
-        isSpecific: false,
+        applySchemeFor:
+          schemeDetailsAPIResponse?.data?.cfaResponse?.length > 0
+            ? 'cfas'
+            : 'customers',
+        isSpecific:
+          schemeDetailsAPIResponse?.data?.customerCodes?.[0] !== 'ALL' ||
+          schemeDetailsAPIResponse?.data?.cfaResponse?.length > 0,
         customers: [],
-        cfas: [],
+        cfas: createSchemeData?.cfas ? createSchemeData?.cfas : [],
         stateCodes: [],
       };
       setCreateSchemeData(state);
+      if (
+        schemeDetailsAPIResponse?.data?.customerCodes?.length > 0 &&
+        schemeDetailsAPIResponse?.data?.customerCodes?.[0] !== 'ALL'
+      ) {
+        fetchCustomerFn(schemeDetailsAPIResponse?.data?.customerCodes);
+      } else if (schemeDetailsAPIResponse?.data?.cfaResponse.length > 0) {
+        const cfaCodesRes = schemeDetailsAPIResponse?.data?.cfaResponse.map(
+          (each) => each?.cfaCode
+        );
+        fetchCFAFn(cfaCodesRes);
+      }
     }
   }, [schemeDetailsAPIResponse]);
 
@@ -347,5 +480,7 @@ export const useCreateScheme = () => {
     setSelectedProductId,
     selectedProductId,
     fromSchemeEdit,
+    handleNextClick,
+    schemeFormRef,
   };
 };

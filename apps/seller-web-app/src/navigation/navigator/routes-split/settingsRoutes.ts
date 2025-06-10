@@ -9,6 +9,8 @@ import {
   WhatsappTemplateManagerScreen,
   MessageBots,
   MessageBotsSetting,
+  ZoFileManager,
+  AiAgentScreen,
 } from '../../../screens';
 import { SalesTeamScreen } from '@zonofi/seller-components';
 
@@ -18,11 +20,6 @@ const settingsRoutes = [
     element: SettingsLayout,
     permissions: ALL_ROUTES.FIRM_DETAILS.permissions,
   },
-  // {
-  //   value: ALL_ROUTES.CONFIGURATIONS.path,
-  //   element: AppsSubscriptionLayout,
-  //   permissions: ALL_ROUTES.CONFIGURATIONS.permissions,
-  // },
   {
     value: ALL_ROUTES.CREDENTIALS.path,
     element: SettingsLayout,
@@ -48,11 +45,6 @@ const settingsRoutes = [
     element: SalesTeamScreen,
     permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
   },
-  // {
-  //   value: ALL_ROUTES.IMPORTS.path,
-  //   element: ImportLayout,
-  //   permissions: ALL_ROUTES.IMPORTS.permissions,
-  // },
   {
     value: ALL_ROUTES.BULK_IMPORTS.path,
     element: ImportSettingsLayout,
@@ -62,6 +54,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     element: WhatsAppOnboardingScreen,
     permissions: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.permissions,
+  },
+  {
+    value: ALL_ROUTES.AI_AGENT.path,
+    element: AiAgentScreen,
+    permissions: ALL_ROUTES.AI_AGENT.permissions,
   },
   {
     value: ALL_ROUTES.MESSAGE_BOTS.path,
@@ -79,6 +76,11 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.permissions,
   },
   {
+    value: ALL_ROUTES.FILE_MANAGER.path,
+    element: ZoFileManager,
+    permissions: ALL_ROUTES.FILE_MANAGER.permissions,
+  },
+  {
     value: ALL_ROUTES.BANK_DETAILS.path,
     element: BankDetailsScreen,
     permissions: ALL_ROUTES.BANK_DETAILS.permissions,
@@ -88,36 +90,6 @@ const settingsRoutes = [
     element: WhatsappTemplateManagerScreen,
     permissions: ALL_ROUTES.WHATSAPP_TEMPLATE_MANAGER.permissions,
   },
-  // {
-  //   value: ALL_ROUTES.HIERARCHY_CREATE.path,
-  //   element: CreateHierarchyLayout,
-  //   permissions: ALL_ROUTES.HIERARCHY_CREATE.permissions,
-  //   isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
-  // },
-  // {
-  //   value: ALL_ROUTES.HIERARCHY_LIST.path,
-  //   element: HierarchyListLayout,
-  //   permissions: ALL_ROUTES.HIERARCHY_LIST.permissions,
-  //   isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
-  // },
-  // {
-  //   value: ALL_ROUTES.HIERARCHY_GROUP.path,
-  //   element: HierarchyGroupLayout,
-  //   permissions: ALL_ROUTES.HIERARCHY_GROUP.permissions,
-  //   isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
-  // },
-  // {
-  //   value: ALL_ROUTES.HIERARCHY_GROUP_CREATE.path,
-  //   element: CreateGroupsLayout,
-  //   permissions: ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions,
-  //   isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
-  // },
-  // {
-  //   value: ALL_ROUTES.HIERARCHY_SEGMENTATION.path,
-  //   element: HierarchySegmentationLayout,
-  //   permissions: ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions,
-  //   isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
-  // },
 ];
 
 export default settingsRoutes;

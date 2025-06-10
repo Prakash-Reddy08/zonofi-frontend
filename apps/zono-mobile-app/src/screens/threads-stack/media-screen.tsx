@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
     borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    borderBottomColor: colors['lightTheme'].transparent,
   },
   bubbleContainer: {
     backgroundColor: colors['lightTheme'].cherryRed,

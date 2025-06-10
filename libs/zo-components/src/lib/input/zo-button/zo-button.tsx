@@ -1,5 +1,4 @@
-import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import React from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
 import './zo-button.scss';
 
@@ -51,8 +50,6 @@ export const ZoButton: React.FC<ZoButtonProps> = ({
   type = 'button',
   onKeyDown,
 }) => {
-  const { theme } = useContext(ThemeContext);
-
   const getButtonClass = () => {
     let baseClass = `zo-button zo-button--${variant}`;
     baseClass += ` zo-button--${size}`;

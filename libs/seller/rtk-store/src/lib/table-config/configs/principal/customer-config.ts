@@ -55,6 +55,24 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     alignment: 'flex-end',
     field: 'addAction',
   },
+  creditLimit: {
+    name: 'Credit Limit',
+    alignment: 'flex-end',
+    isAdditional: true,
+    isVisible: false,
+  },
+  outstanding: {
+    name: 'Outstanding',
+    alignment: 'flex-end',
+    isAdditional: true,
+    isVisible: false,
+  },
+  city: {
+    name: 'City',
+    alignment: 'flex-end',
+    isAdditional: true,
+    isVisible: false,
+  },
   action: {
     name: 'Actions',
     field: 'customerListActions',

@@ -22,24 +22,18 @@ export const useTourController = () => {
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const steps = useMemo(() => {
-    console.log(
-      'steps data : ',
-      activeTourTooltipIndex,
-      activeTourModuleIndex,
-      TourTooltipData(
-        activeTourTooltipIndex,
-        activeChecklistItemIndex,
-        tourDataFromFirebase,
-        navigate
-      )[activeTourModuleIndex]
-    );
     return TourTooltipData(
       activeTourTooltipIndex,
       activeChecklistItemIndex,
       tourDataFromFirebase,
       navigate
     )[activeTourModuleIndex];
-  }, [activeTourTooltipIndex, activeTourModuleIndex]);
+  }, [
+    activeTourTooltipIndex,
+    activeChecklistItemIndex,
+    tourDataFromFirebase,
+    activeTourModuleIndex,
+  ]);
 
   const checkDrawerReady = (target: string) => {
     return Boolean(document.querySelector(target));
@@ -65,33 +59,41 @@ export const useTourController = () => {
 
         if (!selector) return;
 
+        const waitTime =
+          (activeTourModuleIndex === 0 &&
+            (activeTourTooltipIndex === 2 || activeTourTooltipIndex === 4)) ||
+          (activeTourModuleIndex === 0 && activeTourTooltipIndex === 8) ||
+          (activeTourModuleIndex === 1 &&
+            (activeTourTooltipIndex === 2 || activeTourTooltipIndex === 4)) ||
+          (activeTourModuleIndex === 1 && activeTourTooltipIndex === 9)
+            ? 80
+            : 200;
+
         interval = setInterval(() => {
+          setHoldTourRun(true);
           const tooltipElement = document.querySelector(selector as string);
           console.log('tooltipElement: ', tooltipElement);
           if (tooltipElement) {
             console.log(
               `Step ${activeTourTooltipIndex} element found, running Joyride`,
-              activeTourModuleIndex,
-              ' tourData : ',
-              TourTooltipData(
-                activeTourTooltipIndex,
-                activeChecklistItemIndex,
-                tourDataFromFirebase,
-                navigate
-              )[activeTourModuleIndex]
+              activeTourModuleIndex
             );
             setHoldTourRun(false);
             clearInterval(interval);
-          } else {
-            setHoldTourRun(true);
           }
-        }, 300);
+        }, waitTime);
       };
       checkElement();
       return () => clearInterval(interval);
     }
     return () => {};
-  }, [activeTourTooltipIndex, activeTourModuleIndex, isTourActive]);
+  }, [
+    activeTourTooltipIndex,
+    activeChecklistItemIndex,
+    activeTourModuleIndex,
+    isTourActive,
+    tourDataFromFirebase,
+  ]);
 
   return {
     holdTourRun,
