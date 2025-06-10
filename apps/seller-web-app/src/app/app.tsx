@@ -22,6 +22,8 @@ import { TourController } from '@zonofi/seller-tour-stack';
 import { initReactI18next } from 'react-i18next';
 import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
 
+
+
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
 const rem = 1;
@@ -94,6 +96,8 @@ const App: React.FC = () => {
     loadFacebookSDK();
   }, []);
 
+
+
   if (!i18nReady) return <div>Loading...</div>;
 
   return (
@@ -105,6 +109,7 @@ const App: React.FC = () => {
             <ToastComponent />
           </PersistGate>
         </ReduxProvider>
+
       </div>
     </Suspense>
   );

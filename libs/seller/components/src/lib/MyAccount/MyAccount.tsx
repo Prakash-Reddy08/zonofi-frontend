@@ -34,7 +34,7 @@ import { TopUpModalDetails } from './components/topUpModalDetails';
 import { ManageAccount } from '../ManageAccount/manage-account';
 import { Credits } from './Credits/Credits';
 import { ManagePlans } from './components/manage-plans';
-import { Backdrop } from '@zonofi/zo-components/backdrop';
+import { Backdrop } from '@zonofi/zo-components';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);

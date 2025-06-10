@@ -77,7 +77,6 @@ import {
   TableSkeleton,
   ThemeContext,
   Tooltip,
-  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';

@@ -4,7 +4,7 @@ import {
   SecondarySidebarItem,
   SellerPrimarySidebarKeys,
 } from '../helpers/types';
-import { SHARED_SVGS, SidebarIcons, finService } from '@zonofi/shared';
+import { SHARED_SVGS, SidebarIcons } from '@zonofi/shared';
 import {
   clearAllMessageData,
   clearAppliedFilter,
@@ -72,12 +72,12 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
     dispatch(closeChatActionDrawer());
 
     if (trackFinEvent) {
-      finService.trackEvent(trackFinEvent, {
-        user_id: userData?.id,
-        email: userData?.email,
-        name: userData?.firstName + ' ' + userData?.lastName,
-        sellerWorkspaceId: workspaceId,
-      });
+      // finService.trackEvent(trackFinEvent, {
+      //   user_id: userData?.id,
+      //   email: userData?.email,
+      //   name: userData?.firstName + ' ' + userData?.lastName,
+      //   sellerWorkspaceId: workspaceId,
+      // });
     }
 
     if (isString(path)) {

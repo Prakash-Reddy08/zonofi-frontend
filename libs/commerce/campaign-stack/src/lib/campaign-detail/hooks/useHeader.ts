@@ -1,4 +1,4 @@
-import { SHARED_SVGS, finService } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { useState } from 'react';
 import { PublishStatus, useAppSelector, getUserData, getWorkspaceId } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
@@ -72,12 +72,12 @@ export const useHeader = (props: HeaderProps) => {
             {
               text: isPublished ? 'Resend' : 'Publish',
               onClick: () => {
-                finService.trackEvent('campaign-publish', {
-                  user_id: userData?.id,
-                  email: userData?.email,
-                  name: userData?.firstName + ' ' + userData?.lastName,
-                  sellerWorkspaceId: workspaceId,
-                });
+                // finService.trackEvent('campaign-publish', {
+                //   user_id: userData?.id,
+                //   email: userData?.email,
+                //   name: userData?.firstName + ' ' + userData?.lastName,
+                //   sellerWorkspaceId: workspaceId,
+                // });
                 onPublish()
               } ,
               icon: isPublished

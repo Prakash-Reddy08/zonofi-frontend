@@ -11,7 +11,7 @@ import {
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { finService } from '@zonofi/shared';
+// import { finService } from '@zonofi/shared';
 
 interface BusinessCategoryProps {
   goBack: () => void;
@@ -135,12 +135,12 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
             }
             onClick={() => {
               if (sellerDetails?.category) {
-                finService.trackEvent('signup-business-category-selected', {
-                  user_id: userData?.id,
-                  email: userData?.email,
-                  name: userData?.firstName + ' ' + userData?.lastName,
-                  sellerWorkspaceId: workspaceId,
-                });
+                // finService.trackEvent('signup-business-category-selected', {
+                //   user_id: userData?.id,
+                //   email: userData?.email,
+                //   name: userData?.firstName + ' ' + userData?.lastName,
+                //   sellerWorkspaceId: workspaceId,
+                // });
                 setShowWarning(false);
                 setYourIndustry();
               } else {

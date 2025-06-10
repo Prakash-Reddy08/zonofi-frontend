@@ -9,3 +9,4 @@ export * from './business-category/businessCategory';
 export * from './loading-screen/loading-screen';
 export * from './error-screen/error-screen';
 export * from './contact-us-screen';
+export * from './assets';

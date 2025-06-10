@@ -9,6 +9,8 @@ import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 export default defineConfig({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/seller-web-app',
+  
+  assetsInclude: ['**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.gif'],
 
   server: {
     port: 4200,
@@ -85,26 +87,7 @@ export default defineConfig({
         return null;
       },
     },
-    {
-      name: 'vite-plugin-handle-svg-imports',
-      enforce: 'pre',
-      load(id) {
-        if (id.endsWith('.svg')) {
-          // Create a module that exports both default and named exports
-          return `
-            import React from 'react';
-            const SvgComponent = (props) => {
-              // Import the SVG as a URL using proper URL encoding
-              const svgUrl = new URL('${id}', import.meta.url).href + '?url';
-              return React.createElement('img', { src: svgUrl, ...props, alt: props.alt || "" });
-            };
-            export default SvgComponent;
-            export const ReactComponent = SvgComponent;
-          `;
-        }
-        return null;
-      },
-    },
+
     {
       name: 'vite-plugin-handle-icon-imports',
       enforce: 'pre',
@@ -149,18 +132,33 @@ export default defineConfig({
         return null;
       },
     },
+    // Handle SVGs with dual exports (URL + ReactComponent)
+    {
+      name: 'vite-plugin-dual-svg-imports',
+      enforce: 'pre',
+      async load(id) {
+        if (id.endsWith('.svg') && !id.includes('?')) {
+          // For regular .svg imports, return both default and named exports
+          const svgPath = id;
+          return `
+            import svgUrl from "${svgPath}?url";
+            import { default as ReactComponent } from "${svgPath}?react";
+            export default svgUrl;
+            export { ReactComponent };
+          `;
+        }
+        return null;
+      },
+    },
     svgr({
-      include: '**/*.svg',
-      exportAsDefault: true,
+      include: '**/*.svg?react',
+      exclude: '',
       svgrOptions: {
         ref: true,
         titleProp: true,
         jsxRuntime: 'automatic',
-        namedExport: 'ReactComponent',
-        exportType: 'named',
-        plugins: ['@svgr/plugin-jsx'],
+        exportType: 'default',
       },
-      defaultExport: 'component',
     }),
     react({
       include: /\.(jsx|js|tsx|ts)$/,
@@ -175,48 +173,29 @@ export default defineConfig({
           external: 'http://localhost:4203/assets/remoteEntry.js',
           externalType: 'url',
           from: 'vite',
-          fallback: {},
         },
         'commerce-web-app': {
           external: 'http://localhost:4201/assets/remoteEntry.js',
           externalType: 'url',
           from: 'vite',
-          fallback: {},
         },
         'super-admin-web-app': {
           external: 'http://localhost:4204/assets/remoteEntry.js',
           externalType: 'url',
           from: 'vite',
-          fallback: {},
         },
         'comms-web-app': {
           external: 'http://localhost:4202/assets/remoteEntry.js',
           externalType: 'url',
           from: 'vite',
-          fallback: {},
         },
       },
       shared: {
-        react: {
-          singleton: true,
-          requiredVersion: '^18.2.0',
-        },
-        'react-dom': {
-          singleton: true,
-          requiredVersion: '^18.2.0',
-        },
-        'react-router-dom': {
-          singleton: true,
-        },
-        '@zonofi/shared': {
-          singleton: true,
-        },
-        // 'react-icons': {
-        //   singleton: true,
-        // },
-        // 'lucide-react': {
-        //   singleton: true,
-        // },
+        react: '^18.2.0',
+        'react-dom': '^18.2.0',
+        'react-router-dom': {},
+        // 'react-icons': {},
+        // 'lucide-react': {},
       },
     }),
   ],
@@ -280,6 +259,32 @@ export default defineConfig({
           __dirname,
           '../../libs/seller/design-system/src/$1'
         ),
+      },
+
+      // Seller ERP Stack
+      {
+        find: /^@zonofi\/seller-erp-stack$/,
+        replacement: resolve(
+          __dirname,
+          '../../libs/seller/erp-stack/src/index.ts'
+        ),
+      },
+      {
+        find: /^@zonofi\/seller-erp-stack\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/seller/erp-stack/src/$1'),
+      },
+
+      // Seller Sign-up Stack
+      {
+        find: /^@zonofi\/seller-sign-up-stack$/,
+        replacement: resolve(
+          __dirname,
+          '../../libs/seller/sign-up-stack/src/index.ts'
+        ),
+      },
+      {
+        find: /^@zonofi\/seller-sign-up-stack\/(.*)$/,
+        replacement: resolve(__dirname, '../../libs/seller/sign-up-stack/src/$1'),
       },
 
       // Seller Components
@@ -435,8 +440,6 @@ export default defineConfig({
         find: /^@zonofi\/seller\/components\/lib\/Icons$/,
         replacement: join(__dirname, 'src/icon-mocks.js'),
       },
-      // Add React Native web aliases
-      { find: 'react-native', replacement: 'react-native-web' },
       {
         find: 'react-native-maps',
         replacement: resolve(__dirname, './src/react-native-maps.js'),
@@ -471,6 +474,20 @@ export default defineConfig({
         find: '@react-navigation/bottom-tabs',
         replacement: resolve(__dirname, './src/mocks/react-navigation.js'),
       },
+
+      // MUI aliases to ensure proper imports
+      {
+        find: /^@mui\/material$/,
+        replacement: '@mui/material',
+      },
+      {
+        find: /^@mui\/system$/,
+        replacement: '@mui/system',
+      },
+      {
+        find: /^@mui\/icons-material$/,
+        replacement: '@mui/icons-material',
+      },
     ],
     extensions: [
       '.web.js',
@@ -494,6 +511,11 @@ export default defineConfig({
       'react-router-dom',
       'react-native-shimmer-placeholder',
       '@zonofi/shared',
+      '@mui/material',
+      '@mui/system',
+      '@mui/icons-material',
+      '@mui/lab',
+      '@mui/base',
     ],
     exclude: [
       'react-native',
@@ -517,14 +539,21 @@ export default defineConfig({
       loader: {
         '.js': 'jsx',
         '.ts': 'ts',
-        '.svg': 'dataurl',
       },
       resolveExtensions: ['.web.js', '.js', '.ts', '.jsx', '.tsx'],
     },
   },
 
   ssr: {
-    noExternal: ['react-native-web', 'react-native-shimmer-placeholder'],
+    noExternal: [
+      'react-native-web', 
+      'react-native-shimmer-placeholder',
+      '@mui/material',
+      '@mui/system',
+      '@mui/icons-material',
+      '@mui/lab',
+      '@mui/base',
+    ],
   },
 
   esbuild: {

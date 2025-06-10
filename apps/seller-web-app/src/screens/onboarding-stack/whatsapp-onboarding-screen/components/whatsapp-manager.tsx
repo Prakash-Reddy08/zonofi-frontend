@@ -31,7 +31,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
-  finService,
+  // finService,
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
@@ -596,7 +596,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                       }`
                     );
                     setWabaSetupDone(true);
-                    finService.trackEvent('waba-signed-up');
+                    // finService.trackEvent('waba-signed-up');
                     dispatch(Api.util.invalidateTags(['wabaUserData']));
 
                     if (isTourActive) {
@@ -607,12 +607,12 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                       dispatch(updateShowChecklistCompletionModal(3));
                     }
 
-                    finService.trackEvent('waba-signed-up', {
-                      user_id: userData?.id,
-                      email: userData?.email,
-                      name: userData?.firstName + ' ' + userData?.lastName,
-                      sellerWorkspaceId: workspaceId,
-                    });
+                    // finService.trackEvent('waba-signed-up', {
+                    //   user_id: userData?.id,
+                    //   email: userData?.email,
+                    //   name: userData?.firstName + ' ' + userData?.lastName,
+                    //   sellerWorkspaceId: workspaceId,
+                    // });
                     break;
 
                   case 'FAILED':

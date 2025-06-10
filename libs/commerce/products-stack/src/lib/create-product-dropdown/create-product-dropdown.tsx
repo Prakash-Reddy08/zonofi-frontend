@@ -2,7 +2,7 @@ import {
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
-  finService,
+  // finService,
   CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef } from 'react';
@@ -81,12 +81,12 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          finService.trackEvent('product-add', {
-            user_id: userData?.id,
-            email: userData?.email,
-            name: userData?.firstName + ' ' + userData?.lastName,
-            sellerWorkspaceId: workspaceId,
-          });
+          // finService.trackEvent('product-add', {
+          //   user_id: userData?.id,
+          //   email: userData?.email,
+          //   name: userData?.firstName + ' ' + userData?.lastName,
+          //   sellerWorkspaceId: workspaceId,
+          // });
         }}
       >
         <Button

@@ -161,7 +161,7 @@ const Item = (props: any) => {
           alignSelf: 'center',
           marginLeft: '2.4%',
           fontSize: 12,
-          font: 'normal normal normal 12px/16px Fira Sans',
+          fontFamily: 'Fira Sans',
           color: theme.text.primary 
         }}>
           {childItem?.name}

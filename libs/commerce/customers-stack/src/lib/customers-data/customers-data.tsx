@@ -18,7 +18,7 @@ import {
   Button,
   Environment,
   CFA_COMMERCE_APP_ROUTES,
-  finService,
+  // finService,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -587,12 +587,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               index={index}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
-                finService.trackEvent('customer-view-edit', {
-                  user_id: userData?.id,
-                  email: userData?.email,
-                  name: userData?.firstName + ' ' + userData?.lastName,
-                  sellerWorkspaceId: workspaceId,
-                });
+                // finService.trackEvent('customer-view-edit', {
+                //   user_id: userData?.id,
+                //   email: userData?.email,
+                //   name: userData?.firstName + ' ' + userData?.lastName,
+                //   sellerWorkspaceId: workspaceId,
+                // });
                 setIsCustomerDetailsDrawerOpen?.(true);
                 dispatch(
                   updateActiveTourTooltipIndex(currentTourStepIndex + 1)
@@ -825,13 +825,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           },
           onClickEdit: () =>
             onClickEdit &&
-            onClickEdit(item?.id ?? '', item?.distributorCode ?? '') &&
-            finService.trackEvent('customer-view-edit', {
-              user_id: userData?.id,
-              email: userData?.email,
-              name: userData?.firstName + ' ' + userData?.lastName,
-              sellerWorkspaceId: workspaceId,
-            }),
+            onClickEdit(item?.id ?? '', item?.distributorCode ?? '') 
+            // &&
+            // finService.trackEvent('customer-view-edit', {
+            //   user_id: userData?.id,
+            //   email: userData?.email,
+            //   name: userData?.firstName + ' ' + userData?.lastName,
+            //   sellerWorkspaceId: workspaceId,
+            // }),
         },
         cfaAction: [
           {

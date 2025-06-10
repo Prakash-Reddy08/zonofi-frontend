@@ -15,7 +15,7 @@ import {
   useLazyGetUserChannelGroupsQuery,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
-import { finService } from '@zonofi/shared';
+// import { finService } from '@zonofi/shared';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
@@ -75,29 +75,29 @@ function Routes() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      finService.trackNavigation({ location });
+      // finService.trackNavigation({ location });
     }
   }, [location]);
 
   useEffect(() => {
     if (isAuthenticated && !isEmpty(workspaceId)) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
-      finService.init('j0l85hdq', {
-        app_id: 'j0l85hdq',
-        email: userData?.email,
-        name: userData?.firstName + ' ' + userData?.lastName,
-        user_id: userData?.id,
-      });
-      mixpanel.init(mixPanelToken, {
-        debug: true,
-        track_pageview: true,
-        persistence: 'localStorage',
-      });
-      mixpanel.people.set({
-        user_id: userData?.id,
-        email: userData?.email,
-        name: userData?.firstName + ' ' + userData?.lastName,
-      });
+      // finService.init('j0l85hdq', {
+      //   app_id: 'j0l85hdq',
+      //   email: userData?.email,
+      //   name: userData?.firstName + ' ' + userData?.lastName,
+      //   user_id: userData?.id,
+      // });
+      // mixpanel.init(mixPanelToken, {
+      //   debug: true,
+      //   track_pageview: true,
+      //   persistence: 'localStorage',
+      // });
+      // mixpanel.people.set({
+      //   user_id: userData?.id,
+      //   email: userData?.email,
+      //   name: userData?.firstName + ' ' + userData?.lastName,
+      // });
     }
   }, [workspaceId, isAuthenticated]);
 

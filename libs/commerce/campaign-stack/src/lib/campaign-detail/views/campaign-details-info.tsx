@@ -14,7 +14,7 @@ import {
   globalStyles,
   TexWithTruncate,
   CustomBeacon,
-  finService
+  // finService
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
@@ -203,12 +203,12 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           className="campaign-detail-info-edit tour-campaign-edit-button"
           onClick={() => {
             onCampaignEdit();
-            finService.trackEvent('campaign-view-edit', {
-              user_id: userData?.id,
-              email: userData?.email,
-              name: userData?.firstName + ' ' + userData?.lastName,
-              sellerWorkspaceId: workspaceId,
-            });
+            // finService.trackEvent('campaign-view-edit', {
+            //   user_id: userData?.id,
+            //   email: userData?.email,
+            //   name: userData?.firstName + ' ' + userData?.lastName,
+            //   sellerWorkspaceId: workspaceId,
+            // });
             dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           }}
         >

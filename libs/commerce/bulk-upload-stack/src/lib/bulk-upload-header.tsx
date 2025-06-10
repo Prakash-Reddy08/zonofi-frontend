@@ -190,7 +190,7 @@ export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
         justifyContent: 'space-between',
       }}
     >
-      <Pressable onPress={goBack} style={{ flexDirection: 'row', alignItems: 'center', fontSize: 22 }}>
+      <Pressable onPress={goBack} style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Icon
           type="ionicon"
           name="chevron-back"

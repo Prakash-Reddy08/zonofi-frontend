@@ -1,5 +1,5 @@
 import { NewSwitchTabs } from '@zonofi/shared';
-import { Backdrop } from '@zonofi/zo-components/backdrop';
+import { Backdrop } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import './ai-agent.scss';
 import { MessageBots } from '../MessageBots/message-bots';

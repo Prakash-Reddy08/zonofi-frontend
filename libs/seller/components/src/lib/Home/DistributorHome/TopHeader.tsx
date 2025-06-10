@@ -25,7 +25,7 @@ export const TopHeader: React.FC<Props> = ({
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const companyName = workspaceDetails?.spaceName;
-  const welcomeText = Strings?.translations?.en?.WELCOME_MESSAGE_ZONO_DIGITAL;
+  const welcomeText = Strings?.WELCOME_MESSAGE_ZONO_DIGITAL || 'Welcome to Zono Digital';
   const [isOpen, setIsOpen] = useState(false);
   const onOpenFeed = () => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));

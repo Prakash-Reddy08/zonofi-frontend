@@ -28,16 +28,16 @@ import ErrorWhite from './svgs/error-white.svg';
 import CloseWhite from './svgs/close-white.svg';
 import InfoGreyFillIcon from './svgs/info-grey-fill.svg';
 import InfoErrorIcon from './svgs/info-error.svg';
-import { ReactComponent as InfoGreyFillIconComponent } from './svgs/info-grey-fill.svg';
-import { ReactComponent as CompanyNameIconComponent } from './svgs/CompanyIcon.svg';
-import { ReactComponent as CalendarIconComponent } from './svgs/calendar.svg';
-import { ReactComponent as GstinIconComponent } from './svgs/GST_doc.svg';
-import { ReactComponent as TradeIconComponent } from './svgs/TradeIcon.svg';
-import { ReactComponent as LocationIconComponent } from './svgs/Location.svg';
-import { ReactComponent as UserIconComponent } from './svgs/user.svg';
-import { ReactComponent as EmailIconComponent } from './svgs/email.svg';
-import { ReactComponent as PhoneIconComponent } from './svgs/Phone.svg';
-import { ReactComponent as InfoErrorIconComponent } from './svgs/info-error.svg';
+import InfoGreyFillIconComponent from './svgs/info-grey-fill.svg?react';
+import CompanyNameIconComponent from './svgs/CompanyIcon.svg?react';
+import CalendarIconComponent from './svgs/calendar.svg?react';
+import GstinIconComponent from './svgs/GST_doc.svg?react';
+import TradeIconComponent from './svgs/TradeIcon.svg?react';
+import LocationIconComponent from './svgs/Location.svg?react';
+import UserIconComponent from './svgs/user.svg?react';
+import EmailIconComponent from './svgs/email.svg?react';
+import PhoneIconComponent from './svgs/Phone.svg?react';
+import InfoErrorIconComponent from './svgs/info-error.svg?react';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,

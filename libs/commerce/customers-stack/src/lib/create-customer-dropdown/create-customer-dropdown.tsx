@@ -15,7 +15,7 @@ import {
   CustomBeacon,
   CustomSvg,
   SHARED_SVGS,
-  finService,
+  // finService,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
@@ -84,12 +84,12 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           setFormEdited(false);
-          finService.trackEvent('customer-add', {
-            user_id: userData?.id,
-            email: userData?.email,
-            name: userData?.firstName + ' ' + userData?.lastName,
-            sellerWorkspaceId: workspaceId,
-          });
+          // finService.trackEvent('customer-add', {
+          //   user_id: userData?.id,
+          //   email: userData?.email,
+          //   name: userData?.firstName + ' ' + userData?.lastName,
+          //   sellerWorkspaceId: workspaceId,
+          // });
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >
