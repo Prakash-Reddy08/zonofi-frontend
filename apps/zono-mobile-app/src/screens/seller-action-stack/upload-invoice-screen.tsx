@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { UploadToS3 } from '@zonofi/common';
+import { isIos, UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
@@ -458,30 +458,42 @@ export const UploadInvoiceScreen: React.FC<
   }, [route?.params]);
 
   React.useEffect(() => {
-    if (route.params?.file) {
-      const file = route.params?.file;
+    if (!route.params?.file) return;
 
-      const updatedUploadedFile = async () => {
-        try {
-          const fileData = await ReactNativeBlobUtil.fs.readFile(
-            file.uri,
+    const file = route.params.file;
+
+    const updatedUploadedFile = async () => {
+      try {
+        const filePath = isIos() ? file.uri.replace('file://', '') : file.uri;
+        let fileData;
+
+        if (isIos() && file.type === 'application/pdf') {
+          const res = await ReactNativeBlobUtil.config({
+            fileCache: true,
+            appendExt: 'pdf',
+          }).fetch('GET', file.uri);
+
+          fileData = await res.readFile(Encoding.BASE_64);
+        } else {
+          fileData = await ReactNativeBlobUtil.fs.readFile(
+            filePath,
             Encoding.BASE_64
           );
-
-          onUpdateUploadedFiles({
-            type: file?.type,
-            path: file?.uri,
-            name: file?.name || uuidv4(),
-            size: file?.size,
-            file: fileData,
-          });
-        } catch (err) {
-          console.log('Error:', err);
         }
-      };
 
-      updatedUploadedFile();
-    }
+        onUpdateUploadedFiles({
+          type: file.type,
+          path: file.uri,
+          name: file.name || uuidv4(),
+          size: file.size,
+          file: fileData,
+        });
+      } catch (err) {
+        console.log('Error reading file:', err);
+      }
+    };
+
+    updatedUploadedFile();
   }, [route.params?.file]);
 
   const showLockedCustomerMsg = () => {
