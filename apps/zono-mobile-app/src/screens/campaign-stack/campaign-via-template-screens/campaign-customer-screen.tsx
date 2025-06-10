@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   dispatch,
   useAppSelector,
@@ -14,6 +13,7 @@ import {
   AllContactsData,
   getBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   SVGS,
   colors,
@@ -35,6 +35,7 @@ import {
   useNewCreateCampaignApi,
   ScreenWrapper,
 } from '@zonofi/zono-app';
+import { isIos } from '@zonofi/common';
 
 export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>

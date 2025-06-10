@@ -61,6 +61,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
         globalStyles.p12,
         globalStyles.mH10,
         globalStyles.borderRd10,
+        globalStyles.shadowEffect,
         { backgroundColor: colors['lightTheme'].white },
       ]}
       activeOpacity={0.7}

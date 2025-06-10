@@ -255,6 +255,8 @@ export const useSyncNowCustom = () => {
               console.log('formData: ', formData?.getAll('files'));
               const selectedErpTypePref = configData?.userData?.selectedErpType;
               const companyCodePref = configData?.userData?.code;
+              const sellerWorkspaceIdUserData =
+                configData?.userData?.workspaceId;
 
               erpFileUploadAPI({
                 params: {
@@ -262,7 +264,7 @@ export const useSyncNowCustom = () => {
                   erpSystemCode: selectedErpTypePref,
                   companyCode: companyCodePref,
                 },
-                workspaceId,
+                workspaceId: sellerWorkspaceIdUserData || workspaceId,
                 body: formData,
               });
             } else {
@@ -302,7 +304,7 @@ export const useSyncNowCustom = () => {
 
       const response: any = await salesOrderApi({
         params: {
-          sellerWorkspaceId: sellerWorkspaceId,
+          sellerWorkspaceId: sellerWorkspaceId || workspaceId,
           timestamp: epochTime,
         },
       }).unwrap();

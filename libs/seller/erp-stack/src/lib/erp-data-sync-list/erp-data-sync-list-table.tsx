@@ -41,7 +41,12 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
             <th id="generic-table-header-text">Total Records</th>
             <th id="generic-table-header-text">Master</th>
             <th id="generic-table-header-text">
-              <ZoTooltip title="Processed" hideIcon={true} placement="left">
+              <ZoTooltip
+                title="Processed"
+                hideIcon={true}
+                placement="left"
+                className="erp-tooltip-container"
+              >
                 <img src={Z_SVGS.ERPNotProcessed} />
               </ZoTooltip>
             </th>
@@ -50,6 +55,7 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
                 title="Not Processed"
                 hideIcon={true}
                 placement="bottom"
+                className="erp-tooltip-container"
               >
                 <img src={Z_SVGS.ERPSuccess} />
               </ZoTooltip>
@@ -59,11 +65,7 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
                 title="Failed"
                 hideIcon={true}
                 placement="right"
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                className="erp-tooltip-container"
               >
                 <img src={Z_SVGS.ERPFailed} />
               </ZoTooltip>

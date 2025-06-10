@@ -10,7 +10,3 @@ module.exports = {
     };
   },
 };
-
-// default
-// singleton: true
-// eager: true

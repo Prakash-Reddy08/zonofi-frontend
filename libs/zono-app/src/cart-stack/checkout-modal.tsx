@@ -15,6 +15,7 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
+import { isAndroid, isIos } from '@zonofi/common';
 
 interface CheckoutModalProps {
   variant?: 'success' | 'delete';
@@ -129,7 +130,9 @@ const CheckoutModalBottomSheetView: React.FC<
       onLayout={handleContentLayout}
       style={[
         globalStyles.flex1,
-        globalStyles.pV24,
+        isAndroid() && globalStyles.pV24,
+        isIos() && globalStyles.pT20,
+        isIos() && globalStyles.pB16,
         globalStyles.borderRd16,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
@@ -222,7 +225,7 @@ const CheckoutModalBottomSheetView: React.FC<
               size={'small'}
               color={
                 variant === 'success'
-                  ? colors['lightTheme'].primary
+                  ? colors['lightTheme'].brandiesBlue
                   : colors['lightTheme'].red
               }
             />
@@ -234,7 +237,7 @@ const CheckoutModalBottomSheetView: React.FC<
                 {
                   color:
                     variant === 'success'
-                      ? colors['lightTheme'].primary
+                      ? colors['lightTheme'].brandiesBlue
                       : colors['lightTheme'].red,
                 },
               ]}

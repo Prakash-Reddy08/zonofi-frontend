@@ -55,6 +55,11 @@ export default class Main {
         console.log('App window hidden to tray.');
       });
 
+      App.mainWindow.once('ready-to-show', () => {
+        App.mainWindow.show();
+        Main.bootstrapAppEvents(true);
+      });
+
       App.application.on('activate', () => {
         if (App.mainWindow) {
           App.mainWindow.show();
@@ -68,7 +73,9 @@ export default class Main {
         }
       });
 
-      App.application.on('window-all-closed', () => {});
+      // App.application.on('window-all-closed', () => {
+      //   // Prevent quitting the app
+      // });
     });
   }
 
@@ -150,10 +157,10 @@ export default class Main {
     await new Promise((resolve) => setTimeout(resolve, 5000));
   }
 
-  static bootstrapAppEvents() {
+  static bootstrapAppEvents(afterWindowReady = false) {
     ElectronEvents.bootstrapElectronEvents();
-    UpdateEvents.initAutoUpdateService();
     UpdateEvents.initUpdateEvents();
+    UpdateEvents.initAutoUpdateService(afterWindowReady);
   }
 }
 
@@ -162,4 +169,3 @@ Main.initialize();
 Main.runBackgroundOperations();
 Main.setupAutoLaunch();
 Main.bootstrapApp();
-Main.bootstrapAppEvents();

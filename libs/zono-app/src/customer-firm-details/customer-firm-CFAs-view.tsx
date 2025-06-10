@@ -1,18 +1,13 @@
 import React, { useCallback } from 'react';
 import { ScrollView, View, FlatList } from 'react-native';
 import { DivisionDaum, Location } from '@zonofi/seller-rtk-store';
-import {
-  CFADivisonListItem,
-  colors,
-  Divider,
-  DivisionItemView,
-  EmptyStateView,
-  globalStyles,
-  Strings,
-  SVGS,
-  Text,
-  useCustomerFirmCfaDivision,
-} from '@zonofi/zono-app';
+import { useCustomerFirmCfaDivision } from '../hooks';
+import { Divider, EmptyStateView, Text } from '../common';
+import { colors, globalStyles } from '../styles';
+import { DivisionItemView } from './division-item-view';
+import { CFADivisonListItem } from './cfa-divisions-list-item';
+import { Strings } from '../constants';
+import { SVGS } from '../assets';
 
 interface CustomerFirmCFAsDivisionViewProps {
   onCfasDivisionSave: (item: any) => void;
@@ -54,7 +49,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {divisions?.map((division: DivisionDaum) => (
+            {(divisions ?? []).map((division: DivisionDaum) => (
               <DivisionItemView
                 key={division.id}
                 item={division}
@@ -71,7 +66,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
                     id: division.id,
                     name: division.name,
                     code: division.code,
-                    isActive: division.isActive ?? true,
+                    isActive: division?.isActive ?? true,
                   };
                   onDivisionSelection?.(cfa, selectedDivision);
                 }}

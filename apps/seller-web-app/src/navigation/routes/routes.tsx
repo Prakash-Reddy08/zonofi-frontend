@@ -81,8 +81,8 @@ function Routes() {
   useEffect(() => {
     if (isAuthenticated && !isEmpty(workspaceId)) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
-      finService.init('orq3qg0n', {
-        app_id: 'orq3qg0n',
+      finService.init('j0l85hdq', {
+        app_id: 'j0l85hdq',
         email: userData?.email,
         name: userData?.firstName + ' ' + userData?.lastName,
         user_id: userData?.id,

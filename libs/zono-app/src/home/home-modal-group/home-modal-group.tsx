@@ -21,6 +21,7 @@ import { ActiveCheckInModal, WorkspacesListModal } from '../../sales-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { Strings } from '../../constants';
 import { isNull } from 'lodash';
+import moment from 'moment';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
@@ -90,7 +91,10 @@ export const HomeModalGroup = forwardRef(
     const onConfirm = React.useCallback(
       ({ startDate, endDate }) => {
         setOpenDateRange(false);
-        setDateRange({ startDate: startDate, endDate: endDate });
+        setDateRange({
+          startDate: moment(startDate).startOf('day').toDate(),
+          endDate: moment(endDate).endOf('day').toDate(),
+        });
       },
       [setOpenDateRange, setDateRange]
     );

@@ -51,9 +51,7 @@ export const MessageInput: React.FC<MessageInputNativeProps> = ({
         />
       )}
       <ReplyTo />
-      <View
-        style={[conversationStyles.flexRowAlCenter, conversationStyles.gap8]}
-      >
+      <View style={[conversationStyles.flexRowAlCenter]}>
         <ChatActionsButton
           isRotated={showActionsMenu}
           setIsRotated={setShowActionsMenu}

@@ -24,7 +24,7 @@ import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, isIos } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 
 const size = 46;
@@ -173,7 +173,7 @@ export const ProductEditCard: React.FC<Props> = ({
             <View style={[globalStyles.flexColumn]}>
               <View
                 style={[
-                  globalStyles.flexRow,
+                  globalStyles.flexRowAlCenter,
                   globalStyles.flexWrap,
                   {
                     rowGap: 0,
@@ -241,10 +241,8 @@ export const ProductEditCard: React.FC<Props> = ({
                       <Text
                         style={[
                           globalStyles.ttHovesMedium12,
-                          globalStyles.mH4,
-                          {
-                            color: colors['lightTheme'].black,
-                          },
+                          globalStyles.mH2,
+                          { color: colors['lightTheme'].black },
                         ]}
                       >
                         {Strings.DOT_SEPERATOR_M}
@@ -384,12 +382,11 @@ const styles = StyleSheet.create({
     ...globalStyles.ttHovesDemiBold16,
     paddingVertical: 0,
     color: colors['lightTheme'].textPrimary,
-    maxWidth: 70,
-    minWidth: 70,
-    maxHeight: 35,
+    width: 75,
+    height: 30,
   },
   rupeeIcon: {
-    marginRight: -2,
+    marginRight: isIos() ? 2 : 0,
     marginTop: 2,
   },
 });
