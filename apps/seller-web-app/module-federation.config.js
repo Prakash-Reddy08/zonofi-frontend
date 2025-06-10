@@ -10,11 +10,6 @@ module.exports = {
     return {
       ...libraryConfig,
       singleton: false,
-      eager: true,
     };
   },
 };
-
-// default
-// singleton: true
-// eager: true
