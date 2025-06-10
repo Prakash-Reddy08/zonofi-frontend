@@ -106,7 +106,7 @@ function Routes() {
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
     userId: userId || 'unknown-web-user',
     suppressLeaveEvents: true,
-    logVerbosity: true,
+    // logVerbosity: true,
   });
 
   return (
