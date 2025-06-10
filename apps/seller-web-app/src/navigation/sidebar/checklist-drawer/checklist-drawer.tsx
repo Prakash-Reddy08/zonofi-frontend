@@ -47,13 +47,13 @@ export const ChecklistDrawer: React.FC = () => {
             handleChecklistItemClick={handleChecklistItemClick}
           />
 
-          <SidebarWABAChecklist
+          {/* <SidebarWABAChecklist
             expanded={expanded}
             checklistData={checklistData}
             isChecklistCompleted={isChecklistCompleted}
             handleChange={handleChange}
             handleChecklistItemClick={handleChecklistItemClick}
-          />
+          /> */}
 
           <SidebarCampaignChecklist
             expanded={expanded}

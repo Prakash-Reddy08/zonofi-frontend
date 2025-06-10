@@ -86,9 +86,9 @@ export const useChecklistDrawer = () => {
       case 2:
         return checklistData?.slice(3, 6)?.every((item) => item?.isCompleted);
       case 3:
-        return checklistData?.slice(6, 8)?.every((item) => item?.isCompleted);
-      case 4:
-        return checklistData?.slice(8, 11)?.every((item) => item?.isCompleted);
+        return checklistData?.slice(6, 9)?.every((item) => item?.isCompleted);
+      // case 4:
+      //   return checklistData?.slice(8, 11)?.every((item) => item?.isCompleted);
       default:
         return false;
     }
