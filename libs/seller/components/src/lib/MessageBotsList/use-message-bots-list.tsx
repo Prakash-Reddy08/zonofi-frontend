@@ -95,6 +95,23 @@ export const useMessageBotsList = ({
 
   const getData = (data: ListMessageBotsResponse) => {
     return data?.data?.map((item, index) => {
+      const kebabOptions = [
+        {
+          icon: SHARED_SVGS.SettingsBlack,
+          text: 'Settings',
+          onClick: () => onClickSettings(item?.id),
+        },
+        {
+          icon: SHARED_SVGS.DeleteIconRed,
+          text: 'Delete',
+          onClick: () => {
+            deleteMessageBot(item?.id);
+          },
+        },
+      ];
+      if (item?.isPlatForm && !['sales-welcome', 'welcome'].includes(item.id)) {
+        delete kebabOptions[0];
+      }
       return {
         botName: (
           <div
@@ -116,25 +133,7 @@ export const useMessageBotsList = ({
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
-        action: (
-          <KebabMenu
-            styles={{ width: '100%' }}
-            options={[
-              {
-                icon: SHARED_SVGS.SettingsBlack,
-                text: 'Settings',
-                onClick: () => onClickSettings(item?.id),
-              },
-              {
-                icon: SHARED_SVGS.DeleteIconRed,
-                text: 'Delete',
-                onClick: () => {
-                  deleteMessageBot(item?.id);
-                },
-              },
-            ]}
-          />
-        ),
+        action: <KebabMenu styles={{ width: '100%' }} options={kebabOptions} />,
       };
     });
   };
