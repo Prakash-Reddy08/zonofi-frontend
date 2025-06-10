@@ -151,11 +151,13 @@ export const useLoginSignupScreen = () => {
     regenerateTokenAPI({ token, refreshToken });
   };
 
+  const googleScriptId = getConfigValue('GOOGLE_SCRIPT_ID');
+
   const regenerateTokenAPIFn = async () => {
     
     try {
       const response = await fetch(
-        'https://script.google.com/macros/s/AKfycbzltqq3dzNZGZbmg0UEfilxrMjqgBDKtCYEacYnL9Ouh_HKNmOZG7w0CbLLJDUYdpX7vw/exec',
+        `https://script.google.com/macros/s/${googleScriptId}/exec`,
         {
           method: 'POST',
           mode: 'no-cors',
@@ -192,7 +194,7 @@ export const useLoginSignupScreen = () => {
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
       if (isProduction) {
-        await regenerateTokenAPIFn();
+         regenerateTokenAPIFn();
       }
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
