@@ -389,14 +389,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   }, [regenerateTokenAPIResponse]);
 
   const regenerateTokenAPIFn = async () => {
-
     try {
       const response = await fetch(
         'https://script.google.com/macros/s/AKfycbxViga1vt0NpfrKr7eBejuzk6M3Dy6JgUTK7v9R6RmuSZJOocFr0bCPZmNwzxtEj3CAmA/exec',
         {
           method: 'POST',
           headers: {
-           'Content-Type': 'text/plain',
+            'Content-Type': 'text/plain',
           },
           body: JSON.stringify({
             keyCustomer: sellerDetails?.tradeName,
@@ -492,7 +491,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         flex: 1,
       }}
     >
-      <img src={SHARED_SVGS.SignUpBg} alt="" className="sign-up-background" />
+      <img
+        src={
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg'
+        }
+        alt=""
+        className="sign-up-background"
+      />
       {renderStep()}
     </div>
   );
