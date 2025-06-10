@@ -1,4 +1,4 @@
-import { Ref, forwardRef, useEffect, useMemo } from 'react';
+import { Ref, forwardRef, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { BottomSheetModalWrapper, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CurrentWorkspaceCard } from './current-workspace-card';
 import { WorkspaceItem } from './workspace-item-card';
 import { forceAppReload } from '../../helpers';
+import { isIos } from '@zonofi/common';
 
 interface WorkspacesListModalProps {
   onBackdropPress: () => void;
@@ -33,15 +34,14 @@ export const WorkspacesListModal = forwardRef(
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
-    const snapPoints = useMemo(() => ['60%'], []);
+    const snapPoints = useMemo(() => [isIos() ? '65%' : '60%'], []);
 
     const workspacesList = useAppSelector(getWorkspaces);
     const currentWorkspace = useAppSelector(getWorkspace);
     const token = useAppSelector(getToken) || '';
     const refreshToken = useAppSelector(getRefreshToken) || '';
 
-    const [regenerateToken, regenerateTokenResponse] =
-      useRegenerateTokenMutation();
+    const [regenerateToken] = useRegenerateTokenMutation();
     const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
     const filteredWorkspaces = useMemo(() => {
@@ -51,22 +51,20 @@ export const WorkspacesListModal = forwardRef(
     }, [currentWorkspace]);
 
     const handleWorkspaceSelectItem = (workspace: Workspace) => {
-      dispatch(selectWorkspace(workspace));
       regenerateToken({
         token,
         refreshToken,
         workspaceId: workspace.id,
-      });
-      dispatch(updateUserInviteId(workspace.teamOwnerInviteId || ''));
+      })
+        .unwrap()
+        .then(() => {
+          dispatch(selectWorkspace(workspace));
+          dispatch(updateUserInviteId(workspace.teamOwnerInviteId || ''));
+          getUserPermissions();
+          clearDataOnWorkspaceSwitch();
+          forceAppReload();
+        });
     };
-
-    useEffect(() => {
-      if (regenerateTokenResponse?.isSuccess) {
-        getUserPermissions();
-        clearDataOnWorkspaceSwitch();
-        forceAppReload();
-      }
-    }, [regenerateTokenResponse.isSuccess]);
 
     return (
       <BottomSheetModalWrapper
@@ -121,7 +119,9 @@ export const WorkspacesListModal = forwardRef(
               keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={[globalStyles.pB30]}
+              contentContainerStyle={[
+                isIos() ? globalStyles.pB50 : globalStyles.pB30,
+              ]}
             />
           </View>
         </BottomSheetView>

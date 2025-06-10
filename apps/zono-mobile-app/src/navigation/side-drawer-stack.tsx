@@ -1,3 +1,5 @@
+import React from 'react';
+import { Platform } from 'react-native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import { getUserChannelGroups, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -6,10 +8,9 @@ import {
   SideDrawer,
   ZONOAPPROUTES,
   colors,
+  SideDrawerStackParamList,
 } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
-import React from 'react';
-import { SideDrawerStackParamList } from '@zonofi/zono-app';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 
@@ -33,7 +34,7 @@ export const SideDrawerStack: React.FC = () => {
         console.error(e);
       }
     }
-  }, [channelGroups]);
+  }, [channelGroups, pubnub]);
 
   return (
     <ErrorBoundary>
@@ -41,13 +42,25 @@ export const SideDrawerStack: React.FC = () => {
         screenOptions={{
           headerShown: false,
           drawerStyle: {
-            width: ACTUAL_WIDTH * 0.85,
+            width: ACTUAL_WIDTH * 0.8,
             backgroundColor: colors['lightTheme'].white,
-            borderBottomRightRadius: 16,
-            borderTopRightRadius: 16,
             borderRightWidth: 6,
             borderRightColor: colors['lightTheme'].teal,
+            overflow: 'hidden',
+            ...Platform.select({
+              ios: {
+                borderRadius: 16,
+                borderTopRightRadius: 16,
+                borderBottomRightRadius: 16,
+              },
+              android: {
+                borderBottomRightRadius: 16,
+                borderTopRightRadius: 16,
+              },
+            }),
           },
+          drawerType: 'slide',
+          overlayColor: 'transparent',
         }}
         drawerContent={(props) => <SideDrawer {...props} />}
       >

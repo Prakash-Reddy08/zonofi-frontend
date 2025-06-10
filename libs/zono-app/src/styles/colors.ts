@@ -253,6 +253,7 @@ const common = {
   jetBlack: '#262626',
   cyanCobaltBlue: '#164B68',
   romanSilver: '#868D9A',
+  classicGreen: '#006400',
   powderMint: '#CCEFE0',
   blushPeach: '#F7CFC5',
   verdantGreen: '#1E855A',

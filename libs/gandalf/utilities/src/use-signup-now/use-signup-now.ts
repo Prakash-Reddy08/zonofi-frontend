@@ -62,7 +62,9 @@ export const useSignUpNow = ({
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const location = useLocation();
-  const isLoginScreen = location.pathname === '/login';
+  const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
+    location.pathname === '/login'
+  );
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
@@ -201,6 +203,7 @@ export const useSignUpNow = ({
     if (sendOtpAPIResponse.isSuccess) {
       if (sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
+          navigate('/verifyOtp');
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
@@ -211,6 +214,7 @@ export const useSignUpNow = ({
         }
       } else if (!sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
+          navigate('/verifyOtp');
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
@@ -222,10 +226,6 @@ export const useSignUpNow = ({
             errorMsg: sendOtpAPIResponse?.data?.message,
           });
         }
-      } else {
-        navigate(`/signup?step=${SignUpStepEnum.OTP}`, {
-          replace: false,
-        });
       }
     }
   }, [sendOtpAPIResponse]);
@@ -264,9 +264,9 @@ export const useSignUpNow = ({
         let baseUrl = getConfigValue('APP_ENDPOINT');
         if (baseUrl.endsWith('/')) {
           baseUrl = baseUrl.slice(0, -1);
-        }      
+        }
         console.log('baseUrl: ', baseUrl);
-          window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
+        window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
         // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
@@ -432,5 +432,7 @@ export const useSignUpNow = ({
     inputErrors,
     validateInput,
     setInputErrors,
+    isLoginScreen,
+    setIsLoginScreen,
   };
 };

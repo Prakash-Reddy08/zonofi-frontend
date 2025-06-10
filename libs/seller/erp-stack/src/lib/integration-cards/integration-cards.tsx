@@ -13,6 +13,7 @@ export interface IntegrationCardProps {
   isInstalled: boolean;
   isVisible?: boolean;
   isAvailable?: boolean;
+  version?: string;
   onInstall: (id: AppListCodes) => void;
   onViewDetails: (id: AppListCodes) => void;
 }

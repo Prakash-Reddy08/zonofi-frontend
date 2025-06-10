@@ -219,7 +219,6 @@ export const OrdersScreen: React.FC<
         listFilterFields={[ListFilterKeys.ImportSource]}
       />
       <MoreOptionTootlip
-        top={50}
         showToolTip={moreOptionsOpen}
         onClose={() => {
           setMoreOptionsOpen(false);

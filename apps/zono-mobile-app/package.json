@@ -93,6 +93,7 @@
     "react-native-contacts": "*",
     "@react-native-camera-roll/camera-roll": "*",
     "@bugsnag/react-native": "*",
-    "rn-emoji-keyboard": "*"
+    "rn-emoji-keyboard": "*",
+    "react-native-element-dropdown": "*"
   }
 }

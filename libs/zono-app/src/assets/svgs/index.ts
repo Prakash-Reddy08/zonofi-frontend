@@ -236,6 +236,7 @@ import LocationBlack from './location_black.svg';
 import Pincode from './pincode.svg';
 import InfoRedIcon from './info_red.svg';
 import CurrentLocationIcon from './current_location.svg';
+import CurrentLocationMarker from './current_location_marker.svg';
 import CheckinSuccessBlack from './checkin_success_black.svg';
 import CheckinFailed from './checkin_fail.svg';
 import TripStockIssue from './stock-entry.svg';
@@ -274,8 +275,12 @@ import DispatchTransit from './dispatch-note/dispatch-transit.svg';
 import DispatchUser from './dispatch-note/dispatch-user.svg';
 import DispatchWeight from './dispatch-note/dispatch-weight.svg';
 import DispatchWheel from './dispatch-note/dispatch-wheel.svg';
+import NoProductColored from './no_product_colored.svg';
+import NoCustomerColored from './no_customer_colored.svg';
 
 export const SVGS = {
+  NoCustomerColored,
+  NoProductColored,
   DispatchAddress,
   DispatchBox,
   DispatchCalendar,
@@ -548,6 +553,7 @@ export const SVGS = {
   CityLocation,
   InfoRedIcon,
   CurrentLocationIcon,
+  CurrentLocationMarker,
   CheckinSuccessBlack,
   CheckinFailed,
   TripStockIssue,

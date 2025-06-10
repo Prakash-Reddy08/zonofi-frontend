@@ -21,6 +21,7 @@ export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
       onPress={() => {
         onCartPress();
       }}
+      hitSlop={globalStyles.hitSlopStyle}
     >
       <View style={[globalStyles.alignSelfCenter, globalStyles.mR2]}>
         <SVGS.CartIconBlack />

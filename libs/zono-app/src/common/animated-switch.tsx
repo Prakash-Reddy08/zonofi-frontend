@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View, Animated, StyleSheet } from 'react-native';
-import { colors } from '../styles';
+import { colors, globalStyles } from '../styles';
+import { isIos } from '@zonofi/common';
 
 export const Switch = (props: {
   value: boolean;
@@ -58,7 +59,8 @@ export const Switch = (props: {
       onPress={onValueChange}
       style={[
         styles.pressable,
-        { backgroundColor: currentStyles.bgColor, elevation: 3 },
+        isIos() && globalStyles.shadowEffect,
+        { backgroundColor: currentStyles.bgColor, elevation: 5 },
       ]}
     >
       <View style={[styles.innerContainer, { width: containerWidth }]}>
