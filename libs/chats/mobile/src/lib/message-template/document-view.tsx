@@ -28,7 +28,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   onLongPress = () => {},
   generateLinkParams,
 }) => {
-  const { downloadFile, loading } = useFileDownloader();
+  const { downloadFile, loading, fileExists } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -75,7 +75,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
       </View>
       {loading ? (
         <ActivityIndicator size={20} color={theme.text.secondary} />
-      ) : (
+      ) : !fileExists ? (
         <TouchableOpacity onPress={download}>
           <Icon
             name="download"
@@ -84,7 +84,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
             color={theme.text.secondary}
           />
         </TouchableOpacity>
-      )}
+      ) : null}
     </TouchableOpacity>
   );
 };
