@@ -1,5 +1,10 @@
 import React from 'react';
-import { chatStyles, FileParams } from '@zonofi/chats-common';
+import {
+  chatStyles,
+  FileParams,
+  isDocumentRequest,
+  isRedingtonMedia,
+} from '@zonofi/chats-common';
 import Icon from 'react-native-easy-icon';
 import { theme } from '@zonofi/common';
 import { ActivityIndicator } from 'react-native-paper';
@@ -8,6 +13,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetDocumentsQuery,
+  useLazyGetMediaFromRedingtonQuery,
 } from '@zonofi/seller-rtk-store';
 
 export const DocumentView: React.FC<FileParams> = ({
@@ -19,22 +25,30 @@ export const DocumentView: React.FC<FileParams> = ({
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
   const [fetchDoc] = useLazyGetDocumentsQuery();
+  const [fetchMedia] = useLazyGetMediaFromRedingtonQuery();
+
+  const onAction = (action: 'open' | 'download', url: string) => {
+    if (action === 'open') {
+      window.open(url, '_blank');
+    }
+    if (action === 'download') {
+      downloadFile(url, filename);
+    }
+  };
 
   const getDocLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams)
+    if (isDocumentRequest(generateLinkParams))
       await fetchDoc({ workspaceId, ...generateLinkParams })
         .unwrap()
         .then((response) => {
           const url = response[0]?.url;
-          if (url) {
-            if (action === 'open') {
-              window.open(url, '_blank');
-            }
-            if (action === 'download') {
-              downloadFile(url, filename);
-            }
-          }
+          if (url) onAction(action, url);
         });
+    else if (isRedingtonMedia(generateLinkParams)) {
+      await fetchMedia({ workspaceId, ...generateLinkParams })
+        .unwrap()
+        .then(({ url }) => onAction(action, url));
+    }
   };
 
   const openFile = async () => {
