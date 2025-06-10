@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Alert, PermissionsAndroid } from 'react-native';
 import { getConfigValue, isAndroid } from '@zonofi/common';
 import {
   store,
@@ -20,37 +19,6 @@ const MIMEMAP: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
-};
-
-const REQUEST_PERMISSION_NOTIFICATION = {
-  title: 'Storage Permission',
-  message: 'This app needs access to your storage to download files.',
-  buttonNeutral: 'Ask Me Later',
-  buttonNegative: 'Cancel',
-  buttonPositive: 'OK',
-};
-
-const requestPermission = async () => {
-  try {
-    if (isAndroid()) {
-      const writeGranted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-        REQUEST_PERMISSION_NOTIFICATION
-      );
-      const readGranted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-        REQUEST_PERMISSION_NOTIFICATION
-      );
-      return (
-        writeGranted === PermissionsAndroid.RESULTS.GRANTED &&
-        readGranted === PermissionsAndroid.RESULTS.GRANTED
-      );
-    }
-    return true;
-  } catch (err) {
-    console.warn(err);
-    return false;
-  }
 };
 
 interface DownloadFileProps {
@@ -121,18 +89,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
       await viewFile(filePath);
       return;
     }
-
     setLoading(true);
-    const hasPermission = await requestPermission();
-    if (!hasPermission) {
-      setLoading(false);
-      onClose();
-      Alert.alert(
-        'Permission denied',
-        'Storage permission is required to download the file.'
-      );
-      return;
-    }
 
     const isUrl = url.startsWith('http');
     const requestEndPoint = isUrl
@@ -140,9 +97,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
       : `${getConfigValue('API_ENDPOINT')}${url}`;
 
     const headers: Record<string, string> = isUrl
-      ? {
-          'Content-Type': 'application/json',
-        }
+      ? { 'Content-Type': 'application/json' }
       : {
           Accept: '*/*',
           'Content-Type': 'application/json',
