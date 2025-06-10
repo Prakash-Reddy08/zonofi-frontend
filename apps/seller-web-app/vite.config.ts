@@ -12,6 +12,10 @@ export default defineConfig({
   
   assetsInclude: ['**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.gif'],
 
+  define: {
+    global: 'globalThis',
+  },
+
   server: {
     port: 4200,
     host: 'localhost',
@@ -156,15 +160,17 @@ export default defineConfig({
       svgrOptions: {
         ref: true,
         titleProp: true,
-        jsxRuntime: 'automatic',
+        jsxRuntime: 'classic',
         exportType: 'default',
+        plugins: ['@svgr/plugin-jsx'],
       },
     }),
     react({
       include: /\.(jsx|js|tsx|ts)$/,
       babel: {
-        plugins: [['@babel/plugin-transform-react-jsx']],
+        plugins: [['@babel/plugin-transform-react-jsx', { runtime: 'automatic' }]],
       },
+      jsxRuntime: 'automatic',
     }),
     federation({
       name: 'seller-web-app',
@@ -508,14 +514,13 @@ export default defineConfig({
     include: [
       'react',
       'react-dom',
-      'react-router-dom',
-      'react-native-shimmer-placeholder',
-      '@zonofi/shared',
       '@mui/material',
       '@mui/system',
       '@mui/icons-material',
       '@mui/lab',
       '@mui/base',
+      '@emotion/react',
+      '@emotion/styled',
     ],
     exclude: [
       'react-native',
