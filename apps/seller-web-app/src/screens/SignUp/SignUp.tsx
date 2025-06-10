@@ -392,7 +392,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
 
     try {
       const response = await fetch(
-        'https://script.google.com/macros/s/AKfycbxViga1vt0NpfrKr7eBejuzk6M3Dy6JgUTK7v9R6RmuSZJOocFr0bCPZmNwzxtEj3CAmA/exec',
+        'https://script.google.com/macros/s/AKfycbxxXEs26Twm3hz4-ljSP5lk1P6GbQ6Z_fe2FvaRnCQSmS9IkohnVS9qnObLa5hs30Cyzg/exec',
         {
           method: 'POST',
           headers: {
@@ -425,6 +425,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       fetchWorkspacesAPI();
     }
   }, [getUserPermissionsAPIResponse]);
+  useEffect(()=>{
+    regenerateTokenAPIFn()
+  },[])
 
   useEffect(() => {
     const handleResponse = async () => {
