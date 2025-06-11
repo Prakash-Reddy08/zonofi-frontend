@@ -31,9 +31,6 @@ const WhatsappTemplateManagerScreen = lazy(() =>
     default: m.WhatsappTemplateManagerScreen,
   }))
 );
-const MessageBots = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.MessageBots }))
-);
 const MessageBotsSetting = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.MessageBotsSetting }))
 );
@@ -89,11 +86,6 @@ const settingsRoutes = [
     value: ALL_ROUTES.AI_AGENT.path,
     element: AiAgentScreen,
     permissions: ALL_ROUTES.AI_AGENT.permissions,
-  },
-  {
-    value: ALL_ROUTES.MESSAGE_BOTS.path,
-    element: MessageBots,
-    permissions: ALL_ROUTES.MESSAGE_BOTS.permissions,
   },
   {
     value: ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
