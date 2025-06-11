@@ -56,7 +56,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
               <div className="sidebar-campaign-checklist-summary-content">
                 {isChecklistCompleted(3) && (
                   <span className="primary-font-semibold sidebar-campaign-checklist-step-tag">
-                    STEP 4 - COMPLETED
+                    STEP 3 - COMPLETED
                   </span>
                 )}
                 <div className="sidebar-campaign-checklist-title-row">
@@ -86,7 +86,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
             <div className="sidebar-campaign-checklist-summary-content">
               {expanded === 'panel3' && (
                 <span className="primary-font-semibold sidebar-campaign-checklist-step-tag">
-                  STEP 4{' '}
+                  STEP 3{' '}
                   {`${
                     isChecklistCompleted(3)
                       ? ' - COMPLETED'
@@ -109,7 +109,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
           </AccordionSummary>
           <AccordionDetails className="sidebar-campaign-checklist-details ">
             <div className="primary-font-semibold sidebar-campaign-checklist-items-container">
-              {checklistData?.slice(8, 11)?.map((item) => (
+              {checklistData?.slice(6, 9)?.map((item) => (
                 <div
                   key={item?.id}
                   className="sidebar-campaign-checklist-item-container"

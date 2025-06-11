@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { CHECKLIST_NAV_MAP } from './checklist-nav-map';
 import { TourTooltipData } from '@zonofi/seller-tour-stack';
 
-const ExpandedArray: Expanded[] = ['panel1', 'panel2', 'panel3', 'panel4'];
+const ExpandedArray: Expanded[] = ['panel1', 'panel2', 'panel3'];
 
 export const useChecklistDrawer = () => {
   const [expanded, setExpanded] = useState<Expanded>();

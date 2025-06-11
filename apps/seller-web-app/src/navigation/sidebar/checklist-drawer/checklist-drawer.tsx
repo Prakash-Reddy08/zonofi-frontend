@@ -7,7 +7,6 @@ import {
   SidebarCustomerChecklist,
   SidebarProductChecklist,
   SidebarTourHeader,
-  SidebarWABAChecklist,
 } from '@zonofi/seller-tour-stack';
 import { useChecklistDrawer } from '../helpers/use-checklist-drawer';
 
