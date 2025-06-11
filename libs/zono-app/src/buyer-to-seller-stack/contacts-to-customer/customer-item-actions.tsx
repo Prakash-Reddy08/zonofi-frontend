@@ -1,6 +1,6 @@
 // CustomerItemActions.tsx
 import React from 'react';
-import { View,  TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../assets';

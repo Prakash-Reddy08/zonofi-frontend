@@ -1,23 +1,62 @@
-import { SignUpNow } from '@zonofi/seller-sign-up-stack';
-import {
-  AddAuthChannelScreen,
-  AddMobileScreen,
-  DualOtpScreen,
-  FirmDetailsScreen,
-  GetStartedScreen,
-  GstValidationScreen,
-  InviteLoadingScreen,
-  LoginScreen,
-  OtpScreen,
-  TeamMemberAcceptInviteScreen,
-  WorkspaceSuccessScreen,
-  TermsAndConditionsLayout as TermsAndPoliciesLayout,
-  OnboardingScreen,
-  WAInviteAcceptScreen,
-  PrincipalInviteScreen,
-  SignUp,
-  PaymentLoader,
-} from '../../../screens';
+import { lazy } from 'react';
+
+const AddAuthChannelScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.AddAuthChannelScreen }))
+);
+const AddMobileScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.AddMobileScreen }))
+);
+const DualOtpScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.DualOtpScreen }))
+);
+const FirmDetailsScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.FirmDetailsScreen }))
+);
+const GetStartedScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.GetStartedScreen }))
+);
+const GstValidationScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.GstValidationScreen }))
+);
+const InviteLoadingScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.InviteLoadingScreen }))
+);
+const LoginScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.LoginScreen }))
+);
+const OtpScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.OtpScreen }))
+);
+const TeamMemberAcceptInviteScreen = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.TeamMemberAcceptInviteScreen,
+  }))
+);
+const WorkspaceSuccessScreen = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.WorkspaceSuccessScreen,
+  }))
+);
+const TermsAndPoliciesLayout = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.TermsAndConditionsLayout,
+  }))
+);
+const OnboardingScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.OnboardingScreen }))
+);
+const WAInviteAcceptScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.WAInviteAcceptScreen }))
+);
+const PrincipalInviteScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.PrincipalInviteScreen }))
+);
+const SignUp = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.SignUp }))
+);
+const PaymentLoader = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.PaymentLoader }))
+);
 
 const onboardingRoutes = [
   {

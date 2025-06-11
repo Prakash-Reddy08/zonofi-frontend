@@ -6,7 +6,7 @@ export const productList: Record<any, ColumnConfig> = {
     field: 'checkboxText',
   },
   buyingPrice: {
-   name: 'Price',
+    name: 'Price',
   },
   sellingPrice: {
     name: 'Price With Margin',
@@ -18,5 +18,5 @@ export const productList: Record<any, ColumnConfig> = {
     name: 'Status',
     isComponent: true,
     alignment: 'flex-end',
-   },
+  },
 };

@@ -1,1 +1,1 @@
-export * from './get-dispatch-status'
+export * from './get-dispatch-status';

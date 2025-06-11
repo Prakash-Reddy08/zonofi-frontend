@@ -1,18 +1,48 @@
 import { ALL_ROUTES } from '@zonofi/shared';
-import {
-  SentTeamInviteListLayout,
-  SettingsLayout,
-  ImportSettingsLayout,
-  WhatsAppOnboardingScreen,
-  WhatsappTemplateScreen,
-  BankDetailsScreen,
-  WhatsappTemplateManagerScreen,
-  MessageBots,
-  MessageBotsSetting,
-  ZoFileManager,
-  AiAgentScreen,
-} from '../../../screens';
 import { SalesTeamScreen } from '@zonofi/seller-components';
+import { lazy } from 'react';
+
+const SentTeamInviteListLayout = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.SentTeamInviteListLayout,
+  }))
+);
+const SettingsLayout = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.SettingsLayout }))
+);
+const ImportSettingsLayout = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.ImportSettingsLayout }))
+);
+const WhatsAppOnboardingScreen = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.WhatsAppOnboardingScreen,
+  }))
+);
+const WhatsappTemplateScreen = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.WhatsappTemplateScreen,
+  }))
+);
+const BankDetailsScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.BankDetailsScreen }))
+);
+const WhatsappTemplateManagerScreen = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.WhatsappTemplateManagerScreen,
+  }))
+);
+const MessageBots = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.MessageBots }))
+);
+const MessageBotsSetting = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.MessageBotsSetting }))
+);
+const ZoFileManager = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.ZoFileManager }))
+);
+const AiAgentScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
+);
 
 const settingsRoutes = [
   {

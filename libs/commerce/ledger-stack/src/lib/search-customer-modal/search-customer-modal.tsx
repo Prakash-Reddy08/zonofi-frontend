@@ -41,12 +41,14 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
   onSelectCustomer,
   searchKey,
   setSearchKey,
-  initialSelectedCustomerId
+  initialSelectedCustomerId,
 }) => {
-  const [selectedIds, setSelectedIds] = useState<string[]>([initialSelectedCustomerId]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([
+    initialSelectedCustomerId,
+  ]);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  
+
   const onItemPress = (id: string) => {
     if (selectedIds.includes(id)) {
       setSelectedIds(['']);
@@ -138,7 +140,7 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                   justifyContent: 'space-between',
                   borderWidth: 1,
                   borderColor: theme.input.border,
-                  borderRadius: 6, 
+                  borderRadius: 6,
                   height: 35,
                   padding: 6,
                   marginBottom: 6,
@@ -183,11 +185,11 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
               />
             </View>
             <TouchableOpacity
-                onPress={() => {
-                  onSelectCustomer(selectedIds[0])
-                }}
-                disabled={selectedIds[0] === ''}
-              >
+              onPress={() => {
+                onSelectCustomer(selectedIds[0]);
+              }}
+              disabled={selectedIds[0] === ''}
+            >
               <LinearGradient
                 colors={['#4481B4', '#22415A']}
                 style={{
@@ -199,15 +201,15 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                   flexDirection: 'row',
                 }}
               >
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      color: '#fff',
-                      textAlign: 'center',
-                    }}
-                  >
-                    Continue
-                  </Text>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: '#fff',
+                    textAlign: 'center',
+                  }}
+                >
+                  Continue
+                </Text>
               </LinearGradient>
             </TouchableOpacity>
           </View>

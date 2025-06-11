@@ -12,7 +12,7 @@ import {
   MenuItem,
   IconButton,
 } from '@mui/material';
-import { MoreVert } from '@mui/icons-material';
+import MoreVert from '@mui/icons-material/MoreVert';
 import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';

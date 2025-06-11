@@ -369,7 +369,9 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {
               if (validateFields()) {
-                trackEvent(JTBDEventType.SIGNUP_COMPANY_DETAILS_PROVIDED, { ...sellerDetails});
+                trackEvent(JTBDEventType.SIGNUP_COMPANY_DETAILS_PROVIDED, {
+                  ...sellerDetails,
+                });
                 setShowContactDetails();
               }
             }}

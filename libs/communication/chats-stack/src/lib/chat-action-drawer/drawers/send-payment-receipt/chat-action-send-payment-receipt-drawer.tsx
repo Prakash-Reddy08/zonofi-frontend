@@ -23,7 +23,7 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageType } from '@zonofi/common';
 import { GetString } from '@zonofi/zo-components';
-import './chat-action-send-payment-receipt-drawer.scss'
+import './chat-action-send-payment-receipt-drawer.scss';
 
 interface ChatDrawerForPaymentReceiptProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -110,7 +110,12 @@ export const ChatActionSendPaymentReceipt: React.FC<
         onClick={() => {}}
       >
         <img src={SHARED_SVGS.FileUploadBlue} />
-        <GetString text="Upload" fontColor="#33a7e8" fontSize="14px" fontStyle='semibold' />
+        <GetString
+          text="Upload"
+          fontColor="#33a7e8"
+          fontSize="14px"
+          fontStyle="semibold"
+        />
       </div>
     );
   };

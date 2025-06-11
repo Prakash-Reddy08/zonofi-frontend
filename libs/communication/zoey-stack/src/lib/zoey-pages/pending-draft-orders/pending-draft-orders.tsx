@@ -104,7 +104,9 @@ export const PendingDraftOrders: React.FC<any> = () => {
     return data?.map((item) => {
       return {
         poNo: item?.poFile?.poNumber || '-',
-        orderDate: moment(item?.documentDate || item?.createdAt).format('DD/MM/YYYY'),
+        orderDate: moment(item?.documentDate || item?.createdAt).format(
+          'DD/MM/YYYY'
+        ),
         skuCount: item?.skucount || 0,
         customerName: {
           companyName: item?.customer?.customerName || '',
@@ -114,7 +116,9 @@ export const PendingDraftOrders: React.FC<any> = () => {
           onClick: () => {},
           textOverflowLimit: 25,
         },
-        orderedValue: getFormattedAmount(Number(item.subTotalWithTaxAmount || 0)),
+        orderedValue: getFormattedAmount(
+          Number(item.subTotalWithTaxAmount || 0)
+        ),
         action: (
           <span
             style={{
