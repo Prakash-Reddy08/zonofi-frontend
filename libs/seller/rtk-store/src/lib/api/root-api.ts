@@ -120,5 +120,6 @@ export const Api = createApi({
     'trip-stock',
     'trip-clockout',
     'wabaUserData',
+    'userViewPreference',
   ],
 });
