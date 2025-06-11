@@ -14,7 +14,7 @@ import {
   globalStyles,
   TexWithTruncate,
   CustomBeacon,
-  finService
+  finService,
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';

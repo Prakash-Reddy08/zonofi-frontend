@@ -62,7 +62,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
     if (page === 2 && !getUpdatePriceListValue()) {
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
-        return !(item.price);
+        return !item.price;
       });
 
       setDisableButton(disable);
@@ -70,7 +70,9 @@ export const BottomView: React.FC<BottomViewProps> = ({
   }, [modifiedList, page]);
 
   useEffect(() => {
-    const count = modifiedProductsData.filter((item: { isModified: any; }) => item.isModified).length;
+    const count = modifiedProductsData.filter(
+      (item: { isModified: any }) => item.isModified
+    ).length;
     setModifiedCount(count);
   }, [modifiedProductsData]);
 

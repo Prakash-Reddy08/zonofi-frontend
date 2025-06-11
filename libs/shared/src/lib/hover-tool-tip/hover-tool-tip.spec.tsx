@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import HoverToolTip from './hover-tool-tip'
+import HoverToolTip from './hover-tool-tip';
 
 describe('HoverToolTip', () => {
   it('should render successfully', () => {

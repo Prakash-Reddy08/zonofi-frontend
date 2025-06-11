@@ -1,6 +1,11 @@
 import { SHARED_SVGS, finService } from '@zonofi/shared';
 import { useState } from 'react';
-import { PublishStatus, useAppSelector, getUserData, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  PublishStatus,
+  useAppSelector,
+  getUserData,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getConfigValue } from '@zonofi/common';
@@ -8,7 +13,7 @@ import { getConfigValue } from '@zonofi/common';
 interface HeaderProps {
   onPublish: () => void;
   isPublished: boolean;
-  customerCount?: number
+  customerCount?: number;
 }
 
 export const useHeader = (props: HeaderProps) => {
@@ -32,9 +37,9 @@ export const useHeader = (props: HeaderProps) => {
   const getBaseUrl = () => {
     if (getConfigValue('APP_ENV') === 'PROD') {
       return 'https://mobile.zotok.ai';
-    } else  {
+    } else {
       return 'https://mobile-qa.zotok.ai';
-    } 
+    }
   };
 
   const shareUrl = (campaignId: string) => {
@@ -78,8 +83,8 @@ export const useHeader = (props: HeaderProps) => {
                   name: userData?.firstName + ' ' + userData?.lastName,
                   sellerWorkspaceId: workspaceId,
                 });
-                onPublish()
-              } ,
+                onPublish();
+              },
               icon: isPublished
                 ? SHARED_SVGS.ResendIcon
                 : SHARED_SVGS.RightBlack,

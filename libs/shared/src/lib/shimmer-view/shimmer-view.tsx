@@ -1,13 +1,6 @@
-import {
-  ShimmerPlaceHolder,
-} from '../shimmer-place-holder/shimmer-place-holder';
-import {
-  fontConfig,
-} from '../fonts/fonts';
-import {
-  ShimmerRefObject,
-  ShimmerTextRefObject,
-} from '../types/interfaces';
+import { ShimmerPlaceHolder } from '../shimmer-place-holder/shimmer-place-holder';
+import { fontConfig } from '../fonts/fonts';
+import { ShimmerRefObject, ShimmerTextRefObject } from '../types/interfaces';
 import React, { forwardRef, Ref } from 'react';
 import { colors } from '../colors/colors';
 

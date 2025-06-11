@@ -1,9 +1,21 @@
 import React from 'react';
-import { ALL_ROUTES, CustomSvg, Hoverable, SHARED_SVGS, Tooltip } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CustomSvg,
+  Hoverable,
+  SHARED_SVGS,
+  Tooltip,
+} from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import { Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { dispatch, clearAppliedFilter, updateRefreshTemplateList, getIsTemplateListLoading, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  clearAppliedFilter,
+  updateRefreshTemplateList,
+  getIsTemplateListLoading,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { TouchableOpacity } from 'react-native';
 import { Z_SVGS } from '../../assets';
 import { Spinner } from '../../loading-spinner/loading-spinner';
@@ -13,7 +25,7 @@ export const WabaTemplatesDetailsHeader: React.FC<any> = ({
   onRefreshTemplate,
 }) => {
   const navigate = useNavigate();
-    const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
+  const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
 
   return (
     <div className="waba-templates-details-header">
@@ -44,8 +56,15 @@ export const WabaTemplatesDetailsHeader: React.FC<any> = ({
             fontColor={'#000000'}
           /> */}
       </div>
-      <div style={{display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 10}}>
-          <Tooltip title="Refresh">
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+        }}
+      >
+        <Tooltip title="Refresh">
           <Hoverable>
             {(hovered) => (
               <TouchableOpacity
@@ -65,7 +84,6 @@ export const WabaTemplatesDetailsHeader: React.FC<any> = ({
                   onRefreshTemplate();
                 }}
               >
-              
                 {isTemplateListLoading ? (
                   <Spinner
                     color="#32A7E8"
@@ -80,7 +98,6 @@ export const WabaTemplatesDetailsHeader: React.FC<any> = ({
                     width={24}
                   />
                 )}
-               
               </TouchableOpacity>
             )}
           </Hoverable>

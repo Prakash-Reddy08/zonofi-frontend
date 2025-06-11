@@ -99,7 +99,10 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   const onPressViewDocument = async () => {
     if (isFileExists) {
       if (isAndroid()) {
-        await ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeMap[format]);
+        await ReactNativeBlobUtil.android.actionViewIntent(
+          filePath,
+          mimeMap[format]
+        );
       } else {
         await ReactNativeBlobUtil.ios.openDocument(filePath);
       }

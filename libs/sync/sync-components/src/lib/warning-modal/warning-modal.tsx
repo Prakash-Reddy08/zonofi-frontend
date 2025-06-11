@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 import './warning-modal.scss';
 
 export const WarningModal = ({ message, onConfirm, onCancel }) => {

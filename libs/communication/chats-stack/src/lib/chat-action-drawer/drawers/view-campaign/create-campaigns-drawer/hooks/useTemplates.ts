@@ -15,20 +15,17 @@ export const useTemplates = () => {
 
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
-    
+
   React.useEffect(() => {
     getTemplatesAPI({ sellerWorkspaceId, name: 'campaign' });
   }, []);
-  
-// const data =  getTemplatesResponse?.data?.map((campaign) => {
-//     return {
-//         campaignName: campaign?.name,
-//         campaignDescription: campaign?.components?.
-//     }
-// })
 
-  return {
-    
-  }
+  // const data =  getTemplatesResponse?.data?.map((campaign) => {
+  //     return {
+  //         campaignName: campaign?.name,
+  //         campaignDescription: campaign?.components?.
+  //     }
+  // })
 
+  return {};
 };

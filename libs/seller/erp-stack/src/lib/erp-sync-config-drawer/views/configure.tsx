@@ -21,7 +21,7 @@ export const Configure: React.FC = () => {
     setToastMsg,
     productCategory,
     setProductCategory,
-    onUpdateProductCategory
+    onUpdateProductCategory,
   } = useConfigure();
   return (
     <div className="erp-sync-configure-setting">

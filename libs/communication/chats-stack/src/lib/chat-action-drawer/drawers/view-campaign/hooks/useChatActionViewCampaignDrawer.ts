@@ -19,9 +19,9 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export const useChatActionViewCampaignDrawer = ({
-  campaignId
+  campaignId,
 }: {
-  campaignId: string
+  campaignId: string;
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -56,7 +56,6 @@ export const useChatActionViewCampaignDrawer = ({
   });
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
-
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -100,7 +99,6 @@ export const useChatActionViewCampaignDrawer = ({
       })
     );
   }, [campaignId]);
-
 
   const onClickPublish = async (
     sendAll: boolean,
@@ -150,9 +148,9 @@ export const useChatActionViewCampaignDrawer = ({
     getCampaignDetails,
     setIsDetailsUpdated,
     isDetailsUpdated,
-    isRefreshing, 
+    isRefreshing,
     setIsRefreshing,
-    removalSuccess, 
-    setRemovalSuccess
+    removalSuccess,
+    setRemovalSuccess,
   };
 };

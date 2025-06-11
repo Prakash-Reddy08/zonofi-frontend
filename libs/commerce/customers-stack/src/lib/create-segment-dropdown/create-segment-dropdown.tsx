@@ -38,7 +38,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
         className="create-customer-button"
         onClick={() => {
           // setPopup(!popup);
-          goToCreateSegment()
+          goToCreateSegment();
         }}
       >
         <Button
@@ -50,10 +50,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
               height={20}
             />
           }
-          endIcon={
-            null
-          }
-
+          endIcon={null}
           sx={{
             color: '#33A7E8',
             textTransform: 'none',

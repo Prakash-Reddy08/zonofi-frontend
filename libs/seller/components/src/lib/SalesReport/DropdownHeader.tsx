@@ -1,14 +1,5 @@
-import React, {
-  MutableRefObject,
-  useContext,
-  useRef,
-} from 'react';
-import {
-  Text,
-  View,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import React, { MutableRefObject, useContext, useRef } from 'react';
+import { Text, View, ScrollView, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   dispatch,

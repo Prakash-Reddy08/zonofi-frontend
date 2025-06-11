@@ -22,12 +22,11 @@ export const ZoeyDrawer: React.FC = () => {
       }}
       anchor="right"
       PaperProps={{
-        sx: { width: '68%', overflowX: 'hidden', },
+        sx: { width: '68%', overflowX: 'hidden' },
       }}
-      
       style={{
         backdropFilter: 'blur(8px)',
-        zIndex: 0
+        zIndex: 0,
       }}
       id="zoey-drawer-root"
     >

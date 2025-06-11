@@ -252,7 +252,8 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     return (
       <Popup
         trigger={
-          <span className='dots_icon'
+          <span
+            className="dots_icon"
             style={{
               color: isHovered || isPopupOpen ? '#32A7E8' : '#000',
               fontSize: 24,
@@ -265,9 +266,10 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               alignItems: 'center',
               textAlign: 'center',
               borderRadius: '4px',
-              backgroundColor: isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
+              backgroundColor:
+                isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
             }}
-            onMouseEnter={() => setIsHovered(true)}  // Set hover to true
+            onMouseEnter={() => setIsHovered(true)} // Set hover to true
             onMouseLeave={() => setIsHovered(false)} // Set hover to false
           >
             <img
@@ -284,7 +286,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
         on={['click']}
         closeOnDocumentClick
         nested
-        onOpen={() => setIsPopupOpen(true)}  // Set popup open state to true
+        onOpen={() => setIsPopupOpen(true)} // Set popup open state to true
         onClose={() => setIsPopupOpen(false)} // Set popup open state to false
       >
         <View style={styles.popupContainer}>
@@ -367,7 +369,10 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 <Image
                   resizeMode="contain"
                   source={{
-                    uri: item?.isActive === 1 ? SHARED_SVGS.LockNewIcon : SHARED_SVGS.UnLockNewIcon,
+                    uri:
+                      item?.isActive === 1
+                        ? SHARED_SVGS.LockNewIcon
+                        : SHARED_SVGS.UnLockNewIcon,
                   }}
                   style={{
                     height: 20,

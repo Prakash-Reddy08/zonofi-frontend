@@ -6,7 +6,6 @@ export const creditsConfig: Record<CreditsColumnKey, ColumnConfig> = {
   count: { name: 'Count', alignment: 'flex-end' },
   debit: { name: 'Debit', alignment: 'flex-end' },
   credit: { name: 'Credit', alignment: 'flex-end' },
-  
+
   balance: { name: 'Balance', alignment: 'flex-end' },
- 
 };

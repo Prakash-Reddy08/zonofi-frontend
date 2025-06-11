@@ -44,13 +44,13 @@ export const SchemeDetailsSection: React.FC<SchemeDetailsSectionProps> = ({
       )}
     </View>
   );
-}
+};
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   heading: {
     fontSize: 16,
-    paddingLeft: 10
+    paddingLeft: 10,
   },
 });
 

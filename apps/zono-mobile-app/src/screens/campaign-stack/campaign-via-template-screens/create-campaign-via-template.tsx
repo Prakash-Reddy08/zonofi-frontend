@@ -238,7 +238,7 @@ export const CreateCampaignViaTemplate: React.FC<
           style={[
             globalStyles.pH16,
             globalStyles.pT14,
-            !states.isKeyboardShow && globalStyles.pB100
+            !states.isKeyboardShow && globalStyles.pB100,
           ]}
         >
           {/* Campaign Name */}

@@ -37,7 +37,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
         justifyContent: justifyContent ? 'flex-start' : 'center',
         alignItems: 'center',
         minHeight,
-        ...(justifyContent ? {marginTop: 40} : {})
+        ...(justifyContent ? { marginTop: 40 } : {}),
       }}
     >
       <View

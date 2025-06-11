@@ -25,7 +25,6 @@ export const ImageUpload: React.FC<ImageUploadPros> = ({
   openFileSelector,
   campaignData,
 }) => {
-
   return (
     <div
       className="campaign-img-upload"
@@ -42,11 +41,14 @@ export const ImageUpload: React.FC<ImageUploadPros> = ({
           <GetString fontSize="10px" text={fileError} fontColor="red" />
         </>
       ) : isFileUploaded &&
-        (uploadedFile || (campaignData?.imageUri && !_.isEmpty(campaignData?.imageUri))) &&
+        (uploadedFile ||
+          (campaignData?.imageUri && !_.isEmpty(campaignData?.imageUri))) &&
         !fileError ? (
         <img
           src={
-            uploadedFile ? URL.createObjectURL(uploadedFile) : campaignData?.imageUri
+            uploadedFile
+              ? URL.createObjectURL(uploadedFile)
+              : campaignData?.imageUri
           }
           alt="Uploaded"
           style={{
