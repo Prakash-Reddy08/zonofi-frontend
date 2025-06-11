@@ -12,7 +12,7 @@ export const initialUserViewPreferenceState: UserViewPreferenceState =
     Object.values(ScreenNameEnums).map((x) => [x, {}])
   ) as UserViewPreferenceState;
 
-export const userViewPreference = createSlice({
+export const userViewPreferenceSlice = createSlice({
   name: USER_VIEW_PREFERENCE_FEATURE_KEY,
   initialState: initialUserViewPreferenceState,
   reducers: {
@@ -38,10 +38,10 @@ export const userViewPreference = createSlice({
   },
 });
 
-export const userViewPreferenceReducer = userViewPreference.reducer;
+export const userViewPreferenceReducer = userViewPreferenceSlice.reducer;
 
 export const { updateUserViewPreferenceByScreenName } =
-  userViewPreference.actions;
+  userViewPreferenceSlice.actions;
 
 const getUserPreferenceState = (
   rootState: RootState
@@ -51,3 +51,7 @@ export const getUserViewPreferenceState = createSelector(
   getUserPreferenceState,
   (state) => state
 );
+
+export const getUserViewPreferenceByScreenName = (screen: ScreenNameEnums) => {
+  return createSelector(getUserPreferenceState, (state) => state[screen]);
+};
