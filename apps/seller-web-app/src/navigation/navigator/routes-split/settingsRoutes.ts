@@ -53,11 +53,6 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.CREDENTIALS.permissions,
   },
   {
-    value: ALL_ROUTES.PAYMENTS.path,
-    element: SettingsLayout,
-    permissions: ALL_ROUTES.PAYMENTS.permissions,
-  },
-  {
     value: ALL_ROUTES.NOTIFICATIONS.path,
     element: SettingsLayout,
     permissions: ALL_ROUTES.NOTIFICATIONS.permissions,
