@@ -500,7 +500,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         flex: 1,
       }}
     >
-      <img src={SHARED_SVGS.SignUpBg} alt="" className="sign-up-background" />
+      <img
+        src={
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg'
+        }
+        alt=""
+        className="sign-up-background"
+      />
       {renderStep()}
     </div>
   );

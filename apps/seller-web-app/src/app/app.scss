@@ -5,6 +5,16 @@
   overflow: hidden;
 }
 
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  :disabled {
+    cursor: default;
+  }
+}
+
 .primary-font-regular {
   font-family: 'Segoe-UI-VF' !important;
 }

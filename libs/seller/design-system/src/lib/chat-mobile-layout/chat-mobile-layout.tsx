@@ -65,7 +65,7 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
         className="chat-mobile-layout-body"
         style={{
           ...chatMobileStyle,
-          backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
           backgroundRepeat: 'repeat',
           backgroundColor: '#FCF9F3',
         }}
@@ -74,7 +74,9 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
       </div>
       <div
         className="mobile-preview-container-footer"
-        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+        style={{
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+        }}
       >
         <SHARED_SVGS.TemplatePreviewBottom />
       </div>

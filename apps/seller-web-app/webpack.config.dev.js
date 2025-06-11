@@ -11,6 +11,8 @@ const moduleFederationConfig = require('./module-federation.config');
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
 
+// const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
+
 module.exports = composePlugins(
   withNx(),
   withReact(),
@@ -45,6 +47,15 @@ module.exports = composePlugins(
         ),
       })
     );
+
+    // config.plugins.push(
+    //   new BundleAnalyzerPlugin({
+    //     analyzerMode: 'static', // Generates a static HTML file for the report
+    //     reportFilename: 'report.html', // Name of the report file
+    //     openAnalyzer: false, // Don't open the report automatically in the browser
+    //     // ... other options
+    //   })
+    // );
 
     // Add HTML replacement plugin for GTM container ID
     const gtmContainerId = process.env.GTM_CONTAINER_ID;

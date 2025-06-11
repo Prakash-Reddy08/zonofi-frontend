@@ -24,7 +24,9 @@ import {
   MenuItem,
   IconButton,
 } from '@mui/material';
-import { ExpandMore, ExpandLess, MoreVert } from '@mui/icons-material';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import MoreVert from '@mui/icons-material/MoreVert';
 import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';

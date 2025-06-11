@@ -50,20 +50,6 @@ try {
   console.error('Error initilizing messaging service : ', error);
 }
 
-const InnerApp: React.FC = () => {
-  return (
-    <>
-      <ThemeContextProvider>
-        <Router>
-          <Routes />
-          <TourController />
-        </Router>
-      </ThemeContextProvider>
-      <ToastComponent />
-    </>
-  );
-};
-
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
 
@@ -101,7 +87,13 @@ const App: React.FC = () => {
       <div className="app">
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
-            <InnerApp />
+            <ThemeContextProvider>
+              <Router>
+                <Routes />
+                <TourController />
+              </Router>
+            </ThemeContextProvider>
+            <ToastComponent />
             <ToastComponent />
           </PersistGate>
         </ReduxProvider>

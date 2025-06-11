@@ -57,7 +57,7 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
       <div
         className="chat-action-message-info-preview"
         style={{
-          backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
           backgroundRepeat: 'repeat',
           backgroundColor: '#FCF9F3',
         }}

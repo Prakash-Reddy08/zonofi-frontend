@@ -1,24 +1,70 @@
 import { ALL_ROUTES } from '@zonofi/shared';
-import {
-  AppsSubscriptionLayout,
-  CreateHierarchyLayout,
-  HierarchyListLayout,
-  HierarchyGroupLayout,
-  CreateGroupsLayout,
-  HierarchySegmentationLayout,
-  UploadedBulkFileView,
-  ERPDataSyncPreview,
-  ERPColumnMapping,
-  UploadOrderFlow,
-  ErpOrderUploadBatchDetails,
-  ProductsUpload,
-  CustomersUpload,
-  ErpProductsUploadBatchDetails,
-  ErpCustomersUploadBatchDetails,
-  SurveyScreen,
-  SurveyDetailsScreen,
-  SurveyCreateScreen,
-} from '../../../screens';
+import { lazy } from 'react';
+
+const AppsSubscriptionLayout = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.AppsSubscriptionLayout,
+  }))
+);
+const CreateHierarchyLayout = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.CreateHierarchyLayout }))
+);
+const HierarchyListLayout = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.HierarchyListLayout }))
+);
+const HierarchyGroupLayout = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.HierarchyGroupLayout }))
+);
+const CreateGroupsLayout = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.CreateGroupsLayout }))
+);
+const HierarchySegmentationLayout = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.HierarchySegmentationLayout,
+  }))
+);
+const UploadedBulkFileView = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.UploadedBulkFileView }))
+);
+const ERPDataSyncPreview = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.ERPDataSyncPreview }))
+);
+const ERPColumnMapping = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.ERPColumnMapping }))
+);
+const UploadOrderFlow = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.UploadOrderFlow }))
+);
+const ErpOrderUploadBatchDetails = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.ErpOrderUploadBatchDetails,
+  }))
+);
+const ProductsUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.ProductsUpload }))
+);
+const CustomersUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.CustomersUpload }))
+);
+const ErpProductsUploadBatchDetails = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.ErpProductsUploadBatchDetails,
+  }))
+);
+const ErpCustomersUploadBatchDetails = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.ErpCustomersUploadBatchDetails,
+  }))
+);
+const SurveyScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.SurveyScreen }))
+);
+const SurveyDetailsScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.SurveyDetailsScreen }))
+);
+const SurveyCreateScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.SurveyCreateScreen }))
+);
 
 const nonDistrubutorRoutes = [
   {
