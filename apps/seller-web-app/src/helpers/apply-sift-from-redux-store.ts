@@ -76,4 +76,4 @@ export const useApplySiftFromReduxStore = (
       }
     }
   }, [siftParams, location.pathname]);
-};;
+};

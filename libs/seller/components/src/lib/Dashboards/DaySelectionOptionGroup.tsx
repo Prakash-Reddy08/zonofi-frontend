@@ -12,7 +12,6 @@ const DaySelectionOptionGroup: React.FC<DaySelectionOptionGroupProps> = ({
   getSelectedId,
   selectedId,
 }) => {
-
   return (
     <View style={{ flexDirection: 'column' }}>
       {ReportsDateSelectionOptionsArray.map((value) => {

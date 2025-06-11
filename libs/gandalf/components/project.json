@@ -12,6 +12,5 @@
         "lintFilePatterns": ["libs/gandalf/components/**/*.{ts,tsx,js,jsx}"]
       }
     }
-    
   }
 }

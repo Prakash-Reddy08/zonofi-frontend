@@ -9,12 +9,12 @@ export const segmentsConfig: Record<any, ColumnConfig> = {
     isComponent: true,
   },
   description: {
-   name: 'Description',
-   isComponent: true,
+    name: 'Description',
+    isComponent: true,
   },
   totalCustomers: {
     name: 'Total Customers',
-    alignment: 'flex-end'
+    alignment: 'flex-end',
   },
   createdOn: {
     name: 'Created On',

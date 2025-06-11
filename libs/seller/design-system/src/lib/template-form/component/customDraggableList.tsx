@@ -92,12 +92,10 @@ const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
     'https://mobile.zotok.ai/{{catalogue_url}}',
   [ButtonURLSubTypeEnum.VIEW_PRODUCT]:
     'https://mobile.zotok.ai/{{product_url}}',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]:
-    'https://mobile.zotok.ai/{{order_url}}',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://mobile.zotok.ai/{{order_url}}',
   [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
     'https://mobile.zotok.ai/{{campaign_url}}',
-  [ButtonURLSubTypeEnum.REORDER]:
-    'https://mobile.zotok.ai/{{reorder_url}}',
+  [ButtonURLSubTypeEnum.REORDER]: 'https://mobile.zotok.ai/{{reorder_url}}',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
 };
 

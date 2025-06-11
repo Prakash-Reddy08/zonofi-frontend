@@ -103,10 +103,14 @@ export const MediaReferenceScreen: React.FC<
 
       if (isFileExists) {
         try {
-          await ReactNativeBlobUtil.android.actionViewIntent(
-            filePath,
-            mimeType
-          );
+          if (isIos()) {
+            await ReactNativeBlobUtil.ios.openDocument(filePath);
+          } else {
+            await ReactNativeBlobUtil.android.actionViewIntent(
+              filePath,
+              mimeType
+            );
+          }
         } catch (error) {
           dispatch(
             showToast({
@@ -147,7 +151,8 @@ export const MediaReferenceScreen: React.FC<
     >
       <View
         style={[
-          globalStyles.p16,
+          globalStyles.pH16,
+          isIos() ? globalStyles.pB14 : globalStyles.pV16,
           globalStyles.flexRowAlCenter,
           globalStyles.bottomBorderR16,
           { backgroundColor: colors['lightTheme'].white },

@@ -103,7 +103,7 @@ export const ThreadsFilter: React.FC = () => {
                 />
               </div>
             ) : tabs?.length !== 0 ? (
-              <div style={{minWidth:172}}>
+              <div style={{ minWidth: 172 }}>
                 <Tabs
                   value={selectedFilterTab}
                   onChange={handleChange}
@@ -120,11 +120,11 @@ export const ThreadsFilter: React.FC = () => {
             ) : null}
             <Box
               sx={{
-                width: '2px', 
-                backgroundColor: '#ddd', 
-                height: '425px', 
-                margin: '8px 0', 
-                alignSelf: 'center', 
+                width: '2px',
+                backgroundColor: '#ddd',
+                height: '425px',
+                margin: '8px 0',
+                alignSelf: 'center',
               }}
             />
             {/* Tabs End */}

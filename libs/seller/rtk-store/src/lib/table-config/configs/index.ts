@@ -43,4 +43,3 @@ export * from './scheduler.config';
 export * from './reports';
 export * from './price-product-list-config2';
 export * from './send-invoiced-products-config';
-

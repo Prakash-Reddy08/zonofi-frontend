@@ -87,6 +87,6 @@ export const useScheduleDateTime = () => {
     onConfirmTime,
     errorMessage,
     setSchedule,
-    setModalState
+    setModalState,
   };
 };

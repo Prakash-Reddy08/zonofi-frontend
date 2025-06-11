@@ -191,8 +191,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         title: ToastType.ERROR,
       });
     }
-
-
   }, [unmapCategoriesFromProdutRes]);
 
   const returnChildernData = (category: CategoryObj, fromRes: boolean) => {
@@ -248,16 +246,15 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         };
       });
 
-      const categoriesRoots = categoriesResponse?.data?.individualCategories.map(
-        (item) => ({
+      const categoriesRoots =
+        categoriesResponse?.data?.individualCategories.map((item) => ({
           id: item?.id,
           categoryName: item?.name,
           categoryCode: item?.categoryCode,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
           parentData: categoriesObjData[item?.parentId] ?? null,
           parentId: item?.parentId,
-        })
-      );
+        }));
 
       let allCategories: AllCategories = {};
       categoriesRoots?.forEach((item) => {
@@ -333,7 +330,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             selectedCategoryIds?.includes(category?.id) &&
             _.isEmpty(category?.childrenData) &&
             _.isEmpty(category?.parentData)
-
           ) {
             filteredSelectedCategories = [
               ...filteredSelectedCategories,
@@ -380,15 +376,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const onClickCategory = (item: CategoryObj) => {
     if (selectedCategoryCodes?.includes(item?.categoryCode)) {
       setSelectedCategoryCodes(
-        selectedCategoryCodes?.filter(
-          (x) => x !== item?.categoryCode
-        )
+        selectedCategoryCodes?.filter((x) => x !== item?.categoryCode)
       );
     } else {
-      setSelectedCategoryCodes([
-        ...selectedCategoryCodes,
-        item?.categoryCode,
-      ]);
+      setSelectedCategoryCodes([...selectedCategoryCodes, item?.categoryCode]);
     }
 
     if (selectedCategoryIds?.includes(item?.id)) {
@@ -398,7 +389,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     } else {
       setSelectedCategoryIds([...selectedCategoryIds, item?.id]);
     }
-  }
+  };
 
   const getOption = (item: CategoryObj, marginLeft: number) => {
     return (
@@ -444,7 +435,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               <img
                 src={
                   selectedCategoryCodes?.includes(item?.categoryCode) &&
-                    !_.isEmpty(selectedCategoryCodes)
+                  !_.isEmpty(selectedCategoryCodes)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
                 }
@@ -455,7 +446,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 }}
                 alt=""
                 onClick={() => {
-                  onClickCategory(item)
+                  onClickCategory(item);
                 }}
               />
             )}
@@ -465,13 +456,19 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 fontSize: 14,
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 // color: theme.text.primary,
-                color: item?.childrenData && item?.childrenData?.length > 0 ? '#000' : theme.text.primary,
-                fontWeight: item?.childrenData && item?.childrenData?.length > 0 ? 'bold' : '400',
+                color:
+                  item?.childrenData && item?.childrenData?.length > 0
+                    ? '#000'
+                    : theme.text.primary,
+                fontWeight:
+                  item?.childrenData && item?.childrenData?.length > 0
+                    ? 'bold'
+                    : '400',
                 marginLeft: 8,
-                textTransform: 'capitalize'
+                textTransform: 'capitalize',
               }}
               onPress={() => {
-                onClickCategory(item)
+                onClickCategory(item);
               }}
             >
               {item?.categoryName}
@@ -506,29 +503,30 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             borderColor: colors.chineseWhite.primary,
             backgroundColor: theme.dropDown.background,
             position: 'relative',
-            bottom: '2px'
+            bottom: '2px',
           },
           styles['modelContainer'],
         ]}
       >
-        <View style={{
-          display: 'flex',
-          flexDirection:'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 10,
-          padding: 10,
-          borderBottomWidth: 1,
-          borderColor: '#d9d9d9',
-          borderStyle: 'solid',
-        }}>
+        <View
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 10,
+            padding: 10,
+            borderBottomWidth: 1,
+            borderColor: '#d9d9d9',
+            borderStyle: 'solid',
+          }}
+        >
           <Text
             style={[
               {
                 fontSize: 16,
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
-
               },
             ]}
           >
@@ -559,13 +557,12 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         >
           {categoryActionType === 'assign'
             ? categoriesList?.map((category) =>
-              renderOptionsRecursively(category, 0)
-            )
+                renderOptionsRecursively(category, 0)
+              )
             : selectedCategoriesList?.map((category) =>
-              renderOptionsRecursively(category, 0)
-            )}
+                renderOptionsRecursively(category, 0)
+              )}
         </ScrollView>
-
       </View>
     );
   };
@@ -574,14 +571,14 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
 
   return (
     <CustomFooter
-      footerWidth='100%'
+      footerWidth="100%"
       customInnerStyles={{
         height: '70px',
         paddingLeft: 16,
         paddingRight: 16,
         borderRadius: '8px',
         position: 'relative',
-        top: '0px'
+        top: '0px',
       }}
       // left={
       //   <Text
@@ -604,7 +601,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             }}
           >{`${selectedIds.length} Products Selected`}</Text>
           {selectedIds.length > 0 && (
-            <TouchableOpacity onPress={() => setSelectedIds([])}
+            <TouchableOpacity
+              onPress={() => setSelectedIds([])}
               style={[
                 styles[''],
                 {
@@ -626,7 +624,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   color: '#DD360C',
                   ...theme.fontConfig.semiBold,
                   fontSize: 16,
-                  textAlign: 'center'
+                  textAlign: 'center',
                 }}
               >
                 Clear Selection
@@ -636,7 +634,13 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         </View>
       }
       right={
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 0, }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingRight: 0,
+          }}
+        >
           <TouchableOpacity disabled={selectedIds.length === 0}>
             <Hoverable>
               {({ hovered }) => (
@@ -658,7 +662,11 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                         // },
                         {
                           backgroundColor:
-                            selectedIds.length === 0 ? '#999' : hovered || popup ? '#32A7E8' : '#32A7E8',
+                            selectedIds.length === 0
+                              ? '#999'
+                              : hovered || popup
+                              ? '#32A7E8'
+                              : '#32A7E8',
                           width: 120,
                           height: 44,
                           opacity: selectedIds.length === 0 ? 1 : 1, // Visually indicate disabled state
@@ -694,7 +702,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                         size={12}
                         style={{ marginRight: 4, marginTop: popup ? 2 : 0 }}
                       /> */}
-                      {popup ?
+                      {popup ? (
                         <CustomSvg
                           svg={SVGS.DropdownUpArrowNew}
                           colors={{
@@ -702,14 +710,17 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                           }}
                           height={20}
                           width={20}
-                        /> : <CustomSvg
+                        />
+                      ) : (
+                        <CustomSvg
                           svg={SVGS.DropdownDownArrowNew}
                           colors={{
                             fill: '#FFFFFF',
                           }}
                           height={20}
                           width={20}
-                        />}
+                        />
+                      )}
                     </View>
                   }
                   event="click"
@@ -752,7 +763,12 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             </Text>
           </TouchableOpacity> */}
 
-          <View style={[styles['subContainer'], { paddingLeft: 0, marginLeft: 16, marginRight: 16, }]}>
+          <View
+            style={[
+              styles['subContainer'],
+              { paddingLeft: 0, marginLeft: 16, marginRight: 16 },
+            ]}
+          >
             <Button
               variant={'gradient'}
               text={'Save'}
@@ -794,8 +810,12 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               style={[
                 styles['buttonContainer'],
                 {
-                  backgroundColor: !_.isEmpty(selectedCategoryCodes) ? undefined : '#EBF6FD',
-                  borderColor: !_.isEmpty(selectedCategoryCodes) ? '#32A7E8' : 'transparent',
+                  backgroundColor: !_.isEmpty(selectedCategoryCodes)
+                    ? undefined
+                    : '#EBF6FD',
+                  borderColor: !_.isEmpty(selectedCategoryCodes)
+                    ? '#32A7E8'
+                    : 'transparent',
                   borderWidth: 1,
                 },
               ]}
@@ -814,7 +834,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 // { fontFamily: theme.fontConfig.regular.fontFamily },
                 {
                   fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: !_.isEmpty(selectedCategoryCodes) ? '#32A7E8' : '#fff'
+                  color: !_.isEmpty(selectedCategoryCodes) ? '#32A7E8' : '#fff',
                 },
               ]}
             />
@@ -888,7 +908,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               </TouchableOpacity>
             )}
           </Hoverable>
-
         </View>
       }
     />

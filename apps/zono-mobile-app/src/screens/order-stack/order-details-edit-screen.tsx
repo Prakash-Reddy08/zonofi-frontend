@@ -445,9 +445,7 @@ export const OrderDetailsEditScreen: React.FC<
       />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}
-        onClose={() => {
-          setMoreOptionsOpen(false);
-        }}
+        onClose={() => setMoreOptionsOpen(false)}
         tooltipItems={moreOptionActionItems}
       />
     </ScreenWrapper>

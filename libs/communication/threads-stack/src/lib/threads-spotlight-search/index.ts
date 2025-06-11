@@ -1,1 +1,1 @@
-export * from './threads-spotlight-search'
+export * from './threads-spotlight-search';

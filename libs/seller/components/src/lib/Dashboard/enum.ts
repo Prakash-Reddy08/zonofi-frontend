@@ -29,7 +29,6 @@ export enum DateFilter {
   TODAY = 'TODAY',
 }
 
-
 export enum DashboardPaymentModeCode {
   OfflineCash = 'CASH',
   OfflineCheque = 'CHQ',
@@ -55,7 +54,7 @@ export enum DashboardPaymentMode {
   NetBanking = 'Net Banking',
   Card = 'Card',
   creditCard = 'Credit Card',
-  CreditNote= 'Credit Note'
+  CreditNote = 'Credit Note',
 }
 
 export enum DashboardInvoiceAgingCode {

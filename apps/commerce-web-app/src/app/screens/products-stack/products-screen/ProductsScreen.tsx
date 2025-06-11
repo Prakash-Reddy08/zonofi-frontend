@@ -145,8 +145,6 @@ export const ProductsScreen: React.FC = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
 
-  
-
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
   }, [isOpenDeatilsDrawer]);

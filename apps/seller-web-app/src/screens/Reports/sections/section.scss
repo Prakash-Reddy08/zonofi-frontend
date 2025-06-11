@@ -6,10 +6,8 @@
   &-left {
     display: flex;
     gap: 12px;
-    align-items: center
+    align-items: center;
   }
-
-  ;
 }
 
 .table-section {
@@ -19,15 +17,13 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-};
+}
 
 .download-button {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background-color: #32A7E8;
+  background-color: #32a7e8;
   border-radius: 6px;
 }
-
-;

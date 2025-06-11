@@ -1,20 +1,20 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const analytics: Record<any, ColumnConfig> = {
-    sent: {
+  sent: {
     name: 'Sent',
-    isComponent: true
+    isComponent: true,
   },
   impressions: {
     name: 'Impressions',
-    isComponent: true
+    isComponent: true,
   },
   Engaged: {
     name: 'Engaged',
-    isComponent: true
+    isComponent: true,
   },
   ordered: {
     name: 'Ordered',
-    isComponent: true
-  }
+    isComponent: true,
+  },
 };

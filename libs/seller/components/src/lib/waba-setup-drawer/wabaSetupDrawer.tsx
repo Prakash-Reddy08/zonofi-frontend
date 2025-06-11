@@ -14,7 +14,6 @@ import {
   updateActiveTourTooltipIndex,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
-  
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
 import EmbeddedLinkCard from './components/embedded-signup-link';
@@ -55,9 +54,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
 
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
 
- 
-
-
   const isInitialState =
     !wabaSetupStarted && !wabaSetupDone && !wabaSetupFailed;
   useEffect(() => {
@@ -67,11 +63,11 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   }, [generateEmbeddedSignupLinkResponse]);
 
   React.useEffect(() => {
-   return () => {
-    setWabaSetupStarted(false);
-    setWabaSetupDone(false);
-    setWabaSetupFailed(false);
-   }
+    return () => {
+      setWabaSetupStarted(false);
+      setWabaSetupDone(false);
+      setWabaSetupFailed(false);
+    };
   }, []);
 
   const renderIcons = () => {
@@ -295,7 +291,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
               }
-              
             }}
             type="button"
           />

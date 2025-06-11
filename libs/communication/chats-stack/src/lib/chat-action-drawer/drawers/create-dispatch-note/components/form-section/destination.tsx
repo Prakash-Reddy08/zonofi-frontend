@@ -55,7 +55,7 @@ const Destination = (props: DestinationProps) => {
     const { city, pincode, fullAddress, customerMaster } = dispatchNoteData;
     if (city || pincode || fullAddress || customerMaster) {
       setDestination(true);
-    } 
+    }
     // else {
     //   setDestination(false);
     // }

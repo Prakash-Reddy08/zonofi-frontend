@@ -8,7 +8,6 @@ export const principalOrderConfig: Record<
     name: 'Order No.',
     isCheckboxField: false,
     field: 'checkboxNavigate',
-    
   },
   orderDate: {
     name: 'Order Date',
@@ -38,10 +37,9 @@ export const principalOrderConfig: Record<
     sortField: 'orderSavings',
     alignment: 'flex-end',
   },
-  Ztag:{
-    name:"Tags",
-    alignment:'flex-start'
-
+  Ztag: {
+    name: 'Tags',
+    alignment: 'flex-start',
   },
   invoiceNo: {
     name: 'Invoice No.',

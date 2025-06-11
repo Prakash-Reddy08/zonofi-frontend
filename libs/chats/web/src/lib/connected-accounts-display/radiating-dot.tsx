@@ -6,9 +6,9 @@ interface RadiatingDotProps {
   size?: 'small' | 'medium' | 'large';
 }
 
-const RadiatingDot: React.FC<RadiatingDotProps> = ({ 
-  isActive = true, 
-  size = 'small' 
+const RadiatingDot: React.FC<RadiatingDotProps> = ({
+  isActive = true,
+  size = 'small',
 }) => {
   return (
     <div className={`radiating-dot ${size} ${isActive ? 'active' : ''}`}>

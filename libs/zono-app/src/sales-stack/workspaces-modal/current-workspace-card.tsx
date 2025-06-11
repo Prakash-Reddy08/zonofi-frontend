@@ -13,6 +13,7 @@ export const CurrentWorkspaceCard: React.FC = () => {
     <View style={[globalStyles.pH16, globalStyles.alCentJcCenter]}>
       <Avatar
         size={60}
+        id={currentWorkspace?.code}
         title={currentWorkspace?.spaceName}
         styles={[globalStyles.borderRd20]}
         labelStyles={[

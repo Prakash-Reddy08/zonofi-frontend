@@ -14,7 +14,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import {DateRangeCalendar} from '../data-range-calendar/data-range-calendar'
+import { DateRangeCalendar } from '../data-range-calendar/data-range-calendar';
 
 import WeekList from './week-list';
 import moment from 'moment';

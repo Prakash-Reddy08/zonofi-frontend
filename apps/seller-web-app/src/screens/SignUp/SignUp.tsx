@@ -392,7 +392,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
   const googleScriptId = getConfigValue('GOOGLE_SCRIPT_ID');
   const regenerateTokenAPIFn = async () => {
-    
     try {
       const response = await fetch(
         `https://script.google.com/macros/s/${googleScriptId}/exec`,
@@ -501,7 +500,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         flex: 1,
       }}
     >
-      <img src={SHARED_SVGS.SignUpBg} alt="" className="sign-up-background" />
+      <img
+        src={
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg'
+        }
+        alt=""
+        className="sign-up-background"
+      />
       {renderStep()}
     </div>
   );

@@ -52,8 +52,8 @@ export const useFooter = (props: FooterProps) => {
         return !isEmpty(productsIds);
       case 'Customers':
         return !isEmpty(customersIds);
-       default:
-        return  ''
+      default:
+        return '';
     }
   };
 
@@ -61,7 +61,8 @@ export const useFooter = (props: FooterProps) => {
     actionType === CampaignActionType.CAMPAIGN_EDIT
       ? _.isEmpty(campaignData?.campaignName) ||
         _.isEmpty(campaignData?.campaignDescription) ||
-        ((_.isEmpty(fileData?.uri) && _.isEmpty(campaignData.imageUri)) &&
+        (_.isEmpty(fileData?.uri) &&
+          _.isEmpty(campaignData.imageUri) &&
           campaignData.productView === 'LIST')
       : false;
 
