@@ -11,7 +11,8 @@ import { Text } from '../text';
 import {
   chatStyles,
   ImageViewProps,
-  isRedingtonMedia,
+  isDocumentRequest,
+  useHandleMediaDownload,
 } from '@zonofi/chats-common';
 import { useState } from 'react';
 import { useFileDownloader } from '../helpers';
@@ -20,11 +21,7 @@ import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
 import { TouchableEvent } from '../touchable-event';
-import {
-  getWorkspaceId,
-  useAppSelector,
-  useLazyGetMediaFromRedingtonQuery,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 export const ImageView: React.FC<ImageViewProps> = ({
   link = '',
@@ -34,10 +31,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   generateLinkParams,
 }) => {
   const { downloadFile, loading, fileExists } = useFileDownloader();
-  const [fetchMedia] = useLazyGetMediaFromRedingtonQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  const onAction = (action: 'open' | 'download', url: string) => {
+  const onSuccess = (url: string, action: 'open' | 'download') => {
     if (action === 'open') {
       Linking.openURL(url);
     }
@@ -46,14 +40,24 @@ export const ImageView: React.FC<ImageViewProps> = ({
     }
   };
 
-  const onMediaLink = async (type: 'open' | 'download') => {
-    if (isRedingtonMedia(generateLinkParams)) {
-      await fetchMedia({ workspaceId, ...generateLinkParams })
-        .unwrap()
-        .then(({ url }) => onAction(type, url));
-    } else {
-      onAction(type, link);
-    }
+  const onError = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Error downloading media',
+        responseStatus: 'Error',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  };
+
+  const { getMedia, isLoading } = useHandleMediaDownload({
+    onSuccess,
+    onError,
+  });
+
+  const onMediaLink = async (action: 'open' | 'download') => {
+    await getMedia(generateLinkParams, action);
   };
 
   return (
@@ -78,16 +82,17 @@ export const ImageView: React.FC<ImageViewProps> = ({
             onMediaLink('download');
           }}
         >
-          {loading ? (
-            <ActivityIndicator size={20} color={theme.text.secondary} />
-          ) : !fileExists ? (
-            <Icon
-              name="download"
-              type="material-community"
-              size={20}
-              color={theme.text.secondary}
-            />
-          ) : null}
+          {isDocumentRequest(generateLinkParams) &&
+            (loading || isLoading ? (
+              <ActivityIndicator size={20} color={theme.text.secondary} />
+            ) : !fileExists ? (
+              <Icon
+                name="download"
+                type="material-community"
+                size={20}
+                color={theme.text.secondary}
+              />
+            ) : null)}
         </TouchableEvent>
       )}
     </TouchableOpacity>
