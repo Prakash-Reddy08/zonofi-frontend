@@ -145,6 +145,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                       (item) => item?.order === activeChecklistItemIndex
                     )?.id;
                     checklistItemId && updateTourProgress(checklistItemId);
+                    dispatch(updateShowChecklistCompletionModal(3));
                   }
                 }}
                 className={`campaign-analytics-card-header-action-btn-option ${
