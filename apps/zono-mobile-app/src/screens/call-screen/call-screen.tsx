@@ -25,15 +25,7 @@ export const CallScreen: React.FC = () => {
     BackHandler.exitApp(); // Closes the app
   };
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Incoming Call</Text>
-      <View style={styles.buttons}>
-        <Button title="Accept" onPress={handleAccept} />
-        <Button title="Decline" onPress={handleDecline} color="red" />
-      </View>
-    </View>
-  );
+  return <View style={styles.container}></View>;
 };
 
 const styles = StyleSheet.create({

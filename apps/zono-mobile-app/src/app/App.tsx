@@ -13,6 +13,7 @@ import {
   FallbackWithoutNavigation,
 } from '@zonofi/zono-app';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { CallScreen } from '../screens/call-screen/call-screen';
 
 const theme = {
   ...DefaultTheme,
@@ -49,17 +50,18 @@ const App = () => {
   }, []);
 
   return (
-    <ErrorBoundary FallbackComponent={FallbackWithoutNavigation}>
-      <Provider store={store}>
-        <GestureHandlerRootView style={[globalStyles.flex1]}>
-          <SafeAreaProvider>
-            <ThemeProvider theme={theme}>
-              <RootNavigator />
-            </ThemeProvider>
-          </SafeAreaProvider>
-        </GestureHandlerRootView>
-      </Provider>
-    </ErrorBoundary>
+    // <ErrorBoundary FallbackComponent={FallbackWithoutNavigation}>
+    //   <Provider store={store}>
+    //     <GestureHandlerRootView style={[globalStyles.flex1]}>
+    //       <SafeAreaProvider>
+    //         <ThemeProvider theme={theme}>
+    //           <RootNavigator />
+    //         </ThemeProvider>
+    //       </SafeAreaProvider>
+    //     </GestureHandlerRootView>
+    //   </Provider>
+    // </ErrorBoundary>
+    <CallScreen />
   );
 };
 
