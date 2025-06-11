@@ -1,5 +1,9 @@
 import React from 'react';
-import { ImageViewProps, useHandleMediaDownload } from '@zonofi/chats-common';
+import {
+  ImageViewProps,
+  isDocumentRequest,
+  useHandleMediaDownload,
+} from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
 import { useFileDownloader } from '../helpers';
 import { ActivityIndicator } from 'react-native';
@@ -45,7 +49,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   });
 
   const onMediaLink = async (action: 'open' | 'download') => {
-    await getMedia(generateLinkParams, action);
+    await getMedia(generateLinkParams, action, link);
   };
 
   return (
@@ -57,19 +61,21 @@ export const ImageView: React.FC<ImageViewProps> = ({
         onClick={() => onMediaLink('open')}
       />
       <div className="image-caption">{caption || ''}</div>
-      <button
-        className="download-button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onMediaLink('download');
-        }}
-      >
-        {isLoading || loading ? (
-          <ActivityIndicator size={20} color={theme.text.secondary} />
-        ) : (
-          <SHARED_SVGS.DownloadComponent className="custom-download-icon" />
-        )}
-      </button>
+      {isDocumentRequest(generateLinkParams) && (
+        <button
+          className="download-button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onMediaLink('download');
+          }}
+        >
+          {isLoading || loading ? (
+            <ActivityIndicator size={20} color={theme.text.secondary} />
+          ) : (
+            <SHARED_SVGS.DownloadComponent className="custom-download-icon" />
+          )}
+        </button>
+      )}
     </div>
   );
 };
