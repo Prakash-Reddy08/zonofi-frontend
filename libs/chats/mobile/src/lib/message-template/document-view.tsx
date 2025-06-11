@@ -1,5 +1,10 @@
 import React from 'react';
-import { chatStyles, FileParams } from '@zonofi/chats-common';
+import {
+  chatStyles,
+  FileParams,
+  isDocumentRequest,
+  isRedingtonMedia,
+} from '@zonofi/chats-common';
 import {
   GestureResponderEvent,
   Linking,
@@ -17,6 +22,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetDocumentsQuery,
+  useLazyGetMediaFromRedingtonQuery,
 } from '@zonofi/seller-rtk-store';
 
 interface DocumentViewParams extends FileParams {
@@ -28,30 +34,39 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   onLongPress = () => {},
   generateLinkParams,
 }) => {
-  const { downloadFile, loading } = useFileDownloader();
+  const { downloadFile, loading, fileExists } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchDoc] = useLazyGetDocumentsQuery();
+  const [fetchMedia] = useLazyGetMediaFromRedingtonQuery();
+
+  const onAction = (action: 'open' | 'download', url: string) => {
+    if (action === 'open') {
+      Linking.openURL(url);
+    }
+    if (action === 'download') {
+      downloadFile(url, filename);
+    }
+  };
 
   const getDocLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams)
+    if (isDocumentRequest(generateLinkParams))
       await fetchDoc({ workspaceId, ...generateLinkParams })
         .unwrap()
         .then((response) => {
           const url = response[0]?.url;
-          if (action === 'open') {
-            Linking.openURL(url);
-          }
-          if (action === 'download') {
-            downloadFile(url, filename);
-          }
+          if (url) onAction(action, url);
         });
+    else if (isRedingtonMedia(generateLinkParams)) {
+      await fetchMedia({ workspaceId, ...generateLinkParams })
+        .unwrap()
+        .then(({ url }) => onAction(action, url));
+    }
   };
 
   const openFile = async () => {
-    console.log('generateLinkParams', generateLinkParams);
     await getDocLink('open');
   };
 
@@ -75,7 +90,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
       </View>
       {loading ? (
         <ActivityIndicator size={20} color={theme.text.secondary} />
-      ) : (
+      ) : !fileExists ? (
         <TouchableOpacity onPress={download}>
           <Icon
             name="download"
@@ -84,7 +99,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
             color={theme.text.secondary}
           />
         </TouchableOpacity>
-      )}
+      ) : null}
     </TouchableOpacity>
   );
 };

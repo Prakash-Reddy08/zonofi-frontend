@@ -77,7 +77,7 @@ export const timeZoneOptions = [
   'America/New_York',
 ];
 
-export const languageOptionsNew=[
+export const languageOptionsNew = [
   {
     value: 'English',
     label: 'English (En)',
@@ -86,7 +86,7 @@ export const languageOptionsNew=[
     value: 'Hindi',
     label: 'Hindi (Hi)',
   },
-]
+];
 
 export const currencyOptionsNew = [
   {

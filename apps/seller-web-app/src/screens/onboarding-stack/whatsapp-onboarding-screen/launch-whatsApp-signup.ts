@@ -7,7 +7,6 @@ function launchWhatsAppSignup(
   preLoginHandler?: () => void
 ) {
   const loginCallback = (response: any) => {
-    
     if (response.authResponse) {
       const code = response?.authResponse?.code;
       // The returned code must be transmitted to your backend,

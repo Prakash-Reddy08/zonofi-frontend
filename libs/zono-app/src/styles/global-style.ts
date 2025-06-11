@@ -5,6 +5,7 @@ import { ACTUAL_WIDTH } from '../constants';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
+  flex0: { flex: 0 },
   flex1: { flex: 1 },
   flex20Percent: { flex: 0.2 },
   flex30Percent: { flex: 0.3 },
@@ -856,9 +857,6 @@ export const globalStyles = StyleSheet.create({
   },
   pT24: {
     paddingTop: 24,
-  },
-  pT36: {
-    paddingTop: 36,
   },
   pV18: {
     paddingVertical: 18,

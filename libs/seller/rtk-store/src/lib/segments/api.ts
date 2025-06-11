@@ -23,7 +23,7 @@ import {
   GetSegmentCustomersFiltersRequest,
   GetSegmentCustomerFiltersResponse,
   GetSegmentCustomerFiltersRequest,
-  DeleteSegmentRequest
+  DeleteSegmentRequest,
 } from './model';
 
 export const segmentsApi = Api.injectEndpoints({
@@ -208,8 +208,6 @@ export const segmentsApi = Api.injectEndpoints({
       },
     }),
     // /orgs/api/segment/
-
-
   }),
 });
 
@@ -223,5 +221,5 @@ export const {
   useGetSegmentFilterdCustomersMutation,
   useGetSegmentCustomersFiltersMutation,
   useGetSegmentCustomerFiltersMutation,
-  useDeleteSegmentMutation
+  useDeleteSegmentMutation,
 } = segmentsApi;

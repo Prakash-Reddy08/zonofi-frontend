@@ -53,7 +53,8 @@ export const SummaryCard: React.FC<SummaryCard> = ({ summaryData }) => {
             {' '}
             {Math.abs(
               Math.round((summaryData?.percentage + Number.EPSILON) * 100) / 100
-            )}{'% '}
+            )}
+            {'% '}
           </span>
           <span
             style={{
@@ -69,4 +70,3 @@ export const SummaryCard: React.FC<SummaryCard> = ({ summaryData }) => {
     </div>
   );
 };
-

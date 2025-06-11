@@ -53,7 +53,7 @@ export const CampaignTemplateDropDown: React.FC<
               className={`input_text__title ${
                 item?.isActive ? 'input_label_text_focused' : ''
               }`}
-              style={{ ...globalStyles.mR8, minWidth: 32,  }}
+              style={{ ...globalStyles.mR8, minWidth: 32 }}
             >
               {`{{${index + 1}}}`}
               <span className="input_text__asterisk">*</span>

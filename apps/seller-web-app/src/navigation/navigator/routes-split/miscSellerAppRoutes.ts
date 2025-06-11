@@ -1,14 +1,15 @@
-import {
-  ALL_ROUTES,
-  CFA_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
-} from '@zonofi/shared';
-import {
-  HomeLayout,
-  PrincipalSelectionLayout,
-  ReportsLayout,
-  AppsSubscriptionLayout,
-} from '../../../screens';
+import { ALL_ROUTES } from '@zonofi/shared';
+import { lazy } from 'react';
+
+const HomeLayout = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.HomeLayout }))
+);
+
+const PrincipalSelectionLayout = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.PrincipalSelectionLayout,
+  }))
+);
 
 const miscSellerAppRoutes = [
   {

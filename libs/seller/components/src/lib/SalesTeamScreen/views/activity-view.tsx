@@ -40,8 +40,7 @@ export const ActivityView = (props: ActivityViewProps) => {
     hours = hours % 12 || 12;
 
     return `${day}/${month}/${year} ${hours}:${minutes} ${ampm}`;
-
-};
+  };
 
   return (
     <div className="sales-detail-screen-activity-view">
@@ -121,7 +120,9 @@ export const ActivityView = (props: ActivityViewProps) => {
                   <div className="visited-card-date">
                     <div
                       style={{ width: '100%', border: '1px solid #DFE0E0' }}
-                      data-date={moment(data?.tripData?. date).format('DD MMM YYYY')}
+                      data-date={moment(data?.tripData?.date).format(
+                        'DD MMM YYYY'
+                      )}
                     />
                     <span
                       style={{
@@ -148,14 +149,16 @@ export const ActivityView = (props: ActivityViewProps) => {
                     clockinTime={
                       isEmpty(data.tripData?.clockintime)
                         ? '-'
-                        : moment(
-                          data.tripData?.clockintime).format('DD/MM/YYYY hh:mm A')
+                        : moment(data.tripData?.clockintime).format(
+                            'DD/MM/YYYY hh:mm A'
+                          )
                     }
                     clockOutTime={
                       isEmpty(data.tripData.clockouttime)
                         ? '-'
-                        : moment(
-                          data.tripData?.clockouttime).format('DD/MM/YYYY hh:mm A')
+                        : moment(data.tripData?.clockouttime).format(
+                            'DD/MM/YYYY hh:mm A'
+                          )
                     }
                     visits={data?.visits}
                     visitId={visitId}

@@ -249,7 +249,7 @@ export const useSignUpNow = ({
           email: userData?.email,
           name: userData?.firstName + ' ' + userData?.lastName,
           sellerWorkspaceId: workspaceId,
-          phoneNumber: userData?.mobile
+          phoneNumber: userData?.mobile,
         });
         onOtpVerified();
       } else if (isLoginScreen) {

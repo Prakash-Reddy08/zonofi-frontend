@@ -11,6 +11,21 @@ const { execSync } = require('child_process');
 
 const args = process.argv.slice(2);
 
+const projectJsonPath = path.resolve(
+  __dirname,
+  '../apps/seller-web-app/project.json'
+);
+const projectJsonRaw = fs.readFileSync(projectJsonPath, 'utf-8');
+const projectJson = JSON.parse(projectJsonRaw);
+
+// Get existing values
+const existingDevRemotes = projectJson.targets.serve.options.devRemotes || [];
+const existingSkipRemotes = projectJson.targets.serve.options.skipRemotes || [];
+
+// Compare arrays regardless of order
+const areArraysEqual = (a, b) =>
+  a.length === b.length && a.every((val) => b.includes(val));
+
 const envArgs = args.find((x) => x.startsWith('--env'));
 const env = envArgs.slice(envArgs.indexOf('--env=') + '--env='.length);
 
@@ -22,8 +37,6 @@ const devRemotes =
     ?.split(',')
     ?.map((r) => r.trim()) || [];
 
-console.log({ devRemotes });
-
 const allRemotes = [
   'commerce-web-app',
   'comms-web-app',
@@ -33,15 +46,15 @@ const allRemotes = [
 
 const staticRemotes = allRemotes.filter((r) => !devRemotes.includes(r));
 
-console.log({ staticRemotes });
+const shouldUpdate =
+  !areArraysEqual(devRemotes, existingDevRemotes) ||
+  !areArraysEqual(staticRemotes, existingSkipRemotes);
 
 // 1. Update remotes-map.ts
 const remotesMapPath = path.resolve(
   __dirname,
   '../apps/seller-web-app/remotes-map.json'
 );
-
-console.log({ remotesMapPath });
 
 const getHostUrl = (CDN) => {
   return `https://${CDN}.cloudfront.net/remoteEntry.js`;
@@ -68,33 +81,29 @@ const generateRemotesMapContent = () => {
   return JSON.stringify(remotesMap, null, 2);
 };
 
-fs.writeFileSync(remotesMapPath, generateRemotesMapContent());
-console.log(`Updated remotes-map.ts with devRemotes: ${devRemotes.join(', ')}`);
+if (shouldUpdate) {
+  fs.writeFileSync(remotesMapPath, generateRemotesMapContent());
+  console.log(
+    `Updated remotes-map.ts with devRemotes: ${devRemotes.join(', ')}`
+  );
 
-// 2. Update host/project.json serve target
-const projectJsonPath = path.resolve(
-  __dirname,
-  '../apps/seller-web-app/project.json'
-);
-const projectJsonRaw = fs.readFileSync(projectJsonPath, 'utf-8');
-const projectJson = JSON.parse(projectJsonRaw);
+  // 2. Update host/project.json serve target
+  projectJson.targets.serve.options.devRemotes = devRemotes;
+  projectJson.targets.serve.options.skipRemotes = staticRemotes;
 
-projectJson.targets.serve.options.devRemotes = devRemotes;
-projectJson.targets.serve.options.skipRemotes = staticRemotes;
+  fs.writeFileSync(projectJsonPath, JSON.stringify(projectJson, null, 2));
+  console.log(
+    `Updated project.json serve target with devRemotes and skipRemotes`
+  );
 
-fs.writeFileSync(projectJsonPath, JSON.stringify(projectJson, null, 2));
-console.log(
-  `Updated project.json serve target with devRemotes and skipRemotes`
-);
-
-// --- Run nx reset ---
-try {
-  console.log('🔁 Running nx reset...');
-  execSync('npx nx reset', { stdio: 'inherit' });
-} catch (err) {
-  console.error('❌ Error running nx reset:', err);
+  // --- Run nx reset ---
+  try {
+    console.log('🔁 Running nx reset...');
+    execSync('npx nx reset', { stdio: 'inherit' });
+  } catch (err) {
+    console.error('❌ Error running nx reset:', err);
+  }
 }
-
 const envFile = envFiles[env];
 
 // --- Run nx serve ---

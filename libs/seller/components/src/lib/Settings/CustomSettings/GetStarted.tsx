@@ -2,7 +2,12 @@ import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { SendPaymentsIcon, PaymentsMethod, Group, BonusPoints } from '../../Icons';
+import {
+  SendPaymentsIcon,
+  PaymentsMethod,
+  Group,
+  BonusPoints,
+} from '../../Icons';
 import { Strings } from '../../Payments';
 import { ALL_ROUTES, ThemeContext, isWeb } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
@@ -30,17 +35,17 @@ const GetStarted = () => {
   const getStartedButton = () => {
     return (
       <LinearGradient
-      colors={['#4481B4', '#22415A']}
-      style={styles.gradientContainer}
-    >
-      <Button
-        uppercase={false}
-        onPress={() => handleClick()}
-        style={styles.buttonContainer}
+        colors={['#4481B4', '#22415A']}
+        style={styles.gradientContainer}
       >
-        <Text style={styles.text}>{Strings.GET_STARTED}</Text>
-      </Button>
-    </LinearGradient>
+        <Button
+          uppercase={false}
+          onPress={() => handleClick()}
+          style={styles.buttonContainer}
+        >
+          <Text style={styles.text}>{Strings.GET_STARTED}</Text>
+        </Button>
+      </LinearGradient>
     );
   };
 
@@ -48,7 +53,17 @@ const GetStarted = () => {
     return (
       <View style={styles.singleStepContainer}>
         <View>{children}</View>
-        <Text style={[styles.singleStepTitle, {color: theme.text.primary, fontFamily: theme.fontConfig.semiBold.fontFamily}]}>{text}</Text>
+        <Text
+          style={[
+            styles.singleStepTitle,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
+          {text}
+        </Text>
       </View>
     );
   };
@@ -61,8 +76,26 @@ const GetStarted = () => {
             : styles.topContainerViewMobile
         }
       >
-        <Text style={[styles.headerTitle,{color: theme.text.primary, fontFamily: theme.fontConfig.semiBold.fontFamily,}]}>{Strings.GET_STARTED_HEADER}</Text>
-        <Text style={[styles.headerSubTitle, {color: theme.text.primary,  fontFamily: theme.fontConfig.regular.fontFamily}]}>
+        <Text
+          style={[
+            styles.headerTitle,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
+          {Strings.GET_STARTED_HEADER}
+        </Text>
+        <Text
+          style={[
+            styles.headerSubTitle,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
           {Strings.GET_STARTED_SUB_HEADER}
         </Text>
         <View style={styles.stepsContainer}>

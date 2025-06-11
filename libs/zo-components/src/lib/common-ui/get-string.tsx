@@ -50,7 +50,6 @@ export const GetString: React.FC<getStringProps> = ({
         <img alt="img" src={Icon} width={size} height={size} />
       ) : (
         Icon && <Icon width={size} height={size} />
-
       )}
       <span
         style={{

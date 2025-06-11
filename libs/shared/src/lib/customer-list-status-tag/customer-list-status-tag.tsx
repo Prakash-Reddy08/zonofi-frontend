@@ -20,9 +20,7 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
     //   ? SHARED_SVGS?.UnLockIconNew
     //   : SHARED_SVGS?.LockIconNew;
     // const text = isActive ? 'Unlocked' : 'Locked';
-    const iconName = isActive
-      ? ''
-      : SHARED_SVGS?.LockIconNew;
+    const iconName = isActive ? '' : SHARED_SVGS?.LockIconNew;
     const text = isActive ? '' : 'Locked';
     return (
       <View

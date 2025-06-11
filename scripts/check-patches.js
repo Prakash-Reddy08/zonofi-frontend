@@ -10,7 +10,7 @@ const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
 // Get all dependencies
 const allDeps = {
   ...packageJson.dependencies,
-  ...packageJson.devDependencies
+  ...packageJson.devDependencies,
 };
 
 // Read patches directory
@@ -25,32 +25,36 @@ let hasIssues = false;
 
 console.log('🔍 Checking patch compatibility...\n');
 
-patchFiles.forEach(patchFile => {
+patchFiles.forEach((patchFile) => {
   if (!patchFile.endsWith('.patch')) return;
-  
+
   // Parse patch filename: @scope+package+version.patch or package+version.patch
   const match = patchFile.match(/^(@[^+]+\+)?([^+]+)\+(.+)\.patch$/);
   if (!match) return;
-  
+
   const scope = match[1] ? match[1].slice(0, -1) : ''; // Remove trailing +
   const packageName = scope ? `${scope}/${match[2]}` : match[2];
   const patchVersion = match[3];
-  
+
   const installedVersion = allDeps[packageName];
-  
+
   if (!installedVersion) {
-    console.log(`⚠️  Patch found for ${packageName} (likely a transitive dependency)`);
+    console.log(
+      `⚠️  Patch found for ${packageName} (likely a transitive dependency)`
+    );
     return;
   }
-  
+
   // Remove version prefixes (^, ~, etc.)
   const cleanInstalledVersion = installedVersion.replace(/^[^\d]*/, '');
-  
+
   if (cleanInstalledVersion !== patchVersion) {
     console.log(`❌ Version mismatch for ${packageName}:`);
     console.log(`   Patch version: ${patchVersion}`);
     console.log(`   Package.json:  ${installedVersion}`);
-    console.log(`   Fix: Change package.json to exact version "${patchVersion}"`);
+    console.log(
+      `   Fix: Change package.json to exact version "${patchVersion}"`
+    );
     console.log('');
     hasIssues = true;
   } else {
@@ -59,9 +63,11 @@ patchFiles.forEach(patchFile => {
 });
 
 if (hasIssues) {
-  console.log('\n❌ Patch version mismatches found. Please fix the versions above.');
+  console.log(
+    '\n❌ Patch version mismatches found. Please fix the versions above.'
+  );
   process.exit(1);
 } else {
   console.log('\n✅ All patches have matching versions!');
   process.exit(0);
-} 
+}

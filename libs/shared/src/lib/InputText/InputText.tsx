@@ -248,7 +248,6 @@ export const InputText: React.FC<InputTextProps> = ({
           ...textFeildStyleProps,
         }}
         sx={{
-
           input: {
             '&::placeholder': {
               color: '#BFC0C2',

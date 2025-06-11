@@ -11,8 +11,7 @@ const createDebugger = require('redux-flipper').default;
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: [
-  ],
+  whitelist: [],
   blacklist: [],
   // stateReconciler: autoMergeLevel2, // Merge new state with persisted state
   timeout: 10000, // for example, 10 seconds
@@ -24,7 +23,6 @@ const rootReducer = (state: any, action: any) => {
   }
   return appReducer(state, action);
 };
-
 
 const pReducer = persistReducer(persistConfig, rootReducer);
 

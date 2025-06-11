@@ -409,7 +409,6 @@ import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
 import AddCircleIcon from './svgs/add_circle.svg';
 import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
-import ChatBackground from './svgs/chat-background.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
 import PriceList from './svgs/price-list.svg';
 import { ReactComponent as External_Link } from './svgs/External_Link.svg';
@@ -516,7 +515,6 @@ import NoUnreadMessages from './pngs/no-unread-messages.png';
 import NoFeedsImage from './pngs/no-feeds-image.png';
 import customersPng from './pngs/customers.png';
 import locationPng from './pngs/location.png';
-import SignUpBg from './svgs/signup-bg.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
 import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
@@ -1102,7 +1100,6 @@ export const SHARED_SVGS = {
   zoeyIcon,
   ZoeyIconComponent: ZoeyIconComponent,
   whiteCloseIcon,
-  ChatBackground,
   CheckWhiteIcon,
   PriceList,
   MinusIconBlack,
@@ -1133,7 +1130,6 @@ export const SHARED_SVGS = {
   FreeOfferSVG,
   BulkUploadSuccess,
   HourGlass,
-  SignUpBg,
   RadioSelected,
   RadioUnselected,
   AppsAndConsent,

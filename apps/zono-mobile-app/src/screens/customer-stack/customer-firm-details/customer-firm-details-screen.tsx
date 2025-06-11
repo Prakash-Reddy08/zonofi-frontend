@@ -128,7 +128,7 @@ export const CustomerFirmDetailsScreen: React.FC<
       backHandler.remove();
     };
   }, []);
-  
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}

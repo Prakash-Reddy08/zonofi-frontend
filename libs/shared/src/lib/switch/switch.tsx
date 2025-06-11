@@ -4,7 +4,6 @@ import { Switch as ReactSwitch } from 'react-native-paper';
 import { colors } from '../colors/colors';
 import { ViewStyle } from 'react-native';
 
-
 interface SwitchProps {
   isEnable: boolean;
   onChange: () => void;

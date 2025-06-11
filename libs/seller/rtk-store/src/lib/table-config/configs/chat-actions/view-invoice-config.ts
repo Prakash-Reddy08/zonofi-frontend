@@ -30,7 +30,7 @@ export const chatActionViewInvoiceConfig: Record<
   taxAmount: {
     name: 'Tax Amt.',
     alignment: 'flex-end',
-    isVisible: false
+    isVisible: false,
   },
   invoicedAmount: {
     name: 'Invoiced Amt.',

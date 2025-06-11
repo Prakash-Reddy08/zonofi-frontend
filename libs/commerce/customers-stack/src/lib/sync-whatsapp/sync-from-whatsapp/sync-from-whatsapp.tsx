@@ -54,12 +54,12 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
     groups,
     selectedWahaId,
     onCreateBulkCustomers,
-    popup, 
+    popup,
     setPopup,
-    nameMatch, 
+    nameMatch,
     setNameMatch,
     isWahaGroupMembersLoading,
-    isRefreshDisabled
+    isRefreshDisabled,
   } = useSyncWhatsapp();
   const handleEdit = () => {
     setInputDisabled(false);
@@ -316,7 +316,6 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
         )}
       </div>
 
-      
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[
