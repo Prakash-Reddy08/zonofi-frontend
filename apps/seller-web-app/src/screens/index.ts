@@ -6,6 +6,7 @@ export * from './Settings/SettingsLayout';
 export * from './TermsAndConditions';
 export * from './onboarding-stack';
 export * from './PageNotFound';
+export * from './BulkImports';
 export * from './ImportSettingsLayout';
 export * from './ERPDataSyncPreview/erp-data-sync-preview';
 export * from './sales-member-details-from-report-screen/sales-member-details-from-report-screen';
