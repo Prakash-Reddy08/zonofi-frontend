@@ -54,6 +54,7 @@ import {
   DynamicSegmentsReportDetails,
   SegmentsScreen,
   SegmentDetailsScreen,
+  CustomerBeatPlanRoute,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -312,6 +313,14 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper([], ProductsUploadHistory),
         }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE].map(
+          (path) => ({
+            path,
+            element: permissionWrapper([], CustomerBeatPlanRoute),
+          })
+        )
       )}
 
       {useRoutes(

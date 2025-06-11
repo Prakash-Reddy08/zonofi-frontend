@@ -45,6 +45,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   CUSTOMER_GROUP_SETTINGS: '/admin/customer-group-config',
   PRODUCTS_UPLOAD_HISTORY: '/admin/products/history',
   CUSTOMERS_UPLOAD_HISTORY: '/admin/customers/history',
+  CUSTOMER_BEAT_PLAN_ROUTE: '/admin/customers/route',
   //   CUSTOMERS_UPLOAD: '/admin/customers/upload',
 };
 
