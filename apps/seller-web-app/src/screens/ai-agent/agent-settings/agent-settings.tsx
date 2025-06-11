@@ -6,34 +6,30 @@ import {
   useUpdateAgentSettingsMutation,
 } from '@zonofi/seller-rtk-store';
 import { TaskItem } from '../task-item';
+import { useAgentSettings } from '../agent-settings';
 
 export const AgentSettings: React.FC = () => {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchSettings, settingsResponse] = useLazyGetAgentSettingsQuery();
-  const [updateSettings] = useUpdateAgentSettingsMutation();
+  const { getAgentSettings, updateAgentSettings, settingsResponse } =
+    useAgentSettings();
+  // const workspaceId = useAppSelector(getWorkspaceId);
+  // const [fetchSettings, settingsResponse] = useLazyGetAgentSettingsQuery();
+  // const [updateSettings] = useUpdateAgentSettingsMutation();
 
-  const [disableAllSwitch, setDisableAllSwitch] = useState(false);
+  const [isBotEnabled, setIsBotEnabled] = useState(false);
 
   useEffect(() => {
-    fetchSettings({ sellerWorkspaceId: workspaceId });
-  }, [workspaceId]);
+    getAgentSettings({});
+  }, []);
 
   useEffect(() => {
     if (settingsResponse?.isSuccess && settingsResponse?.data) {
-      setDisableAllSwitch(!settingsResponse?.data?.isBotEnabled);
+      setIsBotEnabled(settingsResponse?.data?.isBotEnabled);
     }
   }, [settingsResponse]);
 
   const toogleSetting = () => {
-    setDisableAllSwitch(!disableAllSwitch);
-    updateSettings({
-      sellerWorkspaceId: workspaceId,
-      isBotEnabled: disableAllSwitch,
-    })
-      .unwrap()
-      .then((response) => {
-        setDisableAllSwitch(!response?.isBotEnabled);
-      });
+    setIsBotEnabled(!isBotEnabled);
+    updateAgentSettings({ isBotEnabled });
   };
 
   return (
@@ -44,7 +40,7 @@ export const AgentSettings: React.FC = () => {
         description={
           'Turn off all automated replies from the AI Agent for every customer. Use this when you want to pause auto-replies from BOT and manage conversations manually.'
         }
-        state={disableAllSwitch}
+        state={!isBotEnabled}
         toggleState={toogleSetting}
       />
     </div>

@@ -1,11 +1,15 @@
 import { Api } from '../api';
-import { AgentSettings, AgentSettingsRequest } from './model';
+import {
+  AgentSettingsUpdateRequest,
+  AgentSettingsResponse,
+  AgentSettingsGetRequest,
+} from './model';
 
 export const agentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getAgentSettings: builder.query<
-      AgentSettings,
-      { sellerWorkspaceId: string }
+      AgentSettingsResponse,
+      AgentSettingsGetRequest
     >({
       query: ({ sellerWorkspaceId }) => ({
         url: `hub/bot/api/v1/agent-settings/${sellerWorkspaceId}`,
@@ -13,7 +17,10 @@ export const agentApi = Api.injectEndpoints({
         params: { sellerWorkspaceId },
       }),
     }),
-    updateAgentSettings: builder.mutation<AgentSettings, AgentSettingsRequest>({
+    updateAgentSettings: builder.mutation<
+      AgentSettingsResponse,
+      AgentSettingsUpdateRequest
+    >({
       query: ({ sellerWorkspaceId, ...body }) => ({
         url: `hub/bot/api/v1/agent-settings/${sellerWorkspaceId}`,
         method: 'PATCH',
