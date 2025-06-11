@@ -1,4 +1,4 @@
-export interface AgentSettingsGetRequest extends Partial<AgentSettings> {
+export interface AgentSettingsGetRequest {
   sellerWorkspaceId: string;
   includeTasks?: boolean;
   includeGuidance?: boolean;
@@ -27,7 +27,7 @@ export enum AgentTasksEnum {
   PAYMENT = 'list_payments',
   INVOICE = 'list_invoices',
   DISPATCH = 'list_dispatches',
-  BALANCE = 'party_account_bool_balance',
+  BALANCE = 'party_account_book_balance',
   SCHEMES = 'list_schemes',
   ACCOUNT = 'account_details',
 }

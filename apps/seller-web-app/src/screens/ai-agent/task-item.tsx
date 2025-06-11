@@ -16,6 +16,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   state,
   toggleState,
 }) => {
+  const parts = (description || '')?.split(/(_.*?_)/g) || [];
   return (
     <div className={`agent-settings-item ${className}`}>
       <div className="agent-settings-content">
@@ -23,7 +24,15 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           {title}
         </div>
         <div className="primary-font-regular seller-font-size-medium">
-          {description}
+          {parts.map((part, index) =>
+            part.startsWith('_') && part.endsWith('_') ? (
+              <span key={index} className="agent-settings-item-itatic">
+                {part.slice(1, -1)}
+              </span>
+            ) : (
+              <span key={index}>{part}</span>
+            )
+          )}
         </div>
       </div>
       <ZoSwitch checked={state} onClick={toggleState} color="#2ABB7F" />

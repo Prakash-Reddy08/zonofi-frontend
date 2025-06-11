@@ -83,7 +83,7 @@ export const TASKS_DETAILS: TaskContent[] = [
   },
 ];
 
-type TaskItemData = TaskContent & { enabled: boolean };
+export type TaskItemData = TaskContent & { enabled: boolean };
 
 function getTasksData(
   details: TaskContent[],
@@ -115,10 +115,14 @@ export const useAgentSettings = () => {
     setIsUpdate(true);
   };
 
+  const updateTasksData = (tasks: AgentTasks[]): TaskItemData[] => {
+    return getTasksData(TASKS_DETAILS, tasks);
+  };
+
   return {
     getAgentSettings,
     updateAgentSettings,
     settingsResponse: isUpdate ? updateSettingsResponse : getSettingsResponse,
-    getTasksData,
+    updateTasksData,
   };
 };

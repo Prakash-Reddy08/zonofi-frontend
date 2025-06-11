@@ -1,8 +1,43 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { TaskItem } from '../task-item';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
+import { TaskItemData, useAgentSettings } from '../agent-settings';
+import { AgentTasksEnum } from '@zonofi/seller-rtk-store';
 
 export const AgentTasks: React.FC = () => {
+  const {
+    getAgentSettings,
+    updateAgentSettings,
+    settingsResponse,
+    updateTasksData,
+  } = useAgentSettings();
+
+  const [tasks, setTasks] = useState<TaskItemData[]>([]);
+
+  useEffect(() => {
+    getAgentSettings({ includeTasks: true });
+  }, []);
+
+  useEffect(() => {
+    if (settingsResponse?.isSuccess && settingsResponse?.data) {
+      const updatedTasks = updateTasksData(settingsResponse?.data?.tasks || []);
+      setTasks(updatedTasks);
+    }
+  }, [settingsResponse]);
+
+  const toogleSetting = (id: AgentTasksEnum) => {
+    const updatedTasks = tasks.map((item) => ({
+      ...item,
+      enabled: item.id === id ? !item.enabled : item.enabled,
+    }));
+    setTasks(updatedTasks);
+    const tasksPayload = updatedTasks.map(({ id, enabled }) => ({
+      id,
+      enabled,
+    }));
+    updateAgentSettings({ tasks: tasksPayload });
+  };
+
   return (
     <div className="agent-settings">
       <div className="agent-settings-item width-80">
@@ -21,15 +56,15 @@ export const AgentTasks: React.FC = () => {
           </div>
         </Backdrop>
       </div>
-      <TaskItem
-        className="width-80"
-        title={'Disable All Bot Responses'}
-        description={
-          'Turn off all automated replies from the AI Agent for every customer.Use this when you want to pause auto-replies from BOT and manage conversations manually.'
-        }
-        state={false}
-        toggleState={() => {}}
-      />
+      {tasks.map(({ description, enabled, id, title }) => (
+        <TaskItem
+          className="width-80"
+          title={title}
+          description={description}
+          state={enabled}
+          toggleState={() => toogleSetting(id)}
+        />
+      ))}
     </div>
   );
 };

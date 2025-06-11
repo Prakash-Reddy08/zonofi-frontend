@@ -11,10 +11,10 @@ export const agentApi = Api.injectEndpoints({
       AgentSettingsResponse,
       AgentSettingsGetRequest
     >({
-      query: ({ sellerWorkspaceId }) => ({
-        url: `hub/bot/api/v1/agent-settings/${sellerWorkspaceId}`,
+      query: (args) => ({
+        url: `hub/bot/api/v1/agent-settings/${args.sellerWorkspaceId}`,
         method: 'GET',
-        params: { sellerWorkspaceId },
+        params: args,
       }),
     }),
     updateAgentSettings: builder.mutation<
