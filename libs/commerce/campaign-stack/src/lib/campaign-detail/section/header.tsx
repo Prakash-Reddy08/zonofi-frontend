@@ -16,7 +16,10 @@ import {
   updateShowChecklistCompletionModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -133,19 +136,23 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                 onClick={() => {
                   option.onClick();
                   setOpenAction(false);
-                  if (
-                    index === 0 &&
-                    isTourActive &&
-                    activeTourStepIndex === 10
-                  ) {
-                    dispatch(
-                      updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                  if (isTourActive) {
+                    if (index === 0 && activeTourStepIndex === 10) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (item) => item?.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(updateShowChecklistCompletionModal(3));
+                    }
+                  } else {
+                    updateTourItemsThroughNormalFlow(
+                      false,
+                      tourDataFromFirebase,
+                      9
                     );
-                    const checklistItemId = tourDataFromFirebase?.find(
-                      (item) => item?.order === activeChecklistItemIndex
-                    )?.id;
-                    checklistItemId && updateTourProgress(checklistItemId);
-                    dispatch(updateShowChecklistCompletionModal(3));
                   }
                 }}
                 className={`campaign-analytics-card-header-action-btn-option ${
