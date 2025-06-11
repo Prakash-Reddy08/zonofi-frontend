@@ -9,12 +9,13 @@ import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 export default defineConfig({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/seller-web-app',
+  publicDir: 'public',
   
   assetsInclude: ['**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.gif'],
 
-  define: {
-    global: 'globalThis',
-  },
+  // define: {
+  //   global: 'globalThis',
+  // },
 
   server: {
     port: 4200,
@@ -432,6 +433,22 @@ export default defineConfig({
         find: 'react-native-easy-icon',
         replacement: join(__dirname, 'src/empty-module.js'),
       },
+      {
+        find: 'react-native-shimmer-placeholder',
+        replacement: join(__dirname, 'src/empty-module.js'),
+      },
+      {
+        find: 'react-native-countdown-component',
+        replacement: join(__dirname, 'src/empty-module.js'),
+      },
+      {
+        find: 'react-native-confirmation-code-field',
+        replacement: join(__dirname, 'src/empty-module.js'),
+      },
+      {
+        find: 'react-native-animatable',
+        replacement: join(__dirname, 'src/empty-module.js'),
+      },
 
       // Handle specific React Native internal imports
       {
@@ -535,6 +552,10 @@ export default defineConfig({
       '@react-navigation/native',
       'react-native-vector-icons',
       'react-native-easy-icon',
+      'react-native-shimmer-placeholder',
+      'react-native-countdown-component',
+      'react-native-confirmation-code-field',
+      'react-native-animatable',
       'react-native-*',
     ],
     esbuildOptions: {
@@ -552,7 +573,6 @@ export default defineConfig({
   ssr: {
     noExternal: [
       'react-native-web', 
-      'react-native-shimmer-placeholder',
       '@mui/material',
       '@mui/system',
       '@mui/icons-material',
@@ -573,11 +593,7 @@ export default defineConfig({
 
   define: {
     __DEV__: JSON.stringify(true),
-    Platform: JSON.stringify({ OS: 'web' }),
-    process: {
-      env: {
-        NODE_ENV: JSON.stringify('development'),
-      },
-    },
+    // Platform: JSON.stringify({ OS: 'web' }), // Removed - this interferes with react-native imports
+    'process.env.NODE_ENV': JSON.stringify('development'),
   },
 });

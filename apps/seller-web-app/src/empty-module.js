@@ -94,6 +94,25 @@ export const StyleSheet = {
   flatten: (styles) => styles,
 };
 
+// Shimmer placeholder mock
+export const createShimmerPlaceholder = (component) => {
+  const ShimmerComponent = (props) => {
+    // Return the original component or a div for web
+    return component ? component(props) : null;
+  };
+  ShimmerComponent.displayName = 'ShimmerPlaceholder';
+  return ShimmerComponent;
+};
+
+// Code input field mock (commonly used for OTP/PIN inputs)
+export const CodeField = emptyComponent;
+
+// Cursor mock (commonly used for text input cursor styling)
+export const Cursor = emptyComponent;
+
+export const useBlurOnFulfill = emptyFunction;
+export const useClearByFocusCell = emptyFunction;
+
 export const Animated = {
   View: emptyComponent,
   createAnimatedComponent: (component) => component,
@@ -226,5 +245,22 @@ Object.entries(iconSets).forEach(([name, component]) => {
   Object.defineProperty(component, 'default', { value: component });
 });
 
+// React Native Animatable mocks
+export const initializeRegistryWithDefinitions = emptyFunction;
+export const createAnimatableComponent = (component) => component;
+export const registerAnimation = emptyFunction;
+
+// Animatable object with all required methods
+export const animatable = {
+  initializeRegistryWithDefinitions: emptyFunction,
+  createAnimatableComponent: (component) => component,
+  registerAnimation: emptyFunction,
+  View: emptyComponent,
+  Text: emptyComponent,
+  Image: emptyComponent,
+};
+
+// React Native Modal mocks
+export const Modal = emptyComponent;
 
 export default EmptyDefault; 
