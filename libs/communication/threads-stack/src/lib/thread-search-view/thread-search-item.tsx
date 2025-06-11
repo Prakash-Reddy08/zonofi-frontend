@@ -11,7 +11,7 @@ export interface ThreadSearchItemProps {
   firstDescColor?: string;
   secondDescColor?: string;
   thridDescColor?: string;
-  onClick?: ()=>void;
+  onClick?: () => void;
 }
 
 export const ThreadSearchItem = (props: ThreadSearchItemProps) => {
@@ -26,7 +26,10 @@ export const ThreadSearchItem = (props: ThreadSearchItemProps) => {
   } = props;
   const { theme } = React.useContext(ThemeContext);
   return (
-    <div className="thread-item-main-container" onClick={()=> onClick && onClick()}>
+    <div
+      className="thread-item-main-container"
+      onClick={() => onClick && onClick()}
+    >
       {props?.icon}
       <div
         style={{

@@ -21,11 +21,10 @@
           "apps/gandalf-web-app/src/favicon.ico"
         ],
         "progress": true
-    },
-    "configurations": {
+      },
+      "configurations": {
         "production": {
-          "fileReplacements": [
-          ],
+          "fileReplacements": [],
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
@@ -43,7 +42,7 @@
           "webpackConfig": "apps/gandalf-web-app/webpack.config.ts"
         }
       }
-  },
+    },
     "serve": {
       "executor": "@nx/vite:dev-server",
       "defaultConfiguration": "development",

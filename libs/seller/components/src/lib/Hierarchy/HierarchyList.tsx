@@ -59,7 +59,7 @@ const HierarchyList = (props) => {
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               paddingTop: 20,
               paddingLeft: 20,
-              paddingBottom: 10
+              paddingBottom: 10,
             },
           ]}
         >

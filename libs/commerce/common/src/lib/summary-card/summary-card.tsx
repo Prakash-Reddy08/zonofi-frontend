@@ -19,7 +19,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   value,
   color,
   fontSize,
-  containerStyles
+  containerStyles,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -39,7 +39,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           {
             fontFamily: theme.fontConfig.regular.fontFamily,
             color: theme.text.primary,
-            fontSize
+            fontSize,
           },
         ]}
         nativeID="summary-card-header-text"
@@ -53,18 +53,25 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               color: color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               marginRight: 4,
-              fontSize
+              fontSize,
             },
           ]}
           nativeID="summary-card-value-text"
         >
-          {heading === 'Total Orders' || heading === 'Total Invoiced Qty' || heading==="Mapping" ||  heading === "Auto Mapping" || heading ==="Manual Mapping"
+          {heading === 'Total Orders' ||
+          heading === 'Total Invoiced Qty' ||
+          heading === 'Mapping' ||
+          heading === 'Auto Mapping' ||
+          heading === 'Manual Mapping'
             ? value
             : Number(value) < 0
             ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
             : getCalculatedAmount(value)}
-          {heading === 'Total Orders' || 
-            (heading === 'Total Invoiced Qty'|| heading==="Mapping"  ||  heading === "Auto Mapping" || heading ==="Manual Mapping" ? null : (
+          {heading === 'Total Orders' ||
+            (heading === 'Total Invoiced Qty' ||
+            heading === 'Mapping' ||
+            heading === 'Auto Mapping' ||
+            heading === 'Manual Mapping' ? null : (
               <TogglePopUp
                 heading={heading}
                 value={getFormattedAmount(Number(value))}
@@ -84,10 +91,10 @@ const styles = EStyleSheet.create({
     borderRadius: 4,
     height: 80,
     paddingHorizontal: 15,
-    shadowColor: '#ccc', 
-    shadowOffset: { width: 0, height: 2 }, 
-    shadowOpacity: 1, 
-    shadowRadius: 2, 
+    shadowColor: '#ccc',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 2,
     elevation: 3,
   },
   heading: {

@@ -9,10 +9,9 @@ export const useComponentDidUpdate = (
   const isMounted = useRef(true);
 
   useEffect(() => {
-  
-    if(!Array.isArray(dependencyArray)) {
-    throw new Error("dependency must be an array");
-   }
+    if (!Array.isArray(dependencyArray)) {
+      throw new Error('dependency must be an array');
+    }
 
     if (isMounted.current) {
       // do componentDidMount logic

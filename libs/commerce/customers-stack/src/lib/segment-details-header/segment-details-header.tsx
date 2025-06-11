@@ -55,16 +55,16 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
             >
               <GetString
                 text={
-                  fromSegmentEdit ? segmentDetailsState?.name : 'Create Dynamic Segment'
+                  fromSegmentEdit
+                    ? segmentDetailsState?.name
+                    : 'Create Dynamic Segment'
                 }
                 fontSize="16px"
                 fontStyle="semibold"
               />
               {fromSegmentEdit && (
                 <GetString
-                  text={
-                    segmentDetailsState?.description ?? '-'
-                  }
+                  text={segmentDetailsState?.description ?? '-'}
                   fontSize="12px"
                 />
               )}

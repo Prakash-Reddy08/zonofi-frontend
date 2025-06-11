@@ -325,10 +325,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         }
       }
     }
-    divisionCFACodes = divisionCFACodes.filter(item =>
-     item?.divisionCode 
-    );
-
+    divisionCFACodes = divisionCFACodes.filter((item) => item?.divisionCode);
 
     return divisionCFACodes?.length > 0 ? divisionCFACodes : [];
   };
@@ -411,10 +408,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
     const cfas: any = getCfas();
 
-      createBody = {
-        ...createBody,
-        divisionCFACodes: cfas,
-      };
+    createBody = {
+      ...createBody,
+      divisionCFACodes: cfas,
+    };
 
     assignCategoriesToProduct({
       workspaceId,

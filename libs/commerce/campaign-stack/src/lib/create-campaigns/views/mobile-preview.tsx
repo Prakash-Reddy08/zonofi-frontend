@@ -2,7 +2,7 @@ import {
   CampaignMessage,
   getWorkspace,
   useAppSelector,
-  CampaignDataProps
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';

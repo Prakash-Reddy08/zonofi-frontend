@@ -15,13 +15,13 @@ class HtmlReplacementPlugin {
             if (assetName.endsWith('.html')) {
               const asset = assets[assetName];
               let content = asset.source();
-              
+
               // Replace GTM container ID placeholder
               content = content.replace(
                 /%%GTM_CONTAINER_ID%%/g,
                 this.options.gtmContainerId
               );
-              
+
               assets[assetName] = {
                 source: () => content,
                 size: () => content.length,
@@ -34,4 +34,4 @@ class HtmlReplacementPlugin {
   }
 }
 
-module.exports = HtmlReplacementPlugin; 
+module.exports = HtmlReplacementPlugin;

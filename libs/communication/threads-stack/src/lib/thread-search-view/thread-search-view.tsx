@@ -25,7 +25,7 @@ export const ThreadSearchView = (props: ThreadSearchViewProps) => {
               fontSize: '12px',
               color: '#8590A2',
               paddingLeft: '16px',
-              paddingTop: '8px'
+              paddingTop: '8px',
             }}
           >
             {viewObj?.title}

@@ -6,7 +6,10 @@ interface ProductFooterProps {
   onContinue: () => void;
 }
 
-export const ProductFooter: React.FC<ProductFooterProps> = ({ onCancel, onContinue }) => {
+export const ProductFooter: React.FC<ProductFooterProps> = ({
+  onCancel,
+  onContinue,
+}) => {
   return (
     <footer className="product-footer">
       <button className="secondary-button" onClick={onCancel}>
@@ -17,4 +20,4 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({ onCancel, onContin
       </button>
     </footer>
   );
-}; 
+};

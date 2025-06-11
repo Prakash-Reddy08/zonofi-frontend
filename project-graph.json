@@ -13,15 +13,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/sales-settings-stack/**/*.{ts,tsx,js,jsx}"
@@ -37,9 +32,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/sales-settings-stack/jest.config.ts"
@@ -67,15 +60,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/communication/channels-stack/**/*.{ts,tsx,js,jsx}"
@@ -91,9 +79,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/communication/channels-stack/jest.config.ts"
@@ -121,15 +107,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/communication/threads-stack/**/*.{ts,tsx,js,jsx}"
@@ -145,9 +126,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/communication/threads-stack/jest.config.ts"
@@ -175,15 +154,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/bulk-upload-stack/**/*.{ts,tsx,js,jsx}"
@@ -199,9 +173,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/bulk-upload-stack/jest.config.ts"
@@ -229,15 +201,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/bank-details-stack/**/*.{ts,tsx,js,jsx}"
@@ -253,9 +220,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/bank-details-stack/jest.config.ts"
@@ -283,15 +248,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/communication/chats-stack/**/*.{ts,tsx,js,jsx}"
@@ -307,9 +267,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/communication/chats-stack/jest.config.ts"
@@ -336,10 +294,7 @@
           "projectType": "application",
           "targets": {
             "e2e": {
-              "inputs": [
-                "default",
-                "^production"
-              ],
+              "inputs": ["default", "^production"],
               "cache": true,
               "executor": "@nx/cypress:cypress",
               "options": {
@@ -354,15 +309,10 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "apps/communication-web-app-e2e/**/*.{js,ts}"
@@ -372,9 +322,7 @@
             }
           },
           "tags": [],
-          "implicitDependencies": [
-            "comms-web-app"
-          ]
+          "implicitDependencies": ["comms-web-app"]
         }
       },
       "price-list-stack": {
@@ -389,15 +337,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/price-list-stack/**/*.{ts,tsx,js,jsx}"
@@ -413,9 +356,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/price-list-stack/jest.config.ts"
@@ -443,15 +384,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nrwl/linter:eslint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/zono-money/whatsapp-stack/**/*.{ts,tsx,js,jsx}"
@@ -461,9 +397,7 @@
             },
             "test": {
               "executor": "@nrwl/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "jestConfig": "libs/zono-money/whatsapp-stack/jest.config.ts",
                 "passWithNoTests": true
@@ -486,15 +420,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/customers-stack/**/*.{ts,tsx,js,jsx}"
@@ -510,9 +439,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/customers-stack/jest.config.ts"
@@ -540,15 +467,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/divisions-stack/**/*.{ts,tsx,js,jsx}"
@@ -564,9 +486,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/divisions-stack/jest.config.ts"
@@ -594,15 +514,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/communication/zoey-stack/**/*.{ts,tsx,js,jsx}"
@@ -618,9 +533,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/communication/zoey-stack/jest.config.ts"
@@ -648,15 +561,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/zono-money/design-system/**/*.{ts,tsx,js,jsx}"
@@ -707,9 +615,7 @@
                 "{projectRoot}/tsconfig.storybook.json"
               ],
               "executor": "@nx/storybook:build",
-              "outputs": [
-                "{options.outputDir}"
-              ],
+              "outputs": ["{options.outputDir}"],
               "options": {
                 "configDir": "libs/zono-money/design-system/.storybook",
                 "outputDir": "dist/storybook/design-system"
@@ -735,15 +641,10 @@
           "projectType": "library",
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/campaign-stack/**/*.ts",
@@ -760,9 +661,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/campaign-stack/jest.config.ts"
@@ -791,15 +690,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/dispatch-stack/**/*.{ts,tsx,js,jsx}"
@@ -815,9 +709,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/dispatch-stack/jest.config.ts"
@@ -845,15 +737,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/invoices-stack/**/*.{ts,tsx,js,jsx}"
@@ -869,9 +756,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/invoices-stack/jest.config.ts"
@@ -899,15 +784,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/payments-stack/**/*.{ts,tsx,js,jsx}"
@@ -923,9 +803,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/payments-stack/jest.config.ts"
@@ -953,15 +831,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/products-stack/**/*.{ts,tsx,js,jsx}"
@@ -977,9 +850,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/products-stack/jest.config.ts"
@@ -1007,15 +878,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/onboarding-stack/**/*.{ts,tsx,js,jsx}"
@@ -1031,9 +897,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/onboarding-stack/jest.config.ts"
@@ -1060,10 +924,7 @@
           "projectType": "application",
           "targets": {
             "e2e": {
-              "inputs": [
-                "default",
-                "^production"
-              ],
+              "inputs": ["default", "^production"],
               "cache": true,
               "executor": "@nx/cypress:cypress",
               "options": {
@@ -1078,15 +939,10 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "apps/super-admin-web-app-e2e/**/*.{js,ts}"
@@ -1096,9 +952,7 @@
             }
           },
           "tags": [],
-          "implicitDependencies": [
-            "super-admin-web-app"
-          ]
+          "implicitDependencies": ["super-admin-web-app"]
         }
       },
       "commerce-design-system": {
@@ -1113,15 +967,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/design-system/**/*.{ts,tsx,js,jsx}"
@@ -1137,9 +986,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/design-system/jest.config.ts"
@@ -1167,15 +1014,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/reports-stack/**/*.{ts,tsx,js,jsx}"
@@ -1191,9 +1033,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/reports-stack/jest.config.ts"
@@ -1221,15 +1061,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/returns-stack/**/*.{ts,tsx,js,jsx}"
@@ -1245,9 +1080,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/returns-stack/jest.config.ts"
@@ -1275,15 +1108,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/schemes-stack/**/*.{ts,tsx,js,jsx}"
@@ -1299,9 +1127,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/schemes-stack/jest.config.ts"
@@ -1329,15 +1155,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/super-admin/components/**/*.{ts,tsx,js,jsx}"
@@ -1382,15 +1203,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/ledger-stack/**/*.{ts,tsx,js,jsx}"
@@ -1406,9 +1222,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/ledger-stack/jest.config.ts"
@@ -1436,15 +1250,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/orders-stack/**/*.{ts,tsx,js,jsx}"
@@ -1460,9 +1269,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/orders-stack/jest.config.ts"
@@ -1490,15 +1297,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/communication/helpers/**/*.{ts,tsx,js,jsx}"
@@ -1514,9 +1316,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/communication/helpers/jest.config.ts"
@@ -1543,10 +1343,7 @@
           "projectType": "application",
           "targets": {
             "e2e": {
-              "inputs": [
-                "default",
-                "^production"
-              ],
+              "inputs": ["default", "^production"],
               "cache": true,
               "executor": "@nx/cypress:cypress",
               "options": {
@@ -1561,27 +1358,18 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/commerce-web-app-e2e/**/*.{js,ts}"
-                ]
+                "lintFilePatterns": ["apps/commerce-web-app-e2e/**/*.{js,ts}"]
               },
               "configurations": {}
             }
           },
           "tags": [],
-          "implicitDependencies": [
-            "commerce-web-app"
-          ]
+          "implicitDependencies": ["commerce-web-app"]
         }
       },
       "seller-design-system": {
@@ -1596,15 +1384,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/design-system/**/*.{ts,tsx,js,jsx}"
@@ -1620,9 +1403,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/libs/seller/design-system"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/libs/seller/design-system"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/design-system/jest.config.ts"
@@ -1650,15 +1431,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/sign-up-stack/**/*.{ts,tsx,js,jsx}"
@@ -1674,9 +1450,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/sign-up-stack/jest.config.ts"
@@ -1703,15 +1477,10 @@
           "projectType": "library",
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/sync/**/*.ts",
@@ -1728,9 +1497,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/sync/jest.config.ts"
@@ -1759,15 +1526,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/cart-stack/**/*.{ts,tsx,js,jsx}"
@@ -1783,9 +1545,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/cart-stack/jest.config.ts"
@@ -1812,18 +1572,11 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/webpack:webpack",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "options": {
                 "compiler": "babel",
                 "outputPath": "dist/apps/super-admin-web-app",
@@ -1883,15 +1636,10 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "apps/super-admin-web-app/**/*.{ts,tsx,js,jsx}"
@@ -1907,9 +1655,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/super-admin-web-app/jest.config.ts"
@@ -1959,10 +1705,7 @@
           "projectType": "application",
           "targets": {
             "e2e": {
-              "inputs": [
-                "default",
-                "^production"
-              ],
+              "inputs": ["default", "^production"],
               "cache": true,
               "executor": "@nx/cypress:cypress",
               "options": {
@@ -1977,27 +1720,18 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/support-web-app-e2e/**/*.{js,ts}"
-                ]
+                "lintFilePatterns": ["apps/support-web-app-e2e/**/*.{js,ts}"]
               },
               "configurations": {}
             }
           },
           "tags": [],
-          "implicitDependencies": [
-            "support-web-app"
-          ]
+          "implicitDependencies": ["support-web-app"]
         }
       },
       "zono-mobile-app-e2e": {
@@ -2059,15 +1793,10 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "apps/zono-mobile-app-e2e/**/*.{ts,tsx,js,jsx}"
@@ -2077,9 +1806,7 @@
             }
           },
           "tags": [],
-          "implicitDependencies": [
-            "zono-mobile-app"
-          ]
+          "implicitDependencies": ["zono-mobile-app"]
         }
       },
       "commerce-cfa-stack": {
@@ -2094,15 +1821,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/cfa-stack/**/*.{ts,tsx,js,jsx}"
@@ -2118,9 +1840,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/cfa-stack/jest.config.ts"
@@ -2144,23 +1864,16 @@
           "name": "gandalf-components",
           "targets": {
             "nx-release-publish": {
-              "dependsOn": [
-                "^nx-release-publish"
-              ],
+              "dependsOn": ["^nx-release-publish"],
               "executor": "@nx/js:release-publish",
               "options": {},
               "configurations": {}
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/gandalf/components/**/*.{ts,tsx,js,jsx}"
@@ -2187,10 +1900,7 @@
           "projectType": "application",
           "targets": {
             "e2e": {
-              "inputs": [
-                "default",
-                "^production"
-              ],
+              "inputs": ["default", "^production"],
               "cache": true,
               "executor": "@nx/cypress:cypress",
               "options": {
@@ -2204,27 +1914,18 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/seller-web-app-e2e/**/*.{js,ts}"
-                ]
+                "lintFilePatterns": ["apps/seller-web-app-e2e/**/*.{js,ts}"]
               },
               "configurations": {}
             }
           },
           "tags": [],
-          "implicitDependencies": [
-            "seller-web-app"
-          ]
+          "implicitDependencies": ["seller-web-app"]
         }
       },
       "zono-money-helpers": {
@@ -2239,15 +1940,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/zono-money/helpers/**/*.{ts,tsx,js,jsx}"
@@ -2263,9 +1959,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/libs/zono-money/helpers"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/libs/zono-money/helpers"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/zono-money/helpers/jest.config.ts"
@@ -2289,23 +1983,16 @@
           "name": "gandalf-utilities",
           "targets": {
             "nx-release-publish": {
-              "dependsOn": [
-                "^nx-release-publish"
-              ],
+              "dependsOn": ["^nx-release-publish"],
               "executor": "@nx/js:release-publish",
               "options": {},
               "configurations": {}
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/gandalf/utilities/**/*.ts",
@@ -2334,15 +2021,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/auth-stack/**/*.{ts,tsx,js,jsx}"
@@ -2358,9 +2040,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/libs/seller/auth-stack"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/libs/seller/auth-stack"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/auth-stack/jest.config.ts"
@@ -2388,15 +2068,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/components/**/*.{ts,tsx,js,jsx}"
@@ -2412,9 +2087,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/libs/seller/components"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/libs/seller/components"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/components/jest.config.ts"
@@ -2442,15 +2115,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/tour-stack/**/*.{ts,tsx,js,jsx}"
@@ -2466,9 +2134,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/tour-stack/jest.config.ts"
@@ -2495,18 +2161,11 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/webpack:webpack",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "options": {
                 "compiler": "babel",
                 "outputPath": "dist/apps/commerce-web-app",
@@ -2562,15 +2221,10 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "apps/commerce-web-app/**/*.{ts,tsx,js,jsx}"
@@ -2586,9 +2240,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/commerce-web-app/jest.config.ts"
@@ -2639,15 +2291,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/erp-stack/**/*.{ts,tsx,js,jsx}"
@@ -2663,9 +2310,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/erp-stack/jest.config.ts"
@@ -2693,15 +2338,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/rtk-store/**/*.{ts,tsx,js,jsx}"
@@ -2717,9 +2357,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/libs/seller/rtk-store"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/libs/seller/rtk-store"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/rtk-store/jest.config.ts"
@@ -2747,15 +2385,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/seller/utilities/**/*.{ts,tsx,js,jsx}"
@@ -2771,9 +2404,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/libs/seller/utilities"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/libs/seller/utilities"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/seller/utilities/jest.config.ts"
@@ -2800,25 +2431,16 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "nx-electron:build",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "options": {
                 "outputPath": "dist/apps/zo-sync-electron",
                 "main": "apps/zo-sync-electron/src/main.ts",
                 "tsConfig": "apps/zo-sync-electron/tsconfig.app.json",
-                "assets": [
-                  "apps/zo-sync-electron/src/assets"
-                ]
+                "assets": ["apps/zo-sync-electron/src/assets"]
               },
               "configurations": {
                 "production": {
@@ -2863,19 +2485,12 @@
               "configurations": {}
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/zo-sync-electron/**/*.ts"
-                ]
+                "lintFilePatterns": ["apps/zo-sync-electron/**/*.ts"]
               },
               "configurations": {}
             },
@@ -2887,9 +2502,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/zo-sync-electron/jest.config.ts"
@@ -2918,15 +2531,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/zono-money/store/**/*.{ts,tsx,js,jsx}"
@@ -2942,9 +2550,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/libs/zono-money/store"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/libs/zono-money/store"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/zono-money/store/jest.config.ts"
@@ -2972,15 +2578,10 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/commerce/common/**/*.{ts,tsx,js,jsx}"
@@ -2996,9 +2597,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/commerce/common/jest.config.ts"
@@ -3025,25 +2624,15 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "executor": "@nx/rollup:rollup",
               "options": {
                 "rollupConfig": "apps/your-app/rollup.config.js",
                 "additionalEntryPoints": [],
-                "external": [
-                  "react",
-                  "react-dom"
-                ],
+                "external": ["react", "react-dom"],
                 "generateExportsField": true,
                 "outputPath": "dist/apps/gandalf-web-app",
                 "tsConfig": "apps/gandalf/tsconfig.app.json",
@@ -3092,15 +2681,10 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "apps/gandalf-web-app/**/*.{ts,tsx,js,jsx}"
@@ -3124,18 +2708,11 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/webpack:webpack",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "options": {
                 "compiler": "babel",
                 "outputPath": "dist/apps/support-web-app",
@@ -3196,15 +2773,10 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "apps/support-web-app/**/*.{ts,tsx,js,jsx}"
@@ -3220,9 +2792,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/support-web-app/jest.config.ts"
@@ -3272,15 +2842,10 @@
           "projectType": "library",
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/sync/sync-store/**/*.ts",
@@ -3297,9 +2862,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/sync/sync-store/jest.config.ts"
@@ -3331,9 +2894,7 @@
               "configurations": {}
             },
             "nx-release-publish": {
-              "dependsOn": [
-                "^nx-release-publish"
-              ],
+              "dependsOn": ["^nx-release-publish"],
               "executor": "@nx/js:release-publish",
               "options": {},
               "configurations": {}
@@ -3343,11 +2904,7 @@
               "options": {
                 "port": 8081
               },
-              "dependsOn": [
-                "ensure-symlink",
-                "sync-deps",
-                "pod-install"
-              ],
+              "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"],
               "configurations": {}
             },
             "serve": {
@@ -3393,36 +2950,25 @@
             },
             "bundle-ios": {
               "executor": "@nx/react-native:bundle",
-              "outputs": [
-                "{options.bundleOutput}"
-              ],
+              "outputs": ["{options.bundleOutput}"],
               "options": {
                 "entryFile": "src/main.tsx",
                 "platform": "ios",
                 "bundleOutput": "dist/apps/zono-mobile-app/ios/main.jsbundle"
               },
-              "dependsOn": [
-                "ensure-symlink"
-              ],
+              "dependsOn": ["ensure-symlink"],
               "configurations": {}
             },
             "run-android": {
               "executor": "@nx/react-native:run-android",
               "options": {},
-              "dependsOn": [
-                "ensure-symlink",
-                "sync-deps"
-              ],
+              "dependsOn": ["ensure-symlink", "sync-deps"],
               "configurations": {}
             },
             "run-android-zono": {
               "executor": "@nx/react-native:run-android",
               "options": {},
-              "dependsOn": [
-                "ensure-symlink",
-                "sync-deps",
-                "config-zono-prod"
-              ],
+              "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-prod"],
               "configurations": {}
             },
             "run-android-zono-qa": {
@@ -3430,11 +2976,7 @@
               "options": {
                 "appIdSuffix": "qa"
               },
-              "dependsOn": [
-                "ensure-symlink",
-                "sync-deps",
-                "config-zono-qa"
-              ],
+              "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-qa"],
               "configurations": {}
             },
             "run-android-zono-qa-release": {
@@ -3443,11 +2985,7 @@
                 "mode": "release",
                 "appIdSuffix": "qa"
               },
-              "dependsOn": [
-                "ensure-symlink",
-                "sync-deps",
-                "config-zono-qa"
-              ],
+              "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-qa"],
               "configurations": {}
             },
             "build-android": {
@@ -3457,47 +2995,31 @@
                 "{projectRoot}/android/app/build/outputs/apk"
               ],
               "options": {},
-              "dependsOn": [
-                "ensure-symlink",
-                "sync-deps"
-              ],
+              "dependsOn": ["ensure-symlink", "sync-deps"],
               "configurations": {}
             },
             "build-ios": {
               "executor": "@nx/react-native:build-ios",
-              "outputs": [
-                "{projectRoot}/ios/build/Build"
-              ],
+              "outputs": ["{projectRoot}/ios/build/Build"],
               "options": {},
-              "dependsOn": [
-                "ensure-symlink",
-                "sync-deps",
-                "pod-install"
-              ],
+              "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"],
               "configurations": {}
             },
             "pod-install": {
               "executor": "@nx/react-native:pod-install",
               "options": {},
-              "dependsOn": [
-                "ensure-symlink",
-                "sync-deps"
-              ],
+              "dependsOn": ["ensure-symlink", "sync-deps"],
               "configurations": {}
             },
             "bundle-android": {
               "executor": "@nx/react-native:bundle",
-              "outputs": [
-                "{options.bundleOutput}"
-              ],
+              "outputs": ["{options.bundleOutput}"],
               "options": {
                 "entryFile": "src/main.tsx",
                 "platform": "android",
                 "bundleOutput": "dist/apps/zono-mobile-app/android/main.jsbundle"
               },
-              "dependsOn": [
-                "ensure-symlink"
-              ],
+              "dependsOn": ["ensure-symlink"],
               "configurations": {}
             },
             "sync-deps": {
@@ -3511,15 +3033,10 @@
               "configurations": {}
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "apps/zono-mobile-app/**/*.{ts,tsx,js,jsx}"
@@ -3535,9 +3052,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/zono-mobile-app/jest.config.ts"
@@ -3582,18 +3097,11 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/webpack:webpack",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "options": {
                 "compiler": "babel",
                 "outputPath": "dist/apps/seller-web-app",
@@ -3651,19 +3159,12 @@
               "defaultConfiguration": "development"
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/seller-web-app/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["apps/seller-web-app/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -3675,9 +3176,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/apps/seller-web-app"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/apps/seller-web-app"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/seller-web-app/jest.config.ts"
@@ -3727,18 +3226,11 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/webpack:webpack",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "options": {
                 "compiler": "babel",
                 "outputPath": "dist/apps/comms-web-app",
@@ -3797,19 +3289,12 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/comms-web-app/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["apps/comms-web-app/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -3821,9 +3306,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/comms-web-app/jest.config.ts"
@@ -3874,19 +3357,12 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/zo-components/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["libs/zo-components/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -3898,9 +3374,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/zo-components/jest.config.ts"
@@ -3928,19 +3402,12 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/chats/common/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["libs/chats/common/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -3952,9 +3419,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/chats/common/jest.config.ts"
@@ -3982,19 +3447,12 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/chats/mobile/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["libs/chats/mobile/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -4006,9 +3464,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/chats/mobile/jest.config.ts"
@@ -4035,10 +3491,7 @@
           "projectType": "application",
           "targets": {
             "e2e": {
-              "inputs": [
-                "default",
-                "^production"
-              ],
+              "inputs": ["default", "^production"],
               "cache": true,
               "executor": "@nx/cypress:cypress",
               "options": {
@@ -4052,27 +3505,18 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/web-app-e2e/**/*.{js,ts}"
-                ]
+                "lintFilePatterns": ["apps/web-app-e2e/**/*.{js,ts}"]
               },
               "configurations": {}
             }
           },
           "tags": [],
-          "implicitDependencies": [
-            "web-app"
-          ]
+          "implicitDependencies": ["web-app"]
         }
       },
       "zo-sync-e2e": {
@@ -4086,10 +3530,7 @@
           "sourceRoot": "apps/zo-sync-e2e/src",
           "targets": {
             "e2e": {
-              "inputs": [
-                "default",
-                "^production"
-              ],
+              "inputs": ["default", "^production"],
               "cache": true,
               "executor": "@nx/cypress:cypress",
               "options": {
@@ -4107,26 +3548,17 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/zo-sync-e2e/**/*.{js,ts}"
-                ]
+                "lintFilePatterns": ["apps/zo-sync-e2e/**/*.{js,ts}"]
               },
               "configurations": {}
             }
           },
-          "implicitDependencies": [
-            "zo-sync"
-          ],
+          "implicitDependencies": ["zo-sync"],
           "tags": []
         }
       },
@@ -4142,19 +3574,12 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/chats/web/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["libs/chats/web/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -4166,9 +3591,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/chats/web/jest.config.ts"
@@ -4192,35 +3615,24 @@
           "name": "zo-types",
           "targets": {
             "nx-release-publish": {
-              "dependsOn": [
-                "^nx-release-publish"
-              ],
+              "dependsOn": ["^nx-release-publish"],
               "executor": "@nx/js:release-publish",
               "options": {},
               "configurations": {}
             },
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/vite:build",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "options": {
                 "outputPath": "dist/libs/zo-types"
               },
               "configurations": {}
             },
             "publish": {
-              "dependsOn": [
-                "build"
-              ],
+              "dependsOn": ["build"],
               "executor": "nx:run-commands",
               "options": {
                 "command": "node tools/scripts/publish.mjs zo-types {args.ver} {args.tag}"
@@ -4228,15 +3640,10 @@
               "configurations": {}
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
                 "lintFilePatterns": [
                   "libs/zo-types/**/*.ts",
@@ -4265,19 +3672,12 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/zono-app/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["libs/zono-app/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -4289,9 +3689,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/zono-app/jest.config.ts"
@@ -4318,19 +3716,12 @@
           "projectType": "library",
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/support/**/*.ts"
-                ]
+                "lintFilePatterns": ["libs/support/**/*.ts"]
               },
               "configurations": {}
             },
@@ -4342,9 +3733,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/support/jest.config.ts"
@@ -4369,43 +3758,27 @@
           "name": "svg-kit",
           "targets": {
             "nx-release-publish": {
-              "dependsOn": [
-                "^nx-release-publish"
-              ],
+              "dependsOn": ["^nx-release-publish"],
               "executor": "@nx/js:release-publish",
               "options": {},
               "configurations": {}
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/svg-kit/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["libs/svg-kit/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/vite:build",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "defaultConfiguration": "production",
               "options": {
                 "outputPath": "dist/libs/svg-kit"
@@ -4427,9 +3800,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/svg-kit/jest.config.ts"
@@ -4460,18 +3831,11 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/webpack:webpack",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "options": {
                 "compiler": "babel",
                 "outputPath": "dist/apps/web-app",
@@ -4531,19 +3895,12 @@
               "defaultConfiguration": "development"
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/web-app/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["apps/web-app/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -4555,9 +3912,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/apps/web-app"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/apps/web-app"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/web-app/jest.config.ts"
@@ -4607,18 +3962,11 @@
           "projectType": "application",
           "targets": {
             "build": {
-              "dependsOn": [
-                "^build"
-              ],
-              "inputs": [
-                "production",
-                "^production"
-              ],
+              "dependsOn": ["^build"],
+              "inputs": ["production", "^production"],
               "cache": true,
               "executor": "@nx/webpack:webpack",
-              "outputs": [
-                "{options.outputPath}"
-              ],
+              "outputs": ["{options.outputPath}"],
               "defaultConfiguration": "development",
               "options": {
                 "compiler": "babel",
@@ -4626,9 +3974,7 @@
                 "index": "apps/zo-sync/src/index.html",
                 "main": "apps/zo-sync/src/main.tsx",
                 "tsConfig": "apps/zo-sync/tsconfig.app.json",
-                "assets": [
-                  "apps/zo-sync/src/assets"
-                ],
+                "assets": ["apps/zo-sync/src/assets"],
                 "progress": true,
                 "webpackConfig": "apps/zo-sync/webpack.config.js"
               },
@@ -4674,19 +4020,12 @@
               }
             },
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "apps/zo-sync/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["apps/zo-sync/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -4705,9 +4044,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "apps/zo-sync/jest.config.ts"
@@ -4736,19 +4073,12 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/common/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["libs/common/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -4760,9 +4090,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/{projectRoot}"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/common/jest.config.ts"
@@ -4790,19 +4118,12 @@
           "tags": [],
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/shared/**/*.{ts,tsx,js,jsx}"
-                ]
+                "lintFilePatterns": ["libs/shared/**/*.{ts,tsx,js,jsx}"]
               },
               "configurations": {}
             },
@@ -4814,9 +4135,7 @@
               ],
               "cache": true,
               "executor": "@nx/jest:jest",
-              "outputs": [
-                "{workspaceRoot}/coverage/libs/shared"
-              ],
+              "outputs": ["{workspaceRoot}/coverage/libs/shared"],
               "options": {
                 "passWithNoTests": true,
                 "jestConfig": "libs/shared/jest.config.ts"
@@ -4843,19 +4162,12 @@
           "projectType": "library",
           "targets": {
             "lint": {
-              "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json"
-              ],
+              "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
               "cache": true,
               "executor": "@nx/eslint:lint",
-              "outputs": [
-                "{options.outputFile}"
-              ],
+              "outputs": ["{options.outputFile}"],
               "options": {
-                "lintFilePatterns": [
-                  "libs/i18n/**/*.ts"
-                ]
+                "lintFilePatterns": ["libs/i18n/**/*.ts"]
               },
               "configurations": {}
             }
@@ -4873,9 +4185,7 @@
           "name": "zonofi",
           "targets": {
             "nx-release-publish": {
-              "dependsOn": [
-                "^nx-release-publish"
-              ],
+              "dependsOn": ["^nx-release-publish"],
               "executor": "@nx/js:release-publish",
               "options": {},
               "configurations": {}

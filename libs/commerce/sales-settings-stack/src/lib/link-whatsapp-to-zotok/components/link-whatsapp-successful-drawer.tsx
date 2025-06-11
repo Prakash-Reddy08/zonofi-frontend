@@ -65,8 +65,7 @@ export const LinkWhatsappSuccessfulContent: React.FC<
       {isSuccess ? (
         <span className="link-whatsapp-status-txt font-">
           If you are missing chats or facing issues, please click on{' '}
-          <b>Sync Chat</b>
-          {' '}with WhatsApp from the top bar
+          <b>Sync Chat</b> with WhatsApp from the top bar
         </span>
       ) : (
         <span className="link-whatsapp-status-txt font-primary-regular">

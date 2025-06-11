@@ -1,6 +1,9 @@
 import { ThreadCustomerKey, DrawerConfigValues } from '../model';
 
-export const ThreadNewCustomerConfig: Record<ThreadCustomerKey,DrawerConfigValues> = {
+export const ThreadNewCustomerConfig: Record<
+  ThreadCustomerKey,
+  DrawerConfigValues
+> = {
   details: {
     tabName: '',
     sections: [

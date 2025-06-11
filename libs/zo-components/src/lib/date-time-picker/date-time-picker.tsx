@@ -40,7 +40,7 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
     inputFieldProps,
   } = props;
   const [open, setOpen] = useState(false);
- 
+
   const [isFocused, setIsFocused] = useState(false);
 
   const inputFeildStyleContainer = {
@@ -167,7 +167,7 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
               disabled,
               required: isRequired,
               InputLabelProps: {
-                className:'primary-font-regular',
+                className: 'primary-font-regular',
                 style: {
                   color: `${value || open ? '#091E42' : '#BFC0C2'}`,
                   ...(value || open ? {} : { marginTop: -10 }),

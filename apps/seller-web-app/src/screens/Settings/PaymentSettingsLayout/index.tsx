@@ -20,10 +20,9 @@ const PaymentSettingsLayout = () => {
         flex: 1,
       }}
     >
-    {/* <PaymentSettings /> */}
+      {/* <PaymentSettings /> */}
     </LinearGradient>
   );
 };
-
 
 export default PaymentSettingsLayout;

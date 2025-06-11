@@ -15,7 +15,11 @@ export const AlertMessage = (
   warning = false
 ) => {
   console.log(title, msg, isSuccess, duration, notify, linkThread);
-  const isSucessOrError = isSuccess ? '#00b778' : warning ? '#DBA800' : '#ce4837';
+  const isSucessOrError = isSuccess
+    ? '#00b778'
+    : warning
+    ? '#DBA800'
+    : '#ce4837';
   const colorCode = notify ? '#34353e' : isSucessOrError;
 
   // dispatch(

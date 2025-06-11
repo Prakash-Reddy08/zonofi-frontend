@@ -1,80 +1,84 @@
 <!DOCTYPE html>
 <html>
-<head>
+  <head>
     <title>Update Success</title>
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', sans-serif;
-            background: #ffffff;
-            -webkit-app-region: drag;
-            overflow: hidden;
-            border: 1px solid #e0e0e0;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: #ffffff;
+        -webkit-app-region: drag;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
 
-        .taskbar {
-            height: 32px;
-            background: #f0f0f0;
-            border-bottom: 1px solid #e0e0e0;
-            display: flex;
-            align-items: center;
-            padding: 0 12px;
-            -webkit-app-region: drag;
-        }
+      .taskbar {
+        height: 32px;
+        background: #f0f0f0;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        -webkit-app-region: drag;
+      }
 
-        .taskbar img {
-            width: 16px;
-            height: 16px;
-            margin-right: 8px;
-        }
+      .taskbar img {
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+      }
 
-        .taskbar span {
-            font-size: 12px;
-            color: #333;
-        }
+      .taskbar span {
+        font-size: 12px;
+        color: #333;
+      }
 
-        .container {
-            padding: 20px;
-            text-align: center;
-        }
+      .container {
+        padding: 20px;
+        text-align: center;
+      }
 
-        .status-text {
-            font-size: 14px;
-            color: #333;
-            margin-bottom: 20px;
-            font-weight: 500;
-            line-height: 1.4;
-        }
+      .status-text {
+        font-size: 14px;
+        color: #333;
+        margin-bottom: 20px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
 
-        .loading-spinner {
-            width: 40px;
-            height: 40px;
-            margin: 20px auto;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #4CAF50;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
+      .loading-spinner {
+        width: 40px;
+        height: 40px;
+        margin: 20px auto;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #4caf50;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
         }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="taskbar">
-        <img src="icon.png" alt="ZoSync" />
-        <span>ZoSync</span>
+      <img src="icon.png" alt="ZoSync" />
+      <span>ZoSync</span>
     </div>
     <div class="container">
-        <div class="status-text">
-            Update Installed Successfully!<br>
-            ZoSync will now restart to apply the changes.
-        </div>
-        <div class="loading-spinner"></div>
+      <div class="status-text">
+        Update Installed Successfully!<br />
+        ZoSync will now restart to apply the changes.
+      </div>
+      <div class="loading-spinner"></div>
     </div>
-</body>
-</html> 
+  </body>
+</html>

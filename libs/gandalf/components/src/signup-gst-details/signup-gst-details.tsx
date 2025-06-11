@@ -110,7 +110,9 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
               onClick={() => {
                 onUpdateValue('gstin', '');
                 setShowWithoutGstin();
-                trackEvent(JTBDEventType.SIGNUP_GSTIN_NOT_PROVIDED, { ...sellerDetails});
+                trackEvent(JTBDEventType.SIGNUP_GSTIN_NOT_PROVIDED, {
+                  ...sellerDetails,
+                });
               }}
             >
               <span className="primary-font-regular text-btn">

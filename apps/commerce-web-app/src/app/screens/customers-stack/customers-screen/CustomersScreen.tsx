@@ -1230,7 +1230,7 @@ const Customers: React.FC = () => {
                       setRemoveSegments={setRemoveSegments}
                       isOpenDrawer={isOpenDrawer}
                       onClickDownloadHistory={() => {
-                        setIsOpenDownloads(true)
+                        setIsOpenDownloads(true);
                       }}
                     />,
                   ]
