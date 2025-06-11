@@ -4,6 +4,7 @@ import {
   Text,
   Linking,
   BackHandler,
+  useColorScheme,
   TouchableOpacity,
 } from 'react-native';
 import moment from 'moment';
@@ -13,6 +14,22 @@ import { colors, globalStyles, Strings, SVGS } from '@zonofi/zono-app';
 
 export const CallScreen: React.FC = () => {
   const deepLink = getConfigValue('DEEP_LINK');
+  const colorScheme = useColorScheme();
+
+  const themeColors =
+    colorScheme === 'dark'
+      ? {
+          background: colors['lightTheme'].black,
+          text: colors['lightTheme'].white,
+          buttonBg: colors['lightTheme'].white,
+          buttonText: colors['lightTheme'].black,
+        }
+      : {
+          background: colors['lightTheme'].white,
+          text: colors['lightTheme'].black,
+          buttonBg: colors['lightTheme'].black,
+          buttonText: colors['lightTheme'].white,
+        };
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -40,7 +57,7 @@ export const CallScreen: React.FC = () => {
         globalStyles.flex1,
         globalStyles.alCentJcCenter,
         globalStyles.pH48,
-        { backgroundColor: colors['lightTheme'].white },
+        { backgroundColor: themeColors.background },
       ]}
     >
       <View>
@@ -58,7 +75,7 @@ export const CallScreen: React.FC = () => {
             style={[
               globalStyles.ttHovesMedium12,
               globalStyles.mL8,
-              { color: colors['lightTheme'].black },
+              { color: themeColors.text },
             ]}
           >
             {DeviceInfo.getApplicationName()}
@@ -72,7 +89,7 @@ export const CallScreen: React.FC = () => {
           style={[
             globalStyles.ttHovesDemiBold20,
             globalStyles.mT8,
-            { color: colors['lightTheme'].secondaryBlack },
+            { color: themeColors.text },
           ]}
         >
           {Strings.BUYER_X_WANTS_TO_CONNECT.replace('X', 'Pragya')}
@@ -82,7 +99,7 @@ export const CallScreen: React.FC = () => {
           style={[
             globalStyles.ttHovesRegular16,
             globalStyles.mT8,
-            { color: colors['lightTheme'].secondaryBlack },
+            { color: themeColors.text },
           ]}
         >
           {Strings.REACH_OUT_TO_X.replace('X', 'Pragya')}
@@ -94,11 +111,17 @@ export const CallScreen: React.FC = () => {
       </View>
 
       <View style={[globalStyles.mT20, globalStyles.gap16, { width: '100%' }]}>
-        <ActionButton onPress={handleAccept} label={Strings.VIEW_MESSAGE} />
+        <ActionButton
+          onPress={handleAccept}
+          label={Strings.VIEW_MESSAGE}
+          bgColor={themeColors.buttonBg}
+          textColor={themeColors.buttonText}
+        />
         <ActionButton
           onPress={handleDecline}
           label={Strings.IGNORE_MESSAGE}
           bgColor={colors['lightTheme'].dimGray}
+          textColor={colors['lightTheme'].white}
         />
       </View>
     </View>
