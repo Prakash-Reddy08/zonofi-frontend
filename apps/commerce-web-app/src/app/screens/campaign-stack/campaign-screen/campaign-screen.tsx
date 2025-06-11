@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
@@ -44,13 +44,16 @@ import {
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
+import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const {
     columns,
@@ -80,6 +83,10 @@ export const CampaignScreen: React.FC<{}> = () => {
     searchKey,
     setCampaignId,
   } = useCampaingScreen();
+
+  useEffect(() => {
+    updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 7);
+  }, [tourDataFromFirebase]);
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => ({
@@ -260,6 +267,7 @@ export const CampaignScreen: React.FC<{}> = () => {
       </div>
     );
   };
+
   return (
     <>
       <div
