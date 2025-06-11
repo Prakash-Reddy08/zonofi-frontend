@@ -128,7 +128,9 @@ export const Templates: React.FC<TemplatesProps> = ({
     return template?.productView === 'LIST' ? (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)` }}
+        style={{
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+        }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
@@ -175,7 +177,9 @@ export const Templates: React.FC<TemplatesProps> = ({
     ) : template?.productView === 'CUSTOM' ? (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)` }}
+        style={{
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+        }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
@@ -271,7 +275,9 @@ export const Templates: React.FC<TemplatesProps> = ({
     ) : (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)` }}
+        style={{
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+        }}
         // style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);

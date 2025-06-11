@@ -326,7 +326,7 @@ export const UploadDispatchScreen: React.FC<
           docs: { [getDispatchNoteEnum()]: presignedUrl },
         }).unwrap();
         showSuccessToast();
-        
+
         setTimeout(
           () =>
             // @ts-ignore
