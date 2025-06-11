@@ -2,6 +2,7 @@ import React from 'react';
 import {
   chatStyles,
   FileParams,
+  isDocumentRequest,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
 import Icon from 'react-native-easy-icon';
@@ -79,18 +80,19 @@ export const DocumentView: React.FC<FileParams> = ({
           <div style={chatStyles.fontRegular10Secondary}>{ext}</div>
         </div>
       </div>
-      {loading || isLoading ? (
-        <ActivityIndicator size={20} color={theme.text.secondary} />
-      ) : (
-        <div onClick={download}>
-          <Icon
-            name="download"
-            type="material-community"
-            size={20}
-            color={theme.text.secondary}
-          />
-        </div>
-      )}
+      {isDocumentRequest(generateLinkParams) &&
+        (loading || isLoading ? (
+          <ActivityIndicator size={20} color={theme.text.secondary} />
+        ) : (
+          <div onClick={download}>
+            <Icon
+              name="download"
+              type="material-community"
+              size={20}
+              color={theme.text.secondary}
+            />
+          </div>
+        ))}
     </div>
   );
 };

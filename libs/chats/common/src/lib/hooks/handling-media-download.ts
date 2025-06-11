@@ -22,7 +22,8 @@ export const useHandleMediaDownload = ({
 
   const getMedia = async (
     generateLinkParams: GenerateLinkParams,
-    action: FileAction
+    action: FileAction,
+    link?: string
   ) => {
     if (isDocumentRequest(generateLinkParams))
       await fetchDoc({ workspaceId, ...generateLinkParams })
@@ -32,12 +33,15 @@ export const useHandleMediaDownload = ({
           if (url) onSuccess(url, action);
         })
         .catch((error) => onError(error));
-    else if (isRedingtonMedia(generateLinkParams)) {
-      await fetchMedia({ workspaceId, ...generateLinkParams })
-        .unwrap()
-        .then(({ url }) => onSuccess(url, action))
-        .catch((error) => onError(error));
-    }
+    // else if (isRedingtonMedia(generateLinkParams)) {
+    //   await fetchMedia({ workspaceId, ...generateLinkParams })
+    //     .unwrap()
+    //     .then(({ url }) => onSuccess(url, action))
+    //     .catch((error) => onError(error));
+    // }
+    // else if (link) {
+    //   onSuccess(link, action);
+    // }
   };
 
   return {
