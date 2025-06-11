@@ -1,21 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import {
-  getWorkspaceId,
-  useAppSelector,
-  useLazyGetAgentSettingsQuery,
-  useUpdateAgentSettingsMutation,
-} from '@zonofi/seller-rtk-store';
 import { TaskItem } from '../task-item';
 import { useAgentSettings } from '../agent-settings';
 
 export const AgentSettings: React.FC = () => {
   const { getAgentSettings, updateAgentSettings, settingsResponse } =
     useAgentSettings();
-  // const workspaceId = useAppSelector(getWorkspaceId);
-  // const [fetchSettings, settingsResponse] = useLazyGetAgentSettingsQuery();
-  // const [updateSettings] = useUpdateAgentSettingsMutation();
 
-  const [isBotEnabled, setIsBotEnabled] = useState(false);
+  const [isBotEnabled, setIsBotEnabled] = useState(true);
 
   useEffect(() => {
     getAgentSettings({});
@@ -29,7 +20,7 @@ export const AgentSettings: React.FC = () => {
 
   const toogleSetting = () => {
     setIsBotEnabled(!isBotEnabled);
-    updateAgentSettings({ isBotEnabled });
+    updateAgentSettings({ isBotEnabled: !isBotEnabled });
   };
 
   return (
