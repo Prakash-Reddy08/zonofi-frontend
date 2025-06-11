@@ -1140,5 +1140,9 @@
   "UPDATE_CUSTOMER_MASTER": "Update the customer master",
   "ENTER_CITY_NAME": "Enter City Name",
   "ENTER_PINCODE": "Enter Pincode",
-  "ENTER_PROVIDE_ADDRESS": "Enter Provide Address"
+  "ENTER_PROVIDE_ADDRESS": "Enter Provide Address",
+  "BUYER_X_WANTS_TO_CONNECT": "Buyer X wants to contact the Seller",
+  "REACH_OUT_TO_X": "Please reach out to X as she wants to contact you",
+  "VIEW_MESSAGE": "View Message",
+  "IGNORE_MESSAGE": "Ignore Message"
 }

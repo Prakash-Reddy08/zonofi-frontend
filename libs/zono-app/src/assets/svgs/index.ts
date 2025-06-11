@@ -277,8 +277,10 @@ import DispatchWeight from './dispatch-note/dispatch-weight.svg';
 import DispatchWheel from './dispatch-note/dispatch-wheel.svg';
 import NoProductColored from './no_product_colored.svg';
 import NoCustomerColored from './no_customer_colored.svg';
+import TelephoneColored from './telephone-icon.svg';
 
 export const SVGS = {
+  TelephoneColored,
   NoCustomerColored,
   NoProductColored,
   DispatchAddress,
