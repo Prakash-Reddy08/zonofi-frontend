@@ -1,3 +1,5 @@
+import { ColumnKey } from '../table-config';
+
 export enum ScreenNameEnums {
   PRODUCT_LIST = 'PRODUCT_LIST',
   SCHEME_LIST = 'SCHEME_LIST',
@@ -9,6 +11,7 @@ export enum ScreenNameEnums {
   CAMPAIGN_LIST = 'CAMPAIGN_LIST',
   CAMPAIGN_DETAILS = 'CAMPAIGN_DETAILS',
   PRICE_LIST = 'PRICE_LIST',
+  CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
 }
 
 export interface ISort {
@@ -37,7 +40,7 @@ export interface UserPreferenceDetail {
   appliedFilters?: AppliedFilters;
   dateRange?: DateRange;
   selectedTab?: string;
-  additionalColumns?: string[];
+  additionalColumns?: ColumnKey[];
   lastVisitedPath?: string;
 }
 

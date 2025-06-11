@@ -18,12 +18,6 @@ export const userViewPreferenceApi = Api.injectEndpoints({
           body: arg,
         };
       },
-      invalidatesTags: (result, error, arg) => [
-        {
-          type: 'userViewPreference',
-          id: `${arg.sellerWorkspaceId}-${arg.preference[0].screenName}`,
-        },
-      ],
     }),
     getUserViewPreference: builder.query<
       GetUserViewPreferenceResponse,
@@ -36,12 +30,6 @@ export const userViewPreferenceApi = Api.injectEndpoints({
           params: arg,
         };
       },
-      providesTags: (result, error, arg) => [
-        {
-          type: 'userViewPreference',
-          id: `${arg.sellerWorkspaceId}-${arg.screenName}`,
-        },
-      ],
     }),
   }),
 });

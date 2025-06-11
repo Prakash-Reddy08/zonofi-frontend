@@ -32,7 +32,19 @@ export const userViewPreferenceSlice = createSlice({
       userViewPreferenceApi.endpoints.getUserViewPreference.matchFulfilled,
       (state, action) => {
         const data = action.payload;
-        state[data.screenName] = data.preference;
+        if (data?.screenName) {
+          state[data.screenName] = data.preference;
+        }
+      }
+    );
+    builder.addMatcher(
+      userViewPreferenceApi.endpoints.updateUserViewPreference.matchPending,
+      (state, action) => {
+        const data = action.meta.arg.originalArgs;
+        data.preference.forEach((x) => {
+          const { screenName, ...rest } = x;
+          state[screenName] = { ...rest };
+        });
       }
     );
   },
