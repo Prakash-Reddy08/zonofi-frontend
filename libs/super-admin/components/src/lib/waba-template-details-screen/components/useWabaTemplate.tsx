@@ -93,8 +93,6 @@ export const useWabaTemplate = () => {
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
   console.log('selected Tab : ', selectedTab);
 
-
-
   const navigate = useNavigate();
 
   const [wabaTemplateList, setWabaTemplateList] = useState<any[]>([]);

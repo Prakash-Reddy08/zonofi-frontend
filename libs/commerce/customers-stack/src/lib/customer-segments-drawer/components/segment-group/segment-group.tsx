@@ -41,7 +41,7 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
   const [expandedFolderId, setExpandedFolderIds] = useState<string[]>([]);
 
   return (
-    <div className="segment-group primary-font-semibold" style={{gap:'4px'}}>
+    <div className="segment-group primary-font-semibold" style={{ gap: '4px' }}>
       {folders?.map((item) => {
         const selectedChannelsCount = getSelectedChannelsCount(
           item,
@@ -49,7 +49,11 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
         );
         const isExpanded = expandedFolderId.includes(item.id);
         return (
-          <div key={item.id} className="segment-group primary-font-semibold" style={{textTransform:'capitalize', gap:'4px'}}>
+          <div
+            key={item.id}
+            className="segment-group primary-font-semibold"
+            style={{ textTransform: 'capitalize', gap: '4px' }}
+          >
             <SegmentItem
               badge={selectedChannelsCount}
               isExpanded={isExpanded}

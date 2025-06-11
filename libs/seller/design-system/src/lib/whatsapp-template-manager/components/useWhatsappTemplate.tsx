@@ -102,7 +102,7 @@ export const useWhatsappTemplate = () => {
   const [metricPageSize, setMetricPageSize] = useState(pagination);
   const [metricPageNo, setMetricPageNo] = useState(1);
   const navigate = useNavigate();
-  const consumptionMtricColors=['#FFAB00','#8C3CFF','#0067FF','#2ABB7F']
+  const consumptionMtricColors = ['#FFAB00', '#8C3CFF', '#0067FF', '#2ABB7F'];
 
   const defaultWabaTemplateResponse: WabaTemplateResponse = {
     id: '',
@@ -149,7 +149,7 @@ export const useWhatsappTemplate = () => {
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
   const [getTemplateListDataRefresh, getTemplateListDataRefreshResponse] =
-  useTemplatListRefreshMutation();
+    useTemplatListRefreshMutation();
   const [deleteTemplateApi, deleteTemplateApiResponse] =
     useDeleteTemplateMutation();
   const [searchTemplateApi, searchTemplateApiResponse] =
@@ -162,7 +162,6 @@ export const useWhatsappTemplate = () => {
       charge: string;
     }[]
   >([]);
-
 
   const metricDateSelectRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CONSUMPTION_METRICS)
@@ -414,7 +413,7 @@ export const useWhatsappTemplate = () => {
       const data = getTemplateListDataResponse?.data;
       if (data) {
         setTableData(getRowData());
-        setWabaTemplateList(data);
+        setWabaTemplateList({ ...wabaTemplateList, ...data });
       }
       console.log(
         'lastUpdated : ',
@@ -434,12 +433,18 @@ export const useWhatsappTemplate = () => {
   }, [getTemplateListDataResponse]);
 
   useEffect(() => {
-    if (getTemplateListDataRefreshResponse && getTemplateListDataRefreshResponse?.isSuccess) {
-      setWabaTemplateList({ ...wabaTemplateList,
+    if (
+      getTemplateListDataRefreshResponse &&
+      getTemplateListDataRefreshResponse?.isSuccess
+    ) {
+      setWabaTemplateList({
+        ...wabaTemplateList,
         // wabaId: getTemplateListDataRefreshResponse?.data?.data?.id,
         // whatsappPhoneNo: getTemplateListDataRefreshResponse?.data?.data?.whatsappPhoneNo,
-        refreshedMessageLimit: getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
-        refreshedQualityRating: getTemplateListDataRefreshResponse?.data?.data?.qualityRating,
+        refreshedMessageLimit:
+          getTemplateListDataRefreshResponse?.data?.data?.messageLimit,
+        refreshedQualityRating:
+          getTemplateListDataRefreshResponse?.data?.data?.qualityRating,
         // provider: getTemplateListDataRefreshResponse?.data?.data?.provider,
         // status: getTemplateListDataRefreshResponse?.data?.data?.status,
       });

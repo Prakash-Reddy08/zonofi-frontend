@@ -44,7 +44,6 @@ interface CustomerAddDrawerProps {
   handleBulkEdit?: (val: any) => any;
 }
 
-
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
@@ -496,7 +495,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       phone2: customerDetails?.mobile2
         ? '091' + customerDetails?.mobile2
         : undefined,
-     
 
       customerDetails: {
         name: customerDetails?.name,
@@ -703,8 +701,11 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         division: divisions || [],
         shippingSameAsPhysical: false,
         languageCode: {
-          label: details?.languageCode === LanguageCode.ENGLISH ? LanguageLabel.ENGLISH : LanguageLabel.HINDI,
-          value: details?.languageCode 
+          label:
+            details?.languageCode === LanguageCode.ENGLISH
+              ? LanguageLabel.ENGLISH
+              : LanguageLabel.HINDI,
+          value: details?.languageCode,
         },
       });
     }
@@ -769,7 +770,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
-      }else if (createCustomersAPIResponse?.data?.errors[0]?.message){
+      } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
           message: createCustomersAPIResponse?.data?.errors[0]?.message,
@@ -802,7 +803,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   }, [isOpenDrawer]);
 
   return (
-    
     <>
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}

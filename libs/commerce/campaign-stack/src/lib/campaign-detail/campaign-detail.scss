@@ -49,6 +49,7 @@
       display: flex;
       align-items: center;
       cursor: pointer;
+      position: relative;
     }
   }
 }
@@ -79,6 +80,7 @@
     gap: 8px;
     display: flex;
     align-items: center;
+    position: relative;
     cursor: pointer;
     border-bottom: 3px solid transparent;
     .campaign-tab-name {
@@ -135,7 +137,7 @@
           border-radius: 6px;
           display: flex;
           flex-direction: column;
-          top: 20px;
+          top: 100%;
           background-color: #ffffff;
           box-shadow: 0px 0px 12px 0px #00000040;
         }

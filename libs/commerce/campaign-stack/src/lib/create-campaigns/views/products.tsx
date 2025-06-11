@@ -23,7 +23,7 @@ import {
   dispatch,
   updateActionToastDataVisibility,
   CampaignActionType,
-  CampaignDataProps
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { SearchSelectProductsDrawer } from './search-select-products-drawer';
@@ -193,7 +193,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           searchActiveScreen: 'addCampaignProducts',
           onCancelSearch: handleCancelSearch,
           handleKeyEnter: handleKeyEnter,
-
         }}
         filter={{
           stringInputItemOptions: [
@@ -221,7 +220,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ]}
       />
       {/* <AppliedSmartFilterView /> */}
-      { isCampaignProductLoading ? (
+      {isCampaignProductLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
           <TableSkeleton columnCount={2} />
         </div>

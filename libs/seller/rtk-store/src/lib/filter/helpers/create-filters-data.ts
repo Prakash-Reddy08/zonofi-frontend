@@ -27,18 +27,22 @@ export const createListFiltersData = <T>(
       filterKey,
       multiSelect,
       updateValues = false,
+      appliedFilterIds,
     }) => {
       const items = data[dataKey];
       if (Array.isArray(items)) {
         const inputItems: InputItem[] = [];
         if (typeof items[0] === 'string') {
-          inputItems.push(...mapStringInput(items, updateValues));
+          inputItems.push(
+            ...mapStringInput(items, updateValues, appliedFilterIds)
+          );
         } else {
           inputItems.push(
             ...mapInputItems(
               items,
               idKey as keyof typeof items[0],
-              valueKey as keyof typeof items[0]
+              valueKey as keyof typeof items[0],
+              appliedFilterIds
             )
           );
         }
@@ -56,25 +60,30 @@ export const createListFiltersData = <T>(
 const mapInputItems = <T>(
   data: T[],
   idKey: keyof T,
-  valueKey: keyof T
+  valueKey: keyof T,
+  appliedFilterIds: string[] = []
 ): InputItem[] => {
   return data
     .map((item) => ({
       id: String(item[idKey]),
       value: String(item[valueKey]),
-      selected: false,
+      selected: appliedFilterIds.includes(String(item[idKey])) || false,
     }))
     .filter(({ value }) => !['', 'null', 'undefined'].includes(value));
 };
 
-const mapStringInput = (data: string[], updateValues: boolean): InputItem[] => {
+const mapStringInput = (
+  data: string[],
+  updateValues: boolean,
+  appliedFilterIds: string[] = []
+): InputItem[] => {
   if (updateValues)
     return getStatusFilters(data, false).filter(({ value }) => !isEmpty(value));
   return data
     .map((x) => ({
       id: x,
       value: startCase(camelCase(x)),
-      selected: false,
+      selected: appliedFilterIds.includes(x) || false,
     }))
     .filter(({ value }) => !isEmpty(value));
 };

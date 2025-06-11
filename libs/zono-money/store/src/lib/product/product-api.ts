@@ -61,7 +61,11 @@ export const ProductApi = zonoApi.injectEndpoints({
     }),
     getProductDetails: builder.mutation<
       getProductDetailsResponse,
-      { sellerWorkspaceId: string; customerId: string; body: getProductDetailsRequest }
+      {
+        sellerWorkspaceId: string;
+        customerId: string;
+        body: getProductDetailsRequest;
+      }
     >({
       query(arg) {
         return {

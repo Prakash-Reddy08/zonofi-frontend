@@ -28,7 +28,6 @@ import {
   ListShimmerLoader,
   mapPOLineToProductVariant,
   ProductCardType,
-  ProductsInfoCard,
   RemapProductType,
   ScreenWrapper,
   Strings,
@@ -37,6 +36,7 @@ import {
   useGetCartData,
   ViewCart,
   ZONOAPPROUTES,
+  ProductCard,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -104,6 +104,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
 
   const handleSearch = () =>
     cartScreenModalGroupRef?.current?.showSearchModal();
+
   const onCheckoutPress = () => {
     cartScreenModalGroupRef?.current?.showCheckOutModal();
   };
@@ -227,9 +228,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           data={productList}
           renderItem={({ item, index }) => {
             return (
-              <ProductsInfoCard
+              <ProductCard
+                key={item.product.productVariantId}
                 item={item.product}
-                key={index}
                 lineData={item.lineDetail}
                 type={ProductCardType.CART}
                 onAddDiscount={onOpenDiscountModal}
@@ -242,6 +243,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                     ? RemapProductType.REPLACE
                     : RemapProductType.REMAP
                 }
+                hideActiveView
               />
             );
           }}
@@ -250,7 +252,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           style={[{ marginBottom: 60 }]}
           contentContainerStyle={{
             paddingHorizontal: 16,
-            paddingBottom: 16,
+            paddingBottom: 80,
             paddingTop: orderSourceFiles.length > 0 ? 0 : 16,
           }}
           estimatedItemSize={130}
@@ -279,8 +281,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           onPress={onCheckoutPress}
           buttonText={Strings.CHECK_OUT}
           disabled={!productList.length}
-          topGradientStyles={globalStyles.posRelative}
-          gradientStyles={[{ bottom: 4 + bottomInsets }]}
           eventType={TrackEventType.CLICKS_CHECKOUT_PRODUCTS}
         />
       )}

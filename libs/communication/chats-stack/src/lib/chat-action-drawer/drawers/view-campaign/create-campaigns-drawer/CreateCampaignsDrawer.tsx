@@ -82,7 +82,6 @@ export interface CampaignDataProps {
     productDescription: string;
   }[];
   dateError: string;
-  
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({

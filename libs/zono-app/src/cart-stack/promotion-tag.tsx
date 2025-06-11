@@ -33,15 +33,16 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
     999999,
     promotionName
   );
-
   const icon = (
     <View style={styles.icon}>
-      {productType !== ProductCardType.CATALOGUE ? (
+      {productType === ProductCardType.ORDER ? (
+        <SVGS.DiscountOfferGreen />
+      ) : productType !== ProductCardType.CATALOGUE ? (
         <SVGS.PromotionPurple />
       ) : promotionType === SchemeTypes.BUYXGETY ? (
         <SVGS.FreeOffer />
       ) : (
-        <SVGS.DiscountOffer />
+        <SVGS.DiscountOfferGreen />
       )}
     </View>
   );
@@ -55,7 +56,7 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
       iconLeft={icon}
       variant="small"
       iconStyle={styles.tagIcon}
-      font={[globalStyles.ttHovesRegular12, globalStyles.lineHeight16]}
+      font={[globalStyles.ttHovesMedium12, globalStyles.lineHeight16]}
     />
   );
 };

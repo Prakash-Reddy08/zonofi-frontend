@@ -11,6 +11,7 @@ import { colors, globalStyles } from '../styles';
 import { MoreOptionToolTipItem } from '../types';
 import { Divider } from 'react-native-paper';
 import { Text } from './text';
+import { isIos } from '@zonofi/common';
 
 interface Props {
   showToolTip: boolean;
@@ -25,9 +26,9 @@ interface Props {
 export const MoreOptionTootlip: React.FC<Props> = ({
   showToolTip,
   onClose,
-  top,
+  top = isIos() ? 105 : 50,
   left,
-  right,
+  right = 10,
   tooltipItems,
 }) => {
   return (
@@ -43,14 +44,14 @@ export const MoreOptionTootlip: React.FC<Props> = ({
             globalStyles.borderRd8,
             globalStyles.pV10,
             globalStyles.posAbsolute,
+            globalStyles.shadowEffect,
             {
               backgroundColor: colors['lightTheme'].white,
-              top: top || 60,
-              right: right || 10,
+              top: top,
+              right: right,
               maxWidth: ACTUAL_WIDTH * 0.8,
               borderWidth: 1.5,
               borderColor: colors['lightTheme'].chineseWhite,
-              elevation: 10,
             },
           ]}
         >

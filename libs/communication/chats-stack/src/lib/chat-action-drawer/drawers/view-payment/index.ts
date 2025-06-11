@@ -1,1 +1,1 @@
-export * from './chat-action-view-payment-drawer'
+export * from './chat-action-view-payment-drawer';

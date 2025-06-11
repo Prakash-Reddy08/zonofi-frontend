@@ -415,20 +415,22 @@ export const PriceList: React.FC = () => {
                 'You haven’t added any price lists yet. Price lists help manage product-specific rates for different customer groups or channels'
               }
               button={
-                <ZoButton
-                  onClick={() =>
-                    navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)
-                  }
-                  label={'Create Price List'}
-                  startIcon={
-                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
-                  }
-                  style={{
-                    width: 'fit-content',
-                    color: '#ffffff',
-                    fontSize: '14px',
-                  }}
-                />
+                priceListPermission ? (
+                  <ZoButton
+                    onClick={() =>
+                      navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD)
+                    }
+                    label={'Create Price List'}
+                    startIcon={
+                      <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                    }
+                    style={{
+                      width: 'fit-content',
+                      color: '#ffffff',
+                      fontSize: '14px',
+                    }}
+                  />
+                ) : null
               }
               textContainerStyles={{
                 width: '630px',

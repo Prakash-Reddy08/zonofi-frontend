@@ -9,7 +9,7 @@ import {
   InvoiceDownloadType,
   InvoiceSelectedType,
   globalStyles,
-  SHARED_SVGS
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -160,7 +160,11 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
               )
             ) : (
               <img
-                src={isDisable ? SHARED_SVGS.DownloadIcon : SHARED_SVGS.DownloadBlue}
+                src={
+                  isDisable
+                    ? SHARED_SVGS.DownloadIcon
+                    : SHARED_SVGS.DownloadBlue
+                }
                 style={{
                   height: 17,
                   width: 17,

@@ -106,6 +106,7 @@ export const DispatchTransportEditSection: React.FC<Props> = ({
                     [item.key]: text,
                   });
                 }}
+                style={[globalStyles.height50]}
               />
             </View>
           ))}

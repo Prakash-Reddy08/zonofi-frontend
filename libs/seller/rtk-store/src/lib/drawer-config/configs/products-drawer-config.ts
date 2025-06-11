@@ -69,7 +69,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Head Division (Division)',
                 required: true,
                 placeholder: 'Select',
-                subInputType: 'division'
+                subInputType: 'division',
               },
             ],
           },
@@ -240,7 +240,7 @@ export const ProductsDrawerConfig: Record<
               },
             ],
           },
-        ]
+        ],
       },
       {
         sectionName: 'Stock and Sales',

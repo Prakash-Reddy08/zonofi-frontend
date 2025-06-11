@@ -1,12 +1,11 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import dayjs from 'dayjs';
 import './zo-date-picker.scss';
 
-interface  DateTimePickerProps {
+interface DateTimePickerProps {
   title?: string;
   label: string;
   isRequired?: boolean;
@@ -42,12 +41,9 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
   } = props;
   const [open, setOpen] = useState(false);
 
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [isFocused, setIsFocused] = useState(false);
 
   const inputFeildStyleContainer = {
-    ...theme.fontConfig.regular,
     fontSize: '14px',
     color: `${value ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
@@ -71,12 +67,12 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
     >
       <div
         onClick={handleClearDate}
+        className="primary-font-semibold"
         style={{
-          color: theme.secondary,
+          color: '#4481B4',
           fontSize: 14,
           textAlign: 'center',
           textDecorationLine: 'underline',
-          ...theme.fontConfig.semiBold,
           cursor: 'pointer',
           lineHeight: '30px',
         }}
@@ -86,6 +82,7 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
 
       <div>
         <button
+          className="primary-font-semibold"
           onClick={onCancel}
           style={{
             marginRight: 12,
@@ -95,7 +92,6 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
             fontSize: 14,
             background: 'none',
             border: 'none',
-            ...theme.fontConfig.semiBold,
             cursor: 'pointer',
             color: '#82807f',
           }}
@@ -104,6 +100,7 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
         </button>
         <button
           onClick={onAccept}
+          className="primary-font-semibold"
           style={{
             background: '#32A7E8',
             border: 'none',
@@ -113,7 +110,6 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
             width: 62,
             height: 32,
             borderRadius: 3,
-            ...theme.fontConfig.semiBold,
           }}
         >
           Done
@@ -127,13 +123,17 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
       <div className="zoDatePicker font-regular" style={{ width: '100%' }}>
         {title && (
           <span
-          className={`input_text__title ${
-            error ? 'input_text__error' : isFocused ? 'input_text__focused' : ''
-          }`}
-        >
-          {title}
-          {isRequired  && <span className="input_text__asterisk">*</span>}
-        </span>
+            className={`input_text__title ${
+              error
+                ? 'input_text__error'
+                : isFocused
+                ? 'input_text__focused'
+                : ''
+            }`}
+          >
+            {title}
+            {isRequired && <span className="input_text__asterisk">*</span>}
+          </span>
         )}
 
         <DateTimePicker
@@ -167,13 +167,14 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
               disabled,
               required: isRequired,
               InputLabelProps: {
+                className: 'primary-font-regular',
                 style: {
-                  ...theme.fontConfig.regular,
                   color: `${value || open ? '#091E42' : '#BFC0C2'}`,
                   ...(value || open ? {} : { marginTop: -10 }),
                 },
               },
               inputProps: {
+                className: 'primary-font-regular',
                 sx: {
                   '&::placeholder': {
                     color: `${open ? '#091E42' : '#BFC0C2'}`,

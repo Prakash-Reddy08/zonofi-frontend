@@ -20,16 +20,15 @@ export const PriceProductListConfig: Record<
   categories: {
     name: 'Categories',
   },
-    // marginPrice: {
-    //   name: 'Price with Margin',
-    //   isVisible: false,
+  // marginPrice: {
+  //   name: 'Price with Margin',
+  //   isVisible: false,
 
-    // },
-    currentPrice: {
-      name: 'Current Price',
-      isVisible: false,
-
-    },
+  // },
+  currentPrice: {
+    name: 'Current Price',
+    isVisible: false,
+  },
   // sellingPrice: {
   //   name: 'Selling Price',
   //   field: 'component',

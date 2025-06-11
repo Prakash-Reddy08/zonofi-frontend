@@ -53,7 +53,7 @@ export const Footer: React.FC<FooterProps> = ({
           fontColor="#fff"
           fontSize="12px"
         />
-        {(tab === 1 && selectedIds?.length > 0 && !fromInvoices) ? (
+        {tab === 1 && selectedIds?.length > 0 && !fromInvoices ? (
           <GetString
             text="Clear Selction"
             fontSize="12px"
@@ -65,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({
       </div>
 
       {tab === 0 || fromInvoices ? (
-        (fromInvoices && showBackIcon) ? (
+        fromInvoices && showBackIcon ? (
           <DualButton
             primary={{
               text: 'Back',

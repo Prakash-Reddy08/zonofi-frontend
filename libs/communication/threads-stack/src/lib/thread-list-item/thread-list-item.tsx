@@ -40,7 +40,6 @@ import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
 import Popup from 'reactjs-popup';
-import _ from 'lodash';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
@@ -143,8 +142,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const threadCustomerId = channel?.customerId;
 
   const isAllowAddTeamMember = true;
-    // (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
-    // customer?.inviteId === channel?.customerId;
+  // (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
+  // customer?.inviteId === channel?.customerId;
 
   const onAddMember = (teamMemberIds: string[]) => {
     addChannelMembers({
@@ -816,35 +815,38 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 height: member?.self ? 69 : 103,
               }}
             >
-              {actions?.map((action) => {
+              {actions?.map(({ action, icon: Icon, text }) => {
                 const role = member?.roleType === 'ADMIN' ? 'member' : 'admin';
 
                 const text_ =
-                  action?.text === 'Make as Admin'
+                  text === 'Make as Admin'
                     ? member?.roleType === 'ADMIN'
                       ? 'Remove Admin'
                       : 'Make as Admin'
-                    : action?.text;
+                    : text;
 
-                return member?.self &&
-                  action?.text === 'Remove from Thread' ? null : (
+                return member?.self && text === 'Remove from Thread' ? null : (
                   <div
                     className="action-Item"
                     onClick={() => {
                       setSelectedTeamMemberName(member?.name);
-                      action.action(member?.id, role);
+                      action(member?.id, role);
                       setPopup({
                         open: false,
                         id: '',
                       });
                     }}
                   >
-                    <img src={action.icon} style={{ marginRight: 10 }} alt="" />
+                    {typeof Icon === 'string' ? (
+                      <img src={Icon} style={{ marginRight: 10 }} alt="" />
+                    ) : (
+                      <Icon style={{ marginRight: 10 }} color="#808285" />
+                    )}
                     <p
                       style={{
                         ...theme.fontConfig.regular,
                         color:
-                          action?.text === 'Remove from Thread'
+                          text === 'Remove from Thread'
                             ? '#DD360C'
                             : theme.text.primary,
                       }}

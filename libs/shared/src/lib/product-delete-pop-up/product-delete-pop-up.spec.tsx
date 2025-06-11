@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import {ProductDeletePopUp} from './product-delete-pop-up';
+import { ProductDeletePopUp } from './product-delete-pop-up';
 
 describe('ProductDeletePopUp', () => {
   it('should render successfully', () => {

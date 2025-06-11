@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>ZoSync Update</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f5f5;
+        overflow: hidden;
+      }
+
+      .taskbar {
+        height: 32px;
+        background-color: #bfbfbf;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px;
+        -webkit-app-region: drag;
+      }
+
+      .taskbar-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .taskbar-icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      .taskbar-title {
+        font-size: 12px;
+        color: #333;
+      }
+
+      .taskbar-buttons {
+        display: flex;
+        gap: 4px;
+        -webkit-app-region: no-drag;
+      }
+
+      .taskbar-button {
+        width: 24px;
+        height: 24px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #666;
+      }
+
+      .taskbar-button:hover {
+        background-color: #e0e0e0;
+      }
+
+      .taskbar-button.close:hover {
+        background-color: #e81123;
+        color: #161515;
+      }
+
+      .content {
+        padding: 20px;
+        text-align: center;
+      }
+
+      .message {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .detail {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 20px;
+      }
+
+      .download-button {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 8px 24px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .download-button:hover {
+        background-color: #4caf50;
+      }
+
+      .dialog-container {
+        position: relative;
+        z-index: 2;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="taskbar">
+      <div class="taskbar-left">
+        <img src="../assets/icon.png" class="taskbar-icon" alt="ZoSync" />
+        <span class="taskbar-title">ZoSync</span>
+      </div>
+      <div class="taskbar-buttons">
+        <button class="taskbar-button close" onclick="closeWindow()">
+          &#x2715;
+        </button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="message">ZoSync Update Available</div>
+      <div class="detail">
+        ZoSync has an update! Please install it to keep using the app.
+      </div>
+      <button class="download-button" onclick="startDownload()">
+        Download
+      </button>
+    </div>
+
+    <script>
+      const { ipcRenderer } = require('electron');
+
+      // Create audio element for pop sound
+      const popSound = new Audio();
+      popSound.src = '../assets/pop.mp3';
+
+      const frozenOverlay = document.getElementById('frozenOverlay');
+      const dialogContent = document.getElementById('dialogContent');
+
+      // Only play sound when clicking the overlay
+      frozenOverlay.addEventListener('click', (e) => {
+        // Prevent event from bubbling to dialog
+        e.stopPropagation();
+
+        // Play pop sound
+        popSound
+          .play()
+          .catch((err) => console.log('Error playing sound:', err));
+      });
+
+      // Prevent sound when clicking the dialog itself
+      dialogContent.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      function minimizeWindow() {
+        ipcRenderer.send('minimize-update-dialog');
+      }
+
+      function closeWindow() {
+        ipcRenderer.send('close-update-dialog');
+      }
+
+      function startDownload() {
+        ipcRenderer.send('start-download');
+      }
+    </script>
+  </body>
+</html>

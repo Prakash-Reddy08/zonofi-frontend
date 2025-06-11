@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { BackHandler } from 'react-native';
+import { Strings } from '../../constants';
 
 interface OrderDetailsSideEffectsParams {
   data: ComOrderData;
@@ -119,7 +120,7 @@ export const useOrderDetailsSideEffects = ({
       editOrderResponse.isError ||
       (editOrderResponse.isSuccess && editOrderResponse.data?.errors.length)
     ) {
-      const defaultErrorMessage = 'Something went wrong!';
+      const defaultErrorMessage = Strings.SOMETHING_WENT_WRONG;
       const errorMessage = editOrderResponse.isError
         ? // @ts-ignore
           typeof editOrderResponse.error?.data?.message?.message === 'string'
@@ -189,7 +190,7 @@ export const useOrderDetailsSideEffects = ({
       (replaceOrderLineResponse.isSuccess &&
         replaceOrderLineResponse.data?.errors.length)
     ) {
-      const defaultErrorMessage = 'Something went wrong!';
+      const defaultErrorMessage = Strings.SOMETHING_WENT_WRONG;
       const errorMessage = replaceOrderLineResponse.isError
         ? // @ts-ignore
           typeof replaceOrderLineResponse.error?.data?.message?.message ===

@@ -18,6 +18,7 @@ interface ColumnMappingDropDownProps {
   itemIndex: number;
   onSelect?: (val: React.SyntheticEvent<Element, Event>) => any;
   error?: boolean;
+  errorMessage?: string;
 }
 
 const filter = createFilterOptions<Option>();
@@ -29,6 +30,7 @@ export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
   onChange,
   itemIndex,
   error = false,
+  errorMessage,
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
@@ -99,6 +101,13 @@ export const ColumnMappingDropDown: React.FC<ColumnMappingDropDownProps> = ({
             ...params.InputProps,
             sx: { borderRadius: '5px' },
           }}
+          helperText={
+            errorMessage && (
+              <div className="primary-font-regular" style={{ color: 'red' }}>
+                {errorMessage}
+              </div>
+            )
+          }
         />
       )}
     />

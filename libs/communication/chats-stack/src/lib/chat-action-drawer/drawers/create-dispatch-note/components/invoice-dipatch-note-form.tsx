@@ -5,7 +5,7 @@ import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import Reference from '../components/form-section/reference';
 import { DispatchNoteState } from '../create-dispatch-note';
-import { Button,Skeleton } from '@mui/material';
+import { Button, Skeleton } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 
 import {
@@ -49,22 +49,22 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
   const [createDispatchNote, createDispatchNoteRes] =
     useCreateDispatchNoteMutation();
 
-    const getDispatchNoteEnum = () => {
-      switch (dispatchNoteData?.selectedDocType) {
-        case 'CourierReceipt':
-          return DispatchNoteEnum.COURIER_RECEIPT;
-        case 'LorryReceipt':
-          return DispatchNoteEnum.LORRY_RECEIPT;
-        case 'Invoice':
-          return DispatchNoteEnum.INVOICE;
-        case 'DeliveryChallan':
-          return DispatchNoteEnum.DELIVERY_CHALLAN;
-        case 'eWayBill':
-          return DispatchNoteEnum.E_WAY_BILL;
-      }
-  
-      return '';
-    };
+  const getDispatchNoteEnum = () => {
+    switch (dispatchNoteData?.selectedDocType) {
+      case 'CourierReceipt':
+        return DispatchNoteEnum.COURIER_RECEIPT;
+      case 'LorryReceipt':
+        return DispatchNoteEnum.LORRY_RECEIPT;
+      case 'Invoice':
+        return DispatchNoteEnum.INVOICE;
+      case 'DeliveryChallan':
+        return DispatchNoteEnum.DELIVERY_CHALLAN;
+      case 'eWayBill':
+        return DispatchNoteEnum.E_WAY_BILL;
+    }
+
+    return '';
+  };
 
   const onCreateDispatchNoteClick = () => {
     createDispatchNote({
@@ -81,14 +81,13 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
         dispatchNoteData.driverPhoneNumber.length === 10
           ? dispatchNoteData.driverPhoneNumber
           : '',
-      type:  getDispatchNoteEnum(),  
+      type: getDispatchNoteEnum(),
       destinationCity: dispatchNoteData.city,
       destinationZipCode: dispatchNoteData.pincode,
       destinationAddress: dispatchNoteData.fullAddress,
       termsOfDelivery: dispatchNoteData.deliveryTerms,
     });
   };
-
 
   useEffect(() => {
     if (createDispatchNoteRes.isSuccess) {

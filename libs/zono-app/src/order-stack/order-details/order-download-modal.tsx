@@ -13,6 +13,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { DownloadFileUrlData } from '../../hooks';
+import { isIos } from '@zonofi/common';
 
 interface OrderDownloadModalProps {
   orderId: string;
@@ -67,7 +68,10 @@ export const OrderDownloadModal = forwardRef(
       >
         <BottomSheetView
           onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
+          style={[
+            globalStyles.flex1,
+            isIos() ? globalStyles.pB20 : globalStyles.pB10,
+          ]}
         >
           <DownloadView
             title={Strings.SAVE_X.replace('X', Strings.ORDER)}

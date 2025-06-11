@@ -83,7 +83,7 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
               userDetails?.phone?.length - 10
             )}${userDetails?.phone?.slice(3)}`}
             placeholder="Mobile Number"
-            startAdornment={<img src={SHARED_SVGS.PhoneIcon} alt="" />}
+            startAdornment={<SHARED_SVGS.PhoneIcon color="#676769" />}
             required={true}
             disabled={true}
             inputFieldProps={{

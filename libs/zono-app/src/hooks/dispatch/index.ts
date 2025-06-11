@@ -1,1 +1,1 @@
-export * from './use-get-disptach-list'
+export * from './use-get-disptach-list';

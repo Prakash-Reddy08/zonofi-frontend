@@ -40,7 +40,7 @@ export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
         {leftText}
       </Text>
       {showLoader ? (
-        <ActivityIndicator size={'small'} color={colors['lightTheme'].white} />
+        <ActivityIndicator size={20} color={colors['lightTheme'].white} />
       ) : (
         <View style={[globalStyles.flexRowAlCenter]}>
           <Text
@@ -56,7 +56,7 @@ export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
             name={'chevron-right'}
             size={32}
             color={colors['lightTheme'].white}
-            style={{ marginTop: -4 }}
+            style={{ marginTop: -5 }}
           />
         </View>
       )}

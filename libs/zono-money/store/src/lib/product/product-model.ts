@@ -26,6 +26,7 @@ export interface ProductsRequestBody {
   sortDirection?: string;
   sortBy?: string;
   customerId?: string;
+  productVariantIds?: number[];
 }
 
 export interface CategoryFilterItem {
@@ -201,6 +202,9 @@ export interface CatalogListData {
   lineInOrder: LineInOrder;
   pts?: number;
   ptr?: number;
+  mrp?: number;
+  cfas?: ProductCfa[];
+  isActiveForOrderCfaIds?: string[];
   margin?: number;
   offer?: boolean;
   moqError?: boolean;

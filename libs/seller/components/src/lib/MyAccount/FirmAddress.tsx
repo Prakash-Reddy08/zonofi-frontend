@@ -30,6 +30,7 @@ export interface FirmDetails_ {
   };
   language: string;
   validTill?: string;
+  mobile?: string;
 }
 interface Msg {
   isShow: boolean;

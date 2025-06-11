@@ -17,3 +17,4 @@ export * from './trip-stock-card';
 export * from './trip-stock';
 export * from './trip';
 export * from './add-member-header';
+export * from './workspaces-modal';

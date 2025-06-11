@@ -32,10 +32,13 @@ export const AddAction: React.FC<AddActionProps> = ({
   };
 
   return value || hide ? (
-    <div style={{
-      display: 'flex', alignItems: 'center',
-      justifyContent: 'end',
-    }}>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'end',
+      }}
+    >
       <div
         onClick={() => !hide && onPress()}
         onMouseEnter={handlePressIn}
@@ -48,7 +51,10 @@ export const AddAction: React.FC<AddActionProps> = ({
           cursor: !hide ? 'pointer' : undefined,
           backgroundColor:
             !hide && isHovered ? colors.aliceBlue.color : undefined,
-          border: !hide && isHovered ? `1px solid ${theme.secondary}` : `1px solid transparent`,
+          border:
+            !hide && isHovered
+              ? `1px solid ${theme.secondary}`
+              : `1px solid transparent`,
           padding: 8,
           display: 'flex',
           gap: '4px',
@@ -56,7 +62,6 @@ export const AddAction: React.FC<AddActionProps> = ({
           justifyContent: alignment ? alignment : 'flex-start',
         }}
       >
-
         {hide ? '' : value}
       </div>
     </div>
@@ -74,7 +79,9 @@ export const AddAction: React.FC<AddActionProps> = ({
         onMouseLeave={handlePressOut}
         style={{
           backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
-          border: isHovered ? `1px solid ${theme.secondary}` : `1px solid transparent`,
+          border: isHovered
+            ? `1px solid ${theme.secondary}`
+            : `1px solid transparent`,
           padding: 8,
           display: 'flex',
           gap: '4px',
@@ -88,10 +95,7 @@ export const AddAction: React.FC<AddActionProps> = ({
           color={theme.secondary}
           size={16}
         /> */}
-        <img
-          src={SHARED_SVGS.AddCircleBlueIcon}
-          alt=""
-        />
+        <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
         <Text
           style={[
             {

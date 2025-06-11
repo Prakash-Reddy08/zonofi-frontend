@@ -93,9 +93,22 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
             Select the industry that best represents your business operations.
           </p>
           {showWarning && (
-            <span className="primary-font-regular" style={{ color: 'red' }}>
-              Please select an industry
-            </span>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                gap: '8px',
+                alignItems: 'center',
+              }}
+            >
+              <SVGS.InfoErrorIconComponent />
+              <span
+                className="primary-font-regular"
+                style={{ color: '#DD360C' }}
+              >
+                Please select a industry
+              </span>
+            </div>
           )}
 
           <div className="yourIndustry">
@@ -149,7 +162,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
               Back
             </Button>
             <ZoButton
-              label="Register"
+              label="Continue"
               endIcon={
                 <span style={{ display: 'flex', alignItems: 'center' }}>
                   <img

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ColorValue, Platform, ViewStyle } from 'react-native';
+import { ColorValue, ViewStyle } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { SearchBar } from './search-bar';
@@ -113,16 +113,12 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         showTag={showTag}
         tagText={tagText}
         maxWidth={maxWidth}
-        containerStyle={
-          Platform.OS === 'ios'
-            ? [globalStyles.p12]
-            : [
-                {
-                  backgroundColor:
-                    searchBarBackGroundColor || colors['lightTheme'].background,
-                },
-              ]
-        }
+        containerStyle={[
+          {
+            backgroundColor:
+              searchBarBackGroundColor || colors['lightTheme'].background,
+          },
+        ]}
         searchParentViewStyle={searchParentViewStyle}
         placeHolderStyle={
           placeHolderStyle || [

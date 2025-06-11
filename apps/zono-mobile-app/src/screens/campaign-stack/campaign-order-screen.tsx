@@ -14,8 +14,8 @@ import {
   EmptyStateView,
   globalStyles,
   ListShimmerLoader,
+  ProductCard,
   ProductSearchWithImageModal,
-  ProductsInfoCard,
   ProductsScreenSearchFilterModal,
   ScreenWrapper,
   SelectedTabData,
@@ -203,14 +203,14 @@ export const CampaignOrderScreen: React.FC<
         <FlashList
           data={productList}
           renderItem={({ item, index }) => {
-            return <ProductsInfoCard item={item} key={index} />;
+            return <ProductCard key={item.productVariantId} item={item} />;
           }}
           keyExtractor={(item) => item.id?.toString()}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.3}
           contentContainerStyle={{
             paddingHorizontal: 16,
-            paddingBottom: 16,
+            paddingBottom: 80,
           }}
           estimatedItemSize={130}
           ListEmptyComponent={() => (
@@ -237,6 +237,7 @@ export const CampaignOrderScreen: React.FC<
               <ActivityIndicator
                 size={'small'}
                 color={colors['lightTheme'].secondaryBlack}
+                style={[globalStyles.mT5]}
               />
             ) : null
           }
@@ -250,8 +251,6 @@ export const CampaignOrderScreen: React.FC<
           onPress={navigateToCart}
           disabled={totalSkuCounts === 0}
           buttonText={Strings.VIEW_CART}
-          topGradientStyles={globalStyles.posRelative}
-          gradientStyles={[{ bottom: 4 + bottomInsets }]}
         />
       )}
       <ProductsScreenSearchFilterModal

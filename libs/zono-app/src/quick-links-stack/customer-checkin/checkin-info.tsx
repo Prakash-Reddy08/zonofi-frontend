@@ -8,7 +8,7 @@ import { getConfigValue } from '@zonofi/common';
 import React from 'react';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { ActivityProps } from './types';
 
 // Initialize with map key API
@@ -58,7 +58,9 @@ export const CheckinInfo: React.FC<CheckinInfoProps> = ({
           },
         ]}
       >
-        {`${moment(visitedDateTime).format('Do MMM, hh:mm A')} • Check In`}
+        {`${moment(visitedDateTime).format('Do MMM, hh:mm A')} • ${
+          Strings.CHECKIN
+        }`}
       </Text>
       {isLoading ? (
         <ShimmerView
@@ -90,9 +92,9 @@ export const CheckinInfo: React.FC<CheckinInfoProps> = ({
               },
             ]}
           >
-            {`Lat & Long: ${Number(location?.lat)?.toFixed?.(4)}, ${Number(
-              location?.lng
-            )?.toFixed?.(4)}`}
+            {`${Strings.LAT_LONG}: ${Number(location?.lat)?.toFixed?.(
+              4
+            )}, ${Number(location?.lng)?.toFixed?.(4)}`}
           </Text>
         </View>
       )}
@@ -120,28 +122,28 @@ const getLocationValue = (locationStatus: string) => {
     case 'correct':
       return {
         font: globalStyles.ttHovesMedium12,
-        text: 'Correct Location',
+        text: Strings.CORRECT_LOCATION,
         color: colors['lightTheme'].limeGreen,
         svg: 'GreenTickXS',
       };
     case 'incorrect':
       return {
         font: globalStyles.ttHovesRegular12,
-        text: 'Check-in detected as incorrect location.',
+        text: Strings.INCORRECT_LOCATION,
         color: colors['lightTheme'].danger,
         svg: 'DangerXS',
       };
     case 'unavailable':
       return {
         font: globalStyles.ttHovesRegular12,
-        text: 'New location detected',
+        text: Strings.NEW_LOCATION_DETECTED,
         color: colors['lightTheme'].lightPurple,
         svg: 'LocationBlueXS',
       };
     default:
       return {
         font: globalStyles.ttHovesRegular12,
-        text: 'New location detected',
+        text: Strings.NEW_LOCATION_DETECTED,
         color: colors['lightTheme'].lightPurple,
         svg: 'LocationBlueXS',
       };

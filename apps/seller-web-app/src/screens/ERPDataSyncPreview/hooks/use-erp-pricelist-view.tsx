@@ -384,15 +384,21 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   }, [getPriceListsPreviewAPIResponse]);
 
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getPriceListsPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? isLastPage
-        ? 'Done'
-        : 'Next'
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : 'Skip';
+    ) {
+      if (isLastPage) {
+        return undefined;
+      } else {
+        return 'Next';
+      }
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else {
+      return 'Skip';
+    }
   }, [
     getPriceListsPreviewAPIResponse,
     erpBatchStatus,
@@ -401,15 +407,20 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   ]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getPriceListsPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? undefined
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : isLastPage
-      ? 'Done'
-      : 'Confirm & Continue';
+    ) {
+      return undefined;
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else if (isLastPage) {
+      if (erpBatchStatus === 'COMPLETED') return undefined;
+      return 'Done';
+    } else {
+      return 'Confirm & Continue';
+    }
   }, [
     getPriceListsPreviewAPIResponse,
     erpBatchStatus,

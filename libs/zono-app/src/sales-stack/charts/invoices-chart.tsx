@@ -105,7 +105,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
           width={ACTUAL_WIDTH * 0.9}
           height={ACTUAL_HEIGHT * 0.4}
           domain={{ y: [0, maxInvoice] }}
-          style={{ background: { fill: 'white' } }} // Set background to transparent
+          style={{ background: { fill: colors['lightTheme'].white } }} // Set background to transparent
         >
           <VictoryAxis
             tickValues={chartData.map((item) => item.invoice_date_range)}
@@ -136,8 +136,8 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
                 stroke: colors['lightTheme'].background,
                 strokeWidth: 1,
               },
-              axis: { stroke: 'transparent' },
-              ticks: { stroke: 'transparent' },
+              axis: { stroke: colors['lightTheme'].transparent },
+              ticks: { stroke: colors['lightTheme'].transparent },
               tickLabels: {
                 fill: colors['lightTheme'].textPrimaryGrey,
                 ...globalStyles.ttHovesMedium12,

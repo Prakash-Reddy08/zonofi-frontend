@@ -16,6 +16,6 @@ export const useScroll = () => {
   }, [handleScroll]);
 
   return {
-    showCategory
+    showCategory,
   };
 };

@@ -22,7 +22,15 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   return (
-    <View style={{ padding: 0, backgroundColor:'#ECF0F4', height:'100%', borderTopWidth:1, borderColor:'#d9d9d9'}}>
+    <View
+      style={{
+        padding: 0,
+        backgroundColor: '#ECF0F4',
+        height: '100%',
+        borderTopWidth: 1,
+        borderColor: '#d9d9d9',
+      }}
+    >
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
@@ -31,7 +39,7 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
           style={{
             overflow: 'scroll',
             maxHeight: '80vh',
-            padding:16,
+            padding: 16,
           }}
         >
           {data?.length > 0 ? (
