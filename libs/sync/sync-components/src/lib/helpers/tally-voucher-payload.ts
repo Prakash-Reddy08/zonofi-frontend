@@ -1,7 +1,8 @@
 // Gives all the alterIds within the given date range
 export const getTallyVoucherAlterIdsWithinDateRange = (
   fromDate: string,
-  toDate: string
+  toDate: string,
+  companyName?: string
 ) => {
   return `
         <ENVELOPE>
@@ -16,7 +17,11 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
                   <STATICVARIABLES>
                       <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                       <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                      <SVCURRENTCOMPANY>$$CurrentCompany</SVCURRENTCOMPANY>
+                             ${
+                               companyName
+                                 ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                                 : ''
+                             }
                   </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>
@@ -31,7 +36,10 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
       </ENVELOPE>`;
 };
 
-export const getTallyVoucherAlterIdsWithinDateRangeAfter = (maxId: string) => {
+export const getTallyVoucherAlterIdsWithinDateRangeAfter = (
+  maxId: string,
+  companyName?: string
+) => {
   return `
         <ENVELOPE>
           <HEADER>
@@ -43,7 +51,11 @@ export const getTallyVoucherAlterIdsWithinDateRangeAfter = (maxId: string) => {
           <BODY>
               <DESC>
                 <STATICVARIABLES>
-                      <SVCURRENTCOMPANY>$$CurrentCompany</SVCURRENTCOMPANY>
+                          ${
+                            companyName
+                              ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                              : ''
+                          }
                   </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>
@@ -63,7 +75,8 @@ export const getTallyVoucherAlterIdsWithinDateRangeAfter = (maxId: string) => {
 export const getTallyVouchersWithinAlterIds = (
   alterId1: string,
   alterId2: string,
-  voucherTypeNames: string[]
+  voucherTypeNames: string[],
+  companyName?: string
 ) => {
   const groupCondition = voucherTypeNames
     .map((voucherTypeName) => `$VOUCHERTYPENAME = "${voucherTypeName}"`)
@@ -80,7 +93,11 @@ export const getTallyVouchersWithinAlterIds = (
           <BODY>
               <DESC>
                 <STATICVARIABLES>
-                      <SVCURRENTCOMPANY>$$CurrentCompany</SVCURRENTCOMPANY>
+                           ${
+                             companyName
+                               ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                               : ''
+                           }
                   </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>

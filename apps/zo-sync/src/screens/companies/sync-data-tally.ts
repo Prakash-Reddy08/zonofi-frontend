@@ -236,6 +236,7 @@ export const useSyncData = () => {
         await TallyVouchersProductsCustomersAPI({
           workspaceId: pref?.userData?.workspaceId,
           config,
+          selectedCompany: selectedCompany?.name,
         });
       if (
         (!isNull(combinedXmlDataVouchersProductsCustomers) &&

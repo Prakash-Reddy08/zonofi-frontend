@@ -34,12 +34,12 @@ export const TallyCustomerAPI = async ({
   ) {
     console.log(
       'Request Payload Customers Group: ',
-      tallyCustomersGroupRequestPayload
+      tallyCustomersGroupRequestPayload(companyName)
     );
     //@ts-ignore
     customerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
-      xmlReqData: tallyCustomersGroupRequestPayload,
+      xmlReqData: tallyCustomersGroupRequestPayload(companyName),
     });
     console.log('customerGroupsResponse', customerGroupsResponse);
 
@@ -48,12 +48,15 @@ export const TallyCustomerAPI = async ({
 
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomersWithAlterId(CUSTOMER_ALTERID, companyName)
+      getTallyCustomersWithAlterId(CUSTOMER_ALTERID, companyName || '')
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomersWithAlterId(CUSTOMER_ALTERID, companyName),
+      xmlReqData: getTallyCustomersWithAlterId(
+        CUSTOMER_ALTERID,
+        companyName || ''
+      ),
       workspaceId,
     });
   } else {

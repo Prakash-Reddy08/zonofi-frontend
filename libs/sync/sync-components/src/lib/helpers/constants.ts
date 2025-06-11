@@ -276,7 +276,7 @@ export const tallyActiveCompanyRequestPayload = `
   </BODY>
 </ENVELOPE>`;
 
-export const tallyInvoicesGroupRequestPayload = `
+export const tallyInvoicesGroupRequestPayload = (companyName?: string) => `
 <ENVELOPE>
     <HEADER>
         <VERSION>1</VERSION>
@@ -288,6 +288,11 @@ export const tallyInvoicesGroupRequestPayload = `
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -330,7 +335,7 @@ export const tallyInvoicesGroupRequestPayload = `
 //     </BODY>
 // </ENVELOPE>`;
 
-export const tallyCustomersGroupRequestPayload = `
+export const tallyCustomersGroupRequestPayload = (companyName?: string) => `
 <ENVELOPE>
     <HEADER>
         <VERSION>1</VERSION>
@@ -342,6 +347,11 @@ export const tallyCustomersGroupRequestPayload = `
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>

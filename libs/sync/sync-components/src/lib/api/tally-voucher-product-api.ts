@@ -13,6 +13,7 @@ interface TallyAPIVoucherProductsProps {
   workspaceId: string;
   fromDate: string;
   toDate: string;
+  companyName?: string;
 }
 
 export const TallyAPIVoucherProducts = async ({
@@ -20,6 +21,7 @@ export const TallyAPIVoucherProducts = async ({
   hostname,
   workspaceId,
   fromDate,
+  companyName,
 }: TallyAPIVoucherProductsProps) => {
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
@@ -27,13 +29,17 @@ export const TallyAPIVoucherProducts = async ({
 
   console.log(
     'Request Payload voucherProducts(Stock Items): ',
-    getTallyVoucherProducts(newFromDate, VOUCHER_PRODUCTS_ALTERID)
+    getTallyVoucherProducts(newFromDate, VOUCHER_PRODUCTS_ALTERID, companyName)
   );
 
   //@ts-ignore
   voucherProductsResponse = await window.electron.getVoucherStockItems({
     hostname,
-    xmlReqData: getTallyVoucherProducts(newFromDate, VOUCHER_PRODUCTS_ALTERID),
+    xmlReqData: getTallyVoucherProducts(
+      newFromDate,
+      VOUCHER_PRODUCTS_ALTERID,
+      companyName
+    ),
     workspaceId,
   });
   if (voucherProductsResponse) {

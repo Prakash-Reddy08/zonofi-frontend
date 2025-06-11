@@ -397,8 +397,6 @@ export default class App {
                 result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
                   ?.VOUCHER;
 
-              // console.log('vouchers: ', vouchers);
-
               if (vouchers) {
                 // Extract all ALTERID values
                 const alterIds = vouchers.map((voucher) => {
@@ -412,21 +410,33 @@ export default class App {
                 console.log('Highest ALTERID:', maxAlterId);
 
                 const savedPreferences = loadPreferences();
-                console.log('configssss', savedPreferences);
+                const currentCompany =
+                  savedPreferences?.settings?.previousSyncCompany;
 
-                if (
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
-                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] <
-                    maxAlterId
-                ) {
-                  savePreferences({
-                    ...savedPreferences,
-                    TEMP_VOUCHERS_ALTERID: {
-                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
-                      [workspaceId]: maxAlterId,
-                    },
-                  });
+                if (currentCompany) {
+                  if (
+                    !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                    !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
+                    !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
+                      currentCompany
+                    ] ||
+                    savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
+                      currentCompany
+                    ] < maxAlterId
+                  ) {
+                    savePreferences({
+                      ...savedPreferences,
+                      TEMP_VOUCHERS_ALTERID: {
+                        ...savedPreferences.TEMP_VOUCHERS_ALTERID,
+                        [workspaceId]: {
+                          ...(savedPreferences.TEMP_VOUCHERS_ALTERID?.[
+                            workspaceId
+                          ] || {}),
+                          [currentCompany]: maxAlterId,
+                        },
+                      },
+                    });
+                  }
                 }
               }
             });
@@ -444,15 +454,14 @@ export default class App {
     const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
-      workspaceId: string
+      workspaceId: string,
+      previousSyncCompany?: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
           console.error('Error parsing XML:', err);
           return;
         }
-
-        // console.log('result: ', result);
 
         const ledgerItems =
           result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
@@ -463,26 +472,45 @@ export default class App {
             return parseInt(item?.ALTERID?.[0]?._, 10);
           });
 
-          console.log('Product - Customer ALTERID Values:', alterIds);
+          console.log('Customer ALTERID Values:', alterIds);
 
           // Find the highest ALTERID
           const latestAlterId = Math.max(...alterIds);
-          console.log('productAlterid', latestAlterId);
+          console.log('customerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
+          const currentCompany =
+            savedPreferences?.settings?.previousSyncCompany;
 
+          // Only proceed if we have a current company and it matches the previousSyncCompany
           if (
-            !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
-            !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] < latestAlterId
+            currentCompany &&
+            previousSyncCompany &&
+            currentCompany.toLowerCase() === previousSyncCompany.toLowerCase()
           ) {
-            savePreferences({
-              ...savedPreferences,
-              TEMP_CUSTOMER_ALTERID: {
-                ...savedPreferences.TEMP_CUSTOMER_ALTERID,
-                [workspaceId]: latestAlterId,
-              },
-            });
+            // Update workspace-based alter ID with nested company structure
+            if (
+              !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
+              !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
+              !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId][
+                currentCompany
+              ] ||
+              savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId][
+                currentCompany
+              ] < latestAlterId
+            ) {
+              savePreferences({
+                ...savedPreferences,
+                TEMP_CUSTOMER_ALTERID: {
+                  ...savedPreferences.TEMP_CUSTOMER_ALTERID,
+                  [workspaceId]: {
+                    ...(savedPreferences.TEMP_CUSTOMER_ALTERID?.[workspaceId] ||
+                      {}),
+                    [currentCompany]: latestAlterId,
+                  },
+                },
+              });
+            }
           }
         }
       });
@@ -491,15 +519,14 @@ export default class App {
     const getLatestAlterIdAndUpdateProduct = (
       type: string,
       data: any,
-      workspaceId: string
+      workspaceId: string,
+      previousSyncCompany?: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
           console.error('Error parsing XML:', err);
           return;
         }
-
-        // console.log('result: ', result);
 
         const stockItems =
           result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
@@ -517,19 +544,38 @@ export default class App {
           console.log('productAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
+          const currentCompany =
+            savedPreferences?.settings?.previousSyncCompany;
 
+          // Only proceed if we have a current company and it matches the previousSyncCompany
           if (
-            !savedPreferences?.TEMP_PRODUCT_ALTERID ||
-            !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] < latestAlterId
+            currentCompany &&
+            previousSyncCompany &&
+            currentCompany.toLowerCase() === previousSyncCompany.toLowerCase()
           ) {
-            savePreferences({
-              ...savedPreferences,
-              TEMP_PRODUCT_ALTERID: {
-                ...savedPreferences.TEMP_PRODUCT_ALTERID,
-                [workspaceId]: latestAlterId,
-              },
-            });
+            // Update workspace-based alter ID with nested company structure
+            if (
+              !savedPreferences?.TEMP_PRODUCT_ALTERID ||
+              !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] ||
+              !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId][
+                currentCompany
+              ] ||
+              savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId][
+                currentCompany
+              ] < latestAlterId
+            ) {
+              savePreferences({
+                ...savedPreferences,
+                TEMP_PRODUCT_ALTERID: {
+                  ...savedPreferences.TEMP_PRODUCT_ALTERID,
+                  [workspaceId]: {
+                    ...(savedPreferences.TEMP_PRODUCT_ALTERID?.[workspaceId] ||
+                      {}),
+                    [currentCompany]: latestAlterId,
+                  },
+                },
+              });
+            }
           }
         }
       });
@@ -596,12 +642,14 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
+          const savedPreferences = loadPreferences();
 
           if (response?.data) {
             getLatestAlterIdAndUpdateCustomer(
               'LEDGER',
               response?.data,
-              workspaceId
+              workspaceId,
+              savedPreferences?.settings?.previousSyncCompany
             );
             return response?.data;
           }
@@ -627,12 +675,14 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
+          const savedPreferences = loadPreferences();
 
           if (response?.data) {
             getLatestAlterIdAndUpdateProduct(
               'STOCKITEM',
               response?.data,
-              workspaceId
+              workspaceId,
+              savedPreferences?.settings?.previousSyncCompany
             );
             return response?.data;
           }
@@ -652,29 +702,73 @@ export default class App {
           return;
         }
         try {
-          console.log('calling getVoucherStockItems');
-          const response = await axios.post(hostname, xmlReqData, {
-            headers: {
-              'Content-Type': 'application/xml',
-            },
-          });
-
-          if (response?.data) {
-            getLatestAlterIdAndUpdateVoucherProduct(
-              'STOCKITEM',
-              response?.data,
-              workspaceId
-            );
-            return response?.data;
-          }
-
-          return null;
+          const response = await axios.post(hostname, xmlReqData);
+          const savedPreferences = loadPreferences();
+          getLatestAlterIdAndUpdateVoucherProduct(
+            response?.data,
+            workspaceId,
+            savedPreferences?.settings?.previousSyncCompany
+          );
+          return response.data;
         } catch (error) {
-          console.error('Error fetching stockitem data from Tally:', error);
-          return error;
+          console.error('Error in getVoucherStockItems:', error);
+          throw error;
         }
       }
     );
+
+    const getLatestAlterIdAndUpdateVoucherCustomers = (
+      response: any,
+      workspaceId: string,
+      previousSyncCompany?: string
+    ) => {
+      try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(response, 'text/xml');
+        const voucherCustomers = xmlDoc.getElementsByTagName('LEDGER');
+        let maxAlterId = '0';
+
+        for (let i = 0; i < voucherCustomers.length; i++) {
+          const alterId =
+            voucherCustomers[i].getElementsByTagName('ALTERID')[0]?.textContent;
+          if (alterId && alterId > maxAlterId) {
+            maxAlterId = alterId;
+          }
+        }
+
+        if (maxAlterId !== '0') {
+          const savedPreferences = loadPreferences();
+          const currentCompany = savedPreferences?.settings?.selectedCompany;
+
+          if (currentCompany === previousSyncCompany) {
+            if (!savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID) {
+              savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID = {};
+            }
+            if (
+              !savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId]
+            ) {
+              savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] =
+                {};
+            }
+            savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
+              currentCompany
+            ] = maxAlterId;
+            savePreferences(savedPreferences);
+            console.log(
+              'Saved temporary voucher customer alter ID:',
+              maxAlterId,
+              'for company:',
+              currentCompany
+            );
+          }
+        }
+      } catch (error) {
+        console.error(
+          'Error in getLatestAlterIdAndUpdateVoucherCustomers:',
+          error
+        );
+      }
+    };
 
     ipcMain.handle(
       'getTallyVoucherCustomers',
@@ -691,72 +785,64 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdateVoucherCustomers(
-              'LEDGER',
-              response?.data,
-              workspaceId
-            );
-            return response?.data;
-          }
+            const savedPreferences = loadPreferences();
+            const currentCompany = savedPreferences?.settings?.selectedCompany;
+            const previousSyncCompany =
+              savedPreferences?.settings?.previousSyncCompany;
 
+            console.log(
+              'Processing voucher customer response for company:',
+              currentCompany
+            );
+            console.log('Previous sync company:', previousSyncCompany);
+
+            if (currentCompany === previousSyncCompany) {
+              const parser = new DOMParser();
+              const xmlDoc = parser.parseFromString(response.data, 'text/xml');
+              const voucherCustomers = xmlDoc.getElementsByTagName('LEDGER');
+              let maxAlterId = '0';
+
+              for (let i = 0; i < voucherCustomers.length; i++) {
+                const alterId =
+                  voucherCustomers[i].getElementsByTagName('ALTERID')[0]
+                    ?.textContent;
+                if (alterId && alterId > maxAlterId) {
+                  maxAlterId = alterId;
+                }
+              }
+
+              if (maxAlterId !== '0') {
+                if (!savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID) {
+                  savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID = {};
+                }
+                if (
+                  !savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId]
+                ) {
+                  savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[
+                    workspaceId
+                  ] = {};
+                }
+                savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
+                  currentCompany
+                ] = maxAlterId;
+                savePreferences(savedPreferences);
+                console.log(
+                  'Saved temporary voucher customer alter ID:',
+                  maxAlterId,
+                  'for company:',
+                  currentCompany
+                );
+              }
+            }
+            return response.data;
+          }
           return null;
         } catch (error) {
-          console.error(
-            'Error fetching voucher customer data from Tally:',
-            error
-          );
+          console.error('Error in getTallyVoucherCustomers:', error);
           return error;
         }
       }
     );
-
-    const getLatestAlterIdAndUpdateVoucherCustomers = (
-      type: string,
-      data: any,
-      workspaceId: string
-    ) => {
-      parser.parseString(data, (err, result) => {
-        if (err) {
-          console.error('Error parsing XML:', err);
-          return;
-        }
-
-        // console.log('result: ', result);
-
-        const voucherCustomers =
-          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
-
-        if (voucherCustomers) {
-          // Extract all ALTERID values and convert to numbers
-          const alterIds = voucherCustomers?.map((item) => {
-            return parseInt(item?.ALTERID?.[0]?._, 10);
-          });
-
-          console.log('Product - Customer ALTERID Values:', alterIds);
-
-          // Find the highest ALTERID
-          const latestAlterId = Math.max(...alterIds);
-          console.log('voucherCustomers', latestAlterId);
-
-          const savedPreferences = loadPreferences();
-
-          if (
-            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID ||
-            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] <
-              latestAlterId
-          ) {
-            savePreferences({
-              ...savedPreferences,
-              TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
-                ...savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
-                [workspaceId]: latestAlterId,
-              },
-            });
-          }
-        }
-      });
-    };
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -1420,73 +1506,166 @@ export default class App {
       return true;
     });
 
-    ipcMain.handle('setAlterId1', (event, { workspaceId }) => {
-      console.log('called setAlterId');
-      const savedPreferences = loadPreferences();
+    ipcMain.handle(
+      'setAlterId1',
+      (event, { workspaceId, previousSyncCompany }) => {
+        console.log('called setAlterId1 with:', {
+          workspaceId,
+          previousSyncCompany,
+        });
+        const savedPreferences = loadPreferences();
+        const currentCompany = savedPreferences?.settings?.previousSyncCompany;
 
-      console.log('savedPreferences: ', savedPreferences);
-
-      if (
-        savedPreferences?.TEMP_PRODUCT_ALTERID &&
-        savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId]
-      ) {
+        console.log('Current company:', currentCompany);
+        console.log('Previous sync company:', previousSyncCompany);
         console.log(
-          'savedPreferences?.TEMP_PRODUCT_ALTERID: ',
+          'TEMP_PRODUCT_ALTERID:',
           savedPreferences?.TEMP_PRODUCT_ALTERID
         );
-        savePreferences({
-          ...savedPreferences,
-          PRODUCT_ALTERID: {
-            ...savedPreferences.PRODUCT_ALTERID,
-            [workspaceId]: savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId],
-          },
-        });
+
+        if (savedPreferences?.TEMP_PRODUCT_ALTERID?.[workspaceId]) {
+          console.log('Found temporary alter ID for workspace:', workspaceId);
+
+          const companyAlterId =
+            savedPreferences.TEMP_PRODUCT_ALTERID[workspaceId][currentCompany];
+
+          if (companyAlterId) {
+            console.log('Found company-specific alter ID:', companyAlterId);
+
+            savePreferences({
+              ...savedPreferences,
+              PRODUCT_ALTERID: {
+                ...savedPreferences.PRODUCT_ALTERID,
+                [workspaceId]: {
+                  ...(savedPreferences.PRODUCT_ALTERID?.[workspaceId] || {}),
+                  [currentCompany]: companyAlterId,
+                },
+              },
+            });
+
+            console.log('Successfully saved PRODUCT_ALTERID');
+          } else {
+            console.log(
+              'No company-specific alter ID found for:',
+              currentCompany
+            );
+          }
+        } else {
+          console.log(
+            'No temporary alter ID found for workspace:',
+            workspaceId
+          );
+        }
       }
-    });
-    ipcMain.handle('setAlterId2', (event, { workspaceId }) => {
-      console.log('called setAlterId');
-      const savedPreferences = loadPreferences();
-      if (
-        savedPreferences?.TEMP_VOUCHERS_ALTERID &&
-        savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId]
-      ) {
+    );
+    ipcMain.handle(
+      'setAlterId2',
+      (event, { workspaceId, previousSyncCompany }) => {
+        console.log('called setAlterId2 with:', {
+          workspaceId,
+          previousSyncCompany,
+        });
+        const savedPreferences = loadPreferences();
+        const currentCompany = savedPreferences?.settings?.previousSyncCompany;
+
+        console.log('Current company:', currentCompany);
+        console.log('Previous sync company:', previousSyncCompany);
         console.log(
-          'savedPreferences?.TEMP_VOUCHERS_ALTERID: ',
+          'TEMP_VOUCHERS_ALTERID:',
           savedPreferences?.TEMP_VOUCHERS_ALTERID
         );
-        savePreferences({
-          ...savedPreferences,
-          VOUCHERS_ALTERID: {
-            ...savedPreferences.VOUCHERS_ALTERID,
-            [workspaceId]: savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId],
-          },
-        });
+
+        if (savedPreferences?.TEMP_VOUCHERS_ALTERID?.[workspaceId]) {
+          console.log('Found temporary alter ID for workspace:', workspaceId);
+
+          const companyAlterId =
+            savedPreferences.TEMP_VOUCHERS_ALTERID[workspaceId][currentCompany];
+
+          if (companyAlterId) {
+            console.log('Found company-specific alter ID:', companyAlterId);
+
+            savePreferences({
+              ...savedPreferences,
+              VOUCHERS_ALTERID: {
+                ...savedPreferences.VOUCHERS_ALTERID,
+                [workspaceId]: {
+                  ...(savedPreferences.VOUCHERS_ALTERID?.[workspaceId] || {}),
+                  [currentCompany]: companyAlterId,
+                },
+              },
+            });
+
+            console.log('Successfully saved VOUCHERS_ALTERID');
+          } else {
+            console.log(
+              'No company-specific alter ID found for:',
+              currentCompany
+            );
+          }
+        } else {
+          console.log(
+            'No temporary alter ID found for workspace:',
+            workspaceId
+          );
+        }
       }
-    });
+    );
 
-    ipcMain.handle('setAlterId3', (event, { workspaceId }) => {
-      console.log('called setAlterId');
-      const savedPreferences = loadPreferences();
+    ipcMain.handle(
+      'setAlterId3',
+      (event, { workspaceId, previousSyncCompany }) => {
+        console.log('called setAlterId3 with:', {
+          workspaceId,
+          previousSyncCompany,
+        });
+        const savedPreferences = loadPreferences();
+        const currentCompany = savedPreferences?.settings?.previousSyncCompany;
 
-      console.log('savedPreferences: ', savedPreferences);
-
-      if (
-        savedPreferences?.TEMP_CUSTOMER_ALTERID &&
-        savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId]
-      ) {
+        console.log('Current company:', currentCompany);
+        console.log('Previous sync company:', previousSyncCompany);
         console.log(
-          'savedPreferences?.TEMP_CUSTOMER_ALTERID: ',
+          'TEMP_CUSTOMER_ALTERID:',
           savedPreferences?.TEMP_CUSTOMER_ALTERID
         );
-        savePreferences({
-          ...savedPreferences,
-          CUSTOMER_ALTERID: {
-            ...savedPreferences.CUSTOMER_ALTERID,
-            [workspaceId]: savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId],
-          },
-        });
+
+        // Check if we have any temporary alter ID to save
+        if (savedPreferences?.TEMP_CUSTOMER_ALTERID?.[workspaceId]) {
+          console.log('Found temporary alter ID for workspace:', workspaceId);
+
+          // Get the company-specific alter ID if it exists
+          const companyAlterId =
+            savedPreferences.TEMP_CUSTOMER_ALTERID[workspaceId][currentCompany];
+
+          if (companyAlterId) {
+            console.log('Found company-specific alter ID:', companyAlterId);
+
+            // Save to permanent storage
+            savePreferences({
+              ...savedPreferences,
+              CUSTOMER_ALTERID: {
+                ...savedPreferences.CUSTOMER_ALTERID,
+                [workspaceId]: {
+                  ...(savedPreferences.CUSTOMER_ALTERID?.[workspaceId] || {}),
+                  [currentCompany]: companyAlterId,
+                },
+              },
+            });
+
+            console.log('Successfully saved CUSTOMER_ALTERID');
+          } else {
+            console.log(
+              'No company-specific alter ID found for:',
+              currentCompany
+            );
+          }
+        } else {
+          console.log(
+            'No temporary alter ID found for workspace:',
+            workspaceId
+          );
+        }
       }
-    });
+    );
 
     ipcMain.handle('setAlterId4', (event, { workspaceId }) => {
       console.log('called setAlterId4');
