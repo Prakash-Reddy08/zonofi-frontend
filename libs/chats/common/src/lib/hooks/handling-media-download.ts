@@ -39,9 +39,9 @@ export const useHandleMediaDownload = ({
     //     .then(({ url }) => onSuccess(url, action))
     //     .catch((error) => onError(error));
     // }
-    else if (link) {
-      onSuccess(link, action);
-    }
+    // else if (link) {
+    //   onSuccess(link, action);
+    // }
   };
 
   return {
