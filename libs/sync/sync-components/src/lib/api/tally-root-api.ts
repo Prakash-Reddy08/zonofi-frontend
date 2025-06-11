@@ -245,8 +245,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
 
-  const VOUCHERS_CUSTOMERS_ALTERID =
-    preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[selectedCompany];
+  const VOUCHER_CUSTOMERS_ALTERID =
+    preferences?.VOUCHER_CUSTOMERS_ALTERID?.[workspaceId]?.[selectedCompany];
   const VOUCHER_PRODUCTS_ALTERID =
     preferences?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId]?.[selectedCompany];
 
@@ -268,7 +268,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
     // Fetch Voucher Customers
     if (preferences?.settings?.isVoucherCustomerMaster) {
       const voucherCustomerData = await TallyVoucherCustomersAPI({
-        VOUCHERS_CUSTOMERS_ALTERID,
+        VOUCHER_CUSTOMERS_ALTERID,
         hostname,
         workspaceId: preferences?.userData?.workspaceId,
         fromDate: voucherCustomerStartDate,

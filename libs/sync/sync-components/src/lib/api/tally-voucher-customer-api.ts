@@ -7,7 +7,7 @@ import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
 import moment from 'moment';
 import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
 interface TallyVoucherCustomersAPIProps {
-  VOUCHERS_CUSTOMERS_ALTERID: string;
+  VOUCHER_CUSTOMERS_ALTERID: string;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -16,7 +16,7 @@ interface TallyVoucherCustomersAPIProps {
 }
 
 export const TallyVoucherCustomersAPI = async ({
-  VOUCHERS_CUSTOMERS_ALTERID,
+  VOUCHER_CUSTOMERS_ALTERID,
   hostname,
   workspaceId,
   fromDate,
@@ -47,7 +47,7 @@ export const TallyVoucherCustomersAPI = async ({
       'Request Payload VoucherCustomers(Ledger): ',
       getTallyVoucherCustomer(
         newFromDate,
-        VOUCHERS_CUSTOMERS_ALTERID,
+        VOUCHER_CUSTOMERS_ALTERID,
         companyName
       )
     );
@@ -57,7 +57,7 @@ export const TallyVoucherCustomersAPI = async ({
       hostname,
       xmlReqData: getTallyVoucherCustomer(
         newFromDate,
-        VOUCHERS_CUSTOMERS_ALTERID,
+        VOUCHER_CUSTOMERS_ALTERID,
         companyName
       ),
       workspaceId,
