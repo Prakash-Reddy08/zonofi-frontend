@@ -1,8 +1,5 @@
 import {
-  getActiveChecklistItemIndex,
-  getChecklistSidebarCompletionStatus,
   getTourDataFromFirbase,
-  getUserId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
@@ -11,7 +8,6 @@ export const useChecklistCards = () => {
   const [completionStatus, setCompletionStatus] = useState<any>({});
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
-  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const toKebabCase = (str) => {
     return str
