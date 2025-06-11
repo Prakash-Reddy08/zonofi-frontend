@@ -1,14 +1,23 @@
-export interface AgentSettingsRequest extends Partial<AgentSettings> {
+export interface AgentSettingsGetRequest {
+  sellerWorkspaceId: string;
+  includeTasks?: boolean;
+  includeGuidance?: boolean;
+}
+
+export interface AgentSettingsUpdateRequest extends Partial<AgentSettings> {
   sellerWorkspaceId: string;
 }
 
-export interface AgentSettings {
+export interface AgentSettingsResponse extends Partial<AgentSettings> {
   id: string;
-  isBotEnabled: boolean;
   workspaceId: string;
-  settings: null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AgentSettings {
+  isBotEnabled: boolean;
+  tasks: AgentTasks[];
 }
 
 export enum AgentTasksEnum {
@@ -18,7 +27,7 @@ export enum AgentTasksEnum {
   PAYMENT = 'list_payments',
   INVOICE = 'list_invoices',
   DISPATCH = 'list_dispatches',
-  BALANCE = 'party_account_bool_balance',
+  BALANCE = 'party_account_book_balance',
   SCHEMES = 'list_schemes',
   ACCOUNT = 'account_details',
 }
@@ -35,4 +44,9 @@ export enum AgentGuidanceEnum {
   ACCOUNT = 'account_details',
   COMMUNICATION_STYLE = 'communication_style',
   HANDOVER_ESCALATION = 'handover_escalation',
+}
+
+export interface AgentTasks {
+  id: AgentTasksEnum;
+  enabled: boolean;
 }

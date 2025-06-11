@@ -32,7 +32,8 @@ export const IdentificationConfirmationModal: React.FC<
       body: {
         inviteId: customerId,
         phone: customerDetails?.telephone || '',
-        customerDetails: { isArchive: true },
+        isArchive: true,
+        customerDetails: {},
       },
     });
   };

@@ -1,28 +1,6 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { lazy } from 'react';
 
-const AppsSubscriptionLayout = lazy(() =>
-  import('../../../screens').then((m) => ({
-    default: m.AppsSubscriptionLayout,
-  }))
-);
-const CreateHierarchyLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.CreateHierarchyLayout }))
-);
-const HierarchyListLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.HierarchyListLayout }))
-);
-const HierarchyGroupLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.HierarchyGroupLayout }))
-);
-const CreateGroupsLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.CreateGroupsLayout }))
-);
-const HierarchySegmentationLayout = lazy(() =>
-  import('../../../screens').then((m) => ({
-    default: m.HierarchySegmentationLayout,
-  }))
-);
 const UploadedBulkFileView = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.UploadedBulkFileView }))
 );
@@ -67,36 +45,6 @@ const SurveyCreateScreen = lazy(() =>
 );
 
 const nonDistrubutorRoutes = [
-  {
-    value: ALL_ROUTES.CONFIGURATIONS.path,
-    element: AppsSubscriptionLayout,
-    permissions: ALL_ROUTES.CONFIGURATIONS.permissions,
-  },
-  {
-    value: ALL_ROUTES.HIERARCHY_CREATE.path,
-    element: CreateHierarchyLayout,
-    permissions: ALL_ROUTES.HIERARCHY_CREATE.permissions,
-  },
-  {
-    value: ALL_ROUTES.HIERARCHY_LIST.path,
-    element: HierarchyListLayout,
-    permissions: ALL_ROUTES.HIERARCHY_LIST.permissions,
-  },
-  {
-    value: ALL_ROUTES.HIERARCHY_GROUP.path,
-    element: HierarchyGroupLayout,
-    permissions: ALL_ROUTES.HIERARCHY_GROUP.permissions,
-  },
-  {
-    value: ALL_ROUTES.HIERARCHY_GROUP_CREATE.path,
-    element: CreateGroupsLayout,
-    permissions: ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions,
-  },
-  {
-    value: ALL_ROUTES.HIERARCHY_SEGMENTATION.path,
-    element: HierarchySegmentationLayout,
-    permissions: ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions,
-  },
   {
     value: ALL_ROUTES.BULK_IMPORT_DETAILS.path,
     element: UploadedBulkFileView,

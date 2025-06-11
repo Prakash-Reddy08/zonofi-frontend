@@ -1031,6 +1031,7 @@ export interface CreateCustomerRequest {
   location?: number[];
   priceListCode?: string;
   customAttributes?: Record<string, string | string[] | number>;
+  isArchive?: boolean;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1063,7 +1064,6 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
-  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {
