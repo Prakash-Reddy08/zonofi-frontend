@@ -123,7 +123,10 @@ export const Companies: React.FC = () => {
                       : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                   }
                 >
-                  <button onClick={() => SyncData(true)} disabled={Syncing}>
+                  <button
+                    onClick={() => SyncData(true, false, companiesList[0])}
+                    disabled={Syncing}
+                  >
                     {Syncing ? 'Syncing...' : 'Import Data'}
                   </button>
                 </ToolTip>
@@ -263,6 +266,15 @@ export const Companies: React.FC = () => {
                       </div>
                     )}
 
+                    <div className="status-arrows">
+                      <span className="arrow up">↑</span>
+                      <span
+                        className="arrow down"
+                        onClick={() => SyncData(true, false, company)}
+                      >
+                        ↓
+                      </span>
+                    </div>
                     <div
                       className={`status_sec ${
                         company.status === 'Connected' && companyInfo

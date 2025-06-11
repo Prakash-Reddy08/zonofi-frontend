@@ -49,7 +49,11 @@ export const useSyncData = () => {
   const config = useAppSelector(getSettingsPreference);
   const navigate = useNavigate();
 
-  const SyncData = async (isManual?: boolean, skipCompanyCheck?: boolean) => {
+  const SyncData = async (
+    isManual?: boolean,
+    skipCompanyCheck?: boolean,
+    selectedCompany?: any
+  ) => {
     console.log(
       `SyncData called at ${moment
         .tz('Asia/Kolkata')
@@ -97,14 +101,19 @@ export const useSyncData = () => {
         },
       });
       // @ts-ignore
+      await window.electron?.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          currentSyncCompany: selectedCompany?.name,
+        },
+      });
+      // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      if (
-        !skipCompanyCheck &&
-        prefs?.settings?.companyGuidPrev &&
-        prefs?.settings?.companyGuidPrev !== ''
-      ) {
+      if (!skipCompanyCheck) {
         const isDifferentCompany =
-          prefs?.settings?.companyGuidPrev !== activeCompanyGUID;
+          prefs?.settings?.currentSyncCompany !==
+          prefs?.settings?.previousSyncCompany;
 
         if (isDifferentCompany) {
           console.log('isManual', isManual);
@@ -121,6 +130,14 @@ export const useSyncData = () => {
           return;
         }
       }
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          previousSyncCompany: selectedCompany?.name,
+        },
+      });
 
       if (pref?.settings?.isInvoicedDocuments) {
         await fetchAndUploadLocalFiles('INVOICE_INBOUND');
@@ -131,6 +148,7 @@ export const useSyncData = () => {
         await TallyAPIProductsCustomers({
           workspaceId: pref?.userData?.workspaceId,
           config,
+          selectedCompany: selectedCompany?.name,
         });
 
       if (
@@ -271,6 +289,7 @@ export const useSyncData = () => {
       const combinedXmlDataVouchers = await TallyAPIVouchers({
         workspaceId: pref?.userData?.workspaceId,
         config,
+        selectedCompany: selectedCompany?.name,
         uploadVoucherDataCallback,
       });
 
@@ -283,6 +302,7 @@ export const useSyncData = () => {
           ...latestPref?.settings,
           companyGuidPrev: activeCompanyGUID,
           companyNamePrev: activeCompanyName,
+          previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
         },
       });
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
@@ -297,7 +317,11 @@ export const useSyncData = () => {
 
   //SyncOrder functional logic
 
-  const SyncOrder = async (isManual?: boolean, skipCompanyCheck?: boolean) => {
+  const SyncOrder = async (
+    isManual?: boolean,
+    skipCompanyCheck?: boolean,
+    selectedCompany?: any
+  ) => {
     console.log(
       `SyncOrder called at ${moment
         .tz('Asia/Kolkata')
@@ -426,7 +450,10 @@ export const useSyncData = () => {
 
       for (const order of response) {
         if (order.state === 'Cancelled') {
-          const xmlRequestData = getTallySalesOrderVoucher(order?.date);
+          const xmlRequestData = getTallySalesOrderVoucher(
+            order?.date,
+            selectedCompany?.name
+          );
 
           // @ts-ignore
           const tallyResponse = await window.electron.getTallySalesOrderVoucher(
@@ -454,7 +481,10 @@ export const useSyncData = () => {
       }));
 
       for (const order of updatedJson) {
-        const xmlRequest = getTallySalesOrderInsert([order]);
+        const xmlRequest = getTallySalesOrderInsert(
+          [order],
+          selectedCompany?.name
+        );
         console.log('xmlRequest', xmlRequest);
         if (!xmlRequest) continue;
         try {
@@ -523,6 +553,7 @@ export const useSyncData = () => {
           ...latestPref?.settings,
           companyGuidPrev: activeCompanyGUID,
           companyNamePrev: activeCompanyName,
+          previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
         },
       });
 

@@ -24,6 +24,7 @@ export const useCompanies = () => {
   const [Refreshing, setRefreshing] = useState(false);
   const [companyInfo, setCompanyInfo] = useState(false);
   const [previousGuid, setPreviousGuid] = useState('');
+  const [selectedCompany, setSelectedCompany] = useState<any>(null);
   const [showSyncConfirmation, setShowSyncConfirmation] = useState({
     open: false,
     type: 'order',
@@ -164,6 +165,15 @@ export const useCompanies = () => {
         });
 
         setCompaniesList(updatedCompanies);
+
+        // Set the selected company to the active company if available
+        const activeCompany = updatedCompanies.find(
+          (company) => company.status === 'Connected'
+        );
+        if (activeCompany) {
+          setSelectedCompany(activeCompany);
+        }
+
         setRefreshing(false);
       } catch (error) {
         // @ts-ignore
@@ -202,11 +212,14 @@ export const useCompanies = () => {
     isOnline,
     Refreshing,
     companiesList,
+    setCompaniesList,
     showSyncConfirmation,
     setShowSyncConfirmation,
     companyInfo,
     previousGuid,
     config,
     matchedCompanyName,
+    selectedCompany,
+    setSelectedCompany,
   };
 };

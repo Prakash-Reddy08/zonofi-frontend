@@ -271,6 +271,26 @@
             align-items: center;
             gap: 10px;
             border-radius: 50px;
+            .status-arrows {
+              display: flex;
+              flex-direction: column;
+              margin-right: 12px;
+
+              .arrow {
+                font-size: 12px;
+                line-height: 1;
+                color: #666;
+                cursor: pointer;
+
+                &:hover {
+                  color: #1890ff;
+                }
+
+                &.up {
+                  margin-bottom: 2px;
+                }
+              }
+            }
           }
           .statusicon {
             width: 8px;
@@ -308,6 +328,26 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            .status-arrows {
+              display: flex;
+              flex-direction: column;
+              margin-right: 12px;
+
+              .arrow {
+                font-size: 12px;
+                line-height: 1;
+                color: #666;
+                cursor: pointer;
+
+                &:hover {
+                  color: #1890ff;
+                }
+
+                &.up {
+                  margin-bottom: 2px;
+                }
+              }
+            }
           }
           .statusicon {
             width: 8px;

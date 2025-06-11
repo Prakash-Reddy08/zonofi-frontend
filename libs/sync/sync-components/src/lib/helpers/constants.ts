@@ -55,7 +55,10 @@ export function getTallyStockitemRequestPayload(alterId: string): string {
     </ENVELOPE>`;
 }
 
-export function getTallyCustomerRequestPayload(alterId: string): string {
+export function getTallyCustomerRequestPayload(
+  alterId: string,
+  companyName?: string
+): string {
   return `
     <ENVELOPE>
         <HEADER>
@@ -68,6 +71,11 @@ export function getTallyCustomerRequestPayload(alterId: string): string {
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -150,7 +158,8 @@ export function getCustomStockItemPayload(
 
 export function getCustomerDataPayload(
   fromDate: string,
-  toDate: string
+  toDate: string,
+  companyName?: string
 ): string {
   return `
     <ENVELOPE>
@@ -166,6 +175,11 @@ export function getCustomerDataPayload(
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -341,7 +355,10 @@ export const tallyCustomersGroupRequestPayload = `
     </BODY>
 </ENVELOPE>`;
 
-export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
+export const getTallySalesOrderInsert = (
+  orders: GetSalesOrderResponse[],
+  companyName: string
+) => {
   const escapeXml = (str: string) => {
     return str
       .replace(/&/g, '&amp;')
@@ -439,7 +456,10 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
             `;
 };
 
-export const getTallySalesOrderVoucher = (date: string) => {
+export const getTallySalesOrderVoucher = (
+  date: string,
+  companyName: string
+) => {
   return `
           <ENVELOPE>
     <HEADER>
