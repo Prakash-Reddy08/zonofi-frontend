@@ -140,7 +140,7 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
           globalStyles.pH20,
           globalStyles.pV16,
           globalStyles.bottomBorderR16,
-          { backgroundColor: '#00445D' },
+          { backgroundColor: colors['lightTheme'].midnightGreen },
         ]}
       >
         {isTeamMemberPresent && (

@@ -79,14 +79,14 @@ export const LedgerScreen: React.FC<
       <View style={[globalStyles.mV2]}>
         <LedgerSummary />
       </View>
-      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
+      <View style={[globalStyles.mB8, globalStyles.pH12]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {Strings.Transactions}
+          {Strings.TRANSACTIONS}
         </Text>
       </View>
       <SearchFilterHeader

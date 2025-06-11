@@ -4,7 +4,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Icon from 'react-native-easy-icon';
 import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select.scss';
-import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
 import { Theme } from '@mui/system';
@@ -192,8 +192,9 @@ export function ZoSelect(props: SingleSelectProps) {
     customMenuItemStyles,
     renderValue,
     titleClassName,
+    fontSize,
   } = props;
-  const { theme } = useContext(ThemeContext);
+
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);
@@ -234,12 +235,18 @@ export function ZoSelect(props: SingleSelectProps) {
   return (
     <div
       className="zo-select-container font-regular"
-      style={{ ...customZoContainerStyle, width: '100%' }}
+      style={{ width: '100%', ...customZoContainerStyle }}
     >
       {title && (
         <span
-          className={titleClassName ? `${titleClassName}` : `select_title ${val ? 'active' : ''}`}
-          style={{ color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined }}
+          className={
+            titleClassName
+              ? `${titleClassName}`
+              : `select_title ${val ? 'active' : ''}`
+          }
+          style={{
+            color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined,
+          }}
         >
           {title}
           {required && <span className="select_asterisk">*</span>}
@@ -273,19 +280,29 @@ export function ZoSelect(props: SingleSelectProps) {
           renderValue
             ? renderValue
             : (selected) => {
-              if (!selected) {
+                if (!selected) {
+                  return (
+                    <span
+                      style={{
+                        color: '#bfbfbf',
+                        ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                      }}
+                    >
+                      {placeholder}
+                    </span>
+                  );
+                }
                 return (
-                  <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
-                    {placeholder}
+                  <span
+                    style={{
+                      color: '#000',
+                      ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                    }}
+                  >
+                    {selected}
                   </span>
                 );
               }
-              return (
-                <span style={{ color: '#000', fontSize: '16px' }}>
-                  {selected}
-                </span>
-              );
-            }
         }
         displayEmpty
         onOpen={handleOpen} // Trigger open state
@@ -334,11 +351,11 @@ export function ZoSelect(props: SingleSelectProps) {
                   style={
                     option?.icon
                       ? {
-                        display: 'flex',
-                        justifyContent: 'center',
-                        width: '28px',
-                        alignItems: 'flex-start',
-                      }
+                          display: 'flex',
+                          justifyContent: 'center',
+                          width: '28px',
+                          alignItems: 'flex-start',
+                        }
                       : {}
                   }
                 >
@@ -387,7 +404,10 @@ export function ZoSelect(props: SingleSelectProps) {
                   >
                     <span
                       className="font-regular"
-                      style={{ fontSize: '14px', lineHeight: '20px' }}
+                      style={{
+                        ...(fontSize ? { fontSize } : { fontSize: '14px' }),
+                        lineHeight: '20px',
+                      }}
                     >
                       {option?.value}
                     </span>

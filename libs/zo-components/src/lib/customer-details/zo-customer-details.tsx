@@ -6,7 +6,12 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import BlockIcon from '@mui/icons-material/Block'; // For WhatsApp disabled
 import { ZoAvatar, AvatarSizeVariants } from '../avatar/zo-avatar';
 import './zo-customer-details.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomBeacon, SHARED_SVGS } from '@zonofi/shared';
+import {
+  getActiveTourTooltipIndex,
+  getIsTourActive,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export interface CustomerDetails {
   id: string;
@@ -23,6 +28,8 @@ export interface CustomerDetails {
 interface ZoCustomerDetailsProps {
   customer: CustomerDetails;
   onClick?: () => void;
+  index?: number;
+  wrapperStyles?: React.CSSProperties;
 }
 
 // const customers: CustomerDetails[] = [
@@ -139,13 +146,17 @@ function capitalizeWords(text: string): string {
 export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
   customer,
   onClick,
+  index = 0,
+  wrapperStyles,
 }) => {
-
   const companyNameRef = useRef<HTMLDivElement | null>(null);
   const [isOverflowed, setIsOverflowed] = useState(false);
 
   const customerNameRef = useRef<HTMLDivElement>(null);
   const [isCustomerNameEllipsed, setIsCustomerNameEllipsed] = useState(false);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
 
   useEffect(() => {
     const el = companyNameRef.current;
@@ -157,7 +168,8 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
   useEffect(() => {
     if (customerNameRef.current) {
       const isEllipsed =
-        customerNameRef.current.scrollWidth > customerNameRef.current.clientWidth;
+        customerNameRef.current.scrollWidth >
+        customerNameRef.current.clientWidth;
       setIsCustomerNameEllipsed(isEllipsed);
     }
   }, [customer.customerName]);
@@ -183,10 +195,10 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
     </div>
   );
 
-
   return (
-    <div className="customer-details_sec font-regular">
-      <div className="customer_informaion"
+    <div className="customer-details_sec font-regular" style={wrapperStyles}>
+      <div
+        className="customer_informaion"
         onClick={handleAvatarOrNameClick}
         style={{ cursor: 'pointer' }}
       >
@@ -219,7 +231,8 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
               </div> */}
 
             {isOverflowed ? (
-              <Tooltip title={companyNameContent}
+              <Tooltip
+                title={companyNameContent}
                 componentsProps={{
                   tooltip: {
                     sx: {
@@ -227,7 +240,8 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                       padding: '5px 10px',
                     },
                   },
-                }}>
+                }}
+              >
                 {companyNameElement}
               </Tooltip>
             ) : (
@@ -235,8 +249,12 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
             )}
 
             <div className="icon_section">
-              <span title={customer.isLocked ? 'Locked' : 'Unlocked'}
-                className={`status-wrapper ${customer.isLocked ? 'locked' : 'unlocked'}`}>
+              <span
+                title={customer.isLocked ? 'Locked' : 'Unlocked'}
+                className={`status-wrapper ${
+                  customer.isLocked ? 'locked' : 'unlocked'
+                }`}
+              >
                 <span className="icon">
                   <img
                     src={
@@ -283,18 +301,12 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                   },
                 }}
               >
-                <div
-                  className="customer_name"
-                  ref={customerNameRef}
-                >
+                <div className="customer_name" ref={customerNameRef}>
                   {customer.customerName}
                 </div>
               </Tooltip>
             ) : (
-              <div
-                className="customer_name"
-                ref={customerNameRef}
-              >
+              <div className="customer_name" ref={customerNameRef}>
                 {customer.customerName}
               </div>
             )}
@@ -303,6 +315,9 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
           </div>
         </div>
       </div>
+      {isTourActive && activeTourTooltipIndex === 1 && index === 0 && (
+        <CustomBeacon style={{ top: '37%', left: '70%' }} />
+      )}
     </div>
   );
 };

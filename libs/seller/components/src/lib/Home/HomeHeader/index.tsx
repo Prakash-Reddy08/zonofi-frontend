@@ -46,11 +46,13 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
         )}
       </Pressable>
       {showDropdown && (
-        <View style={{
-          position: 'absolute',
-          top:'95%',
-          zIndex: 9999,
-        }}>
+        <View
+          style={{
+            position: 'absolute',
+            top: '95%',
+            zIndex: 9999,
+          }}
+        >
           <DateFilterPickerModal
             getDateSelectedId={(dateSelectedId) => {
               setShowDropdown(!showDropdown);

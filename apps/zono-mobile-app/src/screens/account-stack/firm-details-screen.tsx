@@ -240,7 +240,7 @@ export const FirmDetailsScreen: React.FC<
   const firmAddresDetails = [
     {
       icon: <SVGS.FirmAddress />,
-      label: Strings.FIRM_ADRESS,
+      label: Strings.FIRM_ADDRESS,
       value: firmAddressState?.address,
       field: FirmDetailsErrorKeys.ADDRESS,
     },
@@ -285,7 +285,7 @@ export const FirmDetailsScreen: React.FC<
       editMode: editfirmAddress,
       setEditMode: setEditfirmAddress,
       setFieldState: setFirmAddress,
-      title: Strings.FIRM_ADRESS,
+      title: Strings.FIRM_ADDRESS,
       buttonTitle: Strings.EDIT_FADDRESS,
       state: firmAddressState,
     },

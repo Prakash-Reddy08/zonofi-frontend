@@ -5,7 +5,6 @@ import { ThemeContext } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { SVGS } from '../../Assets';
 
-
 interface CustomerFiltersProps {
   startRecord: number;
   endRecord: number;

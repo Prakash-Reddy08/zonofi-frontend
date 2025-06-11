@@ -79,15 +79,7 @@ export type permissions =
   | 'po_write'
   | '';
 
-interface routesType {
-  path: string;
-  permissions?: permissions[];
-  isSellerRoute?: boolean;
-  method?: (principalName: string) => string;
-}
 export const ALL_ROUTES: any = {
-  BASE_ROUTE: { path: '/checklist-demo', permissions: [] },
-  CHECKLIST_ROUTE: { path: '/checklist-component', permissions: [] },
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
@@ -229,6 +221,11 @@ export const ALL_ROUTES: any = {
   },
   BANK_DETAILS: {
     path: '/admin/myaccount/bankDetails',
+    permissions: [],
+    isSellerPath: true,
+  },
+  FILE_MANAGER: {
+    path: '/admin/filemanager',
     permissions: [],
     isSellerPath: true,
   },
@@ -430,6 +427,7 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/template/template-manager', // Relative to parent route
     permissions: [],
   },
+  AI_AGENT: { path: '/admin/ai-agent', permissions: [] },
   MESSAGE_BOTS: {
     path: '/admin/bots',
     permissions: [],
@@ -504,11 +502,25 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
         .join('-')}/schemes/create?id=${id}`,
     permissions: ['promotion_read'],
   },
+  SCHEME_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/schemes/create',
+    method: (id: string, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/schemes/create?schemeId=${id}`,
+    permissions: ['promotion_read'],
+  },
   ORDERS_LIST: {
     path: '/admin/principal/:principal/orders',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/orders`,
     permissions: ['order_read'],
+  },
+  SEGMENT_LIST: {
+    path: '/admin/principal/:principal/segements',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/segements`,
+    permissions: ['product_read'],
   },
 
   ORDERS_VIEW_DETAILS: {

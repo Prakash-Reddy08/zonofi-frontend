@@ -7,7 +7,7 @@ import { OrderActivity, OrderImportSourceEnum } from '@zonofi/seller-rtk-store';
 import { ActivityProps } from './types';
 import { SVGS } from '../../assets';
 import { useNavigation } from '@react-navigation/native';
-import { ZONOAPPROUTES } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 
 export type OrderActivityProps = ActivityProps & OrderActivity;
 
@@ -41,7 +41,9 @@ export const OrderActivityItem: React.FC<OrderActivityProps> = ({
           },
         ]}
       >
-        {`${moment(orderPlacedAt).format('Do MMM, hh:mm A')} • Order Placed`}
+        {`${moment(orderPlacedAt).format('Do MMM, hh:mm A')} • ${
+          Strings.ORDER_PLACED
+        }`}
       </Text>
       <View style={[globalStyles.flexRow, globalStyles.flexWrap]}>
         <TouchableOpacity onPress={onNavigateToOrderDetails}>
@@ -54,27 +56,27 @@ export const OrderActivityItem: React.FC<OrderActivityProps> = ({
               },
             ]}
           >
-            {refOrderNumber || 'Not available'}
+            {refOrderNumber || Strings.NOT_AVAILABLE}
           </Text>
         </TouchableOpacity>
         <SVGS.ExternalLinkXS style={[globalStyles.mT4, globalStyles.mL4]} />
         <Text
           style={[
             globalStyles.ttHovesRegular12,
+            globalStyles.textNone,
             {
               color: colors['lightTheme'].textSecondary,
-              textDecorationLine: 'none',
             },
           ]}
         >
-          {` • SKUs: ${totalLineItems} `}
+          {` • ${Strings.SKUS}: ${totalLineItems} `}
         </Text>
         <Text
           style={[
             globalStyles.ttHovesRegular12,
+            globalStyles.textNone,
             {
               color: colors['lightTheme'].textSecondary,
-              textDecorationLine: 'none',
             },
           ]}
         >

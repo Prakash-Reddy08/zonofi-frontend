@@ -78,7 +78,7 @@ export const useCreateCampaign = ({
     },
     {
       id: 2,
-      title: Strings.BOOK_ENQUIRES,
+      title: Strings.BOOK_ENQUIRIES,
       description: Strings.DISPLAY_PRODUCTS_PRICE,
       selected: false,
       last: true,
@@ -210,7 +210,7 @@ export const useCreateCampaign = ({
           showToast({
             canDisplay: true,
             message: publishDate
-              ? Strings.CAMPIGN_REPUBLISHED
+              ? Strings.CAMPAIGN_REPUBLISHED
               : Strings.CAMPAIGN_SENT,
             responseStatus: 'Success',
             type: ErrorVariants.SUCCESS,

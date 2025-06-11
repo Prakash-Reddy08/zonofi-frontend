@@ -20,6 +20,7 @@ interface CustomEditButtonProps {
   edit?: boolean;
   onSavePress?: () => void;
   loader?: boolean;
+  isDisabled?: boolean;
 }
 
 export const CustomEditButton: React.FC<CustomEditButtonProps> = ({
@@ -30,6 +31,7 @@ export const CustomEditButton: React.FC<CustomEditButtonProps> = ({
   edit,
   onSavePress,
   loader,
+  isDisabled,
 }) => {
   if (loader) {
     return (
@@ -45,8 +47,9 @@ export const CustomEditButton: React.FC<CustomEditButtonProps> = ({
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      style={[styles.button, buttonStyle]}
+      style={[styles.button, buttonStyle, { opacity: isDisabled ? 0.4 : 1 }]}
       onPress={!edit ? onEditPress : onSavePress}
+      disabled={isDisabled}
     >
       {!edit ? (
         <SVGS.FirmEdit />

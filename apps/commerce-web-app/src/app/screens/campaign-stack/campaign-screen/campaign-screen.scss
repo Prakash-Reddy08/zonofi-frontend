@@ -1,9 +1,7 @@
 .campaign-screen {
-  // display: flex;
-  // flex-direction: column;
-  margin: 12px;
-  margin-top: 0px;
-  margin-bottom: 0px;
+  display: flex;
+  flex-direction: column;
+  margin: 10px;
   padding-right: 0px;
   flex: 1;
   background-image: radial-gradient(
@@ -15,102 +13,115 @@
     radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
   border-radius: 8px;
 
-  &-header {
-    height: 48px;
-    padding-left: 15px;
-    padding-right: 15px;
-    margin-bottom: 10px;
-    border-radius: 8px;
-    background-color: #fff;
+  &-container {
     display: flex;
-    align-items: center;
-  }
-  &-graph {
-    background-color: #fff;
-    width: 50%;
-    border-radius: 8px;
-    padding: 16px;
-    border: 1px solid #d9d9d9;
-    margin: 12px;
-    margin-left: 0px;
-    margin-top: 8px;
-    height: 323px;
-    &-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-  }
-  &-view {
-    background-color: #fff;
-    border-radius: 8px;
+    flex-direction: column;
+    gap: 10px;
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: scroll;
-    height: 97vh;
-    border: 1px solid #d9d9d9;
-    &-table-wrapper {
+
+    &-header {
+      height: 48px;
+      padding-left: 15px;
+      padding-right: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      background-color: #fff;
       display: flex;
-      height: 92%;
+      align-items: center;
     }
-  }
-  &-create {
-    position: relative;
-    border: 1px solid transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 6px 12px;
 
-    &:hover {
-      border-radius: 4px;
-      background-color: #e8f4fb;
-      border: 1px solid #2c9ad9;
+    &-graph-container {
+      display: flex;
+      gap: 10px;
     }
-  }
 
-  &-resend-btn {
-    display: flex;
-    gap: 8px;
-    cursor: pointer;
-    align-items: center;
-  }
-
-  &-img-desc {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    margin-left: 17px;
-    &-imgTag {
-      border-radius: 6px;
+    &-graph {
+      background-color: #fff;
+      width: 50%;
+      border-radius: 8px;
+      padding: 16px;
       border: 1px solid #d9d9d9;
-      // width: 52px;
-      // height: 52px;
-      object-fit: cover;
+      height: 323px;
+
+      &-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
     }
-  }
+    &-view {
+      background-color: #fff;
+      border-radius: 8px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: scroll;
+      height: 97vh;
+      border: 1px solid #d9d9d9;
+      &-table-wrapper {
+        display: flex;
+        height: 92%;
+      }
+    }
+    &-create {
+      position: relative;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 12px;
 
-  &-product-desc {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 12px 0px;
-    cursor: pointer;
-  }
+      &:hover {
+        border-radius: 4px;
+        background-color: #e8f4fb;
+        border: 1px solid #2c9ad9;
+      }
+    }
 
-  &-date-desc {
-    display: flex;
-    align-items: center;
-  }
-  &-vr-line {
-    background-color: #d9d9d9;
-    width: 1px;
-    height: 12px;
-    margin-left: 4px;
-    margin-right: 3px;
+    &-resend-btn {
+      display: flex;
+      gap: 8px;
+      cursor: pointer;
+      align-items: center;
+    }
+
+    &-img-desc {
+      cursor: pointer;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin-left: 17px;
+      position: relative;
+      &-imgTag {
+        border-radius: 6px;
+        border: 1px solid #d9d9d9;
+        // width: 52px;
+        // height: 52px;
+        object-fit: cover;
+      }
+    }
+
+    &-product-desc {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 12px 0px;
+      cursor: pointer;
+    }
+
+    &-date-desc {
+      display: flex;
+      align-items: center;
+    }
+    &-vr-line {
+      background-color: #d9d9d9;
+      width: 1px;
+      height: 12px;
+      margin-left: 4px;
+      margin-right: 3px;
+    }
   }
 }
 

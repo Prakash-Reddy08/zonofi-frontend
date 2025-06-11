@@ -7,6 +7,7 @@ import {
   updateTemplateCampaignType,
 } from '@zonofi/seller-rtk-store';
 import { TemplateTypeEnum } from '../../../types';
+import { isIos } from '@zonofi/common';
 
 export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
   const { campaignName: initialCampaignName = '', productView = '' } =
@@ -41,7 +42,7 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
-      'keyboardDidShow',
+      isIos() ? 'keyboardWillShow' : 'keyboardDidShow',
       () => {
         setStates((prevState) => ({
           ...prevState,
@@ -51,12 +52,12 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
     );
 
     const keyboardDidHideListener = Keyboard.addListener(
-      'keyboardDidHide',
+      isIos() ? 'keyboardWillHide' : 'keyboardDidHide',
       () => {
         setStates((prevState) => ({
           ...prevState,
-          customMessageModal: false,
           isKeyboardShow: false,
+          customMessageModal: false,
         }));
       }
     );

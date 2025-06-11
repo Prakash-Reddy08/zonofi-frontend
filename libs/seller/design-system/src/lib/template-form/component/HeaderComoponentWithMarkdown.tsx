@@ -16,9 +16,16 @@ import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
 import { ToastMsgTemplateForm } from '../template-form';
 
-import { CustomSvg, getDocumentAsync, getFileInfo, getFileType, ResizeImages, SHARED_SVGS, ToastType } from '@zonofi/shared';
+import {
+  CustomSvg,
+  getDocumentAsync,
+  getFileInfo,
+  getFileType,
+  ResizeImages,
+  SHARED_SVGS,
+  ToastType,
+} from '@zonofi/shared';
 import { Spinner } from '../../loading-spinner/loading-spinner';
-
 
 export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;

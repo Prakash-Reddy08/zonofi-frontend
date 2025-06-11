@@ -5,7 +5,7 @@ import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Icon from 'react-native-easy-icon';
 import { Chip } from '@mui/material';
 import './zo-multi-select.scss';
-import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 
 interface option {
   name: string;
@@ -149,7 +149,6 @@ export function MultiSelect(props: MultiSelectProps) {
     loading,
     onOpenDropdown,
   } = props;
-  const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#D9D9D9');
   const [textColor, setTextColor] = useState('#000');
   const [isOpen, setIsOpen] = useState(false);
@@ -164,8 +163,8 @@ export function MultiSelect(props: MultiSelectProps) {
     >
       {title && (
         <span
+          className="primary-font-regular"
           style={{
-            ...theme.fontConfig.regular,
             fontSize: '14px',
             color: textColor,
             fontWeight: 400,
@@ -347,7 +346,6 @@ export function MultiSelect(props: MultiSelectProps) {
                   {option.name}
                 </span>
               }
-            
               deleteIcon={closeIcon}
               {...getTagProps({ index })}
               style={{

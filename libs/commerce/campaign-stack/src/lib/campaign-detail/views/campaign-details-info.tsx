@@ -1,9 +1,20 @@
-import { CampaignDetails } from '@zonofi/seller-rtk-store';
+import {
+  CampaignDetails,
+  dispatch,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+  getUserData,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   SHARED_SVGS,
   globalStyles,
   TexWithTruncate,
+  CustomBeacon,
+  finService,
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
@@ -25,9 +36,13 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   onCampaignEdit,
   isRefreshing,
 }) => {
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   return (
     <div className="campaign-detail-info">
       <div className="campaign-detail-info-desc">
@@ -185,8 +200,17 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       {!isRefreshing && isUserPermittedToEditCampaign && (
         <div
-          className="campaign-detail-info-edit"
-          onClick={() => onCampaignEdit()}
+          className="campaign-detail-info-edit tour-campaign-edit-button"
+          onClick={() => {
+            onCampaignEdit();
+            finService.trackEvent('campaign-view-edit', {
+              user_id: userData?.id,
+              email: userData?.email,
+              name: userData?.firstName + ' ' + userData?.lastName,
+              sellerWorkspaceId: workspaceId,
+            });
+            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          }}
         >
           <CustomSvg
             svg={SHARED_SVGS.EditIconComponent}
@@ -201,6 +225,9 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             fontColor="#32A7E8"
             style={globalStyles.mL2}
           />
+          {isTourActive && activeTourTooltipIndex === 7 && (
+            <CustomBeacon style={{ top: '50%', left: '-10%' }} />
+          )}
         </div>
       )}
     </div>

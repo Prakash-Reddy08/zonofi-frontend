@@ -15,6 +15,7 @@ import {
   Toast,
 } from '@zonofi/zono-app';
 import {
+  ChannelDetails,
   ErrorVariants,
   OrderSourceFiles,
   dispatch,
@@ -27,6 +28,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { isIos } from '@zonofi/common';
 
 const MIMEMAP: Record<string, string> = {
   csv: 'text/csv',
@@ -39,7 +41,8 @@ export const MediaReferenceScreen: React.FC<
 > = ({ navigation, route }) => {
   const { data } = route?.params || {};
   const defaultOrderSourceFiles = useAppSelector(getDefaultOrderSourceFiles);
-  const { channelName = '' } = useAppSelector(getCurrentChannel) || {};
+  const { channelName = '' } =
+    (useAppSelector(getCurrentChannel) as ChannelDetails) || {};
   const insets = useSafeAreaInsets();
   const [sourceFileState, setSourceFileState] = useState<
     OrderSourceFiles | undefined
@@ -100,10 +103,14 @@ export const MediaReferenceScreen: React.FC<
 
       if (isFileExists) {
         try {
-          await ReactNativeBlobUtil.android.actionViewIntent(
-            filePath,
-            mimeType
-          );
+          if (isIos()) {
+            await ReactNativeBlobUtil.ios.openDocument(filePath);
+          } else {
+            await ReactNativeBlobUtil.android.actionViewIntent(
+              filePath,
+              mimeType
+            );
+          }
         } catch (error) {
           dispatch(
             showToast({
@@ -137,13 +144,15 @@ export const MediaReferenceScreen: React.FC<
         globalStyles.justifyContentSpcbtwn,
         {
           backgroundColor: colors['lightTheme'].cloudedPearl,
-          marginTop: insets.top,
+          marginTop: isIos() ? 0 : insets.top,
         },
       ]}
+      backgroundColor={colors['lightTheme'].white}
     >
       <View
         style={[
-          globalStyles.p16,
+          globalStyles.pH16,
+          isIos() ? globalStyles.pB14 : globalStyles.pV16,
           globalStyles.flexRowAlCenter,
           globalStyles.bottomBorderR16,
           { backgroundColor: colors['lightTheme'].white },
@@ -197,12 +206,13 @@ export const MediaReferenceScreen: React.FC<
         style={[
           globalStyles.pT16,
           globalStyles.pH16,
-          globalStyles.pB24,
+          isIos() ? globalStyles.pB10 : globalStyles.pB24,
           globalStyles.borderRdTop16,
           globalStyles.borderWidth1,
           {
             backgroundColor: colors['lightTheme'].white,
             borderColor: colors['lightTheme'].mistGray,
+            borderBottomColor: colors['lightTheme'].white,
           },
         ]}
       >

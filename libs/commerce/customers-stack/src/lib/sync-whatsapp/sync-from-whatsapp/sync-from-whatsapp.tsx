@@ -54,11 +54,12 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
     groups,
     selectedWahaId,
     onCreateBulkCustomers,
-    popup, 
+    popup,
     setPopup,
-    nameMatch, 
+    nameMatch,
     setNameMatch,
-    isWahaGroupMembersLoading
+    isWahaGroupMembersLoading,
+    isRefreshDisabled,
   } = useSyncWhatsapp();
   const handleEdit = () => {
     setInputDisabled(false);
@@ -277,6 +278,7 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
                   onClick={() => {
                     handleRefresh();
                   }}
+                  disabled={isRefreshDisabled}
                   size="medium"
                   label="Click To Refresh QR"
                   className="whatsapp-connect__QR-container-button primary-font-semibold"
@@ -314,7 +316,6 @@ export const SyncFromWhatsapp: React.FC<SyncFromWhatsappProps> = () => {
         )}
       </div>
 
-      
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

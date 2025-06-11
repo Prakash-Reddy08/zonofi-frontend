@@ -14,6 +14,7 @@ import {
   actionToastContent,
   dispatch,
   MultiToastType,
+  useDeleteWabaAccountMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -53,6 +54,9 @@ export const useWhatsappManager = () => {
     useDeleteUserEntryMutation();
   const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
     useMakeWabaAsDefaultMutation();
+
+  const [deleteWabaAccountApi, deleteWabaAccountApiResponse] =
+    useDeleteWabaAccountMutation();
 
   const [DisconnectWaha, DisconnectWahaResponse] = useDisconnectWahaMutation();
 
@@ -122,6 +126,7 @@ export const useWhatsappManager = () => {
           workspaceId: workspaceId,
           phoneNumber: phoneNumber,
           provider: 'WAHA',
+          disableMessageEventWebhooks: false,
         },
         params: {
           sellerWorkspaceId: workspaceId,
@@ -168,6 +173,16 @@ export const useWhatsappManager = () => {
   }, []);
 
   useEffect(() => {
+    if (
+      deleteWabaAccountApiResponse?.isSuccess &&
+      deleteWabaAccountApiResponse?.data?.message ===
+        'WaConfig deleted successfully'
+    ) {
+      fetchConnectedUsersData();
+    }
+  }, [deleteWabaAccountApiResponse]);
+
+  useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
       fetchConnectedUsersData();
     }
@@ -199,7 +214,6 @@ export const useWhatsappManager = () => {
         }
       });
     }
-    fetchUpdateWahaQrCodeApi();
     fetchUpdateWahaQrCodeApi(id);
   };
 
@@ -530,5 +544,7 @@ export const useWhatsappManager = () => {
     actionToastData,
     errorHandler,
     setErrorHandler,
+    deleteWabaAccountApi,
+    deleteWabaAccountApiResponse,
   };
 };

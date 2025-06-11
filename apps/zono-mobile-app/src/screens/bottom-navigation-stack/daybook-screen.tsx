@@ -127,7 +127,7 @@ export const DayBookScreen: React.FC<
             color={colors['lightTheme'].primaryTextBlack}
           />
         ),
-        viewStyle: { marginTop: 6, marginBottom: 2 },
+        viewStyle: { marginTop: 6, marginBottom: 4 },
       },
       ...(daybookRoute === 'orders'
         ? [
@@ -301,7 +301,6 @@ export const DayBookScreen: React.FC<
         filterScreen={currentFilterScreen}
       />
       <MoreOptionTootlip
-        top={50}
         showToolTip={moreOptionsOpen}
         onClose={() => {
           setMoreOptionsOpen(false);

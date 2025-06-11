@@ -43,7 +43,12 @@ export const Syncfiles: React.FC = () => {
 
   const handleNavigate = () => {
     localStorage.setItem('selectedOption', selectedOption);
-    navigate(`/home?screen=settings`);
+
+    if (selectedOption === 'TALLY') {
+      navigate(`/home?screen=companies`);
+    } else {
+      navigate(`/home?screen=syncHistory`);
+    }
   };
 
   const onLogout = () => {

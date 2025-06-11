@@ -21,10 +21,10 @@ export const renderFooterContentItem = (
   item: CustomScrollFooterListItem,
   theme: Theme,
   vrLineShow: boolean,
-  marginRight: number,
+  marginRight: number
 ) => {
   return (
-    <div style={{ ...globalStyles.displayFlex, marginRight }} >
+    <div style={{ ...globalStyles.displayFlex, marginRight }}>
       <div className="scroll-footer-item-vr-line" />
       <div className="scroll-footer-item-container">
         <div

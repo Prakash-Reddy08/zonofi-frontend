@@ -226,28 +226,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
   };
-  // const CreateTemplate = () => {
-  //   return (
-  //     <div
-  //       className="whatsapp-add-template"
-  //       onClick={() => {
-  //         setInitialJson({});
-  //         setWhatsappTemplateDrawer({
-  //           open: true,
-  //           screen: 'add',
-  //         });
-  //       }}
-  //     >
-  //       <img
-  //         src={SHARED_SVGS.AddCircle}
-  //         alt="plus icon"
-  //         width={20}
-  //         height={20}
-  //       />
-  //       <span className="whatsapp-add-template-text">Add Template</span>
-  //     </div>
-  //   );
-  // };
 
   const handleError = (error: FetchBaseQueryError, title: string) => {
     if (error.status === 400) {
@@ -457,10 +435,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     <>
       <div className="waba-templates-details">
         <div className="waba-templates-details-top-container">
-          <WabaTemplatesDetailsHeader onRefreshTemplate={onRefreshTemplate} wabaTemplateList={wabaTemplateList} />
+          <WabaTemplatesDetailsHeader
+            onRefreshTemplate={onRefreshTemplate}
+            wabaTemplateList={wabaTemplateList}
+          />
           <WabaTemplatesDetailsInformation
             wabaTemplateList={wabaTemplateList}
-            
           />
         </div>
         <LinearGradientCard

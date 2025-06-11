@@ -23,11 +23,7 @@ export const ChatActionViewPaymentDrawer: React.FC<{
   isWindowComponent?: boolean;
   hideCloseIcon?: boolean;
   onClosePaymentDetailsWindow?: () => void;
-}> = ({
-  isWindowComponent,
-  hideCloseIcon,
-  onClosePaymentDetailsWindow,
-}) => {
+}> = ({ isWindowComponent, hideCloseIcon, onClosePaymentDetailsWindow }) => {
   const theme = useContext(ThemeContext).theme;
   const [paymentLines, setPaymentLines] = useState<PaymentInvoiceMap[]>([]);
   const [sortBy, setSortBy] = useState('invoiceDate');

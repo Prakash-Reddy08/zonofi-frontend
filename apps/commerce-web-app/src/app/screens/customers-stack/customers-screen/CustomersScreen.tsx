@@ -61,6 +61,8 @@ import {
   TreeInputItemOptions,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  updateColumnToggleState,
+  useGetCustomerOutstandingMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -75,6 +77,7 @@ import {
   TableSkeleton,
   ThemeContext,
   Tooltip,
+  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -134,6 +137,7 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
+  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [formEdited, setFormEdited] = useState(false);
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -155,7 +159,6 @@ const Customers: React.FC = () => {
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
   const [updatedColumnConfig, setUpdatedColumnConfig] =
@@ -203,10 +206,23 @@ const Customers: React.FC = () => {
   const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
     useState<boolean>(false);
 
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [listData, setListData] = useState<any[]>([]);
+
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
   /* ... assigned team members to customer related props   START ...*/
   const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
+
+  const [getCustomerOutstandingAPI, customerOutstandingResponse] =
+    useGetCustomerOutstandingMutation();
+
+  const additionalColumns = Object.keys(updatedColumnConfig || columnConfig)
+    .filter((key) => (updatedColumnConfig || columnConfig)[key].isAdditional)
+    .map((filteredKey) => ({
+      ...(updatedColumnConfig || columnConfig)[filteredKey],
+      key: filteredKey,
+    }));
 
   const [assignedTeamMembers, setAssignedTeamMembers] =
     useState<AssignedTeamMember>({
@@ -256,6 +272,12 @@ const Customers: React.FC = () => {
       );
     }
   }, [location.state]);
+
+  useEffect(() => {
+    if (selectedTab === 1) {
+      goToSegments();
+    }
+  }, [selectedTab]);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -555,7 +577,7 @@ const Customers: React.FC = () => {
     }
   };
 
-  const getCustomerSearchList = (eventType) => {
+  const getCustomerSearchList = async (eventType) => {
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -566,7 +588,7 @@ const Customers: React.FC = () => {
       includeTeamCustomersMapping: true,
     };
     if (eventType === 'searchTerm') {
-      fetchCustomerSearchList(payloadObj);
+      await fetchCustomerSearchList(payloadObj);
     } else {
       const res = fetchCustomerSearchEnterList(payloadObj);
       res.then((x) => {
@@ -574,6 +596,26 @@ const Customers: React.FC = () => {
       });
     }
     setIsLoading(false);
+  };
+
+  const getCustomerOutstanding = () => {
+    const customerIdList = !isSearchShow
+      ? response?.data?.customers?.map((customer) => customer?.id) || []
+      : customerSearchEnterListRes?.data?.customers?.map(
+          (customer) => customer?.id
+        ) || [];
+    if (!_.isEmpty(customerIdList)) {
+      console.log(
+        'calling getCustomerOutstandingAPI with customerIdList',
+        customerIdList
+      );
+      const payload = {
+        params: { sellerWorkspaceId: workspaceId },
+        body: { customerIds: customerIdList, sellerworkspaceid: workspaceId },
+      };
+      console.log('payload : ', payload);
+      getCustomerOutstandingAPI(payload);
+    }
   };
 
   const handleKeyEnter = () => {
@@ -612,19 +654,39 @@ const Customers: React.FC = () => {
   };
 
   const trimMobileNum = (customerData) =>
-    customerData.map((customer) => ({
+    customerData?.map((customer) => ({
       ...customer,
-      phone: '+91 ' + customer.phone?.slice(3, customer.phone.length),
+      phone: '+91 ' + customer?.phone?.slice(3, customer.phone.length),
     }));
-  let listData = [];
-  if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
-    listData = trimMobileNum(customerSearchEnterListRes?.data?.customers);
-  } else if (response.isSuccess) {
-    listData = trimMobileNum(response?.data?.customers);
-  }
+
+  useEffect(() => {
+    if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
+      setListData(
+        trimMobileNum(
+          customerSearchEnterListRes?.data?.customers?.map((x) => ({
+            ...x,
+            inviteId: x?.id,
+            city: x?.cityName,
+          }))
+        )
+      );
+    } else if (response.isSuccess) {
+      setListData(
+        trimMobileNum(
+          response?.data?.customers?.map((x) => ({
+            ...x,
+            inviteId: x?.id,
+            city: x?.cityName,
+          }))
+        )
+      );
+    }
+  }, [response, customerSearchEnterListRes, isSearchShow]);
+
   const selectedCustomerCode = useMemo(() => {
     return listData?.find((x) => x?.id === selectedId)?.distributorCode;
   }, [listData, selectedId]);
+
   const customersColumnConfig = useMemo(() => {
     if (isZonoDigital) {
       const { customerName, ...rest } = columnConfig;
@@ -633,7 +695,7 @@ const Customers: React.FC = () => {
       const { customerSelection, ...rest } = columnConfig;
       return rest;
     }
-  }, [isZonoDigital]);
+  }, [columnConfig, isZonoDigital]);
 
   let selectedConfig = customersColumnConfig;
   if (
@@ -703,6 +765,15 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSyncCustomers();
   };
 
+  const goToSegments = () => {
+    return navigateFunctions.navigateToSegments();
+  };
+
+  const tabs = [
+    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
+    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+  ];
+
   const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
@@ -714,6 +785,7 @@ const Customers: React.FC = () => {
       customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,
+      includeAttributes: true,
     });
     setSelectedId(selectedCustomerId?.toString());
   };
@@ -748,8 +820,8 @@ const Customers: React.FC = () => {
 
   let customHeaderRightOptions: HeaderFeatures[] = [
     'search',
+    'columns',
     'filter',
-    'download',
     'customComponent',
     'break',
     'other',
@@ -987,6 +1059,30 @@ const Customers: React.FC = () => {
     }
   }, [currentTourStepIndex, isTourActive]);
 
+  useEffect(() => {
+    if (
+      (response?.isSuccess && response?.data?.customers) ||
+      (isSearchShow &&
+        customerSearchEnterListRes?.isSuccess &&
+        customerSearchEnterListRes?.data?.customers)
+    ) {
+      console.log('calling getCustomerOutstanding');
+      getCustomerOutstanding();
+    }
+  }, [response, customerSearchEnterListRes, isSearchShow]);
+
+  useEffect(() => {
+    console.log('customerOutstandingResponse', customerOutstandingResponse);
+  }, [customerOutstandingResponse]);
+
+  const leftContent: HeaderFeatures[] =
+    selectedAction ||
+    isCfaReturnsToManualOrUploadReturnFlow ||
+    isCfaOrdersToManualOrderFlow ||
+    isLedgerFlow
+      ? ['heading']
+      : ['newTabs'];
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -1022,22 +1118,10 @@ const Customers: React.FC = () => {
           borderColor: '#D9D9D9',
         }}
       >
-        <div
-          style={{ padding: '3px 12px 3px 18px', boxSizing: 'border-box' }}
-          className="customers-screen-header-component"
-        >
+        <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
           <CustomHeader
-            left={['heading']}
+            left={leftContent}
             right={customHeaderRightOptions}
-            // heading={{
-            //   text: isCfaReturnsToManualOrUploadReturnFlow
-            //     ? 'Find customer & create return'
-            //     : isCfaOrdersToManualOrderFlow
-            //     ? 'Find Customer & add to cart'
-            //     : isLedgerFlow
-            //     ? 'Select Customer & Go to Ledger'
-            //     : 'Customers',
-            // }}
             heading={{
               text:
                 selectedAction ||
@@ -1047,7 +1131,29 @@ const Customers: React.FC = () => {
                   ? 'Find Customer & add to cart'
                   : isLedgerFlow
                   ? 'Select Customer & Go to Ledger'
-                  : 'Customers'),
+                  : ''),
+            }}
+            tabs={{
+              setSelectedTab: (e) => {
+                setSelectedTab(e);
+              },
+              selectedTab: selectedTab,
+              tabContent: tabs,
+              tabButtonContainerStyles: {
+                paddingLeft: 0,
+                marginLeft: 0,
+                paddingBottom: 0,
+              },
+              tabTextStyle: {
+                fontSize: '16px',
+                lineHeight: '22px',
+              },
+              tabButtonStyle: {
+                minWidth: '195px',
+                height: '58px',
+              },
+              tabHeight: 58,
+              changeHoverState: true,
             }}
             pagination={{
               startRecord: startRecord,
@@ -1076,6 +1182,17 @@ const Customers: React.FC = () => {
               ],
               sales: editIcon,
             }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'customers',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
             search={{
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: () => null,
@@ -1089,34 +1206,6 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
-            customComponents={[
-              <Tooltip title="Custom Fields">
-                <div
-                  onClick={openCustomFieldsDrawer}
-                  onMouseEnter={() => setIsSettingsHover(true)}
-                  onMouseLeave={() => setIsSettingsHover(false)}
-                  style={{
-                    padding: '2px',
-                    margin: '0px 8px',
-                    transition: 'filter 0.2s ease',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderRadius: '2px',
-                    ...(isSettingsHover ? { backgroundColor: '#EBF6FD' } : {}),
-                  }}
-                >
-                  <CustomSvg
-                    svg={SHARED_SVGS.SettingsIconComponent}
-                    width={28}
-                    height={28}
-                    colors={{
-                      fill: isSettingsHover ? '#32a7e8' : '#000000',
-                    }}
-                  />
-                </div>
-              </Tooltip>,
-            ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
@@ -1131,6 +1220,7 @@ const Customers: React.FC = () => {
                       setIsOpenDrawer={setIsOpenDrawer}
                       setSelectedAction={setSelectedAction}
                       selectedAction={selectedAction}
+                      openCustomFieldsDrawer={openCustomFieldsDrawer}
                       goToUploadOrder={goToUploadOrder}
                       goToSyncCustomers={goToSyncCustomers}
                       goToUploadCustomersHistory={goToUploadCustomersHistory}
@@ -1139,6 +1229,9 @@ const Customers: React.FC = () => {
                       setBulkInvite={setBulkInvite}
                       setRemoveSegments={setRemoveSegments}
                       isOpenDrawer={isOpenDrawer}
+                      onClickDownloadHistory={() => {
+                        setIsOpenDownloads(true);
+                      }}
                     />,
                   ]
                 : isZonoDigital && loggedInUser !== 'distributor'
@@ -1287,6 +1380,7 @@ const Customers: React.FC = () => {
               setSortDirection={setSortDirection}
               //@ts-ignore
               columnConfig={updatedColumnConfig}
+              customerOutstandingResponse={customerOutstandingResponse?.data}
               navigate={navigate}
               bulkInvite={bulkInvite}
               setBulkInvite={setBulkInvite}
@@ -1405,11 +1499,8 @@ const Customers: React.FC = () => {
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         customerDetailsError={getCustomerDetailsResponse?.isError}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-        customerDetailsDivisionSummary={undefined}
-        selectedId={0}
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
-        eachCustomerCode={selectedCustomerCode}
         openCustomFieldsDrawer={() => setIsCustomFieldsDrawerOpen(true)}
       />
 

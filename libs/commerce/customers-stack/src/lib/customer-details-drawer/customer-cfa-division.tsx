@@ -1,7 +1,4 @@
-import {
- 
-  ThemeContext,
-} from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -15,12 +12,14 @@ import {
   MenuItem,
   IconButton,
 } from '@mui/material';
-import { MoreVert } from '@mui/icons-material';
+import MoreVert from '@mui/icons-material/MoreVert';
 import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import {
   DivisionDaum,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
   getWorkspaceId,
   useAppSelector,
   useLazyGetDivisionsQuery,
@@ -56,8 +55,7 @@ const DivisionComponent = (props: {
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
-  const [updateCustomerAPI] =
-    useOrgsUpdateCustomersMutation();
+  const [updateCustomerAPI] = useOrgsUpdateCustomersMutation();
   const [getDivisionsResponse, setGetDivisionsResponse] = useState<
     DivisionDaum[]
   >([]);
@@ -74,12 +72,16 @@ const DivisionComponent = (props: {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const InvokeUpdateCustomer = async (updatedCfa) => {
     console.log(updatedCfa, 'return the updateCfa', customerDetails);
     const body = {
       senderWorkspaceId: workspaceId,
       phone: customerDetails?.phoneNumber,
-      inviteId:customerDetails?.inviteId || '',
+      inviteId: customerDetails?.inviteId || '',
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.companyName,
@@ -152,7 +154,6 @@ const DivisionComponent = (props: {
       );
     InvokeUpdateCustomer(updateCfaExistenData);
   };
-  
 
   const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation(); // Prevent accordion from expanding
@@ -237,8 +238,8 @@ const DivisionComponent = (props: {
                   </span> */}
                 </span>
                 <span className="mobile_divisionNumber">
-                  <span className="mobile">+91 7893541511</span>
-                  <span className="pointer">•</span>
+                  {/* <span className="mobile">+91 7893541511</span>
+                  <span className="pointer">•</span> */}
                   <span className="divisionnumber">
                     {props.data.divisions.length} Divisions
                   </span>
@@ -257,8 +258,10 @@ const DivisionComponent = (props: {
                 setExpandedIndex(isExpanded ? null : index);
               }}
               size="small"
+              disabled={isTourActive}
               style={{
                 transition: 'background-color 0.2s ease-in-out',
+                cursor: !isTourActive ? 'pointer' : 'not-allowed',
               }}
             >
               {/* {isExpanded ? <ExpandLess /> : <ExpandMore />} */}
@@ -288,8 +291,10 @@ const DivisionComponent = (props: {
                 }
               }}
               size="small"
+              disabled={isTourActive}
               style={{
                 marginLeft: 4,
+                cursor: !isTourActive ? 'pointer' : 'not-allowed',
                 borderRadius: 2,
                 backgroundColor: open ? '#ebf6fd' : 'transparent', // Change background color when open
                 transition: 'background-color 0.2s ease-in-out',
@@ -354,7 +359,6 @@ const DivisionComponent = (props: {
                 }) => {
                   const isSelected = selectedDivisions.includes(i?.id || '');
                   return (
-                   
                     <div
                       className="detailsSec"
                       key={i.name}
@@ -532,7 +536,6 @@ const DivisionComponent = (props: {
                 setIsEditing(true);
                 setExpandedIndex(index);
               }}
-
               sx={{
                 display: 'flex',
                 alignItems: 'center',

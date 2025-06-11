@@ -1,7 +1,6 @@
-import React, {useContext} from 'react';
+import React, { useContext } from 'react';
 import Svg, { G, Circle } from 'react-native-svg';
-import { ThemeContext } from '@zonofi/shared'
-
+import { ThemeContext } from '@zonofi/shared';
 
 function CircleIcon(props) {
   const currentTheme = useContext(ThemeContext);
@@ -17,8 +16,8 @@ function CircleIcon(props) {
     >
       <G
         data-name="circle icon"
-        fill={theme.enableEdit ? "rgba(15,15,18,0.28)": '#D5DBE8'}
-        stroke={ theme.enableEdit ? "#21222b" : '#D5DBE8'}
+        fill={theme.enableEdit ? 'rgba(15,15,18,0.28)' : '#D5DBE8'}
+        stroke={theme.enableEdit ? '#21222b' : '#D5DBE8'}
         strokeWidth={1}
       >
         <Circle cx={11} cy={11} r={11} stroke="none" />

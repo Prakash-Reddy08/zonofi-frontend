@@ -26,7 +26,10 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
           );
         } else if (part.startsWith('_') && part.endsWith('_')) {
           return (
-            <span key={index} style={{ fontStyle: 'italic', ...theme.fontConfig.regular }}>
+            <span
+              key={index}
+              style={{ fontStyle: 'italic', ...theme.fontConfig.regular }}
+            >
               {renderTextWithLinks(part.slice(1, -1))}
             </span>
           );

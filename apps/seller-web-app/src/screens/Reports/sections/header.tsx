@@ -98,7 +98,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   const truncatedDateString = lastUpdateAt?.split('.')?.[0];
 
-
   // const TimeFrame = () => {
   //   return (
   //     <div className="option">
@@ -209,7 +208,9 @@ export const Header: React.FC<HeaderProps> = ({
               endDate: moment(dateSelectionRange_?.dateSelectionRange?.endDate)
                 .format('YYYY-MM-DD')
                 .toString(),
-              startDate: moment(dateSelectionRange_.dateSelectionRange?.startDate)
+              startDate: moment(
+                dateSelectionRange_.dateSelectionRange?.startDate
+              )
                 .format('YYYY-MM-DD')
                 .toString(),
               isSeller: loggedInUserType === 'principal' ? true : false,
@@ -226,7 +227,7 @@ export const Header: React.FC<HeaderProps> = ({
             });
           }}
         >
-          <SHARED_SVGS.DownloadComponent className="custom-download-icon"/>
+          <SHARED_SVGS.DownloadComponent className="custom-download-icon" />
           <span
             style={{
               ...theme.fontConfig.semiBold,

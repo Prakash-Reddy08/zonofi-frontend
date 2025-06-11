@@ -9,7 +9,6 @@ export const UploadFileToBotApi = async (
   onSuccess: (value?: any) => void,
   onError?: (value?: any) => void
 ) => {
-
   const accessToken = getToken(store.getState());
   const apiUrl = `${getConfigValue(
     'API_ENDPOINT'
@@ -32,7 +31,6 @@ export const UploadFileToBotApi = async (
       filePath = fileSource;
     }
 
-
     const response = await ReactNativeBlobUtil.fetch(
       'POST',
       apiUrl,
@@ -52,9 +50,8 @@ export const UploadFileToBotApi = async (
       ]
     );
     const result = await response.json();
-    console.log('result', result)
+    console.log('result', result);
     onSuccess(result);
-
   } catch (error) {
     onError?.();
   }

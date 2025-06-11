@@ -64,6 +64,10 @@ export const PaymentDetailsScreen: React.FC<
       paymentId: route.params?.id,
       collectPaymentModalRef,
       customer_Id: paymentDetailsResponse?.data?.inviteId,
+      type:
+        route?.params?.screen === ZONOAPPROUTES.DAYBOOK_SCREEN
+          ? 'daybook'
+          : 'thread',
     });
 
   const { ProcessedPaymentDataMapping } = usePaymentDetailsData();
@@ -211,7 +215,6 @@ export const PaymentDetailsScreen: React.FC<
           setMoreOptionsOpen(false);
         }}
         tooltipItems={moreOptionActionItems}
-        top={50}
       />
       <CollectPaymentModalGroup
         ref={collectPaymentModalRef}

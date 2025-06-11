@@ -1,0 +1,35 @@
+.contact-us-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+
+  &-image {
+    width: 120px;
+    height: 120px;
+  }
+
+  &-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+
+    &-heading {
+      font-size: 20px;
+      color: #262626;
+    }
+
+    &-subheading {
+      font-size: 16px;
+      color: #262626;
+      text-align: center;
+    }
+  }
+}
+
+.contact-us-screen-wrapper {
+  gap: 32px;
+}

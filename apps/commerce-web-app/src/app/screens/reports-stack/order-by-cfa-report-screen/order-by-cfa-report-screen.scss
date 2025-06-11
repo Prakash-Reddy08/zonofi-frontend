@@ -27,6 +27,12 @@
 .order-by-cfa-report-table-view .fixLastRow .generic-table tbody tr:last-child {
   position: static !important;
 }
-.order-by-cfa-report-table-view .fixLastRow .generic-table tbody tr:last-child td div {
-  height: auto ;
+.order-by-cfa-report-table-view
+  .fixLastRow
+  .generic-table
+  tbody
+  tr:last-child
+  td
+  div {
+  height: auto;
 }

@@ -45,7 +45,6 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
           />
           <span className="payment-reminders-header-left-icon"></span>
         </div>
-      
       </div>
       <div className="set-payment-reminder-drawer-seperator"></div>
       {isPaymentReminderFetching ? (
@@ -189,17 +188,17 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
           })}
         </div>
       )}
-        <div
-          className="payment-reminders-header-right"
-          onClick={handleAddNewReminder}
-        >
-          <img
-            src={SHARED_SVGS.AddBlueIcon}
-            alt=""
-            className="payment-reminders-header-right-icon"
-          />
-          <span className="payment-reminders-header-right-text">Add new</span>
-        </div>
+      <div
+        className="payment-reminders-header-right"
+        onClick={handleAddNewReminder}
+      >
+        <img
+          src={SHARED_SVGS.AddBlueIcon}
+          alt=""
+          className="payment-reminders-header-right-icon"
+        />
+        <span className="payment-reminders-header-right-text">Add new</span>
+      </div>
     </div>
   );
 };

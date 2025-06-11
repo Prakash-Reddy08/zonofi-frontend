@@ -1,14 +1,13 @@
 import React from 'react';
-import {  globalStyles } from '@zonofi/shared';
-import { DualButton, GetString, } from '@zonofi/zo-components';
+import { globalStyles } from '@zonofi/shared';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-import './customer-group-footer.scss'
+import './customer-group-footer.scss';
 
 interface CustomerGroupFooterProps {
   selectedIds: string[];
   setSelectedIds: (va: string[]) => void;
   createCustomers: () => void;
-
 }
 
 export const CustomerGroupFooter: React.FC<CustomerGroupFooterProps> = ({
@@ -60,8 +59,8 @@ export const CustomerGroupFooter: React.FC<CustomerGroupFooterProps> = ({
           loadingText: 'Mapping Customers...',
           showArrow: true,
           styles: {
-            marginRight: '50px'
-          }
+            marginRight: '50px',
+          },
         }}
       />
     </div>

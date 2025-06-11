@@ -9,6 +9,7 @@ import { OrderDiscountLevel } from '../../../types';
 import { AcceptOrSubmitButton } from './accept-order-submit-button';
 import { CancelOrderButton } from './cancel-order-button';
 import { OrderSummarySection } from './order-summary-section';
+import { isAndroid } from '@zonofi/common';
 
 interface OrderDetailsFooterProps {
   netOrderValue: string;
@@ -43,38 +44,40 @@ export const OrderDetailsFooter: React.FC<OrderDetailsFooterProps> = ({
   ]);
 
   return (
-    <LinearGradient
-      colors={[colors.lightTheme.white, colors.lightTheme.white]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 0, y: 1 }}
-      style={styles.gradientContainer}
-    >
-      {/* Order Summary Section */}
-      <OrderSummarySection
-        onShowOrderSummary={onShowOrderSummary}
-        isUserPermittedToEditPrice={
-          isUserPermittedToEditPrice && !!(isAcceptOrder || isSubmitOrder)
-        }
-        onOpenDiscountModal={onOpenDiscountModal}
-      />
+    <View style={globalStyles.shadowEffect}>
+      <LinearGradient
+        colors={[colors.lightTheme.white, colors.lightTheme.white]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.gradientContainer, isAndroid() && globalStyles.pB14]}
+      >
+        {/* Order Summary Section */}
+        <OrderSummarySection
+          onShowOrderSummary={onShowOrderSummary}
+          isUserPermittedToEditPrice={
+            isUserPermittedToEditPrice && !!(isAcceptOrder || isSubmitOrder)
+          }
+          onOpenDiscountModal={onOpenDiscountModal}
+        />
 
-      {/* Buttons Section */}
-      <View style={styles.buttonsContainer}>
-        {isCancelOrder && (
-          <CancelOrderButton onShowCancelOrder={onShowCancelOrder} />
-        )}
-        {(isAcceptOrder || isSubmitOrder) && (
-          <AcceptOrSubmitButton
-            netOrderValue={netOrderValue}
-            isSubmitOrder={isSubmitOrder}
-            onAcceptOrder={onAcceptOrder}
-            onSubmitOrder={onSubmitOrder}
-            isShowNetOrderValue={!isSuccessButtonLoading && !isCancelOrder}
-            isSuccessButtonLoading={isSuccessButtonLoading}
-          />
-        )}
-      </View>
-    </LinearGradient>
+        {/* Buttons Section */}
+        <View style={styles.buttonsContainer}>
+          {isCancelOrder && (
+            <CancelOrderButton onShowCancelOrder={onShowCancelOrder} />
+          )}
+          {(isAcceptOrder || isSubmitOrder) && (
+            <AcceptOrSubmitButton
+              netOrderValue={netOrderValue}
+              isSubmitOrder={isSubmitOrder}
+              onAcceptOrder={onAcceptOrder}
+              onSubmitOrder={onSubmitOrder}
+              isShowNetOrderValue={!isSuccessButtonLoading && !isCancelOrder}
+              isSuccessButtonLoading={isSuccessButtonLoading}
+            />
+          )}
+        </View>
+      </LinearGradient>
+    </View>
   );
 };
 
@@ -82,8 +85,8 @@ const styles = StyleSheet.create({
   gradientContainer: {
     width: ACTUAL_WIDTH,
     ...globalStyles.alignSelfCenter,
-    ...globalStyles.pB14,
     ...globalStyles.borderRd16,
+    backgroundColor: 'transparent',
   },
   buttonsContainer: {
     ...globalStyles.flexRowAlCenterJcSpaceBetn,

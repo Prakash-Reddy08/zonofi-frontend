@@ -1,29 +1,84 @@
 import React from 'react';
-import { chatStyles, FileParams } from '@zonofi/chats-common';
-import { Linking, StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  chatStyles,
+  FileParams,
+  isDocumentRequest,
+  isRedingtonMedia,
+} from '@zonofi/chats-common';
+import {
+  GestureResponderEvent,
+  Linking,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { useFileDownloader } from '../helpers';
 import { ActivityIndicator } from 'react-native-paper';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetDocumentsQuery,
+  useLazyGetMediaFromRedingtonQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface DocumentViewParams extends FileParams {
   onLongPress: () => void;
 }
 
 export const DocumentView: React.FC<DocumentViewParams> = ({
-  link = '',
   filename = '',
   onLongPress = () => {},
+  generateLinkParams,
 }) => {
-  const { downloadFile, loading } = useFileDownloader();
+  const { downloadFile, loading, fileExists } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [fetchDoc] = useLazyGetDocumentsQuery();
+  const [fetchMedia] = useLazyGetMediaFromRedingtonQuery();
+
+  const onAction = (action: 'open' | 'download', url: string) => {
+    if (action === 'open') {
+      Linking.openURL(url);
+    }
+    if (action === 'download') {
+      downloadFile(url, filename);
+    }
+  };
+
+  const getDocLink = async (action: 'open' | 'download') => {
+    if (isDocumentRequest(generateLinkParams))
+      await fetchDoc({ workspaceId, ...generateLinkParams })
+        .unwrap()
+        .then((response) => {
+          const url = response[0]?.url;
+          if (url) onAction(action, url);
+        });
+    else if (isRedingtonMedia(generateLinkParams)) {
+      await fetchMedia({ workspaceId, ...generateLinkParams })
+        .unwrap()
+        .then(({ url }) => onAction(action, url));
+    }
+  };
+
+  const openFile = async () => {
+    await getDocLink('open');
+  };
+
+  const download = async (event: GestureResponderEvent) => {
+    event.stopPropagation();
+    await getDocLink('download');
+  };
 
   return (
     <TouchableOpacity
       style={[conversationStyles.flexRowAlCenterJcSpaceBetn, styles.container]}
-      onPress={() => Linking.openURL(link)}
+      onPress={openFile}
       onLongPress={onLongPress}
     >
       <View style={[conversationStyles.flexRowAlCenter, styles.fileContainer]}>
@@ -35,13 +90,8 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
       </View>
       {loading ? (
         <ActivityIndicator size={20} color={theme.text.secondary} />
-      ) : (
-        <TouchableOpacity
-          onPress={(e) => {
-            e.stopPropagation();
-            downloadFile(link, filename);
-          }}
-        >
+      ) : !fileExists ? (
+        <TouchableOpacity onPress={download}>
           <Icon
             name="download"
             type="material-community"
@@ -49,7 +99,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
             color={theme.text.secondary}
           />
         </TouchableOpacity>
-      )}
+      ) : null}
     </TouchableOpacity>
   );
 };

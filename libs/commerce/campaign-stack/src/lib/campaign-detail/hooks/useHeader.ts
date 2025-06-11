@@ -1,6 +1,11 @@
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, finService } from '@zonofi/shared';
 import { useState } from 'react';
-import { PublishStatus } from '@zonofi/seller-rtk-store';
+import {
+  PublishStatus,
+  useAppSelector,
+  getUserData,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getConfigValue } from '@zonofi/common';
@@ -8,7 +13,7 @@ import { getConfigValue } from '@zonofi/common';
 interface HeaderProps {
   onPublish: () => void;
   isPublished: boolean;
-  customerCount?: number
+  customerCount?: number;
 }
 
 export const useHeader = (props: HeaderProps) => {
@@ -26,13 +31,15 @@ export const useHeader = (props: HeaderProps) => {
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   const campaignId = params?.get('id') || '';
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const getBaseUrl = () => {
     if (getConfigValue('APP_ENV') === 'PROD') {
-      return 'https://app.zono.money';
-    } else  {
-      return 'https://stage.app.zono.money';
-    } 
+      return 'https://mobile.zotok.ai';
+    } else {
+      return 'https://mobile-qa.zotok.ai';
+    }
   };
 
   const shareUrl = (campaignId: string) => {
@@ -69,7 +76,15 @@ export const useHeader = (props: HeaderProps) => {
         ? [
             {
               text: isPublished ? 'Resend' : 'Publish',
-              onClick: onPublish,
+              onClick: () => {
+                finService.trackEvent('campaign-publish', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
+                onPublish();
+              },
               icon: isPublished
                 ? SHARED_SVGS.ResendIcon
                 : SHARED_SVGS.RightBlack,

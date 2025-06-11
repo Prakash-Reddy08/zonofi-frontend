@@ -7,7 +7,7 @@ import { useChatActionMessageInfoDrawer } from './hooks/useChatActionMessageInfo
 import { MessageInsightDetails } from './components/message-insight-details';
 import { MessageTemplate } from '@zonofi/chats-web';
 import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
-import { handleCopy, MessageEnvelope } from '@zonofi/common';
+import { MessageEnvelope } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../assets';
 
 export const ChatActionMessageInfoDrawer: React.FC = () => {
@@ -45,8 +45,9 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
               </div>
               <COMMS_SVGS.CopyIcon
                 className="copy-icon"
-                onClick={() =>
-                  handleCopy(actionDrawer?.msgEnvolope?.message?._id || '')
+                onClick={
+                  () => {}
+                  // handleCopy(actionDrawer?.msgEnvolope?.message?._id || '')
                 }
               />
             </div>
@@ -56,7 +57,7 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
       <div
         className="chat-action-message-info-preview"
         style={{
-          backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
           backgroundRepeat: 'repeat',
           backgroundColor: '#FCF9F3',
         }}
