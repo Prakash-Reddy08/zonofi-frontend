@@ -83,7 +83,7 @@ export const HomeLayout: React.FC = () => {
         !allStepsCompleted &&
         isAuthenticated
       ) {
-        const auth = getAuth();
+        const auth = getAuth(globalThis.sellerFirebaseApp);
 
         onAuthStateChanged(auth, (user) => {
           if (user) {
