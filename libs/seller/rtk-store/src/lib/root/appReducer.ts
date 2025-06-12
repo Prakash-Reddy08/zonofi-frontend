@@ -43,8 +43,9 @@ import { configSlice } from '../config';
 import { tripSlice } from '../trip';
 import { wahaSlice } from '../waha';
 import { tourSlice } from '../tour/slice';
-
+import { userViewPreferenceSlice } from '../user-view-preference';
 const appReducer = combineReducers({
+  [userViewPreferenceSlice.name]: userViewPreferenceSlice.reducer,
   [Api.reducerPath]: Api.reducer,
   [tourSlice.name]: tourSlice.reducer,
   [userSlice.name]: userSlice.reducer,

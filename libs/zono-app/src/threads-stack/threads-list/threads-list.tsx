@@ -44,6 +44,7 @@ interface ThreadsListProps {
   currentTab: ThreadsScreenTabs;
   screen: MobileSiftScreen;
   isArchive?: boolean;
+  routeChannelId?: string;
 }
 
 const RenderTitle: React.FC<{ title: string }> = ({ title }) => {
@@ -100,6 +101,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   currentTab,
   screen,
   isArchive = false,
+  routeChannelId = '',
 }) => {
   const { params } =
     useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
@@ -113,6 +115,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
     isFilterApplied,
   } = useGetThreadsList({
     screen,
+    routeChannelId,
   });
 
   const isBuyerAndSeller = useAppSelector(getBuyerOrSeller) === 'both';
@@ -163,7 +166,15 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   }, [refreshing, params?.refetch]);
 
   useEffect(() => {
-    if (type === currentTab) fetchData({ refresh: false });
+    if (routeChannelId) {
+      fetchData({ refresh: false });
+    }
+  }, [routeChannelId]);
+
+  useEffect(() => {
+    if (type === currentTab) {
+      fetchData({ refresh: false });
+    }
   }, [isFilterApplied, appliedFilters, type, currentTab]);
 
   if (isLoadingThreads && threads.length === 0) return <ThreadsListLoader />;
@@ -257,7 +268,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
           >
             <ActivityIndicator
               size={'small'}
-              color={colors['lightTheme'].brandiesBlue}
+              color={colors['lightTheme'].black}
             />
           </View>
         ) : null
