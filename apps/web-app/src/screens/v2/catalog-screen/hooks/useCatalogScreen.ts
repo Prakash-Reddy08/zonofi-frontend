@@ -304,6 +304,7 @@ export const useCatalogScreen = () => {
       },
       body: {
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
+        sortBy: 'sortOrder',
         sortDirection: 'ASC',
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
