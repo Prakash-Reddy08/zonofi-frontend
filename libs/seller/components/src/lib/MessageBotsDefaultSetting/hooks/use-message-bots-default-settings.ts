@@ -57,6 +57,13 @@ export const useMessageBotsDefaultSettings = () => {
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
   const [enableAudience, setEnableAudience] = useState(false);
+  const [enableSurveyFormInWelcomeMenu, setEnableSurveyFormInWelcomeMenu] =
+    useState(false);
+  const [enableSurveyFormInSupportMenu, setEnableSurveyFormInSupportMenu] =
+    useState(false);
+  const [surveyFormModalType, setSurveyFormModalType] = useState<
+    'welcomeMenu' | 'supportMenu' | ''
+  >('');
   const [selectedDynamicSegments, setSelectedDynamicSegments] = useState<
     { id: string; name: string }[]
   >([]);
@@ -64,7 +71,7 @@ export const useMessageBotsDefaultSettings = () => {
     { id: string; name: string; phoneNumber: string; distributorCode: string }[]
   >([]);
   const [openModal, setOpenModal] = useState<{
-    type: 'segments' | 'dynamicSegments' | 'customers' | '';
+    type: 'segments' | 'dynamicSegments' | 'customers' | 'surveyForms' | '';
     isOpen: boolean;
   }>({
     type: '',
@@ -73,6 +80,14 @@ export const useMessageBotsDefaultSettings = () => {
   const [selectedSegments, setSelectedSegments] = useState<
     { id: string; name: string }[]
   >([]);
+  const [
+    selectedSurveyFormsInWelcomeMenu,
+    setSelectedSurveyFormsInWelcomeMenu,
+  ] = useState<{ id: string; name: string }[]>([]);
+  const [
+    selectedSurveyFormsInSupportMenu,
+    setSelectedSurveyFormsInSupportMenu,
+  ] = useState<{ id: string; name: string }[]>([]);
   const [audienceOperator, setAudienceOperator] =
     useState<DefaultBotOperatorEnum>(DefaultBotOperatorEnum.AND);
   const [scheduleData, setScheduleData] = useState<ScheduleData>({
@@ -347,6 +362,17 @@ export const useMessageBotsDefaultSettings = () => {
       return prev.filter((item) => item.id !== id);
     });
   };
+
+  const removeWelcomeMenuSurveyFormItem = (id: string) => {
+    setSelectedSurveyFormsInWelcomeMenu((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+  const removeSupportMenuSurveyFormItem = (id: string) => {
+    setSelectedSurveyFormsInSupportMenu((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
   useEffect(() => {
     fetchBotDetailsAPI({
       sellerWorkspaceId: workspaceId,
@@ -515,5 +541,17 @@ export const useMessageBotsDefaultSettings = () => {
     handleRemoveDynamicSegment,
     addedAudienceToastState,
     setAddedAudienceToastState,
+    enableSurveyFormInWelcomeMenu,
+    setEnableSurveyFormInWelcomeMenu,
+    enableSurveyFormInSupportMenu,
+    setEnableSurveyFormInSupportMenu,
+    selectedSurveyFormsInWelcomeMenu,
+    setSelectedSurveyFormsInWelcomeMenu,
+    selectedSurveyFormsInSupportMenu,
+    setSelectedSurveyFormsInSupportMenu,
+    removeWelcomeMenuSurveyFormItem,
+    removeSupportMenuSurveyFormItem,
+    surveyFormModalType,
+    setSurveyFormModalType,
   };
 };

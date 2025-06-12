@@ -548,7 +548,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
           }
         } else {
-          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 3);
+          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 2);
         }
         onCloseAddCustomerDrawer(true);
         dispatch(
