@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { usePushNotificationService } from '@zonofi/seller-utilities';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import {
   dispatch,
   getIsAuthenticated,
@@ -27,6 +28,7 @@ import {
 import {
   getTourProgress,
   initializeUserChecklist,
+  initializeUserWorkspace,
 } from '@zonofi/seller-tour-stack';
 
 declare global {
@@ -81,6 +83,20 @@ export const HomeLayout: React.FC = () => {
         !allStepsCompleted &&
         isAuthenticated
       ) {
+        const auth = getAuth();
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            console.log('User UID:', user.uid); // This is what request.auth.uid will be
+            console.log('User email:', user.email);
+          }
+        });
+
+        // Or get current user directly
+        const currentUser = auth.currentUser;
+        if (currentUser) {
+          console.log('Current user UID:', currentUser.uid);
+        }
         return true;
       }
     }
@@ -133,6 +149,7 @@ export const HomeLayout: React.FC = () => {
       const fetchData = async () => {
         try {
           await initializeUserChecklist(userId);
+          await initializeUserWorkspace(userId);
           setIsLoading(false);
           getTourProgress();
         } catch (error) {
