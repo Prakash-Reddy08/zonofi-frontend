@@ -1,4 +1,4 @@
-import { tooltipClasses, TooltipProps } from '@mui/material/Tooltip';
+import { tooltipClasses, TooltipProps } from '@mui/material';
 import React from 'react';
 import { Tooltip as SharedTooltip } from '@zonofi/shared';
 
