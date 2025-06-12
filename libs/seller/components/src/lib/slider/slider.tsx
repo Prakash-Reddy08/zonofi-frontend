@@ -15,6 +15,7 @@ export interface SliderProps {
   formatLabel?: (value: number) => string;
   setOrdersPerQuarter?: (value: number) => void;
   defaultValue?: number;
+  onUpdatePlan?: (ordersPerQuarter: number) => void;
 }
 
 export const Slider: React.FC<SliderProps> = ({
@@ -31,6 +32,7 @@ export const Slider: React.FC<SliderProps> = ({
   formatLabel,
   setOrdersPerQuarter,
   defaultValue,
+  onUpdatePlan,
 }) => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(866);
@@ -68,6 +70,9 @@ export const Slider: React.FC<SliderProps> = ({
       setPinPosition(newLeft);
       const value = (maxValue / sliderWidth) * newLeft;
       onChange?.(
+        disableFloat ? Math.round(value) : parseFloat(value.toFixed(2))
+      );
+      onUpdatePlan(
         disableFloat ? Math.round(value) : parseFloat(value.toFixed(2))
       );
     };
