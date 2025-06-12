@@ -21,6 +21,7 @@ import i18n from 'i18next';
 import { TourController } from '@zonofi/seller-tour-stack';
 import { initReactI18next } from 'react-i18next';
 import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
+import { PaymentNudge } from '../components/PaymentNudge';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
@@ -89,6 +90,7 @@ const App: React.FC = () => {
           <PersistGate loading={null} persistor={persistor}>
             <ThemeContextProvider>
               <Router>
+                {/* <PaymentNudge /> */}
                 <Routes />
                 <TourController />
               </Router>

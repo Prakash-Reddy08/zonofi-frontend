@@ -34,7 +34,10 @@ import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
 import { useNavigate } from 'react-router-dom';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -380,9 +383,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       setPublishNow && setPublishNow(false);
                       onClickPublish(false);
                       onCloseDrawer && onCloseDrawer();
-                      isTourActive &&
-                        activeTourStepIndex === 8 &&
-                        (() => {
+                      if (isTourActive) {
+                        if (activeTourStepIndex === 8) {
                           const checklistItemId = tourDataFromFirebase?.find(
                             (tour) => tour.order === activeChecklistItemIndex
                           )?.id;
@@ -393,7 +395,14 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                               activeTourStepIndex + 1
                             )
                           );
-                        })();
+                        }
+                      } else {
+                        updateTourItemsThroughNormalFlow(
+                          false,
+                          tourDataFromFirebase,
+                          8
+                        );
+                      }
                     },
                     showTick: true,
                     disabled: isSaveDisabled,

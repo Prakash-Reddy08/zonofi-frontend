@@ -301,7 +301,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                       <ZoButton
                         label={
                           selectedPlanBusiness === plan?.planId
-                            ? 'Chosse This Plan'
+                            ? 'Choose This Plan'
                             : plan?.zoButton
                         }
                         disabled={selectedPlanBusiness !== plan?.planId}

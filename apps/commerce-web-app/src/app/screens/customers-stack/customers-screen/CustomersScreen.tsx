@@ -61,15 +61,11 @@ import {
   TreeInputItemOptions,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  updateColumnToggleState,
   useGetCustomerOutstandingMutation,
-  useUpdateUserViewPreferenceMutation,
   ScreenNameEnums,
-  useLazyGetUserViewPreferenceQuery,
-  getUserViewPreferenceByScreenName,
-  UserPreferenceDetail,
   ColumnKey,
   updateMultipleColumnsState,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -100,6 +96,10 @@ import {
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoButton } from '@zonofi/zo-components';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;
@@ -197,6 +197,7 @@ const Customers: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -1148,6 +1149,10 @@ const Customers: React.FC = () => {
   useEffect(() => {
     console.log('customerOutstandingResponse', customerOutstandingResponse);
   }, [customerOutstandingResponse]);
+
+  useEffect(() => {
+    updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 1);
+  }, [tourDataFromFirebase]);
 
   const leftContent: HeaderFeatures[] =
     selectedAction ||
