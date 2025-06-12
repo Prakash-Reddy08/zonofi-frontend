@@ -40,7 +40,7 @@ const plans = [
   },
   {
     id: 'Prepaid_Basic',
-    planId: 'PreBase001',
+    planId: 'Prebase001',
     title: 'Basic - Prepaid',
     titlePlan: 'Popular',
     price: '₹20,000',
@@ -98,7 +98,9 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
   >(undefined);
-  const [suggestedPlan, setSuggestedPlan] = useState<string>('On_Demand');
+  const [suggestedPlan, setSuggestedPlan] = useState<string | undefined>(
+    undefined
+  );
   const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(800);
 
   // rtk states
@@ -124,8 +126,8 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
       setselectedPlanBusiness('OND001');
       setSuggestedPlan('OND001');
     } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
-      setselectedPlanBusiness('PreBase001');
-      setSuggestedPlan('PreBase001');
+      setselectedPlanBusiness('Prebase001');
+      setSuggestedPlan('Prebase001');
     } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
       setselectedPlanBusiness('PrePro001');
       setSuggestedPlan('PrePro001');
@@ -154,12 +156,6 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   useEffect(() => {
     getBusinessPlanDetailsAPI();
   }, []);
-
-  useEffect(() => {
-    if (ordersPerQuarter && ordersPerQuarter > 0) {
-      handleSuggestPlan(ordersPerQuarter);
-    }
-  }, [ordersPerQuarter]);
 
   useEffect(() => {
     if (getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails) {
@@ -312,9 +308,13 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                         onClick={async (e) => {
                           // onUpdateValue('selectedPlan', plan.title);
                           // localStorage.setItem('selectedPlan', plan.title);
+                          console.log(
+                            'selected plan id from plan list: ',
+                            plan?.planId
+                          );
                           let planCode =
                             getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-                              (item) => item?.name?.trim() === plan?.planId
+                              (item) => item?.plan_code?.trim() === plan?.planId
                             )?.plan_code;
                           if (plan?.planId === 'EP001') {
                             planCode = 'Custom_Pricing';
@@ -447,6 +447,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               formatLabel={formatLabel}
               setOrdersPerQuarter={setOrdersPerQuarter}
               defaultValue={800}
+              onUpdatePlan={() => handleSuggestPlan(ordersPerQuarter)}
             />
           </div>
         </div>
