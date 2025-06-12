@@ -130,7 +130,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
               placeholder="Enter Amount"
               onBlur={(val) => {
                 Number(val) <= 5000
-                  ? setError({ minAmount: 'Minimum amount is 100' })
+                  ? setError({ minAmount: 'Minimum amount is ₹5000' })
                   : setError({ minAmount: '' });
               }}
               error={!!error.minAmount}
