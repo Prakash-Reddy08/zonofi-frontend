@@ -18,6 +18,7 @@ export interface AgentSettingsResponse extends Partial<AgentSettings> {
 export interface AgentSettings {
   isBotEnabled: boolean;
   tasks: AgentTasks[];
+  guidance: AgentGuidance;
 }
 
 export enum AgentTasksEnum {
@@ -48,5 +49,15 @@ export enum AgentGuidanceEnum {
 
 export interface AgentTasks {
   id: AgentTasksEnum;
+  enabled: boolean;
+}
+
+export type AgentGuidance = Partial<
+  Record<AgentGuidanceEnum, GuidancePrompt[]>
+>;
+
+export interface GuidancePrompt {
+  name: string;
+  prompt: string;
   enabled: boolean;
 }
