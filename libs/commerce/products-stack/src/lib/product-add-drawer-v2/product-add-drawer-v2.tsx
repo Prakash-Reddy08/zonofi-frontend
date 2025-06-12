@@ -327,7 +327,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         isOpenDrawer.type !== 'edit' &&
           dispatch(updateShowChecklistCompletionModal(2));
       } else {
-        updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 6);
+        isOpenDrawer.type !== 'edit' &&
+          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 6);
       }
       createProductResponse?.data &&
         assignCategoriesToProduct({
