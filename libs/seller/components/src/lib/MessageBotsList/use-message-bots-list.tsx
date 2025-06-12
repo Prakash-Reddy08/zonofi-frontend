@@ -102,7 +102,7 @@ export const useMessageBotsList = ({
           onClick: () => onClickSettings(item?.id),
         },
         {
-          icon: SHARED_SVGS.DeleteIconRed,
+          icon: SHARED_SVGS.DeleteIcon,
           text: 'Delete',
           onClick: () => {
             deleteMessageBot(item?.id);

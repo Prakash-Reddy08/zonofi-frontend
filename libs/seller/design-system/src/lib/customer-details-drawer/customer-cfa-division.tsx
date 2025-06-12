@@ -272,11 +272,7 @@ const DivisionComponent = (props: {
               className="delete"
             >
               <span className="delete-icon" style={{ display: 'flex' }}>
-                <img
-                  src={SHARED_SVGS?.DeleteIconRed}
-                  width={18}
-                  alt="DeleteIcon"
-                />
+                <SHARED_SVGS.DeleteIcon width={18} color="#DD360C" />
               </span>
               Delete
             </MenuItem>

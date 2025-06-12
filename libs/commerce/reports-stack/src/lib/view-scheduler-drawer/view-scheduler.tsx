@@ -282,7 +282,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
           },
     ],
     {
-      icon: SHARED_SVGS.DeleteIconComponent,
+      icon: SHARED_SVGS.DeleteIcon,
       text: 'Delete',
       iconColor: '#DD360C',
       textColor: '#DD360C',

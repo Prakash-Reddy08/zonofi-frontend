@@ -323,11 +323,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             />
           </span>
         </span>
-        <CustomSvg
-          svg={SHARED_SVGS.DeleteIconComponent}
-          colors={{
-            fill: '#DD360C',
-          }}
+        <SHARED_SVGS.DeleteIcon
+          color={'#DD360C'}
           height={20}
           width={20}
           onClick={() =>

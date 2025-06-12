@@ -152,11 +152,8 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
             />
           </div>
         </div>
-        <CustomSvg
-          svg={SHARED_SVGS.DeleteIconComponent}
-          colors={{
-            fill: '#DD360C',
-          }}
+        <SHARED_SVGS.DeleteIcon
+          color={'#DD360C'}
           height={18}
           width={18}
           onClick={() => {

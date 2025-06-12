@@ -95,13 +95,12 @@ const DraggableMenuItem = ({
         />
       </div>
       <div>
-        <img
-          src={SHARED_SVGS.DeleteIconRed}
+        <SHARED_SVGS.DeleteIcon
           width={22}
           height={22}
           onClick={onRemove}
           className="message-bots-welcome-setting-body-menu-item-delete"
-          alt=""
+          color="#DD360C"
         />
       </div>
     </div>

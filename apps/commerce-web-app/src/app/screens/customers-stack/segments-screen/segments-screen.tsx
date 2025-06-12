@@ -151,7 +151,7 @@ export const SegmentsScreen: React.FC = () => {
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS.DeleteIconRed,
+              icon: SHARED_SVGS.DeleteIcon,
               text: 'Delete',
               onClick: () => {
                 setWarningModal({

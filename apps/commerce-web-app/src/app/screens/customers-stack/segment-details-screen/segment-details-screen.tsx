@@ -825,8 +825,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         </div>
                                         {segmentDetailsState?.segmentRules
                                           ?.length > 1 && (
-                                          <img
-                                            src={SHARED_SVGS.DeleteIconRed}
+                                          <SHARED_SVGS.DeleteIcon
+                                            color={'#DD360C'}
                                             style={{
                                               cursor: 'pointer',
                                               width: '20px',
