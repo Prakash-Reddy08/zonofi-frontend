@@ -115,6 +115,33 @@ export const initializeUserChecklist = async (userId: string) => {
   }
 };
 
+export const initializeAgentFlow = async (userId: string) => {
+  try {
+    const agentFlowItemsRef = collection(
+      globalThis.sellerFirebasedb,
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
+      userId,
+      'agent_flow'
+    );
+
+    const agentFlowItems = ['upload_knowledge', 'test_agent', 'waba_success'];
+
+    const agentFlowItemsSnapshot = await getDocs(
+      query(agentFlowItemsRef, limit(1))
+    );
+
+    if (!agentFlowItemsSnapshot.empty) {
+      console.log(`Agent flow already initialized for user ${userId}`);
+      return []; // Or return existing agent flow if needed
+    }
+
+    await addDoc(agentFlowItemsRef, {});
+    console.log(`Initialized agent flow for user ${userId}`);
+  } catch (error) {
+    console.error(`Error initializing agent flow for user: `, error);
+  }
+};
+
 // To get progress from firebase
 export const getTourProgress = async () => {
   console.log('Getting firebase tour data');
