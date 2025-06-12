@@ -8,8 +8,8 @@ const packageJson = require('../../package.json');
 const WebpackObfuscator = require('webpack-obfuscator');
 const HtmlReplacementPlugin = require('./webpack-html-replacement');
 
-const BundleAnalyzerPlugin =
-  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+// const BundleAnalyzerPlugin =
+//   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 
 module.exports = composePlugins(
   withNx(),
@@ -76,14 +76,14 @@ module.exports = composePlugins(
     //   })
     // );
 
-    config.plugins.push(
-      new BundleAnalyzerPlugin({
-        analyzerMode: 'static', // Generates a static HTML file for the report
-        reportFilename: 'report.html', // Name of the report file
-        openAnalyzer: false, // Don't open the report automatically in the browser
-        // ... other options
-      })
-    );
+    // config.plugins.push(
+    //   new BundleAnalyzerPlugin({
+    //     analyzerMode: 'static', // Generates a static HTML file for the report
+    //     reportFilename: 'report.html', // Name of the report file
+    //     openAnalyzer: false, // Don't open the report automatically in the browser
+    //     // ... other options
+    //   })
+    // );
 
     config.optimization.minimize = true;
 
