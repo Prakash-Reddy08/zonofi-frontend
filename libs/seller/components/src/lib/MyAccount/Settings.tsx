@@ -13,7 +13,6 @@ export const Settings: React.FC = () => {
   return (
     <View style={{ flexDirection: 'row', height: '100%' }}>
       {path?.pathname === ALL_ROUTES.FIRM_DETAILS.path && <MyAccount />}
-      {path?.pathname === ALL_ROUTES.PAYMENTS.path && <PaymentSettings />}
       {path?.pathname === ALL_ROUTES.CREDENTIALS.path && <GSTProfile />}
       {path?.pathname === ALL_ROUTES.NOTIFICATIONS.path && (
         <NotificationSettings />
