@@ -1,7 +1,7 @@
 import { Button } from '@mui/material';
 import './payment-nudge.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { TopUpModalDetails } from 'libs/seller/components/src/lib/MyAccount/components/topUpModalDetails';
+import { TopUpModalDetails } from '@zonofi/seller-components';
 import React, { useState } from 'react';
 
 export const PaymentNudge: React.FC = () => {
