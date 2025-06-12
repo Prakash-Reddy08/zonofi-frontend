@@ -83,9 +83,8 @@ export const FieldDropdownOptions: React.FC<FieldDropdownOptionsProps> = ({
           className="clear-options-btn"
           onClick={() => handleClearAllOptions()}
         >
-          <img
-            src={SHARED_SVGS.DeleteIconRed}
-            alt=""
+          <SHARED_SVGS.DeleteIcon
+            color="#DD360C"
             className="clear-options-btn-icon"
           />
           <span className="clear-options-btn-text primary-font-semibold">

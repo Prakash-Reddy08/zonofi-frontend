@@ -130,12 +130,11 @@ const DraggableMenuItem = ({
         />
       </div>
       <div>
-        <img
-          src={SHARED_SVGS.DeleteIconRed}
+        <SHARED_SVGS.DeleteIcon
           width={22}
           height={22}
           onClick={onRemove}
-          alt="Delete"
+          color="#DD360C"
           className="message-bots-default-setting-body-menu-item-delete"
         />
       </div>
@@ -214,7 +213,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div
             className="message-bots-default-setting-header-title"
             onClick={() => {
-              navigate(ALL_ROUTES.MESSAGE_BOTS.path);
+              navigate(ALL_ROUTES.AI_AGENT.path);
             }}
           >
             <img src={SHARED_SVGS.LeftArrowIcon} />
@@ -225,7 +224,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div className="message-bots-default-setting-header-btns">
             <ZoButton
               onClick={() => {
-                navigate(ALL_ROUTES.MESSAGE_BOTS.path);
+                navigate(ALL_ROUTES.AI_AGENT.path);
               }}
               label={'Cancel'}
               variant="secondary"

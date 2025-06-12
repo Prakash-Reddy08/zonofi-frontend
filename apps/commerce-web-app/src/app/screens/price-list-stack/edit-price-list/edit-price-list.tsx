@@ -374,12 +374,7 @@ export const EditPriceList = () => {
               }}
               style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
             >
-              <img
-                alt="edit-icon"
-                src={SHARED_SVGS.EditIcon}
-                height={24}
-                width={24}
-              />
+              <SHARED_SVGS.EditIcon color="#33a7e8" height={24} width={24} />
               <span
                 style={{
                   ...theme.fontConfig.semiBold,

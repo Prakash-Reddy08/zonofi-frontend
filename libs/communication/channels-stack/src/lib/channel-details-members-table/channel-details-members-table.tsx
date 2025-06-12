@@ -223,9 +223,8 @@ export const ChannelDetailsMembersTable: React.FC<
             state: item.stateName,
             action:
               channel?.channelRole === 'ADMIN' ? (
-                <img
-                  src={SHARED_SVGS.DeleteIcon}
-                  alt=""
+                <SHARED_SVGS.DeleteIcon
+                  color="#808285"
                   style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
                   onClick={() => {
                     setSelectedMember({
@@ -267,9 +266,8 @@ export const ChannelDetailsMembersTable: React.FC<
             action:
               channel?.channelRole === 'ADMIN' ||
               channel?.channelRole === 'CUSTOMERADMIN' ? (
-                <img
-                  src={SHARED_SVGS.DeleteIcon}
-                  alt=""
+                <SHARED_SVGS.DeleteIcon
+                  color="#808285"
                   style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
                   onClick={() => {
                     setOpenWarningModal(true);

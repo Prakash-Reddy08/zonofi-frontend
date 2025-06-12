@@ -36,12 +36,8 @@ export const MessageTagPopover: React.FC<PopoverProps> = ({
           // display: 'none'
         }}
       >
-        <img
-          src={
-            anchorEl
-              ? SHARED_SVGS.EditPencilIconWhite
-              : SHARED_SVGS.EditPencilIcon
-          }
+        <SHARED_SVGS.EditIcon
+          color={anchorEl ? 'white' : '#8C8C8C'}
           style={{ width: 10, height: 10 }}
         />
       </div>

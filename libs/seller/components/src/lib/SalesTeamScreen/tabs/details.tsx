@@ -82,9 +82,8 @@ export const Details = (props: DetailsProps) => {
                 }
               }}
             >
-              <img
-                src={SHARED_SVGS.EditIcon}
-                alt="Edit Icon"
+              <SHARED_SVGS.EditIcon
+                color="#33a7e8"
                 style={{
                   height: '15px',
                   width: '15px',
@@ -275,9 +274,8 @@ export const Details = (props: DetailsProps) => {
                 }
               }}
             >
-              <img
-                src={SHARED_SVGS.EditIcon}
-                alt="Edit Icon"
+              <SHARED_SVGS.EditIcon
+                color="#33a7e8"
                 style={{
                   height: '15px',
                   width: '15px',
@@ -440,9 +438,8 @@ export const Details = (props: DetailsProps) => {
                     }
                   }}
                 >
-                  <img
-                    src={SHARED_SVGS.EditIcon}
-                    alt="Edit Icon"
+                  <SHARED_SVGS.EditIcon
+                    color="#33a7e8"
                     style={{
                       height: '15px',
                       width: '15px',
