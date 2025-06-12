@@ -72,5 +72,6 @@ export const useBeatRouteDetails = () => {
   return {
     columns,
     getColumnData,
+    beatRouteDetailsList,
   };
 };

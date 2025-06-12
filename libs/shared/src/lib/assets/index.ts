@@ -577,6 +577,7 @@ import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
 import BusinessContact from './pngs/business-contact.png';
+import AssignLocation from './pngs/assign-location.png';
 import PersonalContact from './pngs/personal-contact.png';
 import TickDoneCheckGreen from './svgs/tick-done-check-green.svg';
 
@@ -673,6 +674,7 @@ export const SHARED_PNGS = {
   customersPng,
   locationPng,
   BusinessContact,
+  AssignLocation,
   PersonalContact,
 };
 
