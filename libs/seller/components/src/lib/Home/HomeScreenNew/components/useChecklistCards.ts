@@ -53,12 +53,6 @@ export const useChecklistCards = () => {
     });
   }, [tourDataFromFirebase]);
 
-  useEffect(() => {
-    getTourProgress();
-    console.log('making tour false in useChecklistCard for home-screen');
-    dispatch(updateIsTourActive(false));
-  }, []);
-
   return {
     completionStatus,
     toKebabCase,
