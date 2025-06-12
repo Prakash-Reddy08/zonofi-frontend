@@ -387,6 +387,13 @@ export const getTallySalesOrderInsert = (
                     <IMPORTDATA>
                         <REQUESTDESC>
                             <REPORTNAME>Vouchers</REPORTNAME>
+                            <STATICVARIABLES>
+                      ${
+                        companyName
+                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                          : ''
+                      }
+                </STATICVARIABLES>
                         </REQUESTDESC>
                         <REQUESTDATA>
                             ${orders
@@ -485,6 +492,11 @@ export const getTallySalesOrderVoucher = (
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE Type="DATE">${date}</SVFROMDATE>
                 <SVTODATE Type="DATE">${date}</SVTODATE>
+                ${
+                  companyName
+                    ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                    : ''
+                }
             </STATICVARIABLES>
         </DESC>
     </BODY>

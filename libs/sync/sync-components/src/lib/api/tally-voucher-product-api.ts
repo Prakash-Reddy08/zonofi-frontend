@@ -8,7 +8,7 @@ import moment from 'moment';
 import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
 
 interface TallyAPIVoucherProductsProps {
-  VOUCHER_PRODUCTS_ALTERID: string;
+  VOUCHERS_PRODUCTS_ALTERID: string;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -17,7 +17,7 @@ interface TallyAPIVoucherProductsProps {
 }
 
 export const TallyAPIVoucherProducts = async ({
-  VOUCHER_PRODUCTS_ALTERID,
+  VOUCHERS_PRODUCTS_ALTERID,
   hostname,
   workspaceId,
   fromDate,
@@ -29,7 +29,7 @@ export const TallyAPIVoucherProducts = async ({
 
   console.log(
     'Request Payload voucherProducts(Stock Items): ',
-    getTallyVoucherProducts(newFromDate, VOUCHER_PRODUCTS_ALTERID, companyName)
+    getTallyVoucherProducts(newFromDate, VOUCHERS_PRODUCTS_ALTERID, companyName)
   );
 
   //@ts-ignore
@@ -37,7 +37,7 @@ export const TallyAPIVoucherProducts = async ({
     hostname,
     xmlReqData: getTallyVoucherProducts(
       newFromDate,
-      VOUCHER_PRODUCTS_ALTERID,
+      VOUCHERS_PRODUCTS_ALTERID,
       companyName
     ),
     workspaceId,

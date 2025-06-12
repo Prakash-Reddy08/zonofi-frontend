@@ -256,7 +256,7 @@
         margin: 0;
         justify-content: space-between;
         align-items: center;
-
+        gap: 28px;
         &.connected {
           .status_sec {
             background: #ccefe0;
@@ -322,12 +322,15 @@
             background: #f7cfc5;
             padding: 2px 12px;
             line-height: 30px;
-            border-radius: 50px;
             font-size: 14px;
-            font-weight: 600;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
             display: flex;
             align-items: center;
             gap: 10px;
+            border-radius: 50px;
             .status-arrows {
               display: flex;
               flex-direction: column;
@@ -362,6 +365,7 @@
           }
         }
         .item_left_sec {
+          flex: 1;
           display: flex;
           flex-direction: row;
           align-items: center;
@@ -558,5 +562,10 @@
     font-weight: bold;
     margin-left: 200px;
     font-size: 14px;
+  }
+
+  .status-arrows {
+    display: flex;
+    gap: 10px;
   }
 }

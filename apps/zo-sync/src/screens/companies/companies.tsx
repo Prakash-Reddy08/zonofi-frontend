@@ -267,13 +267,52 @@ export const Companies: React.FC = () => {
                     )}
 
                     <div className="status-arrows">
-                      <span className="arrow up">↑</span>
-                      <span
-                        className="arrow down"
-                        onClick={() => SyncData(true, false, company)}
-                      >
-                        ↓
-                      </span>
+                      <ToolTip title="Click to import Ledgers, StockItems, PriceLists, Vouchers">
+                        <span
+                          className="arrow down"
+                          onClick={() => SyncData(true, false, company)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '50%',
+                            backgroundColor: '#f5f5f5',
+                            cursor: 'pointer',
+                            transition: 'background-color 0.2s',
+                          }}
+                        >
+                          <img
+                            src={ZO_SVGS.rightDown}
+                            alt="Up Arrow"
+                            style={{ height: '14px', width: '14px' }}
+                          />
+                        </span>
+                      </ToolTip>
+                      <ToolTip title="Click to Export Sales Orders">
+                        <span
+                          className="arrow up"
+                          onClick={() => SyncOrder(true, false, company)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '50%',
+                            backgroundColor: '#f5f5f5',
+                            cursor: 'pointer',
+                            transition: 'background-color 0.2s',
+                          }}
+                        >
+                          <img
+                            src={ZO_SVGS.leftUp}
+                            alt="Up Arrow"
+                            style={{ height: '14px', width: '14px' }}
+                          />
+                        </span>
+                      </ToolTip>
                     </div>
                     <div
                       className={`status_sec ${
@@ -286,6 +325,8 @@ export const Companies: React.FC = () => {
                       <span className="status-text">
                         {company.status === 'Connected' && companyInfo
                           ? 'Active in Tally'
+                          : company.status === 'Disconnected'
+                          ? 'Inactive'
                           : company.status}
                       </span>
                     </div>
