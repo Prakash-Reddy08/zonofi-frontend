@@ -4,6 +4,7 @@ import {
   getActiveTourModuleIndex,
   getTourDataFromFirbase,
   getUserId,
+  getWorkspaces,
   store,
   tourChecklistToModuleMap,
   updateActiveChecklistItemIndex,
@@ -24,6 +25,43 @@ import {
 import { getActiveItemIndex } from './utilities';
 
 const IS_PROD_ENV = process.env.NX_APP_ENV === 'PROD';
+
+export const initializeUserWorkspace = async (userId: string) => {
+  const workspaces = getWorkspaces(store.getState());
+  const userWorkspaceRef = collection(
+    globalThis.sellerFirebasedb,
+    IS_PROD_ENV ? 'users_prod' : 'users_qa',
+    userId,
+    'workspaces'
+  );
+  const workspaceSnapshot = await getDocs(query(userWorkspaceRef, limit(1)));
+  if (!workspaceSnapshot.empty) {
+    console.log(`Workspace already initialized for user ${userId}`);
+    return []; // Or return existing checklist if needed
+  }
+
+  for (const workspace of workspaces) {
+    try {
+      await addDoc(userWorkspaceRef, workspace);
+      console.log(
+        `added workspace ${workspace} collection in users_${
+          IS_PROD_ENV ? 'prod' : 'qa'
+        }/${userId}/workspaces`
+      );
+    } catch (e) {
+      throw new Error(
+        `Failed to add workspace ${workspace} collection in users_${
+          IS_PROD_ENV ? 'prod' : 'qa'
+        }/${userId}/workspaces : ${e}`
+      );
+    }
+  }
+  return {
+    success: true,
+    message: `Added workspaces succefully for user, ${userId}`,
+    userId,
+  };
+};
 
 // initialize checklist items in firebase
 export const initializeUserChecklist = async (userId: string) => {
