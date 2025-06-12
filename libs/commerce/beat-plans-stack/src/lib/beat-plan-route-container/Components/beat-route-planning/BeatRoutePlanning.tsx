@@ -1,8 +1,8 @@
 import { ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
 
-import { BeatPlanRouteList } from '../beat-plans-interface';
 import { useBeatRoutePlnning } from './useBeatRoutePlnning';
+import { BeatPlanRouteList } from '../../beat-plan-route-container';
 
 interface BeatPropsPalanning {
   BeatRouteList: BeatPlanRouteList;
