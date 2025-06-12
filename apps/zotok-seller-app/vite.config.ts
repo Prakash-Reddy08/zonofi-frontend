@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 
 export const manifestForPlugIn = {
-  registerType: 'prompt',
+  registerType: 'autoUpdate',
   includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
   manifest: {
     name: 'Zotok Seller App',
@@ -26,12 +26,15 @@ export const manifestForPlugIn = {
         type: 'image/png',
       },
     ],
-    theme_color: '#171717',
-    background_color: '#f0e7db',
+    theme_color: '#589981',
+    background_color: '#ffff',
     display: 'standalone',
     scope: '/',
     start_url: '/',
     orientation: 'portrait',
+  },
+  devOptions: {
+    enabled: true,
   },
 };
 
