@@ -82,7 +82,6 @@ const App: React.FC = () => {
   }, []);
 
   if (!i18nReady) return <div>Loading...</div>;
-  2;
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
