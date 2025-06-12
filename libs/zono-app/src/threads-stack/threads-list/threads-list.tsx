@@ -268,7 +268,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
           >
             <ActivityIndicator
               size={'small'}
-              color={colors['lightTheme'].brandiesBlue}
+              color={colors['lightTheme'].black}
             />
           </View>
         ) : null
