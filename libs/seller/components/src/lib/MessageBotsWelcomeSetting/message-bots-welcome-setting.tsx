@@ -158,7 +158,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
         <div
           className="message-bots-welcome-setting-header-title"
           onClick={() => {
-            navigate(ALL_ROUTES.MESSAGE_BOTS.path);
+            navigate(ALL_ROUTES.AI_AGENT.path);
           }}
         >
           <img src={SHARED_SVGS.LeftArrowIcon} />
@@ -169,7 +169,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
         <div className="message-bots-welcome-setting-header-btns">
           <ZoButton
             onClick={() => {
-              navigate(ALL_ROUTES.MESSAGE_BOTS.path);
+              navigate(ALL_ROUTES.AI_AGENT.path);
             }}
             label={'Cancel'}
             variant="secondary"
